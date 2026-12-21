@@ -4,6 +4,7 @@
 
 import { marksAtSelection } from '../model/selection.js';
 import { textAlignAt } from '../commands/align.js';
+import { headingLevelAt } from '../commands/blocks.js';
 import { uiString } from '../../shared/i18n';
 import '../rich-text-strings';
 import type { Keymap } from '../state/plugin.js';
@@ -25,6 +26,7 @@ import iconHeading from '../../icon/pragmatic/heading';
 import iconHeading1 from '../../icon/pragmatic/heading-1';
 import iconHeading2 from '../../icon/pragmatic/heading-2';
 import iconHeading3 from '../../icon/pragmatic/heading-3';
+import iconPilcrow from '../../icon/pragmatic/pilcrow';
 import iconQuote from '../../icon/pragmatic/quote';
 import iconFileCode from '../../icon/pragmatic/file-code';
 import iconList from '../../icon/pragmatic/list';
@@ -59,7 +61,7 @@ export function defineToolbarIcons(): void {
   defineIcons({
     bold: iconBold, italic: iconItalic, underline: iconUnderline, strikethrough: iconStrikethrough, code: iconCode,
     link: iconLink, highlighter: iconHighlighter, heading: iconHeading, 'heading-1': iconHeading1,
-    'heading-2': iconHeading2, 'heading-3': iconHeading3, quote: iconQuote, 'file-code': iconFileCode,
+    'heading-2': iconHeading2, 'heading-3': iconHeading3, pilcrow: iconPilcrow, quote: iconQuote, 'file-code': iconFileCode,
     list: iconList, 'list-ordered': iconListOrdered, 'list-checks': iconListChecks, image: iconImage, minus: iconMinus,
     undo: iconUndo, redo: iconRedo, table: iconTable, palette: iconPalette, subscript: iconSubscript,
     superscript: iconSuperscript, 'indent-increase': iconIndentIncrease, 'indent-decrease': iconIndentDecrease,
@@ -91,8 +93,10 @@ export interface ToolbarItem {
   /**
    * A button that opens a panel instead of running `command`: toolbar-panels.ts, and the link and
    * image popovers at the selection (#1697), and the menu of the mail-merge variables (#1699).
+   * `codeLanguage` is the code-block button (#1855): it runs `command` outside a code block and opens
+   * the menu of the code's language inside one.
    */
-  panel?: 'table' | 'textColor' | 'highlightColor' | 'link' | 'image' | 'variable' | 'find' | 'symbol';
+  panel?: 'table' | 'textColor' | 'highlightColor' | 'link' | 'image' | 'variable' | 'find' | 'symbol' | 'codeLanguage';
   /**
    * A command of the element around the editor, not of its document (#1868): it can always run, and
    * the document's state says nothing about it. A `toggle` says whether it is on with aria-pressed,
@@ -134,11 +138,16 @@ export const TOOLBAR_ITEMS: Record<string, ToolbarItem> = {
   heading1: { name: 'heading1', icon: 'heading-1', label: 'heading1', command: 'setHeading1' },
   heading2: { name: 'heading2', icon: 'heading-2', label: 'heading2', command: 'setHeading2' },
   heading3: { name: 'heading3', icon: 'heading-3', label: 'heading3', command: 'setHeading3' },
-  heading: { name: 'heading', icon: 'heading', label: 'heading', command: 'setHeading1', type: 'dropdown',
+  // The block's kind (#1855): a paragraph or one of the six levels the model has, the current one
+  // checked. A level picked on a heading of that level makes it a paragraph again, as its shortcut does.
+  heading: { name: 'heading', icon: 'heading', label: 'heading', command: '', type: 'dropdown', radio: true,
     children: [
-      { name: 'h1', icon: 'heading-1', label: 'heading1', command: 'setHeading1' },
-      { name: 'h2', icon: 'heading-2', label: 'heading2', command: 'setHeading2' },
-      { name: 'h3', icon: 'heading-3', label: 'heading3', command: 'setHeading3' },
+      { name: 'paragraph', icon: 'pilcrow', label: 'paragraph', command: 'setParagraph', isActive: (s) => headingLevelAt(s) === 0 },
+      // The icon set draws H1–H3; H4–H6 take the plain heading icon beside their name.
+      ...[1, 2, 3, 4, 5, 6].map((level): ToolbarItem => ({
+        name: `h${level}`, icon: level <= 3 ? `heading-${level}` : 'heading', label: `heading${level}`,
+        command: `setHeading${level}`, isActive: (s) => headingLevelAt(s) === level,
+      })),
     ] },
   // A paragraph's or heading's alignment (#1698): logical values, named by the side they are on.
   align: { name: 'align', icon: 'align-left', iconRtl: 'align-right', label: 'align', command: '', type: 'dropdown', radio: true,
@@ -153,7 +162,9 @@ export const TOOLBAR_ITEMS: Record<string, ToolbarItem> = {
         isActive: (s) => textAlignAt(s) === 'justify' },
     ] },
   quote: { name: 'quote', icon: 'quote', label: 'quote', command: 'toggleBlockquote' },
-  codeblock: { name: 'codeblock', icon: 'file-code', label: 'codeblock', command: 'toggleCodeBlock' },
+  // A code block where the caret is; in one, the menu of its language (#1855, toolbar-code-block.ts).
+  // It opens a menu there, so it carries aria-haspopup, never aria-pressed.
+  codeblock: { name: 'codeblock', icon: 'file-code', label: 'codeblock', command: 'toggleCodeBlock', panel: 'codeLanguage' },
 
   // Lists
   bulletList: { name: 'bulletList', icon: 'list', label: 'bulletList', command: 'toggleBulletList' },
@@ -165,9 +176,10 @@ export const TOOLBAR_ITEMS: Record<string, ToolbarItem> = {
       { name: 'ordered', icon: 'list-ordered', label: 'orderedList', command: 'toggleOrderedList' },
       { name: 'task', icon: 'list-checks', label: 'taskList', command: 'toggleTaskList' },
     ] },
-  // A list item one level in or out; outside a list they cannot run, and say so.
-  indent: { name: 'indent', icon: 'indent-increase', label: 'indent', command: 'sinkListItem' },
-  outdent: { name: 'outdent', icon: 'indent-decrease', label: 'outdent', command: 'liftListItem' },
+  // A list item one level in or out, and elsewhere a paragraph's or heading's indent (#1855): they
+  // cannot run only at 8 levels in or at none, and say so.
+  indent: { name: 'indent', icon: 'indent-increase', label: 'indent', command: 'indentBlock' },
+  outdent: { name: 'outdent', icon: 'indent-decrease', label: 'outdent', command: 'outdentBlock' },
 
   // Other
   image: { name: 'image', icon: 'image', label: 'image', command: '', panel: 'image' },

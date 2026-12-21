@@ -551,7 +551,13 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // the drop — the drop's data is readable only inside the drop event, and a drag's own text is set
     // in its dragstart. The line shown during a drag was weighed as a chunk of its own: 0.1 KB off this
     // entry, not worth a request on the first drag.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 444.2 },
+    // 444.2 → 445.6 (the owner's standing rule; 445.3 on rebuilt dists here, plus CI's margin):
+    // pdx-rich-text's block formatting (#1855) — Paragraph and H1–H6 in one menu, the code block's
+    // toggle (paragraphs to code and back, one line each) and its language menu, and a paragraph's
+    // indent through the model, the HTML, the parser, the sanitizer and the view. Commands run
+    // synchronously from a key or a button. The language menu was weighed as a chunk of its own
+    // (495 B gzip alone, less inside the entry): not worth a request on the click that waits for it.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 445.6 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

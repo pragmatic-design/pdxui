@@ -12,6 +12,7 @@ import { hasNormalWeight, inlineClassRules, pasteSource, stylesToElements } from
 import { nestStrayLists, wordLists } from './paste-office.js';
 import { BLOCK_TAGS, dropLeftovers, legacyTags, siblingElement } from './paste-leftovers.js';
 import { readTextAlign } from '../commands/align.js';
+import { storedIndent } from '../model/block-format.js';
 import type { DocNode, Mark } from '../model/types.js';
 import { createNode, createText, isInlineNode } from '../model/node.js';
 import { createMark, EMPTY_MARKS } from '../model/mark.js';
@@ -321,11 +322,15 @@ function inlineAtomFromSpan(el: HTMLElement): DocNode | null {
   return createNode('mention', { id, label: text.slice(trigger.length), trigger: trigger || '@' });
 }
 
-/** A block's `text-align` as its alignment attribute, read in the direction its text runs in (#1698). */
-function blockAlign(el: HTMLElement): { textAlign?: string } {
+/**
+ * A block's format: its `text-align` as its alignment, read in the direction its text runs in
+ * (#1698), and the indent the editor writes as `data-pdx-indent` (#1855).
+ */
+function blockAlign(el: HTMLElement): { textAlign?: string; indent?: number } {
   const dir = el.closest('[dir]')?.getAttribute('dir') === 'rtl' ? 'rtl' : 'ltr';
   const textAlign = readTextAlign(el.style.textAlign ?? '', dir);
-  return textAlign ? { textAlign } : {};
+  const indent = storedIndent(Number(el.getAttribute('data-pdx-indent')));
+  return { ...(textAlign ? { textAlign } : {}), ...(indent ? { indent } : {}) };
 }
 
 function resolveMarksFromElement(el: HTMLElement, inherited: readonly Mark[]): readonly Mark[] {

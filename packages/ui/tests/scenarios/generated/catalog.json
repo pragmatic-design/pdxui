@@ -3195,6 +3195,10 @@
           "title": "Rich text — a highlighted code block"
         },
         {
+          "id": "rich-text-indent",
+          "title": "Rich text — an indented paragraph, LTR and RTL"
+        },
+        {
           "id": "rich-text-basic",
           "title": "Rich text — toolbar (top) + contenteditable editor"
         },

@@ -251,7 +251,7 @@ const tr: UiLocale = {
             greekPsi: 'psi', greekOmega: 'omega',
             noResults: 'Sonuç yok',
             linkText: 'Metin', linkNewTab: 'Yeni sekmede aç', removeLink: 'Bağlantıyı kaldır',
-            imageDecorative: 'Dekoratif (alternatif metin yok)', imageWidth: 'Genişlik (px)', imageFromUrl: 'URL\'den', imageUpload: 'Yükle', imageBrowse: 'Gözat', imageFile: 'Görüntü dosyası', imageDrop: 'veya bir görüntüyü buraya bırakın', imageFileRequired: 'Bir görüntü dosyası seçin', imageUploading: '{name} yükleniyor', cancelUpload: 'Yüklemeyi iptal et', imageUploadFailed: '{name} yüklenemedi: {reason}', imageTooLarge: '{name}, {size} boyutundan büyük olduğu için eklenmedi',
+            imageDecorative: 'Dekoratif (alternatif metin yok)', imageWidth: 'Genişlik (px)', imageFromUrl: 'URL\'den', paragraph: 'Paragraf', plainText: 'Düz metin', codeLanguage: 'Kod dili', imageUpload: 'Yükle', imageBrowse: 'Gözat', imageFile: 'Görüntü dosyası', imageDrop: 'veya bir görüntüyü buraya bırakın', imageFileRequired: 'Bir görüntü dosyası seçin', imageUploading: '{name} yükleniyor', cancelUpload: 'Yüklemeyi iptal et', imageUploadFailed: '{name} yüklenemedi: {reason}', imageTooLarge: '{name}, {size} boyutundan büyük olduğu için eklenmedi',
             apply: 'Uygula', insert: 'Ekle', cancel: 'İptal', invalidUrl: 'Geçerli bir adres girin',
             altRequired: 'Görseli açıklayın veya dekoratif olarak işaretleyin',
             invalidWidth: 'Tam piksel cinsinden bir genişlik girin',

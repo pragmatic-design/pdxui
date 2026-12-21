@@ -262,7 +262,7 @@ const uk: UiLocale = {
             greekPsi: 'псі', greekOmega: 'омега',
             noResults: 'Немає результатів',
             linkText: 'Текст', linkNewTab: 'Відкривати в новій вкладці', removeLink: 'Вилучити посилання',
-            imageDecorative: 'Декоративне (без альтернативного тексту)', imageWidth: 'Ширина (px)', imageFromUrl: 'За URL', imageUpload: 'Завантажити', imageBrowse: 'Огляд', imageFile: 'Файл зображення', imageDrop: 'або перетягніть зображення сюди', imageFileRequired: 'Виберіть файл зображення', imageUploading: 'Завантаження {name}', cancelUpload: 'Скасувати завантаження', imageUploadFailed: 'Не вдалося завантажити {name}: {reason}', imageTooLarge: '{name} більше за {size} і не вставлено',
+            imageDecorative: 'Декоративне (без альтернативного тексту)', imageWidth: 'Ширина (px)', imageFromUrl: 'За URL', paragraph: 'Абзац', plainText: 'Звичайний текст', codeLanguage: 'Мова коду', imageUpload: 'Завантажити', imageBrowse: 'Огляд', imageFile: 'Файл зображення', imageDrop: 'або перетягніть зображення сюди', imageFileRequired: 'Виберіть файл зображення', imageUploading: 'Завантаження {name}', cancelUpload: 'Скасувати завантаження', imageUploadFailed: 'Не вдалося завантажити {name}: {reason}', imageTooLarge: '{name} більше за {size} і не вставлено',
             apply: 'Застосувати', insert: 'Вставити', cancel: 'Скасувати', invalidUrl: 'Введіть правильну адресу',
             altRequired: 'Опишіть зображення або позначте його як декоративне', invalidWidth: 'Введіть ширину в цілих пікселях',
         },

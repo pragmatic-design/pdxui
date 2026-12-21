@@ -131,19 +131,21 @@ export interface SanitizeOptions {
 
 /**
  * The editor's own attributes, by name: the element each goes on and the value it must match.
- * `data-pdx-align` is an image's alignment; `data-language` is read only, from what the editor wrote
- * before #1844 (`<pre data-language="ts">`). A later attribute joins this list, not a new option.
+ * `data-pdx-align` is an image's alignment; `data-pdx-indent` a paragraph's or heading's indent (#1855);
+ * `data-language` is read only, from what the editor wrote before #1844 (`<pre data-language="ts">`).
+ * A later attribute joins this list, not a new option.
  */
-const EDITOR_ATTRIBUTES: ReadonlyMap<string, { readonly tag: string; readonly value: RegExp }> = new Map([
-    ['data-pdx-align', { tag: 'figure', value: /^(left|center|right|full)$/ }],
-    ['data-language', { tag: 'pre', value: /^\w{1,40}$/ }],
+const EDITOR_ATTRIBUTES: ReadonlyMap<string, { readonly tags: ReadonlySet<string>; readonly value: RegExp }> = new Map([
+    ['data-pdx-align', { tags: new Set(['figure']), value: /^(left|center|right|full)$/ }],
+    ['data-pdx-indent', { tags: new Set(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6']), value: /^[1-8]$/ }],
+    ['data-language', { tags: new Set(['pre']), value: /^\w{1,40}$/ }],
 ]);
 
 /** A mention's id or a variable's key on a span (#1699), or one of the editor's attributes (#1844), kept when asked. */
 function keptEditorAttr(name: string, value: string, tag: string, keep: SanitizeOptions): boolean {
     if (keep.mentions && tag === 'span' && (name === 'data-mention' || name === 'data-variable')) return true;
     const own = keep.editorAttributes ? EDITOR_ATTRIBUTES.get(name) : undefined;
-    return !!own && own.tag === tag && own.value.test(value);
+    return !!own && own.tags.has(tag) && own.value.test(value);
 }
 
 function stripDangerousAttrs(el: Element, allowed: Set<string>, keep: SanitizeOptions = {}): void {

@@ -156,7 +156,7 @@ describe('pdx-rich-text toolbar names — their shortcut read from the keymaps (
         expect(buttonName(el, '[data-panel="find"]')).toBe('Find (Ctrl+F)');
         // Tab indents only in a list, and on a toolbar button it moves the focus: a key with no modifier
         // is not a button's shortcut.
-        expect(buttonName(el, '[data-command="sinkListItem"]')).toBe('Increase indent');
+        expect(buttonName(el, '[data-command="indentBlock"]')).toBe('Increase indent');
     });
 
     it('the name follows the keymap the editor has: bold bound to Ctrl+Q says so', async () => {

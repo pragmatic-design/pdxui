@@ -252,7 +252,7 @@ const fr: UiLocale = {
             greekPsi: 'psi', greekOmega: 'oméga',
             noResults: 'Aucun résultat',
             linkText: 'Texte', linkNewTab: 'Ouvrir dans un nouvel onglet', removeLink: 'Supprimer le lien',
-            imageDecorative: 'Décorative (sans texte alternatif)', imageWidth: 'Largeur (px)', imageFromUrl: 'Depuis une URL', imageUpload: 'Téléverser', imageBrowse: 'Parcourir', imageFile: 'Fichier image', imageDrop: 'ou déposez une image ici', imageFileRequired: 'Choisissez un fichier image', imageUploading: 'Téléversement de {name}', cancelUpload: 'Annuler le téléversement', imageUploadFailed: 'Impossible de téléverser {name} : {reason}', imageTooLarge: '{name} dépasse {size} et n\'a pas été inséré',
+            imageDecorative: 'Décorative (sans texte alternatif)', imageWidth: 'Largeur (px)', imageFromUrl: 'Depuis une URL', paragraph: 'Paragraphe', plainText: 'Texte brut', codeLanguage: 'Langage du code', imageUpload: 'Téléverser', imageBrowse: 'Parcourir', imageFile: 'Fichier image', imageDrop: 'ou déposez une image ici', imageFileRequired: 'Choisissez un fichier image', imageUploading: 'Téléversement de {name}', cancelUpload: 'Annuler le téléversement', imageUploadFailed: 'Impossible de téléverser {name} : {reason}', imageTooLarge: '{name} dépasse {size} et n\'a pas été inséré',
             apply: 'Appliquer', insert: 'Insérer', cancel: 'Annuler', invalidUrl: 'Saisissez une adresse valide',
             altRequired: 'Décrivez l\'image ou indiquez qu\'elle est décorative',
             invalidWidth: 'Saisissez une largeur en pixels entiers',

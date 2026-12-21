@@ -5,6 +5,7 @@
 import type { Attrs, DocNode, Mark, Pos } from '../model/types.js';
 import { createNode, createText, nodeSize, isText, mergeAdjacentText } from '../model/node.js';
 import { createMark } from '../model/mark.js';
+import { blockFormat } from '../model/block-format.js';
 import { Mapping } from './mapping.js';
 import { Step, ReplaceStep, AddMarkStep, RemoveMarkStep, SetNodeAttrsStep } from './step.js';
 
@@ -220,10 +221,8 @@ function splitBlockInner(node: DocNode, pos: Pos, typeAfter?: string, attrsAfter
         if (afterContent.length === 0) afterContent.push(createText(''));
 
         const afterType = typeAfter ?? (child.type === 'heading' ? 'paragraph' : child.type);
-        // After a heading comes a paragraph, aligned as the heading was (#1698).
-        const afterAttrsVal = attrsAfter ?? (child.type === 'heading'
-          ? (child.attrs.textAlign ? { textAlign: child.attrs.textAlign } : {})
-          : child.attrs);
+        // After a heading comes a paragraph, aligned and indented as the heading was (#1698, #1855).
+        const afterAttrsVal = attrsAfter ?? (child.type === 'heading' ? blockFormat(child.attrs) : child.attrs);
 
         newChildren.push(createNode(child.type, child.attrs, beforeContent, child.marks));
         newChildren.push(createNode(afterType, afterAttrsVal, afterContent, child.marks));

@@ -39,6 +39,8 @@ registerComponentStrings('rich-text', {
     linkUrl: 'Link URL', linkText: 'Text', linkNewTab: 'Open in a new tab', removeLink: 'Remove link',
     imageUrl: 'Image URL', imageAlt: 'Alt text', imageDecorative: 'Decorative (no alt text)',
     imageWidth: 'Width (px)', imageFromUrl: 'From URL',
+    // The heading menu's way back to a paragraph, and the code block's language menu (#1855).
+    paragraph: 'Paragraph', plainText: 'Plain text', codeLanguage: 'Code language',
     // Images through a file provider (#1712): the popover's two tabs, the upload's file field and drop
     // zone, the line under the editing area while a pasted image uploads, and why one was not inserted.
     // {name} is the file's name, {reason} what the provider said, {size} the largest image kept inline.

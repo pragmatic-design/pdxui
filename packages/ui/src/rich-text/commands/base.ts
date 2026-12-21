@@ -7,6 +7,7 @@ import type { Attrs, DocNode } from '../model/types.js';
 import { createMark } from '../model/mark.js';
 import { selFrom, selTo, createSelection, marksAtSelection } from '../model/selection.js';
 import { createNode, contentSize, nodeSize, isText } from '../model/node.js';
+import { blockFormat } from '../model/block-format.js';
 import type { CommandFn } from '../state/plugin.js';
 import { createTransaction } from '../state/state.js';
 
@@ -89,8 +90,8 @@ export function toggleHeading(level: number): CommandFn {
         const childEnd = offset + size;
 
         if (childEnd > from && offset <= from && !isText(child)) {
-          // The block's alignment stays through a change of type or level (#1698).
-          const align = child.attrs.textAlign ? { textAlign: child.attrs.textAlign } : {};
+          // The block's alignment and indent stay through a change of type or level (#1698, #1855).
+          const align = blockFormat(child.attrs);
           if (child.type === 'heading' && child.attrs.level === level) {
             // Toggle off: heading → paragraph
             newChildren.push(createNode('paragraph', align, child.content, child.marks));

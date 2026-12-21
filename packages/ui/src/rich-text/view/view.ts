@@ -19,6 +19,7 @@ import { domSelectionPoints, sameDOMSelection, type DOMSelectionPoints } from '.
 import { inputRuleContext, type InputRuleContext } from './input-rule-context.js';
 import { keyString } from './keys.js';
 import { nearestTextPos } from '../model/text-position.js';
+import { storedIndent } from '../model/block-format.js';
 import { handlePaste, handleDrop, type PasteDetail, type PasteOptions } from './paste.js';
 import { caretAtPoint, DropCaret } from './drop.js';
 import { clearPlainPaste, takePlainPaste } from './plain-paste-flag.js';
@@ -1739,9 +1740,14 @@ function findTextNode(node: Node): Text | null {
   return null;
 }
 
-/** A paragraph or heading element with its alignment (#1698): a logical value, so it follows the direction. */
+/**
+ * A paragraph or heading element with its alignment (#1698), a logical value, so it follows the
+ * direction; and its indent (#1855), which `rich-text.css` draws from `data-pdx-indent`.
+ */
 function aligned(el: HTMLElement, node: DocNode): HTMLElement {
   if (node.attrs.textAlign) el.style.textAlign = node.attrs.textAlign as string;
+  const indent = storedIndent(node.attrs.indent);
+  if (indent) el.dataset.pdxIndent = String(indent);
   return el;
 }
 

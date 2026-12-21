@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 1106 keys in 95 components.
+> Generated from the sources. 1109 keys in 95 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -710,6 +710,7 @@ and the other `{name}`s are placeholders, filled at render: keep them in the tra
 | `rich-text` | `closeFind` | `Close` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `code` | `Code` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `codeblock` | `Code block` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `codeLanguage` | `Code language` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `colorAccent` | `Accent` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `colorDanger` | `Danger` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `colorInfo` | `Info` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
@@ -827,7 +828,9 @@ and the other `{name}`s are placeholders, filled at render: keep them in the tra
 | `rich-text` | `noResults` | `No results` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `orderedList` | `Ordered list` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `outdent` | `Decrease indent` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `paragraph` | `Paragraph` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `pasteText` | `Paste as plain text` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `plainText` | `Plain text` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `print` | `Print` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `quote` | `Blockquote` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `recentSymbols` | `Recently used` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |

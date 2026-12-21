@@ -10,6 +10,7 @@ import { uiString, uiAttr} from '../../shared/i18n';
 import '../rich-text-strings';
 import { openGridMenu, type GridMenuItem } from '../../data-grid/grid-menu';
 import { defineToolbarIcons, itemName, TOOLBAR_ITEMS, TOOLBAR_PRESETS, type ToolbarItem } from './toolbar-items.js';
+import { openCodeLanguageMenu, updateCodeBlockButton } from './toolbar-code-block.js';
 
 export { TOOLBAR_PRESETS, type ToolbarItem } from './toolbar-items.js';
 
@@ -239,13 +240,15 @@ function moveToolbarFocus(container: HTMLElement, e: KeyboardEvent): void {
 function createToolbarButton(item: ToolbarItem, view: EditorView, options: ToolbarOptions): HTMLElement {
   if (item.type === 'dropdown' && item.children?.length) return createMenuButton(item, item.children, view);
   if (item.panel === 'variable') return createVariableButton(item, view, options.variables ?? (() => []));
-  if (item.panel) return createPanelButton(item, item.panel, view);
+  if (item.panel && item.panel !== 'codeLanguage') return createPanelButton(item, item.panel, view);
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.classList.add('pdx-rt-toolbar-btn');
   const name = () => itemName(item, view.state.keymap);
   uiAttr(btn, 'title', name);
   btn.dataset.command = item.command;
+  // The code-block button (#1855): updateToolbarState finds it by its panel.
+  if (item.panel) btn.dataset.panel = item.panel;
   uiAttr(btn, 'aria-label', name);
   btn.tabIndex = -1;
   // Fullscreen (#1868): off until the element turns it on, and says so from the start.
@@ -260,20 +263,40 @@ function createToolbarButton(item: ToolbarItem, view: EditorView, options: Toolb
   // A command that cannot run is aria-disabled, not disabled: the button keeps its place on the arrow
   // keys' path, and a press on it runs nothing.
   const unavailable = (): boolean => btn.getAttribute('aria-disabled') === 'true';
+  // The code-block button in a code block opens the menu of its language instead (#1855): it says so
+  // with aria-haspopup, which updateToolbarState sets from where the caret is. It opens on the click,
+  // as the menu buttons do; ArrowDown opens it too.
+  const menu = (): boolean => btn.getAttribute('aria-haspopup') === 'menu';
+  const openMenu = (anchor: HTMLElement): void => openCodeLanguageMenu(view, anchor, placeUnder);
+
+  // Whether the last press ran the command: its click then does nothing more, even when the command
+  // has just made the code block whose menu the button now offers.
+  let ran = false;
 
   // Click handler
   btn.addEventListener('mousedown', (e) => {
     e.preventDefault(); // don't steal focus from editor
-    if (!unavailable()) view.execCommand(item.command);
+    ran = !unavailable() && !menu();
+    if (ran) view.execCommand(item.command);
   });
   // Enter and Space on a focused button fire a click with detail 0 and no mousedown before it. A
   // mouse click (detail ≥ 1) already ran the command on mousedown.
   btn.addEventListener('click', (e) => {
-    if (e.detail === 0 && !unavailable()) view.execCommand(item.command);
+    const pressed = e.detail > 0 && ran;
+    ran = false;
+    if (pressed || unavailable()) return;
+    if (menu()) openMenu(btn);
+    else if (e.detail === 0) view.execCommand(item.command);
+  });
+  btn.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown' || !menu()) return;
+    e.preventDefault();
+    if (btn.getAttribute('aria-expanded') !== 'true') openMenu(btn);
   });
   // From the More menu: the command, and the focus back in the text, as a menu choice does.
-  activators.set(btn, () => {
+  activators.set(btn, (anchor) => {
     if (unavailable()) return;
+    if (menu()) return openMenu(anchor);
     view.execCommand(item.command);
     view.focus();
   });
@@ -508,6 +531,8 @@ export function updateToolbarState(container: HTMLElement, state: EditorState): 
       btn.setAttribute('aria-haspopup', canRun(state, 'deleteTable') ? 'menu' : 'dialog');
       continue;
     }
+    // The code-block button (#1855) opens its language menu in a code block, and is disabled below.
+    if (btn.dataset.panel === 'codeLanguage') updateCodeBlockButton(btn, state);
     const cmd = btn.dataset.command;
     if (!cmd) continue;
 

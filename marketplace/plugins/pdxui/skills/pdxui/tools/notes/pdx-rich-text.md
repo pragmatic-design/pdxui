@@ -14,7 +14,8 @@ gives back the same document, every attribute kept. Blocks are joined with a new
 `<ul class="task-list">` whose items start with `<input type="checkbox" disabled>` (`checked` when
 done); an image is always `<figure data-pdx-align="left|center|right|full">` around
 `<img src alt title width>`, with a `<figcaption>` when it has a caption; a merged cell has
-`colspan`/`rowspan`; a code block is `<pre><code class="language-x">`. Loading also reads a GitHub
+`colspan`/`rowspan`; a code block is `<pre><code class="language-x">`; an indented paragraph or heading
+carries `data-pdx-indent="1"`…`"8"`. Loading also reads a GitHub
 task list and the `<pre data-language>` of earlier versions.
 
 The word count is `getWordCount()`. A `value` set from outside after mount replaces the content
@@ -38,8 +39,10 @@ the translatable `rich-text.label` string.
 | `compact` | `bold italic \| link \| undo redo` |
 | `minimal` | `bold italic code` |
 
-`heading` and `list` are menu buttons. `heading` opens H1, H2 and H3; `list` opens bullet, ordered
-and task. Each item runs its own command, and a choice returns the focus to the text. Other names:
+`heading` and `list` are menu buttons. `heading` is one choice among Paragraph and H1–H6 for the
+block at the caret, the current one checked (`menuitemradio`); a block keeps its alignment and indent
+through the change. `list` opens bullet, ordered and task. Each item runs its own command, and a choice
+returns the focus to the text. Other names:
 `code`, `highlight`, `heading1`–`heading3`, `bulletList`, `orderedList`, `taskList`, one button
 each. An unknown name is skipped. `toolbarMode="bubble"` replaces the top bar with a floating one over the
 selection; `toolbar` then says what it offers (`toolbar="bold italic | link"`), and left at `standard`
@@ -59,7 +62,13 @@ theme's colours (text takes a role's `-ink`, a highlight its `-soft` tint), «Re
 `pdx-color-picker` for any other colour. A swatch stores the colour the token computes to, not the
 token, so the HTML shows the same colour on a page without the theme; colours are written as
 `<span style="color:…">` and `<mark style="background-color:…">` and read back from them.
-`subscript` and `superscript` replace each other; `indent` and `outdent` move a list item one level;
+`subscript` and `superscript` replace each other; `indent` and `outdent` move a list item one level, and
+elsewhere a paragraph's or heading's indent, eight steps of `--pdx-space-xl` at most, on the start side
+(the right in a right-to-left editor). Tab indents only in a list: outside one it still moves the focus.
+`codeblock` turns the paragraphs or headings at the caret into a code block, one line each, their marks
+dropped; in a code block it opens the menu of the code's language (Plain text, JavaScript, TypeScript,
+Python, Java, C#, Go, Rust, HTML, CSS, SQL), and `execCommand('toggleCodeBlock')` turns it back into
+paragraphs.
 `clearFormatting` takes the marks off the selection and turns its headings and quotes into paragraphs.
 
 `align` is a menu of one choice among four — start, center, end, justify — for every paragraph and
@@ -123,10 +132,10 @@ with a value is the template engine's work, not the editor's. Both chips are ato
 over them and Backspace deletes one whole. Both are read back from HTML and from a paste; Markdown and
 `output="text"` write them as `@label` and `{{key}}`, and Markdown does not read them back.
 
-A button whose command cannot run where the caret is — `indent` outside a list, `undo` with nothing
-to undo — is `aria-disabled` and stays on the arrow keys' path; a press on it does nothing. Only the
-buttons that toggle a mark carry `aria-pressed`; the `align` menu's items are `menuitemradio`, the
-current one `aria-checked`.
+A button whose command cannot run where the caret is — `outdent` on a paragraph with no indent, `undo`
+with nothing to undo — is `aria-disabled` and stays on the arrow keys' path; a press on it does nothing. Only the
+buttons that toggle a mark carry `aria-pressed`; the `align`, `heading` and code-language menus'
+items are `menuitemradio`, the current one `aria-checked`.
 
 The toolbar is one tab stop: Tab reaches its first button, ←/→ move between buttons (wrapping),
 Home/End jump to the ends (End reaches More when it is shown), Enter/Space run the button, Tab leaves

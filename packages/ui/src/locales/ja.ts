@@ -248,7 +248,7 @@ const ja: UiLocale = {
             greekPsi: 'プシー', greekOmega: 'オメガ',
             noResults: '結果なし',
             linkText: 'テキスト', linkNewTab: '新しいタブで開く', removeLink: 'リンクを削除', imageDecorative: '装飾 (代替テキストなし)', imageWidth: '幅 (px)',
-            imageFromUrl: 'URL から', imageUpload: 'アップロード', imageBrowse: '参照', imageFile: '画像ファイル', imageDrop: 'または画像をここにドロップ', imageFileRequired: '画像ファイルを選択してください', imageUploading: '{name} をアップロード中', cancelUpload: 'アップロードをキャンセル', imageUploadFailed: '{name} をアップロードできませんでした: {reason}', imageTooLarge: '{name} は {size} を超えるため挿入されませんでした', apply: '適用', insert: '挿入', cancel: 'キャンセル', invalidUrl: '有効なアドレスを入力してください',
+            imageFromUrl: 'URL から', paragraph: '段落', plainText: 'プレーンテキスト', codeLanguage: 'コードの言語', imageUpload: 'アップロード', imageBrowse: '参照', imageFile: '画像ファイル', imageDrop: 'または画像をここにドロップ', imageFileRequired: '画像ファイルを選択してください', imageUploading: '{name} をアップロード中', cancelUpload: 'アップロードをキャンセル', imageUploadFailed: '{name} をアップロードできませんでした: {reason}', imageTooLarge: '{name} は {size} を超えるため挿入されませんでした', apply: '適用', insert: '挿入', cancel: 'キャンセル', invalidUrl: '有効なアドレスを入力してください',
             altRequired: '画像の説明を入力するか、装飾として指定してください', invalidWidth: '幅を整数のピクセルで入力してください',
         },
         'search-input': { clear: '検索をクリア', searching: '検索中', placeholder: '検索...' },

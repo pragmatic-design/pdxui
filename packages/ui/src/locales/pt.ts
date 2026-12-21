@@ -249,7 +249,7 @@ const pt: UiLocale = {
             greekPsi: 'psi', greekOmega: 'ômega',
             noResults: 'Nenhum resultado',
             linkText: 'Texto', linkNewTab: 'Abrir em uma nova aba', removeLink: 'Remover o link',
-            imageDecorative: 'Decorativa (sem texto alternativo)', imageWidth: 'Largura (px)', imageFromUrl: 'Da URL', imageUpload: 'Enviar', imageBrowse: 'Procurar', imageFile: 'Arquivo de imagem', imageDrop: 'ou solte uma imagem aqui', imageFileRequired: 'Escolha um arquivo de imagem', imageUploading: 'Enviando {name}', cancelUpload: 'Cancelar envio', imageUploadFailed: 'Não foi possível enviar {name}: {reason}', imageTooLarge: '{name} é maior que {size} e não foi inserida',
+            imageDecorative: 'Decorativa (sem texto alternativo)', imageWidth: 'Largura (px)', imageFromUrl: 'Da URL', paragraph: 'Parágrafo', plainText: 'Texto simples', codeLanguage: 'Linguagem do código', imageUpload: 'Enviar', imageBrowse: 'Procurar', imageFile: 'Arquivo de imagem', imageDrop: 'ou solte uma imagem aqui', imageFileRequired: 'Escolha um arquivo de imagem', imageUploading: 'Enviando {name}', cancelUpload: 'Cancelar envio', imageUploadFailed: 'Não foi possível enviar {name}: {reason}', imageTooLarge: '{name} é maior que {size} e não foi inserida',
             apply: 'Aplicar', insert: 'Inserir', cancel: 'Cancelar', invalidUrl: 'Digite um endereço válido',
             altRequired: 'Descreva a imagem ou marque-a como decorativa', invalidWidth: 'Digite uma largura em pixels inteiros',
         },
