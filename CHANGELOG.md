@@ -641,6 +641,11 @@ semver.
 
 ### Fixes
 
+- In development, content that failed to render and that no `@try` took shows a box in its place,
+  with the component, its file and the message (#1996). A component whose render threw was left
+  empty, and an `@if`, `@else if` or `@switch` branch that threw on a later change was emptied, with
+  only the console saying why. The error is still reported and still reaches `onGlobalError`; a
+  production build draws nothing there and carries none of it.
 - The `pragmatic` themes' card edge and `pdx-app-layout`'s ground have tokens (#1996). The edge
   follows `--pdx-card-accent-width` and `--pdx-card-accent-color`, which also drive
   `.pdx-card-accent`, so `--pdx-card-accent-width: 0` takes it away. The ground is

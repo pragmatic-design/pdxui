@@ -11,6 +11,7 @@ import type { ListEmpty } from './list-empty';
 import { enter, exit, blockAnimation } from './transitions';
 import type { ListAnimation, BlockAnimation } from './transitions';
 import { placePartNode } from './part-nodes';
+import { renderBranch } from './dev-error-box';
 import { isDeferring, deferredBlock } from './deferred-block';
 import type { Dispose } from '../utils/types';
 import { blockDocument } from '../utils/block-document';
@@ -137,8 +138,10 @@ export function followWhen(
     const render = (parent: Node, show: boolean): void => {
         childDispose?.(); // dispose the branch we're replacing
         childDispose = null;
-        const [content, dispose] = collectDisposers(
+        // In development, a branch that throws leaves a box in its place (#1996).
+        const [content, dispose] = renderBranch(
             () => (show ? thenFn() : (elseFn?.() ?? null)),
+            end,
         );
         childDispose = dispose;
         if (content) {
@@ -336,7 +339,8 @@ export function followMatch<T extends string | number>(
         // Render matching case (or default)
         const caseFn = caseFor(cases, key);
         if (caseFn) {
-            const [content, dispose] = collectDisposers(() => caseFn());
+            // In development, a case that throws leaves a box in its place (#1996).
+            const [content, dispose] = renderBranch(caseFn, end);
             childDispose = dispose;
             const nodes = content instanceof DocumentFragment
                 ? Array.from(content.childNodes)

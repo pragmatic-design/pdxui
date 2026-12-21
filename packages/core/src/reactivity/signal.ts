@@ -79,6 +79,18 @@ function resolveRoute(route: ErrorRoute | null | undefined): ErrorHandler | null
     return ownerResolver ? ownerResolver(route) : null;
 }
 
+/**
+ * Where an error raised now goes: the route of the running effect, as the flush reads it when that
+ * effect throws, else the top of the stack. `taken` is whether a boundary takes it; when not, it goes
+ * to the global handlers, and `owner` is the component it came from, if any. What a block reads to
+ * draw its development error box (#1996).
+ */
+export function currentErrorRoute(): { taken: boolean; owner: unknown } {
+    const route = (currentEffect as { __pdx_errh?: ErrorRoute } | null)?.__pdx_errh
+        ?? (errorHandlerStack.length > 0 ? errorHandlerStack[errorHandlerStack.length - 1] : null);
+    return { taken: (resolveRoute(route) ?? getTopErrorHandler()) !== null, owner: route };
+}
+
 /** Get the top error handler (if any). Used by safeHandler to try local boundaries first. */
 export function getTopErrorHandler(): ErrorHandler | null {
     return errorHandlerStack.length > 0 ? resolveRoute(errorHandlerStack[errorHandlerStack.length - 1]) : null;

@@ -601,6 +601,11 @@ calls `onError` too, so a fallback that reads what it set is the markup the clie
 Children a component projects into a `<slot>` inside the block are kept while the fallback shows, and
 a retry puts them back.
 
+An error no `@try` takes is reported to the console and to `onGlobalError`. In development it also
+shows on the page, where the content that failed would be: a box naming the component, its `.pdx`
+file and the message, in place of a component whose render threw, or of the `@if`, `@else if` or
+`@switch` branch that threw when it changed. A production build draws nothing there.
+
 What is thrown is not always an `Error`, so the editor types `e` as `unknown`, as TypeScript types a
 `catch`: say what you expect before reading a member, as above. The error of `@await … @error (e)` is
 the same.
