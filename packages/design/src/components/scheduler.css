@@ -15,13 +15,15 @@ pdx-scheduler {
 }
 
 .pdx-scheduler {
-    --pdx-scheduler-slot-height: 2.25rem;
-    --pdx-scheduler-header-height: 2.5rem;
-    --pdx-scheduler-time-width: 4.5rem;
+    /* The tokens are read here with their defaults, never declared (#1996): a declaration on this inner
+       element hid a value set on pdx-scheduler, on a subtree or at :root. The rules read the private copies. */
+    --_scheduler-slot-height: var(--pdx-scheduler-slot-height, 2.25rem);
+    --_scheduler-header-height: var(--pdx-scheduler-header-height, 2.5rem);
+    --_scheduler-time-width: var(--pdx-scheduler-time-width, 4.5rem);
     /* A week (7 columns and the time) fits about 580px: a page's content column, not a full screen. */
-    --pdx-scheduler-column-min: 4.5rem;
-    --pdx-scheduler-bar-height: 1.5rem;
-    --pdx-scheduler-height: 36rem;
+    --_scheduler-column-min: var(--pdx-scheduler-column-min, 4.5rem);
+    --_scheduler-bar-height: var(--pdx-scheduler-bar-height, 1.5rem);
+    --_scheduler-max-height: var(--pdx-scheduler-height, 36rem);
     display: flex;
     flex-direction: column;
     gap: var(--pdx-space-sm);
@@ -149,13 +151,13 @@ pdx-scheduler {
 
 .pdx-scheduler-grid {
     display: grid;
-    grid-template-columns: var(--pdx-scheduler-time-width) repeat(var(--_scheduler-cols, 1), minmax(var(--pdx-scheduler-column-min), 1fr));
+    grid-template-columns: var(--_scheduler-time-width) repeat(var(--_scheduler-cols, 1), minmax(var(--_scheduler-column-min), 1fr));
     /* The header rows (--_scheduler-heads of them), the all-day row, then one track per slot, every
        one of them: only the slots in view are drawn (#1085), each in its own track, and the tracks of
        the others keep their height. */
-    grid-template-rows: repeat(var(--_scheduler-heads, 1), var(--pdx-scheduler-header-height)) auto repeat(var(--_scheduler-slots, 1), var(--pdx-scheduler-slot-height));
-    grid-auto-rows: var(--pdx-scheduler-slot-height);
-    max-height: var(--pdx-scheduler-height);
+    grid-template-rows: repeat(var(--_scheduler-heads, 1), var(--_scheduler-header-height)) auto repeat(var(--_scheduler-slots, 1), var(--_scheduler-slot-height));
+    grid-auto-rows: var(--_scheduler-slot-height);
+    max-height: var(--_scheduler-max-height);
     overflow: auto;
     /* Its width is its container's, not its columns': a week of 7rem columns scrolls inside a phone
        instead of pushing the page past the screen (measured: 856px of columns in a 390px viewport). */
@@ -183,7 +185,7 @@ pdx-scheduler {
     top: 0;
     left: 0;
     width: 1px;
-    height: var(--pdx-scheduler-slot-height);
+    height: var(--_scheduler-slot-height);
     visibility: hidden;
     pointer-events: none;
 }
@@ -198,7 +200,7 @@ pdx-scheduler {
 }
 
 .pdx-scheduler-head + .pdx-scheduler-head > * {
-    top: var(--pdx-scheduler-header-height);
+    top: var(--_scheduler-header-height);
 }
 
 .pdx-scheduler-header {
@@ -286,7 +288,7 @@ pdx-scheduler {
 .pdx-scheduler-allday,
 .pdx-scheduler-allday-label {
     position: sticky;
-    top: calc(var(--_scheduler-heads, 1) * var(--pdx-scheduler-header-height));
+    top: calc(var(--_scheduler-heads, 1) * var(--_scheduler-header-height));
     z-index: 2;
     background: var(--pdx-color-surface);
     border-bottom: 1px solid var(--pdx-color-border);
@@ -297,7 +299,7 @@ pdx-scheduler {
    background would cover the bar. */
 .pdx-scheduler-allday {
     z-index: calc(3 + var(--_scheduler-cols, 1) - var(--_scheduler-col, 0));
-    min-height: calc(max(1, var(--_scheduler-lanes, 1)) * var(--pdx-scheduler-bar-height) + 4px);
+    min-height: calc(max(1, var(--_scheduler-lanes, 1)) * var(--_scheduler-bar-height) + 4px);
 }
 
 /* Above every all-day cell: they scroll under it sideways. */
@@ -314,10 +316,10 @@ pdx-scheduler {
     /* In slots, as its height is, not in % of the cell: the cell's top border makes its box a pixel
        shorter than a slot, and an event drawn from a slot above the window (#1085), many slots up,
        was off by a pixel a slot. */
-    top: calc(var(--_scheduler-offset, 0) * var(--pdx-scheduler-slot-height) + 1px);
+    top: calc(var(--_scheduler-offset, 0) * var(--_scheduler-slot-height) + 1px);
     left: calc(var(--_scheduler-column, 0) / var(--_scheduler-columns, 1) * 100% + 1px);
     width: calc(var(--_scheduler-span, 1) / var(--_scheduler-columns, 1) * 100% - 3px);
-    height: calc(var(--_scheduler-length, 1) * var(--pdx-scheduler-slot-height) - 2px);
+    height: calc(var(--_scheduler-length, 1) * var(--_scheduler-slot-height) - 2px);
     min-height: 1.25rem;
     box-sizing: border-box;
     overflow: hidden;
@@ -433,10 +435,10 @@ pdx-scheduler {
 }
 
 .pdx-scheduler-bar {
-    top: calc(var(--_scheduler-lane, 0) * var(--pdx-scheduler-bar-height) + 2px);
+    top: calc(var(--_scheduler-lane, 0) * var(--_scheduler-bar-height) + 2px);
     left: 2px;
     width: calc(var(--_scheduler-span, 1) * 100% - 4px);
-    height: calc(var(--pdx-scheduler-bar-height) - 2px);
+    height: calc(var(--_scheduler-bar-height) - 2px);
     min-height: 0;
 }
 
@@ -466,8 +468,8 @@ pdx-scheduler {
     --_scheduler-more-height: 1.25rem;
     /* Narrower than the time grid's: seven days fit a phone (2.5rem each, 280px), their titles cut. */
     grid-template-columns: repeat(var(--_scheduler-cols, 7), minmax(2.5rem, 1fr));
-    grid-template-rows: var(--pdx-scheduler-header-height);
-    grid-auto-rows: minmax(calc(var(--_scheduler-number-height) + var(--_scheduler-lanes, 3) * var(--pdx-scheduler-bar-height) + var(--_scheduler-more-height)), 1fr);
+    grid-template-rows: var(--_scheduler-header-height);
+    grid-auto-rows: minmax(calc(var(--_scheduler-number-height) + var(--_scheduler-lanes, 3) * var(--_scheduler-bar-height) + var(--_scheduler-more-height)), 1fr);
     /* A month is seen whole: its height is its weeks', not the time grid's window onto the hours. */
     max-height: none;
 }
@@ -506,7 +508,7 @@ pdx-scheduler {
 }
 
 .pdx-scheduler-month .pdx-scheduler-bar {
-    top: calc(var(--_scheduler-number-height) + var(--_scheduler-lane, 0) * var(--pdx-scheduler-bar-height));
+    top: calc(var(--_scheduler-number-height) + var(--_scheduler-lane, 0) * var(--_scheduler-bar-height));
 }
 
 /* A timed event of one day: its time and title on a line, the tint on the edge only. */
@@ -645,7 +647,7 @@ pdx-scheduler {
 }
 
 .pdx-scheduler-agenda {
-    max-height: var(--pdx-scheduler-height);
+    max-height: var(--_scheduler-max-height);
     overflow: auto;
     background: var(--pdx-color-surface);
     border: 1px solid var(--pdx-color-border);
@@ -736,18 +738,18 @@ pdx-scheduler {
    to know what is in view. */
 
 .pdx-scheduler-timeline {
-    --pdx-scheduler-lane-height: 2rem;
-    --pdx-scheduler-timeline-column: 5rem;
+    --_scheduler-lane-height: var(--pdx-scheduler-lane-height, 2rem);
+    --_scheduler-timeline-column: var(--pdx-scheduler-timeline-column, 5rem);
     --_scheduler-resource-width: min(11rem, 40cqi);
     /* A column is the token's width, or wider when the period fits: a week fills a wide screen instead
        of leaving it empty on the right. Resolved in the children, where 100cqi is the timeline's width. */
-    --_scheduler-column: max(var(--pdx-scheduler-timeline-column), (100cqi - var(--_scheduler-resource-width)) / var(--_scheduler-cols, 1));
+    --_scheduler-column: max(var(--_scheduler-timeline-column), (100cqi - var(--_scheduler-resource-width)) / var(--_scheduler-cols, 1));
     position: relative;
-    max-height: var(--pdx-scheduler-height);
+    max-height: var(--_scheduler-max-height);
     overflow: auto;
     container-type: inline-size;
     /* A cell focused by the keyboard is scrolled clear of the header row and the resources' column. */
-    scroll-padding-top: var(--pdx-scheduler-header-height);
+    scroll-padding-top: var(--_scheduler-header-height);
     scroll-padding-left: var(--_scheduler-resource-width);
     background: var(--pdx-color-surface);
     border: 1px solid var(--pdx-color-border);
@@ -759,7 +761,7 @@ pdx-scheduler {
     top: 0;
     left: 0;
     width: var(--_scheduler-column);
-    height: var(--pdx-scheduler-lane-height);
+    height: var(--_scheduler-lane-height);
     visibility: hidden;
     pointer-events: none;
 }
@@ -774,7 +776,7 @@ pdx-scheduler {
     position: sticky;
     top: 0;
     z-index: 3;
-    height: var(--pdx-scheduler-header-height);
+    height: var(--_scheduler-header-height);
     background: var(--pdx-color-surface);
     border-bottom: 1px solid var(--pdx-color-border);
 }
@@ -808,7 +810,7 @@ pdx-scheduler {
     top: var(--_scheduler-top, 0);
     left: 0;
     width: 100%;
-    height: calc(var(--_scheduler-lanes, 1) * var(--pdx-scheduler-lane-height));
+    height: calc(var(--_scheduler-lanes, 1) * var(--_scheduler-lane-height));
     border-bottom: 1px solid var(--pdx-color-border);
 }
 
@@ -862,10 +864,10 @@ pdx-scheduler {
 }
 
 .pdx-scheduler-span {
-    top: calc(var(--_scheduler-lane, 0) * var(--pdx-scheduler-lane-height) + 2px);
+    top: calc(var(--_scheduler-lane, 0) * var(--_scheduler-lane-height) + 2px);
     left: calc(var(--_scheduler-from, 0) * var(--_scheduler-column) + 1px);
     width: calc(var(--_scheduler-length, 1) * var(--_scheduler-column) - 3px);
-    height: calc(var(--pdx-scheduler-lane-height) - 4px);
+    height: calc(var(--_scheduler-lane-height) - 4px);
     /* Never narrower than its edge and its button's padding: a short event in a long column still shows. */
     min-width: max(0.5rem, calc(3px + 2 * var(--pdx-space-2xs)));
     min-height: 0;
@@ -1042,7 +1044,7 @@ pdx-scheduler {
 
     /* The timeline's columns share the page's width instead of scrolling past it. */
     .pdx-scheduler-timeline {
-        --pdx-scheduler-timeline-column: 0px;
+        --_scheduler-timeline-column: 0px;
     }
 
     .pdx-scheduler-toolbar > :not([data-part="period"]) {

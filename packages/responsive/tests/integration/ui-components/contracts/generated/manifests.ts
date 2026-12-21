@@ -1593,6 +1593,7 @@ export const scenarioPage: Record<string, string> = {
     "scheduler-agenda": "tier-3c",
     "scheduler-timeline": "tier-3c",
     "scheduler-timeline-many": "tier-3c",
+    "scheduler-tokens": "tier-3c",
     "scheduler-error": "tier-3c",
     "scroll-area-vertical": "tier-6",
     "scroll-spy-basic": "tier-6",
