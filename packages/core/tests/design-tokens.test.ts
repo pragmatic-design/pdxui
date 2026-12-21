@@ -13,7 +13,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { lintTokens, scanCss, unreadTokens, tokensNamedIn, readListed, fontSizeLiterals, lintFontSizes } from '../../design/scripts/lint-tokens.mjs';
 import { generate, renderReference, replaceRegion } from '../../design/scripts/gen-theming-reference.mjs';
-import { foreignTokenReads, lintComponentTokens, componentNames } from '../../design/scripts/component-tokens.mjs';
+import { foreignTokenReads, lintComponentTokens, componentNames, tokenDeclarationsOffHost, lintTokenDeclarations } from '../../design/scripts/component-tokens.mjs';
 import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -420,6 +420,70 @@ describe('a component stylesheet reads only its own tokens and global ones', () 
         const { files: scanned, reads } = lintComponentTokens(DESIGN_SRC, componentNames(REPO));
         expect(scanned, 'nothing was scanned: the assertion below would pass on an empty set').toBeGreaterThan(80);
         expect(reads.map((r: { file: string; token: string; owner: string; line: number }) => `${r.file}:${r.line} reads ${r.token} (${r.owner}'s)`)).toEqual([]);
+    });
+});
+
+// A component token is set "at `:root`, on a subtree, or on the element itself" (#2010). A stylesheet
+// that declares it on an element inside the component, or on a rule heavier than the host, hides the
+// first two: the value set above is inherited, then declared over. #2009 found it in pdx-scheduler, a
+// census found it in seven more. The stylesheet reads the token into a private `--_<name>-*` copy; the
+// host at zero specificity may still declare it for an attribute or a state chosen on that element.
+describe('a component stylesheet never declares its token where a value from above is hidden', () => {
+    // A token's component is the one whose manifest documents it: `--pdx-signature-*` is signature-pad's.
+    const OWNERS = new Map([['--pdx-avatar-size', 'avatar'], ['--pdx-kbd-separator', 'kbd'],
+        ['--pdx-kanban-column-width', 'kanban'], ['--pdx-signature-ink', 'signature-pad']]);
+    const off = (css: string, file = 'components/x.css'): string[] =>
+        tokenDeclarationsOffHost(file, css, OWNERS).map((f: { token: string; selector: string; line: number }) => `${f.line} ${f.token} @ ${f.selector}`);
+
+    it('flags a declaration on the component\'s inner element', () => {
+        expect(off('.pdx-kanban {\n  --pdx-kanban-column-width: 17rem;\n}')).toEqual(['2 --pdx-kanban-column-width @ .pdx-kanban']);
+        expect(off(':where(pdx-kbd):state(symbols) > .pdx-kbd-combo { --pdx-kbd-separator: none; }'))
+            .toEqual(['1 --pdx-kbd-separator @ :where(pdx-kbd):state(symbols) > .pdx-kbd-combo']);
+        // A token that does not carry its component's whole name.
+        expect(off('.pdx-signature-pad { --pdx-signature-ink: black; }')).toHaveLength(1);
+        expect(off(':where(pdx-signature-pad[disabled]) { --pdx-signature-ink: gray; }')).toEqual([]);
+    });
+
+    it('flags a declaration on the host that weighs more than nothing, and one inside an at-rule', () => {
+        expect(off('pdx-avatar[size="xs"] { --pdx-avatar-size: 24px; }')).toHaveLength(1);
+        expect(off(':where(pdx-kbd):state(symbols) { --pdx-kbd-separator: none; }')).toHaveLength(1);
+        expect(off('@media (min-width: 1px) { .pdx-kanban { --pdx-kanban-column-width: 1rem; } }')).toHaveLength(1);
+        // One selector of a list off the host is enough.
+        expect(off(':where(pdx-avatar[size="xs"]), .pdx-avatar { --pdx-avatar-size: 24px; }')).toHaveLength(1);
+    });
+
+    it('control — the host at zero specificity, for an attribute or a state, and a private copy pass', () => {
+        expect(off(':where(pdx-avatar[size="xs"]) { --pdx-avatar-size: 24px; }')).toEqual([]);
+        expect(off(':where(pdx-kbd:state(symbols)) { --pdx-kbd-separator: none; }')).toEqual([]);
+        expect(off('.pdx-kanban { --_kanban-column-width: var(--pdx-kanban-column-width, 17rem); }')).toEqual([]);
+        // Another component's host is not this token's.
+        expect(off(':where(pdx-kbd) { --pdx-avatar-size: 24px; }')).toHaveLength(1);
+    });
+
+    it('reads a nested rule with the selector it applies to, and the parent\'s declarations around it', () => {
+        expect(off('.pdx-kanban { color: red; & .x { --pdx-kanban-column-width: 1rem; } }'))
+            .toEqual(['1 --pdx-kanban-column-width @ :is(.pdx-kanban) .x']);
+        expect(off('.a { .b { color: red; } --pdx-kanban-column-width: 1rem; }')).toEqual(['1 --pdx-kanban-column-width @ .a']);
+        // A host nested in nothing, and a declaration in an at-rule nested in a rule, are the rule's.
+        expect(off('.pdx-kanban { @media (min-width: 1px) { --pdx-kanban-column-width: 1rem; } }')).toEqual(['1 --pdx-kanban-column-width @ .pdx-kanban']);
+    });
+
+    it('control — a theme and tokens.css declare every token', () => {
+        expect(off('.pdx-kanban { --pdx-kanban-column-width: 20rem; }', 'themes/metro.css')).toEqual([]);
+        expect(off(':root { --pdx-avatar-size: initial; }', 'tokens.css')).toEqual([]);
+    });
+
+    it('holds on the design CSS', () => {
+        const { files: scanned, tokens, found } = lintTokenDeclarations(DESIGN_SRC, REPO);
+        expect(scanned, 'nothing was scanned: the assertion below would pass on an empty set').toBeGreaterThan(80);
+        expect(tokens, 'no documented token was found to check').toBeGreaterThan(100);
+        // composition.css turns a theme's hover lift off on a button inside a group (#1086), after the
+        // themes: there a value from above is meant to be hidden.
+        const meant = (f: { file: string; token: string }) => f.file === 'composition.css'
+            && (f.token === '--pdx-button-transform-hover' || f.token === '--pdx-button-shadow-hover');
+        expect(found.filter(meant), 'the exemption below names something that is no longer there').toHaveLength(2);
+        expect(found.filter((f: { file: string; token: string }) => !meant(f))
+            .map((f: { file: string; token: string; selector: string; line: number }) => `${f.file}:${f.line} ${f.token} @ ${f.selector}`)).toEqual([]);
     });
 });
 

@@ -54,10 +54,37 @@ export const kanban: ComponentManifest = {
                 if (!shown()) throw new Error('kanban-error: the error state was not drawn');
                 if (!host.matches(':state(error)')) throw new Error('kanban-error: the host is not :state(error)');`,
         },
+        {
+            // The token is set where the docs say (#2010): on the element and on a subtree. It was declared
+            // on the inner root, which hid both. A board without it is the measure.
+            id: 'kanban-tokens',
+            title: 'Kanban — column width set on the element and on a subtree',
+            html: `<pdx-kanban data-test="board-plain" label="Default" columns='${COLUMNS}' items='${ITEMS}'></pdx-kanban>
+                <pdx-kanban data-test="board-host" label="On the element" style="--pdx-kanban-column-width: 12rem" columns='${COLUMNS}' items='${ITEMS}'></pdx-kanban>
+                <div style="--pdx-kanban-column-width: 12rem"><pdx-kanban data-test="board-subtree" label="On a subtree" columns='${COLUMNS}' items='${ITEMS}'></pdx-kanban></div>`,
+        },
     ],
 
     contracts: {
         scenarios: {
+            'kanban-tokens': {
+                composition: [
+                    {
+                        description: '--pdx-kanban-column-width set on the element or on a subtree sizes the columns',
+                        parent: 'body',
+                        children: {
+                            plain: 'section:not([hidden]) [data-test="board-plain"] [data-column="todo"]',
+                            host: 'section:not([hidden]) [data-test="board-host"] [data-column="todo"]',
+                            subtree: 'section:not([hidden]) [data-test="board-subtree"] [data-column="todo"]',
+                        },
+                        relations: [
+                            { description: 'a width set on the element is narrower than the default', left: 'host.width', op: '<', right: 'plain.width' },
+                            { description: 'a width set on a subtree is narrower than the default', left: 'subtree.width', op: '<', right: 'plain.width' },
+                            { description: 'the element and the subtree give the same column', left: 'host.width', op: '==', right: 'subtree.width', tolerance: 1 },
+                        ],
+                    },
+                ],
+            },
             'kanban-error': {
                 standalone: [
                     { selector: 'section:not([hidden]) [data-test="kanban"] [data-part="error"][role="alert"]',

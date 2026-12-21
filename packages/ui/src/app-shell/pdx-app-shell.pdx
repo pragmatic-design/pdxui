@@ -1,7 +1,7 @@
 <template>
   <div class="pdx-app-shell" data-part="root" :data-side="effectiveCollapsed ? 'collapsed' : 'expanded'" :data-width="room" :data-open="menuOpen ? '' : null"
     @keydown="onShellKey($event)" @click="onShellClick($event)">
-    <pdx-sidebar class="pdx-app-shell-rail" data-part="rail" mini :open="!effectiveCollapsed" :width="300" :collapsed-width="80" :ref="railEl">
+    <pdx-sidebar class="pdx-app-shell-rail" data-part="rail" mini :open="!effectiveCollapsed" :width="railWidth" :collapsed-width="railCollapsedWidth" :ref="railEl">
       <div class="pdx-app-shell-brand" data-part="brand"><slot name="brand"></slot></div>
       <pdx-nav-menu class="pdx-app-shell-nav" data-part="railNav" :label="navName" :items="railItems" :active-key="railActive"
         :collapsed="effectiveCollapsed" chevron="end" actions="overlay" @pdx-select="onSelect($event)" @pdx-toggle="onGroupToggle($event)">
@@ -166,10 +166,19 @@ function px(value: string): number {
   const n = parseFloat(value);
   return value.trim().endsWith('rem') ? n * parseFloat(getComputedStyle(document.documentElement).fontSize) : n;
 }
+// The rail's two widths, `--pdx-app-shell-rail-width` / `-collapsed-width` (#2010): read with the
+// thresholds, from the stylesheet's private copies, which hold the token wherever it is set, or the
+// default. The sidebar sizes the rail from its props; the catalogue starts where the rail ends.
+let railWidth = $signal(300);
+let railCollapsedWidth = $signal(80);
 function measure(root: Element, w: number): void {
   const style = getComputedStyle(root);
-  const next = w >= px(style.getPropertyValue('--pdx-app-shell-wide')) ? 'wide'
-    : w >= px(style.getPropertyValue('--pdx-app-shell-compact')) ? 'medium' : 'narrow';
+  const full = px(style.getPropertyValue('--_app-shell-rail-width'));
+  const mini = px(style.getPropertyValue('--_app-shell-rail-collapsed-width'));
+  if (full > 0) railWidth = full;
+  if (mini > 0) railCollapsedWidth = mini;
+  const next = w >= px(style.getPropertyValue('--_app-shell-wide')) ? 'wide'
+    : w >= px(style.getPropertyValue('--_app-shell-compact')) ? 'medium' : 'narrow';
   if (next === room) return;
   room = next;
   override = null;

@@ -186,6 +186,12 @@ and falls back to a global one, so you restyle one component without touching th
 <pdx-button style="--pdx-button-bg: var(--pdx-color-danger)">Delete</pdx-button>   <!-- one button -->
 ```
 
+Where a component's attribute or state chooses a value for one of its tokens, as `size` does
+`--pdx-avatar-size` or `symbols` does `--pdx-kbd-separator`, the order is: the token set on the
+element, then the attribute, then a value inherited from a section or `:root`, then the default. So
+`<pdx-avatar size="xs">` stays small inside a section that sets a larger avatar, and
+`style="--pdx-avatar-size: 44px"` on that avatar still wins.
+
 A component's page lists its tokens and their defaults. Two were renamed to this convention:
 `--pdx-button-hover-shadow` is `--pdx-button-shadow-hover`, and `--pdx-button-hover-transform` is
 `--pdx-button-transform-hover`; the old names still apply.

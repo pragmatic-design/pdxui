@@ -79,11 +79,33 @@ export const divider: ComponentManifest = {
                     <pdx-divider data-test="div-text">OR</pdx-divider>
                 </div>`,
         },
+        {
+            // Who wins over the line's style (#2010): the token set on the element beats the `variant`
+            // attribute, and the attribute beats a style inherited from a subtree.
+            id: 'divider-style-precedence',
+            title: 'Divider — style set on the element and on a subtree, with and without the variant',
+            html: `
+                <div style="width:300px;--pdx-divider-style:double">
+                    <pdx-divider data-test="div-inherited"></pdx-divider>
+                    <pdx-divider data-test="div-attribute" variant="dashed"></pdx-divider>
+                    <pdx-divider data-test="div-element" variant="dashed" style="--pdx-divider-style:dotted"></pdx-divider>
+                </div>`,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract (universal, every theme) ──
     contracts: {
         scenarios: {
+            'divider-style-precedence': {
+                standalone: [
+                    { selector: 'section:not([hidden]) [data-test="div-inherited"] [data-part="line"]',
+                      description: 'without the variant, a style set on a subtree applies', border: { top: { style: { op: 'is', value: 'double' } } } },
+                    { selector: 'section:not([hidden]) [data-test="div-attribute"] [data-part="line"]',
+                      description: 'variant="dashed" beats a style inherited from a subtree', border: { top: { style: { op: 'is', value: 'dashed' } } } },
+                    { selector: 'section:not([hidden]) [data-test="div-element"] [data-part="line"]',
+                      description: 'a style set on the element beats variant="dashed"', border: { top: { style: { op: 'is', value: 'dotted' } } } },
+                ],
+            },
             'divider-orientation': {
                 standalone: [
                     {

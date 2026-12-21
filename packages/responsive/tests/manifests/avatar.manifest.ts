@@ -85,11 +85,34 @@ export const avatar: ComponentManifest = {
                     <pdx-avatar data-test="av-broken" size="md" name="Ada Lovelace" src="data:image/png;base64,"></pdx-avatar>
                 </div>`,
         },
+        {
+            // Who wins over the size (#2010): the token set on the element beats the `size` attribute, and
+            // the attribute beats a size inherited from a subtree. `size` declares the token on the host at
+            // zero specificity, which is what gives that order.
+            id: 'avatar-size-precedence',
+            title: 'Avatar — size set on the element and on a subtree, with and without the attribute',
+            html: `
+                <div class="row" style="display:flex;align-items:center;gap:12px;--pdx-avatar-size:56px">
+                    <pdx-avatar data-test="av-inherited" name="Ada Lovelace"></pdx-avatar>
+                    <pdx-avatar data-test="av-attribute" size="xs" name="Ada Lovelace"></pdx-avatar>
+                    <pdx-avatar data-test="av-element" size="xs" name="Ada Lovelace" style="--pdx-avatar-size:44px"></pdx-avatar>
+                </div>`,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract (universal, every theme) ──
     contracts: {
         scenarios: {
+            'avatar-size-precedence': {
+                standalone: [
+                    { selector: 'section:not([hidden]) [data-test="av-inherited"] [data-part="root"]',
+                      description: 'without the attribute, a size set on a subtree applies', width: { op: '==', value: 56, tolerance: 0.5 } },
+                    { selector: 'section:not([hidden]) [data-test="av-attribute"] [data-part="root"]',
+                      description: 'size="xs" beats a size inherited from a subtree', width: { op: '==', value: 24, tolerance: 0.5 } },
+                    { selector: 'section:not([hidden]) [data-test="av-element"] [data-part="root"]',
+                      description: 'a size set on the element beats size="xs"', width: { op: '==', value: 44, tolerance: 0.5 } },
+                ],
+            },
             'avatar-broken': {
                 // What a theme selects (#291): the picture failed.
                 states: [

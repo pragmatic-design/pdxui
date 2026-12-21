@@ -42,10 +42,54 @@ export const appShell: ComponentManifest = {
                 + shell(`widths-${w}`).replace('data-test="shell"', `data-test="shell-${w}"`)
                 + '</div>').join(''),
         },
+        {
+            // The tokens are set where the docs say (#2010): on the element and on a subtree. They were
+            // declared on the inner root, which hid both, and the rail's width was fixed in the template:
+            // the token moved the catalogue only. Four wide shells: a plain one, the rail width on the
+            // element and on a subtree, and the `wide` threshold raised past the frame on a subtree.
+            id: 'app-shell-tokens',
+            title: 'App shell — rail width and threshold set on the element and on a subtree',
+            html: [
+                ['plain', '', ''],
+                ['host', '', 'style="--pdx-app-shell-rail-width: 220px"'],
+                ['subtree', '--pdx-app-shell-rail-width: 220px;', ''],
+                ['threshold', '--pdx-app-shell-wide: 1200px;', ''],
+            ].map(([id, wrapper, attrs]) =>
+                `<div style="width: 1100px; --pdx-app-shell-height: 240px; margin-bottom: 8px; ${wrapper}">`
+                + shell(`tokens-${id}`, attrs).replace('data-test="shell"', `data-test="shell-${id}"`)
+                + '</div>').join(''),
+        },
     ],
 
     contracts: {
         scenarios: {
+            'app-shell-tokens': {
+                standalone: [
+                    {
+                        selector: 'section:not([hidden]) [data-test="shell-threshold"] [data-part="rail"]',
+                        description: '--pdx-app-shell-wide set on a subtree past the shell\'s width collapses the rail',
+                        width: { op: '<=', value: 96 },
+                    },
+                ],
+                composition: [
+                    {
+                        description: '--pdx-app-shell-rail-width set on the element or on a subtree sizes the rail',
+                        parent: 'body',
+                        children: {
+                            plain: 'section:not([hidden]) [data-test="shell-plain"] [data-part="rail"]',
+                            host: 'section:not([hidden]) [data-test="shell-host"] [data-part="rail"]',
+                            subtree: 'section:not([hidden]) [data-test="shell-subtree"] [data-part="rail"]',
+                            frame: 'section:not([hidden]) [data-test="shell-host"] [data-part="frame"]',
+                        },
+                        relations: [
+                            { description: 'a rail set on the element is narrower than the default', left: 'host.width', op: '<', right: 'plain.width' },
+                            { description: 'a rail set on a subtree is narrower than the default', left: 'subtree.width', op: '<', right: 'plain.width' },
+                            { description: 'the element and the subtree give the same rail', left: 'host.width', op: '==', right: 'subtree.width', tolerance: 1 },
+                            { description: 'the frame still starts where the narrower rail ends', left: 'frame.left', op: '>=', right: 'host.right', tolerance: 1 },
+                        ],
+                    },
+                ],
+            },
             'app-shell-basic': {
                 standalone: [
                     {

@@ -43,13 +43,15 @@
 /* The separator is its own element between the keys (#1499): a ::before on the second key was inside
    its box, and Ctrl+C read as the keys "Ctrl" and "+C". It is hidden from assistive technology, which
    reads the visually hidden "+" beside it. `--pdx-kbd-separator` chooses the glyph; with `symbols`
-   there is none, as Apple writes ⌘C. */
+   there is none, as Apple writes ⌘C. The `symbols` choice is declared on the host at zero specificity
+   (#2010): it beats a separator inherited from a subtree or :root, and a separator set on the element
+   beats it. On the inner combo it hid the separator set on the element too. */
 .pdx-kbd-sep::before {
     content: var(--pdx-kbd-separator, '+');
     color: var(--pdx-color-muted);
     font-size: var(--pdx-text-xs);
 }
-:where(pdx-kbd):state(symbols) > .pdx-kbd-combo {
+:where(pdx-kbd:state(symbols)) {
     --pdx-kbd-separator: none;
 }
 

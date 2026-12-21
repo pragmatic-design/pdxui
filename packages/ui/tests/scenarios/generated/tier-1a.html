@@ -190,6 +190,15 @@
                 </div>
     </section>
 
+    <section data-scenario="avatar-size-precedence">
+        <h3 class="scenario-caption">Avatar — size set on the element and on a subtree, with and without the attribute</h3>
+        <div class="row" style="display:flex;align-items:center;gap:12px;--pdx-avatar-size:56px">
+                    <pdx-avatar data-test="av-inherited" name="Ada Lovelace"></pdx-avatar>
+                    <pdx-avatar data-test="av-attribute" size="xs" name="Ada Lovelace"></pdx-avatar>
+                    <pdx-avatar data-test="av-element" size="xs" name="Ada Lovelace" style="--pdx-avatar-size:44px"></pdx-avatar>
+                </div>
+    </section>
+
     <section data-scenario="avatar-size-md">
         <h3 class="scenario-caption">pdx-avatar — size="md"</h3>
         <pdx-avatar data-test="variant" size="md"></pdx-avatar>
@@ -654,6 +663,15 @@
                 </div>
     </section>
 
+    <section data-scenario="divider-style-precedence">
+        <h3 class="scenario-caption">Divider — style set on the element and on a subtree, with and without the variant</h3>
+        <div style="width:300px;--pdx-divider-style:double">
+                    <pdx-divider data-test="div-inherited"></pdx-divider>
+                    <pdx-divider data-test="div-attribute" variant="dashed"></pdx-divider>
+                    <pdx-divider data-test="div-element" variant="dashed" style="--pdx-divider-style:dotted"></pdx-divider>
+                </div>
+    </section>
+
     <section data-scenario="divider-variant-solid">
         <h3 class="scenario-caption">pdx-divider — variant="solid"</h3>
         <pdx-divider data-test="variant" variant="solid"></pdx-divider>
@@ -788,6 +806,16 @@
                 </div>
     </section>
 
+    <section data-scenario="kbd-separator-precedence">
+        <h3 class="scenario-caption">Kbd — separator set on the element and on a subtree, with symbols</h3>
+        <div class="row">
+                    <pdx-kbd data-test="kbd-symbols" keys="Cmd+K" symbols></pdx-kbd>
+                    <pdx-kbd data-test="kbd-symbols-host" keys="Cmd+K" symbols style="--pdx-kbd-separator: '·'"></pdx-kbd>
+                    <span style="--pdx-kbd-separator: '·'"><pdx-kbd data-test="kbd-symbols-subtree" keys="Cmd+K" symbols></pdx-kbd></span>
+                    <span style="--pdx-kbd-separator: '·'"><pdx-kbd data-test="kbd-subtree" keys="Ctrl+K"></pdx-kbd></span>
+                </div>
+    </section>
+
     <section data-scenario="kbd-size-md">
         <h3 class="scenario-caption">pdx-kbd — size="md"</h3>
         <pdx-kbd data-test="variant" size="md"></pdx-kbd>
@@ -858,6 +886,15 @@
                     <pdx-spinner data-test="spin-sm" size="sm" label="Loading"></pdx-spinner>
                     <pdx-spinner data-test="spin-md" size="md" label="Loading"></pdx-spinner>
                     <pdx-spinner data-test="spin-lg" size="lg" label="Loading"></pdx-spinner>
+                </div>
+    </section>
+
+    <section data-scenario="spinner-size-precedence">
+        <h3 class="scenario-caption">Spinner — size set on the element and on a subtree, with and without the attribute</h3>
+        <div class="row" style="--pdx-spinner-size:40px">
+                    <pdx-spinner data-test="spin-inherited" variant="spinner" label="Loading"></pdx-spinner>
+                    <pdx-spinner data-test="spin-attribute" variant="spinner" size="sm" label="Loading"></pdx-spinner>
+                    <pdx-spinner data-test="spin-element" variant="spinner" size="sm" label="Loading" style="--pdx-spinner-size:28px"></pdx-spinner>
                 </div>
     </section>
 

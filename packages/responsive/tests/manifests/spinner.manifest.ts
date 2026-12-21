@@ -56,11 +56,33 @@ export const spinner: ComponentManifest = {
                     <pdx-spinner data-test="spin-lg" size="lg" label="Loading"></pdx-spinner>
                 </div>`,
         },
+        {
+            // Who wins over the size (#2010): the token set on the element beats the `size` attribute, and
+            // the attribute beats a size inherited from a subtree. The ring by name: its box is the size.
+            id: 'spinner-size-precedence',
+            title: 'Spinner — size set on the element and on a subtree, with and without the attribute',
+            html: `
+                <div class="row" style="--pdx-spinner-size:40px">
+                    <pdx-spinner data-test="spin-inherited" variant="spinner" label="Loading"></pdx-spinner>
+                    <pdx-spinner data-test="spin-attribute" variant="spinner" size="sm" label="Loading"></pdx-spinner>
+                    <pdx-spinner data-test="spin-element" variant="spinner" size="sm" label="Loading" style="--pdx-spinner-size:28px"></pdx-spinner>
+                </div>`,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract ──
     contracts: {
         scenarios: {
+            'spinner-size-precedence': {
+                standalone: [
+                    { selector: 'section:not([hidden]) [data-test="spin-inherited"] [data-part="indicator"]',
+                      description: 'without the attribute, a size set on a subtree applies', width: { op: '==', value: 40, tolerance: 0.5 } },
+                    { selector: 'section:not([hidden]) [data-test="spin-attribute"] [data-part="indicator"]',
+                      description: 'size="sm" beats a size inherited from a subtree', width: { op: '==', value: 16, tolerance: 0.5 } },
+                    { selector: 'section:not([hidden]) [data-test="spin-element"] [data-part="indicator"]',
+                      description: 'a size set on the element beats size="sm"', width: { op: '==', value: 28, tolerance: 0.5 } },
+                ],
+            },
             'spinner-variants': {
                 standalone: [
                     {
