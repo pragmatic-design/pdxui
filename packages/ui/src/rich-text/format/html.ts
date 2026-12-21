@@ -11,6 +11,7 @@ import { createNode, createText, isText, isInlineNode, inlineAtomText } from '..
 import { parseClipboardHTML, IMAGE_ALIGN } from '../view/clipboard.js';
 import { textAlignStyle } from '../commands/align.js';
 import { storedIndent } from '../model/block-format.js';
+import { storedFontFamily, storedFontSize, storedLineHeight } from '../model/font-format.js';
 import { listTypeAttr } from '../model/list-style.js';
 import { tableMap, hasHeaderRow, cellRole, columnWidths } from '../table/table-map.js';
 import { isColorValue } from '../../shared/sanitize.js';
@@ -122,12 +123,14 @@ function wrapNodeTag(node: DocNode, children: string): string {
 }
 
 /**
- * A paragraph's or heading's format as attributes: its indent as `data-pdx-indent`, which the editor's
- * stylesheet draws and the parser reads back (#1855), then its alignment.
+ * A paragraph's or heading's format as attributes: its indent as `data-pdx-indent` and its line height as
+ * `data-pdx-leading`, which the editor's stylesheet draws and the parser reads back (#1855, #1863), then
+ * its alignment.
  */
 function blockAttrs(attrs: DocNode['attrs']): string {
   const indent = storedIndent(attrs.indent);
-  return (indent ? ` data-pdx-indent="${indent}"` : '') + textAlignStyle(attrs);
+  const leading = storedLineHeight(attrs.lineHeight);
+  return (indent ? ` data-pdx-indent="${indent}"` : '') + (leading ? ` data-pdx-leading="${leading}"` : '') + textAlignStyle(attrs);
 }
 
 function wrapMark(mark: Mark, html: string): string {
@@ -147,6 +150,9 @@ function wrapMark(mark: Mark, html: string): string {
     case 'highlight': return mark.attrs.color && mark.attrs.color !== 'yellow'
       ? `<mark style="background-color:${escapeAttr(mark.attrs.color as string)}">${html}</mark>` : `<mark>${html}</mark>`;
     case 'textColor': return `<span style="color:${escapeAttr(mark.attrs.color as string)}">${html}</span>`;
+    // The theme's sizes and families (#1863): a value outside the list is not written.
+    case 'fontSize': { const size = storedFontSize(mark.attrs.size); return size ? `<span data-pdx-size="${size}">${html}</span>` : html; }
+    case 'fontFamily': { const family = storedFontFamily(mark.attrs.family); return family ? `<span data-pdx-font="${family}">${html}</span>` : html; }
     case 'subscript': return `<sub>${html}</sub>`;
     case 'superscript': return `<sup>${html}</sup>`;
     default: return html;

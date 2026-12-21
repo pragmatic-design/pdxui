@@ -15,7 +15,8 @@ gives back the same document, every attribute kept. Blocks are joined with a new
 done); an image is always `<figure data-pdx-align="left|center|right|full">` around
 `<img src alt title width>`, with a `<figcaption>` when it has a caption; a merged cell has
 `colspan`/`rowspan`; a code block is `<pre><code class="language-x">`; an indented paragraph or heading
-carries `data-pdx-indent="1"`…`"8"`; a list in a style other than discs or numbers carries `type`
+carries `data-pdx-indent="1"`…`"8"`, and one with a line height `data-pdx-leading="tight|normal|loose"`; text in a size or font
+of the theme is `<span data-pdx-size="small|large">` or `<span data-pdx-font="heading|mono">`; a list in a style other than discs or numbers carries `type`
 (`<ul type="circle|square">`, `<ol type="a|A|i|I">`, `listStyle` in the JSON), and a numbered list `start`.
 A paste keeps a list's style from Google Docs' `list-style-type` and from Word's markers. Loading also reads a GitHub
 task list and the `<pre data-language>` of earlier versions.
@@ -36,7 +37,7 @@ the translatable `rich-text.label` string.
 
 | Preset | Buttons |
 |---|---|
-| `full` | `bold italic underline strike subscript superscript \| textColor highlightColor clearFormatting \| heading align list indent outdent quote codeblock \| link image table hr insertSymbol \| undo redo \| find source \| fullscreen print` |
+| `full` | `bold italic underline strike subscript superscript \| textColor highlightColor clearFormatting \| fontSize fontFamily \| heading align lineHeight list indent outdent quote codeblock \| link image table hr insertSymbol \| undo redo \| find source \| fullscreen print shortcuts` |
 | `standard` (default) | `bold italic underline \| textColor highlightColor clearFormatting \| heading list \| link image table \| undo redo \| source` |
 | `compact` | `bold italic \| link \| undo redo` |
 | `minimal` | `bold italic code` |
@@ -89,6 +90,16 @@ right» first). An alignment is written as `style="text-align:center"` (`end`, `
 nothing) and read back; pasted `left`/`right` become start or end by the direction of the text they
 come from. A heading keeps its alignment through a change of level, and Enter carries it to the next
 paragraph. Markdown has no alignment: `toMarkdown` drops it.
+
+`fontSize`, `fontFamily` and `lineHeight` (in `full`) are menus of the theme's values, never free CSS:
+Small, Normal and Large draw `--pdx-text-sm`, the content's size and `--pdx-text-lg`; Default, Heading
+and Monospace draw `--pdx-font-sans`, `--pdx-font-heading` and `--pdx-font-mono`; a paragraph's or
+heading's Default, Tight, Normal and Loose line height draws `--pdx-rt-leading-content` (1.7) or
+`--pdx-rt-leading-tight|normal|loose` (1.25, 1.5, 2), which an app sets from above. The rules that draw
+them are not scoped to the editor, so saved HTML looks the same on any page with the stylesheet. A paste
+maps its sizes against its own normal, the size most of its text is in: 1.2× or more is Large, 0.85× or
+less Small; a monospace family (Consolas, Courier, Menlo, a name with Mono) is Monospace; any other
+family and every line height are dropped.
 
 `link` and Ctrl/Cmd+K open a popover under the selection: the address, the text (the selection's),
 «Open in a new tab», Apply. Inside a link it opens filled in, with «Remove link». An address a link

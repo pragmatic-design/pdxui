@@ -9,8 +9,10 @@ import { createTransaction } from '../state/state.js';
 import { createNode, createText, nodeSize, isText } from '../model/node.js';
 import { selFrom } from '../model/selection.js';
 import { setTextAlign } from '../commands/align.js';
+import { setLineHeight } from '../commands/font.js';
 import type { AttrSpec } from '../model/schema.js';
 import { storedIndent } from '../model/block-format.js';
+import { storedLineHeight } from '../model/font-format.js';
 import { storedListStyle } from '../model/list-style.js';
 import { setParagraph, toggleCodeBlock, indentBlock, outdentBlock } from '../commands/blocks.js';
 
@@ -18,6 +20,8 @@ import { setParagraph, toggleCodeBlock, indentBlock, outdentBlock } from '../com
 const TEXT_ALIGN_ATTR: AttrSpec = { validate: (v) => v === 'center' || v === 'end' || v === 'justify' };
 /** A paragraph's or heading's indent (#1855), 1 to 8; none at 0, so an unindented block's JSON is what it was. */
 const INDENT_ATTR: AttrSpec = { validate: (v) => storedIndent(v) !== undefined };
+/** A paragraph's or heading's line height (#1863), from the list; none is the content's own. */
+const LINE_HEIGHT_ATTR: AttrSpec = { validate: (v) => storedLineHeight(v) !== undefined };
 /** A list's style (#1856), when it is not the kind's default: no attribute draws discs or decimals. */
 const listStyleAttr = (kind: string): AttrSpec => ({ validate: (v) => storedListStyle(kind, v) !== undefined });
 
@@ -28,7 +32,7 @@ export const Paragraph: Extension = {
       content: 'inline*',
       group: 'block',
       marks: '_all',
-      attrs: { textAlign: TEXT_ALIGN_ATTR, indent: INDENT_ATTR },
+      attrs: { textAlign: TEXT_ALIGN_ATTR, indent: INDENT_ATTR, lineHeight: LINE_HEIGHT_ATTR },
     },
   },
   // Back to a paragraph from the heading menu, and the indent buttons (#1855): a list item one level in
@@ -57,6 +61,17 @@ export const TextAlignment: Extension = {
   }),
 };
 
+/** Paragraph and heading line height (#1863): tight, normal or loose, from the editor's tokens. */
+export const LineHeight: Extension = {
+  name: 'lineHeight',
+  commands: () => ({
+    setLineHeightTight: setLineHeight('tight'),
+    setLineHeightNormal: setLineHeight('normal'),
+    setLineHeightLoose: setLineHeight('loose'),
+    unsetLineHeight: setLineHeight(undefined),
+  }),
+};
+
 export const Heading: Extension = {
   name: 'heading',
   nodes: {
@@ -64,7 +79,7 @@ export const Heading: Extension = {
       content: 'inline*',
       group: 'block',
       marks: '_all',
-      attrs: { level: { default: 1, validate: (v) => typeof v === 'number' && v >= 1 && v <= 6 }, textAlign: TEXT_ALIGN_ATTR, indent: INDENT_ATTR },
+      attrs: { level: { default: 1, validate: (v) => typeof v === 'number' && v >= 1 && v <= 6 }, textAlign: TEXT_ALIGN_ATTR, indent: INDENT_ATTR, lineHeight: LINE_HEIGHT_ATTR },
     },
   },
   commands: () => ({

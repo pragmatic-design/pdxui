@@ -20,7 +20,7 @@ export const MEASURED_KINDS: Record<keyof MeasuredElement, 'number' | 'string'> 
     borderTopStyle: 'string', borderRightStyle: 'string', borderBottomStyle: 'string', borderLeftStyle: 'string',
     borderTopColor: 'string', borderRightColor: 'string', borderBottomColor: 'string', borderLeftColor: 'string',
     borderTopLeftRadius: 'number', borderTopRightRadius: 'number', borderBottomRightRadius: 'number', borderBottomLeftRadius: 'number',
-    backgroundColor: 'string', color: 'string', opacity: 'number', fontSize: 'number',
+    backgroundColor: 'string', color: 'string', opacity: 'number', fontSize: 'number', lineHeight: 'number',
     fontFamily: 'string', fontWeight: 'string', letterSpacing: 'string', textTransform: 'string',
     listStyleType: 'string',
     cursor: 'string', display: 'string', minHeight: 'number', maxWidth: 'number', minWidth: 'number',

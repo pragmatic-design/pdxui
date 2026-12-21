@@ -571,7 +571,13 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // so they cannot wait for a chunk. What draws a table — the selected cells, each cell's role and
     // grid place, the column handles — is a chunk loaded when an editor first holds a table: 451.1
     // with it in the entry.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 450.4 },
+    // 450.4 → 452.4 (the owner's standing rule; 452.1 on rebuilt dists here, plus CI's margin): text's
+    // size and font and a block's line height from the theme (#1863) — the closed lists, the marks and
+    // the block attribute in the model, the HTML and the parser, the paste's mapping of sizes and
+    // families, the commands, the three toolbar menus with their strings and two icons. The parser is
+    // synchronous (`setHTML`, `value`, a paste), and so are the menus and their commands: none can wait
+    // for a chunk.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 452.4 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

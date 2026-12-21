@@ -1097,6 +1097,22 @@
                 </div>
     </section>
 
+    <section data-scenario="rich-text-fonts">
+        <h3 class="scenario-caption">Rich text — font size, font and line height from the theme</h3>
+        <p style="margin: 0;">
+                    <span data-test="ref-lg" style="font-size: var(--pdx-text-lg);">Large</span>
+                    <span data-test="ref-sm" style="font-size: var(--pdx-text-sm);">Small</span>
+                    <span data-test="ref-heading" style="font-family: var(--pdx-font-heading);">Heading</span>
+                    <span data-test="ref-mono" style="font-family: var(--pdx-font-mono);">Mono</span>
+                </p>
+                <div style="width: 560px; max-width: 100%;">
+                    <pdx-rich-text data-test="rt-fonts" toolbar="minimal" value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;attrs&quot;:{&quot;lineHeight&quot;:&quot;loose&quot;},&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Loose with &quot;},{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;large&quot;,&quot;marks&quot;:[{&quot;type&quot;:&quot;fontSize&quot;,&quot;attrs&quot;:{&quot;size&quot;:&quot;large&quot;}}]},{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;, &quot;},{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;small&quot;,&quot;marks&quot;:[{&quot;type&quot;:&quot;fontSize&quot;,&quot;attrs&quot;:{&quot;size&quot;:&quot;small&quot;}}]},{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;, &quot;},{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;heading&quot;,&quot;marks&quot;:[{&quot;type&quot;:&quot;fontFamily&quot;,&quot;attrs&quot;:{&quot;family&quot;:&quot;heading&quot;}}]},{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot; and &quot;},{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;mono&quot;,&quot;marks&quot;:[{&quot;type&quot;:&quot;fontFamily&quot;,&quot;attrs&quot;:{&quot;family&quot;:&quot;mono&quot;}}]},{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot; text.&quot;}]},{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;The content's own line height.&quot;}]},{&quot;type&quot;:&quot;paragraph&quot;,&quot;attrs&quot;:{&quot;lineHeight&quot;:&quot;tight&quot;},&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;A tight paragraph.&quot;}]},{&quot;type&quot;:&quot;paragraph&quot;,&quot;attrs&quot;:{&quot;lineHeight&quot;:&quot;normal&quot;},&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;A normal paragraph.&quot;}]},{&quot;type&quot;:&quot;heading&quot;,&quot;attrs&quot;:{&quot;level&quot;:2,&quot;lineHeight&quot;:&quot;loose&quot;},&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;A loose heading&quot;}]}]}" aria-label="Notes"></pdx-rich-text>
+                </div>
+                <div data-test="saved">
+                    <p data-pdx-leading="loose">Saved, loose, <span data-pdx-size="large">large</span> and <span data-pdx-font="mono">mono</span>.</p>
+                </div>
+    </section>
+
     <section data-scenario="rich-text-basic">
         <h3 class="scenario-caption">Rich text — toolbar (top) + contenteditable editor</h3>
         <div style="width: 560px; max-width: 100%;">

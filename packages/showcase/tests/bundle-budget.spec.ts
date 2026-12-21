@@ -886,7 +886,10 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // and pdx-label's "(optional)" are library strings a language pack translates. The validators'
 // English sits with the rules, not in the module that resolves a message, which the entry loads; the
 // development error box is folded out of the build (`renderBranch`), and weighs nothing here.
-const BUDGET_KB = { entry: 38.7, js: 584.5, css: 78.2, blocking: 94.5 };
+// js 584.5 → 584.9 (the owner's standing rule; this machine reads 584.7, entry, css, blocking and the
+// routes within theirs): pdx-rich-text's sizes, fonts and line heights from the theme (#1863), in
+// the rich text's chunk, which no route loads before it paints.
+const BUDGET_KB = { entry: 38.7, js: 584.9, css: 78.2, blocking: 94.5 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

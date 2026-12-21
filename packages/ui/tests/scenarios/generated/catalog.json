@@ -3207,6 +3207,10 @@
           "title": "Rich text — a table with a merged cell and column widths"
         },
         {
+          "id": "rich-text-fonts",
+          "title": "Rich text — font size, font and line height from the theme"
+        },
+        {
           "id": "rich-text-basic",
           "title": "Rich text — toolbar (top) + contenteditable editor"
         },

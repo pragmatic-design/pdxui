@@ -30484,6 +30484,22 @@
             {
               "name": "--pdx-rt-sticky-offset",
               "description": "How far below the top of the window a `sticky-toolbar` stops: the\nheight of the app's fixed header. `0px` by default."
+            },
+            {
+              "name": "--pdx-rt-leading-content",
+              "description": "The line height of the editor's text. `1.7` by default."
+            },
+            {
+              "name": "--pdx-rt-leading-tight",
+              "description": "The line height of a paragraph or heading set to Tight (#1863). `1.25` by default."
+            },
+            {
+              "name": "--pdx-rt-leading-normal",
+              "description": "The line height of a paragraph or heading set to Normal. `1.5` by default."
+            },
+            {
+              "name": "--pdx-rt-leading-loose",
+              "description": "The line height of a paragraph or heading set to Loose. `2` by default."
             }
           ],
           "cssStates": [

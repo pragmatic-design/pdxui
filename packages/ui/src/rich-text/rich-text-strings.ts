@@ -68,6 +68,11 @@ registerComponentStrings('rich-text', {
     colorWarning: 'Warning', colorSuccess: 'Success', colorInfo: 'Info',
     subscript: 'Subscript', superscript: 'Superscript', indent: 'Increase indent', outdent: 'Decrease indent',
     clearFormatting: 'Clear formatting',
+    // Text's size and font and a block's line height, from the theme (#1863): each menu and its choices.
+    fontSize: 'Font size', fontSizeSmall: 'Small', fontSizeNormal: 'Normal', fontSizeLarge: 'Large',
+    fontFamily: 'Font', fontFamilyDefault: 'Default', fontFamilyHeading: 'Heading', fontFamilyMono: 'Monospace',
+    lineHeight: 'Line height', lineHeightDefault: 'Default', lineHeightTight: 'Tight', lineHeightNormal: 'Normal',
+    lineHeightLoose: 'Loose',
     // The find and replace panel (#1864): its name, fields, buttons, and the count of matches.
     find: 'Find', findReplace: 'Find and replace', replaceWith: 'Replace with', findPrevious: 'Previous match',
     findNext: 'Next match', matchCase: 'Match case', wholeWord: 'Whole word', toggleReplace: 'Toggle replace',

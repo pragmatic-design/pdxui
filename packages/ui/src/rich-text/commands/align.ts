@@ -76,7 +76,7 @@ export function setTextAlign(value: TextAlign): CommandFn {
  * position before the first node (0 for the document's content); a node's content begins one past
  * its own position. A caret (from = to) touches the block it is inside.
  */
-function visit(nodes: readonly DocNode[], start: number, from: number, to: number,
+export function visit(nodes: readonly DocNode[], start: number, from: number, to: number,
   f: (node: DocNode) => DocNode): DocNode[] {
   const out: DocNode[] = [];
   let offset = start;

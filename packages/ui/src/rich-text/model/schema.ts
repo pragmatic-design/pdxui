@@ -309,12 +309,12 @@ export function createSchemaNode(schema: Schema, type: string, attrs?: Attrs, co
 export const defaultSchema = defineSchema({
   nodes: {
     doc: { content: 'block+' },
-    // A paragraph's and a heading's alignment (#1698) and indent (#1855): no default, so a block without
-    // either has no attribute.
-    paragraph: { content: 'inline*', group: 'block', marks: '_all', attrs: { textAlign: {}, indent: {} } },
+    // A paragraph's and a heading's alignment (#1698), indent (#1855) and line height (#1863): no default,
+    // so a block without one has no attribute.
+    paragraph: { content: 'inline*', group: 'block', marks: '_all', attrs: { textAlign: {}, indent: {}, lineHeight: {} } },
     heading: {
       content: 'inline*', group: 'block', marks: '_all',
-      attrs: { level: { default: 1, validate: (v) => typeof v === 'number' && v >= 1 && v <= 6 }, textAlign: {}, indent: {} },
+      attrs: { level: { default: 1, validate: (v) => typeof v === 'number' && v >= 1 && v <= 6 }, textAlign: {}, indent: {}, lineHeight: {} },
     },
     blockquote: { content: 'block+', group: 'block' },
     codeBlock: {
@@ -373,6 +373,9 @@ export const defaultSchema = defineSchema({
     },
     highlight: { attrs: { color: { default: 'yellow' } } },
     textColor: { attrs: { color: { default: '' } } },
+    // Text's size and family from the theme's tokens (#1863, model/font-format.ts).
+    fontSize: { attrs: { size: { default: '' } } },
+    fontFamily: { attrs: { family: { default: '' } } },
     subscript: { excludes: 'superscript' },
     superscript: { excludes: 'subscript' },
   },

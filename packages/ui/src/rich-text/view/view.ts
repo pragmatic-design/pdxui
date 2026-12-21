@@ -20,6 +20,7 @@ import { inputRuleContext, type InputRuleContext } from './input-rule-context.js
 import { keyString } from './keys.js';
 import { nearestTextPos } from '../model/text-position.js';
 import { storedIndent } from '../model/block-format.js';
+import { storedFontFamily, storedFontSize, storedLineHeight } from '../model/font-format.js';
 import { storedListStyle } from '../model/list-style.js';
 import { handlePaste, handleDrop, type PasteDetail, type PasteOptions } from './paste.js';
 import { caretAtPoint, DropCaret } from './drop.js';
@@ -853,6 +854,19 @@ export class EditorView {
       case 'textColor': {
         const span = document.createElement('span');
         span.style.color = mark.attrs.color as string;
+        return span;
+      }
+      // The theme's size and family (#1863): the attribute the stylesheet draws, only for a listed value.
+      case 'fontSize': {
+        const span = document.createElement('span');
+        const size = storedFontSize(mark.attrs.size);
+        if (size) span.dataset.pdxSize = size;
+        return span;
+      }
+      case 'fontFamily': {
+        const span = document.createElement('span');
+        const family = storedFontFamily(mark.attrs.family);
+        if (family) span.dataset.pdxFont = family;
         return span;
       }
       case 'subscript': return document.createElement('sub');
@@ -1767,6 +1781,8 @@ function aligned(el: HTMLElement, node: DocNode): HTMLElement {
   if (node.attrs.textAlign) el.style.textAlign = node.attrs.textAlign as string;
   const indent = storedIndent(node.attrs.indent);
   if (indent) el.dataset.pdxIndent = String(indent);
+  const leading = storedLineHeight(node.attrs.lineHeight);
+  if (leading) el.dataset.pdxLeading = leading;
   return el;
 }
 

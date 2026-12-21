@@ -137,12 +137,16 @@ export interface SanitizeOptions {
 /**
  * The editor's own attributes, by name: the element each goes on and the value it must match.
  * `data-pdx-align` is an image's alignment; `data-pdx-indent` a paragraph's or heading's indent (#1855);
+ * `data-pdx-size` and `data-pdx-font` text's size and family, `data-pdx-leading` a block's line height (#1863);
  * `data-language` is read only, from what the editor wrote before #1844 (`<pre data-language="ts">`).
  * A later attribute joins this list, not a new option.
  */
 const EDITOR_ATTRIBUTES: ReadonlyMap<string, { readonly tags: ReadonlySet<string>; readonly value: RegExp }> = new Map([
     ['data-pdx-align', { tags: new Set(['figure']), value: /^(left|center|right|full)$/ }],
     ['data-pdx-indent', { tags: new Set(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6']), value: /^[1-8]$/ }],
+    ['data-pdx-leading', { tags: new Set(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6']), value: /^(tight|normal|loose)$/ }],
+    ['data-pdx-size', { tags: new Set(['span']), value: /^(small|large)$/ }],
+    ['data-pdx-font', { tags: new Set(['span']), value: /^(heading|mono)$/ }],
     ['data-language', { tags: new Set(['pre']), value: /^\w{1,40}$/ }],
 ]);
 
