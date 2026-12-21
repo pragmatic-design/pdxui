@@ -99,12 +99,17 @@ export async function runCheck(cwd: string, resolved: ResolvedConfig, args: Chec
     let propsOf: ((tag: string) => ReadonlySet<string> | null) | undefined;
     // The attributes they read besides their props', for a static one (#1957).
     let attributesOf: ((tag: string) => ReadonlySet<string> | null) | undefined;
+    // The icons the packages publish, and the props that name one, for PDX_UNKNOWN_ICON (#1996).
+    let iconNames: ReadonlySet<string> | undefined;
+    let iconPropsOf: ((tag: string) => ReadonlySet<string> | null) | undefined;
     // The tags a misspelt one may have meant.
     let knownTags: (() => Iterable<string>) | undefined;
     // Where it looked, for the unresolved-component hint.
     let searched: (() => readonly string[]) | undefined;
     // The manifest's enum values, for PDX_INVALID_ENUM_VALUE — the dev server's check.
     let enumValues: ((tag: string, prop: string) => readonly string[] | null) | undefined;
+    // The manifest's boolean props, for PDX_BOOLEAN_PROP_LITERAL (#1996).
+    let booleanPropsOf: ((tag: string) => ReadonlySet<string> | null) | undefined;
     // The manifest's exposed methods, for PDX_COMMAND_UNKNOWN (#140).
     let methodsOf: ((tag: string) => ReadonlySet<string> | null) | undefined;
     // The models components declare, for PDX_TWO_WAY_NOT_MODEL (#124).
@@ -143,9 +148,12 @@ export async function runCheck(cwd: string, resolved: ResolvedConfig, args: Chec
         isKnownTag = (tag: string) => resolver.knownWithoutImport(tag);
         propsOf = (tag: string) => resolver.propsOf(tag);
         attributesOf = (tag: string) => resolver.attributesOf(tag);
+        iconNames = resolver.iconNames();
+        iconPropsOf = (tag: string) => resolver.iconPropsOf(tag);
         knownTags = () => resolver.tags;
         searched = () => resolver.searched;
         enumValues = (tag: string, prop: string) => resolver.enumValues(tag, prop);
+        booleanPropsOf = (tag: string) => resolver.booleanPropsOf(tag);
         methodsOf = (tag: string) => resolver.methodsOf(tag);
         modelsOf = (tag: string) => resolver.modelsOf(tag);
         alphaOf = (tag: string) => resolver.alphaOf(tag);
@@ -188,7 +196,7 @@ export async function runCheck(cwd: string, resolved: ResolvedConfig, args: Chec
                 continue;
             }
 
-            const options = { minLevel, isKnownTag, knownTags, searched, propsOf, attributesOf, enumValues, methodsOf, modelsOf, alphaOf, requiredPropsOf, requiredSlotsOf, eventHeardAbove, design: !!args.design };
+            const options = { minLevel, isKnownTag, knownTags, searched, propsOf, attributesOf, iconNames, iconPropsOf, enumValues, booleanPropsOf, methodsOf, modelsOf, alphaOf, requiredPropsOf, requiredSlotsOf, eventHeardAbove, design: !!args.design };
             let inspected = inspectFile(source, file, options);
             // --fix: apply what can be applied, then report the file as it is AFTER — what is
             // left, re-validated, and what was fixed — so an agent does not have to run again to

@@ -91,6 +91,9 @@ text, anything else as `String(value)` — `interpolationText` in core, used by 
 - A Node, a fragment or an array value is put in as nodes — an array's items one after the other —
   (`bindInterpolation`).
 - An unclosed `{{` stops the compile: `Unclosed interpolation`.
+- Text that shows the braces themselves is written with character references,
+  `&#123;&#123;x&#125;&#125;`, which is static text, or as a string inside an interpolation,
+  `{{ '{{x}}' }}`: both put `{{x}}` in the page. The render-parity table holds both.
 
 #### Examples
 

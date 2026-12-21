@@ -132,4 +132,19 @@ describe('PDX_UNRESOLVED_COMPONENT', () => {
         expect(w!.message).not.toContain('Did you mean');
         expect(w!.fix).toBeUndefined();
     });
+
+    // The app's prefix left out (#1996): `<mail-boxes>` is four letters from `app-mail-boxes`, past the
+    // two edits a misspelling gets, and drew no hint.
+    it('a known tag that is the tag with a prefix before it: the message names it, the fix renames', () => {
+        const src = pdx('<mail-boxes></mail-boxes>', 'let a = $signal(1);');
+        const w = find(validated(src, known('app-mail-boxes', 'pdx-button')), 'PDX_UNRESOLVED_COMPONENT');
+        expect(w!.message).toContain('Did you mean <app-mail-boxes>?');
+        expect(applied(src, w)).toContain('<app-mail-boxes></app-mail-boxes>');
+    });
+
+    it('two prefixes that would fit: no name, no fix', () => {
+        const w = find(validated(pdx('<mail-boxes></mail-boxes>', 'let a = $signal(1);'), known('app-mail-boxes', 'acme-mail-boxes')), 'PDX_UNRESOLVED_COMPONENT');
+        expect(w!.message).not.toContain('Did you mean');
+        expect(w!.fix).toBeUndefined();
+    });
 });

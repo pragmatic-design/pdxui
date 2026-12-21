@@ -82,12 +82,13 @@ let catalogSearchEl = $signal(null);
 let catalogQuery = $signal('');
 
 // Opening lands on the search: the reference opens there, and a list of every entity is found by
-// name faster than by arrows.
+// name faster than by arrows. `immediate`: the panel's module is loaded on its own, and pressed before
+// it lands the element upgrades already open — no change of `open` for the watch to see.
 $watch(open, (isOpen) => {
     if (!isOpen) return;
     catalogQuery = '';
     requestAnimationFrame(() => catalogSearchEl?.focus());
-});
+}, { immediate: true });
 
 /** ArrowDown from the search goes into the list, as it does from a combobox's field. */
 function onCatalogSearchKey(e) {

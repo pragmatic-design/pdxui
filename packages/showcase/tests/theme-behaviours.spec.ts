@@ -55,6 +55,11 @@ test('a nested theme that declares no behaviour gets the default, not its parent
 });
 
 test('a theme switch applies in the same frame, with no attribute to wait for', async ({ page }) => {
+    // The input stylesheet first: /account draws no field of its own, and that sheet can still be on
+    // its way (an idle preload) when the fields above are mounted. Read before it lands, the switch
+    // has no rule to apply and the probe reads `solid` three times (once, in CI). The nested field in
+    // the filled theme says the sheet is in.
+    await expect(page.locator('[data-test="tb-inner"]'), 'the input stylesheet never applied').toHaveCSS('border-top-style', 'none');
     const styles = await page.evaluate(() => {
         const root = document.documentElement;
         const outer = document.querySelector('[data-test="tb-outer"]')!;

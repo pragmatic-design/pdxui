@@ -299,6 +299,15 @@ function locate(w: ValidationWarning, source: string, script?: Region, template?
             const found = template ? re.exec(source.slice(template.from, template.to)) : null;
             return found ? template!.from + found.index + found[1].length : undefined;
         }
+        case 'PDX_BOOLEAN_PROP_LITERAL': {
+            // Match: `<pdx-button> :loading is …` — the tag and the bound name.
+            const m = /^<([\w-]+)> :([\w-]+) /.exec(w.message);
+            if (!m) return undefined;
+            // Match: the binding inside that tag. Groups: [1]=up to the colon.
+            const re = new RegExp(`(<${escape(m[1])}\\b[^>]*?\\s):${escape(m[2])}\\s*=`, 'i');
+            const found = template ? re.exec(source.slice(template.from, template.to)) : null;
+            return found ? template!.from + found.index + found[1].length : undefined;
+        }
         case 'PDX_I18N_UNKNOWN_OPTION': {
             // Match: the key the message names in backticks, written as a key (`numberFormat:`) after
             // the `@i18n` that holds it.

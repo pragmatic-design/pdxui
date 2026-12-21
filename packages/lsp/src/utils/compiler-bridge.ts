@@ -17,8 +17,13 @@ export interface AnalyzeOptions {
     propsOf?: (tag: string) => ReadonlySet<string> | null;
     /** The attributes a component reads besides its props', for the static ones compile() checks (#1957). */
     attributesOf?: (tag: string) => ReadonlySet<string> | null;
+    /** The icons the component packages publish, and the props that name one, for PDX_UNKNOWN_ICON (#1996). */
+    iconNames?: ReadonlySet<string>;
+    iconPropsOf?: (tag: string) => ReadonlySet<string> | null;
     /** The allowed values of enum props, for PDX_INVALID_ENUM_VALUE. */
     enumValues?: (tag: string, prop: string) => readonly string[] | null;
+    /** The props components declare boolean, for PDX_BOOLEAN_PROP_LITERAL. */
+    booleanPropsOf?: (tag: string) => ReadonlySet<string> | null;
     /** The methods library components expose, for PDX_COMMAND_UNKNOWN. */
     methodsOf?: (tag: string) => ReadonlySet<string> | null;
     /** The models components declare, for PDX_TWO_WAY_NOT_MODEL. */
@@ -91,7 +96,7 @@ export function analyzeDocument(source: string, filename: string, options?: Anal
     if (result.descriptor.template) {
         try {
             const listed = new Map(result.warnings.map((w, i) => [`${w.code}: ${w.message}`, i]));
-            for (const w of compile(source, filename, [], undefined, { propsOf: options?.propsOf, attributesOf: options?.attributesOf, enumValues: options?.enumValues, methodsOf: options?.methodsOf, modelsOf: options?.modelsOf, alphaOf: options?.alphaOf, requiredPropsOf: options?.requiredPropsOf, requiredSlotsOf: options?.requiredSlotsOf, eventHeardAbove: options?.eventHeardAbove, applyIgnores: false }).warnings) {
+            for (const w of compile(source, filename, [], undefined, { propsOf: options?.propsOf, attributesOf: options?.attributesOf, iconNames: options?.iconNames, iconPropsOf: options?.iconPropsOf, enumValues: options?.enumValues, booleanPropsOf: options?.booleanPropsOf, methodsOf: options?.methodsOf, modelsOf: options?.modelsOf, alphaOf: options?.alphaOf, requiredPropsOf: options?.requiredPropsOf, requiredSlotsOf: options?.requiredSlotsOf, eventHeardAbove: options?.eventHeardAbove, applyIgnores: false }).warnings) {
                 const key = `${w.code}: ${w.message}`;
                 const at = listed.get(key);
                 if (at !== undefined) { result.warnings[at] = w; continue; }

@@ -14,7 +14,7 @@ export type EnumLookup = (tag: string, prop: string) => readonly string[] | null
 const kebabToCamel = (s: string): string => s.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
 
 /** Every piece of markup in the template, from every branch of every block. */
-function markupOf(nodes: TemplateNode[]): string {
+export function markupOf(nodes: TemplateNode[]): string {
     let out = '';
     const walk = (list: TemplateNode[] | undefined): void => {
         for (const node of list ?? []) {

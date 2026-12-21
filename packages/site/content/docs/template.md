@@ -32,6 +32,14 @@ A value that is already markup is put in as markup: an element (`{{ icon }}`, wh
 `Node`), a fragment, or an array of them, one after the other. Both builds do it through
 `bindInterpolation`, which also follows the value when it changes.
 
+To show the braces themselves, as in a page that explains a template, escape them, or write them as a
+string inside an interpolation. Both of these print `{{ name }}`:
+
+```pdx
+<p>&#123;&#123; name &#125;&#125;</p>
+<p>{{ '{{ name }}' }}</p>
+```
+
 ### Whitespace
 
 Whitespace at the start and the end of an element's content, and of a block's, is not rendered:

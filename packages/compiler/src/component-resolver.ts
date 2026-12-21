@@ -57,6 +57,8 @@ export class ComponentResolver {
     private props = new Map<string, Set<string>>();
     /** tag → the props whose value names an icon (`iconName` in the manifest). */
     private iconProps = new Map<string, Set<string>>();
+    /** tag → the props declared `boolean` in the manifest. */
+    private booleanProps = new Map<string, Set<string>>();
     /** tag → the methods the component exposes (manifest members of kind `method`). */
     private methods = new Map<string, Set<string>>();
     /** tag → the attributes a manifest component reads (#1957): see `attributesOf`. */
@@ -78,6 +80,8 @@ export class ComponentResolver {
     private listeners = new ProjectListeners();
     /** The icons a component package publishes one module each (`./icons/*`): name → import path. */
     private icons = new Map<string, string>();
+    /** `icons`' names, as `iconNames` hands them out. Icons are only ever added, so a size that matches is current. */
+    private iconNameSet: Set<string> | null = null;
     /** The module that owns the icon map and exports `defineIcons` (`./icon/icon-map`), from the package that publishes the icons. */
     private iconDefinerPath: string | null = null;
     private uiLocalesPath: string | null = null;
@@ -362,6 +366,14 @@ export class ComponentResolver {
         return this.listeners.heardAbove(event, tag, this.projectComponents().map(c => c.file));
     }
 
+    /**
+     * The props of a manifest component declared `boolean`, by declared (camelCase) name: what
+     * PDX_BOOLEAN_PROP_LITERAL checks a bound literal against (#1996). Null for a tag with none.
+     */
+    booleanPropsOf(tag: string): ReadonlySet<string> | null {
+        return this.booleanProps.get(tag) ?? null;
+    }
+
     /** The props of a manifest component whose value names an icon, by declared (camelCase) name. */
     iconPropsOf(tag: string): ReadonlySet<string> | null {
         return this.iconProps.get(tag) ?? null;
@@ -373,6 +385,13 @@ export class ComponentResolver {
      */
     iconImport(name: string): string | null {
         return this.icons.get(name) ?? null;
+    }
+
+    /** The names of the icons the component packages publish, what PDX_UNKNOWN_ICON checks a literal name against (#1996). */
+    iconNames(): ReadonlySet<string> {
+        // Asked once per compiled file: built once, and again only after a package adds icons.
+        if (this.iconNameSet?.size !== this.icons.size) this.iconNameSet = new Set(this.icons.keys());
+        return this.iconNameSet;
     }
 
     /**
@@ -480,6 +499,7 @@ export class ComponentResolver {
             const propEnums = new Map<string, string[]>();
             const settable = new Set<string>();
             const iconProps = new Set<string>();
+            const booleans = new Set<string>();
             const methods = new Set<string>();
             const required = new Set<string>();
             for (const member of decl.members || []) {
@@ -489,11 +509,13 @@ export class ComponentResolver {
                 if (!member.readonly) settable.add(member.name);
                 if (member.required) required.add(member.name);
                 if (member.iconName) iconProps.add(member.name);
+                if (member.type?.text === 'boolean') booleans.add(member.name);
                 const vals = parseEnumUnion(member.type?.text);
                 if (vals) propEnums.set(member.name, vals);
             }
             if (propEnums.size) this.enums.set(decl.tagName, propEnums);
             if (iconProps.size) this.iconProps.set(decl.tagName, iconProps);
+            if (booleans.size) this.booleanProps.set(decl.tagName, booleans);
             if (required.size) this.libraryRequired.set(decl.tagName, required);
             // The models the component declares (#124), as the manifest generator lists them.
             if (decl.models && decl.models.length > 0) this.libraryModels.set(decl.tagName, new Set(decl.models));

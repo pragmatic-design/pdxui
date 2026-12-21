@@ -34,8 +34,13 @@ export interface InspectOptions {
     propsOf?: (tag: string) => ReadonlySet<string> | null;
     /** The attributes a component reads besides its props', for a static one (#1957). */
     attributesOf?: (tag: string) => ReadonlySet<string> | null;
+    /** The icons the component packages publish, and the props that name one, for PDX_UNKNOWN_ICON (#1996). */
+    iconNames?: ReadonlySet<string>;
+    iconPropsOf?: (tag: string) => ReadonlySet<string> | null;
     /** The allowed values of enum props, for PDX_INVALID_ENUM_VALUE. */
     enumValues?: (tag: string, prop: string) => readonly string[] | null;
+    /** The props components declare boolean, for PDX_BOOLEAN_PROP_LITERAL. */
+    booleanPropsOf?: (tag: string) => ReadonlySet<string> | null;
     /** The methods library components expose, for PDX_COMMAND_UNKNOWN. */
     methodsOf?: (tag: string) => ReadonlySet<string> | null;
     /** The models components declare, for PDX_TWO_WAY_NOT_MODEL. */
@@ -107,7 +112,7 @@ export function inspectFile(source: string, file: string, options: InspectOption
     if (!validated.some((w) => w.code === 'PDX_RAW_INTERPOLATION_IN_BINDING')) {
         // Exemptions are applied below, once, to everything: compile() would apply them to its part only.
         const compiled = compile(source, file, [], (src, from) => readFileSync(resolvePath(dirname(from), src), 'utf-8'), {
-            propsOf: options.propsOf, attributesOf: options.attributesOf, enumValues: options.enumValues, methodsOf: options.methodsOf, modelsOf: options.modelsOf, alphaOf: options.alphaOf, requiredPropsOf: options.requiredPropsOf, requiredSlotsOf: options.requiredSlotsOf, applyIgnores: false,
+            propsOf: options.propsOf, attributesOf: options.attributesOf, iconNames: options.iconNames, iconPropsOf: options.iconPropsOf, enumValues: options.enumValues, booleanPropsOf: options.booleanPropsOf, methodsOf: options.methodsOf, modelsOf: options.modelsOf, alphaOf: options.alphaOf, requiredPropsOf: options.requiredPropsOf, requiredSlotsOf: options.requiredSlotsOf, applyIgnores: false,
             // compile() knows the tag the file registers, which a listener above it is not written on.
             eventHeardAbove: options.eventHeardAbove,
         });

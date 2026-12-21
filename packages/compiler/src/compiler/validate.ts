@@ -481,7 +481,7 @@ export function validate(
         const selfDefined = selfDefinedTags([analysis.body,
             ...analysis.lifecycle.onMount, ...analysis.lifecycle.onDestroy, ...analysis.effects].join('\n'));
         for (const tag of findComponentTags(ast).filter(t => !options.isKnownTag!(t) && !selfDefined.has(t))) {
-            const meant = options.knownTags ? onlyNear(tag, options.knownTags(), 2) : undefined;
+            const meant = options.knownTags ? onlyNear(tag, options.knownTags(), 2) ?? withPrefix(tag, options.knownTags()) : undefined;
             warnings.push({
                 code: 'PDX_UNRESOLVED_COMPONENT',
                 severity: 'warn',
@@ -667,6 +667,21 @@ export function validate(
 }
 
 // ─── AST Helpers ──────────────────────────────────────────────────
+
+/**
+ * The one known tag that is `tag` with a prefix before it — `<mail-boxes>` for `app-mail-boxes` — or
+ * undefined when none is, or two are (#1996). A left-out prefix is more edits away than a misspelling
+ * is given, and drew no hint.
+ */
+function withPrefix(tag: string, known: Iterable<string>): string | undefined {
+    let found: string | undefined;
+    for (const k of known) {
+        if (!k.endsWith(`-${tag}`) || k.length === tag.length + 1) continue;
+        if (found) return undefined;
+        found = k;
+    }
+    return found;
+}
 
 function checkEmptyLoops(ast: TemplateNode[], warnings: ValidationWarning[]): void {
     for (const node of ast) {

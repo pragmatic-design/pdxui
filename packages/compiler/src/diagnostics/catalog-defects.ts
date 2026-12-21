@@ -547,7 +547,7 @@ export const DEFECTS: Record<string, DiagnosticEntry> = {
         severity: 'warn', category: 'defect', fixable: true,
         summary: 'A custom-element tag that no component package and no project component defines.',
         explanation: 'The custom element is never registered: it renders as an empty unknown element, with no console error. Component packages are the dependencies whose package.json declares `customElements` (@pdxui/ui and @pdxui/router among them); project components are the .pdx files under `src/`, `pages/` and `pdx({ components })`. The hint lists what was searched.',
-        fix: 'Check the spelling — when one known tag is within 2 edits the message names it, and the fix renames the tag; otherwise add the package that defines it to package.json, or import the module that registers it.',
+        fix: 'Check the spelling — when one known tag is within 2 edits, or is the tag with a prefix before it (`<mail-boxes>` for `app-mail-boxes`), the message names it, and the fix renames the tag; otherwise add the package that defines it to package.json, or import the module that registers it.',
         reproducedIn: `${T}diagnostic-channel.test.ts`,
     },
     PDX_RUNTIME_CLASS: {
@@ -561,8 +561,22 @@ export const DEFECTS: Record<string, DiagnosticEntry> = {
         severity: 'warn', category: 'defect', fixable: true,
         summary: 'A bound name, or a static attribute, the component does not declare as a prop.',
         explanation: 'The value lands on an element property nothing reads. A static attribute is read by nothing either: the component reads an attribute into a prop by the prop\'s lowercase name or its kebab-case form (`max-items`), and besides those only the attributes its manifest lists, a form-associated element\'s `name` and `form`, and those its stylesheet selects (`pdx-row[gap]`). Global attributes, `aria-*`, `data-*` and `slot` are every element\'s.',
-        fix: 'Use the declared prop — the hint names the closest one. The fix renames it when one declared prop is within 2 edits.',
+        fix: 'Use the declared prop — the hint names the closest one. The fix renames it when one declared prop is within 2 edits. `label` on a form control that has none points to `pdx-form-field`, whose label a field shows.',
         reproducedIn: `${T}bound-prop-names.test.ts`,
+    },
+    PDX_UNKNOWN_ICON: {
+        severity: 'warn', category: 'defect',
+        summary: 'A literal icon name the pragmatic set does not publish.',
+        explanation: 'A `<pdx-icon name="…">` of the pragmatic set, or the static value of a component prop that names an icon (`<pdx-fab icon="…">`), imports nothing and draws an empty icon. A bound name arrives at run time and is not checked; an icon of another set (`set="lucide"`) is not this set\'s.',
+        fix: 'Use a name of the set — the hint names up to three near it, by spelling or by a shared word (`refresh-cw` → `refresh`, `rotate-cw`). `getPragmaticIconNames()` from `@pdxui/ui/icon/pragmatic-icons` lists them all.',
+        reproducedIn: `${T}unknown-icon.test.ts`,
+    },
+    PDX_BOOLEAN_PROP_LITERAL: {
+        severity: 'warn', category: 'defect',
+        summary: 'A string or number literal bound to a prop the component declares `boolean`.',
+        explanation: 'A bound value reaches the prop as it is: `:loading="\'false\'"` is a non-empty string, so the prop is true and the button shows its spinner; `:loading="0"` is false. Only a literal is checked: an expression\'s value is not known at compile time, and a static attribute (`loading`) is the prop\'s presence.',
+        fix: 'Bind `true` or `false`, or an expression that gives one (`:loading="saving"`).',
+        reproducedIn: `${T}boolean-prop-literals.test.ts`,
     },
     PDX_PROP_NAME_CASE: {
         severity: 'warn', category: 'defect', fixable: true,
