@@ -3321,6 +3321,10 @@
           "title": "Scheduler — A day of 500 resources"
         },
         {
+          "id": "scheduler-tokens",
+          "title": "Scheduler — slot height set on the element and on a subtree"
+        },
+        {
           "id": "scheduler-error",
           "title": "Scheduler — the load failed"
         }

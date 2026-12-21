@@ -130,6 +130,15 @@ export const scheduler: ComponentManifest = {
             html: `<pdx-scheduler data-test="scheduler" label="Fleet" view="timeline" timeline-scale="day" ${CALENDAR} resources='${MANY}' events='${MANY_EVENTS}'></pdx-scheduler>`,
         },
         {
+            // The tokens are set where the docs say (#1996): on the element and on a subtree. They were
+            // declared on the inner root, which hid both. A scheduler without them is the measure.
+            id: 'scheduler-tokens',
+            title: 'Scheduler — slot height set on the element and on a subtree',
+            html: `<pdx-scheduler data-test="sched-default" label="Default" view="day" ${FIXED}></pdx-scheduler>
+                <pdx-scheduler data-test="sched-host" label="On the element" view="day" style="--pdx-scheduler-slot-height: 3rem" ${FIXED}></pdx-scheduler>
+                <div style="--pdx-scheduler-slot-height: 3rem"><pdx-scheduler data-test="sched-subtree" label="On a subtree" view="day" ${FIXED}></pdx-scheduler></div>`,
+        },
+        {
             // A failed load (#1916): the app sets load-error; the toolbar stays, the alert is in the view's place.
             id: 'scheduler-error',
             title: 'Scheduler — the load failed',
@@ -193,6 +202,24 @@ export const scheduler: ComponentManifest = {
                             { description: 'a two-hour event is taller than a half-hour one', left: 'review.height', op: '>', right: 'standup.height' },
                             { description: 'two overlapping events fit in one day column', left: 'call.right', op: '<=', right: 'tuesday.right', tolerance: 1 },
                             { description: 'Call starts lower than Review: an hour later', left: 'call.top', op: '>', right: 'review.top' },
+                        ],
+                    },
+                ],
+            },
+            'scheduler-tokens': {
+                composition: [
+                    {
+                        description: '--pdx-scheduler-slot-height set on the element or on a subtree sizes the slots',
+                        parent: 'body',
+                        children: {
+                            plain: 'section:not([hidden]) [data-test="sched-default"] [data-part="slot"][data-row="1"][data-col="0"]',
+                            host: 'section:not([hidden]) [data-test="sched-host"] [data-part="slot"][data-row="1"][data-col="0"]',
+                            subtree: 'section:not([hidden]) [data-test="sched-subtree"] [data-part="slot"][data-row="1"][data-col="0"]',
+                        },
+                        relations: [
+                            { description: 'a slot set on the element is taller than the default', left: 'host.height', op: '>', right: 'plain.height' },
+                            { description: 'a slot set on a subtree is taller than the default', left: 'subtree.height', op: '>', right: 'plain.height' },
+                            { description: 'the element and the subtree give the same slot', left: 'host.height', op: '==', right: 'subtree.height', tolerance: 1 },
                         ],
                     },
                 ],

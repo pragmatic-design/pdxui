@@ -11,7 +11,7 @@ repeated, exported.
 - Bind `::events`: the scheduler writes `events` itself after every change the app allowed. Refuse a change
   in its `before-*` (`before-move`, `before-resize`, `before-create`, `before-save`, `before-remove`,
   `before-import`) with `preventDefault()`, never by putting the old array back afterwards.
-- Load by period: `period-change` gives the view's `start` and `end`; fetch those events and set `events`.
+- Load by period: `period-change` gives the view's `start` and `end`, once at mount and then at each move; fetch those events and set `events`.
 - A series is one event with `rrule` (FREQ, INTERVAL, COUNT, UNTIL, BYDAY, BYMONTHDAY, BYMONTH, WKST) and
   `exdate`; an override is its own event with `seriesId` and `recurrenceId`. A drawn occurrence's `id` is
   the scheduler's (`<series>::<start>`), not one of `events`. `scope` on `before-move` / `before-resize`

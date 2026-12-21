@@ -180,14 +180,19 @@ function setupSwipe() {
   let startX = 0, startY = 0, dragging = false;
 
   function onPointerDown(e: PointerEvent) {
-    // Only swipe from edge area (first 20px of the drawer edge)
-    const rect = drawerEl!.getBoundingClientRect();
-    const edgeThreshold = 30;
     const isHorizontal = pos === 'left' || pos === 'right';
     if (isHorizontal) {
+      // A side drawer swipes from its inner edge, the 30px facing the page.
+      const rect = drawerEl!.getBoundingClientRect();
+      const edgeThreshold = 30;
       const edgeX = pos === 'left' ? rect.right - edgeThreshold : rect.left + edgeThreshold;
       if (pos === 'left' && e.clientX < edgeX) return;
       if (pos === 'right' && e.clientX > edgeX) return;
+    } else {
+      // A top or bottom drawer swipes from its own header only (#1996): a touch in a field or a list
+      // that scrolls is the reader's, not a drag of the panel.
+      const header = (e.target as Element | null)?.closest?.('[data-part="header"]');
+      if (!header || header.parentElement !== drawerEl) return;
     }
     startX = e.clientX;
     startY = e.clientY;
@@ -215,13 +220,13 @@ function setupSwipe() {
     drawerEl!.style.transition = '';
     drawerEl!.style.transform = '';
 
-    const dx = Math.abs(e.clientX - startX);
-    const dy = Math.abs(e.clientY - startY);
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
     const threshold = 100;
-    const isHorizontal = pos === 'left' || pos === 'right';
-    const swipeDistance = isHorizontal ? dx : dy;
+    // How far the panel went toward its own edge (#1996): a swipe away from it never closes.
+    const towardEdge = pos === 'right' ? dx : pos === 'left' ? -dx : pos === 'bottom' ? dy : -dy;
 
-    if (swipeDistance > threshold) close();
+    if (towardEdge > threshold) close();
   }
 
   drawerEl.addEventListener('pointerdown', onPointerDown);

@@ -31071,7 +31071,7 @@
               "type": {
                 "text": "CustomEvent"
               },
-              "description": "The period on screen changed, by the bar, the keyboard, or a day opened from the month or the year.",
+              "description": "The period on screen: once at mount, then each time it changes, by the bar, the keyboard, or a day opened from the month or the year.",
               "detail": "{ view: 'day' | 'week' | 'days' | 'month' | 'year' | 'agenda' | 'timeline'; start: string; end: string }"
             },
             {

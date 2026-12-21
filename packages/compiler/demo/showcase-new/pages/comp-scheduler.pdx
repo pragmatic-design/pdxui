@@ -74,7 +74,7 @@
         <div class="opt-header"><span>Name</span><span>Detail</span><span>Description</span></div>
         <div class="opt-row"><code>event-open</code><span>{ event }</span><span>An event was clicked, or Enter pressed on it</span></div>
         <div class="opt-row"><code>slot-open</code><span>{ start, end, resource, allDay }</span><span>An empty slot or day of the month was clicked, or Enter pressed on it; times are ISO instants</span></div>
-        <div class="opt-row"><code>period-change</code><span>{ view, start, end }</span><span>The period on screen changed: load its events</span></div>
+        <div class="opt-row"><code>period-change</code><span>{ view, start, end }</span><span>The period on screen, at mount and on each move: load its events</span></div>
         <div class="opt-row"><span><code>before-move</code> / <code>move</code></span><span>{ event, from, to, conflicts, scope? }</span><span>An event dragged to another time, day or resource: asked first (<code>preventDefault()</code> refuses), then done. For an occurrence of a series <code>scope</code> is <code>'occurrence'</code>, an override is written; set it to <code>'series'</code> to move the series</span></div>
         <div class="opt-row"><span><code>before-resize</code> / <code>resize</code></span><span>{ event, edge, from, to, conflicts, scope? }</span><span>An edge dragged: asked first, then done; <code>scope</code> as for a move</span></div>
         <div class="opt-row"><code>before-create</code><span>{ start, end, resource, allDay, conflicts }</span><span>A drag over empty slots is about to create an event; refusable</span></div>

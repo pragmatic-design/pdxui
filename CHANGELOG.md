@@ -641,6 +641,15 @@ semver.
 
 ### Fixes
 
+- `pdx-scheduler` emits `period-change` once at mount, with the view and the range it shows (#1996). It
+  fired only when the period moved, so an app that loads its events by period had nothing to load the
+  first one from. A listener added right after the element is appended hears it too.
+- `pdx-scheduler`'s tokens (`--pdx-scheduler-slot-height` and the rest) apply when set on the element,
+  on a subtree or at `:root`, as documented (#1996). The stylesheet declared them on the scheduler's
+  inner root, which hid every value set above it.
+- A `top` or `bottom` `pdx-drawer` starts swipe-to-close only from its header, and every drawer closes
+  only on a swipe toward its own edge (#1996). A touch anywhere in the panel, a field under the
+  on-screen keyboard included, dragged it, and a swipe away from the edge closed it too.
 - `pdx-checkbox-group` takes its value as an array as well as comma-separated, and answers in the
   shape it was given (#1996). An array threw `val.split is not a function`, though the group's form
   value was an array already.

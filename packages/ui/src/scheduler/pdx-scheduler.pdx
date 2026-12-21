@@ -249,7 +249,7 @@ type Range = { start: string; end: string; resource?: string | string[] };
 @event 'event-open': { event: SchedulerEvent };
 /** An empty slot or day was clicked, or Enter pressed on it: its start and end (ISO, UTC), its resource, and whether it is a whole day. */
 @event 'slot-open': { start: string; end: string; resource: string | null; allDay: boolean };
-/** The period on screen changed, by the bar, the keyboard, or a day opened from the month or the year. */
+/** The period on screen: once at mount, then each time it changes, by the bar, the keyboard, or a day opened from the month or the year. */
 @event 'period-change': { view: 'day' | 'week' | 'days' | 'month' | 'year' | 'agenda' | 'timeline'; start: string; end: string };
 /** A file went out, from the bar's menu or a method: its format and how many events it holds. (Not `export`, a reserved word, #1130.) */
 @event exported: { format: 'csv' | 'xlsx' | 'ics'; count: number };
@@ -1026,6 +1026,13 @@ const pressOutside = (e: PointerEvent) => {
   if (selection) dropSelection();
 };
 onMount(() => {
+  // The first period, said once (#1996): an app that loads events by period loads the first one from
+  // the same handler. In a microtask, so a listener added right after the element is appended hears
+  // it too. Not announced: nothing moved.
+  queueMicrotask(() => {
+    const r = viewRange(view, refDate, rangeOptions);
+    periodChange({ view, start: r.start, end: r.end });
+  });
   clock = setInterval(() => { now = Date.now(); }, 60_000);
   document.addEventListener('pointerdown', pressOutside, true);
   // Kept for good, non-passive: a finger that lifted an event drags it instead of scrolling (part 11b).
