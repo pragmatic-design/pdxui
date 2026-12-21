@@ -82,9 +82,10 @@ const DONE: Row[] = [
         tag: 'pdx-rich-text',
         model: 'value',
         // fullscreen and printing: the toolbar's fullscreen and print buttons (#1868). over-limit and
-        // the count: a text longer than `maxlength`, and the `show-count` count (#1865).
+        // the count: a text longer than `maxlength`, and the `show-count` count (#1865). upload: the line
+        // that shows a pasted image uploading through the `provider` (#1712).
         states: ['readonly', 'fullscreen', 'printing', 'over-limit'],
-        parts: ['toolbar', 'field', 'input', 'count'],
+        parts: ['toolbar', 'field', 'input', 'count', 'upload'],
     },
     {
         tag: 'pdx-json-editor',

@@ -262,7 +262,7 @@ const cs: UiLocale = {
             greekPsi: 'psí', greekOmega: 'omega',
             noResults: 'Žádné výsledky',
             linkText: 'Text', linkNewTab: 'Otevřít na nové kartě', removeLink: 'Odebrat odkaz',
-            imageDecorative: 'Dekorativní (bez alternativního textu)', imageWidth: 'Šířka (px)', imageFromUrl: 'Z adresy URL',
+            imageDecorative: 'Dekorativní (bez alternativního textu)', imageWidth: 'Šířka (px)', imageFromUrl: 'Z adresy URL', imageUpload: 'Nahrát', imageBrowse: 'Procházet', imageFile: 'Soubor obrázku', imageDrop: 'nebo sem přetáhněte obrázek', imageFileRequired: 'Vyberte soubor obrázku', imageUploading: 'Nahrávání {name}', cancelUpload: 'Zrušit nahrávání', imageUploadFailed: 'Soubor {name} se nepodařilo nahrát: {reason}', imageTooLarge: '{name} je větší než {size} a nebyl vložen',
             apply: 'Použít', insert: 'Vložit', cancel: 'Zrušit', invalidUrl: 'Zadejte platnou adresu',
             altRequired: 'Popište obrázek, nebo ho označte jako dekorativní', invalidWidth: 'Zadejte šířku v celých pixelech',
         },

@@ -19,7 +19,8 @@ import { domSelectionPoints, sameDOMSelection, type DOMSelectionPoints } from '.
 import { inputRuleContext, type InputRuleContext } from './input-rule-context.js';
 import { keyString } from './keys.js';
 import { nearestTextPos } from '../model/text-position.js';
-import { handlePaste, type PasteDetail } from './paste.js';
+import { handlePaste, handleDrop, type PasteDetail, type PasteOptions } from './paste.js';
+import { caretAtPoint, DropCaret } from './drop.js';
 import { clearPlainPaste, takePlainPaste } from './plain-paste-flag.js';
 import { characterCount } from '../model/character-count.js';
 import { toHTML } from '../format/html.js';
@@ -42,6 +43,8 @@ function attrsShallowEq(a: Record<string, unknown> | undefined, b: Record<string
 }
 import { joinBlockAfterContainer } from '../commands/join.js';
 import type { ExtensionContext } from '../state/plugin.js';
+import type { FileProvider } from '../../shared/file-provider';
+import type { TrackedPos } from './image-files.js';
 
 // ── Editor View ───────────────────────────────────────────────────
 
@@ -78,6 +81,16 @@ export interface EditorViewConfig extends EditorStateConfig {
    * left, and false cancels the paste.
    */
   onPaste?: (detail: PasteDetail) => boolean;
+  /**
+   * Where images are kept (#1712), read when one is inserted: with it a pasted or dropped image file is
+   * uploaded and the image popover has Upload and Browse; without it a pasted image goes in as data.
+   */
+  fileProvider?: () => FileProvider | null;
+  /**
+   * The line that shows a pasted image uploading (#1712), the component's `upload` part. Without it the
+   * view puts its own after the editing frame the first time one uploads.
+   */
+  uploadLine?: HTMLElement;
 }
 
 /** The view of each editing element: what reaches an extension is the element, and a panel opened from its shortcut needs the view. */
@@ -106,6 +119,14 @@ export class EditorView {
   private writtenDOMSelection: DOMSelectionPoints | null = null;
   /** The image being dragged inside the editor, from its dragstart to its drop or dragend. */
   private draggedImageNode: DocNode | null = null;
+  /** The editor's own text being dragged (#1853), from its dragstart to its drop or dragend: a move. */
+  private draggedText: { from: Pos; to: Pos; content: readonly DocNode[] } | null = null;
+  /** The line at the drop point while something is dragged over the text (#1853), made on the first. */
+  private dropCaret: DropCaret | null = null;
+  /** Positions carried through every transaction until released: where a pasted image will go (#1712). */
+  private readonly tracked = new Set<{ pos: Pos }>();
+  /** What runs when the view is destroyed, besides its own teardown. */
+  private readonly destroyHooks: (() => void)[] = [];
 
   constructor(config: EditorViewConfig) {
     this.config = config;
@@ -174,6 +195,42 @@ export class EditorView {
 
   // ── Public API ──────────────────────────────────────────────
 
+  /** Where images are kept, read now (#1712); null without one. */
+  get fileProvider(): FileProvider | null {
+    return this.config.fileProvider?.() ?? null;
+  }
+
+  /**
+   * `pos`, carried through every edit until released: an upload that ends later inserts where its paste
+   * was, after whatever was typed meanwhile (#1712).
+   */
+  trackPos(pos: Pos): TrackedPos {
+    const entry = { pos };
+    this.tracked.add(entry);
+    return {
+      get pos() { return entry.pos; },
+      release: () => { this.tracked.delete(entry); },
+    };
+  }
+
+  /** The line under the editing frame that shows uploads: the component's, or one made here once. */
+  get uploadLine(): HTMLElement {
+    if (this.config.uploadLine) return this.config.uploadLine;
+    const line = document.createElement('div');
+    line.className = 'pdx-rt-upload';
+    line.setAttribute('role', 'status');
+    line.hidden = true;
+    this.dom.after(line);
+    this.config.uploadLine = line;
+    this.onDestroy(() => line.remove());
+    return line;
+  }
+
+  /** Run `fn` when the view is destroyed: a panel or a line it put beside the editor goes with it. */
+  onDestroy(fn: () => void): void {
+    this.destroyHooks.push(fn);
+  }
+
   /** Create a new transaction */
   createTransaction(): EditorTransaction {
     return createTransaction(this.state);
@@ -206,6 +263,9 @@ export class EditorView {
 
     // Detect doc change (either via steps or via history replacement)
     const docActuallyChanged = this.state.doc !== prevState.doc;
+
+    // A tracked position follows the edit's steps; a document swapped whole has none, and keeps it.
+    if (docActuallyChanged) for (const t of this.tracked) t.pos = tr.mapping.map(t.pos, -1);
 
     // Synchronous DOM update
     if (docActuallyChanged) {
@@ -356,6 +416,8 @@ export class EditorView {
     }
     for (const [t, f] of this._docListeners) document.removeEventListener(t, f);
     this._docListeners = [];
+    for (const fn of this.destroyHooks.splice(0)) fn();
+    this.tracked.clear();
     this.composition.destroy();
     this.domObserver.destroy();
     this.contentDOM.removeAttribute('contenteditable');
@@ -605,6 +667,24 @@ export class EditorView {
           });
           toolbar.appendChild(btn);
         }
+        // The text alternative (#1712): a pasted image has none until it is given here.
+        const altBtn = document.createElement('button');
+        altBtn.type = 'button';
+        altBtn.dataset.action = 'alt';
+        const altName = uiString('rich-text', 'imageAlt');
+        altBtn.textContent = altName;
+        altBtn.setAttribute('aria-label', altName);
+        altBtn.classList.add('pdx-rt-image-align-btn', 'pdx-rt-image-alt');
+        // Said on the button when the image has none, so it is seen before it is read out.
+        if (node.attrs.alt == null) altBtn.classList.add('pdx-rt-image-alt-missing');
+        altBtn.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          void import('./image-popover.js').then(({ openAltPopover }) => openAltPopover(
+            this, (node.attrs.alt as string | null) ?? null, (alt) => this.updateImageAttr(node, { alt }),
+          ));
+        });
+        toolbar.appendChild(altBtn);
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
         delBtn.replaceChildren(glyphElement(GLYPH_CLOSE));
@@ -984,6 +1064,16 @@ export class EditorView {
       onFocus: () => this.handleFocus(),
       onBlur: () => this.handleBlur(),
       onDrop: (e) => this.handleDrop(e),
+      onDragOver: (e) => this.handleDragOver(e),
+      // Leaving for a child of the text is still over it: the next dragover places the line.
+      onDragLeave: (e) => {
+        if (!(e.relatedTarget instanceof Node && this.contentDOM.contains(e.relatedTarget))) this.dropCaret?.hide();
+      },
+      onDragStart: (e) => this.handleDragStart(e),
+      onDragEnd: () => {
+        this.draggedText = null;
+        this.dropCaret?.hide();
+      },
     };
   }
 
@@ -1267,9 +1357,36 @@ export class EditorView {
     // arrives before the queued selectionchange, and would land on the previous caret.
     if (!this.composition.isComposing) this.handleSelectionChange();
     const plain = takePlainPaste(this.contentDOM) || this.config.pasteMode?.() === 'plain';
-    handlePaste(this, e, {
+    handlePaste(this, e, this.pasteOptions(plain));
+  }
+
+  /** How a paste or a drop goes in: the editor's direction, its limit, `pdx-paste`, its image files. */
+  private pasteOptions(plain: boolean): PasteOptions {
+    return {
       dir: editorDirection(this), plain, onPaste: this.config.onPaste, maxLength: this.config.maxLength?.() ?? 0,
-    });
+      onImageFiles: (files) => this.insertImageFiles(files, selFrom(this.state.selection)),
+    };
+  }
+
+  /** The document position under a viewport point (#1853), or null outside the text. */
+  posAtPoint(x: number, y: number): Pos | null {
+    const point = caretAtPoint(x, y);
+    if (!point || !this.contentDOM.contains(point.node)) return null;
+    return this.domToPos(point.node, point.offset);
+  }
+
+  /** The editor's own text being dragged (#1853): a drop of it inside the editor is a move. */
+  get textDrag(): { from: Pos; to: Pos; content: readonly DocNode[] } | null {
+    return this.draggedText;
+  }
+
+  /**
+   * Pasted or dropped image files go in after the block holding `at` (#1712): uploaded when there is a
+   * provider, inline otherwise. The module that does it loads with the first image.
+   */
+  insertImageFiles(files: readonly File[], at: Pos): void {
+    const tracked = this.trackPos(at);
+    void import('./image-files.js').then(({ insertImageFiles }) => insertImageFiles(this, files, tracked));
   }
 
   /** When pressing Enter on an empty line inside a wrapper (blockquote, list),
@@ -1453,18 +1570,58 @@ export class EditorView {
     }
   }
 
+  /**
+   * A drop on the text (#1853): one of the editor's images moves after the block under the point, as
+   * it always did; anything else goes through the paste's pipeline at the drop point (`paste.ts`), the
+   * editor's own text as a move. The DOM observer has prevented the browser's own drop.
+   */
   private handleDrop(e: DragEvent): void {
-    const draggedNode = this.draggedImageNode;
-    if (!draggedNode || e.dataTransfer?.getData('text/plain') !== '__pdx-image-drag__') return;
+    this.dropCaret?.hide();
+    if (this.draggedImageNode && e.dataTransfer?.getData('text/plain') === '__pdx-image-drag__') {
+      this.moveImage(e, this.draggedImageNode);
+      return;
+    }
+    handleDrop(this, e, this.pasteOptions(this.config.pasteMode?.() === 'plain'));
+    this.draggedText = null;
+  }
 
-    e.preventDefault();
+  /** While something is dragged over the text (#1853), the line at the point it would land. */
+  private handleDragOver(e: DragEvent): void {
+    // An image moves between blocks, not into the text: a caret in a line would say otherwise.
+    if (this.draggedImageNode) return;
+    const point = caretAtPoint(e.clientX, e.clientY);
+    if (!point || !this.contentDOM.contains(point.node)) {
+      this.dropCaret?.hide();
+      return;
+    }
+    if (!this.dropCaret) {
+      const caret = new DropCaret(this.contentDOM.parentElement ?? this.contentDOM);
+      this.dropCaret = caret;
+      this.onDestroy(() => caret.destroy());
+    }
+    this.dropCaret.show(point);
+  }
 
-    // Find drop target position from mouse coordinates
-    const dropPos = this.domToPos(
-      document.caretRangeFromPoint?.(e.clientX, e.clientY)?.startContainer ?? this.contentDOM,
-      document.caretRangeFromPoint?.(e.clientX, e.clientY)?.startOffset ?? 0,
-    );
+  /**
+   * A drag of the selected text (#1853): it carries the text as a copy would, for a drop anywhere,
+   * and a drop of it back in this editor is a move. An image's drag is its own (`moveImage`).
+   */
+  private handleDragStart(e: DragEvent): void {
+    if (this.draggedImageNode) return;
+    if (!this.composition.isComposing) this.handleSelectionChange();
+    const from = selFrom(this.state.selection);
+    const to = selTo(this.state.selection);
+    if (from === to) return;
+    const content = sliceBetween(this.state.doc, from, to).content;
+    e.dataTransfer?.setData('text/html', toHTML(content));
+    e.dataTransfer?.setData('text/plain', content.map(n => textContent(n)).join('\n'));
+    if (e.dataTransfer) e.dataTransfer.effectAllowed = 'copyMove';
+    this.draggedText = { from, to, content };
+  }
 
+  /** One of the editor's images, dropped: it moves after the block under the point. */
+  private moveImage(e: DragEvent, draggedNode: DocNode): void {
+    const dropPos = this.posAtPoint(e.clientX, e.clientY);
     if (dropPos === null) return;
 
     // Remove image from old position, insert at new position

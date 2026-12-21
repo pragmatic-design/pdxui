@@ -262,6 +262,43 @@
   outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
+/* ── Images through a file provider (#1712) ────────────────────────
+   Upload's drop zone, a dashed area under the file field; and Browse, pdx-file-manager as a picker
+   inside the popover, which widens to hold it and scrolls the picker's list, not the page. */
+.pdx-rt-image-drop {
+  padding: var(--pdx-space-md);
+  border: 1px dashed var(--pdx-color-border);
+  border-radius: var(--pdx-radius-md);
+  color: var(--pdx-color-muted);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.pdx-rt-image-drop.pdx-rt-image-drop-over {
+  border-color: var(--pdx-color-primary);
+  background: var(--pdx-color-primary-soft);
+  color: var(--pdx-color-text);
+}
+/* Where a drop lands (#1853): a caret of the line's height at the point, while something is dragged
+   over the text. Placed in the viewport by the view; it never takes the pointer from the text. */
+.pdx-rt-drop-caret {
+  position: fixed;
+  z-index: 10;
+  width: 2px;
+  margin-inline-start: -1px;
+  border-radius: 1px;
+  background: var(--pdx-color-primary);
+  pointer-events: none;
+}
+.pdx-rt-drop-caret[hidden] { display: none; }
+.pdx-rt-popover:has(.pdx-rt-image-browse) .pdx-popover-float {
+  width: min(36rem, calc(100vw - 2 * var(--pdx-space-md)));
+}
+.pdx-rt-image-browse {
+  display: block;
+  height: 16rem;
+  margin-block-end: var(--pdx-space-sm);
+}
+
 /* ── Symbol panel (#1866) ──────────────────────────────────────────
    The search, the Symbols and Emoji tabs, and a grid of characters per group. The tab panel
    scrolls inside the popover, which stays the size of the link popover. */
@@ -447,6 +484,35 @@
 
 pdx-rich-text:state(over-limit) > .pdx-rt-count {
   color: var(--pdx-color-danger-ink);
+}
+
+/* A pasted or dropped image uploading (#1712): a row per file under the text, its name, its
+   progress and Cancel. Hidden while nothing uploads. */
+.pdx-rt-upload {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pdx-space-2xs);
+  padding: var(--pdx-space-2xs) var(--pdx-space-lg);
+  font-size: var(--pdx-text-xs);
+  color: var(--pdx-color-muted);
+}
+.pdx-rt-upload[hidden] { display: none; }
+.pdx-rt-upload-row {
+  display: flex;
+  align-items: center;
+  gap: var(--pdx-space-sm);
+}
+.pdx-rt-upload-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pdx-rt-upload-progress {
+  flex: 1 1 6rem;
+  max-width: 12rem;
+  height: 4px;
+  accent-color: var(--pdx-color-primary);
 }
 
 .pdx-rt-content {
@@ -711,6 +777,19 @@ pdx-rich-text:state(readonly) .pdx-rt-content { cursor: default; user-select: te
 
 .pdx-rt-image-align-btn:hover { background: var(--pdx-color-surface-hover, oklch(from var(--pdx-color-text) l c h / 0.08)); }
 .pdx-rt-image-align-btn.pdx-rt-active { background: oklch(from var(--pdx-color-primary) l c h / 0.12); color: var(--pdx-color-primary-ink); }
+/* The text alternative (#1712): a word, not a glyph, so as wide as it needs. An image with none says
+   so on the button, in the warning ink with a dashed edge, before a screen reader reads it out empty. */
+.pdx-rt-image-align-btn.pdx-rt-image-alt {
+  width: auto;
+  padding-inline: var(--pdx-space-xs);
+  font-size: var(--pdx-text-xs);
+  white-space: nowrap;
+}
+.pdx-rt-image-alt.pdx-rt-image-alt-missing {
+  color: var(--pdx-color-warning-ink);
+  outline: 1px dashed currentColor;
+  outline-offset: -2px;
+}
 .pdx-rt-image-del { color: oklch(0.55 0.2 25); }
 .pdx-rt-image-del:hover { background: oklch(0.55 0.2 25 / 0.1); }
 

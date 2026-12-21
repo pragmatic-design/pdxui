@@ -27,6 +27,9 @@
     <!-- ═══ Paste ═══ -->
     <app-demo-comp-rich-text-paste class="demo-section"></app-demo-comp-rich-text-paste>
 
+    <!-- ═══ Images through a file provider ═══ -->
+    <app-demo-comp-rich-text-images class="demo-section"></app-demo-comp-rich-text-images>
+
     <!-- ═══ Character count and limit ═══ -->
     <app-demo-comp-rich-text-count class="demo-section"></app-demo-comp-rich-text-count>
 
@@ -95,6 +98,7 @@
         <div class="opt-row"><code>paste-mode</code><span>string</span><span>"formatted"</span><span>formatted, plain: every paste as text</span></div>
         <div class="opt-row"><code>maxlength</code><span>number</span><span>0</span><span>Most characters; typing stops and a paste is cut at it, past it the form is <code>tooLong</code>. 0 is no limit</span></div>
         <div class="opt-row"><code>show-count</code><span>boolean</span><span>false</span><span>The count under the text, <code>N/max</code> or <code>N</code></span></div>
+        <div class="opt-row"><code>provider</code><span>FileProvider | null</span><span>null</span><span>Where images are kept, set as a property: Upload and Browse in the image popover, a pasted image uploaded to <code>/images</code></span></div>
         <div class="opt-row"><code>readonly</code><span>boolean</span><span>false</span><span>Read-only mode</span></div>
         <div class="opt-row"><code>height</code><span>string</span><span>"auto"</span><span>Editor height (CSS value)</span></div>
         <div class="opt-row"><code>min-height</code><span>string</span><span>"120px"</span><span>Minimum height</span></div>
@@ -125,6 +129,7 @@
         <div class="opt-row"><code>[data-part="toolbar"]</code><span></span><span></span><span>The formatting toolbar</span></div>
         <div class="opt-row"><code>[data-part="field"] / [data-part="input"]</code><span></span><span></span><span>The frame around the text, the editing area (<code>role="textbox"</code>)</span></div>
         <div class="opt-row"><code>[data-part="count"]</code><span></span><span></span><span>The character count, with <code>show-count</code></span></div>
+        <div class="opt-row"><code>[data-part="upload"]</code><span></span><span></span><span>The line under the text while a pasted image uploads, <code>role="status"</code>, with its progress and Cancel</span></div>
       </div>
     </section>
 

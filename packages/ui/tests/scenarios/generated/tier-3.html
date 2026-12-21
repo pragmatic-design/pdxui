@@ -335,6 +335,25 @@
                 form.querySelector('[name="src"]').value = 'https://example.com/cat.png';
                 form.requestSubmit();
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); },
+        "rich-text-image-upload": async function () { 
+                const el = document.querySelector('section:not([hidden]) [data-test="rt-upload"]');
+                el.provider = {
+                    async list() { return { entries: [] }; },
+                    async stat(path) { return { path, name: '', kind: 'folder' }; },
+                    async createFolder() {}, async rename() {}, async move() {}, async remove() {},
+                    async upload() { throw new Error('not in a scenario'); },
+                    async download() { return new Blob(); },
+                };
+                const trigger = el.querySelector('.pdx-rt-toolbar-btn[data-panel="image"]');
+                if (trigger) trigger.click();
+                let tab = null;
+                while (!(tab = [...document.querySelectorAll('.pdx-rt-image-popover [role="tab"]')].find(t => t.textContent === 'Upload'))) {
+                    await new Promise(r => requestAnimationFrame(r));
+                }
+                tab.click();
+                const form = document.querySelector('.pdx-rt-image-upload');
+                form.requestSubmit();
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); },
         "rich-text-find": async function () { 
                 const content = document.querySelector('section:not([hidden]) [data-test="rt-find"] .pdx-rt-content');
                 content.focus();
@@ -1164,6 +1183,18 @@
         <div style="width: 560px; max-width: 100%; min-height: 460px;">
                     <pdx-rich-text
                         data-test="rt-image"
+                        toolbar="bold link image"
+                        value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Hello world&quot;}]}]}"
+                        aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>
+    </section>
+
+    <section data-scenario="rich-text-image-upload">
+        <h3 class="scenario-caption">Rich text — the image popover with a provider, Upload with nothing chosen</h3>
+        <div style="width: 560px; max-width: 100%; min-height: 520px;">
+                    <pdx-rich-text
+                        data-test="rt-upload"
                         toolbar="bold link image"
                         value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Hello world&quot;}]}]}"
                         aria-label="Article body"

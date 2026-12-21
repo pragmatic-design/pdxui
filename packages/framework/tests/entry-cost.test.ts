@@ -543,7 +543,15 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // lists made lists (#1847), the seams and empty paragraphs around a paste dropped (#1848). The
     // parse is synchronous inside the paste event, so the cleanup cannot wait for a first use without
     // making a paste asynchronous.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 442.5 },
+    // 442.5 → 444.2 (the owner's standing rule; 443.9 on rebuilt dists here and in CI, plus CI's
+    // margin): pdx-rich-text's images through a file provider (#1712) and drops (#1853). What waits
+    // for a first use already does: the upload, the Upload and Browse tabs and the alt popover are
+    // chunks. What stays is synchronous by nature: the positions a pending upload is mapped through
+    // on every transaction, the `provider` prop and the upload line, the image's Alt text button, and
+    // the drop — the drop's data is readable only inside the drop event, and a drag's own text is set
+    // in its dragstart. The line shown during a drag was weighed as a chunk of its own: 0.1 KB off this
+    // entry, not worth a request on the first drag.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 444.2 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

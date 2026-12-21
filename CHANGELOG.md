@@ -11,6 +11,21 @@ semver.
 
 ### Features
 
+- `<pdx-rich-text>` takes a drop where it is dropped (#1853). Text, HTML or files dragged in from
+  another application or another part of the page go in at the drop point through the paste's
+  pipeline: `pdx-paste` fires first and may cancel it, the content is cleaned as a paste is, and an
+  image file is uploaded through the `provider`. Before, a drop did nothing. A line shows where it
+  will land while it is dragged over the text, and text selected in the editor and dragged inside
+  it moves, in one undo step.
+- `<pdx-rich-text>` keeps images through a file provider (#1712). With `:provider`, the
+  `FileProvider` pdx-file-manager takes, the image popover offers Upload (a file field and a drop
+  zone) and Browse (pdx-file-manager as a single picker of images) beside the address, and a pasted
+  image file is uploaded to `/images` and loads from the URL the provider gives. While it uploads,
+  the new `upload` part shows its progress and a Cancel button; it goes in where it was pasted, even
+  after text typed above it, and a failed upload is said in a toast. Without a provider a pasted
+  image still goes in as a `data:` URL, now up to 1 MB: a larger one is refused instead of bloating
+  the document. A pasted image no longer takes its file name as its alt text, which a screen reader
+  would read out; the image's toolbar has «Alt text» to give one, or mark it decorative.
 - `<pdx-form>` takes its save, `:save="values => http.post(…)"` (#1888). The save runs through the
   form's own submit: when it rejects with a body that names fields, as a 422's `{ errors: { email:
   ['Taken'] } }`, each message lands on its field, and `pdx-submit-error` fires; when it resolves,

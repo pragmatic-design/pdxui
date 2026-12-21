@@ -251,7 +251,7 @@ const de: UiLocale = {
             greekPsi: 'Psi', greekOmega: 'Omega',
             noResults: 'Keine Ergebnisse',
             linkText: 'Text', linkNewTab: 'In neuem Tab öffnen', removeLink: 'Link entfernen',
-            imageDecorative: 'Dekorativ (kein Alternativtext)', imageWidth: 'Breite (px)', imageFromUrl: 'Von URL',
+            imageDecorative: 'Dekorativ (kein Alternativtext)', imageWidth: 'Breite (px)', imageFromUrl: 'Von URL', imageUpload: 'Hochladen', imageBrowse: 'Durchsuchen', imageFile: 'Bilddatei', imageDrop: 'oder ein Bild hierher ziehen', imageFileRequired: 'Wählen Sie eine Bilddatei', imageUploading: '{name} wird hochgeladen', cancelUpload: 'Hochladen abbrechen', imageUploadFailed: '{name} konnte nicht hochgeladen werden: {reason}', imageTooLarge: '{name} ist größer als {size} und wurde nicht eingefügt',
             apply: 'Übernehmen', insert: 'Einfügen', cancel: 'Abbrechen', invalidUrl: 'Geben Sie eine gültige Adresse ein',
             altRequired: 'Beschreiben Sie das Bild oder markieren Sie es als dekorativ',
             invalidWidth: 'Geben Sie eine Breite in ganzen Pixeln ein',

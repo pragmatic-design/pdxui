@@ -39,6 +39,12 @@ registerComponentStrings('rich-text', {
     linkUrl: 'Link URL', linkText: 'Text', linkNewTab: 'Open in a new tab', removeLink: 'Remove link',
     imageUrl: 'Image URL', imageAlt: 'Alt text', imageDecorative: 'Decorative (no alt text)',
     imageWidth: 'Width (px)', imageFromUrl: 'From URL',
+    // Images through a file provider (#1712): the popover's two tabs, the upload's file field and drop
+    // zone, the line under the editing area while a pasted image uploads, and why one was not inserted.
+    // {name} is the file's name, {reason} what the provider said, {size} the largest image kept inline.
+    imageUpload: 'Upload', imageBrowse: 'Browse', imageFile: 'Image file', imageDrop: 'or drop an image here',
+    imageFileRequired: 'Choose an image file', imageUploading: 'Uploading {name}', cancelUpload: 'Cancel upload',
+    imageUploadFailed: 'Could not upload {name}: {reason}', imageTooLarge: '{name} is larger than {size} and was not inserted',
     apply: 'Apply', insert: 'Insert', cancel: 'Cancel',
     invalidUrl: 'Enter a valid address', altRequired: 'Describe the image, or mark it decorative',
     invalidWidth: 'Enter a width in whole pixels',

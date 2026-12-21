@@ -249,7 +249,7 @@ const es: UiLocale = {
             greekPsi: 'psi', greekOmega: 'omega',
             noResults: 'Sin resultados',
             linkText: 'Texto', linkNewTab: 'Abrir en una pestaña nueva', removeLink: 'Quitar el enlace',
-            imageDecorative: 'Decorativa (sin texto alternativo)', imageWidth: 'Ancho (px)', imageFromUrl: 'Desde URL',
+            imageDecorative: 'Decorativa (sin texto alternativo)', imageWidth: 'Ancho (px)', imageFromUrl: 'Desde URL', imageUpload: 'Subir', imageBrowse: 'Examinar', imageFile: 'Archivo de imagen', imageDrop: 'o suelta una imagen aquí', imageFileRequired: 'Elige un archivo de imagen', imageUploading: 'Subiendo {name}', cancelUpload: 'Cancelar la subida', imageUploadFailed: 'No se pudo subir {name}: {reason}', imageTooLarge: '{name} supera {size} y no se ha insertado',
             apply: 'Aplicar', insert: 'Insertar', cancel: 'Cancelar', invalidUrl: 'Introduce una dirección válida',
             altRequired: 'Describe la imagen o márcala como decorativa', invalidWidth: 'Introduce un ancho en píxeles enteros',
         },

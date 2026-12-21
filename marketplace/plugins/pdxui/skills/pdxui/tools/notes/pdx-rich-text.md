@@ -80,6 +80,26 @@ a width in pixels; the alt is required unless «Decorative» is checked, which w
 applies, Escape cancels and returns the focus to the text at the same selection. No `window.prompt`:
 every label is a `rich-text` string.
 
+Images and files: give the editor a `provider` (a `FileProvider`, as pdx-file-manager takes, set as a
+property) and the image popover adds **Upload** (a file field and a drop zone) and **Browse**
+(pdx-file-manager as a single picker of images) beside the address; a pasted image file is uploaded to
+`/images` and loads from the URL the provider gives, or from its content as data up to 1 MB. While it
+uploads, the `upload` part under the text shows its progress and a Cancel button; it goes in where it
+was pasted, even if the text above changed meanwhile, and a failed upload is said in a toast. Without a
+provider a pasted image goes in as a `data:` URL up to 1 MB, and a larger one is refused. A pasted image
+has no alt: the image's own toolbar has «Alt text» to give one, or mark it decorative.
+
+```html
+<pdx-rich-text :provider="files"></pdx-rich-text>
+<!-- script: const files = createMemoryFileProvider(); (or your server's FileProvider) -->
+```
+
+A drop is a paste at the drop point: text, HTML or files dragged in from elsewhere go in where they are
+dropped, through the same cleanup, `pdx-paste` first (cancel it and nothing changes), an image file
+uploaded as a pasted one is. A line shows where it will land while it is dragged over the text. Text
+selected in the editor and dragged inside it moves, in one undo step; dragged to another editor or
+application it is a copy.
+
 `find` (and Ctrl/Cmd+F) opens a find and replace bar at the top of the text. `insertSymbol` opens a
 popover of special characters and emoji, searchable by name, that inserts the one picked at the caret.
 

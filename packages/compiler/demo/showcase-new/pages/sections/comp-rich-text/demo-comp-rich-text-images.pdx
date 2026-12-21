@@ -1,0 +1,49 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading" id="rt-images">Images through a file provider</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      With a <code>provider</code>, the image button offers <strong>Upload</strong> and <strong>Browse</strong>
+      beside the address, and a pasted image file is uploaded to <code>/images</code>; while it uploads, the line
+      under the text shows its progress and a Cancel button, and it goes in where it was pasted. A pasted image
+      has no alt text: select it and use <strong>Alt text</strong> in its toolbar. Here the store is the
+      in-memory provider; what it holds is listed under the editor.
+    </p>
+
+    <div class="demo-area">
+      <pdx-rich-text
+        toolbar="bold italic | image | undo redo"
+        aria-label="Write with images"
+        min-height="160px"
+        :provider="store"
+        @value-change="list()"
+      ></pdx-rich-text>
+      <ul class="files pdx-txt-small">
+        @for (files as file; track file) { <li><code>{{ file }}</code></li> }
+      </ul>
+    </div>
+  </section>
+</template>
+
+<script>
+import type { FileProvider } from '@pdxui/ui/file-provider';
+import { createMemoryFileProvider } from '@pdxui/ui/file-provider/memory';
+
+const store: FileProvider = createMemoryFileProvider();
+// The folder the editor uploads to, made up front so the list below has something to read before the
+// first upload (the editor would make it then).
+const folder = store.createFolder('/images');
+let files = $signal<string[]>([]);
+
+async function list(): Promise<void> {
+  await folder;
+  const listed = await store.list('/images');
+  files = listed.entries.map((e) => `/images/${e.name} · ${Math.round((e.size ?? 0) / 1024)} KB`);
+}
+</script>
+
+<style scoped>
+  /* A scoped style stops at nested components (#152). */
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .demo-area { margin-top: var(--pdx-space-md); display: flex; flex-direction: column; gap: var(--pdx-space-sm); }
+  .files { margin: 0; padding-left: var(--pdx-space-lg); }
+</style>
