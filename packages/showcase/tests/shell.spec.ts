@@ -222,6 +222,29 @@ test('with the catalogue open, the rail\'s handle is on top of it and still work
     await expectWidth(page, WIDTH.collapsed, 'the handle did not collapse the rail');
 });
 
+test('the catalogue opened before its module has arrived still lands on its search', async ({ page }) => {
+    // `<app-catalog>` is in the page from the start, but its module is loaded on its own. Pressed
+    // before it lands, the element upgrades with `open` already true, and a watch that only ran on a
+    // CHANGE of `open` never gave the search the focus (once in CI, where the module was slower).
+    let release!: () => void;
+    const held = new Promise<void>((r) => { release = r; });
+    let asked = false;
+    await page.route(/\/assets\/catalog-[^/]+\.js$/, async (route) => {
+        asked = true;
+        await held;
+        await route.fallback();
+    });
+    await page.goto('/');
+    await expect(page.locator('[data-test="sidebar"]')).toBeVisible();
+    await page.locator('[data-test="side-all"]').click();
+    await expect.poll(() => asked, { message: 'the catalogue\'s module was never asked for: nothing is held' }).toBe(true);
+    await expect(catalog(page), 'the catalogue drew before its module arrived').toHaveCount(0);
+
+    release();
+    await expect(catalog(page).locator('[data-test="catalog-search"]'), 'the search does not have the focus')
+        .toBeFocused();
+});
+
 test('the catalogue opens on its search, and the search narrows it', async ({ page }) => {
     await open(page);
     await page.locator('[data-test="side-all"]').click();
@@ -797,8 +820,16 @@ test('the rail’s group headings are in the page’s language', async ({ page }
 // The menu holds entities as a type, never a single one given an id: no «Ticket 1» or «Customer 1»
 // shortcuts. A record is reached from its list, and the reference's menu holds none.
 
-const catalogHrefs = (page: Page) => catalog(page).locator('.pdx-nav-item[href]')
-    .evaluateAll((els) => els.map((e) => e.getAttribute('href')!));
+/** Waits for the catalogue's entries: its module is loaded on its own, and read at once after the
+ *  click it can still be on its way, with no entries yet (0, once). */
+async function catalogDrawn(page: Page): Promise<void> {
+    await expect(catalog(page).locator('.pdx-nav-item[href]').first(), 'the catalogue drew no entry').toBeAttached();
+}
+
+const catalogHrefs = async (page: Page) => {
+    await catalogDrawn(page);
+    return catalog(page).locator('.pdx-nav-item[href]').evaluateAll((els) => els.map((e) => e.getAttribute('href')!));
+};
 
 for (const locale of ['en', 'it'] as const) {
     test(`${locale}: no catalogue entry opens a single record`, async ({ page }) => {
@@ -814,6 +845,7 @@ for (const locale of ['en', 'it'] as const) {
 test('the catalogue\'s groups are Work and You', async ({ page }) => {
     await open(page);
     await page.locator('[data-test="side-all"]').click();
+    await catalogDrawn(page);
     const groups = await catalog(page).locator('[data-test^="cat-h-"]')
         .evaluateAll((els) => els.map((e) => e.getAttribute('data-test')));
     expect(groups).toEqual(['cat-h-work', 'cat-h-you']);
@@ -855,6 +887,7 @@ for (const [key, url, pageTest] of TYPE_ENTRIES) {
 test('Intake sits in Work, right after Tickets', async ({ page }) => {
     await open(page);
     await page.locator('[data-test="side-all"]').click();
+    await catalogDrawn(page);
     const keys = await catalog(page).locator('.pdx-nav-item[href]').evaluateAll((els) => els.map((e) => e.getAttribute('data-test')));
     expect(keys.indexOf('cat-intake'), `order: ${keys.join(', ')}`).toBe(keys.indexOf('cat-tickets') + 1);
 });
