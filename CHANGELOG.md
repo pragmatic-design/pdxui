@@ -641,6 +641,10 @@ semver.
 
 ### Fixes
 
+- A `$signal` whose initial value spreads a local declared later in the script, `$signal({ ...D })`
+  or `$signal([...L])`, mounts (#1995). The compiler read the last dot of `...` as a property access,
+  so the spread name did not count as read, the signal was declared before the local, and the mount
+  threw `Cannot access 'D' before initialization`.
 - An app built from the npm packages has its router outlet and its routes (#1994). The router's
   build split its modules into hashed chunks: the outlet's `customElements.define` was in one that
   `sideEffects` did not list, so a production build dropped it, and the compiler installed the
