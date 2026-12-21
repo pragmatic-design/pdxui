@@ -40,7 +40,9 @@ const openMenu = (): HTMLElement | null => document.querySelector<HTMLElement>('
 describe('pdx-rich-text toolbar — heading and list are menu buttons', () => {
     beforeEach(() => { document.body.innerHTML = ''; });
 
-    it('the heading menu offers H1–H3 with their icons drawn, and H2 makes a level-2 heading', async () => {
+    // Since #1855 the heading menu is one choice among Paragraph and the six levels: menuitemradio.
+    // The icon set draws H1–H3; H4–H6 take the plain heading icon.
+    it('the heading menu offers Paragraph and H1–H6 with their icons drawn, and H2 makes a level-2 heading', async () => {
         const el = await mountEditor();
         const button = trigger(el, 'Heading');
         expect(button.getAttribute('aria-expanded')).toBe('false');
@@ -50,12 +52,13 @@ describe('pdx-rich-text toolbar — heading and list are menu buttons', () => {
         const menu = openMenu();
         expect(menu, 'the heading item opened no menu').toBeTruthy();
         expect(button.getAttribute('aria-expanded')).toBe('true');
-        const items = Array.from(menu!.querySelectorAll<HTMLElement>('[role="menuitem"]'));
-        expect(items.map(i => i.querySelector('pdx-icon')?.getAttribute('name'))).toEqual(['heading-1', 'heading-2', 'heading-3']);
+        const items = Array.from(menu!.querySelectorAll<HTMLElement>('[role="menuitemradio"]'));
+        expect(items.map(i => i.querySelector('pdx-icon')?.getAttribute('name')))
+            .toEqual(['pilcrow', 'heading-1', 'heading-2', 'heading-3', 'heading', 'heading', 'heading']);
         expect(items.filter(i => !i.querySelector('pdx-icon svg')).length, 'menu items drawn with an empty icon').toBe(0);
         expect(items.every(i => (i.textContent ?? '').trim() !== ''), 'a menu item with no name').toBe(true);
 
-        mouseClick(items[1]);
+        mouseClick(items[2]);
         await settle();
         expect(openMenu(), 'choosing an item leaves the menu open').toBeNull();
         expect(button.getAttribute('aria-expanded')).toBe('false');

@@ -574,6 +574,18 @@ pdx-rich-text:state(readonly) .pdx-rt-content { cursor: default; user-select: te
   margin: 0.5em 0 0.25em;
 }
 
+/* A paragraph's or heading's indent (#1855), 1 to 8 steps of the theme's xl space. On the logical
+   start, so a right-to-left text indents from the right; after the margins above, which it overrides. */
+.pdx-rt-content [data-pdx-indent] { margin-inline-start: calc(var(--pdx-space-xl) * var(--_pdx-rt-indent, 0)); }
+.pdx-rt-content [data-pdx-indent="1"] { --_pdx-rt-indent: 1; }
+.pdx-rt-content [data-pdx-indent="2"] { --_pdx-rt-indent: 2; }
+.pdx-rt-content [data-pdx-indent="3"] { --_pdx-rt-indent: 3; }
+.pdx-rt-content [data-pdx-indent="4"] { --_pdx-rt-indent: 4; }
+.pdx-rt-content [data-pdx-indent="5"] { --_pdx-rt-indent: 5; }
+.pdx-rt-content [data-pdx-indent="6"] { --_pdx-rt-indent: 6; }
+.pdx-rt-content [data-pdx-indent="7"] { --_pdx-rt-indent: 7; }
+.pdx-rt-content [data-pdx-indent="8"] { --_pdx-rt-indent: 8; }
+
 .pdx-rt-content blockquote {
   border-left: 3px solid var(--pdx-color-primary);
   margin: 0.5em 0;

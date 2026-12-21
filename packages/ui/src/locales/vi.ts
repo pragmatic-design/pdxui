@@ -250,7 +250,7 @@ const vi: UiLocale = {
             greekPsi: 'psi', greekOmega: 'omega',
             noResults: 'Không có kết quả',
             linkText: 'Văn bản', linkNewTab: 'Mở trong thẻ mới', removeLink: 'Xóa liên kết',
-            imageDecorative: 'Trang trí (không có văn bản thay thế)', imageWidth: 'Chiều rộng (px)', imageFromUrl: 'Từ URL', imageUpload: 'Tải lên', imageBrowse: 'Duyệt', imageFile: 'Tệp hình ảnh', imageDrop: 'hoặc thả hình ảnh vào đây', imageFileRequired: 'Chọn một tệp hình ảnh', imageUploading: 'Đang tải lên {name}', cancelUpload: 'Hủy tải lên', imageUploadFailed: 'Không thể tải lên {name}: {reason}', imageTooLarge: '{name} lớn hơn {size} nên không được chèn',
+            imageDecorative: 'Trang trí (không có văn bản thay thế)', imageWidth: 'Chiều rộng (px)', imageFromUrl: 'Từ URL', paragraph: 'Đoạn văn', plainText: 'Văn bản thuần', codeLanguage: 'Ngôn ngữ mã', listStyle: 'Kiểu danh sách', listDisc: 'Chấm tròn', listCircle: 'Vòng tròn', listSquare: 'Hình vuông', listStartAt: 'Bắt đầu từ…', listStartNumber: 'Số bắt đầu', listStartInvalid: 'Nhập một số nguyên từ 1 trở lên.', imageUpload: 'Tải lên', imageBrowse: 'Duyệt', imageFile: 'Tệp hình ảnh', imageDrop: 'hoặc thả hình ảnh vào đây', imageFileRequired: 'Chọn một tệp hình ảnh', imageUploading: 'Đang tải lên {name}', cancelUpload: 'Hủy tải lên', imageUploadFailed: 'Không thể tải lên {name}: {reason}', imageTooLarge: '{name} lớn hơn {size} nên không được chèn',
             apply: 'Áp dụng', insert: 'Chèn', cancel: 'Hủy', invalidUrl: 'Nhập một địa chỉ hợp lệ',
             altRequired: 'Mô tả hình ảnh, hoặc đánh dấu là trang trí', invalidWidth: 'Nhập chiều rộng bằng số pixel nguyên',
         },

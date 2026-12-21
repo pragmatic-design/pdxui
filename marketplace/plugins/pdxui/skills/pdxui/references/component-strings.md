@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 1106 keys in 95 components.
+> Generated from the sources. 1116 keys in 95 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -710,6 +710,7 @@ and the other `{name}`s are placeholders, filled at render: keep them in the tra
 | `rich-text` | `closeFind` | `Close` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `code` | `Code` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `codeblock` | `Code block` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `codeLanguage` | `Code language` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `colorAccent` | `Accent` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `colorDanger` | `Danger` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `colorInfo` | `Info` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
@@ -813,6 +814,13 @@ and the other `{name}`s are placeholders, filled at render: keep them in the tra
 | `rich-text` | `linkText` | `Text` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `linkUrl` | `Link URL` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `list` | `List` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `listCircle` | `Circle` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `listDisc` | `Disc` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `listSquare` | `Square` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `listStartAt` | `Start at…` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `listStartInvalid` | `Enter a whole number from 1.` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `listStartNumber` | `Start number` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `listStyle` | `List style` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `markAcute` | `acute` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `markCaron` | `caron` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `markCedilla` | `cedilla` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
@@ -827,7 +835,9 @@ and the other `{name}`s are placeholders, filled at render: keep them in the tra
 | `rich-text` | `noResults` | `No results` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `orderedList` | `Ordered list` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `outdent` | `Decrease indent` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `paragraph` | `Paragraph` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `pasteText` | `Paste as plain text` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `plainText` | `Plain text` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `print` | `Print` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `quote` | `Blockquote` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `recentSymbols` | `Recently used` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |

@@ -268,7 +268,7 @@ const ar: UiLocale = {
             greekPsi: 'بساي', greekOmega: 'أوميغا',
             noResults: 'لا توجد نتائج',
             linkText: 'النص', linkNewTab: 'فتح في علامة تبويب جديدة', removeLink: 'إزالة الرابط',
-            imageDecorative: 'زخرفية (بلا نص بديل)', imageWidth: 'العرض (px)', imageFromUrl: 'من URL', imageUpload: 'رفع', imageBrowse: 'استعراض', imageFile: 'ملف الصورة', imageDrop: 'أو أفلت صورة هنا', imageFileRequired: 'اختر ملف صورة', imageUploading: 'جارٍ رفع {name}', cancelUpload: 'إلغاء الرفع', imageUploadFailed: 'تعذّر رفع {name}: {reason}', imageTooLarge: '{name} أكبر من {size} ولم يُدرج', apply: 'تطبيق',
+            imageDecorative: 'زخرفية (بلا نص بديل)', imageWidth: 'العرض (px)', imageFromUrl: 'من URL', paragraph: 'فقرة', plainText: 'نص عادي', codeLanguage: 'لغة الشيفرة', listStyle: 'نمط القائمة', listDisc: 'قرص', listCircle: 'دائرة', listSquare: 'مربع', listStartAt: 'البدء من…', listStartNumber: 'رقم البداية', listStartInvalid: 'أدخل عددًا صحيحًا من 1.', imageUpload: 'رفع', imageBrowse: 'استعراض', imageFile: 'ملف الصورة', imageDrop: 'أو أفلت صورة هنا', imageFileRequired: 'اختر ملف صورة', imageUploading: 'جارٍ رفع {name}', cancelUpload: 'إلغاء الرفع', imageUploadFailed: 'تعذّر رفع {name}: {reason}', imageTooLarge: '{name} أكبر من {size} ولم يُدرج', apply: 'تطبيق',
             insert: 'إدراج', cancel: 'إلغاء', invalidUrl: 'أدخل عنوانًا صالحًا', altRequired: 'صِف الصورة، أو حدّدها كزخرفية',
             invalidWidth: 'أدخل عرضًا بعدد صحيح من البكسلات',
         },

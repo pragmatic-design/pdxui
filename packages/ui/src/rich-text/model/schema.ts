@@ -309,21 +309,23 @@ export function createSchemaNode(schema: Schema, type: string, attrs?: Attrs, co
 export const defaultSchema = defineSchema({
   nodes: {
     doc: { content: 'block+' },
-    // A paragraph's and a heading's alignment (#1698): no default, so an unaligned block has no attribute.
-    paragraph: { content: 'inline*', group: 'block', marks: '_all', attrs: { textAlign: {} } },
+    // A paragraph's and a heading's alignment (#1698) and indent (#1855): no default, so a block without
+    // either has no attribute.
+    paragraph: { content: 'inline*', group: 'block', marks: '_all', attrs: { textAlign: {}, indent: {} } },
     heading: {
       content: 'inline*', group: 'block', marks: '_all',
-      attrs: { level: { default: 1, validate: (v) => typeof v === 'number' && v >= 1 && v <= 6 }, textAlign: {} },
+      attrs: { level: { default: 1, validate: (v) => typeof v === 'number' && v >= 1 && v <= 6 }, textAlign: {}, indent: {} },
     },
     blockquote: { content: 'block+', group: 'block' },
     codeBlock: {
       content: 'text*', group: 'block', marks: '',
       attrs: { language: { default: '' } },
     },
-    bulletList: { content: 'listItem+', group: 'block' },
+    // A list's style (#1856): no default, so a list in the kind's own style has no attribute.
+    bulletList: { content: 'listItem+', group: 'block', attrs: { listStyle: {} } },
     orderedList: {
       content: 'listItem+', group: 'block',
-      attrs: { start: { default: 1 } },
+      attrs: { start: { default: 1 }, listStyle: {} },
     },
     taskList: { content: 'taskItem+', group: 'block' },
     listItem: { content: 'paragraph block*' },

@@ -141,6 +141,34 @@ const HIGHLIGHTED = JSON.stringify({
     ] }],
 }).replace(/"/g, '&quot;');
 
+// A paragraph, then one indented two steps (#1855): the second starts two of the theme's xl spaces in.
+const INDENTED = JSON.stringify({
+    type: 'doc',
+    content: [
+        { type: 'paragraph', content: [{ type: 'text', text: 'Plain' }] },
+        { type: 'paragraph', attrs: { indent: 2 }, content: [{ type: 'text', text: 'Indented' }] },
+    ],
+}).replace(/"/g, '&quot;');
+
+// A list in every style (#1856), in this order: bullets as disc (no style), circle, square, then a bullet
+// list whose nested list is square where rich-text.css draws a nested list's circle; numbers as decimal
+// (no style), lower-alpha, and upper-roman from III.
+const listOf = (type: string, attrs: Record<string, unknown>, text: string, nested?: object): object => ({
+    type, attrs, content: [{ type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }, ...(nested ? [nested] : [])] }],
+});
+const LIST_STYLES = JSON.stringify({
+    type: 'doc',
+    content: [
+        listOf('bulletList', {}, 'Disc'),
+        listOf('bulletList', { listStyle: 'circle' }, 'Circle'),
+        listOf('bulletList', { listStyle: 'square' }, 'Square'),
+        listOf('bulletList', {}, 'Outer', listOf('bulletList', { listStyle: 'square' }, 'Nested square')),
+        listOf('orderedList', { start: 1 }, 'Decimal'),
+        listOf('orderedList', { start: 1, listStyle: 'lower-alpha' }, 'Lower alpha'),
+        listOf('orderedList', { start: 3, listStyle: 'upper-roman' }, 'Upper roman from III'),
+    ],
+}).replace(/"/g, '&quot;');
+
 export const richText: ComponentManifest = {
     name: 'rich-text',
     tag: 'pdx-rich-text',
@@ -178,6 +206,29 @@ export const richText: ComponentManifest = {
                         value="${CODE}"
                         aria-label="Snippet"
                     ></pdx-rich-text>
+                </div>`,
+        },
+        {
+            // A paragraph's indent (#1855), left to right and right to left. The ruler is two of the
+            // theme's xl spaces wide: the indent the contract expects, whatever the theme sets it to.
+            id: 'rich-text-indent',
+            title: 'Rich text — an indented paragraph, LTR and RTL',
+            html: `
+                <div data-test="ruler" style="width: calc(var(--pdx-space-xl) * 2); height: 1px;"></div>
+                <div style="width: 560px; max-width: 100%;">
+                    <pdx-rich-text data-test="rt-ltr" toolbar="minimal" value="${INDENTED}" aria-label="Notes"></pdx-rich-text>
+                </div>
+                <div dir="rtl" style="width: 560px; max-width: 100%;">
+                    <pdx-rich-text data-test="rt-rtl" toolbar="minimal" value="${INDENTED}" aria-label="Notes"></pdx-rich-text>
+                </div>`,
+        },
+        {
+            // A list's style (#1856): every style the toolbar offers, drawn by every theme.
+            id: 'rich-text-list-styles',
+            title: 'Rich text — bullet and numbered list styles',
+            html: `
+                <div style="width: 560px; max-width: 100%;">
+                    <pdx-rich-text data-test="rt-lists" toolbar="minimal" value="${LIST_STYLES}" aria-label="Lists"></pdx-rich-text>
                 </div>`,
         },
         {
@@ -226,8 +277,9 @@ export const richText: ComponentManifest = {
             // items each draw their own icon and name, and axe reads the menu's roles.
             id: 'rich-text-menu',
             title: 'Rich text — the heading menu of the toolbar, open',
+            // Room under the toolbar for the open menu: Paragraph and H1–H6 since #1855.
             html: `
-                <div style="width: 560px; max-width: 100%; min-height: 260px;">
+                <div style="width: 560px; max-width: 100%; min-height: 340px;">
                     <pdx-rich-text
                         data-test="rt-menu"
                         toolbar="heading list"
@@ -751,6 +803,43 @@ export const richText: ComponentManifest = {
                     },
                 ],
             },
+            'rich-text-list-styles': {
+                // The marker each list item draws, as the browser computes it under each theme's CSS.
+                standalone: [
+                    ['ul:nth-of-type(1) > li', 'disc', 'a bullet list with no style draws discs'],
+                    ['ul:nth-of-type(2) > li', 'circle', 'a circle bullet list draws circles'],
+                    ['ul:nth-of-type(3) > li', 'square', 'a square bullet list draws squares'],
+                    ['ul:nth-of-type(4) > li > ul > li', 'square', 'a nested square list draws squares, not the nested circle'],
+                    ['ol:nth-of-type(1) > li', 'decimal', 'a numbered list with no style draws decimals'],
+                    ['ol:nth-of-type(2) > li', 'lower-alpha', 'a lower-alpha list draws a, b, c'],
+                    ['ol:nth-of-type(3) > li', 'upper-roman', 'an upper-roman list draws I, II, III'],
+                ].map(([path, style, description]) => ({
+                    selector: `[data-test="rt-lists"] .pdx-rt-content > ${path}`,
+                    description,
+                    listStyleType: { op: 'is' as const, value: style },
+                })),
+            },
+            'rich-text-indent': {
+                composition: [
+                    {
+                        description: 'an indent of 2 starts two xl spaces in from the start edge, in either direction',
+                        parent: 'body',
+                        children: {
+                            ruler: '[data-test="ruler"]',
+                            ltrPlain: '[data-test="rt-ltr"] .pdx-rt-content p:not([data-pdx-indent])',
+                            ltrIndented: '[data-test="rt-ltr"] .pdx-rt-content p[data-pdx-indent="2"]',
+                            rtlPlain: '[data-test="rt-rtl"] .pdx-rt-content p:not([data-pdx-indent])',
+                            rtlIndented: '[data-test="rt-rtl"] .pdx-rt-content p[data-pdx-indent="2"]',
+                        },
+                        relations: [
+                            { description: 'LTR: the left edge moves in by the ruler', left: 'ltrIndented.left - ltrPlain.left', op: '==', right: 'ruler.width' },
+                            { description: 'LTR: the right edge stays', left: 'ltrIndented.right', op: '==', right: 'ltrPlain.right' },
+                            { description: 'RTL: the right edge moves in by the ruler', left: 'rtlPlain.right - rtlIndented.right', op: '==', right: 'ruler.width' },
+                            { description: 'RTL: the left edge stays', left: 'rtlIndented.left', op: '==', right: 'rtlPlain.left' },
+                        ],
+                    },
+                ],
+            },
             'rich-text-colors': {
                 standalone: [
                     {
@@ -1208,8 +1297,8 @@ export const richText: ComponentManifest = {
     }, {
         // The More menu (#1869), in 360px: End reaches it after the buttons the row shows, Enter opens
         // it on its first item, and ↓ walks every hidden item that can run, in the toolbar's order;
-        // the ones that cannot (indent and outdent outside a list, undo and redo with nothing to undo)
-        // are there and unavailable, and the arrows pass them, as in every menu of the library. The
+        // the ones that cannot (outdent on a paragraph with no indent, #1855; undo and redo with nothing to
+        // undo) are there and unavailable, and the arrows pass them, as in every menu of the library. The
         // nineteenth item, the shortcuts dialog (#1871), is the last; ↓ wraps. Escape gives the focus back to the More button, a
         // menu item of it opens its own menu from there, and Tab leaves the toolbar for the text.
         scenario: 'rich-text-toolbar-more',
@@ -1223,10 +1312,11 @@ export const richText: ComponentManifest = {
             },
             { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(2)` },
             { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(3)` },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(4)` },
             {
                 key: 'ArrowDown',
                 expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(6)`,
-                expectAttr: { selector: `${MORE_MENU} [role="menuitem"]:nth-child(4)`, name: 'aria-disabled', value: 'true' },
+                expectAttr: { selector: `${MORE_MENU} [role="menuitem"]:nth-child(5)`, name: 'aria-disabled', value: 'true' },
             },
             { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(7)` },
             { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(8)` },
@@ -1249,11 +1339,12 @@ export const richText: ComponentManifest = {
                 expectFocus: 'section:not([hidden]) [data-test="rt-more"] [data-menu="more"]',
                 expectAttr: { selector: 'section:not([hidden]) [data-test="rt-more"] [data-menu="more"]', name: 'aria-expanded', value: 'false' },
             },
-            // ↓ opens it too; Enter on its first item, Heading, opens the heading menu from the More button.
+            // ↓ opens it too; Enter on its first item, Heading, opens the heading menu from the More button, on
+            // its first choice, Paragraph (#1855).
             { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(1)` },
             {
                 key: 'Enter',
-                expectFocus: '.pdx-rt-menu[role="menu"] [role="menuitem"]:nth-child(1):has(pdx-icon[name="heading-1"])',
+                expectFocus: '.pdx-rt-menu[role="menu"] [role="menuitemradio"]:nth-child(1):has(pdx-icon[name="pilcrow"])',
                 expectAttr: { selector: 'section:not([hidden]) [data-test="rt-more"] [data-menu="more"]', name: 'aria-expanded', value: 'true' },
             },
             { key: 'Escape', expectFocus: 'section:not([hidden]) [data-test="rt-more"] [data-menu="more"]' },

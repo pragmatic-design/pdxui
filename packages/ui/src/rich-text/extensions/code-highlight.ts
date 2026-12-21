@@ -250,6 +250,15 @@ export const SUPPORTED_LANGUAGES = [
   'go', 'rust', 'html', 'css', 'sql',
 ];
 
+/**
+ * Each supported language's name, as the code-block menu shows it (#1855). Names of languages, not
+ * words: they are the same in every locale, and are not in the component strings.
+ */
+export const LANGUAGE_NAMES: Readonly<Record<string, string>> = {
+  javascript: 'JavaScript', typescript: 'TypeScript', python: 'Python', java: 'Java', csharp: 'C#',
+  go: 'Go', rust: 'Rust', html: 'HTML', css: 'CSS', sql: 'SQL',
+};
+
 /** Aliases */
 export const LANGUAGE_ALIASES: Record<string, string> = {
   js: 'javascript', ts: 'typescript', py: 'python',

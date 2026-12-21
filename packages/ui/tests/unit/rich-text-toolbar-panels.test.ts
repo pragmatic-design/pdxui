@@ -69,14 +69,17 @@ describe('pdx-rich-text toolbar — the new buttons and the presets', () => {
 });
 
 describe('pdx-rich-text toolbar — aria-disabled and aria-pressed', () => {
-    it('outside a list, indent and outdent are aria-disabled and still focusable; a press runs nothing', () => {
+    // Since #1855 a paragraph indents outside a list too: indent can run there, and outdent cannot
+    // until the paragraph is indented.
+    it('outside a list at no indent, outdent is aria-disabled and still focusable; a press runs nothing', () => {
         const { view, bar } = mount(docOf(para('Hello')), 1);
-        const indent = byName(bar, 'Increase indent');
-        expect(indent.getAttribute('aria-disabled')).toBe('true');
-        expect(indent.disabled, 'a disabled button leaves the arrow keys\' path').toBe(false);
+        expect(byName(bar, 'Increase indent').hasAttribute('aria-disabled')).toBe(false);
+        const outdent = byName(bar, 'Decrease indent');
+        expect(outdent.getAttribute('aria-disabled')).toBe('true');
+        expect(outdent.disabled, 'a disabled button leaves the arrow keys\' path').toBe(false);
         const exec = vi.spyOn(view, 'execCommand');
-        indent.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, detail: 1 }));
-        indent.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 0 }));
+        outdent.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, detail: 1 }));
+        outdent.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 0 }));
         expect(exec).not.toHaveBeenCalled();
     });
 

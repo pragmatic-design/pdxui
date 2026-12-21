@@ -10,6 +10,8 @@ import type { DocNode, Mark } from '../model/types.js';
 import { createNode, createText, isText, isInlineNode, inlineAtomText } from '../model/node.js';
 import { parseClipboardHTML, IMAGE_ALIGN } from '../view/clipboard.js';
 import { textAlignStyle } from '../commands/align.js';
+import { storedIndent } from '../model/block-format.js';
+import { listTypeAttr } from '../model/list-style.js';
 import type { Schema } from '../model/schema.js';
 import { defaultSchema } from '../model/schema.js';
 
@@ -47,17 +49,19 @@ function nodeToHTML(node: DocNode): string {
 function wrapNodeTag(node: DocNode, children: string): string {
   switch (node.type) {
     case 'doc': return children;
-    case 'paragraph': return `<p${textAlignStyle(node.attrs)}>${children}</p>`;
-    case 'heading': return `<h${node.attrs.level}${textAlignStyle(node.attrs)}>${children}</h${node.attrs.level}>`;
+    case 'paragraph': return `<p${blockAttrs(node.attrs)}>${children}</p>`;
+    case 'heading': return `<h${node.attrs.level}${blockAttrs(node.attrs)}>${children}</h${node.attrs.level}>`;
     case 'blockquote': return `<blockquote>${children}</blockquote>`;
     case 'codeBlock': {
       const lang = node.attrs.language ? ` class="language-${node.attrs.language}"` : '';
       return `<pre><code${lang}>${children}</code></pre>`;
     }
-    case 'bulletList': return `<ul>${children}</ul>`;
+    // A list's style as the type attribute (#1856), which a browser draws without a stylesheet.
+    case 'bulletList': return `<ul${listTypeAttr(node.type, node.attrs)}>${children}</ul>`;
     case 'orderedList': {
-      const start = node.attrs.start !== 1 ? ` start="${node.attrs.start}"` : '';
-      return `<ol${start}>${children}</ol>`;
+      const { start } = node.attrs;
+      const at = typeof start === 'number' && start !== 1 ? ` start="${start}"` : '';
+      return `<ol${at}${listTypeAttr(node.type, node.attrs)}>${children}</ol>`;
     }
     case 'taskList': return `<ul class="task-list">${children}</ul>`;
     case 'listItem': return `<li>${children}</li>`;
@@ -94,6 +98,15 @@ function wrapNodeTag(node: DocNode, children: string): string {
     }
     default: return `<div>${children}</div>`;
   }
+}
+
+/**
+ * A paragraph's or heading's format as attributes: its indent as `data-pdx-indent`, which the editor's
+ * stylesheet draws and the parser reads back (#1855), then its alignment.
+ */
+function blockAttrs(attrs: DocNode['attrs']): string {
+  const indent = storedIndent(attrs.indent);
+  return (indent ? ` data-pdx-indent="${indent}"` : '') + textAlignStyle(attrs);
 }
 
 function wrapMark(mark: Mark, html: string): string {

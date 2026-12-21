@@ -247,7 +247,7 @@ const it: UiLocale = {
             greekPsi: 'psi', greekOmega: 'omega',
             noResults: 'Nessun risultato',
             linkText: 'Testo', linkNewTab: 'Apri in una nuova scheda', removeLink: 'Rimuovi il collegamento',
-            imageDecorative: 'Decorativa (senza testo alternativo)', imageWidth: 'Larghezza (px)', imageFromUrl: 'Da URL', imageUpload: 'Carica', imageBrowse: 'Sfoglia', imageFile: 'File immagine', imageDrop: 'o trascina qui un\'immagine', imageFileRequired: 'Scegli un file immagine', imageUploading: 'Caricamento di {name}', cancelUpload: 'Annulla caricamento', imageUploadFailed: 'Impossibile caricare {name}: {reason}', imageTooLarge: '{name} supera {size} e non è stata inserita',
+            imageDecorative: 'Decorativa (senza testo alternativo)', imageWidth: 'Larghezza (px)', imageFromUrl: 'Da URL', paragraph: 'Paragrafo', plainText: 'Testo semplice', codeLanguage: 'Linguaggio del codice', listStyle: 'Stile elenco', listDisc: 'Disco', listCircle: 'Cerchio', listSquare: 'Quadrato', listStartAt: 'Inizia da…', listStartNumber: 'Numero iniziale', listStartInvalid: 'Inserisci un numero intero da 1 in su.', imageUpload: 'Carica', imageBrowse: 'Sfoglia', imageFile: 'File immagine', imageDrop: 'o trascina qui un\'immagine', imageFileRequired: 'Scegli un file immagine', imageUploading: 'Caricamento di {name}', cancelUpload: 'Annulla caricamento', imageUploadFailed: 'Impossibile caricare {name}: {reason}', imageTooLarge: '{name} supera {size} e non è stata inserita',
             apply: 'Applica', insert: 'Inserisci', cancel: 'Annulla', invalidUrl: 'Inserisci un indirizzo valido',
             altRequired: 'Descrivi l\'immagine, o segnala che è decorativa', invalidWidth: 'Inserisci una larghezza in pixel interi',
         },

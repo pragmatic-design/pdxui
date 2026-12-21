@@ -158,10 +158,11 @@ describe('pdx-rich-text toolbar — the groups that do not fit go into a More me
         await settle();
         const sub = openMenu();
         expect(sub, 'Heading opened no menu').toBeTruthy();
-        expect(Array.from(sub!.querySelectorAll('[role="menuitem"] pdx-icon')).map(i => i.getAttribute('name')))
-            .toEqual(['heading-1', 'heading-2', 'heading-3']);
+        // Paragraph and H1–H6, one choice among them (#1855).
+        expect(Array.from(sub!.querySelectorAll('[role="menuitemradio"] pdx-icon')).map(i => i.getAttribute('name')))
+            .toEqual(['pilcrow', 'heading-1', 'heading-2', 'heading-3', 'heading', 'heading', 'heading']);
         expect(more(toolbar).getAttribute('aria-expanded')).toBe('true');
-        mouseClick(sub!.querySelectorAll('[role="menuitem"]')[1]);
+        mouseClick(sub!.querySelectorAll('[role="menuitemradio"]')[2]);
         await settle();
         expect(el.getHTML()).toMatch(/<h2[^>]*>Title<\/h2>/);
     });

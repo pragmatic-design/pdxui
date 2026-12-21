@@ -3,7 +3,9 @@
     <h2 class="pdx-txt-heading" id="rt-standard-editor">Standard Editor</h2>
     <p class="pdx-txt-small pdx-ink-muted">
       Full toolbar with formatting, text and highlight colours from the theme, subscript and superscript,
-      headings, lists with indent and outdent, links, tables and clear formatting. Try Markdown shortcuts:
+      paragraph and headings 1 to 6 from one menu, indent and outdent for list items and for paragraphs,
+      the list menu's styles (discs, circles, squares; numbers, letters, roman numerals) and its start number,
+      code blocks with a language menu, links, tables and clear formatting. Try Markdown shortcuts:
       <code># </code> to <code>###### </code> for headings, <code>**bold**</code>, <code>*italic*</code>,
       <code>~~strike~~</code>, <code>&#96;code&#96;</code>, <code>&gt; </code> for a quote, <code>- </code> and
       <code>1. </code> for lists, <code>[ ] </code> for a task, <code>&#96;&#96;&#96;js </code> for a code block,
@@ -49,9 +51,16 @@ const doc = {
       { type: 'text', text: 'migration guide', marks: [{ type: 'link', attrs: { href: 'https://example.com/migration', target: '_blank' } }] },
       { type: 'text', text: '.' },
     ]},
+    { type: 'paragraph', attrs: { indent: 1 }, content: [
+      { type: 'text', text: 'An indented note: the indent buttons move it in and out.' },
+    ]},
     { type: 'bulletList', content: [
       { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Paste from Word keeps headings and lists' }] }] },
       { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Links open in a new tab with Ctrl+click' }] }] },
+    ]},
+    { type: 'orderedList', attrs: { start: 1, listStyle: 'lower-alpha' }, content: [
+      { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'A lettered list: the list menu changes its style' }] }] },
+      { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'and Start at… the letter it begins from' }] }] },
     ]},
   ],
 };

@@ -1072,6 +1072,24 @@
                 </div>
     </section>
 
+    <section data-scenario="rich-text-indent">
+        <h3 class="scenario-caption">Rich text — an indented paragraph, LTR and RTL</h3>
+        <div data-test="ruler" style="width: calc(var(--pdx-space-xl) * 2); height: 1px;"></div>
+                <div style="width: 560px; max-width: 100%;">
+                    <pdx-rich-text data-test="rt-ltr" toolbar="minimal" value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Plain&quot;}]},{&quot;type&quot;:&quot;paragraph&quot;,&quot;attrs&quot;:{&quot;indent&quot;:2},&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Indented&quot;}]}]}" aria-label="Notes"></pdx-rich-text>
+                </div>
+                <div dir="rtl" style="width: 560px; max-width: 100%;">
+                    <pdx-rich-text data-test="rt-rtl" toolbar="minimal" value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Plain&quot;}]},{&quot;type&quot;:&quot;paragraph&quot;,&quot;attrs&quot;:{&quot;indent&quot;:2},&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Indented&quot;}]}]}" aria-label="Notes"></pdx-rich-text>
+                </div>
+    </section>
+
+    <section data-scenario="rich-text-list-styles">
+        <h3 class="scenario-caption">Rich text — bullet and numbered list styles</h3>
+        <div style="width: 560px; max-width: 100%;">
+                    <pdx-rich-text data-test="rt-lists" toolbar="minimal" value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;bulletList&quot;,&quot;attrs&quot;:{},&quot;content&quot;:[{&quot;type&quot;:&quot;listItem&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Disc&quot;}]}]}]},{&quot;type&quot;:&quot;bulletList&quot;,&quot;attrs&quot;:{&quot;listStyle&quot;:&quot;circle&quot;},&quot;content&quot;:[{&quot;type&quot;:&quot;listItem&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Circle&quot;}]}]}]},{&quot;type&quot;:&quot;bulletList&quot;,&quot;attrs&quot;:{&quot;listStyle&quot;:&quot;square&quot;},&quot;content&quot;:[{&quot;type&quot;:&quot;listItem&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Square&quot;}]}]}]},{&quot;type&quot;:&quot;bulletList&quot;,&quot;attrs&quot;:{},&quot;content&quot;:[{&quot;type&quot;:&quot;listItem&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Outer&quot;}]},{&quot;type&quot;:&quot;bulletList&quot;,&quot;attrs&quot;:{&quot;listStyle&quot;:&quot;square&quot;},&quot;content&quot;:[{&quot;type&quot;:&quot;listItem&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Nested square&quot;}]}]}]}]}]},{&quot;type&quot;:&quot;orderedList&quot;,&quot;attrs&quot;:{&quot;start&quot;:1},&quot;content&quot;:[{&quot;type&quot;:&quot;listItem&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Decimal&quot;}]}]}]},{&quot;type&quot;:&quot;orderedList&quot;,&quot;attrs&quot;:{&quot;start&quot;:1,&quot;listStyle&quot;:&quot;lower-alpha&quot;},&quot;content&quot;:[{&quot;type&quot;:&quot;listItem&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Lower alpha&quot;}]}]}]},{&quot;type&quot;:&quot;orderedList&quot;,&quot;attrs&quot;:{&quot;start&quot;:3,&quot;listStyle&quot;:&quot;upper-roman&quot;},&quot;content&quot;:[{&quot;type&quot;:&quot;listItem&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Upper roman from III&quot;}]}]}]}]}" aria-label="Lists"></pdx-rich-text>
+                </div>
+    </section>
+
     <section data-scenario="rich-text-basic">
         <h3 class="scenario-caption">Rich text — toolbar (top) + contenteditable editor</h3>
         <div style="width: 560px; max-width: 100%;">
@@ -1108,7 +1126,7 @@
 
     <section data-scenario="rich-text-menu">
         <h3 class="scenario-caption">Rich text — the heading menu of the toolbar, open</h3>
-        <div style="width: 560px; max-width: 100%; min-height: 260px;">
+        <div style="width: 560px; max-width: 100%; min-height: 340px;">
                     <pdx-rich-text
                         data-test="rt-menu"
                         toolbar="heading list"

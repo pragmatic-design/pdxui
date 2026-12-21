@@ -250,7 +250,7 @@ const id: UiLocale = {
             greekPsi: 'psi', greekOmega: 'omega',
             noResults: 'Tidak ada hasil',
             linkText: 'Teks', linkNewTab: 'Buka di tab baru', removeLink: 'Hapus tautan',
-            imageDecorative: 'Dekoratif (tanpa teks alternatif)', imageWidth: 'Lebar (px)', imageFromUrl: 'Dari URL', imageUpload: 'Unggah', imageBrowse: 'Telusuri', imageFile: 'Berkas gambar', imageDrop: 'atau letakkan gambar di sini', imageFileRequired: 'Pilih berkas gambar', imageUploading: 'Mengunggah {name}', cancelUpload: 'Batalkan unggahan', imageUploadFailed: 'Tidak dapat mengunggah {name}: {reason}', imageTooLarge: '{name} lebih besar dari {size} dan tidak disisipkan',
+            imageDecorative: 'Dekoratif (tanpa teks alternatif)', imageWidth: 'Lebar (px)', imageFromUrl: 'Dari URL', paragraph: 'Paragraf', plainText: 'Teks biasa', codeLanguage: 'Bahasa kode', listStyle: 'Gaya daftar', listDisc: 'Cakram', listCircle: 'Lingkaran', listSquare: 'Persegi', listStartAt: 'Mulai dari…', listStartNumber: 'Nomor awal', listStartInvalid: 'Masukkan bilangan bulat mulai dari 1.', imageUpload: 'Unggah', imageBrowse: 'Telusuri', imageFile: 'Berkas gambar', imageDrop: 'atau letakkan gambar di sini', imageFileRequired: 'Pilih berkas gambar', imageUploading: 'Mengunggah {name}', cancelUpload: 'Batalkan unggahan', imageUploadFailed: 'Tidak dapat mengunggah {name}: {reason}', imageTooLarge: '{name} lebih besar dari {size} dan tidak disisipkan',
             apply: 'Terapkan', insert: 'Sisipkan', cancel: 'Batal', invalidUrl: 'Masukkan alamat yang valid',
             altRequired: 'Jelaskan gambar, atau tandai sebagai dekoratif', invalidWidth: 'Masukkan lebar dalam piksel bulat',
         },

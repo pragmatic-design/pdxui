@@ -97,6 +97,8 @@ export interface MeasuredElement {
     fontWeight: string;
     letterSpacing: string;
     textTransform: string;
+    /** The computed `list-style-type`: the marker a list item draws ("disc", "lower-alpha"…). */
+    listStyleType: string;
     cursor: string;
     display: string;
     minHeight: number;
@@ -146,6 +148,7 @@ export interface StandaloneRule {
     fontSize?: NumericRule;
     cursor?: StringRule;
     textTransform?: StringRule;
+    listStyleType?: StringRule;
     letterSpacing?: StringRule;
     fontFamily?: StringRule;
     fontWeight?: StringRule;
