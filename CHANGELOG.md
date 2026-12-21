@@ -647,6 +647,11 @@ semver.
 - `pdx-segmented` reaches an option whose value is `''` with the arrow keys, and its form submits `''`
   for it (#1996). An «All» option written as `value: ''` was skipped by the keys and submitted
   nothing. With no such option, an empty value still submits nothing, as a radio group with no choice.
+- `pdx-sparkline`'s bars stand on zero (#1996). They were scaled from the series' minimum, so the
+  lowest bar had no height and `10,20,30` read as `0,1,2`; a negative value now hangs below the zero
+  line. The new `baseline` prop says where the scale starts: `zero`, `min`, or `auto` (the default),
+  zero for bars and the minimum for a line or an area, which draw as before. `baseline="min"` gives
+  bars their old scale back.
 - A literal icon name the pragmatic set does not publish is `PDX_UNKNOWN_ICON`, in `pdx check`, the
   build and the editor (#1996). `<pdx-icon name="refresh-cw">`, or `<pdx-fab icon="pencill">`, imported
   nothing and drew an empty icon, with a console warning in development only. The hint names up to

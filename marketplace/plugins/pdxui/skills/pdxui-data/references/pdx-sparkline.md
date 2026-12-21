@@ -10,6 +10,7 @@ A tiny inline trend chart.
 | `height` | `height` | string | `'32px'` | Height (CSS) |
 | `color` | `color` | string | `''` | Line/fill color (CSS color or design token name) |
 | `smooth` | `smooth` | boolean | `true` | Smooth line |
+| `baseline` | `baseline` | 'auto' \| 'zero' \| 'min' | `'auto'` | Where the scale starts: `zero`, or the series' `min`. `auto` is zero for bars, whose height is read as the value, and the minimum for a line or an area, which show the shape of the trend. |
 | `label` | `label` | string | `''` | Accessible name. Empty: the series in words, from the data. |
 
 **Renders:** roles `img`

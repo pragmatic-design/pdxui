@@ -1496,6 +1496,7 @@ exports[`observed attributes > are the ones each component has always observed 1
     "labelfield",
   ],
   "pdx-sparkline": [
+    "baseline",
     "color",
     "data",
     "height",

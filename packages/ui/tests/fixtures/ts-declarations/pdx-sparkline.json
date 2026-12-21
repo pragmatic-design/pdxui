@@ -69,6 +69,16 @@
     },
     {
       "kind": "field",
+      "name": "baseline",
+      "description": "Where the scale starts: `zero`, or the series' `min`. `auto` is zero for bars, whose height is\nread as the value, and the minimum for a line or an area, which show the shape of the trend.",
+      "type": {
+        "text": "'auto' | 'zero' | 'min'"
+      },
+      "default": "'auto'",
+      "attribute": "baseline"
+    },
+    {
+      "kind": "field",
       "name": "label",
       "description": "Accessible name. Empty: the series in words, from the data.",
       "type": {
@@ -135,6 +145,15 @@
         "text": "boolean"
       },
       "default": "true"
+    },
+    {
+      "name": "baseline",
+      "fieldName": "baseline",
+      "description": "Where the scale starts: `zero`, or the series' `min`. `auto` is zero for bars, whose height is\nread as the value, and the minimum for a line or an area, which show the shape of the trend.",
+      "type": {
+        "text": "'auto' | 'zero' | 'min'"
+      },
+      "default": "'auto'"
     },
     {
       "name": "label",
