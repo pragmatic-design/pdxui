@@ -652,6 +652,10 @@ semver.
   line. The new `baseline` prop says where the scale starts: `zero`, `min`, or `auto` (the default),
   zero for bars and the minimum for a line or an area, which draw as before. `baseline="min"` gives
   bars their old scale back.
+- Content written inside a component that has no slot is `PDX_CONTENT_NOT_RENDERED`, in `pdx check`,
+  the build and the editor (#1996). `<pdx-badge>3</pdx-badge>` showed a bare, unstyled "3" next to an
+  empty badge, which reads `value`; the hint names the props to give it through. It covers the 48
+  library components written in `.pdx` with no slot.
 - A literal icon name the pragmatic set does not publish is `PDX_UNKNOWN_ICON`, in `pdx check`, the
   build and the editor (#1996). `<pdx-icon name="refresh-cw">`, or `<pdx-fab icon="pencill">`, imported
   nothing and drew an empty icon, with a console warning in development only. The hint names up to

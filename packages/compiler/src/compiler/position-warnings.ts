@@ -308,6 +308,15 @@ function locate(w: ValidationWarning, source: string, script?: Region, template?
             const found = template ? re.exec(source.slice(template.from, template.to)) : null;
             return found ? template!.from + found.index + found[1].length : undefined;
         }
+        case 'PDX_CONTENT_NOT_RENDERED': {
+            // Match: `<pdx-badge> has no slot` — the tag.
+            const m = /^<([\w-]+)> /.exec(w.message);
+            if (!m) return undefined;
+            // Match: the first opening tag of that name that is not self-closing.
+            const re = new RegExp(`<${escape(m[1])}\\b(?:[^>"'/]|"[^"]*"|'[^']*'|/(?!>))*>`, 'i');
+            const found = template ? re.exec(source.slice(template.from, template.to)) : null;
+            return found ? template!.from + found.index : undefined;
+        }
         case 'PDX_I18N_UNKNOWN_OPTION': {
             // Match: the key the message names in backticks, written as a key (`numberFormat:`) after
             // the `@i18n` that holds it.

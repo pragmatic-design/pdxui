@@ -20,6 +20,7 @@ import { validateDesign } from './compiler/validate-design';
 import { checkOverlaysNotDeferred } from './compiler/validate-overlay-defer';
 import { checkIconNames } from './compiler/validate-icon-names';
 import { checkBooleanLiterals } from './compiler/validate-boolean-literals';
+import { checkSlotlessContent } from './compiler/validate-slotless-content';
 import { validateDeclarations } from './compiler/validate-declarations';
 import { validateSignalMutation } from './compiler/validate-signal-mutation';
 import { validateHandWrittenSignals } from './compiler/validate-hand-signals';
@@ -632,6 +633,7 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
                     iconPropsOf: (tag) => componentResolver.iconPropsOf(tag),
                     enumValues: (tag, prop) => componentResolver.enumValues(tag, prop),
                     booleanPropsOf: (tag) => componentResolver.booleanPropsOf(tag),
+                    slotlessTags: componentResolver.slotlessTags(),
                     methodsOf: (tag) => componentResolver.methodsOf(tag),
                     modelsOf: (tag) => componentResolver.modelsOf(tag),
                     alphaOf: (tag) => componentResolver.alphaOf(tag),
@@ -917,6 +919,11 @@ export interface CompileOptions {
      */
     booleanPropsOf?: PropsLookup;
     /**
+     * The known components with no slot (the resolver's `slotlessTags`): with it, content written inside
+     * one warns PDX_CONTENT_NOT_RENDERED (#1996). `propsOf` names the props to give it through instead.
+     */
+    slotlessTags?: ReadonlySet<string>;
+    /**
      * Methods library components expose (the plugin passes the UI manifest's). With it, a
      * `command="--name"` its target does not expose is PDX_COMMAND_UNKNOWN (#140).
      */
@@ -1179,6 +1186,8 @@ function compileModule(
     }
     // A string or number literal bound to a boolean prop: `'false'` is true (#1996).
     if (options?.booleanPropsOf) checkBooleanLiterals(ast, options.booleanPropsOf, allWarnings);
+    // Content inside a component with no slot: it is not rendered in it (#1996).
+    if (options?.slotlessTags) checkSlotlessContent(ast, options.slotlessTags, options.propsOf, allWarnings);
     // A form the beta removed, from the registry of language changes (#121).
     allWarnings.push(...checkRemovedForms(descriptor, source, { alphaOf: options?.alphaOf }));
     // `required` on a control bound to a form field: the schema's to say (#128).

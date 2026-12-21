@@ -41,6 +41,8 @@ export interface InspectOptions {
     enumValues?: (tag: string, prop: string) => readonly string[] | null;
     /** The props components declare boolean, for PDX_BOOLEAN_PROP_LITERAL. */
     booleanPropsOf?: (tag: string) => ReadonlySet<string> | null;
+    /** The components with no slot, for PDX_CONTENT_NOT_RENDERED. */
+    slotlessTags?: ReadonlySet<string>;
     /** The methods library components expose, for PDX_COMMAND_UNKNOWN. */
     methodsOf?: (tag: string) => ReadonlySet<string> | null;
     /** The models components declare, for PDX_TWO_WAY_NOT_MODEL. */
@@ -112,7 +114,7 @@ export function inspectFile(source: string, file: string, options: InspectOption
     if (!validated.some((w) => w.code === 'PDX_RAW_INTERPOLATION_IN_BINDING')) {
         // Exemptions are applied below, once, to everything: compile() would apply them to its part only.
         const compiled = compile(source, file, [], (src, from) => readFileSync(resolvePath(dirname(from), src), 'utf-8'), {
-            propsOf: options.propsOf, attributesOf: options.attributesOf, iconNames: options.iconNames, iconPropsOf: options.iconPropsOf, enumValues: options.enumValues, booleanPropsOf: options.booleanPropsOf, methodsOf: options.methodsOf, modelsOf: options.modelsOf, alphaOf: options.alphaOf, requiredPropsOf: options.requiredPropsOf, requiredSlotsOf: options.requiredSlotsOf, applyIgnores: false,
+            propsOf: options.propsOf, attributesOf: options.attributesOf, iconNames: options.iconNames, iconPropsOf: options.iconPropsOf, enumValues: options.enumValues, booleanPropsOf: options.booleanPropsOf, slotlessTags: options.slotlessTags, methodsOf: options.methodsOf, modelsOf: options.modelsOf, alphaOf: options.alphaOf, requiredPropsOf: options.requiredPropsOf, requiredSlotsOf: options.requiredSlotsOf, applyIgnores: false,
             // compile() knows the tag the file registers, which a listener above it is not written on.
             eventHeardAbove: options.eventHeardAbove,
         });
