@@ -17,6 +17,7 @@
 import { untracked, collectDisposers } from '../reactivity/signal';
 import { sanitizeUrlForTag } from '../security/sanitize-url';
 import { styleDeclarations } from '../renderer/inline-style';
+import { classText } from '../renderer/class-value';
 import { twoWayAccessor } from '../renderer/two-way-value';
 import { PH_EXTRACT, PH_REGEX } from '../renderer/template-plan';
 import { templateTree, VOID_ELEMENTS, type TreeNode, type TreeAttribute } from './template-tree';
@@ -426,7 +427,7 @@ function property(s: ElementState, prop: string, value: unknown): void {
     // `textcontent`, and matched in camel case it was written as an attribute of that name instead of
     // the element's content, where the client's compiled render puts it.
     const lower = camel.toLowerCase();
-    if (lower === 'classname') { for (const t of textOf(value).split(/\s+/).filter(Boolean)) s.classes.push(t); return; }
+    if (lower === 'classname') { for (const t of classText(value).split(/\s+/).filter(Boolean)) s.classes.push(t); return; }
     if (lower === 'textcontent' || lower === 'innertext') { s.text = textOf(value); s.html = null; return; }
     // The markup a page was handed — rendered markdown, a CMS field — as the client's `innerHTML`
     // parses it: written as it is, not escaped. It is the same sink in the browser.

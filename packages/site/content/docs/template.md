@@ -66,7 +66,7 @@ Handy binding variants:
 
 ```pdx
 :class="{ active: isActive }"     <!-- adds the 'active' class when true -->
-:class="variantClass"             <!-- a string of classes, for a fully dynamic class -->
+:class="variantClass"             <!-- a string of classes, or an object: a class per truthy key -->
 :style="{ color, '--gap': gap }"  <!-- sets CSS properties; a custom property is a quoted key -->
 :ref="boxRef"                     <!-- puts the element into a signal, to access it after mount -->
 ::value="text"               <!-- two-way: reads AND writes the signal (controlled inputs) -->

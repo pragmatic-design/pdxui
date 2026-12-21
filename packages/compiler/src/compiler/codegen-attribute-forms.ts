@@ -40,7 +40,7 @@ export function gestureValue(g: Gesture, handler: string): string {
  * Split an object-literal body `key: value, key2: value2` into [key, value] pairs.
  * Depth- and string-aware: commas/colons inside calls, brackets, ternaries or
  * strings (e.g. `{ active: has(a, b), label: x ? 'a:b' : 'c' }`) don't break it.
- * The pair key is taken as the first depth-0 `:`; the rest is the value.
+ * The pair key is taken as the first depth-0 `:`; the rest is the value. A bare name is its own value.
  */
 function splitObjectPairs(inner: string): [string, string][] {
     const pairs: [string, string][] = [];
@@ -48,7 +48,12 @@ function splitObjectPairs(inner: string): [string, string][] {
         const seg = part.trim();
         if (!seg) continue;
         const colon = findAtDepthZero(seg, 0, ':');
-        if (colon === -1) continue;
+        // The shorthand `{ gone }` is `{ gone: gone }`, as in JavaScript (#1996): it wrote nothing.
+        // Match: one identifier, the whole segment.
+        if (colon === -1) {
+            if (/^[\p{ID_Start}$_][\p{ID_Continue}$]*$/u.test(seg)) pairs.push([seg, seg]);
+            continue;
+        }
         const key = seg.slice(0, colon).trim();
         const value = seg.slice(colon + 1).trim();
         if (key && value) pairs.push([key, value]);

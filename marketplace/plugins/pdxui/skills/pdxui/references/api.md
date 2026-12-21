@@ -16,7 +16,7 @@ to make visible.
 
 ## @pdxui/core
 
-535 value exports.
+536 value exports.
 
 ### `__adoptStyles`
 
@@ -1000,6 +1000,16 @@ bound may be omitted.
 
 What a date input does with typed input before accepting it, so the value it emits is always
 inside the range the component advertises.
+
+### `classText`
+
+```ts
+import { classText } from '@pdxui/core';
+
+function classText(value: unknown): string
+```
+
+The class text of a bound value: a string as it is, an object its truthy keys, null, undefined and false none.
 
 ### `cleanup`
 

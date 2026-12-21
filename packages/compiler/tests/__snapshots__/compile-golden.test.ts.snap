@@ -49,7 +49,7 @@ exports[`compile golden — demo corpus > contact-form.pdx 1`] = `
 "// 0 warning(s)
 
 ============================================================
-import { bindInterpolation, bindNativeProperty, computed, createForm, defineComponent, effect, email, eventHandler, interpolationText, minLength, required, staticBlock, staticMarkup, whenBlock } from '@pdxui/core';
+import { bindInterpolation, bindNativeProperty, classText, computed, createForm, defineComponent, effect, email, eventHandler, minLength, required, staticBlock, staticMarkup, whenBlock } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-mmn21l");
@@ -88,7 +88,7 @@ defineComponent('app-contact-form', {
   render: (ctx) => (() => {
     const __frag=__blk5();
     const [__el3,__t4,__el5,__t6,__el7,__el10,__m14,__el17,__m21,__el24,__el26,__m28,__el29,__t31,__t32,__m35]=__walk5(__frag);
-    { const __s = new Set(["tag"]); let __w = []; effect(() => { const __n = interpolationText(ctx.stateClass()).split(/\\s+/).filter(Boolean); for (const __t of __w) if (!__n.includes(__t) && !__s.has(__t)) __el3.classList.remove(__t); for (const __t of __n) __el3.classList.add(__t); __w = __n; }); }
+    { const __s = new Set(["tag"]); let __w = []; effect(() => { const __n = classText(ctx.stateClass()).split(/\\s+/).filter(Boolean); for (const __t of __w) if (!__n.includes(__t) && !__s.has(__t)) __el3.classList.remove(__t); for (const __t of __n) __el3.classList.add(__t); __w = __n; }); }
     bindInterpolation(__t4,()=>ctx.contact.state());
     effect(()=>{const __c=!!(ctx.contact.valid());__el5.classList.toggle("success",__c);__el5.classList.toggle("error",!__c);});
     bindInterpolation(__t6,()=>ctx.contact.valid());
@@ -380,7 +380,7 @@ exports[`compile golden — demo corpus > infra/demo-container.pdx 1`] = `
 "// 0 warning(s)
 
 ============================================================
-import { bindGroup, bindRef, bindText, computed, defineComponent, effect, eventHandler, interpolationText, measure, measureRelative, onDestroy, onMount, signal, staticBlock, staticMarkup, useContainerSize, whenBlock } from '@pdxui/core';
+import { bindGroup, bindRef, bindText, classText, computed, defineComponent, effect, eventHandler, measure, measureRelative, onDestroy, onMount, signal, staticBlock, staticMarkup, useContainerSize, whenBlock } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-hnq9is");
@@ -449,7 +449,7 @@ defineComponent('app-demo-container', {
     const __frag=__blk3();
     const [__el6,__t10,__t13,__el15,__el16,__el17,__m20,__m25,__m31,__el35,__el36,__el37,__t39]=__walk3(__frag);
     const __g=[];
-    { const __s = new Set(["resize-box"]); let __w = []; effect(() => { const __n = interpolationText(ctx.bpClass()).split(/\\s+/).filter(Boolean); for (const __t of __w) if (!__n.includes(__t) && !__s.has(__t)) __el6.classList.remove(__t); for (const __t of __n) __el6.classList.add(__t); __w = __n; }); }
+    { const __s = new Set(["resize-box"]); let __w = []; effect(() => { const __n = classText(ctx.bpClass()).split(/\\s+/).filter(Boolean); for (const __t of __w) if (!__n.includes(__t) && !__s.has(__t)) __el6.classList.remove(__t); for (const __t of __n) __el6.classList.add(__t); __w = __n; }); }
     bindRef(__el6,ctx.resizeRef);
     bindText(__t10,()=>ctx.width(),__g);
     bindText(__t13,()=>ctx.height(),__g);
@@ -1831,7 +1831,7 @@ exports[`compile golden — demo corpus > infra/demo-selection.pdx 1`] = `
 "// 0 warning(s)
 
 ============================================================
-import { bindGroup, bindInterpolation, bindNativeProperty, bindText, createSelection, defineComponent, delegate, eachStatic, effect, eventHandler, interpolationText, onDestroy, onMount, signal, staticBlock, staticMarkup } from '@pdxui/core';
+import { bindGroup, bindInterpolation, bindNativeProperty, bindText, classText, createSelection, defineComponent, delegate, eachStatic, effect, eventHandler, onDestroy, onMount, signal, staticBlock, staticMarkup } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-wzxjxl");
@@ -1949,18 +1949,18 @@ const fruits = ['Apple', 'Banana', 'Cherry', 'Date', 'Elderberry', 'Fig', 'Grape
     const [__m12,__t14,__m25,__el27,__el28,__t30,__el37,__m55,__t57]=__walk3(__frag);
     const __g=[];
     const __rh9=eventHandler((__e,fruit)=>(() => ctx.singleSel.select(fruit()))(__e), ctx.el, 'click');
-    const __cf11=eachStatic(()=>ctx.fruits,(fruit) => fruit,(fruit)=>{const __frag=__blk0();const [__el8,__t10]=__walk0(__frag);{ const __s = new Set(["item"]); let __w = []; effect(() => { const __n = interpolationText(ctx.singleClass(fruit())).split(/\\s+/).filter(Boolean); for (const __t of __w) if (!__n.includes(__t) && !__s.has(__t)) __el8.classList.remove(__t); for (const __t of __n) __el8.classList.add(__t); __w = __n; }); }delegate(ctx.el,__el8,'click',__rh9,fruit);bindInterpolation(__t10,()=>fruit(),true);return __frag;});
+    const __cf11=eachStatic(()=>ctx.fruits,(fruit) => fruit,(fruit)=>{const __frag=__blk0();const [__el8,__t10]=__walk0(__frag);{ const __s = new Set(["item"]); let __w = []; effect(() => { const __n = classText(ctx.singleClass(fruit())).split(/\\s+/).filter(Boolean); for (const __t of __w) if (!__n.includes(__t) && !__s.has(__t)) __el8.classList.remove(__t); for (const __t of __n) __el8.classList.add(__t); __w = __n; }); }delegate(ctx.el,__el8,'click',__rh9,fruit);bindInterpolation(__t10,()=>fruit(),true);return __frag;});
     __m12.replaceWith(__cf11);
     bindText(__t14,()=>ctx.singleInfo(),__g);
     const __rh22=eventHandler((__e,fruit)=>(ctx.handleMultiClick)(__e), ctx.el, 'click');
-    const __cf24=eachStatic(()=>ctx.fruits,(fruit) => fruit,(fruit)=>{const __frag=__blk0();const [__el21,__t23]=__walk0(__frag);{ const __s = new Set(["item"]); let __w = []; effect(() => { const __n = interpolationText(ctx.multiClass(fruit())).split(/\\s+/).filter(Boolean); for (const __t of __w) if (!__n.includes(__t) && !__s.has(__t)) __el21.classList.remove(__t); for (const __t of __n) __el21.classList.add(__t); __w = __n; }); }delegate(ctx.el,__el21,'click',__rh22,fruit);bindInterpolation(__t23,()=>fruit(),true);return __frag;});
+    const __cf24=eachStatic(()=>ctx.fruits,(fruit) => fruit,(fruit)=>{const __frag=__blk0();const [__el21,__t23]=__walk0(__frag);{ const __s = new Set(["item"]); let __w = []; effect(() => { const __n = classText(ctx.multiClass(fruit())).split(/\\s+/).filter(Boolean); for (const __t of __w) if (!__n.includes(__t) && !__s.has(__t)) __el21.classList.remove(__t); for (const __t of __n) __el21.classList.add(__t); __w = __n; }); }delegate(ctx.el,__el21,'click',__rh22,fruit);bindInterpolation(__t23,()=>fruit(),true);return __frag;});
     __m25.replaceWith(__cf24);
     delegate(ctx.el,__el27,'click',eventHandler(() => ctx.multiSel.selectAll(ctx.enabledFruits), ctx.el, 'click'));
     delegate(ctx.el,__el28,'click',eventHandler(() => ctx.multiSel.clear(), ctx.el, 'click'));
     bindText(__t30,()=>ctx.multiInfo(),__g);
     __el37.addEventListener('change', eventHandler(ctx.handleCheckAll, ctx.el, 'change'));
     const __rh45=eventHandler((__e,p)=>(ctx.handleGridClick)(__e), ctx.el, 'click');
-    const __cf54=eachStatic(()=>ctx.people,'id',(p)=>{const __frag=__blk2();const [__el44,__el47,__t49,__t51,__t53]=__walk2(__frag);{ const __s = new Set(["grid-row"]); let __w = []; effect(() => { const __n = interpolationText(ctx.gridClass(p().id)).split(/\\s+/).filter(Boolean); for (const __t of __w) if (!__n.includes(__t) && !__s.has(__t)) __el44.classList.remove(__t); for (const __t of __n) __el44.classList.add(__t); __w = __n; }); }delegate(ctx.el,__el44,'click',__rh45,p);bindNativeProperty(__el47, "checked", "checked", ()=>ctx.gridIsSelected(p().id));bindInterpolation(__t49,()=>p().name);bindInterpolation(__t51,()=>p().role);bindInterpolation(__t53,()=>p().status);return __frag;});
+    const __cf54=eachStatic(()=>ctx.people,'id',(p)=>{const __frag=__blk2();const [__el44,__el47,__t49,__t51,__t53]=__walk2(__frag);{ const __s = new Set(["grid-row"]); let __w = []; effect(() => { const __n = classText(ctx.gridClass(p().id)).split(/\\s+/).filter(Boolean); for (const __t of __w) if (!__n.includes(__t) && !__s.has(__t)) __el44.classList.remove(__t); for (const __t of __n) __el44.classList.add(__t); __w = __n; }); }delegate(ctx.el,__el44,'click',__rh45,p);bindNativeProperty(__el47, "checked", "checked", ()=>ctx.gridIsSelected(p().id));bindInterpolation(__t49,()=>p().name);bindInterpolation(__t51,()=>p().role);bindInterpolation(__t53,()=>p().status);return __frag;});
     __m55.replaceWith(__cf54);
     bindText(__t57,()=>ctx.gridInfo(),__g);
     bindGroup(__g);
@@ -2325,7 +2325,7 @@ exports[`compile golden — demo corpus > infra/demo-utilities.pdx 1`] = `
 "// 0 warning(s)
 
 ============================================================
-import { bindGroup, bindInterpolation, bindRef, bindText, createToastQueue, defineComponent, delegate, eachStatic, effect, eventHandler, interpolationText, onDestroy, onMount, signal, staticBlock, staticMarkup, useClipboard, useResizeHandle } from '@pdxui/core';
+import { bindGroup, bindInterpolation, bindRef, bindText, classText, createToastQueue, defineComponent, delegate, eachStatic, effect, eventHandler, onDestroy, onMount, signal, staticBlock, staticMarkup, useClipboard, useResizeHandle } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-drx6xh");
@@ -2441,7 +2441,7 @@ defineComponent('app-demo-utilities', {
     delegate(ctx.el,__el37,'click',eventHandler(ctx.addError, ctx.el, 'click'));
     delegate(ctx.el,__el38,'click',eventHandler(ctx.clearToasts, ctx.el, 'click'));
     const __rh45=eventHandler((__e,t)=>(() => ctx.dismissToast(t().id))(__e), ctx.el, 'click');
-    const __cf46=eachStatic(()=>ctx.toasts(),'id',(t)=>{const __frag=__blk0();const [__el40,__t42,__t43,__el44]=__walk0(__frag);{ const __s = new Set(["toast-item"]); let __w = []; effect(() => { const __n = interpolationText('toast-' + t().type).split(/\\s+/).filter(Boolean); for (const __t of __w) if (!__n.includes(__t) && !__s.has(__t)) __el40.classList.remove(__t); for (const __t of __n) __el40.classList.add(__t); __w = __n; }); }bindInterpolation(__t42,()=>t().type.toUpperCase());bindInterpolation(__t43,()=>t().message);delegate(ctx.el,__el44,'click',__rh45,t);return __frag;});
+    const __cf46=eachStatic(()=>ctx.toasts(),'id',(t)=>{const __frag=__blk0();const [__el40,__t42,__t43,__el44]=__walk0(__frag);{ const __s = new Set(["toast-item"]); let __w = []; effect(() => { const __n = classText('toast-' + t().type).split(/\\s+/).filter(Boolean); for (const __t of __w) if (!__n.includes(__t) && !__s.has(__t)) __el40.classList.remove(__t); for (const __t of __n) __el40.classList.add(__t); __w = __n; }); }bindInterpolation(__t42,()=>t().type.toUpperCase());bindInterpolation(__t43,()=>t().message);delegate(ctx.el,__el44,'click',__rh45,t);return __frag;});
     __m47.replaceWith(__cf46);
     bindText(__t50,()=>ctx.toastCount(),__g);
     bindGroup(__g,['','',false]);
@@ -22360,7 +22360,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-form/
 "// 0 warning(s)
 
 ============================================================
-import { bindAttributeOrProperty, bindComponentProp, bindTwoWay, createForm, defineComponent, effect, email, eventHandler, interpolationText, required, staticBlock, staticMarkup } from '@pdxui/core';
+import { bindAttributeOrProperty, bindComponentProp, bindTwoWay, classText, createForm, defineComponent, effect, email, eventHandler, required, staticBlock, staticMarkup } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-feo4gz");
@@ -22406,9 +22406,9 @@ defineComponent('app-demo-comp-form-basic', {
     bindTwoWay(__el12, 'value', ctx.basicForm.bio);
     bindComponentProp(__el13, "field", ()=>ctx.basicForm.notifications);
     bindTwoWay(__el14, 'checked', ctx.basicForm.notifications);
-    effect(()=>{__el17.className=interpolationText(ctx.basicDirtyClass());});
+    effect(()=>{__el17.className=classText(ctx.basicDirtyClass());});
     bindAttributeOrProperty(__el17, "textContent", "textContent", ()=>ctx.basicDirtyText());
-    effect(()=>{__el18.className=interpolationText(ctx.basicValidClass());});
+    effect(()=>{__el18.className=classText(ctx.basicValidClass());});
     bindAttributeOrProperty(__el18, "textContent", "textContent", ()=>ctx.basicValidText());
     bindAttributeOrProperty(__el19, "textContent", "textContent", ()=>ctx.basicStateText());
     return __frag;
@@ -22421,7 +22421,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-form/
 "// 0 warning(s)
 
 ============================================================
-import { bindAttributeOrProperty, bindComponentProp, bindTwoWay, createForm, defineComponent, effect, eventHandler, interpolationText, required, signal, staticBlock, staticMarkup } from '@pdxui/core';
+import { bindAttributeOrProperty, bindComponentProp, bindTwoWay, classText, createForm, defineComponent, effect, eventHandler, required, signal, staticBlock, staticMarkup } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-rdsyj7");
@@ -22487,7 +22487,7 @@ defineComponent('app-demo-comp-form-data-source', {
     bindTwoWay(__el11, 'value', ctx.dsForm.website);
     bindComponentProp(__el12, "field", ()=>ctx.dsForm.active);
     bindTwoWay(__el13, 'checked', ctx.dsForm.active);
-    effect(()=>{__el17.className=interpolationText(ctx.dsDirtyClass());});
+    effect(()=>{__el17.className=classText(ctx.dsDirtyClass());});
     bindAttributeOrProperty(__el17, "textContent", "textContent", ()=>ctx.dsDirtyText());
     bindAttributeOrProperty(__el18, "textContent", "textContent", ()=>ctx.dsMessageText());
     return __frag;
@@ -22556,7 +22556,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-form/
 "// 0 warning(s)
 
 ============================================================
-import { bindAttributeOrProperty, bindComponentProp, bindTwoWay, createForm, defineComponent, effect, email, eventHandler, interpolationText, required, staticBlock, staticMarkup } from '@pdxui/core';
+import { bindAttributeOrProperty, bindComponentProp, bindTwoWay, classText, createForm, defineComponent, effect, email, eventHandler, required, staticBlock, staticMarkup } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-apzc80");
@@ -22610,9 +22610,9 @@ defineComponent('app-demo-comp-form-nested-dto', {
     bindTwoWay(__el18, 'value', ctx.nestedForm['shipping.city']);
     bindComponentProp(__el19, "field", ()=>ctx.nestedForm['shipping.zip']);
     bindTwoWay(__el20, 'value', ctx.nestedForm['shipping.zip']);
-    effect(()=>{__el23.className=interpolationText(ctx.nestedDirtyClass());});
+    effect(()=>{__el23.className=classText(ctx.nestedDirtyClass());});
     bindAttributeOrProperty(__el23, "textContent", "textContent", ()=>ctx.nestedDirtyText());
-    effect(()=>{__el24.className=interpolationText(ctx.nestedValidClass());});
+    effect(()=>{__el24.className=classText(ctx.nestedValidClass());});
     bindAttributeOrProperty(__el24, "textContent", "textContent", ()=>ctx.nestedValidText());
     bindAttributeOrProperty(__el27, "textContent", "textContent", ()=>ctx.nestedValuesJson());
     return __frag;
@@ -23061,7 +23061,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-form-
 "// 0 warning(s)
 
 ============================================================
-import { bindAttributeOrProperty, bindComponentProp, bindTwoWay, createForm, createFormCoordinator, defineComponent, effect, email, eventHandler, interpolationText, required, signal, staticBlock, staticMarkup } from '@pdxui/core';
+import { bindAttributeOrProperty, bindComponentProp, bindTwoWay, classText, createForm, createFormCoordinator, defineComponent, effect, email, eventHandler, required, signal, staticBlock, staticMarkup } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-ukmnb4");
@@ -23099,7 +23099,7 @@ defineComponent('app-demo-comp-form-advanced-nested-forms', {
     const __frag=__blk0();
     const [__el8,__el9,__el13,__el14,__el15,__el16,__el17,__el20,__el21,__el22,__el24,__el25,__el26,__el27]=__walk0(__frag);
     __el8.addEventListener('click', eventHandler(ctx.submitAllNested, ctx.el, 'click'));
-    effect(()=>{__el9.className=interpolationText(ctx.nestedStatusClass());});
+    effect(()=>{__el9.className=classText(ctx.nestedStatusClass());});
     bindAttributeOrProperty(__el9, "textContent", "textContent", ()=>ctx.nestedStatusText());
     bindComponentProp(__el13, "form", ()=>ctx.customerForm);
     bindComponentProp(__el14, "field", ()=>ctx.customerForm.name);
@@ -23123,7 +23123,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-form-
 "// 0 warning(s)
 
 ============================================================
-import { bindAttributeOrProperty, bindComponentProp, bindTwoWay, createForm, defineComponent, effect, email, eventHandler, interpolationText, required, signal, staticBlock, staticMarkup } from '@pdxui/core';
+import { bindAttributeOrProperty, bindComponentProp, bindTwoWay, classText, createForm, defineComponent, effect, email, eventHandler, required, signal, staticBlock, staticMarkup } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-tytm2d");
@@ -23156,7 +23156,7 @@ defineComponent('app-demo-comp-form-advanced-prefill', {
     const __frag=__blk0();
     const [__el6,__el7,__el8,__el10,__el11,__el12,__el13,__el15,__el16,__el17,__el18,__el19,__el20]=__walk0(__frag);
     __el6.addEventListener('click', eventHandler(ctx.loadUser, ctx.el, 'click'));
-    effect(()=>{__el7.className=interpolationText(ctx.prefillStatusClass());});
+    effect(()=>{__el7.className=classText(ctx.prefillStatusClass());});
     bindAttributeOrProperty(__el7, "textContent", "textContent", ()=>ctx.prefillStatusText());
     bindComponentProp(__el8, "form", ()=>ctx.prefillForm);
     __el8.addEventListener('pdx-submit', eventHandler(ctx.savePrefill, ctx.el, 'pdx-submit'));
@@ -23181,7 +23181,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-form-
 "// 0 warning(s)
 
 ============================================================
-import { bindAttributeOrProperty, bindComponentProp, bindGroup, bindNativeProperty, bindStyleText, bindTwoWay, createForm, defineComponent, effect, eventHandler, formField, interpolationText, minLength, required, signal, staticBlock, staticMarkup } from '@pdxui/core';
+import { bindAttributeOrProperty, bindComponentProp, bindGroup, bindNativeProperty, bindStyleText, bindTwoWay, classText, createForm, defineComponent, effect, eventHandler, formField, minLength, required, signal, staticBlock, staticMarkup } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-hqclme");
@@ -23224,11 +23224,11 @@ defineComponent('app-demo-comp-form-advanced-tab-wizard', {
     const __frag=__blk0();
     const [__el5,__el6,__el7,__el8,__el9,__el10,__el11,__el12,__el13,__el14,__el15,__el16,__el17,__el18,__el19,__el22,__el24,__el25,__el26]=__walk0(__frag);
     const __g=[];
-    effect(()=>{__el5.className=interpolationText(ctx.tabClass0());});
+    effect(()=>{__el5.className=classText(ctx.tabClass0());});
     __el5.addEventListener('click', eventHandler(() => ctx.goToStep(0), ctx.el, 'click'));
-    effect(()=>{__el6.className=interpolationText(ctx.tabClass1());});
+    effect(()=>{__el6.className=classText(ctx.tabClass1());});
     __el6.addEventListener('click', eventHandler(() => ctx.goToStep(1), ctx.el, 'click'));
-    effect(()=>{__el7.className=interpolationText(ctx.tabClass2());});
+    effect(()=>{__el7.className=classText(ctx.tabClass2());});
     __el7.addEventListener('click', eventHandler(() => ctx.goToStep(2), ctx.el, 'click'));
     bindComponentProp(__el8, "form", ()=>ctx.wizardForm);
     bindStyleText(__el9, ()=>ctx.step0Style(), __g);
@@ -23246,7 +23246,7 @@ defineComponent('app-demo-comp-form-advanced-tab-wizard', {
     bindNativeProperty(__el24, "disabled", "disabled", ()=>ctx.isFirstStep());
     __el24.addEventListener('click', eventHandler(ctx.prevStep, ctx.el, 'click'));
     bindAttributeOrProperty(__el25, "textContent", "textContent", ()=>ctx.stepLabel());
-    effect(()=>{__el26.className=interpolationText(ctx.nextBtnClass());});
+    effect(()=>{__el26.className=classText(ctx.nextBtnClass());});
     __el26.addEventListener('click', eventHandler(ctx.nextStep, ctx.el, 'click'));
     bindNativeProperty(__el26, "textContent", "textContent", ()=>ctx.nextBtnText());
     bindGroup(__g);
@@ -23260,7 +23260,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-form-
 "// 0 warning(s)
 
 ============================================================
-import { assignBoundProperty, bindComponentProp, bindTwoWay, createForm, defineComponent, effect, email, eventHandler, interpolationText, min, minLength, required, setValidationLocale, signal, staticBlock, staticMarkup } from '@pdxui/core';
+import { assignBoundProperty, bindComponentProp, bindTwoWay, classText, createForm, defineComponent, effect, email, eventHandler, min, minLength, required, setValidationLocale, signal, staticBlock, staticMarkup } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-rpuh7t");
@@ -23295,11 +23295,11 @@ defineComponent('app-demo-comp-form-advanced-validation-i18n', {
   render: (ctx) => (() => {
     const __frag=__blk0();
     const [__el6,__el7,__el8,__el9,__el11,__el12,__el13,__el14,__el15,__el16]=__walk0(__frag);
-    effect(()=>{__el6.className=interpolationText(ctx.langBtnEn());});
+    effect(()=>{__el6.className=classText(ctx.langBtnEn());});
     __el6.addEventListener('click', eventHandler(() => ctx.setLang('en'), ctx.el, 'click'));
-    effect(()=>{__el7.className=interpolationText(ctx.langBtnIt());});
+    effect(()=>{__el7.className=classText(ctx.langBtnIt());});
     __el7.addEventListener('click', eventHandler(() => ctx.setLang('it'), ctx.el, 'click'));
-    effect(()=>{__el8.className=interpolationText(ctx.langBtnDe());});
+    effect(()=>{__el8.className=classText(ctx.langBtnDe());});
     __el8.addEventListener('click', eventHandler(() => ctx.setLang('de'), ctx.el, 'click'));
     bindComponentProp(__el9, "form", ()=>ctx.i18nForm);
     bindComponentProp(__el11, "field", ()=>ctx.i18nForm.username);
@@ -23320,7 +23320,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-form-
 "// 0 warning(s)
 
 ============================================================
-import { bindAttributeOrProperty, bindComponentProp, bindTwoWay, createForm, defineComponent, effect, email, eventHandler, interpolationText, required, staticBlock, staticMarkup } from '@pdxui/core';
+import { bindAttributeOrProperty, bindComponentProp, bindTwoWay, classText, createForm, defineComponent, effect, email, eventHandler, required, staticBlock, staticMarkup } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-tpwlwf");
@@ -23374,9 +23374,9 @@ defineComponent('app-demo-comp-form-composition-declarative', {
     bindTwoWay(__el22, 'value', ctx.declForm['shipping.city']);
     bindComponentProp(__el23, "field", ()=>ctx.declForm['shipping.zip']);
     bindTwoWay(__el24, 'value', ctx.declForm['shipping.zip']);
-    effect(()=>{__el28.className=interpolationText(ctx.declDirtyClass());});
+    effect(()=>{__el28.className=classText(ctx.declDirtyClass());});
     bindAttributeOrProperty(__el28, "textContent", "textContent", ()=>ctx.declDirtyText());
-    effect(()=>{__el29.className=interpolationText(ctx.declValidClass());});
+    effect(()=>{__el29.className=classText(ctx.declValidClass());});
     bindAttributeOrProperty(__el29, "textContent", "textContent", ()=>ctx.declValidText());
     bindAttributeOrProperty(__el31, "textContent", "textContent", ()=>ctx.declValuesJson());
     return __frag;
@@ -27046,7 +27046,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-list/
 "// 0 warning(s)
 
 ============================================================
-import { bindComponentProp, bindInterpolation, defineComponent, effect, interpolationText, staticBlock, staticMarkup } from '@pdxui/core';
+import { bindComponentProp, bindInterpolation, classText, defineComponent, effect, staticBlock, staticMarkup } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-lfpd5z");
@@ -27074,7 +27074,7 @@ const richItems = [
     const __frag=__blk1();
     const [__el4]=__walk1(__frag);
     bindComponentProp(__el4, "items", ()=>ctx.richItems);
-    __el4['item']=(item)=>{const __frag=__blk0();const [__t7,__t10,__t12,__el14,__t15]=__walk0(__frag);bindInterpolation(__t7,()=>item.initials);bindInterpolation(__t10,()=>item.name);bindInterpolation(__t12,()=>item.role);effect(()=>{__el14.className=interpolationText('rich-dot rich-' + item.status.toLowerCase());});bindInterpolation(__t15,()=>item.status);return __frag;};
+    __el4['item']=(item)=>{const __frag=__blk0();const [__t7,__t10,__t12,__el14,__t15]=__walk0(__frag);bindInterpolation(__t7,()=>item.initials);bindInterpolation(__t10,()=>item.name);bindInterpolation(__t12,()=>item.role);effect(()=>{__el14.className=classText('rich-dot rich-' + item.status.toLowerCase());});bindInterpolation(__t15,()=>item.status);return __frag;};
     return __frag;
   })(),
 });
@@ -37399,7 +37399,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-timel
 "// 0 warning(s)
 
 ============================================================
-import { assignBoundProperty, bindComponentProp, bindInterpolation, defineComponent, effect, interpolationText, staticBlock, staticMarkup } from '@pdxui/core';
+import { assignBoundProperty, bindComponentProp, bindInterpolation, classText, defineComponent, effect, staticBlock, staticMarkup } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-j3doqd");
@@ -37428,7 +37428,7 @@ const slotTimelineItems = [
     const [__el6]=__walk1(__frag);
     bindComponentProp(__el6, "items", ()=>ctx.slotTimelineItems);
     { assignBoundProperty(__el6, "dotAlign", 'center'); }
-    __el6['content']=(item,index)=>{const __frag=__blk0();const [__t10,__el11,__t12,__t14,__t16]=__walk0(__frag);bindInterpolation(__t10,()=>item.title);{ const __s = new Set([]); let __w = []; effect(() => { const __n = interpolationText(item.status === 'success' ? 'pdx-success' : item.status === 'warning' ? 'pdx-warning' : 'pdx-info').split(/\\s+/).filter(Boolean); for (const __t of __w) if (!__n.includes(__t) && !__s.has(__t)) __el11.classList.remove(__t); for (const __t of __n) __el11.classList.add(__t); __w = __n; }); }bindInterpolation(__t12,()=>item.status);bindInterpolation(__t14,()=>item.description);bindInterpolation(__t16,()=>item.date);return __frag;};
+    __el6['content']=(item,index)=>{const __frag=__blk0();const [__t10,__el11,__t12,__t14,__t16]=__walk0(__frag);bindInterpolation(__t10,()=>item.title);{ const __s = new Set([]); let __w = []; effect(() => { const __n = classText(item.status === 'success' ? 'pdx-success' : item.status === 'warning' ? 'pdx-warning' : 'pdx-info').split(/\\s+/).filter(Boolean); for (const __t of __w) if (!__n.includes(__t) && !__s.has(__t)) __el11.classList.remove(__t); for (const __t of __n) __el11.classList.add(__t); __w = __n; }); }bindInterpolation(__t12,()=>item.status);bindInterpolation(__t14,()=>item.description);bindInterpolation(__t16,()=>item.date);return __frag;};
     return __frag;
   })(),
 });
@@ -43912,7 +43912,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/infra-cont
 "// 0 warning(s)
 
 ============================================================
-import { bindGroup, bindRef, bindText, computed, defineComponent, effect, interpolationText, onMount, signal, staticBlock, staticMarkup, useContainerSize, whenBlock } from '@pdxui/core';
+import { bindGroup, bindRef, bindText, classText, computed, defineComponent, effect, onMount, signal, staticBlock, staticMarkup, useContainerSize, whenBlock } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-nirhpg");
@@ -43959,7 +43959,7 @@ defineComponent('app-demo-infra-container-container-size', {
     const __frag=__blk3();
     const [__el3,__t7,__t10,__el12,__el13,__el14,__m17,__m22,__m28]=__walk3(__frag);
     const __g=[];
-    { const __s = new Set(["resize-box"]); let __w = []; effect(() => { const __n = interpolationText(ctx.bpClass()).split(/\\s+/).filter(Boolean); for (const __t of __w) if (!__n.includes(__t) && !__s.has(__t)) __el3.classList.remove(__t); for (const __t of __n) __el3.classList.add(__t); __w = __n; }); }
+    { const __s = new Set(["resize-box"]); let __w = []; effect(() => { const __n = classText(ctx.bpClass()).split(/\\s+/).filter(Boolean); for (const __t of __w) if (!__n.includes(__t) && !__s.has(__t)) __el3.classList.remove(__t); for (const __t of __n) __el3.classList.add(__t); __w = __n; }); }
     bindRef(__el3,ctx.resizeRef);
     bindText(__t7,()=>ctx.width(),__g);
     bindText(__t10,()=>ctx.height(),__g);
@@ -45158,7 +45158,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/infra-sele
 "// 0 warning(s)
 
 ============================================================
-import { bindInterpolation, bindNativeProperty, createSelection, defineComponent, delegate, eachStatic, effect, eventHandler, interpolationText, onDestroy, onMount, signal, staticBlock, staticMarkup } from '@pdxui/core';
+import { bindInterpolation, bindNativeProperty, classText, createSelection, defineComponent, delegate, eachStatic, effect, eventHandler, onDestroy, onMount, signal, staticBlock, staticMarkup } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-8i2p4t");
@@ -45235,7 +45235,7 @@ const people = [
     const [__el6,__m24,__t26]=__walk1(__frag);
     __el6.addEventListener('change', eventHandler(ctx.handleCheckAll, ctx.el, 'change'));
     const __rh14=eventHandler((__e,p)=>(ctx.handleGridClick)(__e), ctx.el, 'click');
-    const __cf23=eachStatic(()=>ctx.people,'id',(p)=>{const __frag=__blk0();const [__el13,__el16,__t18,__t20,__t22]=__walk0(__frag);{ const __s = new Set(["grid-row"]); let __w = []; effect(() => { const __n = interpolationText(ctx.gridClass(p().id)).split(/\\s+/).filter(Boolean); for (const __t of __w) if (!__n.includes(__t) && !__s.has(__t)) __el13.classList.remove(__t); for (const __t of __n) __el13.classList.add(__t); __w = __n; }); }delegate(ctx.el,__el13,'click',__rh14,p);bindNativeProperty(__el16, "checked", "checked", ()=>ctx.gridIsSelected(p().id));bindInterpolation(__t18,()=>p().name);bindInterpolation(__t20,()=>p().role);bindInterpolation(__t22,()=>p().status);return __frag;});
+    const __cf23=eachStatic(()=>ctx.people,'id',(p)=>{const __frag=__blk0();const [__el13,__el16,__t18,__t20,__t22]=__walk0(__frag);{ const __s = new Set(["grid-row"]); let __w = []; effect(() => { const __n = classText(ctx.gridClass(p().id)).split(/\\s+/).filter(Boolean); for (const __t of __w) if (!__n.includes(__t) && !__s.has(__t)) __el13.classList.remove(__t); for (const __t of __n) __el13.classList.add(__t); __w = __n; }); }delegate(ctx.el,__el13,'click',__rh14,p);bindNativeProperty(__el16, "checked", "checked", ()=>ctx.gridIsSelected(p().id));bindInterpolation(__t18,()=>p().name);bindInterpolation(__t20,()=>p().role);bindInterpolation(__t22,()=>p().status);return __frag;});
     __m24.replaceWith(__cf23);
     bindInterpolation(__t26,()=>ctx.gridInfo());
     return __frag;
@@ -45248,7 +45248,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/infra-sele
 "// 0 warning(s)
 
 ============================================================
-import { bindInterpolation, createSelection, defineComponent, delegate, eachStatic, effect, eventHandler, interpolationText, onDestroy, onMount, signal, staticBlock, staticMarkup } from '@pdxui/core';
+import { bindInterpolation, classText, createSelection, defineComponent, delegate, eachStatic, effect, eventHandler, onDestroy, onMount, signal, staticBlock, staticMarkup } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-qyfzev");
@@ -45316,7 +45316,7 @@ const fruits = ['Apple', 'Banana', 'Cherry', 'Date', 'Elderberry', 'Fig', 'Grape
     const __frag=__blk1();
     const [__m10,__el12,__el13,__t15]=__walk1(__frag);
     const __rh7=eventHandler((__e,fruit)=>(ctx.handleMultiClick)(__e), ctx.el, 'click');
-    const __cf9=eachStatic(()=>ctx.fruits,(fruit) => fruit,(fruit)=>{const __frag=__blk0();const [__el6,__t8]=__walk0(__frag);{ const __s = new Set(["item"]); let __w = []; effect(() => { const __n = interpolationText(ctx.multiClass(fruit())).split(/\\s+/).filter(Boolean); for (const __t of __w) if (!__n.includes(__t) && !__s.has(__t)) __el6.classList.remove(__t); for (const __t of __n) __el6.classList.add(__t); __w = __n; }); }delegate(ctx.el,__el6,'click',__rh7,fruit);bindInterpolation(__t8,()=>fruit(),true);return __frag;});
+    const __cf9=eachStatic(()=>ctx.fruits,(fruit) => fruit,(fruit)=>{const __frag=__blk0();const [__el6,__t8]=__walk0(__frag);{ const __s = new Set(["item"]); let __w = []; effect(() => { const __n = classText(ctx.multiClass(fruit())).split(/\\s+/).filter(Boolean); for (const __t of __w) if (!__n.includes(__t) && !__s.has(__t)) __el6.classList.remove(__t); for (const __t of __n) __el6.classList.add(__t); __w = __n; }); }delegate(ctx.el,__el6,'click',__rh7,fruit);bindInterpolation(__t8,()=>fruit(),true);return __frag;});
     __m10.replaceWith(__cf9);
     delegate(ctx.el,__el12,'click',eventHandler(() => ctx.multiSel.selectAll(ctx.enabledFruits), ctx.el, 'click'));
     delegate(ctx.el,__el13,'click',eventHandler(() => ctx.multiSel.clear(), ctx.el, 'click'));
@@ -45331,7 +45331,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/infra-sele
 "// 0 warning(s)
 
 ============================================================
-import { bindInterpolation, createSelection, defineComponent, delegate, eachStatic, effect, eventHandler, interpolationText, onDestroy, onMount, signal, staticBlock, staticMarkup } from '@pdxui/core';
+import { bindInterpolation, classText, createSelection, defineComponent, delegate, eachStatic, effect, eventHandler, onDestroy, onMount, signal, staticBlock, staticMarkup } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-n3id1b");
@@ -45375,7 +45375,7 @@ const fruits = ['Apple', 'Banana', 'Cherry', 'Date', 'Elderberry', 'Fig', 'Grape
     const __frag=__blk1();
     const [__m9,__t11]=__walk1(__frag);
     const __rh6=eventHandler((__e,fruit)=>(() => ctx.singleSel.select(fruit()))(__e), ctx.el, 'click');
-    const __cf8=eachStatic(()=>ctx.fruits,(fruit) => fruit,(fruit)=>{const __frag=__blk0();const [__el5,__t7]=__walk0(__frag);{ const __s = new Set(["item"]); let __w = []; effect(() => { const __n = interpolationText(ctx.singleClass(fruit())).split(/\\s+/).filter(Boolean); for (const __t of __w) if (!__n.includes(__t) && !__s.has(__t)) __el5.classList.remove(__t); for (const __t of __n) __el5.classList.add(__t); __w = __n; }); }delegate(ctx.el,__el5,'click',__rh6,fruit);bindInterpolation(__t7,()=>fruit(),true);return __frag;});
+    const __cf8=eachStatic(()=>ctx.fruits,(fruit) => fruit,(fruit)=>{const __frag=__blk0();const [__el5,__t7]=__walk0(__frag);{ const __s = new Set(["item"]); let __w = []; effect(() => { const __n = classText(ctx.singleClass(fruit())).split(/\\s+/).filter(Boolean); for (const __t of __w) if (!__n.includes(__t) && !__s.has(__t)) __el5.classList.remove(__t); for (const __t of __n) __el5.classList.add(__t); __w = __n; }); }delegate(ctx.el,__el5,'click',__rh6,fruit);bindInterpolation(__t7,()=>fruit(),true);return __frag;});
     __m9.replaceWith(__cf8);
     bindInterpolation(__t11,()=>ctx.singleInfo());
     return __frag;
@@ -45783,7 +45783,7 @@ exports[`compile golden — demo corpus > user-list.pdx 1`] = `
 "// 0 warning(s)
 
 ============================================================
-import { bindInterpolation, computed, defineComponent, eachStatic, effect, eventHandler, interpolationText, prop, resource, staticBlock, staticMarkup, whenBlock } from '@pdxui/core';
+import { bindInterpolation, classText, computed, defineComponent, eachStatic, effect, eventHandler, prop, resource, staticBlock, staticMarkup, whenBlock } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-q0t8c6");
@@ -45834,7 +45834,7 @@ let users = resource(() => {
     const __frag=__blk4();
     const [__t2,__el4,__t5,__t7,__m10,__m18,__m21,__el23,__el24]=__walk4(__frag);
     bindInterpolation(__t2,()=>ctx.title());
-    { const __s = new Set(["tag"]); let __w = []; effect(() => { const __n = interpolationText(ctx.stateClass()).split(/\\s+/).filter(Boolean); for (const __t of __w) if (!__n.includes(__t) && !__s.has(__t)) __el4.classList.remove(__t); for (const __t of __n) __el4.classList.add(__t); __w = __n; }); }
+    { const __s = new Set(["tag"]); let __w = []; effect(() => { const __n = classText(ctx.stateClass()).split(/\\s+/).filter(Boolean); for (const __t of __w) if (!__n.includes(__t) && !__s.has(__t)) __el4.classList.remove(__t); for (const __t of __n) __el4.classList.add(__t); __w = __n; }); }
     bindInterpolation(__t5,()=>ctx.users.state());
     bindInterpolation(__t7,()=>ctx.userCount());
     const __cf9=whenBlock(()=>ctx.users.state() === 'pending',()=>{const __frag=__blk0();return __frag;},null);

@@ -7,7 +7,7 @@ parent: api
 
 # Rendering API
 
-Templates, lists, conditional and deferred blocks, error boundaries, portals, transitions, keyframes, springs, tweens, the virtualizer, rendering to a string for static generation, and what a .pdx compiled to hydrate calls. 109 exports, from `@pdxui/core` and `@pdxui/core/hydrate` and `@pdxui/core/server-dom` and `@pdxui/core/server`.
+Templates, lists, conditional and deferred blocks, error boundaries, portals, transitions, keyframes, springs, tweens, the virtualizer, rendering to a string for static generation, and what a .pdx compiled to hydrate calls. 110 exports, from `@pdxui/core` and `@pdxui/core/hydrate` and `@pdxui/core/server-dom` and `@pdxui/core/server`.
 
 Part of the [API reference](/docs/api), generated from the source by `packages/site/scripts/gen-api.mjs`.
 
@@ -527,6 +527,16 @@ function checkNode(node: Node | null, tag: string): Element
 ```
 
 `node`, which must be the element `tag`: what the walk reaches is what the template binds.
+
+## `classText`
+
+```ts
+import { classText } from '@pdxui/core';
+
+function classText(value: unknown): string
+```
+
+The class text of a bound value: a string as it is, an object its truthy keys, null, undefined and false none.
 
 ## `clearBoundProperty`
 

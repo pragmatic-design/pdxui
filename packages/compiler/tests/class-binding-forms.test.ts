@@ -42,7 +42,7 @@ describe(':class specialised forms', () => {
 
     it('3. any other value on a plain element with no other class: className is assigned', () => {
         const out = render('<p :class="name">s</p>');
-        expect(out).toMatch(/effect\(\(\)=>\{__el\d+\.className=interpolationText\(ctx\.name\(\)\);\}\);/);
+        expect(out).toMatch(/effect\(\(\)=>\{__el\d+\.className=classText\(ctx\.name\(\)\);\}\);/);
         expect(out).not.toMatch(GENERIC);
     });
 
@@ -55,16 +55,16 @@ describe(':class specialised forms', () => {
     });
 
     it('3. a string with a toggle joined to it, as pdx migrate writes :class.x beside a value, assigns className', () => {
-        expect(render('<p :class="[name, on && \'big\'].filter(Boolean).join(\' \')">s</p>')).toMatch(/\.className=interpolationText\(/);
+        expect(render('<p :class="[name, on && \'big\'].filter(Boolean).join(\' \')">s</p>')).toMatch(/\.className=classText\(/);
     });
 
     it('4. a component keeps the generic routine: it may put classes on its own host', () => {
         expect(render('<x-card :class="name"></x-card>')).toMatch(GENERIC);
     });
 
-    it('the generic routine reads its value through interpolationText: `a || b` is valid JavaScript', () => {
+    it('the generic routine reads its value through classText: `a || b` is valid JavaScript', () => {
         const out = render('<p class="base" :class="name || other">s</p>');
-        expect(out).toContain('interpolationText(ctx.name() || ctx.other())');
+        expect(out).toContain('classText(ctx.name() || ctx.other())');
         const body = out.replace(/^render: /, '').replace(/,\s*\}(?:, \{[^}]*\})?\);\s*$/, '');
         expect(() => new Function('ctx', `return ${body}`), 'the render does not parse').not.toThrow();
     });

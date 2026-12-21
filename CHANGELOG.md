@@ -647,6 +647,11 @@ semver.
   function` at runtime. It is `PDX_UNDECLARED_REF` now, `track` included, and the hint gives the row
   index PDX names itself, `@for (items as item, i; track i)`. The forms guide used `$index` in its
   field-array example; it uses the row's index now.
+- `:class` and `:style` read the shorthand `{ gone }` as `{ gone: gone }`, and `:class` bound to an
+  object that is not a literal writes a class per truthy key (#1996). The shorthand wrote no binding
+  at all, though the template guide showed `:style="{ color }"`, and `:class="look(row)"` returning
+  an object wrote the classes `[object` and `Object]`. The client, the server and hydration write it
+  the same way, through core's `classText`; the render-parity table holds five rows for it.
 - A `$signal` whose initial value spreads a local declared later in the script, `$signal({ ...D })`
   or `$signal([...L])`, mounts (#1995). The compiler read the last dot of `...` as a property access,
   so the spread name did not count as read, the signal was declared before the local, and the mount

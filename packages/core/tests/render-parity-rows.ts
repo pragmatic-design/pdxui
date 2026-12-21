@@ -161,6 +161,13 @@ export const ROWS: Row[] = [
     // `false` is no class, in every form (#112): the generic routine wrote class="false".
     { name: ':class with && on a value, after a change', expected: '<p class="base">x</p><button>t</button>', template: "<p class=\"base\" :class=\"on && name\">x</p><button @click=\"on = !on\">t</button>", script: "let on = $signal(true); let name = $signal('a');", act: click('button') },
     { name: ':class beside a static class, after a change', expected: '<p class="b base">x</p><button>t</button>', template: "<p class=\"base\" :class=\"name\">x</p><button @click=\"name = 'b'\">t</button>", script: "let name = $signal('a');", act: click('button') },
+    // `{ gone }` is `{ gone: gone }`, and an object the compiler cannot see as a literal — a call, a
+    // member — is a class per truthy key (#1996): the shorthand wrote nothing, the object "[object Object]".
+    { name: ':class with the shorthand { name }', expected: '<p class="gone">x</p>', template: '<p :class="{ gone }">x</p>', script: 'let gone = $signal(true);' },
+    { name: ':class with an object from a call', expected: '<p class="on">x</p>', template: '<p :class="look()">x</p>', script: 'function look() { return { on: true, off: false }; }' },
+    { name: ':class with an object from a call, beside a static class', expected: '<p class="base on">x</p>', template: '<p class="base" :class="look()">x</p>', script: 'function look() { return { on: true, off: false }; }' },
+    { name: ':class with an object from a member, after a change', expected: '<p class="b">x</p><button>t</button>', template: '<p :class="s.cls">x</p><button @click="s = { cls: { a: false, b: true } }">t</button>', script: 'let s = $signal({ cls: { a: true } });', act: click('button') },
+    { name: ':style with the shorthand { name }', expected: '<p style="color: red;">x</p>', template: '<p :style="{ color }">x</p>', script: "let color = $signal('red');" },
     // The inline path assigned the object to el.style, which keeps no colour (#96).
     { name: ':style with an object', expected: '<p style="color: red;">x</p>', template: "<p :style=\"{ color: 'red' }\">x</p>" },
     // @host's :class and :style in the object form (#1242): each class toggled and each property set, the host's own class and style kept.
