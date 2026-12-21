@@ -411,3 +411,73 @@ describe('pdx check — the project’s own components resolve', COMMAND, () => 
         expect(codes, 'the check stopped noticing a tag nobody declares').toContain('PDX_UNRESOLVED_COMPONENT');
     });
 });
+
+// `pdx check <folder>` checks that folder, as `pdx check` run inside it would (#1996). The folder was
+// ignored and the working directory checked instead, so a check of another project passed on nothing.
+describe('pdx check — the folder given as an argument', COMMAND, () => {
+    let root: string;
+    let elsewhere: string;
+    let prevCwd: string;
+    let exitSpy: ReturnType<typeof vi.spyOn>;
+    let errorSpy: Mock<typeof console.error>;
+
+    beforeEach(() => {
+        root = tmpRoot('path');
+        elsewhere = tmpRoot('elsewhere');
+        mkdirSync(root, { recursive: true });
+        mkdirSync(elsewhere, { recursive: true });
+        prevCwd = process.cwd();
+        process.chdir(elsewhere);
+        exitSpy = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
+        errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+        process.chdir(prevCwd);
+        exitSpy.mockRestore();
+        errorSpy.mockRestore();
+        rmSync(root, { recursive: true, force: true });
+        rmSync(elsewhere, { recursive: true, force: true });
+    });
+
+    const run = (paths: string[]) => (checkCmd as any).run({ args: { _: paths, json: false, fix: false, severity: 'warn', i18n: false } });
+
+    it('checks the folder it is given, not the working directory', async () => {
+        writeFileSync(join(root, 'widget.pdx'),
+            '<template><button>x</button></template>\n<script>\n@event changed: number;\n@event changed: number;\n</script>\n');
+        await run([root]);
+        expect(exitSpy, 'the error in the folder given was not reported').toHaveBeenCalledWith(1);
+    });
+
+    it('a relative folder is read from the working directory, and only it is checked', async () => {
+        // The error is beside the folder, not in it: checking the working directory would report it.
+        writeFileSync(join(elsewhere, 'widget.pdx'),
+            '<template><button>x</button></template>\n<script>\n@event changed: number;\n@event changed: number;\n</script>\n');
+        mkdirSync(join(elsewhere, 'app'));
+        writeFileSync(join(elsewhere, 'app', 'ok.pdx'), '<template><button>x</button></template>\n');
+        await run(['app']);
+        expect(exitSpy, 'a file outside the folder given was checked').not.toHaveBeenCalled();
+    });
+
+    it('a clean folder passes', async () => {
+        writeFileSync(join(root, 'ok.pdx'), '<template><button>x</button></template>\n');
+        await run([root]);
+        expect(exitSpy).not.toHaveBeenCalled();
+    });
+
+    it('a folder that does not exist is an error, not a check of nothing', async () => {
+        await run([join(root, 'missing')]);
+        expect(exitSpy).toHaveBeenCalledWith(1);
+    });
+
+    it('a file is refused: the argument is a project folder', async () => {
+        writeFileSync(join(root, 'ok.pdx'), '<template><button>x</button></template>\n');
+        await run([join(root, 'ok.pdx')]);
+        expect(exitSpy).toHaveBeenCalledWith(1);
+    });
+
+    it('two folders are refused', async () => {
+        await run([root, elsewhere]);
+        expect(exitSpy).toHaveBeenCalledWith(1);
+    });
+});

@@ -652,6 +652,9 @@ semver.
   at all, though the template guide showed `:style="{ color }"`, and `:class="look(row)"` returning
   an object wrote the classes `[object` and `Object]`. The client, the server and hydration write it
   the same way, through core's `classText`; the render-parity table holds five rows for it.
+- `pdx check <folder>` checks that folder, as `pdx check` run inside it would (#1996). The argument
+  was ignored and the working directory checked instead. A folder that does not exist, a file or a
+  second argument is an error, exit code 1.
 - A `$signal` whose initial value spreads a local declared later in the script, `$signal({ ...D })`
   or `$signal([...L])`, mounts (#1995). The compiler read the last dot of `...` as a property access,
   so the spread name did not count as read, the signal was declared before the local, and the mount

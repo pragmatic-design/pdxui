@@ -3,6 +3,8 @@
 // Fix mode: --fix applies the fixes findings carry, and reports the file as it is after.
 // The work itself is `runCheck` (check-run.ts), which the MCP server calls too.
 
+import { statSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { defineCommand } from 'citty';
 import { loadConfigOrExit, resolveConfig } from '../config/loader';
 import { logger } from '../utils/logger';
@@ -10,9 +12,31 @@ import { runCheck, checkJson } from './check-run';
 
 export { checkI18nKeys } from './check-run';
 
+/**
+ * The folder `pdx check` checks: the one argument, read from the working directory, or the working
+ * directory itself (#1996). The argument was ignored, so `pdx check ../other` checked the folder it
+ * was run in. A missing folder, a file or a second argument is reported, and null returned.
+ */
+function projectFolder(paths: readonly string[] | undefined): string | null {
+    if (!paths?.length) return process.cwd();
+    if (paths.length > 1) {
+        logger.error(`pdx check takes one project folder, got ${paths.length}: ${paths.join(' ')}`);
+        return null;
+    }
+    const folder = resolve(process.cwd(), paths[0]!);
+    const stat = statSync(folder, { throwIfNoEntry: false });
+    if (!stat) { logger.error(`No such folder: ${folder}`); return null; }
+    if (!stat.isDirectory()) {
+        logger.error(`pdx check takes a project folder, and ${folder} is a file: give the folder that holds it`);
+        return null;
+    }
+    return folder;
+}
+
 export default defineCommand({
     meta: { name: 'check', description: 'Validate .pdx files' },
     args: {
+        folder: { type: 'positional', required: false, description: 'The project folder to check (default: the current folder)' },
         json: { type: 'boolean', default: false, description: 'Output structured JSON' },
         fix: { type: 'boolean', default: false, description: 'Apply the fixes findings carry; the report describes the files after' },
         severity: { type: 'string', default: 'warn', description: 'Minimum severity to report: error, warn, info' },
@@ -22,7 +46,8 @@ export default defineCommand({
         types: { type: 'boolean', default: false, description: 'Type-check the script and template of every .pdx, as the editor does (PDX_TS errors)' },
     },
     async run({ args }) {
-        const cwd = process.cwd();
+        const cwd = projectFolder(args._ as string[] | undefined);
+        if (cwd === null) { process.exit(1); return; }
         const config = await loadConfigOrExit(cwd);
         const resolved = resolveConfig(config, cwd);
 
