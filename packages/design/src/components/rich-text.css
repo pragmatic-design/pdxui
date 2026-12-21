@@ -208,7 +208,8 @@
 
 .pdx-rt-popover-content,
 .pdx-rt-link-form,
-.pdx-rt-image-form {
+.pdx-rt-image-form,
+.pdx-rt-video-form {
   display: flex;
   flex-direction: column;
   gap: var(--pdx-space-sm);
@@ -872,6 +873,46 @@ pdx-rich-text:state(readonly) .pdx-rt-content { cursor: default; user-select: te
   font-size: var(--pdx-text-sm);
   color: var(--pdx-color-muted);
   margin-top: var(--pdx-space-xs);
+}
+
+/* ── Video embed (#1872) ───────────────────────────────────────── */
+
+/* The provider's player in a 16:9 frame as wide as the text, at any width. */
+.pdx-rt-embed {
+  position: relative;
+  margin: 1em 0;
+}
+.pdx-rt-embed-frame {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--pdx-radius-md);
+  background: var(--pdx-color-inset);
+}
+.pdx-rt-embed-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+/* Its remove button, at the top end, while the pointer is over the video or the player has the focus. */
+.pdx-rt-embed-toolbar {
+  display: none;
+  left: auto;
+  inset-inline-end: 4px;
+  transform: none;
+}
+.pdx-rt-embed:hover .pdx-rt-embed-toolbar,
+.pdx-rt-embed:focus-within .pdx-rt-embed-toolbar { display: flex; }
+pdx-rich-text:state(readonly) .pdx-rt-embed-toolbar { display: none; }
+.pdx-rt-embed-del { color: var(--pdx-color-danger-ink); }
+.pdx-rt-embed-del:hover { background: var(--pdx-color-danger-soft); }
+
+/* The video popover: the provider the address was recognised as, under the field. */
+.pdx-rt-video-provider {
+  margin: 0;
+  font-size: var(--pdx-text-xs);
+  color: var(--pdx-color-muted);
 }
 
 /* ── Table (CSS Grid) ──────────────────────────────────────────── */

@@ -127,6 +127,18 @@ describe('the headers pdxui.com declares', () => {
         expect(imgSrc, 'img-src refuses blob: images, which pdx-flag and pdx-image draw').toMatch(/(^|\s)blob:(\s|$)/);
     });
 
+    it('lets the rich text frame the video players of its allow-list, and no other host', () => {
+        // pdx-rich-text embeds YouTube and Vimeo videos in an iframe it builds from its allow-list
+        // (#1872). With no frame-src the policy falls back to default-src 'self', and the rich text's
+        // demo showed an empty frame with nothing on the page to say why.
+        const csp = header('Content-Security-Policy') ?? '';
+        const frameSrc = csp.split(';').map(d => d.trim()).find(d => d.startsWith('frame-src ')) ?? '';
+        const providers = readFileSync(join(__dirname, '..', '..', 'ui', 'src', 'rich-text', 'extensions', 'embed-providers.ts'), 'utf8');
+        const players = [...providers.matchAll(/player: \(id\) => `(https:\/\/[^/]+)\//g)].map(m => m[1]);
+        expect(players, 'the allow-list no longer names its players this way: this case should follow it').toEqual(['https://www.youtube-nocookie.com', 'https://player.vimeo.com']);
+        expect(frameSrc.split(/\s+/).slice(1).sort()).toEqual(["'self'", ...players].sort());
+    });
+
     it('and the site installs the Cloudflare Web Analytics beacon the policy allows', () => {
         const site = join(__dirname, '..', '..', 'site');
         expect(readFileSync(join(site, 'index.html'), 'utf8'), 'index.html never calls the installer')

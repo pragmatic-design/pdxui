@@ -16,6 +16,7 @@ import { listTypeAttr } from '../model/list-style.js';
 import { tableMap, hasHeaderRow, cellRole, columnWidths } from '../table/table-map.js';
 import { isColorValue } from '../../shared/sanitize.js';
 import type { Schema } from '../model/schema.js';
+import { isEmbed, embedLinkUrl } from '../extensions/embed-providers.js';
 import { defaultSchema } from '../model/schema.js';
 
 /**
@@ -109,6 +110,15 @@ function wrapNodeTag(node: DocNode, children: string): string {
       const align = IMAGE_ALIGN.has(node.attrs.align as string) ? node.attrs.align as string : 'center';
       const caption = node.attrs.caption ? `<figcaption>${escapeHTML(node.attrs.caption as string)}</figcaption>` : '';
       return `<figure data-pdx-align="${align}"><img ${attrs.join(' ')} />${caption}</figure>`;
+    }
+    // A video (#1872): its provider's link alone in a paragraph, marked with what it is: a plain link
+    // wherever the value is shown outside the editor, never an iframe. A node made by hand whose id is
+    // not its provider's writes nothing.
+    case 'embed': {
+      const { provider, id } = node.attrs;
+      if (!isEmbed(provider, id)) return '';
+      const link = escapeAttr(embedLinkUrl({ provider, id: id as string }));
+      return `<p><a href="${link}" data-pdx-embed="${provider}:${id as string}">${link}</a></p>`;
     }
     case 'horizontalRule': return '<hr />';
     case 'hardBreak': return '<br />';

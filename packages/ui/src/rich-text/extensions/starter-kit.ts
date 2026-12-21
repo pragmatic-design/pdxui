@@ -14,6 +14,7 @@ import { Bold, Italic, Underline, Strike, Code, Link, Highlight, TextColor, Font
 // Nodes
 import { Paragraph, Heading, Blockquote, CodeBlock, BulletList, OrderedList, TaskList, ListItem, HardBreak, HorizontalRule, Image, SelectAll, TextAlignment, LineHeight } from './nodes.js';
 import { Mention, Variable } from './inline-atoms.js';
+import { Embed } from './embed.js';
 import { FindReplace } from './find-replace.js';
 import { PastePlain } from './paste-plain.js';
 
@@ -37,6 +38,8 @@ export const StarterKit = bundle([
   Paragraph, Heading, Blockquote, CodeBlock,
   BulletList, OrderedList, TaskList, ListItem,
   HardBreak, HorizontalRule, Image,
+  // Videos from an allow-list of providers (#1872).
+  Embed,
   // Functionality
   History,
   MarkdownShortcuts,
@@ -70,7 +73,7 @@ export const DocumentKit = bundle([
   Bold, Italic, Underline, Strike, Code, Link, Highlight, TextColor, Subscript, Superscript,
   Paragraph, Heading, Blockquote, CodeBlock,
   BulletList, OrderedList, TaskList, ListItem,
-  HardBreak, HorizontalRule, Image,
+  HardBreak, HorizontalRule, Image, Embed,
   History,
   MarkdownShortcuts,
   SelectAll,

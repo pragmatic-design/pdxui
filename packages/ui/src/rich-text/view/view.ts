@@ -800,6 +800,18 @@ export class EditorView {
 
         return figure;
       }
+      // A video from the allow-list (#1872): its 16:9 frame now, so nothing moves, and the player and its
+      // remove button from a chunk loaded with the first video. Removed as an image is.
+      case 'embed': {
+        const figure = document.createElement('figure');
+        figure.className = 'pdx-rt-embed';
+        figure.contentEditable = 'false';
+        const frame = document.createElement('div');
+        frame.className = 'pdx-rt-embed-frame';
+        figure.appendChild(frame);
+        void import('./embed-view.js').then(({ fillEmbed }) => fillEmbed(figure, frame, node, () => this.removeImageNode(node)));
+        return figure;
+      }
       case 'horizontalRule': return document.createElement('hr');
       case 'hardBreak': return document.createElement('br');
       // A mention or a variable (#1699): a chip the caret cannot enter, its text what it shows.

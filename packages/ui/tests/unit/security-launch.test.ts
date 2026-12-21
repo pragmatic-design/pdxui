@@ -3,7 +3,8 @@
 import { describe, it, expect } from 'vitest';
 import { sanitizeHTML } from '../../src/shared/sanitize';
 import { toHTML } from '../../src/rich-text/format/html';
-import { toMarkdown, fromMarkdown } from '../../src/rich-text/format/markdown';
+import { toMarkdown } from '../../src/rich-text/format/markdown';
+import { fromMarkdown } from '../../src/rich-text/format/markdown-parse';
 import { parseClipboardHTML } from '../../src/rich-text/view/clipboard';
 import { defaultSchema } from '../../src/rich-text/model/schema';
 import { createNode, createText } from '../../src/rich-text/model/node';

@@ -328,7 +328,7 @@ function createPanelButton(item: ToolbarItem, panel: NonNullable<ToolbarItem['pa
   icon.setAttribute('size', '16');
   btn.appendChild(icon);
 
-  // The link, image and symbol buttons open a popover at the selection (#1697); the button says it is open
+  // The link, image, video and symbol buttons open a popover at the selection (#1697, #1872); the button says it is open
   // until the popover is gone.
   const expanded = (on: boolean): void => btn.setAttribute('aria-expanded', String(on));
   // The find panel (#1864) opens inside the editor's frame, not as a popup: the button says only
@@ -343,7 +343,7 @@ function createPanelButton(item: ToolbarItem, panel: NonNullable<ToolbarItem['pa
     activators.set(btn, () => { void openFind(); });
     return btn;
   }
-  if (panel === 'link' || panel === 'image' || panel === 'symbol') {
+  if (panel === 'link' || panel === 'image' || panel === 'video' || panel === 'symbol') {
     const openPopover = (): Promise<void> => (panel === 'link'
       ? import('../view/link-popover.js').then(({ openLinkPopover }) => openLinkPopover(view, () => expanded(false)))
       : panel === 'image'
@@ -355,8 +355,10 @@ function createPanelButton(item: ToolbarItem, panel: NonNullable<ToolbarItem['pa
           sources: sources && view.fileProvider ? sources.imageSources(view.fileProvider) : [],
           onClose: () => expanded(false),
         }))
-        // The symbol panel (#1866) at the selection, the same way.
-        : import('../view/symbol-panel.js').then(({ openSymbolPanel }) => openSymbolPanel(view, () => expanded(false)))
+        // A video from the allow-list (#1872), and the symbol panel (#1866), at the selection the same way.
+        : panel === 'video'
+          ? import('../view/video-popover.js').then(({ openVideoPopover }) => openVideoPopover(view, () => expanded(false)))
+          : import('../view/symbol-panel.js').then(({ openSymbolPanel }) => openSymbolPanel(view, () => expanded(false)))
     ).then(() => expanded(true));
     btn.addEventListener('mousedown', (e) => e.preventDefault());
     btn.addEventListener('click', openPopover);

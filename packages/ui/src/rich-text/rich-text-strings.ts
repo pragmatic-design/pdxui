@@ -53,6 +53,11 @@ registerComponentStrings('rich-text', {
     apply: 'Apply', insert: 'Insert', cancel: 'Cancel',
     invalidUrl: 'Enter a valid address', altRequired: 'Describe the image, or mark it decorative',
     invalidWidth: 'Enter a width in whole pixels',
+    // Videos from the allow-list (#1872): the toolbar button, the popover's field, the provider it
+    // recognised and why an address is refused, the player's title and its remove button.
+    // {provider} is the provider's name, YouTube or Vimeo.
+    video: 'Insert video', videoUrl: 'Video URL', videoTitle: '{provider} video',
+    videoUnsupported: 'Enter a YouTube or Vimeo link', removeVideo: 'Remove video',
     // The table button: its size grid (`tableSize` names a cell) and the menu it opens inside a table (#1696).
     table: 'Table', insertTable: 'Insert table', tableSize: '{rows} × {cols}',
     addRowBefore: 'Insert row above', addRowAfter: 'Insert row below', addColumnBefore: 'Insert column before',

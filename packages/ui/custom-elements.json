@@ -29893,7 +29893,7 @@
             {
               "kind": "field",
               "name": "output",
-              "description": "Output format: 'html' or 'json'.",
+              "description": "What value carries and reads: 'json' (the document), 'html', 'markdown' (what Markdown cannot hold is dropped) or 'text'.",
               "type": {
                 "text": "string"
               },
@@ -30144,6 +30144,12 @@
             },
             {
               "kind": "method",
+              "name": "getMarkdown",
+              "parameters": [],
+              "description": "The document as Markdown (#1870), or '' before the editor is built. Markdown cannot hold underline,\nsub- and superscript, colours, alignment, an image's size and caption, cell spans, font, line height\nor indent: they are dropped. A mention is its `@label`, a variable its `{{key}}`."
+            },
+            {
+              "kind": "method",
               "name": "getText",
               "parameters": [],
               "description": "The document as plain text — a mention as `@label`, a variable as `{{key}}` — or '' before the editor is built."
@@ -30216,6 +30222,19 @@
                 }
               ],
               "description": "Replace the document with this HTML, waiting for the editor when it is not built yet."
+            },
+            {
+              "kind": "method",
+              "name": "setMarkdown",
+              "parameters": [
+                {
+                  "name": "markdown",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Replace the document with this Markdown, waiting for the editor when it is not built yet, and for the\nMarkdown parser the first time it is needed (a chunk; with output=\"markdown\" it is already there)."
             },
             {
               "kind": "method",
@@ -30292,7 +30311,7 @@
             {
               "name": "output",
               "fieldName": "output",
-              "description": "Output format: 'html' or 'json'.",
+              "description": "What value carries and reads: 'json' (the document), 'html', 'markdown' (what Markdown cannot hold is dropped) or 'text'.",
               "type": {
                 "text": "string"
               },

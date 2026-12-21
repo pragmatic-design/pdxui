@@ -21,6 +21,7 @@ import type { DocNode, Mark } from '../model/types.js';
 import { createNode, createText, isInlineNode } from '../model/node.js';
 import { createMark, EMPTY_MARKS } from '../model/mark.js';
 import type { Schema } from '../model/schema.js';
+import { parseEmbedAttr } from '../extensions/embed-providers.js';
 
 /** Strip dangerous schemes from a link href at the model frontier / on export. */
 function safeHref(href: string): string {
@@ -220,8 +221,11 @@ function domNodeToModel(
 
   // Convert based on tag
   switch (tag) {
-    case 'p':
+    case 'p': {
+      const video = embedIn(el);
+      if (video) return [createNode('embed', { provider: video.provider, id: video.id })];
       return [createNode('paragraph', blockAlign(el), childrenToNodes(el, schema, marks))];
+    }
 
     case 'h1': case 'h2': case 'h3': case 'h4': case 'h5': case 'h6':
       return [createNode('heading', { level: parseInt(tag[1]), ...blockAlign(el) }, childrenToNodes(el, schema, marks))];
@@ -466,6 +470,17 @@ function taskItemsToNodes(ul: Element, schema: Schema, marks: readonly Mark[]): 
     items.push(createNode('taskItem', { checked }, ensureBlockContent(childrenToNodes(li, schema, marks))));
   }
   return items;
+}
+
+/**
+ * The video a paragraph is (#1872): a link alone in it, marked `data-pdx-embed` with a provider on the
+ * allow-list and an id that is that provider's. Anything else is the paragraph it looks like.
+ */
+function embedIn(p: Element): ReturnType<typeof parseEmbedAttr> {
+  const content = Array.from(p.childNodes).filter((n) => n.nodeType !== Node.TEXT_NODE || (n.textContent ?? '').trim() !== '');
+  const link = content.length === 1 && content[0].nodeType === Node.ELEMENT_NODE ? content[0] as Element : null;
+  if (!link || link.tagName.toLowerCase() !== 'a') return null;
+  return parseEmbedAttr(link.getAttribute('data-pdx-embed'));
 }
 
 /** An image's `width` attribute as the pixels the model holds, or null when it has none. */

@@ -101,6 +101,17 @@ const MENTIONS = JSON.stringify({
     ] }],
 }).replace(/"/g, '&quot;');
 
+// A YouTube and a Vimeo video (#1872) between two paragraphs.
+const VIDEOS = JSON.stringify({
+    type: 'doc',
+    content: [
+        { type: 'paragraph', content: [{ type: 'text', text: 'Watch both.' }] },
+        { type: 'embed', attrs: { provider: 'youtube', id: 'aqz-KE-bpKQ' } },
+        { type: 'embed', attrs: { provider: 'vimeo', id: '1084537' } },
+        { type: 'paragraph', content: [{ type: 'text', text: 'Then answer.' }] },
+    ],
+}).replace(/"/g, '&quot;');
+
 // The people the mention scenarios suggest: `@ma` finds the first two.
 const PEOPLE = `[{ id: 'u1', label: 'Mara Rossi' }, { id: 'u2', label: 'Marco Bianchi' }, { id: 'u3', label: 'Luca Verdi' }]`;
 
@@ -293,6 +304,18 @@ export const richText: ComponentManifest = {
                 </div>
                 <div data-test="saved">
                     <p data-pdx-leading="loose">Saved, loose, <span data-pdx-size="large">large</span> and <span data-pdx-font="mono">mono</span>.</p>
+                </div>`,
+        },
+        {
+            // Two videos from the allow-list (#1872). Not scanned by axe nor shot in Dim 5: the players
+            // would load from YouTube and Vimeo in every theme. rich-text-embed.spec.ts measures it with
+            // the two players' hosts answered by a stub: the iframe's attributes and its 16:9 frame.
+            id: 'rich-text-video',
+            title: 'Rich text — a YouTube and a Vimeo video',
+            html: `
+                <div style="width: 560px; max-width: 100%;">
+                    <pdx-rich-text data-test="rt-video" toolbar="bold italic | video" value="${VIDEOS}"
+                        aria-label="Lesson"></pdx-rich-text>
                 </div>`,
         },
         {
@@ -1478,7 +1501,7 @@ export const richText: ComponentManifest = {
         // it on its first item, and ↓ walks every hidden item that can run, in the toolbar's order;
         // the ones that cannot (outdent on a paragraph with no indent, #1855; undo and redo with nothing to
         // undo) are there and unavailable, and the arrows pass them, as in every menu of the library. The
-        // twenty-second item, the shortcuts dialog (#1871), is the last; ↓ wraps. Escape gives the focus back to the More button, a
+        // twenty-third item, the shortcuts dialog (#1871), is the last (the video button, #1872, is the thirteenth); ↓ wraps. Escape gives the focus back to the More button, a
         // menu item of it opens its own menu from there, and Tab leaves the toolbar for the text.
         scenario: 'rich-text-toolbar-more',
         steps: [
@@ -1506,15 +1529,16 @@ export const richText: ComponentManifest = {
             { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(13)` },
             { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(14)` },
             { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(15)` },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(16)` },
             {
                 key: 'ArrowDown',
-                expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(18)`,
-                expectAttr: { selector: `${MORE_MENU} [role="menuitem"]:nth-child(17)`, name: 'aria-disabled', value: 'true' },
+                expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(19)`,
+                expectAttr: { selector: `${MORE_MENU} [role="menuitem"]:nth-child(18)`, name: 'aria-disabled', value: 'true' },
             },
-            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(19)` },
             { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(20)` },
             { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(21)` },
-            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(22):last-child` },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(22)` },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(23):last-child` },
             { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(1)` },
             {
                 key: 'Escape',

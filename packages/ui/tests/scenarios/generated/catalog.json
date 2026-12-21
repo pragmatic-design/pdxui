@@ -3211,6 +3211,10 @@
           "title": "Rich text — font size, font and line height from the theme"
         },
         {
+          "id": "rich-text-video",
+          "title": "Rich text — a YouTube and a Vimeo video"
+        },
+        {
           "id": "rich-text-source",
           "title": "Rich text — the editable HTML source view"
         },
