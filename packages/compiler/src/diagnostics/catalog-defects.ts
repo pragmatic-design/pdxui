@@ -561,8 +561,15 @@ export const DEFECTS: Record<string, DiagnosticEntry> = {
         severity: 'warn', category: 'defect', fixable: true,
         summary: 'A bound name, or a static attribute, the component does not declare as a prop.',
         explanation: 'The value lands on an element property nothing reads. A static attribute is read by nothing either: the component reads an attribute into a prop by the prop\'s lowercase name or its kebab-case form (`max-items`), and besides those only the attributes its manifest lists, a form-associated element\'s `name` and `form`, and those its stylesheet selects (`pdx-row[gap]`). Global attributes, `aria-*`, `data-*` and `slot` are every element\'s.',
-        fix: 'Use the declared prop — the hint names the closest one. The fix renames it when one declared prop is within 2 edits.',
+        fix: 'Use the declared prop — the hint names the closest one. The fix renames it when one declared prop is within 2 edits. `label` on a form control that has none points to `pdx-form-field`, whose label a field shows.',
         reproducedIn: `${T}bound-prop-names.test.ts`,
+    },
+    PDX_UNKNOWN_ICON: {
+        severity: 'warn', category: 'defect',
+        summary: 'A literal icon name the pragmatic set does not publish.',
+        explanation: 'A `<pdx-icon name="…">` of the pragmatic set, or the static value of a component prop that names an icon (`<pdx-fab icon="…">`), imports nothing and draws an empty icon. A bound name arrives at run time and is not checked; an icon of another set (`set="lucide"`) is not this set\'s.',
+        fix: 'Use a name of the set — the hint names up to three near it, by spelling or by a shared word (`refresh-cw` → `refresh`, `rotate-cw`). `getPragmaticIconNames()` from `@pdxui/ui/icon/pragmatic-icons` lists them all.',
+        reproducedIn: `${T}unknown-icon.test.ts`,
     },
     PDX_PROP_NAME_CASE: {
         severity: 'warn', category: 'defect', fixable: true,

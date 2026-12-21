@@ -18,6 +18,7 @@ import { validateStyles } from './compiler/validate-styles';
 import { validateVariants } from './compiler/validate-variants';
 import { validateDesign } from './compiler/validate-design';
 import { checkOverlaysNotDeferred } from './compiler/validate-overlay-defer';
+import { checkIconNames } from './compiler/validate-icon-names';
 import { validateDeclarations } from './compiler/validate-declarations';
 import { validateSignalMutation } from './compiler/validate-signal-mutation';
 import { validateHandWrittenSignals } from './compiler/validate-hand-signals';
@@ -626,6 +627,8 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
                     defaultLayout,
                     propsOf: (tag) => componentResolver.propsOf(tag),
                     attributesOf: (tag) => componentResolver.attributesOf(tag),
+                    iconNames: componentResolver.iconNames(),
+                    iconPropsOf: (tag) => componentResolver.iconPropsOf(tag),
                     enumValues: (tag, prop) => componentResolver.enumValues(tag, prop),
                     methodsOf: (tag) => componentResolver.methodsOf(tag),
                     modelsOf: (tag) => componentResolver.modelsOf(tag),
@@ -895,6 +898,13 @@ export interface CompileOptions {
      */
     attributesOf?: PropsLookup;
     /**
+     * The names of the icons the component packages publish (the resolver's `iconNames`), and the
+     * component props that name one (`iconPropsOf`): with both, a literal icon name outside the set
+     * warns PDX_UNKNOWN_ICON (#1996).
+     */
+    iconNames?: ReadonlySet<string>;
+    iconPropsOf?: PropsLookup;
+    /**
      * Allowed values of enum props of known components (the plugin passes the UI manifest's). With
      * it, a static or literal value outside them warns PDX_INVALID_ENUM_VALUE.
      */
@@ -1155,6 +1165,11 @@ function compileModule(
     allWarnings.push(...validateHandWrittenSignals(descriptor, cachedAnalysis, source));
     // Content inside `<component :is>`: no render path renders it (#358).
     if (descriptor.template) allWarnings.push(...validateDynamicContent(descriptor.template.content, descriptor.template.start, source));
+    // A literal icon name the set does not publish: nothing is drawn (#1996).
+    if (options?.iconNames && options.iconPropsOf && descriptor.template) {
+        allWarnings.push(...checkIconNames(descriptor.template.content, descriptor.template.start, source,
+            { iconNames: options.iconNames, iconPropsOf: options.iconPropsOf }));
+    }
     // A form the beta removed, from the registry of language changes (#121).
     allWarnings.push(...checkRemovedForms(descriptor, source, { alphaOf: options?.alphaOf }));
     // `required` on a control bound to a form field: the schema's to say (#128).

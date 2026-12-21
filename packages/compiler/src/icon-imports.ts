@@ -67,33 +67,47 @@ export function iconImportLines(markup: string, resolver: IconResolver, script =
  */
 export function namedIcons(markup: string, resolver: Pick<ComponentResolver, 'iconImport' | 'iconPropsOf'>): { name: string; path: string }[] {
     const out = new Map<string, string>();
+    for (const { name } of iconNamesIn(markup, (tag) => resolver.iconPropsOf(tag))) {
+        const path = resolver.iconImport(name);
+        if (path && !out.has(name)) out.set(name, path);
+    }
+    return [...out].map(([name, path]) => ({ name, path }));
+}
+
+/**
+ * Every icon of the «pragmatic» set `markup` names literally, in order, repeats included, with the
+ * offset of the name in `markup`: a `<pdx-icon name="…">` of that set, and the static value of a
+ * component prop `iconPropsOf` marks as an icon name. A bound name is not one; it arrives at run time.
+ */
+export function iconNamesIn(markup: string, iconPropsOf: (tag: string) => ReadonlySet<string> | null): { name: string; offset: number }[] {
+    const out: { name: string; offset: number }[] = [];
     // Match: an opening custom-element tag and its attributes, quotes kept whole so a `>` inside a
     // value does not end it. Groups: [1]=tag [2]=attributes
     for (const tm of markup.matchAll(/<([a-z][\w]*-[\w-]+)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi)) {
         const tag = tm[1].toLowerCase();
-        const attrs = new Map<string, string>();
+        const attrsAt = tm.index + 1 + tm[1].length;
+        const attrs = new Map<string, { value: string; offset: number }>();
         // Match: a static attribute with a quoted value. The lookbehind rejects `:name`, `::name`,
         // `@name` and `x-name`. Groups: [1]=name [2]/[3]=value
         for (const am of tm[2].matchAll(/(?<![:@.\w-])([a-zA-Z][\w-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
-            attrs.set(am[1].toLowerCase(), (am[2] ?? am[3]).trim());
+            const raw = am[2] ?? am[3];
+            // The value starts after its opening quote, which closes the match less the value and the quote.
+            const valueAt = attrsAt + am.index + am[0].length - 1 - raw.length;
+            attrs.set(am[1].toLowerCase(), { value: raw.trim(), offset: valueAt + (raw.length - raw.trimStart().length) });
         }
-        const names: string[] = [];
         if (tag === 'pdx-icon') {
             // An icon of another set (`set="lucide"`), or a set bound at run time, is not this set's.
-            const set = attrs.get('set');
+            const set = attrs.get('set')?.value;
             const boundSet = /(?:^|\s):set\s*=/.test(tm[2]);
-            if ((set === undefined || set === '' || set === 'pragmatic') && !boundSet && attrs.has('name')) names.push(attrs.get('name')!);
+            const name = attrs.get('name');
+            if ((set === undefined || set === '' || set === 'pragmatic') && !boundSet && name) out.push({ name: name.value, offset: name.offset });
         }
-        const props = resolver.iconPropsOf(tag);
+        const props = iconPropsOf(tag);
         if (props) {
             // `fallback-icon` and `fallbackIcon` (which HTML lowercases) both name `fallbackIcon`.
             const byAttribute = new Set([...props].map(p => p.toLowerCase()));
-            for (const [attr, value] of attrs) if (byAttribute.has(attr.replace(/-/g, ''))) names.push(value);
-        }
-        for (const name of names) {
-            const path = resolver.iconImport(name);
-            if (path && !out.has(name)) out.set(name, path);
+            for (const [attr, { value, offset }] of attrs) if (byAttribute.has(attr.replace(/-/g, ''))) out.push({ name: value, offset });
         }
     }
-    return [...out].map(([name, path]) => ({ name, path }));
+    return out;
 }

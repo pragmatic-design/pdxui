@@ -266,6 +266,9 @@ export class Workspace {
                     propsOf: (tag) => resolver.propsOf(tag),
                     // The attributes it reads besides its props', for a static one (#1957).
                     attributesOf: (tag) => resolver.attributesOf(tag),
+                    // The icons the packages publish, for PDX_UNKNOWN_ICON (#1996).
+                    iconNames: resolver.iconNames(),
+                    iconPropsOf: (tag) => resolver.iconPropsOf(tag),
                     enumValues: (tag, prop) => resolver.enumValues(tag, prop),
                     // The methods a library component exposes, for PDX_COMMAND_UNKNOWN (#140).
                     methodsOf: (tag) => resolver.methodsOf(tag),

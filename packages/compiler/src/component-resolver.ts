@@ -78,6 +78,8 @@ export class ComponentResolver {
     private listeners = new ProjectListeners();
     /** The icons a component package publishes one module each (`./icons/*`): name → import path. */
     private icons = new Map<string, string>();
+    /** `icons`' names, as `iconNames` hands them out. Icons are only ever added, so a size that matches is current. */
+    private iconNameSet: Set<string> | null = null;
     /** The module that owns the icon map and exports `defineIcons` (`./icon/icon-map`), from the package that publishes the icons. */
     private iconDefinerPath: string | null = null;
     private uiLocalesPath: string | null = null;
@@ -373,6 +375,13 @@ export class ComponentResolver {
      */
     iconImport(name: string): string | null {
         return this.icons.get(name) ?? null;
+    }
+
+    /** The names of the icons the component packages publish, what PDX_UNKNOWN_ICON checks a literal name against (#1996). */
+    iconNames(): ReadonlySet<string> {
+        // Asked once per compiled file: built once, and again only after a package adds icons.
+        if (this.iconNameSet?.size !== this.icons.size) this.iconNameSet = new Set(this.icons.keys());
+        return this.iconNameSet;
     }
 
     /**

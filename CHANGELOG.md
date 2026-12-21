@@ -641,6 +641,10 @@ semver.
 
 ### Fixes
 
+- A literal icon name the pragmatic set does not publish is `PDX_UNKNOWN_ICON`, in `pdx check`, the
+  build and the editor (#1996). `<pdx-icon name="refresh-cw">`, or `<pdx-fab icon="pencill">`, imported
+  nothing and drew an empty icon, with a console warning in development only. The hint names up to
+  three icons near it, `refresh-cw` → `refresh, rotate-cw`.
 - `pdx check` reports a `$` name the template reads and the script does not declare (#1996). Every
   name starting with `$` was skipped, but only `$event`, `$t`, `$n`, `$d` and `$r` mean anything in a
   template: `@for (items as item; track $index)` passed the check and threw `e.$index is not a
