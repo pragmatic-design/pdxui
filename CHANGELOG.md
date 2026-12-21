@@ -641,6 +641,10 @@ semver.
 
 ### Fixes
 
+- The `pragmatic` themes' card edge and `pdx-app-layout`'s ground have tokens (#1996). The edge
+  follows `--pdx-card-accent-width` and `--pdx-card-accent-color`, which also drive
+  `.pdx-card-accent`, so `--pdx-card-accent-width: 0` takes it away. The ground is
+  `--pdx-app-layout-bg`. Unset, each paints what it did.
 - «(optional)» on `pdx-label` and `pdx-form-field` is a library string, `field.optional`, which the
   language packs translate (#1996). It was the CSS `content` of the optional state, which no locale
   reaches. It is now text in the label, the part `optional`, and looks as it did. A native

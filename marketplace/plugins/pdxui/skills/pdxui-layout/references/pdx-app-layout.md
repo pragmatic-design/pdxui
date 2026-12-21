@@ -71,6 +71,8 @@ so the day the shell stops owning the scroll this note fails with it.
 
 **Parts:** `[data-part="header"]` — The app's `data-region="header"` element (`.pdx-app-header`, `role="banner"`).; `[data-part="navbar"]` — The app's `data-region="navbar"` element (`.pdx-app-navbar`, `role="navigation"`).; `[data-part="aside"]` — The app's `data-region="aside"` element (`.pdx-app-aside`, `role="complementary"`).; `[data-part="main"]` — The `<main class="pdx-app-main">` it wraps everything without a region in; the element that scrolls.; `[data-part="footer"]` — The app's `data-region="footer"` element (`.pdx-app-footer`, `role="contentinfo"`).; `[data-part="overlay"]` — The backdrop behind the open drawer, below the breakpoint.
 
+**Tokens:** `--pdx-app-layout-bg`. Set one at `:root`, on a subtree, or on the element itself.
+
 
 #### Examples
 

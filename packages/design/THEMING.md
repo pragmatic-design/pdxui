@@ -181,7 +181,7 @@ A theme's **frame** is 100% tokens; its **rich personality** is still partly per
 - **Scales**: spacing, radius, typography, shadows (5 levels), durations and easings, z-index
 - **Tonal elevation**: two levels above the card (#1913). `--pdx-color-overlay` is a dialog, drawer, sheet, command palette or toast; `--pdx-color-raised` is a popup that opens from a control — a select, menu, popover, date picker — a step above, since it opens from inside a dialog as often as from a card. In dark each is a step lighter than the one below it (Material 3: a shadow barely reads there); in light both are white and the shadow does the work. Both are derived from `--pdx-color-surface`, so a theme that sets its surface gets its levels; the gate (`validate()`, and the shipped-theme test) asks at least 0.02 OKLCH lightness between levels in dark. They replace the five numbered surface tokens, removed (the CHANGELOG has the migration).
 - **The card's border**: `--pdx-card-border-width` and `--pdx-card-border-color`. A theme sets these, never `border` on `.pdx-surface-card`: from the themes' layer that shorthand beat the `.pdx-card-accent` top edge (#1913).
-- **Opt-in decoration** (value tokens, off by default, no JS): `--pdx-primary-gradient` (a gradient on primary), `--pdx-button-transform-hover` + `--pdx-button-shadow-hover` (the premium lift/glow, a lone button's: a button joined in a button group, an input group or a split button keeps its place, and `composition.css` turns both off there, #1086). A card's accent edge is the `.pdx-card-accent-*` classes.
+- **Opt-in decoration** (value tokens, off by default, no JS): `--pdx-primary-gradient` (a gradient on primary), `--pdx-button-transform-hover` + `--pdx-button-shadow-hover` (the premium lift/glow, a lone button's: a button joined in a button group, an input group or a split button keeps its place, and `composition.css` turns both off there, #1086). A card's accent edge is the `.pdx-card-accent-*` classes, and its width and colour are `--pdx-card-accent-width` and `--pdx-card-accent-color`: the same two drive the edge the pragmatic themes put on every card, so `--pdx-card-accent-width: 0` takes it away (#1996). `pdx-app-layout`'s ground is `--pdx-app-layout-bg`, `--pdx-color-bg` when unset.
 - **Base behaviour**: `input-style`, `button-radius`, `button/input-min-height`, `tab-indicator` (+ `size`), `card-style`, `density-factor`, and the focus outline: `--pdx-color-focus`, `--pdx-focus-width`, `--pdx-focus-offset`
 
 ### 🟡 Partly tokenised
@@ -675,6 +675,23 @@ The loading indicator's shape, a behaviour like the disclosure's (#1618, spinner
 | `--pdx-card-shadow` | `var(--pdx-shadow-sm)` |
 | `--pdx-card-border-width` | `var(--pdx-border-width)` |
 | `--pdx-card-border-color` | `var(--pdx-color-border)` |
+
+### Card accent
+
+The edge `.pdx-card-accent` draws, and the one the pragmatic themes put on every card.
+
+| Token | Default |
+|---|---|
+| `--pdx-card-accent-width` | `initial` |
+| `--pdx-card-accent-color` | `initial` |
+
+### App layout
+
+The ground of pdx-app-layout. Unset: --pdx-color-bg (#1996).
+
+| Token | Default |
+|---|---|
+| `--pdx-app-layout-bg` | `initial` |
 
 ### Accordion
 

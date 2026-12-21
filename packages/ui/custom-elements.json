@@ -962,6 +962,11 @@
               "name": "navbar-gone",
               "description": "Collapsed to a `0px` rail: the navbar takes no width at all."
             }
+          ],
+          "cssProperties": [
+            {
+              "name": "--pdx-app-layout-bg"
+            }
           ]
         }
       ],
@@ -5357,6 +5362,12 @@
             }
           ],
           "cssProperties": [
+            {
+              "name": "--pdx-card-accent-color"
+            },
+            {
+              "name": "--pdx-card-accent-width"
+            },
             {
               "name": "--pdx-card-border-color",
               "default": "var(--pdx-color-border)"

@@ -6,7 +6,7 @@
     display: grid;
     height: 100vh;
     overflow: hidden;
-    background: var(--pdx-color-bg);
+    background: var(--pdx-app-layout-bg, var(--pdx-color-bg));   /* a token, unset by default (#1996) */
     color: var(--pdx-color-text);
     grid-template-areas:
         "header header header"
