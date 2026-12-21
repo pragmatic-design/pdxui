@@ -19895,7 +19895,7 @@ import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
   __pdx_style.textContent = "\\n  @scope ([data-pdx-ffdpwe]) to ([data-pdx-root] \\u003E *) {:scope .shortcut-list { display: flex; flex-direction: column; gap: var(--pdx-space-xs); font-size: var(--pdx-text-sm); }\\n  :scope .shortcut-list kbd { font-family: var(--pdx-font-mono); font-size: var(--pdx-text-xs); padding: 2px 6px; background: var(--pdx-color-inset); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-sm); }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Keyboard</h2> <div class="shortcut-list"><div><kbd>Escape</kbd> Close drawer</div> <div><kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> Cycle focus inside (trapped)</div> <div>Swipe in direction of drawer edge to dismiss (mobile)</div></div></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Keyboard</h2> <div class="shortcut-list"><div><kbd>Escape</kbd> Close drawer</div> <div><kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> Cycle focus inside (trapped)</div> <div>Swipe toward the drawer\\'s edge to dismiss (touch): from the inner edge of a side drawer, from the header of a top or bottom one</div></div></section>'));
 defineComponent('app-demo-comp-drawer-keyboard', {
   props: {},
   setup(ctx) {

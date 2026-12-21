@@ -152,7 +152,7 @@ function closeForm() { formOpen = false; }
 <div class="shortcut-list">
   <div><kbd>Escape</kbd> Close drawer</div>
   <div><kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> Cycle focus inside (trapped)</div>
-  <div>Swipe in direction of drawer edge to dismiss (mobile)</div>
+  <div>Swipe toward the drawer's edge to dismiss (touch): from the inner edge of a side drawer, from the header of a top or bottom one</div>
 </div>
 ```
 
