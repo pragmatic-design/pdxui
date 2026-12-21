@@ -586,7 +586,13 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // as an output and an API (#1870). The serializer is in the entry, since getMarkdown() and every edit
     // with output="markdown" write synchronously; the parser is a chunk loaded when Markdown is first
     // read (454.1 with it in the entry).
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 453.5 },
+    // 453.5 → 454.3 (the owner's standing rule; 454.0 on rebuilt dists here, plus CI's margin): video
+    // embeds from an allow-list (#1872). In the entry is what a value needs read and written at once —
+    // the node, its link in the HTML and Markdown serializers and in the parser, the ids' patterns — and
+    // the toolbar's button with its icon. The player and its remove button are a chunk loaded with the
+    // first video, the URL forms and the popover one loaded when a video is inserted: 454.6 with both
+    // in the entry.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 454.3 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

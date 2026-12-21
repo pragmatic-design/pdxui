@@ -6,6 +6,7 @@
 import { sanitizeUrl, sanitizeMediaUrl } from '@pdxui/core';
 import type { DocNode, Mark } from '../model/types.js';
 import { isText, isInlineAtom, inlineAtomText } from '../model/node.js';
+import { isEmbed, embedLinkUrl } from '../extensions/embed-providers.js';
 
 // ── Serialize (DocNode → Markdown) ────────────────────────────
 
@@ -70,6 +71,14 @@ function nodeToMD(node: DocNode, indent: number): string {
       const src = sanitizeMediaUrl(node.attrs.src) ?? '';
       const title = node.attrs.title ? ` "${node.attrs.title}"` : '';
       return `![${alt}](${src}${title})\n`;
+    }
+
+    // A video (#1872) is its provider's link: Markdown has no embed, and reads it back as a link.
+    case 'embed': {
+      const { provider, id } = node.attrs;
+      if (!isEmbed(provider, id)) return '';
+      const link = embedLinkUrl({ provider, id: id as string });
+      return `[${link}](${link})\n`;
     }
 
     case 'horizontalRule':

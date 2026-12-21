@@ -351,6 +351,8 @@ export const defaultSchema = defineSchema({
         caption: { default: '' },
       },
     },
+    // A video from the allow-list (#1872): its provider and id, never an address.
+    embed: { group: 'block', leaf: true, atom: true, attrs: { provider: { default: '' }, id: { default: '' } } },
     horizontalRule: { group: 'block', leaf: true, atom: true },
     hardBreak: { group: 'inline', inline: true },
     // A mention and a mail-merge variable (#1699): inline atoms.

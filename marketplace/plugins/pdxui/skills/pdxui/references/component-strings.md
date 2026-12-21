@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 1139 keys in 95 components.
+> Generated from the sources. 1144 keys in 95 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -864,6 +864,7 @@ and the other `{name}`s are placeholders, filled at render: keep them in the tra
 | `rich-text` | `removeColor` | `Remove color` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `removeImage` | `Remove image` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `removeLink` | `Remove link` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `removeVideo` | `Remove video` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `replace` | `Replace` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `replaceAll` | `Replace all` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `replaceWith` | `Replace with` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
@@ -961,6 +962,10 @@ and the other `{name}`s are placeholders, filled at render: keep them in the tra
 | `rich-text` | `undo` | `Undo` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `undoInputRule` | `Undo automatic formatting` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `variables` | `Variables` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `video` | `Insert video` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `videoTitle` | `{provider} video` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `videoUnsupported` | `Enter a YouTube or Vimeo link` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `videoUrl` | `Video URL` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `wholeWord` | `Whole word` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `router` | `backHome` | `← Back to home` | `@pdxui/router/src/outlet.ts` |
 | `router` | `error` | `Error {code}` | `@pdxui/router/src/outlet.ts` |

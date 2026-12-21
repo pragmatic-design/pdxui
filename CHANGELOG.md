@@ -11,6 +11,13 @@ semver.
 
 ### Features
 
+- `<pdx-rich-text>` embeds YouTube and Vimeo videos (#1872). The `video` toolbar button, in the `full`
+  preset, takes a video's link and refuses any other host; the editor draws the provider's player in a
+  sandboxed, lazy 16:9 iframe built from the provider and the video's id. The value never holds an
+  iframe: a video is its provider's link alone in a paragraph, marked `data-pdx-embed="youtube:<id>"`,
+  a plain link wherever the value is shown outside the editor, and Markdown writes it as that link. An
+  iframe in a value or a paste is still removed. A page with a Content Security Policy needs
+  `frame-src https://www.youtube-nocookie.com https://player.vimeo.com`.
 - `<pdx-rich-text>` reads and writes Markdown (#1870): `output="markdown"` makes `value` a GFM string,
   and `getMarkdown()` / `setMarkdown(md)` work on any output, waiting for the editor like `setHTML`.
   Headings, quotes, code blocks with their language, bullet, numbered and task lists, images, rules, hard

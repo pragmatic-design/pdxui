@@ -1,0 +1,39 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading" id="rt-video">Video</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      The <code>video</code> button, in the <code>full</code> preset, embeds a YouTube or Vimeo video from its
+      link: the provider is recognised as the link is typed, and any other host is refused. The player is a
+      sandboxed iframe built from the provider and the video's id; the value never holds one. It carries the
+      provider's link, marked <code>data-pdx-embed</code>, which is a plain link anywhere the value is shown
+      outside the editor, and an iframe in a value or a paste is removed and never becomes a video.
+    </p>
+
+    <div class="demo-area">
+      <pdx-rich-text
+        toolbar="bold italic | link image video | undo redo"
+        output="html"
+        :value="start"
+        aria-label="Lesson notes"
+        min-height="160px"
+        @value-change="e => saved = e.detail.value"
+      ></pdx-rich-text>
+      <pre class="html-out"><code>{{ saved || start }}</code></pre>
+    </div>
+  </section>
+</template>
+
+<script>
+const link = 'https://www.youtube.com/watch?v=aqz-KE-bpKQ';
+const start = '<p>Watch the short film, then answer the questions below.</p>\n'
+  + `<p><a href="${link}" data-pdx-embed="youtube:aqz-KE-bpKQ">${link}</a></p>\n`
+  + '<p>What does the opening scene tell us?</p>';
+let saved = $signal('');
+</script>
+
+<style scoped>
+  /* A scoped style stops at nested components (#152). */
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .demo-area { margin-top: var(--pdx-space-md); display: flex; flex-direction: column; gap: var(--pdx-space-sm); }
+  .html-out { margin: 0; padding: var(--pdx-space-sm); border-radius: var(--pdx-radius-sm); background: var(--pdx-color-inset); font-size: var(--pdx-text-xs); white-space: pre-wrap; word-break: break-word; }
+</style>

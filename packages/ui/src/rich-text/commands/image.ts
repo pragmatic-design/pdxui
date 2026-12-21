@@ -3,9 +3,9 @@
 
 import { sanitizeMediaUrl } from '@pdxui/core';
 import type { CommandFn } from '../state/plugin.js';
-import type { DocNode, Pos } from '../model/types.js';
-import { createTransaction } from '../state/state.js';
-import { createNode, nodeSize } from '../model/node.js';
+import type { Pos } from '../model/types.js';
+import { createNode } from '../model/node.js';
+import { insertBlockAfter } from './block-after.js';
 import { selFrom } from '../model/selection.js';
 
 /**
@@ -33,23 +33,7 @@ export function insertImageBlock(input: ImageInput, at?: Pos): CommandFn {
     if (!src) return false;
     if (!dispatch) return true;
     const image = createNode('image', { src, alt: input.alt, width: input.width ?? null, align: 'center' });
-    const from = at ?? selFrom(state.selection);
-    const children: DocNode[] = [];
-    let offset = 0;
-    let inserted = false;
-    for (const child of state.doc.content) {
-      const end = offset + nodeSize(child);
-      children.push(child);
-      if (!inserted && end > from) {
-        children.push(image);
-        inserted = true;
-      }
-      offset = end;
-    }
-    if (!inserted) children.push(image);
-    const tr = createTransaction(state);
-    tr.setMeta('replaceDoc', createNode(state.doc.type, state.doc.attrs, children, state.doc.marks));
-    dispatch(tr);
+    insertBlockAfter(state, image, at ?? selFrom(state.selection), dispatch);
     return true;
   };
 }

@@ -34,6 +34,7 @@ import iconList from '../../icon/pragmatic/list';
 import iconListOrdered from '../../icon/pragmatic/list-ordered';
 import iconListChecks from '../../icon/pragmatic/list-checks';
 import iconImage from '../../icon/pragmatic/image';
+import iconVideo from '../../icon/pragmatic/video';
 import iconMinus from '../../icon/pragmatic/minus';
 import iconUndo from '../../icon/pragmatic/undo';
 import iconRedo from '../../icon/pragmatic/redo';
@@ -66,7 +67,7 @@ export function defineToolbarIcons(): void {
     bold: iconBold, italic: iconItalic, underline: iconUnderline, strikethrough: iconStrikethrough, code: iconCode,
     link: iconLink, highlighter: iconHighlighter, heading: iconHeading, 'heading-1': iconHeading1,
     'heading-2': iconHeading2, 'heading-3': iconHeading3, pilcrow: iconPilcrow, quote: iconQuote, 'file-code': iconFileCode,
-    list: iconList, 'list-ordered': iconListOrdered, 'list-checks': iconListChecks, image: iconImage, minus: iconMinus,
+    list: iconList, 'list-ordered': iconListOrdered, 'list-checks': iconListChecks, image: iconImage, video: iconVideo, minus: iconMinus,
     undo: iconUndo, redo: iconRedo, table: iconTable, palette: iconPalette, subscript: iconSubscript,
     superscript: iconSuperscript, 'indent-increase': iconIndentIncrease, 'indent-decrease': iconIndentDecrease,
     eraser: iconEraser, 'align-left': iconAlignLeft, 'align-center': iconAlignCenter, 'align-right': iconAlignRight,
@@ -106,7 +107,7 @@ export interface ToolbarItem {
    * `codeLanguage` is the code-block button (#1855): it runs `command` outside a code block and opens
    * the menu of the code's language inside one.
    */
-  panel?: 'table' | 'textColor' | 'highlightColor' | 'link' | 'image' | 'variable' | 'find' | 'symbol' | 'codeLanguage';
+  panel?: 'table' | 'textColor' | 'highlightColor' | 'link' | 'image' | 'video' | 'variable' | 'find' | 'symbol' | 'codeLanguage';
   /**
    * A command of the element around the editor, not of its document (#1868): it can always run, and
    * the document's state says nothing about it. A `toggle` says whether it is on with aria-pressed,
@@ -216,6 +217,8 @@ export const TOOLBAR_ITEMS: Record<string, ToolbarItem> = {
 
   // Other
   image: { name: 'image', icon: 'image', label: 'image', command: '', panel: 'image' },
+  // A video from the allow-list of providers (#1872), in a popover at the selection.
+  video: { name: 'video', icon: 'video', label: 'video', command: '', panel: 'video' },
   hr: { name: 'hr', icon: 'minus', label: 'hr', command: 'insertHR' },
   // A menu of the editor's `variables` (#1699); with none it cannot run, and says so.
   variable: { name: 'variable', icon: 'braces', label: 'insertVariable', command: '', panel: 'variable' },
@@ -249,7 +252,7 @@ export function itemName(item: ToolbarItem, keymap: Readonly<Keymap>): string {
 
 export const TOOLBAR_PRESETS: Record<string, string> = {
   full: 'bold italic underline strike subscript superscript | textColor highlightColor clearFormatting'
-    + ' | fontSize fontFamily | heading align lineHeight list indent outdent quote codeblock | link image table hr insertSymbol | undo redo | find source | fullscreen print shortcuts',
+    + ' | fontSize fontFamily | heading align lineHeight list indent outdent quote codeblock | link image video table hr insertSymbol | undo redo | find source | fullscreen print shortcuts',
   standard: 'bold italic underline | textColor highlightColor clearFormatting | heading list | link image table | undo redo | source',
   compact: 'bold italic | link | undo redo',
   minimal: 'bold italic code',

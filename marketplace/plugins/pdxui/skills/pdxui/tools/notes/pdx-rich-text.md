@@ -19,6 +19,8 @@ done); an image is always `<figure data-pdx-align="left|center|right|full">` aro
 carries `data-pdx-indent="1"`…`"8"`, and one with a line height `data-pdx-leading="tight|normal|loose"`; text in a size or font
 of the theme is `<span data-pdx-size="small|large">` or `<span data-pdx-font="heading|mono">`; a list in a style other than discs or numbers carries `type`
 (`<ul type="circle|square">`, `<ol type="a|A|i|I">`, `listStyle` in the JSON), and a numbered list `start`.
+A video is its provider's link alone in a paragraph, `<p><a href="https://www.youtube.com/watch?v=<id>" data-pdx-embed="youtube:<id>">…</a></p>`
+(or `vimeo:<id>`), never an iframe: a plain link wherever the value is shown outside the editor.
 A paste keeps a list's style from Google Docs' `list-style-type` and from Word's markers. Loading also reads a GitHub
 task list and the `<pre data-language>` of earlier versions.
 
@@ -27,7 +29,8 @@ with their language, bullet, numbered (with `start`) and task lists, images with
 tables with a header row; bold, italic, strikethrough, code, links and `==highlight==`. A block is
 followed by one blank line. What Markdown cannot hold is dropped on the way out: underline, sub- and
 superscript, text colour, a highlight colour other than the default, alignment, an image's width,
-alignment and caption, cell spans, font, line height and indent. A variable is written `{{key}}` and read
+alignment and caption, cell spans, font, line height and indent; a video is written as its link and read
+back as a link. A variable is written `{{key}}` and read
 back as a variable (inside backticks it stays text); a mention is written `@label` and read back as
 text. An image or link address goes through the same URL policy as HTML.
 
@@ -48,7 +51,7 @@ the translatable `rich-text.label` string.
 
 | Preset | Buttons |
 |---|---|
-| `full` | `bold italic underline strike subscript superscript \| textColor highlightColor clearFormatting \| fontSize fontFamily \| heading align lineHeight list indent outdent quote codeblock \| link image table hr insertSymbol \| undo redo \| find source \| fullscreen print shortcuts` |
+| `full` | `bold italic underline strike subscript superscript \| textColor highlightColor clearFormatting \| fontSize fontFamily \| heading align lineHeight list indent outdent quote codeblock \| link image video table hr insertSymbol \| undo redo \| find source \| fullscreen print shortcuts` |
 | `standard` (default) | `bold italic underline \| textColor highlightColor clearFormatting \| heading list \| link image table \| undo redo \| source` |
 | `compact` | `bold italic \| link \| undo redo` |
 | `minimal` | `bold italic code` |
@@ -120,6 +123,15 @@ or the address itself when the text is empty. A new-tab link is written as `targ
 a width in pixels; the alt is required unless «Decorative» is checked, which writes `alt=""`. Enter
 applies, Escape cancels and returns the focus to the text at the same selection. No `window.prompt`:
 every label is a `rich-text` string.
+
+`video` (in the `full` preset) embeds a YouTube or Vimeo video from its link — `youtube.com/watch?v=`,
+`youtu.be/`, `/shorts/`, `/embed/`, `vimeo.com/<id>`, `player.vimeo.com/video/<id>` — in a popover that
+names the provider as the link is typed and refuses any other host. The node holds only the provider and
+the video's id; the editor draws a 16:9 `<iframe>` of `youtube-nocookie.com` or `player.vimeo.com` with
+`sandbox="allow-scripts allow-same-origin"`, `loading="lazy"` and a title naming the
+provider, removed from the button over it. An iframe in a value or a paste is removed and never becomes a
+video, and a `data-pdx-embed` whose id is not the provider's is a plain link. A page with a Content
+Security Policy allows the two players in `frame-src`: `https://www.youtube-nocookie.com https://player.vimeo.com`.
 
 Images and files: give the editor a `provider` (a `FileProvider`, as pdx-file-manager takes, set as a
 property) and the image popover adds **Upload** (a file field and a drop zone) and **Browse**

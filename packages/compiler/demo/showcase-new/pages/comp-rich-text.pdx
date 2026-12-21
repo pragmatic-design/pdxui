@@ -33,6 +33,7 @@
     <!-- ═══ Character count and limit ═══ -->
     <app-demo-comp-rich-text-count class="demo-section"></app-demo-comp-rich-text-count>
     <app-demo-comp-rich-text-markdown class="demo-section"></app-demo-comp-rich-text-markdown>
+    <app-demo-comp-rich-text-video class="demo-section"></app-demo-comp-rich-text-video>
 
     <!-- ═══ Find and replace ═══ -->
     <app-demo-comp-rich-text-find class="demo-section"></app-demo-comp-rich-text-find>
