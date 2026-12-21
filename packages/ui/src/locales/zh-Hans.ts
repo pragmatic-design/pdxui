@@ -248,7 +248,7 @@ const zhHans: UiLocale = {
             greekPsi: '普西', greekOmega: '欧米伽',
             noResults: '无结果',
             linkText: '文本', linkNewTab: '在新标签页中打开', removeLink: '移除链接', imageDecorative: '装饰性（无替代文本）', imageWidth: '宽度 (px)',
-            imageFromUrl: '来自网址', paragraph: '段落', plainText: '纯文本', codeLanguage: '代码语言', listStyle: '列表样式', listDisc: '实心圆', listCircle: '空心圆', listSquare: '方块', listStartAt: '起始编号…', listStartNumber: '起始编号', listStartInvalid: '请输入大于等于 1 的整数。', imageUpload: '上传', imageBrowse: '浏览', imageFile: '图片文件', imageDrop: '或将图片拖放到此处', imageFileRequired: '请选择图片文件', imageUploading: '正在上传 {name}', cancelUpload: '取消上传', imageUploadFailed: '无法上传 {name}：{reason}', imageTooLarge: '{name} 超过 {size}，未插入', apply: '应用', insert: '插入', cancel: '取消', invalidUrl: '请输入有效的地址', altRequired: '请描述图片，或将其标记为装饰性',
+            imageFromUrl: '来自网址', paragraph: '段落', plainText: '纯文本', codeLanguage: '代码语言', listStyle: '列表样式', listDisc: '实心圆', listCircle: '空心圆', listSquare: '方块', listStartAt: '起始编号…', listStartNumber: '起始编号', listStartInvalid: '请输入大于等于 1 的整数。', mergeCells: '合并单元格', splitCell: '拆分单元格', toggleHeaderColumn: '标题列', cellBackground: '单元格背景', nextCell: '下一个单元格', previousCell: '上一个单元格', clearCells: '清除所选单元格', cellAboveBelow: '上方或下方的单元格', selectCells: '选择单元格', imageUpload: '上传', imageBrowse: '浏览', imageFile: '图片文件', imageDrop: '或将图片拖放到此处', imageFileRequired: '请选择图片文件', imageUploading: '正在上传 {name}', cancelUpload: '取消上传', imageUploadFailed: '无法上传 {name}：{reason}', imageTooLarge: '{name} 超过 {size}，未插入', apply: '应用', insert: '插入', cancel: '取消', invalidUrl: '请输入有效的地址', altRequired: '请描述图片，或将其标记为装饰性',
             invalidWidth: '请输入整数像素的宽度',
         },
         'search-input': { clear: '清除搜索', searching: '正在搜索', placeholder: '搜索...' },

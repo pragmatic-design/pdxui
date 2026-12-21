@@ -74,13 +74,13 @@ describe('pdx-rich-text keyboard shortcuts — built from the keymaps (#1871)', 
         expect(labels([Bold, Italic])).toEqual(['bold', 'italic']);
     });
 
-    it('a key two extensions share is listed under both: Tab indents a list item and inserts a suggestion', async () => {
+    it('a key extensions share is listed under each: Tab indents a list item, moves to the next cell and inserts a suggestion', async () => {
         const el = await mountEditor({ toolbar: 'bold' });
         (el as unknown as { mentionSource: unknown }).mentionSource = [{ id: 'a', label: 'Ada' }];
         await settle();
         const rows = shortcutRows((el.editor as unknown as { state: { keymap: Record<string, never> } }).state.keymap);
         const tab = rows.filter(r => r.keys.includes('Tab')).map(r => r.label).sort();
-        expect(tab).toEqual(['indent', 'suggestionInsert']);
+        expect(tab).toEqual(['indent', 'nextCell', 'suggestionInsert']);
     });
 
     it('Alt+0 in the text opens the dialog, grouped, with the keys written for the platform', async () => {

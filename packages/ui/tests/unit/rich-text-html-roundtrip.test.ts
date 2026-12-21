@@ -60,6 +60,7 @@ const CASES: Record<string, JSONNode> = {
         type: 'image',
         attrs: { src: 'https://example.com/b.png', alt: '', title: '', width: null, align: 'full', caption: '' },
     }),
+    // A paragraph follows a table: the editor puts one after a table that ends the document (#1862).
     'table with a header and merged cells': doc({
         type: 'table',
         content: [
@@ -74,7 +75,17 @@ const CASES: Record<string, JSONNode> = {
                 { type: 'tableCell', attrs: { header: false, colspan: 1, rowspan: 1 }, content: [p(text('c'))] },
             ] },
         ],
-    }),
+    }, p(text('end'))),
+    'table with column widths, a cell background and a header column': doc({
+        type: 'table',
+        attrs: { colWidths: [30, 70] },
+        content: [
+            { type: 'tableRow', content: [
+                { type: 'tableCell', attrs: { header: true, colspan: 1, rowspan: 1 }, content: [p(text('Name'))] },
+                { type: 'tableCell', attrs: { header: false, colspan: 1, rowspan: 1, background: 'rgb(255, 240, 180)' }, content: [p(text('Ada'))] },
+            ] },
+        ],
+    }, p(text('after'))),
     'horizontal rule': doc(p(text('a')), { type: 'horizontalRule' }, p(text('b'))),
     'hard break': doc(p(text('a'), { type: 'hardBreak' }, text('b'))),
     'mention and variable': doc(p(

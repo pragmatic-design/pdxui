@@ -44,6 +44,8 @@ function attrsShallowEq(a: Record<string, unknown> | undefined, b: Record<string
     return true;
 }
 import { joinBlockAfterContainer } from '../commands/join.js';
+import { gridTemplate } from '../table/table-map.js';
+import { isColorValue } from '../../shared/sanitize.js';
 import type { ExtensionContext } from '../state/plugin.js';
 import type { FileProvider } from '../../shared/file-provider';
 import type { TrackedPos } from './image-files.js';
@@ -771,12 +773,12 @@ export class EditorView {
       case 'table': {
         const table = document.createElement('div');
         table.classList.add('pdx-rt-table');
-        table.setAttribute('role', 'table');
-        // A column for each cell of its widest row, colspans counted: a grid with no columns put every
-        // cell on a line of its own (#1527). Equal shares; a resize writes its own widths over them.
-        const columns = Math.max(1, ...node.content.map((row) =>
-          row.content.reduce((n, cell) => n + Math.max(1, Number(cell.attrs.colspan) || 1), 0)));
-        table.style.gridTemplateColumns = `repeat(${columns}, minmax(0, 1fr))`;
+        // An editable table is a grid (#1862); table-dom.ts sets what depends on the whole table: each
+        // cell's role and place, the selection.
+        table.setAttribute('role', 'grid');
+        // A column for each column of the table's grid, spans counted: a grid with no columns put every
+        // cell on a line of its own (#1527). The stored widths as shares, else equal ones.
+        table.style.gridTemplateColumns = gridTemplate(node);
         return table;
       }
       case 'tableRow': {
@@ -788,9 +790,15 @@ export class EditorView {
       case 'tableCell': {
         const cell = document.createElement('div');
         cell.classList.add('pdx-rt-table-cell');
-        cell.setAttribute('role', node.attrs.header ? 'columnheader' : 'cell');
+        cell.setAttribute('role', node.attrs.header ? 'columnheader' : 'gridcell');
         if ((node.attrs.colspan as number) > 1) cell.style.gridColumn = `span ${node.attrs.colspan}`;
         if ((node.attrs.rowspan as number) > 1) cell.style.gridRow = `span ${node.attrs.rowspan}`;
+        // The cell's own colour (#1862), when it is one: a custom property would take anything.
+        // rich-text.css paints it and picks the text's colour from it, so it reads in either scheme.
+        if (typeof node.attrs.background === 'string' && isColorValue(node.attrs.background)) {
+          cell.style.setProperty('--_pdx-rt-cell-bg', node.attrs.background);
+          cell.classList.add('pdx-rt-cell-bg');
+        }
         return cell;
       }
       default: {

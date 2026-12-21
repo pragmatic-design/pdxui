@@ -3,9 +3,11 @@
     <h2 class="pdx-txt-heading" id="rt-code-and-tables">Code and tables</h2>
     <p class="pdx-txt-small pdx-ink-muted">
       A code block names its language and is highlighted as you type (JS, TS, Python, Java, C#, Go, Rust, HTML,
-      CSS, SQL). A table is a grid of cells, each holding any block; type in a cell, Tab moves to the next.
-      The table button inserts one from an 8×8 size grid; with the caret in a table it adds and deletes rows
-      and columns, toggles the header row, or deletes the table.
+      CSS, SQL). A table is a grid of cells, each holding any block; type in a cell, Tab moves to the next and
+      adds a row at the end. Drag across cells, or Shift+click, to select a rectangle and merge it; split a
+      merged cell back. Drag a column's edge to resize it. The table button inserts one from an 8×8 size
+      grid; with the caret in a table it adds and deletes rows and columns, merges and splits, toggles the
+      header row and column, or deletes the table, and the highlight color colours the cell.
     </p>
 
     <div class="demo-area">

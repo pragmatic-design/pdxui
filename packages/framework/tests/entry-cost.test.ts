@@ -563,7 +563,15 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // menu's style items. The Start at… popover is a chunk loaded when it first opens. The menu items
     // build synchronously when the menu opens, as the language menu above: a chunk would put a request
     // on that click.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 447.1 },
+    // 447.1 → 450.4 (the owner's standing rule; 450.1 on rebuilt dists here, plus CI's margin):
+    // pdx-rich-text's tables edited as tables (#1862) — the grid with spans that serialization, paste
+    // and every command read, merge and split, rows and columns inserted and deleted across merged
+    // cells, the header column, column widths and cell backgrounds, Tab and the arrows between cells.
+    // The commands run synchronously from a key, a menu or `execCommand` right after a value is set,
+    // so they cannot wait for a chunk. What draws a table — the selected cells, each cell's role and
+    // grid place, the column handles — is a chunk loaded when an editor first holds a table: 451.1
+    // with it in the entry.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 450.4 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

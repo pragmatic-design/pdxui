@@ -169,6 +169,22 @@ const LIST_STYLES = JSON.stringify({
     ],
 }).replace(/"/g, '&quot;');
 
+// A table as the toolbar edits it (#1862): columns of 20%, 40% and 40%, a header cell merged across the
+// first two, a header column whose second row is a row header, and a cell with a background.
+const tcell = (text: string, attrs: Record<string, unknown> = {}): object => ({
+    type: 'tableCell', attrs: { header: false, colspan: 1, rowspan: 1, ...attrs }, content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+});
+const TABLE = JSON.stringify({
+    type: 'doc',
+    content: [
+        { type: 'table', attrs: { colWidths: [20, 40, 40] }, content: [
+            { type: 'tableRow', content: [tcell('Merged', { header: true, colspan: 2 }), tcell('Third', { header: true })] },
+            { type: 'tableRow', content: [tcell('Row', { header: true }), tcell('Wide'), tcell('Tinted', { background: 'rgb(255, 240, 180)' })] },
+        ] },
+        { type: 'paragraph', content: [{ type: 'text', text: 'After the table.' }] },
+    ],
+}).replace(/"/g, '&quot;');
+
 export const richText: ComponentManifest = {
     name: 'rich-text',
     tag: 'pdx-rich-text',
@@ -229,6 +245,15 @@ export const richText: ComponentManifest = {
             html: `
                 <div style="width: 560px; max-width: 100%;">
                     <pdx-rich-text data-test="rt-lists" toolbar="minimal" value="${LIST_STYLES}" aria-label="Lists"></pdx-rich-text>
+                </div>`,
+        },
+        {
+            // A table with a merged cell, stored column widths, a row header and a cell background (#1862).
+            id: 'rich-text-table-merged',
+            title: 'Rich text — a table with a merged cell and column widths',
+            html: `
+                <div style="width: 560px; max-width: 100%;">
+                    <pdx-rich-text data-test="rt-table" toolbar="minimal" value="${TABLE}" aria-label="Plans"></pdx-rich-text>
                 </div>`,
         },
         {
@@ -819,6 +844,28 @@ export const richText: ComponentManifest = {
                     listStyleType: { op: 'is' as const, value: style },
                 })),
             },
+            'rich-text-table-merged': {
+                composition: [
+                    {
+                        description: 'a merged cell spans its two columns, and the columns keep their stored widths',
+                        parent: 'body',
+                        children: {
+                            merged: '[data-test="rt-table"] .pdx-rt-table-row:nth-child(1) > .pdx-rt-table-cell:nth-child(1)',
+                            third: '[data-test="rt-table"] .pdx-rt-table-row:nth-child(1) > .pdx-rt-table-cell:nth-child(2)',
+                            first: '[data-test="rt-table"] .pdx-rt-table-row:nth-child(2) > .pdx-rt-table-cell:nth-child(1)',
+                            second: '[data-test="rt-table"] .pdx-rt-table-row:nth-child(2) > .pdx-rt-table-cell:nth-child(2)',
+                            last: '[data-test="rt-table"] .pdx-rt-table-row:nth-child(2) > .pdx-rt-table-cell:nth-child(3)',
+                        },
+                        relations: [
+                            { description: 'the merged cell starts where the first column does', left: 'merged.left', op: '==', right: 'first.left', tolerance: 1 },
+                            { description: 'the merged cell ends where the second column does', left: 'merged.right', op: '==', right: 'second.right', tolerance: 1 },
+                            { description: 'the cell after it is in the third column', left: 'third.left', op: '==', right: 'last.left', tolerance: 1 },
+                            { description: 'a 40% column is twice a 20% one', left: 'second.width', op: '==', right: 'first.width + first.width', tolerance: 2 },
+                            { description: 'two 40% columns are equal', left: 'last.width', op: '==', right: 'second.width', tolerance: 1 },
+                        ],
+                    },
+                ],
+            },
             'rich-text-indent': {
                 composition: [
                     {
@@ -1381,7 +1428,9 @@ export const richText: ComponentManifest = {
             // The keyboard shortcuts dialog (#1871).
             'rich-text-shortcuts-open',
             // The image popover's Upload tab with a provider, both refusals shown (#1712).
-            'rich-text-image-upload'],
+            'rich-text-image-upload',
+            // A table with a merged cell, column widths, a row header and a cell background (#1862).
+            'rich-text-table-merged'],
         // The suggestions (#1699) are fixed against the viewport, as the popovers are, and so is the
         // editor in fullscreen (#1868) and the shortcuts dialog (#1871).
         viewportScenarios: ['rich-text-image-popover', 'rich-text-mentions', 'rich-text-symbols', 'rich-text-fullscreen',

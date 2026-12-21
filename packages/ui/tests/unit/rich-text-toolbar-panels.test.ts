@@ -151,7 +151,8 @@ describe('pdx-rich-text toolbar — the table button', () => {
         const menu = await openFrom(byName(bar, 'Table'), '[role="menu"]');
         const items = Array.from(menu.querySelectorAll('[role="menuitem"]'));
         expect(items.map((i) => i.textContent)).toEqual(['Insert row above', 'Insert row below', 'Insert column before',
-            'Insert column after', 'Delete row', 'Delete column', 'Header row', 'Delete table']);
+            'Insert column after', 'Delete row', 'Delete column', 'Merge cells', 'Split cell', 'Header row',
+            'Header column', 'Delete table']);
         expect(items[4].getAttribute('aria-disabled'), 'the only row').toBe('true');
         (items[1] as HTMLElement).click();
         expect(view.state.doc.content[1].content).toHaveLength(2);

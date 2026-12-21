@@ -333,11 +333,12 @@ export const defaultSchema = defineSchema({
       content: 'paragraph block*',
       attrs: { checked: { default: false } },
     },
-    table: { content: 'tableRow+', group: 'block', isolating: true },
+    // colWidths: the columns' widths as percentages adding up to 100, or none for equal columns (#1862).
+    table: { content: 'tableRow+', group: 'block', isolating: true, attrs: { colWidths: {} } },
     tableRow: { content: 'tableCell+' },
     tableCell: {
       content: 'block+', isolating: true,
-      attrs: { colspan: { default: 1 }, rowspan: { default: 1 }, header: { default: false } },
+      attrs: { colspan: { default: 1 }, rowspan: { default: 1 }, header: { default: false }, background: {} },
     },
     image: {
       group: 'block', leaf: true, atom: true,
