@@ -82,6 +82,20 @@ describe('pdx-rich-text source view', () => {
         expect(el.querySelector('.pdx-rt-content [onclick], .pdx-rt-content script')).toBeNull();
     });
 
+    it('an image handler and a javascript: link do not survive either', async () => {
+        const el = await editor('<p>x</p>');
+        await open(el);
+        type(source(el)!, '<p><a href="javascript:alert(1)">a</a><img src="x" onerror="alert(1)"></p>');
+        el.execCommand('toggleSource');
+        const content = el.querySelector('.pdx-rt-content')!;
+        expect(content.querySelector('[onerror]')).toBeNull();
+        expect(content.querySelector('a[href^="javascript" i]')).toBeNull();
+        expect(el.getHTML()).not.toMatch(/onerror|javascript:/i);
+        // The control: the link's text and the image came through, without what made them unsafe.
+        // The link keeps its text with the URL emptied by sanitizeUrl; the image keeps its source.
+        expect(el.getHTML()).toBe('<p><a href="">a</a><figure data-pdx-align="center"><img src="x" /></figure></p>');
+    });
+
     it('leaving it unchanged adds no undo step', async () => {
         const el = await editor('<p>a</p>');
         await open(el);
