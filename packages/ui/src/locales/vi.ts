@@ -385,6 +385,12 @@ const vi: UiLocale = {
             backHome: '← Về trang chủ', loadFailed: 'Không thể tải trang: {message}',
             loaderFailed: 'Trang này không tải được dữ liệu', retry: 'Thử lại',
         },
+        field: { optional: '(không bắt buộc)' },
+        validation: {
+            required: 'Trường này là bắt buộc', minLength: 'Tối thiểu {min} ký tự', maxLength: 'Tối đa {max} ký tự',
+            email: 'Địa chỉ email không hợp lệ', pattern: 'Định dạng không hợp lệ', url: 'URL không hợp lệ',
+            min: 'Giá trị nhỏ nhất là {min}', max: 'Giá trị lớn nhất là {max}', integer: 'Phải là số nguyên',
+        },
         form: {
             invalid: '{count} trường cần sửa',
             unsavedTitle: 'Thay đổi chưa được lưu', unsavedMessage: 'Có thay đổi chưa được lưu. Vẫn rời đi?',

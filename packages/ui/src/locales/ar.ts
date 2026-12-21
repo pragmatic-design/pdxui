@@ -410,6 +410,12 @@ const ar: UiLocale = {
             backHome: '→ العودة إلى الصفحة الرئيسية', loadFailed: 'تعذر تحميل الصفحة: {message}',
             loaderFailed: 'تعذر على هذه الصفحة تحميل بياناتها', retry: 'إعادة المحاولة',
         },
+        field: { optional: '(اختياري)' },
+        validation: {
+            required: 'هذا الحقل مطلوب', minLength: '{min} أحرف على الأقل', maxLength: '{max} أحرف على الأكثر',
+            email: 'عنوان بريد إلكتروني غير صالح', pattern: 'تنسيق غير صالح', url: 'عنوان URL غير صالح',
+            min: 'أصغر قيمة هي {min}', max: 'أكبر قيمة هي {max}', integer: 'يجب أن يكون عددًا صحيحًا',
+        },
         form: {
             invalid: 'حقول تحتاج إلى تصحيح: {count}',
             unsavedTitle: 'تغييرات غير محفوظة', unsavedMessage: 'لديك تغييرات غير محفوظة. هل تريد المغادرة على أي حال؟',

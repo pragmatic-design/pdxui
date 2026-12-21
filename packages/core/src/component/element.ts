@@ -9,6 +9,7 @@ import { registerComponent, unregisterComponent, emitDevTools } from '../debug/i
 import { trackInstance, untrackInstance } from './define';
 import type { SlotProjection } from './slots';
 import { componentLabel, componentFile } from './global-error';
+import { errorBox } from '../renderer/dev-error-box';
 import { devInstanceId, devRecordError } from '../debug/devtools-api';
 import { DEV } from '../utils/env';
 import type { HydrateOnOptions } from '../renderer/hydrate-on';
@@ -301,7 +302,11 @@ export abstract class PdxElement extends HTMLElementBase {
                     if (!boundary) {
                         // The browser reports it as a bare `Uncaught Error`, which says nothing about
                         // where: name the component and its file first, then let it go.
-                        if (DEV) console.error(`[pdx] Unhandled error in setup/render of ${componentLabel(this.localName)}:`, rendered.error);
+                        if (DEV) {
+                            console.error(`[pdx] Unhandled error in setup/render of ${componentLabel(this.localName)}:`, rendered.error);
+                            // And on the page, where its content would be (#1996).
+                            target.appendChild(errorBox(this.ownerDocument, rendered.error, this.localName));
+                        }
                         throw rendered.error;
                     }
                     failed = { error: rendered.error, boundary };

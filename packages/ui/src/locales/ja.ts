@@ -382,6 +382,12 @@ const ja: UiLocale = {
             backHome: '← ホームに戻る', loadFailed: 'ページを読み込めませんでした: {message}',
             loaderFailed: 'このページのデータを読み込めませんでした', retry: '再試行',
         },
+        field: { optional: '（任意）' },
+        validation: {
+            required: 'この項目は必須です', minLength: '{min} 文字以上で入力してください', maxLength: '{max} 文字以内で入力してください',
+            email: 'メールアドレスが正しくありません', pattern: '形式が正しくありません', url: 'URL が正しくありません',
+            min: '最小値は {min} です', max: '最大値は {max} です', integer: '整数で入力してください',
+        },
         form: {
             invalid: '修正が必要な項目: {count}件',
             unsavedTitle: '未保存の変更', unsavedMessage: '保存されていない変更があります。このまま移動しますか?',

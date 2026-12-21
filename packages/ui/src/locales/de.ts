@@ -387,6 +387,12 @@ const de: UiLocale = {
             backHome: '← Zurück zur Startseite', loadFailed: 'Seite konnte nicht geladen werden: {message}',
             loaderFailed: 'Diese Seite konnte ihre Daten nicht laden', retry: 'Erneut versuchen',
         },
+        field: { optional: '(optional)' },
+        validation: {
+            required: 'Dieses Feld ist erforderlich', minLength: 'Mindestens {min} Zeichen', maxLength: 'Höchstens {max} Zeichen',
+            email: 'Ungültige E-Mail-Adresse', pattern: 'Ungültiges Format', url: 'Ungültige URL',
+            min: 'Der kleinste Wert ist {min}', max: 'Der größte Wert ist {max}', integer: 'Muss eine ganze Zahl sein',
+        },
         form: {
             invalid: '{count, plural, one {# Feld zu korrigieren} other {# Felder zu korrigieren}}',
             unsavedTitle: 'Ungespeicherte Änderungen', unsavedMessage: 'Sie haben ungespeicherte Änderungen. Trotzdem verlassen?',

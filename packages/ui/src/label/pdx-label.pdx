@@ -4,7 +4,7 @@
       {{ text }}
     } @else {
       <slot></slot>
-    }
+    }@if (optional) {<span class="pdx-field-optional-mark" data-part="optional">{{ ' ' + uiString('field', 'optional') }}</span>}
   </label>
   @if (description) {<span class="pdx-field-description" data-part="description">{{ description }}</span>}
   @if (hint) {<span class="pdx-field-hint" data-part="hint">{{ hint }}</span>}
@@ -19,6 +19,7 @@
  * @cssstate disabled - `disabled`: the label is dimmed with its control.
  *
  * @csspart root - The `<label>` itself.
+ * @csspart optional - «(optional)» after the label's text, with `optional`: the library string `field.optional`.
  * @csspart description - The description under the label, with `description`.
  * @csspart hint - The hint under the label, with `hint`.
  */
@@ -26,6 +27,8 @@
 // Renders a .pdx-field-label with .pdx-field-hint and .pdx-field-description; required, optional and
 // disabled are states of the host, which forms.css draws beside the native .pdx-field-required classes.
 import { generatedId, onNextFrame } from '@pdxui/core';
+import { uiString } from '../shared/i18n';
+import '../shared/field-strings';
 // Its host's looks are in the CSS-only tier's forms sheet, which base.css does not carry (#1564).
 import '@pdxui/design/surfaces/forms.css';
 
@@ -49,7 +52,7 @@ import '@pdxui/design/surfaces/forms.css';
 @state required = !!required;
 @state optional = !!optional;
 @state disabled = !!disabled;
-@part root, description, hint;
+@part root, optional, description, hint;
 @host el;
 
 // With no `for`, the label ties itself to the control that follows it: rendered as for="" — an empty

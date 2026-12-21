@@ -588,7 +588,7 @@ const pragmatic: DesignLanguage = {
 & details.pdx-accordion summary::after { content: '›'; font-size: 1.2em; font-weight: var(--pdx-weight-bold); }
 & details.pdx-accordion[open] summary::after { transform: rotate(90deg); }
 /* Card: primary top-accent + brand glow on hover */
-& .pdx-surface-card:not(:is(.pdx-card-accent-success, .pdx-card-accent-danger, .pdx-card-accent-warning)) { border-top: 3px solid var(--pdx-color-primary); }
+& .pdx-surface-card:not(:is(.pdx-card-accent-success, .pdx-card-accent-danger, .pdx-card-accent-warning)) { border-top: var(--pdx-card-accent-width, 3px) solid var(--pdx-card-accent-color, var(--pdx-color-primary)); }
 & .pdx-surface-card[interactive]:hover { box-shadow: 0 4px 12px oklch(from var(--pdx-color-primary) l c h / 0.15), var(--pdx-shadow-md); }
 /* Primary: brand gradient + hover lift */
 ${buttonVariantRule('primary')} { background: linear-gradient(135deg, oklch(from var(--pdx-color-primary) calc(l + 0.05) c h), oklch(from var(--pdx-color-primary) calc(l - 0.02) c calc(h + 15))); }

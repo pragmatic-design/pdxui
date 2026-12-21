@@ -94,6 +94,16 @@ export function getComponentString(component: string, key: string, fallback?: st
 }
 
 /**
+ * A string as an app's override or the shipped language gives it, or undefined when neither has the
+ * key: the English default is not read. For a reader that carries its own English — a validation
+ * message, whose fallback is what a hand-written message with a built-in key asked for (#1996).
+ * Reactive when read in an effect.
+ */
+export function translatedComponentString(component: string, key: string): string | undefined {
+    return _overrides().get(component)?.[key] ?? _locale().get(component)?.[key];
+}
+
+/**
  * A dependency that changes whenever ANY registered string changes.
  *
  * `getComponentString()` is reactive per key, which serves a template that reads it. What it does

@@ -962,6 +962,11 @@
               "name": "navbar-gone",
               "description": "Collapsed to a `0px` rail: the navbar takes no width at all."
             }
+          ],
+          "cssProperties": [
+            {
+              "name": "--pdx-app-layout-bg"
+            }
           ]
         }
       ],
@@ -5357,6 +5362,12 @@
             }
           ],
           "cssProperties": [
+            {
+              "name": "--pdx-card-accent-color"
+            },
+            {
+              "name": "--pdx-card-accent-width"
+            },
             {
               "name": "--pdx-card-border-color",
               "default": "var(--pdx-color-border)"
@@ -17025,6 +17036,10 @@
               "description": "The `<label>`, with `label`."
             },
             {
+              "name": "optional",
+              "description": "«(optional)» after the label's text, with `optional`: the library string `field.optional`."
+            },
+            {
               "name": "description",
               "description": "The description under the label, with `description`."
             },
@@ -21162,6 +21177,10 @@
             {
               "name": "root",
               "description": "The `<label>` itself."
+            },
+            {
+              "name": "optional",
+              "description": "«(optional)» after the label's text, with `optional`: the library string `field.optional`."
             },
             {
               "name": "description",

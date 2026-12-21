@@ -333,6 +333,10 @@
       "description": "The `<label>`, with `label`."
     },
     {
+      "name": "optional",
+      "description": "«(optional)» after the label's text, with `optional`: the library string `field.optional`."
+    },
+    {
       "name": "description",
       "description": "The description under the label, with `description`."
     },

@@ -93,7 +93,7 @@
 
 /* ── Card: blue accent top border — distinct from Gold (left) ── */
 .pdx-surface-card:not(:is(.pdx-card-accent-success, .pdx-card-accent-danger, .pdx-card-accent-warning)) {   /* a coloured accent keeps its colour (#1913) */
-    border-top: 3px solid var(--pdx-color-primary);
+    border-top: var(--pdx-card-accent-width, 3px) solid var(--pdx-card-accent-color, var(--pdx-color-primary));   /* tokens, #1996 */
 }
 
 /* Interactive card: blue glow on hover */

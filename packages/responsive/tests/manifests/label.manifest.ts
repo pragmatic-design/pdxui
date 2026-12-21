@@ -15,7 +15,8 @@
  *      .pdx-field-label → font-weight: medium; color: var(--pdx-color-text);
  *      .pdx-field-label-disabled → opacity: var(--pdx-opacity-disabled) (< 1); cursor: not-allowed;
  *      .pdx-field-required::after → content: ' *'; color: var(--pdx-color-danger);
- *      .pdx-field-optional::after → content: ' (optional)';
+ *      .pdx-field-optional::after → content: var(--pdx-field-optional-text, ' (optional)'), the native label's;
+ *      <pdx-label optional> draws it as text, <span class="pdx-field-optional-mark" data-part="optional"> (#1996)
  *
  * Conservative rules: only invariants true on ALL 13 themes. No exact px value.
  *

@@ -91,7 +91,7 @@
 .pdx-breadcrumb > *:not(:last-child)::after { font-size: var(--pdx-text-base); }
 
 /* Card: gold accent left border */
-.pdx-surface-card { border-left: 3px solid var(--pdx-color-primary); }
+.pdx-surface-card { border-left: var(--pdx-card-accent-width, 3px) solid var(--pdx-card-accent-color, var(--pdx-color-primary)); }   /* tokens, #1996 */
 .pdx-surface-card[interactive]:hover {
     box-shadow: 0 4px 12px oklch(0.78 0.14 85 / 0.15), var(--pdx-shadow-md);
 }

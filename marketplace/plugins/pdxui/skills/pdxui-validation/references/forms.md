@@ -201,6 +201,12 @@ pdx-form.compact { --pdx-field-required-marker: ' (required)'; }
 pdx-form.quiet   { --pdx-field-required-marker: none; }
 ```
 
+A field marked `optional` says so in words, and words are translated: `pdx-form-field` and `pdx-label`
+write «(optional)» from the library string `field.optional`, which a shipped language turns into
+«(facoltativo)» and `setComponentStrings('field', { optional: '…' })` changes for the app. It is the
+label's part `optional`. A native `<label class="pdx-field-optional">`, with no script, draws it from
+`--pdx-field-optional-text`.
+
 **A section in its own component binds the form it inherits.** `@form profile: ProfileValues from
 parent;` makes the component a section of the `<pdx-form>` it is placed in: it creates no form, and
 `profile` is that one. Its controls bind the fields exactly as the ones beside `<pdx-form>` do. The

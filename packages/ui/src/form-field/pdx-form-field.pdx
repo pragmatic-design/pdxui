@@ -1,6 +1,6 @@
 <template>
   <div class="pdx-form-field" data-part="root">
-    @if (label) {<label class="pdx-field-label" data-part="label" :id="labelId" :for="inputId">{{ label }}</label>}
+    @if (label) {<label class="pdx-field-label" data-part="label" :id="labelId" :for="inputId">{{ label }}@if (optional) {<span class="pdx-field-optional-mark" data-part="optional">{{ ' ' + uiString('field', 'optional') }}</span>}</label>}
     @if (description) {<span class="pdx-field-description" data-part="description" :id="descId">{{ description }}</span>}
     <div class="pdx-form-field-input" data-part="control"><slot></slot></div>
     @if (shown === 'error') {<span class="pdx-field-error" data-part="error" :id="errorId">{{ resolveError() }}</span>}
@@ -25,6 +25,7 @@
  *
  * @csspart root - The field's wrapper.
  * @csspart label - The `<label>`, with `label`.
+ * @csspart optional - «(optional)» after the label's text, with `optional`: the library string `field.optional`.
  * @csspart description - The description under the label, with `description`.
  * @csspart control - The box that holds the slotted control.
  * @csspart error - The error message, while it is shown.
@@ -38,6 +39,8 @@
 // built-in: validation lives in the @form rune or the dev's code.
 import { tryUseForm, useFieldGroupPath, resolveValidationMessage, onLocaleChange, generatedId, formField, untracked, onDestroy } from '@pdxui/core';
 import { wireControl } from './form-field-wiring';
+import { uiString } from '../shared/i18n';
+import '../shared/field-strings';
 // Its warning message and the border of a control in warning are drawn by form.css, written where the
 // form is. Imported here so they travel with a field used without a form.
 import '@pdxui/design/components/form.css';
@@ -56,7 +59,7 @@ import '@pdxui/design/surfaces/forms.css';
 @state warning = shown === 'warning';
 @state success = shown === 'success';
 @state horizontal = !!horizontal;
-@part root, label, description, control, error, warning, success, hint;
+@part root, label, optional, description, control, error, warning, success, hint;
 // The axis forms.css keys by (#627), reflected on the host: the label's text size, the same scale as
 // pdx-label. A size other than `md` is also passed on to the field's library controls.
 @variants {

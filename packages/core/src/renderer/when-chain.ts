@@ -9,8 +9,9 @@
 // any): the selector returns the index of the first condition that holds, or the `@else`'s, or -1
 // for none; the branch is rebuilt only when that index changes, and its effects are disposed with it.
 
-import { effect, collectDisposers, onDispose } from '../reactivity/signal';
+import { effect, onDispose } from '../reactivity/signal';
 import { placePartNode } from './part-nodes';
+import { renderBranch } from './dev-error-box';
 import { isDeferring, deferredBlock } from './deferred-block';
 import type { Dispose } from '../utils/types';
 import { blockDocument } from '../utils/block-document';
@@ -61,7 +62,8 @@ export function followChain(
 
         const branch = branches[index];
         if (!branch) return;
-        const [content, dispose] = collectDisposers(branch);
+        // In development, a branch that throws leaves a box in its place (#1996).
+        const [content, dispose] = renderBranch(branch, end);
         childDispose = dispose;
         if (!content) return;
         if (content instanceof DocumentFragment) {

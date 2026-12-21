@@ -400,6 +400,12 @@ const pl: UiLocale = {
             backHome: '← Wróć do strony głównej', loadFailed: 'Nie udało się załadować strony: {message}',
             loaderFailed: 'Ta strona nie mogła załadować swoich danych', retry: 'Spróbuj ponownie',
         },
+        field: { optional: '(opcjonalne)' },
+        validation: {
+            required: 'To pole jest wymagane', minLength: 'Co najmniej {min} znaków', maxLength: 'Najwyżej {max} znaków',
+            email: 'Nieprawidłowy adres e-mail', pattern: 'Nieprawidłowy format', url: 'Nieprawidłowy adres URL',
+            min: 'Najmniejsza wartość to {min}', max: 'Największa wartość to {max}', integer: 'Musi być liczbą całkowitą',
+        },
         form: {
             invalid: 'Pola do poprawienia: {count}',
             unsavedTitle: 'Niezapisane zmiany', unsavedMessage: 'Masz niezapisane zmiany. Opuścić mimo to?',

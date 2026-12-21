@@ -449,6 +449,10 @@
     /* The marker after a required field's label. Inherited: a form or one field can set its own,
        and `none` removes it — the control's aria-required is set whatever it is. */
     --pdx-field-required-marker: ' *';
+    /* Optional field — the words after a native optional label, `<label class="pdx-field-optional">`. Inherited.
+       pdx-label and pdx-form-field write the library string `field.optional` instead, which a
+       language pack translates (#1996). */
+    --pdx-field-optional-text: ' (optional)';
 
     /* Button — shape is expressed by --pdx-button-radius (what the CSS actually reads);
        the engine derives it from the design-language's buttonShape. */
@@ -486,6 +490,14 @@
     --pdx-card-shadow:       var(--pdx-shadow-sm);
     --pdx-card-border-width: var(--pdx-border-width);
     --pdx-card-border-color: var(--pdx-color-border);
+    /* Card accent — the edge `.pdx-card-accent` draws, and the one the pragmatic themes put on every card.
+       Top in pragmatic, left in pragmatic-gold (#1996). Unset: 3px, in the primary; `0` takes the
+       theme's edge away. A status accent keeps its status colour. */
+    --pdx-card-accent-width: initial;
+    --pdx-card-accent-color: initial;
+
+    /* App layout — the ground of pdx-app-layout. Unset: --pdx-color-bg (#1996). */
+    --pdx-app-layout-bg:     initial;
 
     /* Accordion — the disclosure mark of both tiers, a behaviour (#1937).
        A pair of states, never a character, so every value has an open state; accordion.css draws them. */

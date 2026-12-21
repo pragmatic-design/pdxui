@@ -164,13 +164,15 @@
 
 /* ===== Card — Accent top border ===== */
 
+/* The edge's width and the plain accent's colour are tokens (#1996), unset by default; a status accent
+   keeps its status colour. */
 .pdx-card-accent {
-    border-top: 3px solid var(--pdx-color-primary);
+    border-top: var(--pdx-card-accent-width, 3px) solid var(--pdx-card-accent-color, var(--pdx-color-primary));
 }
 
-.pdx-card-accent-success { border-top: 3px solid var(--pdx-color-success); }
-.pdx-card-accent-danger  { border-top: 3px solid var(--pdx-color-danger); }
-.pdx-card-accent-warning { border-top: 3px solid var(--pdx-color-warning); }
+.pdx-card-accent-success { border-top: var(--pdx-card-accent-width, 3px) solid var(--pdx-color-success); }
+.pdx-card-accent-danger  { border-top: var(--pdx-card-accent-width, 3px) solid var(--pdx-color-danger); }
+.pdx-card-accent-warning { border-top: var(--pdx-card-accent-width, 3px) solid var(--pdx-color-warning); }
 
 /* ===== Card — Full clickable link ===== */
 

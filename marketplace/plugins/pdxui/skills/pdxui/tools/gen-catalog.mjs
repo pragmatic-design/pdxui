@@ -574,17 +574,30 @@ function stringEntries(obj) {
 /** Every component string declared in the sources: the `registerComponentStrings('c', { … })` calls. */
 function componentStrings() {
   const rows = [];
-  const packages = [['ui', join(UI, 'packages/ui/src')], ['router', join(UI, 'packages/router/src')]];
+  const packages = [['ui', join(UI, 'packages/ui/src')], ['router', join(UI, 'packages/router/src')], ['core', join(UI, 'packages/core/src')]];
   for (const [pkg, src] of packages) {
     for (const file of tsFiles(src)) {
       const text = readFileSync(file, 'utf8');
       if (!/registerComponentStrings/.test(text)) continue;
       const sf = tsc.createSourceFile(file, text, tsc.ScriptTarget.Latest, true);
       const where = `@pdxui/${pkg}/src/${relative(src, file).replace(/\\/g, '/')}`;
+      // The object literal of a `const` in this file, for a call that passes the table by name (core's
+      // validation strings, a table its validators also read).
+      const constants = new Map();
+      const collect = (n) => {
+        if (tsc.isVariableDeclaration(n) && tsc.isIdentifier(n.name) && n.initializer && tsc.isObjectLiteralExpression(n.initializer)) {
+          constants.set(n.name.text, n.initializer);
+        }
+        tsc.forEachChild(n, collect);
+      };
+      collect(sf);
       const visit = (n) => {
         if (tsc.isCallExpression(n) && tsc.isIdentifier(n.expression) && n.expression.text === 'registerComponentStrings'
-          && n.arguments.length === 2 && tsc.isStringLiteralLike(n.arguments[0]) && tsc.isObjectLiteralExpression(n.arguments[1])) {
-          for (const [key, value] of stringEntries(n.arguments[1])) rows.push({ component: n.arguments[0].text, key, value, where });
+          && n.arguments.length === 2 && tsc.isStringLiteralLike(n.arguments[0])) {
+          const table = tsc.isIdentifier(n.arguments[1]) ? constants.get(n.arguments[1].text) : n.arguments[1];
+          if (table && tsc.isObjectLiteralExpression(table)) {
+            for (const [key, value] of stringEntries(table)) rows.push({ component: n.arguments[0].text, key, value, where });
+          }
         }
         tsc.forEachChild(n, visit);
       };

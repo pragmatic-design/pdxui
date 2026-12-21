@@ -439,10 +439,16 @@ pdx-form-field:last-child {
     color: var(--pdx-color-danger-ink);
 }
 
+/* «(optional)». <pdx-label> and <pdx-form-field> write it as text, `[data-part="optional"]`, from the
+   library string `field.optional`, so a language reaches it (#1996). A native <label> with the class
+   has no script to read a string: it says it with generated content, changed with one custom
+   property, inherited like the required marker's (`--pdx-field-optional-text: ' (facoltativo)'`). */
+.pdx-field-optional::after {
+    content: var(--pdx-field-optional-text, ' (optional)');
+}
+
 .pdx-field-optional::after,
-:where(pdx-label):state(optional) > [data-part="root"]::after,
-:where(pdx-form-field):state(optional) > :where([data-part="root"]) > [data-part="label"]::after {
-    content: ' (optional)';
+.pdx-field-optional-mark {
     font-size: var(--pdx-text-xs);
     font-weight: var(--pdx-weight-normal);
     color: var(--pdx-color-muted);

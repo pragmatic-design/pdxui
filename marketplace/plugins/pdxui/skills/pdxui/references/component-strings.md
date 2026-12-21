@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 1083 keys in 93 components.
+> Generated from the sources. 1097 keys in 95 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -277,6 +277,7 @@ and the other `{name}`s are placeholders, filled at render: keep them in the tra
 | `error-boundary` | `message` | `Something went wrong.` | `@pdxui/ui/src/error-boundary/error-boundary-strings.ts` |
 | `error-boundary` | `retry` | `Retry` | `@pdxui/ui/src/error-boundary/error-boundary-strings.ts` |
 | `fab` | `label` | `Actions` | `@pdxui/ui/src/fab/fab-strings.ts` |
+| `field` | `optional` | `(optional)` | `@pdxui/ui/src/shared/field-strings.ts` |
 | `field-group` | `edit` | `Edit` | `@pdxui/ui/src/field-group/field-group-strings.ts` |
 | `field-group` | `toggle` | `Show or hide section` | `@pdxui/ui/src/field-group/field-group-strings.ts` |
 | `field-list` | `add` | `+ Add` | `@pdxui/ui/src/field-list/field-list-strings.ts` |
@@ -367,6 +368,10 @@ and the other `{name}`s are placeholders, filled at render: keep them in the tra
 | `filter-builder` | `savedEmpty` | `No saved filters` | `@pdxui/ui/src/filter-builder/filter-builder-strings.ts` |
 | `filter-builder` | `selectField` | `Select field...` | `@pdxui/ui/src/filter-builder/filter-builder-strings.ts` |
 | `form` | `invalid` | `{count, plural, one {# field to fix} other {# fields to fix}}` | `@pdxui/ui/src/form/form-strings.ts` |
+| `form` | `unsavedLeave` | `Leave` | `@pdxui/core/src/form/confirm-leave.ts` |
+| `form` | `unsavedMessage` | `You have unsaved changes. Leave anyway?` | `@pdxui/core/src/form/confirm-leave.ts` |
+| `form` | `unsavedStay` | `Stay` | `@pdxui/core/src/form/confirm-leave.ts` |
+| `form` | `unsavedTitle` | `Unsaved changes` | `@pdxui/core/src/form/confirm-leave.ts` |
 | `form-actions` | `reset` | `Reset` | `@pdxui/ui/src/form-actions/form-actions-strings.ts` |
 | `form-actions` | `submit` | `Submit` | `@pdxui/ui/src/form-actions/form-actions-strings.ts` |
 | `form-template` | `list.add` | `+ Add` | `@pdxui/ui/src/form-template/form-template-strings.ts` |
@@ -1093,6 +1098,15 @@ and the other `{name}`s are placeholders, filled at render: keep them in the tra
 | `tree-select` | `noMatch` | `No match` | `@pdxui/ui/src/tree-select/tree-select-strings.ts` |
 | `tree-select` | `placeholder` | `Select...` | `@pdxui/ui/src/tree-select/tree-select-strings.ts` |
 | `tree-select` | `search` | `Search...` | `@pdxui/ui/src/tree-select/tree-select-strings.ts` |
+| `validation` | `email` | `Invalid email address` | `@pdxui/core/src/form/validators.ts` |
+| `validation` | `integer` | `Must be a whole number` | `@pdxui/core/src/form/validators.ts` |
+| `validation` | `max` | `Maximum value is {max}` | `@pdxui/core/src/form/validators.ts` |
+| `validation` | `maxLength` | `Maximum {max} characters` | `@pdxui/core/src/form/validators.ts` |
+| `validation` | `min` | `Minimum value is {min}` | `@pdxui/core/src/form/validators.ts` |
+| `validation` | `minLength` | `Minimum {min} characters` | `@pdxui/core/src/form/validators.ts` |
+| `validation` | `pattern` | `Invalid format` | `@pdxui/core/src/form/validators.ts` |
+| `validation` | `required` | `This field is required` | `@pdxui/core/src/form/validators.ts` |
+| `validation` | `url` | `Invalid URL` | `@pdxui/core/src/form/validators.ts` |
 | `wizard` | `back` | `Back` | `@pdxui/ui/src/wizard/wizard-strings.ts` |
 | `wizard` | `complete` | `Complete` | `@pdxui/ui/src/wizard/wizard-strings.ts` |
 | `wizard` | `navigation` | `Wizard navigation` | `@pdxui/ui/src/wizard/wizard-strings.ts` |

@@ -6,11 +6,52 @@
 // message, which is then both its key and its fallback: the resolver gets the bound with an app's own
 // key too (#1514), and a plain-text message no resolver knows renders as written.
 
-import { validationMessage, VALIDATION_KEYS } from './validation-i18n';
+import { registerComponentStrings } from '../i18n/component-strings';
+import { VALIDATION_KEYS } from './validation-i18n';
 import type { ValidationMessage } from './validation-i18n';
 
 export type Validator<T = unknown> = (value: T) => string | ValidationMessage | undefined;
 export type AsyncValidator<T = unknown> = (value: T) => Promise<string | ValidationMessage | undefined>;
+
+// ─── The messages' English ─────────────────────────────────────────
+
+/**
+ * The built-in messages' English (#1996), keyed as `VALIDATION_KEYS` without its prefix, with the
+ * parameters as placeholders. One table, so the words are written once: each rule's fallback is filled
+ * in from it, and it is what core registers as the strings of `validation`, the keys a language pack
+ * translates. Here, with the rules, and not in `validation-i18n`: resolving a message reads the
+ * translated strings and never this English, so an app's first paint does not carry it.
+ */
+const VALIDATION_EN: Record<keyof typeof VALIDATION_KEYS, string> = {
+    required: 'This field is required',
+    minLength: 'Minimum {min} characters',
+    maxLength: 'Maximum {max} characters',
+    email: 'Invalid email address',
+    pattern: 'Invalid format',
+    url: 'Invalid URL',
+    min: 'Minimum value is {min}',
+    max: 'Maximum value is {max}',
+    integer: 'Must be a whole number',
+};
+
+let registered = false;
+
+/**
+ * The message a rule returns: its key, its params, and its English with the params filled in as the
+ * fallback. An app's `msg` is both the key and the fallback instead, with the same params, so a
+ * resolver still gets the bound (#1514). The first one registers the strings of `validation`: on first
+ * use, as core declares its modules free of load-time effects.
+ */
+function builtInMessage(name: keyof typeof VALIDATION_KEYS, params?: Record<string, unknown>, msg?: string): ValidationMessage {
+    if (!registered) {
+        registered = true;
+        registerComponentStrings('validation', VALIDATION_EN);
+    }
+    if (msg !== undefined) return { key: msg, params, fallback: msg };
+    const english = VALIDATION_EN[name];
+    const fallback = params ? english.replace(/\{(\w+)\}/g, (all, p: string) => (p in params ? String(params[p]) : all)) : english;
+    return { key: VALIDATION_KEYS[name], params, fallback };
+}
 
 // ─── String validators ─────────────────────────────────────────────
 
@@ -30,9 +71,9 @@ const REQUIRED = Symbol('pdx:required-validator');
  */
 export function required(msg?: string): Validator {
     const validator: Validator = (value) => {
-        if (value === null || value === undefined) return msg ?? validationMessage(VALIDATION_KEYS.required, 'This field is required');
-        if (typeof value === 'string' && value.trim() === '') return msg ?? validationMessage(VALIDATION_KEYS.required, 'This field is required');
-        if (Array.isArray(value) && value.length === 0) return msg ?? validationMessage(VALIDATION_KEYS.required, 'This field is required');
+        if (value === null || value === undefined) return msg ?? builtInMessage('required');
+        if (typeof value === 'string' && value.trim() === '') return msg ?? builtInMessage('required');
+        if (Array.isArray(value) && value.length === 0) return msg ?? builtInMessage('required');
         return undefined;
     };
     (validator as Validator & { [REQUIRED]?: true })[REQUIRED] = true;
@@ -59,7 +100,7 @@ export function isRequiredValidator(validator: unknown): boolean {
 export function minLength(min: number, msg?: string): Validator<string> {
     return (value) =>
         typeof value === 'string' && value.length < min
-            ? validationMessage(msg ?? VALIDATION_KEYS.minLength, msg ?? `Minimum ${min} characters`, { min })
+            ? builtInMessage('minLength', { min }, msg)
             : undefined;
 }
 
@@ -72,7 +113,7 @@ export function minLength(min: number, msg?: string): Validator<string> {
 export function maxLength(max: number, msg?: string): Validator<string> {
     return (value) =>
         typeof value === 'string' && value.length > max
-            ? validationMessage(msg ?? VALIDATION_KEYS.maxLength, msg ?? `Maximum ${max} characters`, { max })
+            ? builtInMessage('maxLength', { max }, msg)
             : undefined;
 }
 
@@ -89,7 +130,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export function email(msg?: string): Validator<string> {
     return (value) =>
         typeof value === 'string' && value && !EMAIL_RE.test(value)
-            ? msg ?? validationMessage(VALIDATION_KEYS.email, 'Invalid email address')
+            ? msg ?? builtInMessage('email')
             : undefined;
 }
 
@@ -102,7 +143,7 @@ export function email(msg?: string): Validator<string> {
 export function pattern(regex: RegExp, msg?: string): Validator<string> {
     return (value) =>
         typeof value === 'string' && value && !regex.test(value)
-            ? msg ?? validationMessage(VALIDATION_KEYS.pattern, 'Invalid format')
+            ? msg ?? builtInMessage('pattern')
             : undefined;
 }
 
@@ -117,7 +158,7 @@ export function url(msg?: string): Validator<string> {
     return (value) => {
         if (typeof value !== 'string' || !value) return undefined;
         try { new URL(value); return undefined; }
-        catch { return msg ?? validationMessage(VALIDATION_KEYS.url, 'Invalid URL'); }
+        catch { return msg ?? builtInMessage('url'); }
     };
 }
 
@@ -127,7 +168,7 @@ export function url(msg?: string): Validator<string> {
 export function min(minVal: number, msg?: string): Validator<number> {
     return (value) =>
         typeof value === 'number' && value < minVal
-            ? validationMessage(msg ?? VALIDATION_KEYS.min, msg ?? `Minimum value is ${minVal}`, { min: minVal })
+            ? builtInMessage('min', { min: minVal }, msg)
             : undefined;
 }
 
@@ -135,7 +176,7 @@ export function min(minVal: number, msg?: string): Validator<number> {
 export function max(maxVal: number, msg?: string): Validator<number> {
     return (value) =>
         typeof value === 'number' && value > maxVal
-            ? validationMessage(msg ?? VALIDATION_KEYS.max, msg ?? `Maximum value is ${maxVal}`, { max: maxVal })
+            ? builtInMessage('max', { max: maxVal }, msg)
             : undefined;
 }
 
@@ -148,7 +189,7 @@ export function max(maxVal: number, msg?: string): Validator<number> {
 export function integer(msg?: string): Validator<number> {
     return (value) =>
         typeof value === 'number' && !Number.isInteger(value)
-            ? msg ?? validationMessage(VALIDATION_KEYS.integer, 'Must be a whole number')
+            ? msg ?? builtInMessage('integer')
             : undefined;
 }
 

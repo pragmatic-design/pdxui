@@ -387,6 +387,12 @@ const tr: UiLocale = {
             backHome: '← Ana sayfaya dön', loadFailed: 'Sayfa yüklenemedi: {message}',
             loaderFailed: 'Bu sayfa verilerini yükleyemedi', retry: 'Yeniden dene',
         },
+        field: { optional: '(isteğe bağlı)' },
+        validation: {
+            required: 'Bu alan zorunludur', minLength: 'En az {min} karakter', maxLength: 'En fazla {max} karakter',
+            email: 'Geçersiz e-posta adresi', pattern: 'Geçersiz biçim', url: 'Geçersiz URL',
+            min: 'En küçük değer {min}', max: 'En büyük değer {max}', integer: 'Tam sayı olmalıdır',
+        },
         form: {
             invalid: 'Düzeltilecek alan: {count}',
             unsavedTitle: 'Kaydedilmemiş değişiklikler', unsavedMessage: 'Kaydedilmemiş değişiklikler var. Yine de çıkılsın mı?',

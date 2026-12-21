@@ -641,6 +641,24 @@ semver.
 
 ### Fixes
 
+- In development, content that failed to render and that no `@try` took shows a box in its place,
+  with the component, its file and the message (#1996). A component whose render threw was left
+  empty, and an `@if`, `@else if` or `@switch` branch that threw on a later change was emptied, with
+  only the console saying why. The error is still reported and still reaches `onGlobalError`; a
+  production build draws nothing there and carries none of it.
+- The `pragmatic` themes' card edge and `pdx-app-layout`'s ground have tokens (#1996). The edge
+  follows `--pdx-card-accent-width` and `--pdx-card-accent-color`, which also drive
+  `.pdx-card-accent`, so `--pdx-card-accent-width: 0` takes it away. The ground is
+  `--pdx-app-layout-bg`. Unset, each paints what it did.
+- «(optional)» on `pdx-label` and `pdx-form-field` is a library string, `field.optional`, which the
+  language packs translate (#1996). It was the CSS `content` of the optional state, which no locale
+  reaches. It is now text in the label, the part `optional`, and looks as it did. A native
+  `<label class="pdx-field-optional">` reads `--pdx-field-optional-text`. A selector on the label's
+  `::after` for the optional state finds nothing now: style `[data-part="optional"]`.
+- The built-in validators' messages follow the library's language (#1996). «This field is required»
+  stayed in English with `installUiLocales()` and a shipped language active: the language packs now
+  carry the strings of `validation`, and an app changes one with `setComponentStrings('validation', …)`.
+  A resolver set with `setValidationLocale()` still wins, and in English the messages are unchanged.
 - `pdx-scheduler` emits `period-change` once at mount, with the view and the range it shows (#1996). It
   fired only when the period moved, so an app that loads its events by period had nothing to load the
   first one from. A listener added right after the element is appended hears it too.

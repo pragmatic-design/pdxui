@@ -384,6 +384,12 @@ const es: UiLocale = {
             backHome: '← Volver al inicio', loadFailed: 'No se pudo cargar la página: {message}',
             loaderFailed: 'Esta página no pudo cargar sus datos', retry: 'Reintentar',
         },
+        field: { optional: '(opcional)' },
+        validation: {
+            required: 'Este campo es obligatorio', minLength: 'Mínimo {min} caracteres', maxLength: 'Máximo {max} caracteres',
+            email: 'Dirección de correo no válida', pattern: 'Formato no válido', url: 'URL no válida',
+            min: 'El valor mínimo es {min}', max: 'El valor máximo es {max}', integer: 'Debe ser un número entero',
+        },
         form: {
             invalid: '{count, plural, one {# campo por corregir} other {# campos por corregir}}',
             unsavedTitle: 'Cambios sin guardar', unsavedMessage: 'Tienes cambios sin guardar. ¿Salir de todos modos?',

@@ -338,6 +338,9 @@
     "pdx-field-optional": [
       "@pdxui/design/surfaces/forms.css"
     ],
+    "pdx-field-optional-mark": [
+      "@pdxui/design/surfaces/forms.css"
+    ],
     "pdx-field-required": [
       "@pdxui/design/surfaces/forms.css"
     ],
