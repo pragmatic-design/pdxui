@@ -3,7 +3,7 @@
 // js-framework-benchmark's select test uses 1,000 rows, where re-running one effect per row on a
 // selection is inside the run's noise. A keyed selector makes a selection re-run two rows, whatever the
 // list's length: the difference shows at 10,000. This drives the same built apps the benchmark serves,
-// with the benchmark's own puppeteer and the Chrome it uses, and prints its own table — it is not one of
+// with the selected driver and Chrome, and prints its own table — it is not one of
 // the benchmark's results and is never mixed into them.
 //
 // What is timed: from a click on a row's label to the end of the task that follows it, so the
@@ -11,6 +11,7 @@
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
 const ROWS = 10_000;
@@ -50,23 +51,20 @@ export function deepQuery(root, selector) {
 }
 
 /** Median selection time among 10,000 rows, in ms, for each framework. */
-export async function measureSelect10k({ jfb, port, frameworks, chrome, headless }) {
-    // The benchmark's own puppeteer-core: its package.json's `import` entry.
-    const puppeteerEntry = join(jfb, 'webdriver-ts', 'node_modules', 'puppeteer-core', 'lib', 'puppeteer', 'puppeteer-core.js');
-    const { default: puppeteer } = await import(pathToFileURL(puppeteerEntry).href);
-    const browser = await puppeteer.launch({
-        headless: headless ? 'new' : false,
-        executablePath: chromePath(chrome),
-        args: ['--window-size=1280,800', '--no-first-run', '--no-default-browser-check', '--disable-extensions'],
-        defaultViewport: { width: 1280, height: 800 },
-    });
+export async function measureSelect10k({ jfb, port, frameworks, chrome, headless, runner = 'puppeteer' }) {
+    const viewport = { width: 1280, height: 800 };
+    const args = ['--window-size=1280,800', '--no-first-run', '--no-default-browser-check', '--disable-extensions'];
+    const executablePath = chromePath(chrome);
+    const playwright = runner === 'playwright';
+    const browser = playwright
+        ? await createRequire(join(jfb, 'webdriver-ts', 'package.json'))('playwright').chromium.launch({ headless, executablePath, args })
+        : await launchPuppeteer(jfb, { headless: headless ? 'new' : false, executablePath, args, defaultViewport: viewport });
     const results = {};
     try {
         for (const name of frameworks) {
             try {
-                results[name] = await medianSelection(browser, frameworkUrl(jfb, port, name));
+                results[name] = await medianSelection(browser, frameworkUrl(jfb, port, name), playwright, viewport);
             } catch (error) {
-                // Which framework failed: without it a failure here names a selector and nothing else.
                 throw new Error(`select-10k, ${name}: ${error.message}`, { cause: error });
             }
         }
@@ -76,16 +74,24 @@ export async function measureSelect10k({ jfb, port, frameworks, chrome, headless
     return results;
 }
 
+async function launchPuppeteer(jfb, options) {
+    // The benchmark's own puppeteer-core: its package.json's `import` entry.
+    const puppeteerEntry = join(jfb, 'webdriver-ts', 'node_modules', 'puppeteer-core', 'lib', 'puppeteer', 'puppeteer-core.js');
+    const { default: puppeteer } = await import(pathToFileURL(puppeteerEntry).href);
+    return puppeteer.launch(options);
+}
+
 /** One framework's page: create 10,000 rows, then the median of the timed selections, in ms. */
-async function medianSelection(browser, url) {
-    const page = await browser.newPage();
+async function medianSelection(browser, url, playwright, viewport) {
+    const page = playwright ? await browser.newPage({ viewport }) : await browser.newPage();
+    // Playwright CSS selectors already pierce open shadow roots.
+    const prefix = playwright ? '' : 'pierce/';
     try {
         await page.goto(url, { waitUntil: 'load' });
         await page.evaluate(`window.__pdxDeepQuery = ${deepQuery.toString()}`);
-        // `pierce/` looks inside shadow roots, as the benchmark's puppeteer steps do (#1206).
-        await page.waitForSelector('pierce/#runlots', { timeout: 30_000 });
-        await page.click('pierce/#runlots');
-        await page.waitForSelector(`pierce/tbody tr:nth-child(${ROWS})`, { timeout: 60_000 });
+        await page.waitForSelector(`${prefix}#runlots`, { timeout: 30_000 });
+        await page.click(`${prefix}#runlots`);
+        await page.waitForSelector(`${prefix}tbody tr:nth-child(${ROWS})`, { timeout: 60_000 });
         const times = [];
         for (let i = 0; i < WARMUP + SELECTIONS; i++) {
             // Spread over the list: a different row each time, never the one already selected.
