@@ -1,7 +1,7 @@
 // Global Store — Singleton reactive stores with optional persistence.
 // Used by @store rune: the compiler generates createGlobalStore() calls.
 
-import { effect, collectDisposers, untracked, unowned } from './signal';
+import { effect, collectDisposers, untracked, unowned, drainCleanups, onDispose } from './signal';
 import type { Dispose } from '../utils/types';
 import { registerStore, unregisterStores } from '../debug/inspector';
 import { DEV } from '../utils/env';
@@ -55,8 +55,7 @@ export function createGlobalStore<T>(
     // tracks what the factory creates.
     const [instance, disposeEffects] = unowned(() => collectDisposers(() => setUp(id, setupFn, lifecycle, options)));
     teardowns.set(id, () => {
-        for (const fn of destroyed) untracked(fn);
-        disposeEffects();
+        drainCleanups([...destroyed.map(fn => () => untracked(fn)), disposeEffects]);
     });
 
     // The inspector lists it at level 2: `__pdx_debug.stores()`.
@@ -70,7 +69,13 @@ export function createGlobalStore<T>(
     }
 
     // Registered first: an onMount that reads the store through its own hook gets this instance.
-    for (const fn of mounted) untracked(fn);
+    try {
+        for (const fn of mounted) untracked(fn);
+    } catch (error) {
+        try { disposeStore(id); }
+        catch (cleanup) { throw new AggregateError([error, cleanup], 'Store mount and cleanup failed', { cause: cleanup }); }
+        throw error;
+    }
     return instance;
 }
 
@@ -161,6 +166,10 @@ function setUp<T>(id: string, setupFn: (store: StoreLifecycle) => T, lifecycle: 
         if (instance && typeof instance === 'object') {
             let writeTimer: ReturnType<typeof setTimeout> | null = null;
             let pendingSnapshot: Record<string, unknown> | null = null;
+            onDispose(() => {
+                if (writeTimer !== null) clearTimeout(writeTimer);
+                pendingSnapshot = null;
+            });
 
             // Collect all signal keys for batched writes
             const signalKeys: string[] = [];
@@ -185,9 +194,14 @@ function setUp<T>(id: string, setupFn: (store: StoreLifecycle) => T, lifecycle: 
                                 try {
                                     // Merge with existing storage data
                                     const existing = storage.getItem(storageKey);
-                                    const full = existing ? JSON.parse(existing) : {};
-                                    Object.assign(full, pendingSnapshot);
-                                    storage.setItem(storageKey, JSON.stringify(full));
+                                    let full: unknown;
+                                    try { full = existing ? JSON.parse(existing) : {}; }
+                                    catch (error) {
+                                        if (!(error instanceof SyntaxError)) throw error;
+                                        full = {};
+                                    }
+                                    const saved = full && typeof full === 'object' && !Array.isArray(full) ? full : {};
+                                    storage.setItem(storageKey, JSON.stringify({ ...saved, ...pendingSnapshot }));
                                 } catch { /* storage full */ }
                                 pendingSnapshot = null;
                             }
@@ -214,7 +228,9 @@ export function getStore<T = unknown>(id: string): T | undefined {
  * registry and left every effect running, one more set per test (#1458).
  */
 export function clearStores(): void {
-    for (const id of [...teardowns.keys()]) disposeStore(id);
-    registry.clear();
-    if (DEV) unregisterStores();
+    try { drainCleanups([...teardowns.keys()].map(id => () => disposeStore(id))); }
+    finally {
+        registry.clear();
+        if (DEV) unregisterStores();
+    }
 }

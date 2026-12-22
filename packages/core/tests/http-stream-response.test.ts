@@ -8,6 +8,44 @@ import { createHttpClient, HttpError } from '../src/index';
 
 const encoder = new TextEncoder();
 
+it('keeps the timeout active until a buffered body has arrived', async () => {
+    vi.useFakeTimers();
+    const { body, release } = heldStream('{"ok":', 'true}');
+    let active!: AbortSignal;
+    vi.stubGlobal('fetch', async (_: string, init: RequestInit) => {
+        active = init.signal!;
+        return new Response(body);
+    });
+    const client = createHttpClient({ timeout: 500, retry: false });
+    const outcome = client.get('/slow').catch(e => e);
+    await vi.advanceTimersByTimeAsync(501);
+    release();
+    expect(active.aborted).toBe(true);
+    expect(await outcome).toMatchObject({ name: 'HttpTimeoutError' });
+});
+
+it('removes the caller abort listener after a completed response', async () => {
+    const owner = new AbortController();
+    const add = vi.spyOn(owner.signal, 'addEventListener');
+    const remove = vi.spyOn(owner.signal, 'removeEventListener');
+    vi.stubGlobal('fetch', async () => new Response('{}'));
+    await createHttpClient({ timeout: 500 }).get('/fast', { signal: owner.signal });
+    expect(remove.mock.calls.length).toBe(add.mock.calls.length);
+});
+
+it('does not call middleware after abort during retry backoff', async () => {
+    vi.useFakeTimers();
+    const owner = new AbortController();
+    const fetcher = vi.fn(async () => { throw TypeError('network'); });
+    vi.stubGlobal('fetch', fetcher);
+    const request = createHttpClient().get('/api', { signal: owner.signal }).catch(e => e);
+    await vi.advanceTimersByTimeAsync(0);
+    owner.abort();
+    await vi.advanceTimersByTimeAsync(500);
+    expect(fetcher).toHaveBeenCalledOnce();
+    expect(await request).toMatchObject({ name: 'AbortError' });
+});
+
 /** A body that sends `first`, then `second` once `release` is called, then ends. */
 function heldStream(first: string, second: string) {
     let release!: () => void;
@@ -34,7 +72,7 @@ async function readAll(stream: ReadableStream<Uint8Array>): Promise<string> {
     }
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe("responseType: 'stream'", () => {
     it('answers the body unread, through the middleware', async () => {

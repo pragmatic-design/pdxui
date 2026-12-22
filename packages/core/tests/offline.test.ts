@@ -4,6 +4,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { offlineMiddleware } from '../src/http/offline';
 import { retryMiddleware } from '../src/http/middleware';
 import { OfflineError, type HttpRequest, type HttpResponse } from '../src/http/types';
+import { onGlobalError } from '../src/component/global-error';
 
 function setOnline(value: boolean): void {
     Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => value });
@@ -19,6 +20,45 @@ const okResponse = (r: HttpRequest): Promise<HttpResponse> => Promise.resolve({
 const tick = () => new Promise(r => setTimeout(r, 0));
 
 describe('offlineMiddleware', () => {
+    it('a throwing replay observer cannot poison the restored queue or deliver a result twice', async () => {
+        function request(result: unknown) {
+            const op = { result, onsuccess: () => {} };
+            queueMicrotask(() => op.onsuccess());
+            return op;
+        }
+        const store = {
+            getAll: () => request([{ request: req('PUT', 'A'), timestamp: 1 }]),
+            clear: () => request(undefined),
+        };
+        vi.stubGlobal('indexedDB', { open: () => request({
+            transaction: () => ({ objectStore: () => store }), close: () => {},
+        }) });
+        const onReplay = vi.fn(() => { throw Error('observer'); });
+        const errors: Error[] = [];
+        const off = onGlobalError(error => { errors.push(error); return true; });
+        const calls: string[] = [];
+        const next = (r: HttpRequest) => { calls.push(r.url); return okResponse(r); };
+        try {
+            const mw = offlineMiddleware({ persist: true, onReplay });
+            const results = await Promise.allSettled([mw(req('PUT', 'B'), next), mw(req('PUT', 'C'), next)]);
+            await expect(mw(req('GET', 'D'), next)).resolves.toMatchObject({ url: 'D' });
+            expect(results.map(r => r.status)).toEqual(['fulfilled', 'fulfilled']);
+            expect(calls).toEqual(['A', 'B', 'C', 'D']);
+            expect(onReplay).toHaveBeenCalledOnce();
+            expect(errors.map(e => e.message)).toEqual(['observer']);
+        } finally {
+            off();
+            vi.unstubAllGlobals();
+        }
+    });
+    it('keeps concurrent requests in order across initial restoration', async () => {
+        const mw = offlineMiddleware({ persist: true });
+        const calls: string[] = [];
+        const next = (r: HttpRequest) => { calls.push(r.url); return okResponse(r); };
+        const results = await Promise.all(['B', 'C'].map(url => mw(req('PUT', url), next)));
+        expect(calls).toEqual(['B', 'C']);
+        expect(results.map(r => r.url)).toEqual(['B', 'C']);
+    });
     it('passes GET requests through (any connectivity)', async () => {
         setOnline(false);
         const next = vi.fn(okResponse);

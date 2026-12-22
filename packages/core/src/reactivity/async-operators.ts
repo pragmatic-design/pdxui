@@ -1,7 +1,7 @@
 // Async signal operators — the patterns that make RxJS indispensable, as signals.
 // switchSignal (cancel previous), exhaustSignal (ignore while busy), retrySignal.
 
-import { signal, computed, effect, batch } from './signal';
+import { signal, computed, effect, batch, onDispose } from './signal';
 import type { ReadonlySignal, Dispose } from '../utils/types';
 import type { AsyncState } from './resource';
 
@@ -116,6 +116,7 @@ export function readAsyncCell<T, S extends ReadonlySignal<T | undefined>>(cell: 
 function wrapAsync<T>(cell: AsyncCell<T>, disposeFn: Dispose): AsyncSignal<T> {
     const readable = readAsyncCell<T, AsyncSignal<T>>(cell);
     readable.dispose = disposeFn;
+    onDispose(disposeFn);
     return readable;
 }
 
@@ -166,7 +167,7 @@ export function switchSignal<S, T>(
         fetcher(sourceVal, myAbort.signal)
             .then((result) => {
                 // Only apply if still the latest version
-                if (myVersion === version) cell.succeed(result);
+                if (myVersion === version && !myAbort.signal.aborted) cell.succeed(result);
             })
             .catch((err) => {
                 if (myVersion === version && !myAbort.signal.aborted) cell.fail(err);
@@ -253,24 +254,33 @@ export function retrySignal<T>(
 
     async function attempt(): Promise<void> {
         if (disposed) return;
-        abortCtrl = new AbortController();
+        abortCtrl?.abort();
+        const active = abortCtrl = new AbortController();
         // The retries are part of one request: pending stays true while they wait or run.
         cell.start();
 
         for (let i = 0; i <= (opts.maxRetries ?? 3); i++) {
-            if (disposed || abortCtrl.signal.aborted) return;
+            if (disposed || active.signal.aborted) return;
 
             try {
-                const result = await fetcher(abortCtrl.signal);
-                if (!disposed) cell.succeed(result);
+                const result = await fetcher(active.signal);
+                if (!disposed && !active.signal.aborted) cell.succeed(result);
                 return;
             } catch (err) {
-                if (disposed || abortCtrl.signal.aborted) return;
+                if (disposed || active.signal.aborted) return;
 
                 const shouldRetry = opts.shouldRetry ? opts.shouldRetry(err, i) : true;
                 if (i < (opts.maxRetries ?? 3) && shouldRetry) {
                     const delay = computeDelay(i, opts);
-                    await new Promise(r => setTimeout(r, delay));
+                    await new Promise<void>(resolve => {
+                        const done = () => {
+                            active.signal.removeEventListener('abort', done);
+                            clearTimeout(timer);
+                            resolve();
+                        };
+                        const timer = setTimeout(done, delay);
+                        active.signal.addEventListener('abort', done, { once: true });
+                    });
                     continue;
                 }
 

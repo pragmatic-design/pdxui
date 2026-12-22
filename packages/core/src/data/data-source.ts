@@ -416,7 +416,7 @@ export function createDataSource<T extends Record<string, unknown>>(
     let debounceTimer: ReturnType<typeof setTimeout> | null = null;
     let _params = { ...options.params };
 
-    async function load(): Promise<void> {
+    async function load(appendNext = false): Promise<void> {
         if (abortController) abortController.abort();
         // Capture THIS load's controller locally. A later load() reassigns the
         // shared `abortController`; comparing against `local` (not the current
@@ -427,7 +427,7 @@ export function createDataSource<T extends Record<string, unknown>>(
         _error.set(null);
 
         const request: DataRequest = {
-            page: _page.peek(),
+            page: _page.peek() + (appendNext ? 1 : 0),
             pageSize: _pageSize.peek(),
             sort: _sort.peek(),
             filter: requestFilter(),
@@ -443,19 +443,27 @@ export function createDataSource<T extends Record<string, unknown>>(
             if (local.signal.aborted || abortController !== local) return;
             _distinctCache.clear(); // the dataset changed: the distinct values must be recomputed
             batch(() => {
+                const previousCount = _lastPageCount.peek();
+                if (appendNext) _page.set(request.page);
                 _data.set(response.data);
                 _total.set(response.total);
                 _lastPageCount.set(response.data.length);
                 _groups.set(response.groups);
                 // In append mode, accumulate data across pages
                 if (_isAppendMode.peek()) {
-                    _accumulated.set(prev => [...prev, ...response.data]);
+                    _accumulated.set(prev => {
+                        const keep = appendNext ? prev.length : Math.max(0, prev.length - Math.max(previousCount, 0));
+                        return [...prev.slice(0, keep), ...response.data];
+                    });
                     persistCache();
                 }
                 _isLoading.set(false);
             });
         } catch (err) {
-            if ((err as Error).name === 'AbortError') return;
+            if ((err as Error)?.name === 'AbortError') {
+                if (abortController === local) _isLoading.set(false);
+                return;
+            }
             // A superseded load must not overwrite the current load's state.
             if (local.signal.aborted || abortController !== local) return;
             batch(() => {
@@ -556,7 +564,8 @@ export function createDataSource<T extends Record<string, unknown>>(
         try {
             const raw = sessionStorage.getItem(`pdx-ds-cache:${options.cacheKey}`);
             if (raw) {
-                const cached = JSON.parse(raw) as { data: T[]; page: number; total: number };
+                const cached = JSON.parse(raw) as { data: T[]; page: number; total: number; lastPageCount?: number };
+                _lastPageCount.set(cached.lastPageCount ?? Math.max(0, cached.data.length - (cached.page - 1) * _pageSize.peek()));
                 _accumulated.set(cached.data);
                 _page.set(cached.page);
                 _total.set(cached.total);
@@ -572,6 +581,7 @@ export function createDataSource<T extends Record<string, unknown>>(
         try {
             sessionStorage.setItem(`pdx-ds-cache:${options.cacheKey}`, JSON.stringify({
                 data: _accumulated.peek(),
+                lastPageCount: _lastPageCount.peek(),
                 page: _page.peek(),
                 total: _total.peek(),
             }));
@@ -633,8 +643,7 @@ export function createDataSource<T extends Record<string, unknown>>(
             _isAppendMode.set(true);
             _accumulated.set(_data.peek().slice());
         }
-        _page.set(p => p + 1);
-        await load();
+        await load(true);
     }
 
     async function reset(): Promise<void> {

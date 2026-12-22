@@ -14,7 +14,8 @@
 import { signal, computed, batch } from './signal';
 import type { ReadonlySignal } from '../utils/types';
 import { getDefaultCache } from './cache';
-import type { Cache, InvalidationMatcher } from './cache';
+import { dispatchGlobalError } from '../component/global-error';
+import type { Cache, CacheEntry, InvalidationMatcher } from './cache';
 import { DEV } from '../utils/env';
 
 // ─── Types ─────────────────────────────────────────────────────────
@@ -86,10 +87,30 @@ export interface Mutation<TData, TInput> {
     reset(): void;
 }
 
+interface Overlay {
+    apply: (base: unknown) => unknown;
+    settled: boolean;
+}
+interface OptimisticState {
+    base?: CacheEntry;
+    written?: CacheEntry;
+    overlays: Overlay[];
+}
+
+// Different actions may edit the same record. Only writes from this sequence
+// can be replayed. A new external value ends the sequence.
+const optimisticStates = new WeakMap<Cache, Map<string, OptimisticState>>();
+
+function notify(callback: () => void): void {
+    try { callback(); }
+    catch (error) { dispatchGlobalError(error, { source: 'async' }); }
+}
+
 /** One call: its input, its own abort signal, and the promise `execute` returned for it. */
 interface Call<TData, TInput> {
     input: TInput;
     controller: AbortController;
+    overlay?: Overlay;
     promise: Promise<TData>;
     resolve: (value: TData) => void;
     reject: (reason: unknown) => void;
@@ -135,49 +156,62 @@ export function mutation<TData, TInput = void>(
     }
 
     // ── Optimistic overlays ──
-    // The value the key had before the first running overlay, and each running call's overlay in the
-    // order the calls started. A failing call's overlay is removed and the rest re-applied on the base.
-    let base: { had: boolean; value: unknown } | null = null;
-    const overlays: Call<TData, TInput>[] = [];
-
-    /** The value the key shows: the base with each remaining overlay applied, in order. */
-    function applyOverlays(): void {
-        const opt = options.optimistic;
-        if (!opt || !base) return;
-        if (overlays.length === 0 && !base.had) { cache.remove(opt.key); return; }
-        let value = base.value;
-        for (const call of overlays) value = opt.update(value, call.input);
-        cache.set(opt.key, value);
+    function publish(key: string, state: OptimisticState): void {
+        const { base, overlays } = state;
+        if (overlays.length === 0 && !base) {
+            cache.remove(key);
+        } else {
+            let value = base?.data;
+            for (const overlay of overlays) value = overlay.apply(value);
+            cache.set(key, value, base && {
+                tags: [...base.tags], fetchedAt: base.timestamp, staleTime: base.staleAt - base.timestamp,
+            });
+        }
+        state.written = cache.get(key);
     }
 
-    /** Apply `call`'s optimistic value as it starts. An `update` that throws applies nothing. */
     function addOverlay(call: Call<TData, TInput>): void {
         const opt = options.optimistic;
         if (!opt) return;
-        const before = base;
-        if (!base) {
-            const entry = cache.get(opt.key);
-            base = { had: entry !== undefined, value: entry?.data };
+        let states = optimisticStates.get(cache);
+        if (!states) optimisticStates.set(cache, states = new Map());
+        const entry = cache.get(opt.key);
+        let state = states.get(opt.key);
+        if (!state || state.written !== entry) {
+            state = { base: entry, overlays: [] };
+            states.set(opt.key, state);
         }
-        overlays.push(call);
+        const overlay: Overlay = { apply: value => opt.update(value, call.input), settled: false };
+        state.overlays.push(overlay);
         try {
-            applyOverlays();
+            publish(opt.key, state);
+            call.overlay = overlay;
         } catch (err) {
-            // The update threw: this call goes without an optimistic value, as it always has.
-            overlays.pop();
-            if (!before && overlays.length === 0) base = null;
+            state.overlays.pop();
+            if (!state.overlays.length) states.delete(opt.key);
             reportUpdateError(err);
         }
     }
 
-    /** Remove `call`'s overlay; `failed` re-applies the rest on the base. Drops the base when none is left. */
     function settleOverlay(call: Call<TData, TInput>, failed: boolean): void {
-        const i = overlays.indexOf(call);
-        if (i >= 0 && failed) {
-            overlays.splice(i, 1);
-            applyOverlays();
+        const opt = options.optimistic;
+        if (!opt || !call.overlay) return;
+        const states = optimisticStates.get(cache);
+        const state = states?.get(opt.key);
+        if (!state) return;
+        const index = state.overlays.indexOf(call.overlay);
+        if (index < 0) return;
+        if (state.written !== cache.get(opt.key)) {
+            states?.delete(opt.key);
+            return;
         }
-        if (running.size === 0) { base = null; overlays.length = 0; }
+        call.overlay.settled = true;
+        if (failed) {
+            state.overlays.splice(index, 1);
+            try { publish(opt.key, state); }
+            catch (err) { reportUpdateError(err); }
+        }
+        if (state.overlays.every(overlay => overlay.settled)) states?.delete(opt.key);
     }
 
     // ── Calls ──
@@ -237,6 +271,7 @@ export function mutation<TData, TInput = void>(
     }
 
     function succeed(call: Call<TData, TInput>, data: TData): void {
+        if (call.controller.signal.aborted) return fail(call, abortError());
         running.delete(call);
         settleOverlay(call, false);
         lastOutcome = 'success';
@@ -246,8 +281,8 @@ export function mutation<TData, TInput = void>(
             syncState();
         });
         if (options.invalidate) cache.invalidate(options.invalidate);
-        options.onSuccess?.(data, call.input);
-        options.onSettled?.(data, undefined, call.input);
+        if (options.onSuccess) notify(() => options.onSuccess?.(data, call.input));
+        if (options.onSettled) notify(() => options.onSettled?.(data, undefined, call.input));
         call.resolve(data);
         next();
     }
@@ -263,8 +298,8 @@ export function mutation<TData, TInput = void>(
             syncState();
         });
         if (!cancelled) {
-            options.onError?.(err, call.input);
-            options.onSettled?.(undefined, err, call.input);
+            if (options.onError) notify(() => options.onError?.(err, call.input));
+            if (options.onSettled) notify(() => options.onSettled?.(undefined, err, call.input));
         }
         call.reject(cancelled ? abortError() : err);
         next();

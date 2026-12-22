@@ -142,13 +142,42 @@ export function createCache(config: CacheConfig = {}): Cache {
         if (kv && !entries.has(key) && !kv.observed()) _keyVersions.delete(key);
     }
 
-    // LRU tracking: most recently accessed keys at the end
-    const accessOrder: string[] = [];
+    // Relink on reads without repeatedly deleting and reinserting hot keys in a Set.
+    // Repeated deletes leave tombstones and can make probing a hot key expensive.
+    type Link = { key: string; prev?: Link; next?: Link };
+    const accessOrder = new Map<string, Link>();
+    let front: Link | undefined;
+    let back: Link | undefined;
+    const subscriptions = new Map<string, number>();
+
+    function unlink(link: Link): void {
+        if (link.prev) link.prev.next = link.next;
+        else front = link.next;
+        if (link.next) link.next.prev = link.prev;
+        else back = link.prev;
+    }
+
+    function forgetAccess(key: string): void {
+        const link = accessOrder.get(key);
+        if (link) {
+            unlink(link);
+            accessOrder.delete(key);
+        }
+    }
 
     function touchAccess(key: string): void {
-        const idx = accessOrder.indexOf(key);
-        if (idx !== -1) accessOrder.splice(idx, 1);
-        accessOrder.push(key);
+        if (back?.key === key) return;
+        let link = accessOrder.get(key);
+        if (link) unlink(link);
+        else {
+            link = { key };
+            accessOrder.set(key, link);
+        }
+        link.prev = back;
+        link.next = undefined;
+        if (back) back.next = link;
+        else front = link;
+        back = link;
     }
 
     function evictLRU(): void {
@@ -156,30 +185,33 @@ export function createCache(config: CacheConfig = {}): Cache {
         // If we rotate a full cycle without finding anything to evict, every
         // remaining entry is subscribed — stop instead of looping forever.
         let rotations = 0;
-        while (entries.size > maxEntries && accessOrder.length > 0) {
-            const oldest = accessOrder[0];
+        while (entries.size > maxEntries && front) {
+            const oldest = front.key;
             const entry = entries.get(oldest);
             // Don't evict entries with active subscribers
             if (entry && entry.subscribers > 0) {
-                accessOrder.push(accessOrder.shift()!);
-                if (++rotations >= accessOrder.length) break;
+                touchAccess(oldest);
+                if (++rotations >= accessOrder.size) break;
                 continue;
             }
             // Found an evictable entry — reset the rotation guard.
             rotations = 0;
-            accessOrder.shift();
-            entries.delete(oldest);
-            // Bump but KEEP the keyVersion signal while anything reads it: a resource subscribed
-            // to it via cache.keyVersion() holds THIS signal instance. Deleting it would orphan
-            // the subscription, and later invalidations would never notify again.
-            bumpKeyVersion(oldest);
-            dropIfUnused(oldest);
+            cache.remove(oldest);
         }
     }
 
     function bumpKeyVersion(key: string): void {
         const kv = _keyVersions.get(key);
         if (kv) kv.signal.set(++versionClock);
+    }
+
+    // Invalidation keeps the version until GC, even when the last reader is
+    // between subscriptions. Explicit removal and LRU may release it immediately.
+    function evict(key: string, silent?: boolean): boolean {
+        if (!entries.delete(key)) return false;
+        forgetAccess(key);
+        if (!silent) bumpKeyVersion(key);
+        return true;
     }
 
     // GC timer
@@ -210,7 +242,7 @@ export function createCache(config: CacheConfig = {}): Cache {
                 timestamp: fetchedAt,
                 staleAt: fetchedAt + ttl,
                 tags: Object.freeze(options?.tags ?? []),
-                subscribers: existing?.subscribers ?? 0,
+                subscribers: subscriptions.get(key) ?? 0,
                 unsubscribedAt: existing?.unsubscribedAt ?? 0,
             });
 
@@ -237,9 +269,9 @@ export function createCache(config: CacheConfig = {}): Cache {
 
         subscribe(key: string, onWrite?: CacheWriteListener): Dispose {
             const entry = entries.get(key);
-            if (entry) {
-                entry.subscribers++;
-            }
+            const count = (subscriptions.get(key) ?? 0) + 1;
+            subscriptions.set(key, count);
+            if (entry) entry.subscribers = count;
             if (onWrite) {
                 let set = writeListeners.get(key);
                 if (!set) writeListeners.set(key, set = new Set());
@@ -254,6 +286,9 @@ export function createCache(config: CacheConfig = {}): Cache {
                     set?.delete(onWrite);
                     if (set?.size === 0) writeListeners.delete(key);
                 }
+                const left = (subscriptions.get(key) ?? 1) - 1;
+                if (left === 0) subscriptions.delete(key);
+                else subscriptions.set(key, left);
                 const e = entries.get(key);
                 if (e && e.subscribers > 0) {
                     e.subscribers--;
@@ -270,50 +305,16 @@ export function createCache(config: CacheConfig = {}): Cache {
             // → no refetch. The batch defers the notifications until the
             // deletions are complete — the same pattern as invalidateAll.
             batch(() => {
-            if (typeof matcher === 'function') {
+                if (typeof matcher === 'string' && !matcher.includes('*')) {
+                    if (evict(matcher)) count++;
+                    return;
+                }
                 for (const [key, entry] of entries) {
-                    if (matcher(key, entry.tags)) {
-                        entries.delete(key);
-                        // the predicate branch notifies the subscribers like the others
-                        bumpKeyVersion(key);
-                        const idx = accessOrder.indexOf(key);
-                        if (idx !== -1) accessOrder.splice(idx, 1);
-                        count++;
-                    }
+                    const match = typeof matcher === 'function' ? matcher(key, entry.tags)
+                        : typeof matcher === 'string' ? matchesWildcard(key, matcher)
+                        : matchesTags(entry.tags, matcher);
+                    if (match && evict(key)) count++;
                 }
-            } else if (Array.isArray(matcher)) {
-                // Tag-based invalidation
-                for (const [key, entry] of entries) {
-                    if (matchesTags(entry.tags, matcher)) {
-                        entries.delete(key);
-                        bumpKeyVersion(key);
-                        const idx = accessOrder.indexOf(key);
-                        if (idx !== -1) accessOrder.splice(idx, 1);
-                        count++;
-                    }
-                }
-            } else {
-                // String: exact or wildcard
-                if (matcher.includes('*')) {
-                    for (const [key] of entries) {
-                        if (matchesWildcard(key, matcher)) {
-                            entries.delete(key);
-                            bumpKeyVersion(key);
-                            const idx = accessOrder.indexOf(key);
-                            if (idx !== -1) accessOrder.splice(idx, 1);
-                            count++;
-                        }
-                    }
-                } else {
-                    if (entries.has(matcher)) {
-                        entries.delete(matcher);
-                        bumpKeyVersion(matcher);
-                        const idx = accessOrder.indexOf(matcher);
-                        if (idx !== -1) accessOrder.splice(idx, 1);
-                        count++;
-                    }
-                }
-            }
             });
 
             if (count > 0) _version.set(v => v + 1);
@@ -323,27 +324,13 @@ export function createCache(config: CacheConfig = {}): Cache {
         },
 
         invalidateAll(): void {
-            const hadEntries = entries.size > 0;
-            batch(() => {
-                for (const key of entries.keys()) bumpKeyVersion(key);
-                entries.clear();
-                accessOrder.length = 0;
-                if (hadEntries) _version.set(v => v + 1);
-            });
+            if (entries.size) cache.clear();
             notifyInvalidation(null);
         },
 
         remove(key: string, silent?: boolean): boolean {
-            if (!entries.has(key)) return false;
-            entries.delete(key);
-            // Keep the keyVersion signal alive and bump it so subscribers re-run
-            // and observe the entry is gone (→ refetch). Deleting it would orphan every
-            // resource that had subscribed via cache.keyVersion(key). `silent` is used by a
-            // resource's own refetch, which drives its reload directly.
-            if (!silent) bumpKeyVersion(key);
+            if (!evict(key, silent)) return false;
             dropIfUnused(key);
-            const idx = accessOrder.indexOf(key);
-            if (idx !== -1) accessOrder.splice(idx, 1);
             return true;
         },
 
@@ -356,8 +343,7 @@ export function createCache(config: CacheConfig = {}): Cache {
                         entries.delete(key);
                         // Keep the keyVersion signal alive; gc only removes entries
                         // with zero subscribers, so there is nothing to notify.
-                        const idx = accessOrder.indexOf(key);
-                        if (idx !== -1) accessOrder.splice(idx, 1);
+                        forgetAccess(key);
                         removed++;
                     }
                 }
@@ -373,12 +359,13 @@ export function createCache(config: CacheConfig = {}): Cache {
             batch(() => {
                 for (const key of entries.keys()) bumpKeyVersion(key);
                 entries.clear();
-                accessOrder.length = 0;
+                accessOrder.clear();
+                front = back = undefined;
                 _version.set(v => v + 1);
             });
         },
 
-        version: signal(0) as unknown as ReadonlySignal<number>,
+        version: _version as unknown as ReadonlySignal<number>,
 
         keyVersion(key: string): ReadonlySignal<number> {
             let kv = _keyVersions.get(key);
@@ -397,13 +384,13 @@ export function createCache(config: CacheConfig = {}): Cache {
             if (gcTimerId !== undefined) clearInterval(gcTimerId);
             entries.clear();
             writeListeners.clear();
+            subscriptions.clear();
             _keyVersions.clear();
-            accessOrder.length = 0;
+            accessOrder.clear();
+            front = back = undefined;
         },
     };
 
-    // Wire the version signal correctly
-    (cache as { version?: ReadonlySignal<number> }).version = _version as unknown as ReadonlySignal<number>;
 
     return cache;
 }
@@ -423,6 +410,8 @@ export interface Flight {
     readonly version: number;
     /** Aborted by a refetch, which started the request its consumers wait for next. */
     superseded: boolean;
+    /** A write already delivered to the consumers of this request. */
+    published?: { data: unknown; staleTime: number; tags: readonly string[] };
 }
 
 const flightsByCache = new WeakMap<Cache, Map<string, Flight>>();

@@ -33,18 +33,29 @@ export function flattenValues(
     prefix = '',
     isField?: (path: string) => boolean,
 ): Record<string, unknown> {
+    return flattenWithArrays(obj, prefix, isField);
+}
+
+/** Internal traversal shared with reset, which needs the arrays before flattening their rows. */
+export function flattenWithArrays(
+    obj: Record<string, unknown>,
+    prefix: string,
+    isField?: (path: string) => boolean,
+    onArray?: (path: string, rows: unknown[]) => void,
+): Record<string, unknown> {
     const result: Record<string, unknown> = {};
     for (const [key, val] of Object.entries(obj)) {
         // An own `__proto__` key — what JSON.parse makes — assigned below would re-point the
         // result's prototype.
         if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
         const path = prefix ? `${prefix}.${key}` : key;
+        if (onArray && Array.isArray(val)) onArray(path, val);
         if (isPlainObject(val) && !isField?.(path)) {
-            Object.assign(result, flattenValues(val, path, isField));
+            Object.assign(result, flattenWithArrays(val, path, isField, onArray));
         } else if (Array.isArray(val) && val.length > 0 && isPlainObject(val[0])) {
             // Array of objects — flatten each item
             for (let i = 0; i < val.length; i++) {
-                Object.assign(result, flattenValues(val[i] as Record<string, unknown>, `${path}.${i}`, isField));
+                Object.assign(result, flattenWithArrays(val[i] as Record<string, unknown>, `${path}.${i}`, isField, onArray));
             }
         } else {
             result[path] = val;

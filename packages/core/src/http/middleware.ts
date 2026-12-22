@@ -2,7 +2,7 @@
 // Each middleware is independent and optional.
 
 import type { HttpMiddleware, HttpRequest } from './types';
-import { HttpError } from './types';
+import { HttpError, AbortError } from './types';
 
 // ���── Auth Middleware ──────��────────────────────────────────────────
 // Security: token getter is lazy-evaluated per-request (never cached).
@@ -153,7 +153,8 @@ export function retryMiddleware(options: RetryMiddlewareOptions = {}): HttpMiddl
                 if (!isRetryableError(err, retryStatuses) || request.signal?.aborted) throw err;
                 // Last attempt — don't delay, just throw
                 if (attempt === maxRetries) break;
-                await sleep(retryDelayMs(err, attempt, baseDelay, maxDelay));
+                await sleep(retryDelayMs(err, attempt, baseDelay, maxDelay), request.signal);
+                if (request.signal?.aborted) throw new AbortError(request.url);
             }
         }
 
@@ -179,8 +180,16 @@ function parseRetryAfter(error: HttpError): number | null {
     return null;
 }
 
-function sleep(ms: number): Promise<void> {
-    return new Promise(r => setTimeout(r, ms));
+function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+    return new Promise(resolve => {
+        const finish = () => {
+            clearTimeout(timer);
+            signal?.removeEventListener('abort', finish);
+            resolve();
+        };
+        const timer = setTimeout(finish, ms);
+        signal?.addEventListener('abort', finish, { once: true });
+    });
 }
 
 // ─── Timeout Middleware ───────────────────────────────────────────

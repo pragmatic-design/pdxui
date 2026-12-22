@@ -4,7 +4,7 @@
 // other flow and calls `setTokens()`. This avoids baking a specific (and, for ROPC, non-production) flow
 // into the framework while removing the boilerplate every app re-implements.
 
-import { signal, computed } from '../reactivity/signal';
+import { signal, computed, batch } from '../reactivity/signal';
 import type { ReadonlySignal } from '../utils/types';
 
 export interface AuthTokens {
@@ -37,6 +37,8 @@ export interface AuthStore<TUser> {
 export interface AuthStoreOptions<TUser> {
     /** localStorage key for token persistence. Omit to keep tokens in memory only. */
     storageKey?: string;
+    /** Opt in to memory-only updates if storage fails. A failed clear can restore the old session on reload. */
+    onStorageError?: (error: unknown, operation: 'read' | 'set' | 'clear') => void;
     /** Map decoded JWT claims → your user shape. Default: returns the raw claims. */
     decodeUser?: (claims: Record<string, unknown>) => TUser;
     /** Extra origins (beyond the same origin) authFetch may send the
@@ -112,11 +114,12 @@ export function createAuthStore<TUser = Record<string, unknown>>(
     }
 
     // Restore from storage (if configured + available).
-    if (storageKey && typeof localStorage !== 'undefined') {
+    if (storageKey) {
         try {
-            const saved = JSON.parse(localStorage.getItem(storageKey) || 'null') as AuthTokens | null;
+            const saved = typeof localStorage === 'undefined' ? null
+                : JSON.parse(localStorage.getItem(storageKey) || 'null') as AuthTokens | null;
             if (saved?.access) { access = saved.access; refresh = saved.refresh ?? null; }
-        } catch { /* ignore corrupt storage */ }
+        } catch (error) { options?.onStorageError?.(error, 'read'); }
     }
 
     const _user = signal<TUser | null>(access ? userFrom(access) : null);
@@ -134,10 +137,17 @@ export function createAuthStore<TUser = Record<string, unknown>>(
         return Date.now() >= claims.exp * 1000;
     }
 
-    function persist(): void {
-        if (!storageKey || typeof localStorage === 'undefined') return;
-        if (access) localStorage.setItem(storageKey, JSON.stringify({ access, refresh }));
-        else localStorage.removeItem(storageKey);
+    function persist(tokens: AuthTokens | null): void {
+        if (!storageKey) return;
+        try {
+            // No storage API during SSG. An existing API that denies access still reports the failure.
+            if (typeof localStorage === 'undefined') return;
+            if (tokens) localStorage.setItem(storageKey, JSON.stringify({ access: tokens.access, refresh: tokens.refresh ?? null }));
+            else localStorage.removeItem(storageKey);
+        } catch (error) {
+            if (!options?.onStorageError) throw error;
+            options.onStorageError(error, tokens ? 'set' : 'clear');
+        }
     }
 
     return {
@@ -149,21 +159,24 @@ export function createAuthStore<TUser = Record<string, unknown>>(
         getToken: () => access,
         getRefreshToken: () => refresh,
         setTokens(tokens) {
+            const user = userFrom(tokens.access);
+            persist(tokens);
             access = tokens.access;
             refresh = tokens.refresh ?? null;
-            _user.set(userFrom(access));
             armExpiryTimer();
-            persist();
+            batch(() => {
+                _user.setRaw(user);
+                _expiryTick.set(tick => tick + 1);
+            });
         },
         clear() {
             access = null; refresh = null;
             if (expiryTimer) { clearTimeout(expiryTimer); expiryTimer = null; }
-            _user.set(null);
-            persist();
+            try { persist(null); } finally { _user.set(null); }
         },
         isExpired: () => expired(access),
         authFetch(input, init) {
-            const headers = new Headers(init?.headers);
+            const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
             // The Bearer only goes to the same origin or to an origin in the
             // allowlist: without the check, an attacker-influenced absolute URL
             // would exfiltrate the token (the same policy as resolveUrl in http/client).

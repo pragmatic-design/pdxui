@@ -1,6 +1,6 @@
 // Promise ↔ Signal bridge — seamless async/signal interop.
 
-import { signal, effect } from './signal';
+import { signal, effect, onDispose } from './signal';
 import type { ReadonlySignal, Dispose } from '../utils/types';
 import { createAsyncCell, readAsyncCell, type AsyncStatus } from './async-operators';
 import type { AsyncState } from './resource';
@@ -68,11 +68,17 @@ export function fromCallback<T>(
     initialValue?: T,
 ): ReadonlySignal<T | undefined> & { dispose: Dispose } {
     const _value = signal<T | undefined>(initialValue);
-    const cleanup = setup((val) => _value.set(val as never));
+    let disposed = false;
+    const cleanup = setup(val => { if (!disposed) _value.setRaw(val); });
 
     const readable = (() => _value()) as ReadonlySignal<T | undefined> & { dispose: Dispose };
     readable.peek = () => _value.peek();
-    readable.dispose = () => { if (cleanup) cleanup(); };
+    readable.dispose = () => {
+        if (disposed) return;
+        disposed = true;
+        cleanup?.();
+    };
+    onDispose(readable.dispose);
     return readable;
 }
 
@@ -127,15 +133,14 @@ export function toPromise<T>(
  */
 export function toAsync<T>(source: () => T): AsyncIterable<T> & { dispose: Dispose } {
     let disposed = false;
-    let resolver: ((value: IteratorResult<T>) => void) | null = null;
+    const readers: ((value: IteratorResult<T>) => void)[] = [];
     const queue: T[] = [];
 
     const disposeEffect = effect(() => {
         const val = source();
-        if (resolver) {
-            const r = resolver;
-            resolver = null;
-            r({ value: val, done: false });
+        const reader = readers.shift();
+        if (reader) {
+            reader({ value: val, done: false });
         } else {
             queue.push(val);
         }
@@ -144,11 +149,10 @@ export function toAsync<T>(source: () => T): AsyncIterable<T> & { dispose: Dispo
     const dispose = () => {
         disposed = true;
         disposeEffect();
-        if (resolver) {
-            resolver({ value: undefined as T, done: true });
-            resolver = null;
-        }
+        queue.length = 0;
+        for (const resolve of readers.splice(0)) resolve({ value: undefined, done: true });
     };
+    onDispose(dispose);
 
     const iterable: AsyncIterable<T> & { dispose: Dispose } = {
         [Symbol.asyncIterator]() {
@@ -158,7 +162,7 @@ export function toAsync<T>(source: () => T): AsyncIterable<T> & { dispose: Dispo
                     if (queue.length > 0) {
                         return Promise.resolve({ value: queue.shift()!, done: false });
                     }
-                    return new Promise<IteratorResult<T>>((resolve) => { resolver = resolve; });
+                    return new Promise<IteratorResult<T>>((resolve) => { readers.push(resolve); });
                 },
                 return(): Promise<IteratorResult<T>> {
                     dispose();
