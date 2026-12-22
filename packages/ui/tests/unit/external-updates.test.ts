@@ -101,3 +101,20 @@ it('an invalid calendar selection is ignored before the first frame and can be c
     expect(host.value).toBe('2026-02-11');
     expect(host.querySelector('.pdx-calendar')).toBeTruthy();
 });
+
+it('the picker only removes the grid and footer it mounted itself', async () => {
+    const source = createDataSource({ data: [{ id: 1 }] });
+    const host = attach('relation-picker', { source: null as typeof source | null });
+    const marker = document.createComment('existing content');
+    host.append(marker);
+    host.source = source;
+    expect.soft(marker.parentNode === host).toBe(true);
+    await frame();
+    expect.soft(marker.parentNode === host).toBe(true);
+    expect(host.querySelectorAll('pdx-data-grid')).toHaveLength(1);
+    host.source = null;
+    expect.soft(marker.parentNode === host).toBe(true);
+    expect(host.querySelector('[data-part="foot"]')).toBeNull();
+    expect(host.querySelector('pdx-data-grid')).toBeNull();
+    source.dispose();
+});
