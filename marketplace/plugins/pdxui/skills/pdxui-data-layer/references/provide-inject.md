@@ -137,6 +137,10 @@ and then the control reads and writes through the form's field:
     :value="form.price.value()"
     @value-change="e => form.price.onChange(e.detail.value)" />
 </template>
+<script>
+import { useForm } from '@pdxui/core';
+const form = useForm<{ price: number }>();
+</script>
 ```
 
 That is the mechanism, written out. In an app you rarely write it: a section declares the form it

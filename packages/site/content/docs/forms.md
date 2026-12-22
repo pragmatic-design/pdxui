@@ -104,12 +104,20 @@ function save(values) { /* already validated */ }
 The binding needs no `<pdx-form>` around it, and a form field needs no `name`:
 
 ```pdx
-<pdx-form-field label="Email" :field="user.email">
-  <pdx-input type="email" ::value="user.email" />
-</pdx-form-field>
-<pdx-form-field label="Age" :field="user.age">
-  <pdx-input ::value.number="user.age" />
-</pdx-form-field>
+<template>
+  <pdx-form-field label="Email" :field="user.email">
+    <pdx-input type="email" ::value="user.email" />
+  </pdx-form-field>
+  <pdx-form-field label="Age" :field="user.age">
+    <pdx-input ::value.number="user.age" />
+  </pdx-form-field>
+</template>
+<script>
+@form user: {
+  email: string { required, email },
+  age: number
+}
+</script>
 ```
 
 `.number`'s parse error («Enter a number.») is the field's error, until an entry parses. A
@@ -128,11 +136,18 @@ an array of the values that are checked, radios to the value of the one selected
 input:
 
 ```pdx
-@for (options as t; track t) {
-  <label><input type="checkbox" :value="t" ::group="toppings" /> {{ t }}</label>
-}
-<label><input type="radio" value="small" ::group="size" /> Small</label>
-<label><input type="radio" value="large" ::group="size" /> Large</label>
+<template>
+  @for (options as t; track t) {
+    <label><input type="checkbox" :value="t" ::group="toppings" /> {{ t }}</label>
+  }
+  <label><input type="radio" value="small" ::group="size" /> Small</label>
+  <label><input type="radio" value="large" ::group="size" /> Large</label>
+</template>
+<script>
+const options = ['cheese', 'ham'];
+let toppings = $signal<string[]>([]);
+let size = $signal('small');
+</script>
 ```
 
 On submit `<pdx-form>` validates every field and emits `pdx-submit` with the clean values **only if**
@@ -146,7 +161,20 @@ submit — the form stays where it is, the new value's errors show, and the next
 **Give `<pdx-form>` its save** and the server's answer comes back to the fields:
 
 ```pdx
-<pdx-form :form="user" :save="values => http.post('/users', values)"> … </pdx-form>
+<template>
+  <pdx-form :form="user" :save="save"> … </pdx-form>
+</template>
+<script>
+import { getDefaultClient } from '@pdxui/core';
+const http = getDefaultClient();
+@form user: {
+  email: string { required, email },
+  age: number
+}
+function save(values: ReturnType<typeof user.getValues>) {
+  return http.post('/users', values);
+}
+</script>
 ```
 
 The save runs through the form's own submit, `user.handleSubmit`. While it runs the form is
@@ -261,8 +289,16 @@ a row's path (`lines.0.product`) does not exist until the row does. The compiler
 the rows with `<pdx-field-list>` and mark them there:
 
 ```pdx
-<pdx-field-list name="lines" :form="order"
-  :item-fields="[{ name: 'product', label: 'Product', required: true }, { name: 'qty', type: 'number' }]" />
+<template>
+  <pdx-field-list name="lines" :form="order"
+    :item-fields="[{ name: 'product', label: 'Product', required: true }, { name: 'qty', type: 'number' }]" />
+</template>
+<script>
+@form order: {
+  customer: string { required },
+  lines: [{ product: string, qty: number }]
+}
+</script>
 ```
 
 It registers the validator as each row is added, so an empty required cell fails `validate()` and
@@ -271,11 +307,19 @@ blocks the submit.
 The list itself is reached with `order.array('lines')`, which is a `FieldArray`:
 
 ```pdx
-@for (order.array('lines').items() as line, i; track line.__id) {
-  <pdx-input :value="line.value.product" />
-  <pdx-button @click="order.array('lines').remove(i)">×</pdx-button>
+<template>
+  @for (order.array('lines').items() as line, i; track line.__id) {
+    <pdx-input :value="line.value.product" />
+    <pdx-button @click="order.array('lines').remove(i)">×</pdx-button>
+  }
+  <pdx-button @click="order.array('lines').append({ product: '', qty: 1 })">Add line</pdx-button>
+</template>
+<script>
+@form order: {
+  customer: string { required },
+  lines: [{ product: string, qty: number }]
 }
-<pdx-button @click="order.array('lines').append({ product: '', qty: 1 })">Add line</pdx-button>
+</script>
 ```
 
 Three things that are easy to assume and are not so:

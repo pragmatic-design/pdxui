@@ -85,16 +85,21 @@ const atTop = $derived(y() < 8);   // useScroll returns signals: read them with 
 Anything else you build yourself, as `atTop` does above — one `$derived` over `y`, which is the whole
 point of exposing signals rather than a fixed set of booleans.
 
-Then read them like any other signal. In a template you write the name, not a call: the compiler adds
-the parentheses.
+Call the signals returned by `useScroll()` in the template too. The compiler reads the local
+`$derived` value `atTop` for you.
 
 ```pdx
 <template>
-  <header class="bar" :class="{ hidden: direction === 'down' && !atTop }">…</header>
-  @if (y > 600) {
+  <header class="bar" :class="{ hidden: direction() === 'down' && !atTop }">…</header>
+  @if (y() > 600) {
     <button class="to-top" @click="scrollTo(0)">↑</button>
   }
 </template>
+<script>
+import { useScroll, scrollTo } from '@pdxui/core';
+const { y, direction } = useScroll();
+const atTop = $derived(y() < 8);
+</script>
 ```
 
 `scrollTo` is the companion export: give it a Y position, a CSS selector, or an element, and it scrolls
@@ -103,7 +108,7 @@ there smoothly (`scrollTo(0)`, `scrollTo('#pricing')`, `scrollTo(el, { behavior:
 Two behaviours worth knowing before you build on them:
 
 - **`direction` returns to `'idle'`** 150 ms after the last scroll event, not when you change
-  direction. A header bound to `direction === 'down'` therefore reappears shortly after the user stops,
+  direction. A header bound to `direction() === 'down'` therefore reappears shortly after the user stops,
   which is usually what you want — and is not what the expression says, so it surprises people.
 - **With no argument it watches `window`** — and the window is the one thing that does *not* scroll in
   an app built on `pdx-app-layout`, where the shell is `overflow: hidden` and the page scrolls inside

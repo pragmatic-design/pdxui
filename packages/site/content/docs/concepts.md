@@ -31,8 +31,14 @@ let count = $signal(0);
 any value:
 
 ```pdx
-<p>You clicked {{ count }} times</p>
-<pdx-button @click="inc">+1</pdx-button>
+<template>
+  <p>You clicked {{ count }} times</p>
+  <pdx-button @click="inc">+1</pdx-button>
+</template>
+<script>
+let count = $signal(0);
+function inc() { count++; }
+</script>
 ```
 
 And you update it like any variable:
@@ -150,11 +156,18 @@ effect(() => {                           // 3. ACTION: track what the user searc
 ```
 
 ```pdx
-<input ::value="query" placeholder="Search…" />   <!-- both ways: typing writes query -->
-<p class="pdx-ink-muted">{{ results.length }} results</p>
-@for (results as p; track p.id) {
-  <li>{{ p.name }}</li>
-}
+<template>
+  <input ::value="query" placeholder="Search…" />   <!-- both ways: typing writes query -->
+  <p class="pdx-ink-muted">{{ results.length }} results</p>
+  @for (results as p; track p.id) {
+    <li>{{ p.name }}</li>
+  }
+</template>
+<script>
+const products = [{ id: 1, name: 'Tea' }, { id: 2, name: 'Coffee' }];
+let query = $signal('');
+const results = $derived(products.filter(p => p.name.toLowerCase().includes(query.toLowerCase())));
+</script>
 ```
 
 Notice what we *didn't* write: no "when query changes, recompute results and rewrite the list and

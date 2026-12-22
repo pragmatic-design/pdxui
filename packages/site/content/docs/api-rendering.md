@@ -7,7 +7,7 @@ parent: api
 
 # Rendering API
 
-Templates, lists, conditional and deferred blocks, error boundaries, portals, transitions, keyframes, springs, tweens, the virtualizer, rendering to a string for static generation, and what a .pdx compiled to hydrate calls. 110 exports, from `@pdxui/core` and `@pdxui/core/hydrate` and `@pdxui/core/server-dom` and `@pdxui/core/server`.
+Templates, lists, conditional and deferred blocks, error boundaries, portals, transitions, keyframes, springs, tweens, the virtualizer, rendering to a string for static generation, and what a .pdx compiled to hydrate calls. 111 exports, from `@pdxui/core` and `@pdxui/core/hydrate` and `@pdxui/core/server-dom` and `@pdxui/core/server`.
 
 Part of the [API reference](/docs/api), generated from the source by `packages/site/scripts/gen-api.mjs`.
 
@@ -949,6 +949,16 @@ function listEmpty(render: () => Node): ListEmpty
 ```
 
 The `@empty` a compiled `@for … @empty` hands its list: `render` shown while the list has no row.
+
+## `listenHydrated`
+
+```ts
+import { listenHydrated } from '@pdxui/core/hydrate';
+
+function listenHydrated(node: Node, type: string, handler: EventListener, options?: AddEventListenerOptions): EventListener
+```
+
+Register a template listener. Return the actual listener for hosts that unbind on disposal.
 
 ## `marker`
 

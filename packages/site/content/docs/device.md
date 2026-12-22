@@ -28,11 +28,17 @@ Each is a signal — read it and the surrounding template/effect re-runs when it
 rotates the device or resizes the window):
 
 ```pdx
-@if (device.isMobile()) {
-  <pdx-bottom-nav :items="nav" />
-} @else {
-  <pdx-sidebar :items="nav" />
-}
+<template>
+  @if (device.isMobile()) {
+    <pdx-bottom-nav :items="nav" />
+  } @else {
+    <pdx-sidebar :items="nav" />
+  }
+</template>
+<script>
+import { device } from '@pdxui/core';
+const nav = [{ label: 'Home', href: '/' }];
+</script>
 ```
 
 ## `responsive(map, base?)` — a value per breakpoint
@@ -48,7 +54,13 @@ const columns = responsive({ sm: 1, md: 2, lg: 3, xl: 4 }, 1);
 ```
 
 ```pdx
-<div :style="{ gridTemplateColumns: `repeat(${columns()}, 1fr)` }">…</div>
+<template>
+  <div :style="{ gridTemplateColumns: `repeat(${columns()}, 1fr)` }">…</div>
+</template>
+<script>
+import { responsive } from '@pdxui/core';
+const columns = responsive({ sm: 1, md: 2, lg: 3, xl: 4 }, 1);
+</script>
 ```
 
 ## `useAdaptive()` — container-aware

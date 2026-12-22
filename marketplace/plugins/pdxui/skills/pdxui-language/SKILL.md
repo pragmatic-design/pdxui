@@ -315,16 +315,58 @@ a prop, a function of the script and a `const` keep their own form (`{{ total }}
 function). An import used in a template is called as written: `{{ fmt(n) }}` calls the imported `fmt`,
 and an imported signal is read with its parentheses, `{{ shared() }}`.
 
+### Values inside a block
+
+Use `@let` inside a row to name a calculation that depends on that row. Each row has its
+own reactive value, including after a reorder. Use `$derived` in the script when the
+calculation is shared across the component or called from script code.
+
+```pdx
+<template>
+  @for (lines as line; track line.id) {
+    @let total = line.price * line.quantity;
+    <p>{{ line.title }} — {{ total }}</p>
+  }
+</template>
+<script>
+let lines = $signal([{ id: 1, title: 'Notebook', price: 4, quantity: 2 }]);
+</script>
+```
+
+Use `@raw` for static markup you author. The browser still interprets its HTML. Keep
+user text in an interpolation and bind URLs with `:href` or `:src` so the URL policy
+applies. Media previews can use a blob URL. An iframe source cannot.
+
+```pdx
+<template>
+  @raw { <strong>Profile</strong> }
+  <a :href="profileUrl">{{ displayName }}</a>
+</template>
+<script>
+let profileUrl = $signal('/profile');
+let displayName = $signal('Ada');
+</script>
+```
+
 ### Block directives
 
-```html
-@if (ready) { … } @else { … }
-@for (jobs as job; track job.id) { … } @empty { … }
-@switch (status) { @case ('open') { … } @default { … } }
-@await (users as list) { … } @loading { … } @error (e, retry) { … }
-@defer (viewport) { … } @placeholder { … }
-@defer (when (tab === 'sales'); prefetch idle) { … } @error (err, retry) { … }
-@hydrate (viewport) { … }
+```pdx
+<template>
+  @if (ready) { … } @else { … }
+  @for (jobs as job; track job.id) { … } @empty { … }
+  @switch (status) { @case ('open') { … } @default { … } }
+  @await (users as list) { … } @loading { … } @error (e, retry) { … }
+  @defer (viewport) { … } @placeholder { … }
+  @defer (when (tab === 'sales'); prefetch idle) { … } @error (err, retry) { … }
+  @hydrate (viewport) { … }
+</template>
+<script>
+let ready = $signal(true);
+let jobs = $signal([{ id: 1 }]);
+let status = $signal('open');
+let tab = $signal('sales');
+@fetch users: 'GET /api/users';
+</script>
 ```
 
 `@try { … } @catch (e, retry) { … }` is an error boundary. A block right after `@try` takes its
@@ -452,8 +494,14 @@ with no result by then `@error` shows an `AwaitTimeoutError` (`e.name === 'Await
 the body replaces it when the result arrives. Without `@error`, `@loading` stays. `maxMs` not greater
 than `minMs` is `PDX_AWAIT_TIMING`.
 
-```html
-@await (users as list) { minMs: 200, maxMs: 5000 } { <p>{{ list.length }} users</p> } @loading { <pdx-spinner></pdx-spinner> } @error (e) { <p>{{ e instanceof Error ? e.message : String(e) }}</p> }
+```pdx
+<template>
+  @await (users as list) { minMs: 200, maxMs: 5000 } { <p>{{ list.length }} users</p> } @loading { <pdx-spinner></pdx-spinner> } @error (e) { <p>{{ e instanceof Error ? e.message : String(e) }}</p> }
+</template>
+<script>
+interface User { id: number; name: string }
+@fetch users: 'GET /api/users' as User[];
+</script>
 ```
 
 ## Putting a project together

@@ -16,7 +16,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { compile } from '../src/plugin';
-import { skillExamples, resolveStub } from './support/published-examples';
+import { skillExamples, skillFile, resolveStub, PDX_CONSTRUCT } from './support/published-examples';
 
 /**
  * Examples that are there to show a diagnostic, with the code each must raise. The exception is
@@ -24,7 +24,22 @@ import { skillExamples, resolveStub } from './support/published-examples';
  */
 const SHOWS_A_WARNING: Record<string, string[]> = {};
 
-const ALL = skillExamples();const COMPILED = ALL.filter(e => !e.partial);
+it.each(['if', 'for', 'switch', 'require', 'show', 'portal', 'defer', 'await', 'try', 'let', 'render', 'raw', 'hydrate'])(
+    'extracts a standalone @%s template fragment', directive => {
+        expect(PDX_CONSTRUCT.test('@' + directive + (directive === 'let' ? ' total = 2;' : ' (x) { <b>ok</b> }'))).toBe(true);
+    });
+
+it('checks a fragment against its adjacent script and never borrows a later example’s bindings', () => {
+    const markup = '@if (ready) { <p>Ready</p> }';
+    const script = '\n\n```ts\nconst ready = true;\n```\n';
+    const check = (following: string) => compile(skillFile(markup, following), 'demo.pdx').warnings.map(w => w.code);
+    expect(check(script)).toEqual([]);
+    expect(check('\n## Another example' + script)).toContain('PDX_UNDECLARED_REF');
+    expect(check(script.replace('ready', 'readOnly') + script)).toContain('PDX_UNDECLARED_REF');
+});
+
+const ALL = skillExamples();
+const COMPILED = ALL.filter(e => !e.partial);
 const SKIPPED = ALL.filter(e => e.partial);
 
 describe('the .pdx examples in the skills', () => {
@@ -68,7 +83,7 @@ describe('the .pdx examples in the skills', () => {
         // + pdx-image-editor's «Saving to a file store» section (#1860): the folder a @for, the
         // failure under an @if.
         // + pdx-rich-text's «Images through a file provider» section (#1712): the stored files a @for.
-        expect(COMPILED.map(e => e.where)).toHaveLength(56);
+        expect(COMPILED.map(e => e.where)).toHaveLength(61);
     });
 
     it('skips only what says it is partial — and nothing does today', () => {

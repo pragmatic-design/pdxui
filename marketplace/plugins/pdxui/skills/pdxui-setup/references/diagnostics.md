@@ -4,7 +4,7 @@
 
 > **Formal reference:** [docs/language/diagnostics.md](https://github.com/pragmatic-design/pdxui/blob/main/docs/language/diagnostics.md) indexes the same codes by the construct that raises them.
 
-Every finding the compiler, `pdx check` and the editor report carries a `PDX_*` code — 137 of them. Each is listed here with what it means and what to write instead, generated from the catalog in `packages/compiler/src/diagnostics/`. From a terminal, `pdx explain <CODE>` prints the same entry; `--json` prints it for an agent. A finding in `pdx check --json` links its entry with `url`.
+Every finding the compiler, `pdx check` and the editor report carries a `PDX_*` code — 142 of them. Each is listed here with what it means and what to write instead, generated from the catalog in `packages/compiler/src/diagnostics/`. From a terminal, `pdx explain <CODE>` prints the same entry; `--json` prints it for an agent. A finding in `pdx check --json` links its entry with `url`.
 
 ## Defects
 
@@ -392,6 +392,36 @@ A `.pdx` has one `<template>`; the parser reads the first, and the markup of a s
 
 **Fix.** Move its markup into the first `<template>`.
 
+### PDX_DYNAMIC_ATTRIBUTE
+
+*warn* — An unsupported attribute on a dynamic component.
+
+A dynamic component only forwards one-way prop bindings. Listeners, two-way bindings and static attributes would be lost.
+
+**Fix.** Render the concrete tag to attach a listener or use a two-way binding.
+
+Instead of:
+
+```html
+<template>
+  <component :is="view" class="panel" />
+</template>
+<script>
+let view = $signal('app-view');
+</script>
+```
+
+write:
+
+```html
+<template>
+  <div class="panel"><component :is="view" /></div>
+</template>
+<script>
+let view = $signal('app-view');
+</script>
+```
+
 ### PDX_DYNAMIC_CONTENT
 
 *warn* — Content between `<component :is>` and `</component>`.
@@ -468,6 +498,36 @@ An empty file would compile to a component that registers and renders nothing �
 A component's event stays on its host unless declared `@event(bubbles)`. `pdx migrate` marks every alpha `@event` that way, which keeps what it did; most are heard only on the component itself (`<app-card @saved>`), where bubbling adds nothing but the chance of reaching an ancestor's listener of the same name. A listener written in a template on any other element counts; one added with `addEventListener` in a `.ts` is not read, which is why this is an info.
 
 **Fix.** If nothing outside the templates listens either, remove the marker: `@event saved: Item;`.
+
+### PDX_EVENT_MODIFIER
+
+*error* — An unknown event modifier or incompatible passive and prevent modifiers.
+
+An unknown filter lets the event through. A passive listener cannot prevent the default action.
+
+**Fix.** Use a supported modifier or check the event inside the handler.
+
+Instead of:
+
+```html
+<template>
+  <button @keydown.entr="save">Save</button>
+</template>
+<script>
+function save() {}
+</script>
+```
+
+write:
+
+```html
+<template>
+  <button @keydown.enter="save">Save</button>
+</template>
+<script>
+function save() {}
+</script>
+```
 
 ### PDX_EVENT_NAME_CASE
 
@@ -717,6 +777,66 @@ function shout() { return (v) => (v === String(v).toUpperCase() ? null : 'Shout 
 The template reads the names the runes declare as values. A signal created by hand is a function, and the template shows the function itself — its source text in the page, or the function assigned to a property. Calling it in the template (`{{ name() }}`) shows the value, and a hand-written signal the template does not read is not reported.
 
 **Fix.** Declare it with the rune: `let name = $signal('World');` for `signal()`, `const total = $derived(a + b);` for `computed()` — the expression, not a function.
+
+### PDX_HANDLER_SIGNAL
+
+*warn* — A handler reads a signal without calling the function it holds.
+
+A bare signal used as an event handler returns its current value. The event handler ignores that result.
+
+**Fix.** Call the callback explicitly with save().
+
+Instead of:
+
+```html
+<template>
+  <button @click="save">Save</button>
+</template>
+<script>
+let save = $signal(() => 1);
+</script>
+```
+
+write:
+
+```html
+<template>
+  <button @click="save()">Save</button>
+</template>
+<script>
+let save = $signal(() => 1);
+</script>
+```
+
+### PDX_HANDLER_TARGET
+
+*error* — A handler writes to a plain script binding.
+
+A plain binding has no signal setter for the template to call.
+
+**Fix.** Use a writable $signal or call a script function.
+
+Instead of:
+
+```html
+<template>
+  <button @click="n++">Add</button>
+</template>
+<script>
+let n = 1;
+</script>
+```
+
+write:
+
+```html
+<template>
+  <button @click="n++">{{ n }}</button>
+</template>
+<script>
+let n = $signal(1);
+</script>
+```
 
 ### PDX_HOST_INVALID_ATTRIBUTE
 
@@ -2075,6 +2195,37 @@ The type-check the editor shows, run headless: the script and every template exp
 The compiler erases a script's TypeScript, types only, keeping every position. These constructs are not types: an `enum` and a `namespace` create objects, a parameter property assigns a field, `import =` loads a module. There is no erasure that keeps what they do, and the compile stops at them instead of shipping code the browser rejects.
 
 **Fix.** Write it as JavaScript: a frozen object for an enum (`const Color = Object.freeze({ Red: 0 })`), a module for a namespace, an assignment in the constructor for a parameter property, an `import` for `import =`.
+
+### PDX_TWO_WAY_MEMBER
+
+*error* — A two-way binding targets a member of a signal value.
+
+The signal can replace its entire value. Reading a member gives the binding no way to write back to the signal.
+
+**Fix.** Provide an accessor with get and set functions, or use a form field.
+
+Instead of:
+
+```html
+<template>
+  <input ::value="user.name">
+</template>
+<script>
+let user = $signal({ name: '' });
+</script>
+```
+
+write:
+
+```html
+<template>
+  <input ::value="{ get: () => user.name, set: rename }">
+</template>
+<script>
+let user = $signal({ name: '' });
+function rename(name: string) { user = { ...user, name }; }
+</script>
+```
 
 ### PDX_TWO_WAY_NOT_MODEL
 

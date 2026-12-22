@@ -47,6 +47,12 @@ Four things worth knowing before you build on it:
 
 - **`storageKey` is a trade, not a default.** With it the session survives a reload; the tokens sit in
   `localStorage`, with the XSS exposure that implies. Without it, every refresh is a new login.
+  Without a storage API, as during static rendering, tokens stay in memory.
+  If a storage write fails, `setTokens` throws and keeps the previous session. A failed
+  `clear()` signs out in memory and throws. The previous session can return on reload.
+  To continue in memory on storage errors, supply `onStorageError(error, operation)`.
+  Handle `'read'`, `'set'` and `'clear'` explicitly. Warn the user if sign-out could not
+  remove the saved session.
 - **`authFetch` only sends the token to trusted origins** — the same origin, plus anything you list in
   `allowedOrigins`. A bearer token appended to a URL that came from data is how a credential ends up
   on someone else's server, so this one is not configurable away by accident.
@@ -120,12 +126,16 @@ and the UI follows.
 `hasPermission(key)` returns a **reactive signal** you can read anywhere:
 
 ```pdx
-@if (canEdit()) {
-  <pdx-button @click="save">Save</pdx-button>
-}
-```
-```ts
+<template>
+  @if (canEdit()) {
+    <pdx-button @click="save">Save</pdx-button>
+  }
+</template>
+<script>
+import { hasPermission } from '@pdxui/core';
 const canEdit = hasPermission('users.write');
+function save() { console.log('Save requested'); }
+</script>
 ```
 
 `requirePermission(key, then, else?)` renders one subtree or the other — handy in the template via

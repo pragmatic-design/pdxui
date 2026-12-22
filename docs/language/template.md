@@ -28,10 +28,12 @@ Attribute      ::= AttrName ( "=" ( AttrValue | [^"'=<>`#x20#x9#xA]+ ) )?
 AttrName       ::= [A-Za-z_:] [A-Za-z0-9_:.-]*
 AttrValue      ::= '"' [^"]* '"' | "'" [^']* "'"
 Directive      ::= IfBlock | ForBlock | SwitchBlock | RequireBlock | ShowBlock | PortalBlock
-                 | DeferBlock | AwaitBlock | TryBlock | LetDecl | SlotBlock | RawBlock
+                 | DeferBlock | HydrateBlock | AwaitBlock | TryBlock | LetDecl | RenderDirective | RawBlock
 Paren          ::= "(" Expression ")"
 Block          ::= S? "{" Template "}"
 ```
+
+The parser still recognises the removed `@slot(…)` block for migration diagnostics. Use `@render` with a snippet in new templates.
 
 - **A comment is opaque.** Nothing inside `<!-- … -->` is read: `{{ x }}` or `@if` in a comment stays
   text, and the comment reaches the DOM as written.
@@ -429,6 +431,11 @@ until an entry parses. A control bound this way inside `<pdx-form :form>` is not
 - A value that is not a signal (no `.set`) falls back to a one-way `:name` binding. Not checked
   today.
 - A modifier outside the list raises `PDX_BINDING_MODIFIER` (error), naming the list.
+- A member such as `user.name` on a signal cannot store a replacement value
+  (`PDX_TWO_WAY_MEMBER`). Supply a getter and a setter that replaces the object
+  while retaining its other properties. Use a form field directly. For a nullable
+  object, a readonly property or a computed key, decide how to handle the write
+  explicitly in script code.
 - `.number` writing `0` for an empty or invalid entry was the alpha behaviour; `pdx migrate` flags every
   `::x.number` binding (`two-way-number`), whose value for those entries changed.
 - On a plain element other than `input`, `textarea` and `select`, the event listened to is
@@ -572,7 +579,13 @@ type are `any` there as in the script.
 - `${…}` in the value is `PDX_RAW_INTERPOLATION_IN_BINDING` (error).
 - Only a bare signal name is rewritten into `.set`. `user.name = x` assigns a field of the signal's
   current value, which notifies nothing. Not checked today.
-- A modifier that is not in the list — `.ctrl`, `.meta` — is ignored. Not checked today.
+- Unknown modifiers, including `.ctrl`, and the combination `.passive.prevent` raise
+  `PDX_EVENT_MODIFIER`. Check modifier keys in the handler.
+- A bare signal returns its stored callback (`PDX_HANDLER_SIGNAL`). Use `@click="save()"`
+  to invoke the latest callback. A plain function can be passed by name.
+- Writing to a plain script constant raises `PDX_HANDLER_TARGET`.
+- The browser removes a `.once` listener on the first event, even if a key filter or
+  `.self` skips the handler. For the first matching event, keep a flag in the handler.
 - A key filter applies to keyboard events only: `@click.enter` fires on a click.
 - A component's events: the parent listens with the name the child dispatches, lowercase — HTML
   lowercases attribute names. The child's declaration is checked (`PDX_EVENT_NAME_CASE`, see
@@ -820,7 +833,7 @@ back; the cache keeps at most 10, least recently used first out — `@keepAlive(
 - `@keepAlive(n)` takes a whole number of at least 1; anything else is `PDX_KEEPALIVE_MAX` (error),
   and the default of 10 applies.
 - Only `:is`, `:prop` bindings and the three options are read; an `@event`, a `::` binding or a plain
-  attribute on `<component>` is dropped. Not checked today.
+  attribute on `<component>` raises `PDX_DYNAMIC_ATTRIBUTE` because it would be dropped.
 - The tags it may render must be registered: the auto-import reads the tags written in the markup,
   not a name held in a signal. Not checked today.
 
@@ -1161,7 +1174,9 @@ the implicit role of a `ul`/`ol` (`list`) or a table (`table`, read from a `tbod
 
 #### Rules
 
-- `as` and `; track` are required: `Invalid @for syntax` stops the compile.
+- `as` and `; track` are required. The last top-level `as` separates the binding, so
+  `@for (items as number[] as n; track n)` retains the TypeScript assertion.
+  A binding can have one index. All names in the pattern and index must be distinct.
 - A destructured binding — `@for (pairs as { key, value }; track key)` — puts each name of the pattern
   in the body's scope.
 - An empty body is `PDX_EMPTY_FOR` (warning).
@@ -1314,7 +1329,9 @@ CaseValue      ::= StringLiteral | [^)]+
 
 `match(() => value, { 'a': () => html\`…\`, _: () => html\`…\` })`: the case whose value equals
 `String(value)` is rendered, `@default` (`_`) when none does, nothing when there is no default. The
-rendered case is kept while the value stays on it.
+rendered case is kept while the value stays on it. A literal `@case ('_')` matches only
+the underscore. Only one `@default` clause is allowed. Each `@await` or `@defer` clause
+can likewise appear at most once per block.
 
 #### Rules
 
@@ -1345,6 +1362,8 @@ let status = $signal('open');
 alpha
 
 ### `@require`
+
+This controls what the page shows. Authorize every operation and data request independently on the server.
 
 #### Syntax
 
@@ -1607,14 +1626,14 @@ The triggers are `@defer`'s, read by the same runtime: `idle` (`idle(ms)`), `tim
 content's elements comes within 100px of the viewport; `interaction` fires when the pointer comes over
 the content or the focus goes into it.
 
-The first `click`, `submit`, `input`, `change` or `keydown` on the content does not wait for the
-trigger. It takes the content over at once and is dispatched again on the same element, once the
-handlers are there:
+The first `click`, `submit`, `input`, `change` or `keydown` on the content activates the block
+even if its trigger has yet to fire. If the component is already defined, the handlers attach
+during capture and receive the original event.
 
-- a `click` or a `submit` is held until then, so its default runs with the replay: a link still
-  navigates, a button still submits;
-- typing is not held: the field already has its value, and the replayed `input` hands it to the
-  binding.
+If the app is running and the component's module is still loading, that first interaction
+activates the block as soon as the module arrives. Typing reaches the page immediately.
+The new bindings receive the edit without sending a second `input` event through the page.
+See [events before hydration](./server.md) for click and submit handling.
 
 Mounted, with no generated markup, the block changes nothing: the content renders at once, between
 the two markers the server writes too.
@@ -1826,21 +1845,20 @@ alpha; the options and the kept children since #1365
 #### Syntax
 
 ```ebnf
-LetDecl        ::= "@let" S [A-Za-z0-9_]+ S? "=" S? Expression ";"
+LetDecl        ::= "@let" S Identifier S? "=" S? Expression ";"
 ```
 
 The `;` ends the declaration at depth zero, outside strings.
 
 #### Semantics
 
-`@let total = price * qty;` evaluates the expression once, when the enclosing template is rendered,
-and assigns it to `ctx.total`; nodes after it read it as `total`: the statement `ctx.total = …;`.
+Each instance of the enclosing block owns its computed value. In a keyed loop,
+`@let total = price * qty;` follows the signals and row data it reads.
 
 #### Rules
 
-- The value is a snapshot, not reactive: it does not follow the signals it read. Use `$derived` in the
-  script for a value that must follow. Not checked today.
-- Both render paths read the name as the value it holds, `ctx.total`, not as a signal call.
+- Declare the name before using it. Its scope ends with the enclosing block.
+- Use `$derived` for a calculation shared across branches or read by the script.
 - Without its `;` the compile stops: `Invalid @let syntax`.
 
 #### Examples

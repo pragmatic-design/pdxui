@@ -446,10 +446,7 @@ const orderSchema = {
 
     @raw {<details class="source-block"><summary>JSON Schema</summary><pre class="pdx-txt-mono"><code>const orderSchema = {
   fields: [
-```
-
-```js
-// Custom validator: must start with ORD-
+    // Custom validator: must start with ORD-
     { name: 'orderNumber', type: 'text', label: 'Order #', required: true, size: 4, section: 'order',
       validators: [{ type: 'custom', validate: v =&gt; !String(v).startsWith('ORD-') ? 'Must start with ORD-' : undefined }] },
     { name: 'date', type: 'date', label: 'Date', size: 4, section: 'order', default: '2026-04-07' },
@@ -493,7 +490,9 @@ const orderSchema = {
   layout: 'grid',
   columns: 12,
 };</code></pre></details>}
+```
 
+```js
 // ─── 1. Order Schema (JSON-driven) ───
 const orderSchema = {
   fields: [

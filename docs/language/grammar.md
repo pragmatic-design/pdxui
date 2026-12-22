@@ -269,7 +269,7 @@ RenderDirective  ::= "@render" S Identifier "?."? S? "(" S? ( Expression ( S? ",
 
 ```ebnf
 Directive      ::= IfBlock | ForBlock | SwitchBlock | RequireBlock | ShowBlock | PortalBlock
-                 | DeferBlock | AwaitBlock | TryBlock | LetDecl | RenderDirective | RawBlock
+                 | DeferBlock | HydrateBlock | AwaitBlock | TryBlock | LetDecl | RenderDirective | RawBlock
 IfBlock        ::= "@if" S? Paren S? BlockTransition? Block
                    ( S? "@else" S? ( ( "@if" | "if" ) S? Paren S? BlockTransition? Block | Block ) )*
 ForBlock       ::= "@for" S? "(" S? Expression S "as" S ForBinding ( S? "," S? Identifier )? S? ";" S? "track" S Expression S? ")"
@@ -287,6 +287,7 @@ ShowBlock      ::= "@show" S? Paren Block
 PortalBlock    ::= "@portal" S? "(" ( StringLiteral | [^)]+ ) ")" Block
 DeferBlock     ::= "@defer" S? "(" Triggers ( S? ";" S? "prefetch" S Triggers )? ")" Block                 ("; prefetch" — decisions.md 27, landed #281)
                    ( S? ( "@placeholder" Block | "@loading" Block | "@error" ( S? ErrorNames )? Block ) )*     (ErrorNames — decisions.md 10, landed #281)
+HydrateBlock   ::= "@hydrate" S? "(" Triggers ")" Block
 Triggers       ::= Trigger ( S? "|" S? Trigger )*
 Trigger        ::= "viewport" | "idle" ( "(" Digits ")" )? | "interaction" | "timer(" Digits ")" | "immediate"   /* † `hover` removed — decisions.md 37, landed #281 */
                  | "when" S? "(" S? Expression S? ")"                                                      (decisions.md 27, landed #281)
@@ -311,7 +312,7 @@ ResponsiveCall ::= "responsive(" S? Length S? "," S? Length S? ( "," S? Number S
 Length         ::= Number ( "px" | "rem" | "em" )
 BindCall       ::= "bind(" S? Word S? ")"
 VariantRule    ::= "@variant" S VariantTest ( S "and" S VariantTest )* S? "{" CssText "}"            (β #153)
-VariantTest    ::= Identifier "(" Word ")"
+VariantTest    ::= VariantWord S? "(" S? VariantWord ( S? "," S? VariantWord )* S? ")"
 ```
 
 In a theme file of `@pdxui/design` (not in a `.pdx`), the design build also reads:

@@ -18,7 +18,13 @@ changes, only the piece that uses it updates.
 Text interpolation uses double braces:
 
 ```pdx
-<p>Hi {{ name }}, you have {{ count }} messages</p>
+<template>
+  <p>Hi {{ name }}, you have {{ count }} messages</p>
+</template>
+<script>
+const name = 'Ada';
+const count = 3;
+</script>
 ```
 
 Inside the braces goes an expression, not just a name: `{{ count * 2 }}`, `{{ ok ? 'yes' : 'no' }}`.
@@ -53,8 +59,14 @@ a space writes it as `&nbsp;` or `{{ ' ' }}`.
 To bind an attribute or property to an expression, prefix it with `:`.
 
 ```pdx
-<img :src="user.avatar" :alt="user.name" />
-<pdx-button :disabled="loading">Save</pdx-button>
+<template>
+  <img :src="user.avatar" :alt="user.name" />
+  <pdx-button :disabled="loading">Save</pdx-button>
+</template>
+<script>
+const user = { name: 'Ada', avatar: '/ada.png' };
+let loading = $signal(false);
+</script>
 ```
 
 > **Golden rule:** in attribute values always use `:attr="expr"`, **never** `${...}`. Writing
@@ -102,29 +114,49 @@ Modifiers shape the value on its way back — the list is closed, and anything e
 `PDX_BINDING_MODIFIER`:
 
 ```pdx
-<input ::value.lazy="name" />            <!-- commit on change, not on each keystroke -->
-<pdx-input ::value.lazy="name" />        <!-- the same on a text field: its inner input's change, on blur or Enter -->
-<input ::value.trim="name" />            <!-- trim before writing -->
-<input ::value.debounce(300)="query" />  <!-- write 300 ms after the last input; at once on blur and on submit -->
-<input ::value.number="age" />           <!-- a number; empty writes null; "1,5" writes nothing and marks the field invalid -->
-<p :title.once="label">…</p>             <!-- a plain binding assigned once, never updated -->
+<template>
+  <input ::value.lazy="name" />            <!-- commit on change, not on each keystroke -->
+  <pdx-input ::value.lazy="name" />        <!-- the same on a text field: its inner input's change, on blur or Enter -->
+  <input ::value.trim="name" />            <!-- trim before writing -->
+  <input ::value.debounce(300)="query" />  <!-- write 300 ms after the last input; at once on blur and on submit -->
+  <input ::value.number="age" />           <!-- a number; empty writes null; "1,5" writes nothing and marks the field invalid -->
+  <p :title.once="label">…</p>             <!-- a plain binding assigned once, never updated -->
+</template>
+<script>
+let name = $signal('');
+let query = $signal('');
+let age = $signal<number | null>(null);
+const label = 'Profile';
+</script>
 ```
 
 A group of checkboxes binds to an array, and a group of radios to one value, with `::group` — each
 input says its own `value`:
 
 ```pdx
-<input type="checkbox" value="cheese" ::group="toppings" />  <!-- checked while toppings holds 'cheese' -->
-<input type="checkbox" value="ham" ::group="toppings" />
-<input type="radio" value="small" ::group="size" />          <!-- checked while size is 'small' -->
-<input type="radio" value="large" ::group="size" />
+<template>
+  <input type="checkbox" value="cheese" ::group="toppings" />  <!-- checked while toppings holds 'cheese' -->
+  <input type="checkbox" value="ham" ::group="toppings" />
+  <input type="radio" value="small" ::group="size" />          <!-- checked while size is 'small' -->
+  <input type="radio" value="large" ::group="size" />
+</template>
+<script>
+let toppings = $signal<string[]>([]);
+let size = $signal('small');
+</script>
 ```
 
 When the value needs converting both ways — money shown as `12.50` and kept in cents — write the
 general form, of which every modifier is a shorthand:
 
 ```pdx
-<input ::value="{ get: () => (cents / 100).toFixed(2), set: (s) => cents = Math.round(Number(s) * 100) }" />
+<template>
+  <input ::value="{ get: () => (cents / 100).toFixed(2), set: updatePrice }" />
+</template>
+<script>
+let cents = $signal(1250);
+function updatePrice(value: string) { cents = Math.round(Number(value) * 100); }
+</script>
 ```
 
 The wiring is core's `bindTwoWay(el, 'value', signal)`, the call a compiled template makes in dev
@@ -137,14 +169,26 @@ custom component event (`open-change`). The value can be a reference, an express
 whatever reads best:
 
 ```pdx
-<button @click="save">Save</button>              <!-- function reference (event is the 1st arg) -->
-<button @click="count++">+1</button>             <!-- mutate a signal inline -->
-<button @click="open = !open">Toggle</button>     <!-- assignment / negation -->
-<button @click="save(item)">Save row</button>     <!-- call with arguments -->
-<input @input="name = $event.target.value" />     <!-- $event = the raw event (Vue-style) -->
-<input @keydown="e => onKey(e.key)" />             <!-- a lambda; the param stays local -->
-<button @click="count++; touched = true">…</button>  <!-- several statements, run in order -->
-<pdx-dialog @open-change="onOpenChange" />         <!-- custom component event -->
+<template>
+  <button @click="save">Save</button>              <!-- function reference (event is the 1st arg) -->
+  <button @click="count++">+1</button>             <!-- mutate a signal inline -->
+  <button @click="open = !open">Toggle</button>     <!-- assignment / negation -->
+  <button @click="save(item)">Save row</button>     <!-- call with arguments -->
+  <input @input="name = $event.target.value" />     <!-- $event = the raw event (Vue-style) -->
+  <input @keydown="e => onKey(e.key)" />             <!-- a lambda; the param stays local -->
+  <button @click="count++; touched = true">…</button>  <!-- several statements, run in order -->
+  <pdx-dialog @open-change="onOpenChange" />         <!-- custom component event -->
+</template>
+<script>
+let name = $signal('');
+let count = $signal(0);
+let open = $signal(false);
+let touched = $signal(false);
+const item = { id: 1 };
+function save(value: Event | { id: number }) { console.log(value); }
+function onKey(key: string) { console.log(key); }
+function onOpenChange(event: CustomEvent) { open = event.detail.value; }
+</script>
 ```
 
 You don't manage subscription/teardown — the compiler wires `addEventListener` and removes it when
@@ -174,11 +218,21 @@ A `$signal(null)` or a `$signal([])` keeps the loose type it has in the script.
 Append modifiers with a dot — no boilerplate in the handler:
 
 ```pdx
-<form @submit.prevent="onSubmit">…</form>   <!-- preventDefault() -->
-<div @click.stop="select">…</div>           <!-- stopPropagation() -->
-<div @click.self="close">…</div>            <!-- only if the target IS this element -->
-<button @click.once="init">…</button>       <!-- fire at most once -->
-<input @keydown.enter="submit" @keydown.escape="cancel" />  <!-- key filters -->
+<template>
+  <form @submit.prevent="onSubmit">…</form>   <!-- preventDefault() -->
+  <div @click.stop="select">…</div>           <!-- stopPropagation() -->
+  <div @click.self="close">…</div>            <!-- only if the target IS this element -->
+  <button @click.once="init">…</button>       <!-- fire at most once -->
+  <input @keydown.enter="submit" @keydown.escape="cancel" />  <!-- key filters -->
+</template>
+<script>
+function onSubmit(event: Event) { console.log(event.target); }
+function select() { console.log('Selected'); }
+function close() { console.log('Closed'); }
+function init() { console.log('Initialized'); }
+function submit() { console.log('Submitted'); }
+function cancel() { console.log('Cancelled'); }
+</script>
 ```
 
 `.prevent`, `.stop`, `.self`, `.once`, `.capture`, `.passive` and key filters (`.enter`, `.escape`,
@@ -190,8 +244,18 @@ Focus on mount, a tooltip, a click outside, a textarea that grows: behaviour tha
 element. Instead of a ref, an `onMount` and a cleanup written by hand, **attach** it:
 
 ```pdx
-<input attach:autofocus attach:tooltip="'Search by name'" />
-<div class="menu" attach:clickOutside="close">…</div>
+<template>
+  <input attach:autofocus attach:tooltip="'Search by name'" />
+  @if (open) { <div class="menu" attach:clickOutside="close">…</div> }
+</template>
+<script>
+let open = $signal(true);
+function close() { open = false; }
+function tooltip(el: Element, text: () => string) {
+  el.setAttribute('title', text());
+  return () => el.removeAttribute('title');
+}
+</script>
 ```
 
 An attachment is a plain function of the element and a getter for its value, which may return a
@@ -213,11 +277,17 @@ that is neither is `PDX_ATTACH_UNKNOWN`. The editor checks the value against the
 ## Conditions: `@if` / `@else`
 
 ```pdx
-@if (user) {
-  <p>Welcome, {{ user.name }}</p>
-} @else {
-  <pdx-button @click="login">Sign in</pdx-button>
-}
+<template>
+  @if (user) {
+    <p>Welcome, {{ user.name }}</p>
+  } @else {
+    <pdx-button @click="login">Sign in</pdx-button>
+  }
+</template>
+<script>
+let user = $signal<{ name: string } | null>(null);
+function login() { user = { name: 'Ada' }; }
+</script>
 ```
 
 Unlike `@show (cond) { … }` (which hides with CSS but keeps the elements in the DOM), `@if` actually
@@ -232,9 +302,14 @@ element of a `:show` wrapped in `@show (c) { … }`.
 ## Lists: `@for`
 
 ```pdx
-@for (todos as todo; track todo.id) {
-  <li :class="{ done: todo.completed }">{{ todo.text }}</li>
-}
+<template>
+  @for (todos as todo; track todo.id) {
+    <li :class="{ done: todo.completed }">{{ todo.text }}</li>
+  }
+</template>
+<script>
+let todos = $signal([{ id: 1, text: 'Book tickets', completed: false }]);
+</script>
 ```
 
 The `track` matters: it tells PDX how to **identify** each item, so when the list changes it moves
@@ -281,18 +356,28 @@ animation, `@stagger(50)` adds a progressive delay between items (a cascade effe
 to modify, and the parser says so.
 
 ```pdx
-@for (items as it; track it.id) @transition('fade') @stagger(40) {
-  <li>{{ it.label }}</li>
-}
+<template>
+  @for (items as it; track it.id) @transition('fade') @stagger(40) {
+    <li>{{ it.label }}</li>
+  }
+</template>
+<script>
+let items = $signal([{ id: 1, label: 'One' }]);
+</script>
 ```
 
 A reorder is the third case, and it has its own modifier. `@transition` animates items **arriving and
 leaving**; an item that merely moves to a new index would jump there without `@move`:
 
 ```pdx
-@for (rows as r; track r.id) @move(200) {
-  <li>{{ r.label }}</li>
-}
+<template>
+  @for (rows as r; track r.id) @move(200) {
+    <li>{{ r.label }}</li>
+  }
+</template>
+<script>
+let rows = $signal([{ id: 1, label: 'One' }, { id: 2, label: 'Two' }]);
+</script>
 ```
 
 `@move(ms)` animates the move with FLIP — the reconciler measures each item before the change and
@@ -305,6 +390,24 @@ compose when you want both — `@transition('fade') @move(200)`.
 
 This is what makes a drag-sorted list ([`useSortable`](/docs/composables)) or a re-sorting table look
 like one movement instead of a repaint.
+
+### Local calculations with `@let`
+
+Use `@let` inside a row to name a calculation that depends on that row. Each row has its
+own reactive value, including after a reorder. Use `$derived` in the script when the
+calculation is shared across the component or called from script code.
+
+```pdx
+<template>
+  @for (lines as line; track line.id) {
+    @let total = line.price * line.quantity;
+    <p>{{ line.title }} — {{ total }}</p>
+  }
+</template>
+<script>
+let lines = $signal([{ id: 1, title: 'Notebook', price: 4, quantity: 2 }]);
+</script>
+```
 
 ### Many rows at once
 
@@ -327,17 +430,22 @@ A `@for` over 10 000 items creates 10 000 rows, in slices or not. With `@virtual
 ones in view:
 
 ```pdx
-<ul class="feed">
-  @for (posts as post; track post.id) @virtual(64) {
-    <li>{{ post.title }}</li>
-  } @empty {
-    <li>No posts yet.</li>
-  }
-</ul>
+<template>
+  <ul class="feed">
+    @for (posts as post; track post.id) @virtual(64) {
+      <li>{{ post.title }}</li>
+    } @empty {
+      <li>No posts yet.</li>
+    }
+  </ul>
 
-<style scoped>
-.feed { height: 400px; overflow: auto; }
-</style>
+  <style scoped>
+  .feed { height: 400px; overflow: auto; }
+  </style>
+</template>
+<script>
+const posts = Array.from({ length: 5000 }, (_, id) => ({ id, title: 'Post ' + id }));
+</script>
 ```
 
 The element around the `@for` is what scrolls, and the rows stay its own children: `<li>` of the
@@ -431,11 +539,16 @@ Not everything needs to load up front. `@defer` postpones a heavy part until it'
 placeholder meanwhile:
 
 ```pdx
-@defer (viewport) {
-  <app-heavy-chart :data="series" />
-} @placeholder {
-  <div class="skeleton" />
-}
+<template>
+  @defer (viewport) {
+    <app-heavy-chart :data="series" />
+  } @placeholder {
+    <div class="skeleton" />
+  }
+</template>
+<script>
+const series = [4, 8, 3];
+</script>
 ```
 
 The trigger (`viewport`, `idle`, `interaction`, `timer(ms)`, `immediate`…) decides *when*. The compiler
@@ -448,11 +561,16 @@ the app, the first time it is true; and `@error` hands its branch the error and 
 the code again:
 
 ```pdx
-@defer (when (tab === 'sales'); prefetch idle) {
-  <app-sales-chart />
-} @error (err, retry) {
-  <button @click="retry()">Load the chart again</button>
-}
+<template>
+  @defer (when (tab === 'sales'); prefetch idle) {
+    <app-sales-chart />
+  } @error (err, retry) {
+    <button @click="retry()">Load the chart again</button>
+  }
+</template>
+<script>
+let tab = $signal('sales');
+</script>
 ```
 
 The chart's code arrives while the browser is idle, and the chart mounts when the Sales tab is
@@ -469,11 +587,16 @@ On a page generated by `pdx build --ssg`, the app takes the whole page over at b
 off a part of it until a trigger, the same triggers as `@defer`:
 
 ```pdx
-@hydrate (viewport) {
-  <section class="reviews">
-    <button @click="more = !more">Show all reviews</button>
-  </section>
-}
+<template>
+  @hydrate (viewport) {
+    <section class="reviews">
+      <button @click="more = !more">Show all reviews</button>
+    </section>
+  }
+</template>
+<script>
+let more = $signal(false);
+</script>
 ```
 
 Until the trigger fires, the part is the markup the server wrote: visible and readable, with no work
@@ -491,14 +614,19 @@ leaves the component as the server wrote it until it comes into view, or until t
 promise, and `as` names the result for the body:
 
 ```pdx
-@await (users as list) { minMs: 200, maxMs: 8000 } {
-  @for (list as u; track u.id) { <li>{{ u.name }}</li> }
-} @loading {
-  <pdx-skeleton />
-} @error (err, retry) {
-  <p role="alert">{{ err instanceof Error ? err.message : String(err) }}</p>
-  <button @click="retry()">Retry</button>
-}
+<template>
+  @await (users as list) { minMs: 200, maxMs: 8000 } {
+    @for (list as u; track u.id) { <li>{{ u.name }}</li> }
+  } @loading {
+    <pdx-skeleton />
+  } @error (err, retry) {
+    <p role="alert">{{ err instanceof Error ? err.message : String(err) }}</p>
+    <button @click="retry()">Retry</button>
+  }
+</template>
+<script>
+@fetch users: 'GET /api/users';
+</script>
 ```
 
 - **What it decides on is the state, not the value.** `@loading` while there is no data yet, `@error`
@@ -556,7 +684,12 @@ attribute on the host, not a class on each element. See
 When the component to show is decided at runtime (a tab router, swappable views):
 
 ```pdx
-<component :is="currentView" @keepAlive />
+<template>
+  <component :is="currentView" @keepAlive />
+</template>
+<script>
+let currentView = $signal('app-inbox');
+</script>
 ```
 
 With `@keepAlive` the compiler generates an LRU cache: visited views stay "frozen" instead of being
@@ -573,11 +706,16 @@ as props (`<component :is="view" :title="t" />`). Content between `<component :i
 A subtree can fail (a component that throws, malformed data). `@try` isolates it:
 
 ```pdx
-@try {
-  <app-risky :data="data" />
-} @catch (e) {
-  <p class="error">Something went wrong: {{ e instanceof Error ? e.message : String(e) }}</p>
-}
+<template>
+  @try {
+    <app-risky :data="data" />
+  } @catch (e) {
+    <p class="error">Something went wrong: {{ e instanceof Error ? e.message : String(e) }}</p>
+  }
+</template>
+<script>
+const data = { total: 42 };
+</script>
 ```
 
 The error doesn't propagate and crash the whole page: it stays confined to the boundary, which shows

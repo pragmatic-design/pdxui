@@ -111,8 +111,8 @@ function entryPoints(pkgDir) {
     return out;
 }
 
-/** Every value export of a module, with its signature and its TSDoc, following re-exports once. */
-function surfaceOf(file, seen = new Set()) {
+/** Follow re-exports once. Only the documentation import check also requests type exports. */
+function surfaceOf(file, seen, includeTypes) {
     const found = new Map();
     if (seen.has(file) || !existsSync(file)) return found;
     seen.add(file);
@@ -157,14 +157,14 @@ function surfaceOf(file, seen = new Set()) {
 
         // `export { a, b } from './x'` / `export { a }`
         if (ts.isExportDeclaration(stmt) && stmt.exportClause && ts.isNamedExports(stmt.exportClause)) {
-            if (stmt.isTypeOnly) continue;
+            if (stmt.isTypeOnly && !includeTypes) continue;
             const from = stmt.moduleSpecifier?.getText(source).slice(1, -1);
             const target = from?.startsWith('.')
                 ? [resolve(dirname(file), `${from}.ts`), resolve(dirname(file), from, 'index.ts')].find(existsSync)
                 : null;
-            const inner = target ? surfaceOf(target, seen) : new Map();
+            const inner = target ? surfaceOf(target, seen, includeTypes) : new Map();
             for (const el of stmt.exportClause.elements) {
-                if (el.isTypeOnly) continue;
+                if (el.isTypeOnly && !includeTypes) continue;
                 const local = (el.propertyName ?? el.name).getText(source);
                 const name = el.name.getText(source);
                 const got = inner.get(local);
@@ -174,7 +174,8 @@ function surfaceOf(file, seen = new Set()) {
         }
 
         if (!exported) continue;
-        if (ts.isFunctionDeclaration(stmt) || ts.isClassDeclaration(stmt)) {
+        if (ts.isFunctionDeclaration(stmt) || ts.isClassDeclaration(stmt) ||
+            (includeTypes && (ts.isInterfaceDeclaration(stmt) || ts.isTypeAliasDeclaration(stmt)))) {
             const name = stmt.name?.getText(source);
             // Overloads: an overloaded function is several declarations with one name, and the doc
             // is written once, above the FIRST. The implementation that follows has no comment of
@@ -204,11 +205,11 @@ function surfaceOf(file, seen = new Set()) {
 }
 
 /** Collect the whole surface of a package: name -> { signature, doc, specifier }. */
-export function surfaceOfPackage(pkgName) {
+export function surfaceOfPackage(pkgName, { includeTypes = false } = {}) {
     const pkgDir = join(PACKAGES, pkgName);
     const byName = new Map();
     for (const { specifier, file } of entryPoints(pkgDir)) {
-        for (const [name, info] of surfaceOf(file)) {
+        for (const [name, info] of surfaceOf(file, new Set(), includeTypes)) {
             // The barrel wins: if a symbol is reachable from both, `@pdxui/core` is the
             // specifier to print. Sub-path-only symbols keep their sub-path.
             if (!byName.has(name) || specifier.split('/').length < byName.get(name).specifier.split('/').length) {

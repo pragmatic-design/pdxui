@@ -266,10 +266,16 @@ open them, and the first paint does not wait for them. `PDX_OVERLAY_NOT_DEFERRED
 outside, and its quick fix writes the block.
 
 ```pdx
-@defer (idle) {
-  <pdx-dialog ::open="editing" title="Edit">…</pdx-dialog>
-  <pdx-drawer ::open="filtersOpen" title="Filters">…</pdx-drawer>
-}
+<template>
+  @defer (idle) {
+    <pdx-dialog ::open="editing" title="Edit">…</pdx-dialog>
+    <pdx-drawer ::open="filtersOpen" title="Filters">…</pdx-drawer>
+  }
+</template>
+<script>
+let editing = $signal(false);
+let filtersOpen = $signal(false);
+</script>
 ```
 
 ## Styles

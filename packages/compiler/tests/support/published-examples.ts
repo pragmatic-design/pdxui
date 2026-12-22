@@ -78,7 +78,7 @@ export function docsExamples(): PublishedExample[] {
 }
 
 /** A .pdx construct: a block directive, or a template block. The script block is `sfcScript`. */
-const PDX_CONSTRUCT = /@for\b|@if\b|@try\b|@await\b|@switch\b|@defer\b|<template[\s>]/;
+export const PDX_CONSTRUCT = /@(?:if|for|switch|require|show|portal|defer|await|try|let|render|raw|hydrate)\b|<template[\s>]/;
 
 // Match: any opening script tag, whatever its case and spacing. Groups: [1]=its attributes
 const SCRIPT_TAG = /<script\b([^>]*)>/gi;
@@ -97,10 +97,13 @@ function skillFiles(dir: string, out: string[] = []): string[] {
     return out;
 }
 
-/** A full SFC as is; a template fragment wrapped in one. */
-function skillFile(code: string): string {
+/** Catalogue demos publish their template and script in consecutive fences. Use
+ * only that pair. A subsequent section belongs to a different example. */
+export function skillFile(code: string, following: string): string {
     if (/<template[\s>]/i.test(code) || /<script[\s>]/i.test(code)) return code;
-    return `<template>\n${code}\n</template>`;
+    const script = /^\s*```(?:js|ts)\n([\s\S]*?)\n```[ \t]*(?=\n|$)/.exec(following);
+    const template = `<template>\n${code}\n</template>`;
+    return script ? `${template}\n<script>\n${script[1]}\n</script>` : template;
 }
 
 /**
@@ -122,7 +125,7 @@ export function skillExamples(): PublishedExample[] {
             const line = text.slice(0, m.index).split('\n').length;
             found.push({
                 where: `${relative(PLUGINS, file).replace(/\\/g, '/')}:${line}`,
-                source: skillFile(m[2]),
+                source: skillFile(m[2], text.slice(m.index + m[0].length)),
                 filename: `skill-example-${found.length}.pdx`,
                 partial: meta.includes('partial'),
             });

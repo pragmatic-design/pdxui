@@ -11,12 +11,20 @@ template, on a number input, on a grid column, on a date picker.
 Auto-imported in a `.pdx`, like `$t`; from TypeScript, import them from `@pdxui/core`.
 
 ```pdx
-<span>{{ $n(total) }}</span>                                       <!-- 1,234.5 -->
-<span>{{ $n(ratio, { style: 'percent' }) }}</span>                 <!-- 75% -->
-<span>{{ $n(price, { style: 'currency', currency: 'EUR' }) }}</span>  <!-- €1,234.50 -->
-<span>{{ $d(order.createdAt) }}</span>                             <!-- 3/29/2026 -->
-<span>{{ $d(order.createdAt, { dateStyle: 'long' }) }}</span>      <!-- March 29, 2026 -->
-<span>{{ $r(-3, 'day') }}</span>                                   <!-- 3 days ago -->
+<template>
+  <span>{{ $n(total) }}</span>                                       <!-- 1,234.5 -->
+  <span>{{ $n(ratio, { style: 'percent' }) }}</span>                 <!-- 75% -->
+  <span>{{ $n(price, { style: 'currency', currency: 'EUR' }) }}</span>  <!-- €1,234.50 -->
+  <span>{{ $d(order.createdAt) }}</span>                             <!-- 3/29/2026 -->
+  <span>{{ $d(order.createdAt, { dateStyle: 'long' }) }}</span>      <!-- March 29, 2026 -->
+  <span>{{ $r(-3, 'day') }}</span>                                   <!-- 3 days ago -->
+</template>
+<script>
+const total = 1234.5;
+const ratio = 0.75;
+const price = 1234.5;
+const order = { createdAt: new Date(2026, 2, 29) };
+</script>
 ```
 
 - `$n(value, format?)` — a number. `format` is a set of
@@ -66,8 +74,13 @@ initI18n({
 ```
 
 ```pdx
-<span>{{ $n(order.total, 'money') }}</span>   <!-- €1,234.50 in en, 1234,50 € in it -->
-<span>{{ $d(order.createdAt, 'long') }}</span>
+<template>
+  <span>{{ $n(order.total, 'money') }}</span>   <!-- €1,234.50 in en, 1234,50 € in it -->
+  <span>{{ $d(order.createdAt, 'long') }}</span>
+</template>
+<script>
+const order = { total: 1234.5, createdAt: new Date(2026, 2, 29) };
+</script>
 ```
 
 A format holds no locale: `money` is euros in every language, written the way each language writes them.
@@ -128,8 +141,14 @@ precision="0"` is whole euros. A typed value is read in the input's locale, what
 in Italian `1.234,50 €` is 1234.5.
 
 ```pdx
-<pdx-number-input :value="price" format="money"></pdx-number-input>
-<pdx-date-picker :value="due" format="long"></pdx-date-picker>
+<template>
+  <pdx-number-input :value="price" format="money"></pdx-number-input>
+  <pdx-date-picker :value="due" format="long"></pdx-date-picker>
+</template>
+<script>
+const price = 1234.5;
+const due = '2026-03-29';
+</script>
 ```
 
 ```ts

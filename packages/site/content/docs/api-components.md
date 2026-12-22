@@ -7,7 +7,7 @@ parent: api
 
 # Components API
 
-Defining components, lifecycle hooks, provide and inject, slots, themes and schemes, permissions, icons, overlays and positioning, dialog and toast queues, selection, drag, sorting and gestures. 111 exports, from `@pdxui/core`.
+Defining components, lifecycle hooks, provide and inject, slots, themes and schemes, permissions, icons, overlays and positioning, dialog and toast queues, selection, drag, sorting and gestures. 112 exports, from `@pdxui/core`.
 
 Part of the [API reference](/docs/api), generated from the source by `packages/site/scripts/gen-api.mjs`.
 
@@ -168,6 +168,16 @@ function bindHost(el: HTMLElement, host: HostBindings, ctx: unknown, track: (fn:
 Apply a descriptor's `host` to its element. Static attributes are set unless the element already
 carries them — the page's `role` or `tabindex` wins. Bound ones are written in an effect, and a
 listener is added in one, so both stop when the component disconnects.
+
+## `bindHostAttributes`
+
+```ts
+import { bindHostAttributes } from '@pdxui/core';
+
+function bindHostAttributes(el: HTMLElement, host: HostBindings, ctx: unknown, track: (fn: () => void | (() => void)) => unknown, onEvent?: (key: string, value: HostValue) => void): void
+```
+
+Compiler entry for hosts with only attributes and variant axes.
 
 ## `clearGlobalErrorHandlers`
 

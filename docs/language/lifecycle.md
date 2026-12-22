@@ -33,6 +33,10 @@ that implemented it; «Today» says how the runtime came to it.
 | hooks | `onDestroy` of each child | none | `onHide` | `onShow` | `onDestroy` |
 | `@title` / document head | — | — | not written while frozen (**landed**, #269: the dynamic `@title` is an effect, paused with the page) | written again when it changed | — |
 
+A low-level `computed(fn, { equals })` compares values eagerly on each change. A suspended
+effect observes the latest value on resume. Readers in active scopes continue to receive
+changes, even when the scope that created the computed is suspended.
+
 `@show` is CSS: hiding a block does not pause it. Code that must stop while hidden is an `@if`.
 
 ## Rules that the matrix implies

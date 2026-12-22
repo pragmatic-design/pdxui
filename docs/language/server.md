@@ -54,14 +54,16 @@ with no second render and no external dependency.
   without the server's markup (`core/src/hydrate/adopt.ts`).
 - `@hydrate (trigger) { … }`, and `@hydrate trigger;` in a script, put the takeover of a block or a
   whole component off until its trigger, with `@defer`'s vocabulary.
-- **An event on a host not live yet is replayed, not lost** (#1626). A rendered host waits, unmounted,
-  until its component's definition runs — a route chunk still loading. Once the hydrating app has run,
-  a `click`, `submit`, `input`, `change`, `keydown` or `focusin` on such a host is heard on the document
-  and dispatched again on its element once every host around it is live; a click and a submit are held
-  until then, so their default runs with the replay. A replayed event arrives late: a dialog opens when
-  its component is ready, not at the click. A click on a link is left to the browser, a host waiting for
-  its own `@hydrate` trigger takes its first event itself, and an event before the app's script has run
-  has nothing to hear it: that script is not inline in the page (`core/src/hydrate/early-events.ts`).
+- **Events before hydration** (#1626). Once the app's script runs, it can record interactions
+  while a component's module is still loading. The page receives `input`, `change`, `keydown` and
+  `focusin` immediately. New PDX bindings receive those events on adoption, in order, provided
+  the target survives and, for `focusin`, still holds focus. Document listeners see each event
+  once in their registered phase. A native listener attached later with `addEventListener` only
+  receives future events.
+- The app holds `click` and `submit` at the window until the component can handle the default
+  action. A link still navigates immediately. A window capture listener installed before the
+  app can observe both the held event and its replay. Interactions before the app's script
+  starts stay with the browser (`core/src/hydrate/early-events.ts`).
 
 ### Rules
 

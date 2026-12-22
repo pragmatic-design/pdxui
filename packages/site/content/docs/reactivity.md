@@ -130,7 +130,12 @@ To access a DOM element after mount: declare a signal and bind it with `:ref`.
 let boxRef = $signal(null);
 ```
 ```pdx
-<div :ref="boxRef"></div>
+<template>
+  <div :ref="boxRef"></div>
+</template>
+<script>
+let boxRef = $signal(null);
+</script>
 ```
 
 `boxRef` will hold the element once mounted. Read it inside `onMount`/`effect` (not right away in

@@ -22,12 +22,18 @@ that holds the dialog: it starts when the element is rendered and releases — f
 — when the element goes, an `@if` closing it included.
 
 ```pdx
-@if (open) {
-  <div class="panel" role="dialog" aria-label="Edit" attach:trapFocus attach:clickOutside="close">
-    <input attach:autofocus />
-    …
-  </div>
-}
+<template>
+  @if (open) {
+    <div class="panel" role="dialog" aria-label="Edit" attach:trapFocus attach:clickOutside="close">
+      <input attach:autofocus />
+      …
+    </div>
+  }
+</template>
+<script>
+let open = $signal(true);
+function close() { open = false; }
+</script>
 ```
 
 `attach:` ([template](/docs/template#behaviour-on-an-element-attach)) calls an attachment with the
