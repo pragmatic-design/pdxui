@@ -156,12 +156,27 @@ import { scenarioDist } from './scenarios-build';
  * crud js 53.0 → 53.2 (the owner's standing rule; CI read 53.1 with the change): core's renderer
  * writes a `:style` object bound by an expression one declaration per key and removes the keys the
  * next object drops (#1957). The others within theirs.
+ *
+ * benchmark js 11.2 → 11.6 and dashboard js 18.8 → 19.3 (the owner's standing rule; 11.1 and 18.6 on
+ * main, 11.5 and 19.2 with the change, built from both trees with the same options). What every app
+ * with a keyed list or an effect now carries: a keyed move keeps the focus and the selection of a
+ * field inside the row (`moveListNode`); a cleanup that throws no longer stops the cleanups after it
+ * (`drainCleanups`, in an effect, a scope and a component's teardown); rows made in later slices
+ * report an error to the boundary they were declared in; an attribute changed while a component is
+ * out of the page is read at its next mount. The dashboard, which has timers, also carries the
+ * suspension hooks kept by scope, so that freezing a page visits its own hooks and not every one.
+ * The benchmark read 11.7 first: the base class had four `#private` fields, which a build for a
+ * target below ES2022 rewrites as WeakMaps and helpers for every field of the class. They are
+ * TypeScript-private again.
+ *
+ * crud js 53.2 → 48.3 (48.1 measured, 48.0 on CI) with the same change: the budget follows the
+ * measurement down.
  */
 const BUDGET_KB: Record<string, { js: number; css: number }> = {
     hello: { js: 7.3, css: 0 },
-    benchmark: { js: 11.2, css: 0 },
-    crud: { js: 53.2, css: 8.2 },
-    dashboard: { js: 18.8, css: 10.6 },
+    benchmark: { js: 11.6, css: 0 },
+    crud: { js: 48.3, css: 8.2 },
+    dashboard: { js: 19.3, css: 10.6 },
 };
 /**
  * How much headroom a budget may keep before it stops measuring anything, as a share of the
