@@ -281,11 +281,18 @@ export abstract class PdxElement extends HTMLElementBase {
                 const [rendered, disposeBody, scope] = collectScope(() => {
                     try {
                         if (hydrating) {
-                            const adopted = hostHydration!.adopt(this, () => this.body());
+                            let attempted = false;
+                            const adopted = hostHydration!.adopt(this, () => {
+                                attempted = true;
+                                return this.body();
+                            });
                             if (adopted) {
                                 this._lightChildren = adopted.light;
                                 return { content: null, slots: adopted.slots };
                             }
+                            // A mismatched render has already run setup. Retire its hooks
+                            // before a second setup registers the ones that should mount.
+                            if (attempted) this._disposeSetup(false);
                             // The build's markup is not this render: the host now holds the children
                             // its parent projected, and mounts as it would have without the build.
                             this._captureChildren(target);
@@ -395,21 +402,25 @@ export abstract class PdxElement extends HTMLElementBase {
         }
 
         // Destroy mode: full cleanup
-        this._mountGeneration++;
         try {
-            drainCleanups([...this._destroyCallbacks, () => this.disconnected(), ...this._disposers]);
+            this._disposeSetup(true);
         } finally {
             if (DEV) untrackInstance(this.tagName.toLowerCase(), this);
             if (DEV) unregisterComponent(this);
             if (DEV) emitDevTools('component:unmount', { tag: this.tagName.toLowerCase(), id: devUnmountId(this) });
+            this._mounted = false;
+            this._restoreLightChildren();
+        }
+    }
+
+    private _disposeSetup(disconnect: boolean): void {
+        this._mountGeneration++;
+        try {
+            drainCleanups([...this._destroyCallbacks, () => { if (disconnect) this.disconnected(); }, ...this._disposers]);
+        } finally {
             this._disposers = [];
             this._attrHandlers = null;
             this._scope = null;
-
-            // Reset so a re-append re-mounts (re-renders) instead of staying dead.
-            // Lifecycle callback queues are repopulated by the next body()/setup run,
-            // so clear them here to avoid stale/duplicate callbacks.
-            this._mounted = false;
             this._mountCallbacks = [];
             this._destroyCallbacks = [];
             this._updatedCallbacks = [];
@@ -419,7 +430,6 @@ export abstract class PdxElement extends HTMLElementBase {
             this._propsChangeCallbacks = [];
             this._beforeLeaveCallbacks = [];
             this._routeChangeCallbacks = [];
-            this._restoreLightChildren();
         }
     }
 

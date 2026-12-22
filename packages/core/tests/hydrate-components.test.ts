@@ -15,6 +15,7 @@ import { hydrateChildren } from '../src/hydrate/adopt';
 import { installHydration } from '../src/hydrate/host';
 import { signal } from '../src/reactivity/signal';
 import { component } from '../src/component/component';
+import { onMount, onDestroy } from '../src/component/lifecycle';
 import { prop } from '../src/component/component-descriptor';
 import { children } from './string-parity';
 import { dynamic } from '../src/renderer/dynamic';
@@ -133,6 +134,27 @@ describe('hydrating a component', () => {
         expect(p.querySelector('.given'), 'the parent\'s node, projected again').toBe(given);
         body.set('two');
         expect(given.textContent).toBe('two');
+    });
+
+    it('retires the failed setup before mounting again on a mismatch', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const events: string[] = [];
+        let attempt = 0;
+        component('hy-retry', {
+            setup() {
+                const id = ++attempt;
+                onMount(() => { events.push('mount ' + id); });
+                onDestroy(() => { events.push('destroy ' + id); });
+                return {};
+            },
+            render: () => html`<section>client</section>`,
+        });
+        const p = page('<hy-retry data-pdx-ssr="1"><aside>server</aside></hy-retry>');
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining('<hy-retry> renders afresh'));
+        expect(p.querySelector('section')?.textContent).toBe('client');
+        expect(events).toEqual(['destroy 1', 'mount 2']);
+        p.remove();
+        expect(events).toEqual(['destroy 1', 'mount 2', 'destroy 2']);
     });
 
     it('a component the server could not render: its parent\'s children bound, and projected by its mount', () => {
