@@ -76,7 +76,7 @@ function waitsForTrigger(host: HydratingHost): boolean {
     if (!options || triggered.has(host)) return false;
     if (armed.has(host)) return true;
     const inPart = (target: EventTarget | null) => target instanceof Node && host.contains(target);
-    if (hasEarlyInteraction(inPart)) {
+    if (hasEarlyInteraction(inPart, options.trigger)) {
         triggered.add(host);
         return false;
     }

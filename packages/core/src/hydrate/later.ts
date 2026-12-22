@@ -136,7 +136,7 @@ export function takeOverLater(
         },
         elements: () => nodes().filter((n): n is Element => n instanceof Element),
     };
-    if (hasEarlyInteraction(part.inPart)) {
+    if (hasEarlyInteraction(part.inPart, options.trigger)) {
         fire();
         return;
     }

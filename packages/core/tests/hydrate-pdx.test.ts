@@ -263,6 +263,20 @@ describe.each(['interaction', 'viewport'])('a key before the %s module', trigger
     });
 });
 
+// A router moves the focus to the page it shows, before the page's chunk has arrived. That focus is
+// an early event on the host, and only a host waiting for `interaction` is taken over by it.
+it.each([['timer(600000)', true], ['interaction', false]])('a focus before the %s module leaves it waiting: %s', async (trigger, waits) => {
+    const { box, mount, arrive } = beforeAdoption('<button @click="n++">{{ n }}</button>', `@hydrate ${trigger};\nlet n = $signal(0);`, true);
+    mount();
+    const host = box.firstElementChild as HTMLElement;
+    host.tabIndex = -1;
+    host.focus();
+    expect(document.activeElement).toBe(host);
+    arrive();
+    await settle();
+    expect(host.hasAttribute('data-pdx-ssr')).toBe(waits);
+});
+
 it.each(['input', 'change', 'keydown'])('delivers the activating %s once', async event => {
     const { box, mount } = beforeAdoption(`<input @${event}="n++"><p>{{ n }}</p>`, '@hydrate interaction;\nlet n = $signal(0);');
     const outer = vi.fn();

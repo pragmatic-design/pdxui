@@ -107,10 +107,14 @@ let queue: EarlyEvent[] = [];
 let listening = false;
 let waitsForOwnTrigger: (host: Element) => boolean = () => false;
 
-/** A delayed module may already have missed the event that would have activated it. */
-export function hasEarlyInteraction(contains: (target: EventTarget | null) => boolean): boolean {
+/**
+ * A delayed module may already have missed the event that would have activated it. A focus is such an
+ * event only for a part whose `trigger` names `interaction` (no other trigger's name holds the word):
+ * a router moves the focus to the page it shows, and a page waiting for a timer does not wait for that.
+ */
+export function hasEarlyInteraction(contains: (target: EventTarget | null) => boolean, trigger?: string): boolean {
     return queue.some(({ event }) => contains(event.target)
-        && (event.type !== 'focusin' || (event.target as Element).contains(document.activeElement)));
+        && (event.type !== 'focusin' || (!!trigger?.includes('interaction') && (event.target as Element).contains(document.activeElement))));
 }
 
 /**
