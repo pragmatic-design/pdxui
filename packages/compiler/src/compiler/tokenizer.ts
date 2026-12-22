@@ -44,21 +44,33 @@ export function skipNonCode(code: string, pos: number): number | null {
  * non-code regions — e.g. compilation-mode detection (a `$signal(` in a comment
  * must not flip a legacy component to new mode).
  */
-export function maskNonCode(code: string): string {
+export function maskNonCode(code: string, keepExpressions = false): string {
     let out = '';
-    let i = 0;
+    let i = 0, start = 0;
     while (i < code.length) {
         const end = skipNonCode(code, i);
         if (end !== null && end > i) {
+            // Copy ordinary code as one slice instead of building a string per character.
+            out += code.slice(start, i);
+            start = end;
             // Blank the non-code span, preserving newlines for line alignment.
-            for (let j = i; j < end; j++) out += code[j] === '\n' ? '\n' : ' ';
+            for (let j = i; j < end; j++) {
+                if (keepExpressions && code[i] === '`' && code[j] === '\\') {
+                    out += '  ';
+                    j++;
+                } else if (keepExpressions && code[i] === '`' && code.startsWith('${', j)) {
+                    const close = findClosing(code, j + 1);
+                    if (close === -1) { out += ' '; continue; }
+                    out += '  ' + maskNonCode(code.slice(j + 2, close), true) + ' ';
+                    j = close;
+                } else out += code[j] === '\n' ? '\n' : ' ';
+            }
             i = end;
         } else {
-            out += code[i];
             i++;
         }
     }
-    return out;
+    return out + code.slice(start);
 }
 
 /**
@@ -67,19 +79,21 @@ export function maskNonCode(code: string): string {
  */
 export function maskComments(code: string): string {
     let out = '';
-    let i = 0;
+    let i = 0, start = 0;
     while (i < code.length) {
         const end = skipNonCode(code, i);
         if (end !== null && end > i) {
             const comment = code[i] === '/' && (code[i + 1] === '/' || code[i + 1] === '*');
-            for (let j = i; j < end; j++) out += !comment || code[j] === '\n' ? code[j] : ' ';
+            if (comment) {
+                out += code.slice(start, i) + code.slice(i, end).replace(/[^\n]+/g, s => ' '.repeat(s.length));
+                start = end;
+            }
             i = end;
         } else {
-            out += code[i];
             i++;
         }
     }
-    return out;
+    return out + code.slice(start);
 }
 
 // ─── High-Level Utilities ───────────────────────────────────────────

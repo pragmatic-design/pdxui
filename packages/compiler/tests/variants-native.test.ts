@@ -19,6 +19,12 @@ const unstyled = (src: string, prefix?: string) =>
     compile(src, 'select.pdx', undefined, undefined, prefix ? { prefix } : undefined).warnings.filter((w) => w.code === 'PDX_VARIANT_UNSTYLED');
 
 describe('an axis whose values name their native selector', () => {
+    it('sends the ordered values to the production runtime and leaves native selectors in the manifest', () => {
+        const { code } = compile(page(SIZES), 'select.pdx', [], undefined, { production: true });
+        expect(code).toContain('variants: { size: ["md", "xs", "sm", "lg", "xl"] }');
+        expect(code).not.toContain('.pdx-input-md');
+    });
+
     it('reads each value and its selector, as the descriptor\'s record form', () => {
         expect(parseVariantsBlock(SIZES)).toEqual({
             axes: [{

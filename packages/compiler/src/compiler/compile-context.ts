@@ -10,6 +10,7 @@ import { DEFAULT_TAG_PREFIX } from './tag-prefix';
 export interface CompileContext {
     /** Production mode flag — enables constant folding, loop invariant hoisting, dead code elimination. */
     readonly production: boolean;
+    readonly minify: boolean;
 
     /**
      * The module is compiled for the server (#160): Vite loads it with `ssr`, and static generation
@@ -32,6 +33,8 @@ export interface CompileContext {
      * so a row reused for the same key reads its current item. A subset of scopeVars.
      */
     readonly rowVars: Set<string>;
+    /** Generated getter name for a template local, scoped like rowVars. */
+    readonly localGetters: Map<string, string>;
 
     /**
      * The track expressions of the `@for` loops around the code being generated, whitespace removed: a
@@ -189,6 +192,7 @@ export type PropsLookup = (tag: string) => ReadonlySet<string> | null | undefine
 /** Create a fresh CompileContext for a single compilation. */
 export function createCompileContext(options?: {
     production?: boolean;
+    minify?: boolean;
     ssr?: boolean;
     hydrate?: boolean;
     customDirectiveHandlers?: Map<string, TemplateDirectiveHandler>;
@@ -207,10 +211,12 @@ export function createCompileContext(options?: {
 }): CompileContext {
     return {
         production: options?.production ?? false,
+        minify: options?.minify ?? false,
         ssr: options?.ssr ?? false,
         hydrate: (options?.hydrate ?? false) && !(options?.ssr ?? false),
         scopeVars: new Set(),
         rowVars: new Set(),
+        localGetters: new Map(),
         rowKeys: [],
         literalConsts: new Set(),
         textNames: new Set(),

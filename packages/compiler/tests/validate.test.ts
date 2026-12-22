@@ -59,6 +59,34 @@ describe('validation: @prop without type', () => {
 // ─── Non-reactive variables in template ──────────────────────────
 
 describe('validation: non-reactive template variables', () => {
+    it('checks the initializer of the exact top-level binding, including multiline declarations', () => {
+        const analysis = analyzeScript(`
+            let totalRows = useRows();
+            function run() {
+                let total = useRows();
+            }
+            let total = 0;
+            let info =
+                useDetails();
+        `, 'test.pdx');
+        const ast = parseTemplate('{{ totalRows }} {{ total }} {{ info }}');
+        const warnings = validate(analysis, ast, 'test.pdx').filter(w => w.code === 'PDX_NON_REACTIVE');
+        expect(warnings).toHaveLength(1);
+        expect(warnings[0].message).toContain("'total'");
+    });
+
+    it('does not split the entire script for each let binding', () => {
+        const script = Array.from({ length: 150 }, (_, i) => `let x${i} = ${i};`).join('\n');
+        const analysis = analyzeScript(script, 'test.pdx');
+        const body = analysis.body;
+        let reads = 0;
+        Object.defineProperty(analysis, 'body', { get() { reads++; return body; } });
+        const ast = parseTemplate('{{ x149 }}');
+        const warnings = validate(analysis, ast, 'test.pdx').filter(w => w.code === 'PDX_NON_REACTIVE');
+        expect(warnings).toHaveLength(1);
+        expect(reads).toBeLessThan(20);
+    });
+
     it('warns when plain let is used in template interpolation', () => {
         const analysis = analyzeScript(`
             @prop label: string = 'Hello';

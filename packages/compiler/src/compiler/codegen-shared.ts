@@ -267,7 +267,9 @@ export function assembleModule(
     // caller has already given `wireFormModel` (codegen-new).
     const features: [string, string][] = [];
     if (setupBody.includes('ctx.expose(')) features.push(['expose', 'exposeOnElement']);
-    if (hostCode || variantsCode) features.push(['host', 'bindHost']);
+    if (hostCode || variantsCode) {
+        features.push(['host', production && !imports.has('bindHost') ? 'bindHostAttributes' : 'bindHost']);
+    }
     if (imports.has('wireFormModel')) features.push(['form', 'FormPdxElement']);
     // `projection`, slot projection, for a template that renders a <slot>: read from the template's
     // markup, an external `<template src>` already resolved into it. One written as text in `@raw` is
@@ -361,8 +363,8 @@ export function assembleModule(
     if (states.length > 0) code += `  states: [${states.map(s => jsQuote(s)).join(', ')}],\n`;
     // The descriptor's `host` (#133): core's bindHost applies it with the render's context.
     if (hostCode) code += `  host: ${hostCode},\n`;
-    // The descriptor's `parts` (#134): the component's public, named elements, as the manifest lists them.
-    if (parts.length > 0) code += `  parts: [${parts.map(p => jsQuote(p)).join(', ')}],\n`;
+    // The manifest reads @part from source. Production markup already carries each data-part.
+    if (!production && parts.length > 0) code += `  parts: [${parts.map(p => jsQuote(p)).join(', ')}],\n`;
     // The descriptor's `variants` (#986): the axes, as a TypeScript component declares them; core makes
     // each a prop reflected on the host.
     if (variantsCode) code += `  variants: ${variantsCode},\n`;
@@ -528,28 +530,32 @@ export function detectDeadSignals(
     analysis: ReturnType<typeof analyzeScript>,
     renderCode: string,
 ): Set<string> {
-    const dead = new Set<string>();
+    // Remove candidates as soon as a use is seen. Scanning each initializer for each
+    // other signal made this quadratic even for a form full of literal defaults.
+    // Keep names outside the word-boundary check conservatively (e.g. a dollar sign).
+    const dead = new Set(analysis.signals.map(s => s.name).filter(name => /^\w+$/.test(name)));
+    if (!dead.size) return dead;
 
-    for (const sig of analysis.signals) {
-        const name = sig.name;
-        const re = new RegExp(`\\b${name}\\b`);
-
-        if (re.test(renderCode)) continue;           // template
-        if (re.test(analysis.body)) continue;         // script body (functions, statements)
-        if (analysis.deriveds.some(d => re.test(d.expr))) continue;
-        if (analysis.effects.some(e => re.test(e))) continue;
-        if (analysis.watches.some(w => re.test(w.source) || re.test(w.callback))) continue;
-        if (analysis.lifecycle.onMount.some(m => re.test(m))) continue;
-        if (analysis.lifecycle.onDestroy.some(d => re.test(d))) continue;
-        if (analysis.signals.some(s => s !== sig && re.test(s.initialExpr))) continue;
-        // A @state's expression (#1306): on the server the handlers that write a signal are not
-        // compiled, and a state may be its only reader.
-        if (analysis.states.some(s => s.expr !== undefined && re.test(s.expr))) continue;
-        if (analysis.stores.some(s => re.test(s.initialExpr))) continue;
-
-        dead.add(name);
-    }
-
+    const words = /\w+/g;
+    const scan = (code: string, owner?: string): void => {
+        words.lastIndex = 0;
+        let match: RegExpExecArray | null;
+        while (dead.size && (match = words.exec(code))) {
+            if (match[0] !== owner) dead.delete(match[0]);
+        }
+    };
+    scan(renderCode);
+    scan(analysis.body);
+    for (const d of analysis.deriveds) scan(d.expr);
+    for (const e of analysis.effects) scan(e);
+    for (const w of analysis.watches) { scan(w.source); scan(w.callback); }
+    for (const m of analysis.lifecycle.onMount) scan(m);
+    for (const d of analysis.lifecycle.onDestroy) scan(d);
+    for (const sig of analysis.signals) scan(sig.initialExpr, sig.name);
+    // On the server a state can be a signal's only reader (#1306).
+    for (const state of analysis.states) if (state.expr !== undefined) scan(state.expr);
+    for (const s of analysis.stores) scan(s.initialExpr);
+    return dead;
     return dead;
 }
 

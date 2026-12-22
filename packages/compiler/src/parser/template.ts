@@ -15,7 +15,8 @@
 
 import { BLOCK_DIRECTIVES, TEMPLATE_AT_DIRECTIVES } from './template-directives';
 import { splitAwaitBinding } from './await-binding';
-import { splitAtDepthZero } from '../compiler/tokenizer';
+import { skipNonCode, splitAtDepthZero } from '../compiler/tokenizer';
+import { bindingNames } from '../compiler/codegen-prefix';
 import { parseTryOptions } from './try-options';
 import { parseAwaitTiming } from './await-timing';
 import type { TryOption } from './try-options';
@@ -493,6 +494,7 @@ function parseInterpolation(ctx: ParseContext): InterpolationNode {
     // Split on the pipe operator `|` at expression depth 0, ignoring `|` inside strings,
     // parens/brackets/braces, and the `||` logical-OR / `|=` assignment operators.
     const pipeParts = splitPipes(raw);
+    if (pipeParts.slice(1).some(part => !part)) throw new Error(`Missing pipe name at line ${loc.line}`);
     return { type: 'interpolation', expr: pipeParts[0], exprOffset, pipes: pipeParts.slice(1).filter(p => p !== ''), loc };
 }
 
@@ -502,16 +504,10 @@ function parseInterpolation(ctx: ParseContext): InterpolationNode {
  */
 function findInterpolationEnd(source: string, start: number): number {
     let depth = 0;
-    let inString = false;
-    let stringChar = '';
     for (let i = start; i < source.length; i++) {
         const ch = source[i];
-        if (inString) {
-            if (ch === '\\') { i++; continue; }
-            if (ch === stringChar) inString = false;
-            continue;
-        }
-        if (ch === '"' || ch === "'" || ch === '`') { inString = true; stringChar = ch; continue; }
+        const end = skipNonCode(source, i);
+        if (end !== null) { i = end - 1; continue; }
         if (ch === '}' && source[i + 1] === '}' && depth === 0) return i;
         if (ch === '{') depth++;
         else if (ch === '}') depth--;
@@ -526,17 +522,11 @@ function findInterpolationEnd(source: string, start: number): number {
 function splitPipes(raw: string): string[] {
     const parts: string[] = [];
     let depth = 0;
-    let inString = false;
-    let stringChar = '';
     let start = 0;
     for (let i = 0; i < raw.length; i++) {
         const ch = raw[i];
-        if (inString) {
-            if (ch === '\\') { i++; continue; }
-            if (ch === stringChar) inString = false;
-            continue;
-        }
-        if (ch === '"' || ch === "'" || ch === '`') { inString = true; stringChar = ch; continue; }
+        const end = skipNonCode(raw, i);
+        if (end !== null) { i = end - 1; continue; }
         if (ch === '(' || ch === '[' || ch === '{') { depth++; continue; }
         if (ch === ')' || ch === ']' || ch === '}') { depth--; continue; }
         if (ch === '|' && depth === 0) {
@@ -743,48 +733,40 @@ function parseForHeader(raw: string): { items: string; item: string; indexVar?: 
     const topComma = findTopLevelComma(bindingPart);
     if (topComma !== -1) {
         const after = bindingPart.slice(topComma + 1).trim();
-        if (/^\w+$/.test(after)) {
-            indexVar = after;
-            bindingPart = bindingPart.slice(0, topComma).trim();
-        }
+        if (!/^[a-zA-Z_$][\w$]*$/.test(after)) return null;
+        indexVar = after;
+        bindingPart = bindingPart.slice(0, topComma).trim();
     }
     const item = bindingPart.trim();
-    if (!items || !item) return null;
+    if (!items || !item || (indexVar && bindingNames(item).includes(indexVar))) return null;
     return { items, item, indexVar, track };
 }
 
 /** Index of a standalone keyword (` kw `) at top level (string/bracket-aware), or -1. */
 function findTopLevelKeyword(s: string, kw: string): number {
-    let depth = 0, inString = false, stringChar = '';
+    let depth = 0;
+    let last = -1;
     for (let i = 0; i < s.length; i++) {
         const ch = s[i];
-        if (inString) {
-            if (ch === '\\') { i++; continue; }
-            if (ch === stringChar) inString = false;
-            continue;
-        }
-        if (ch === '"' || ch === "'" || ch === '`') { inString = true; stringChar = ch; continue; }
+        const end = skipNonCode(s, i);
+        if (end !== null) { i = end - 1; continue; }
         if (ch === '(' || ch === '[' || ch === '{') { depth++; continue; }
         if (ch === ')' || ch === ']' || ch === '}') { depth--; continue; }
         if (depth === 0 && s.startsWith(kw, i) &&
             /\s/.test(s[i - 1] ?? ' ') && /\s/.test(s[i + kw.length] ?? ' ')) {
-            return i;
+            last = i;
         }
     }
-    return -1;
+    return last;
 }
 
 /** Index of the first top-level comma (string/bracket-aware), or -1. */
 function findTopLevelComma(s: string): number {
-    let depth = 0, inString = false, stringChar = '';
+    let depth = 0;
     for (let i = 0; i < s.length; i++) {
         const ch = s[i];
-        if (inString) {
-            if (ch === '\\') { i++; continue; }
-            if (ch === stringChar) inString = false;
-            continue;
-        }
-        if (ch === '"' || ch === "'" || ch === '`') { inString = true; stringChar = ch; continue; }
+        const end = skipNonCode(s, i);
+        if (end !== null) { i = end - 1; continue; }
         if (ch === '(' || ch === '[' || ch === '{') { depth++; continue; }
         if (ch === ')' || ch === ']' || ch === '}') { depth--; continue; }
         if (ch === ',' && depth === 0) return i;
@@ -878,11 +860,13 @@ function parseSwitch(ctx: ParseContext, loc: SourceLoc): SwitchNode {
 
     const cases: { value: string; body: TemplateNode[] }[] = [];
     let defaultBody: TemplateNode[] | undefined;
+    let closed = false;
 
     while (ctx.pos < ctx.source.length) {
         skipWhitespace(ctx);
         if (ctx.source[ctx.pos] === '}') {
             advance(ctx); // skip }
+            closed = true;
             break;
         }
 
@@ -896,6 +880,7 @@ function parseSwitch(ctx: ParseContext, loc: SourceLoc): SwitchNode {
         } else if (lookAhead(ctx, '@default')) {
             advance(ctx, 8); // skip @default
             skipWhitespace(ctx);
+            if (defaultBody) throw new Error(`Duplicate @default at line ${ctx.line}`);
             defaultBody = parseBlock(ctx);
         } else {
             throw new Error(
@@ -905,6 +890,7 @@ function parseSwitch(ctx: ParseContext, loc: SourceLoc): SwitchNode {
         }
     }
 
+    if (!closed) throw new Error(`Unclosed @switch at line ${loc.line}`);
     return { type: 'switch', expr, cases, defaultBody, loc };
 }
 
@@ -967,10 +953,12 @@ function parseDefer(ctx: ParseContext, loc: SourceLoc): DeferNode {
         if (lookAhead(ctx, '@placeholder')) {
             advance(ctx, 12); // skip @placeholder
             skipWhitespace(ctx);
+            if (placeholder) throw new Error(`Duplicate @placeholder at line ${ctx.line}`);
             placeholder = parseBlock(ctx);
         } else if (lookAhead(ctx, '@loading')) {
             advance(ctx, 8); // skip @loading
             skipWhitespace(ctx);
+            if (loading) throw new Error(`Duplicate @loading at line ${ctx.line}`);
             loading = parseBlock(ctx);
         } else {
             advance(ctx, 6); // skip @error, the clause left
@@ -980,6 +968,7 @@ function parseDefer(ctx: ParseContext, loc: SourceLoc): DeferNode {
                 ({ errorVar, retryVar } = parseBoundaryParams(parseParenthesized(ctx), '@error', ctx));
                 skipWhitespace(ctx);
             }
+            if (error) throw new Error(`Duplicate @error at line ${ctx.line}`);
             error = parseBlock(ctx);
         }
     }
@@ -1036,6 +1025,7 @@ function parseAwait(ctx: ParseContext, loc: SourceLoc): AwaitNode {
         if (lookAhead(ctx, '@loading')) {
             advance(ctx, 8); // skip @loading
             skipWhitespace(ctx);
+            if (loading) throw new Error(`Duplicate @loading at line ${ctx.line}`);
             loading = parseBlock(ctx);
         } else {
             advance(ctx, 6); // skip @error, the clause left
@@ -1045,6 +1035,7 @@ function parseAwait(ctx: ParseContext, loc: SourceLoc): AwaitNode {
                 ({ errorVar, retryVar } = parseBoundaryParams(parseParenthesized(ctx), '@error', ctx));
                 skipWhitespace(ctx);
             }
+            if (errorBody) throw new Error(`Duplicate @error at line ${ctx.line}`);
             errorBody = parseBlock(ctx);
         }
     }
@@ -1085,7 +1076,7 @@ function parseBoundaryParams(raw: string, directive: string, ctx: ParseContext):
             `  Hint: the first name is the error, the second the retry function — ${directive} (err, retry).`
         );
     }
-    return { errorVar: names[0], retryVar: names[1] ?? 'retry' };
+    return { errorVar: names[0], retryVar: names[1] ?? (names[0] === 'retry' ? '__retry' : 'retry') };
 }
 
 // ─── @try / @catch ────────────────────────────────────────────────
@@ -1207,7 +1198,7 @@ function parseLet(ctx: ParseContext, loc: SourceLoc): LetNode {
     // Parse: name = expr;  — the terminating `;` must be at top level (string/brace-aware),
     // so a `;` inside a string literal (e.g. @let s = 'a;b';) does not end the statement early.
     const rest = ctx.source.slice(ctx.pos);
-    const nameMatch = rest.match(/^(\w+)\s*=\s*/);
+    const nameMatch = rest.match(/^([a-zA-Z_$][\w$]*)\s*=\s*/);
     const semiIdx = nameMatch ? findStatementEnd(rest, nameMatch[0].length) : -1;
     if (!nameMatch || semiIdx === -1) {
         throw new Error(
@@ -1217,6 +1208,7 @@ function parseLet(ctx: ParseContext, loc: SourceLoc): LetNode {
         );
     }
     const expr = rest.slice(nameMatch[0].length, semiIdx).trim();
+    if (!expr) throw new Error(`Missing @let expression at line ${loc.line}`);
     advanceTo(ctx, ctx.pos + semiIdx + 1); // include the `;`
     return { type: 'let', name: nameMatch[1], expr, loc };
 }
@@ -1279,16 +1271,10 @@ function tryParseRemovedSlot(ctx: ParseContext): RemovedSlotNode | null {
  */
 function findStatementEnd(s: string, from: number): number {
     let depth = 0;
-    let inString = false;
-    let stringChar = '';
     for (let i = from; i < s.length; i++) {
         const ch = s[i];
-        if (inString) {
-            if (ch === '\\') { i++; continue; }
-            if (ch === stringChar) inString = false;
-            continue;
-        }
-        if (ch === '"' || ch === "'" || ch === '`') { inString = true; stringChar = ch; continue; }
+        const end = skipNonCode(s, i);
+        if (end !== null) { i = end - 1; continue; }
         if (ch === '(' || ch === '[' || ch === '{') depth++;
         else if (ch === ')' || ch === ']' || ch === '}') depth--;
         else if (ch === ';' && depth === 0) return i;
@@ -1379,25 +1365,16 @@ function parseParenthesized(ctx: ParseContext): string {
 
     let depth = 1;
     const start = ctx.pos;
-    // String-aware: a `)` inside a string literal (e.g. @if (name.includes(')'))) must NOT
-    // close the directive expression.
-    let inString = false;
-    let stringChar = '';
-
     while (ctx.pos < ctx.source.length && depth > 0) {
         const ch = ctx.source[ctx.pos];
-        if (inString) {
-            if (ch === '\\') { advance(ctx, 2); continue; }
-            if (ch === stringChar) inString = false;
-            advance(ctx);
-            continue;
-        }
-        if (ch === '"' || ch === "'" || ch === '`') { inString = true; stringChar = ch; advance(ctx); continue; }
+        const end = skipNonCode(ctx.source, ctx.pos);
+        if (end !== null) { advanceTo(ctx, end); continue; }
         if (ch === '(') depth++;
         else if (ch === ')') { depth--; if (depth === 0) break; }
         advance(ctx);
     }
 
+    if (depth !== 0) throw new Error(`Unclosed expression at line ${ctx.line}`);
     const content = ctx.source.slice(start, ctx.pos).trim();
     advance(ctx); // skip )
     return content;

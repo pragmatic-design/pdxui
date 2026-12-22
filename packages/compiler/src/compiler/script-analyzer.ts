@@ -143,13 +143,14 @@ export function analyzeScript(script: string, _filename: string, options: { orig
     const originBase = options.originBase;
     const originOf = (i: number): number | null =>
         originBase === undefined || lineOrigins[i] == null ? null : originBase + (lineOrigins[i] as number);
-    // The .pdx line of line i, when the caller says on which line the script starts.
+    // Effects and watches are visited together in source order. Compact statements can
+    // share a line, so count newlines between successive original offsets only.
+    let scanned = 0, lineOffset = 0;
     const pdxLineOf = (i: number): number | null => {
         const at = lineOrigins[i];
         if (options.lineBase === undefined || at == null) return null;
-        let line = options.lineBase;
-        for (let k = 0; k < at; k++) if (script.charCodeAt(k) === 10) line++;
-        return line;
+        for (; scanned < at; scanned++) if (script.charCodeAt(scanned) === 10) lineOffset++;
+        return options.lineBase + lineOffset;
     };
     const effectLines: (number | null)[] = [];
     const watchLines: (number | null)[] = [];
@@ -432,7 +433,7 @@ export function analyzeScript(script: string, _filename: string, options: { orig
         }
         // Match: `@prop name:`, `@prop(icon) name:`, `@prop name?:`, `@prop for as htmlFor:` (#1239) or
         // `@model name:`. Groups: [1]=rune [2]=`(icon)` [3]=name [4]=the alias [5]=`?`
-        const propPrefix = trimmed.match(/^@(prop|model)(\(\s*icon\s*\))?\s+(\w+)(?:\s+as\s+(\w+))?\s*(\?)?\s*:/);
+        const propPrefix = trimmed.match(/^@(prop|model)(\(\s*icon\s*\))?\s+([A-Za-z_$][\w$]*)(?:\s+as\s+([A-Za-z_$][\w$]*))?\s*(\?)?\s*:/);
         if (propPrefix) {
             const rune = propPrefix[1];
             const icon = propPrefix[2] !== undefined;
@@ -562,7 +563,7 @@ export function analyzeScript(script: string, _filename: string, options: { orig
         const untyped = trimmed.match(/^@(prop|model)(?=\s|$)/);
         if (untyped) {
             const rune = untyped[1];
-            const nameOnly = trimmed.match(/^@(?:prop|model)\s+(\w+)/);
+            const nameOnly = trimmed.match(/^@(?:prop|model)\s+([A-Za-z_$][\w$]*)/);
             const hint = nameOnly
                 ? `Use: @${rune} ${nameOnly[1]}: string = 'default';`
                 : `Use: @${rune} name: Type = default;`;
@@ -1632,9 +1633,17 @@ export function analyzeScript(script: string, _filename: string, options: { orig
     return analysis;
 }
 
+const primitiveCalls = ['effect', 'computed', 'batch', 'watch', 'onCleanup', 'onDispose', 'collectDisposers',
+    'onMount', 'onDestroy', 'onUpdated', 'onError', 'onShow', 'onHide', 'onPropsChange',
+    'onBeforeLeave', 'onRouteChange', 'onVisible', 'onResize']
+    .map(name => ({ name, pattern: new RegExp(`(?<![\\w.])${name}\\(`) }));
+
 function detectCoreApis(code: string, usedFeatures: Set<string>): void {
-    // ─── Auto-detect framework API usage in body for imports ───
-    // Strip single-line comments to avoid false positives (e.g. "// use map() here")
+    // All the auto-imports below except easings are calls.
+    if (!code.includes('(')) {
+        if (code.includes('easings.')) usedFeatures.add('easings');
+        return;
+    }
     if (code.includes('linkedSignal(')) usedFeatures.add('linkedSignal');
     if (code.includes('mutation(')) usedFeatures.add('mutation');
     if (code.includes('invalidate(')) usedFeatures.add('invalidate');
@@ -1655,10 +1664,8 @@ function detectCoreApis(code: string, usedFeatures: Set<string>): void {
     // through their own branch further up. Without them here, `onBeforeLeave(…)` in a setup
     // compiles to `onBeforeLeave is not defined`, and the page renders "Error in <pdx-intake>"
     // instead of itself.
-    for (const prim of ['effect', 'computed', 'batch', 'watch', 'onCleanup', 'onDispose', 'collectDisposers',
-        'onMount', 'onDestroy', 'onUpdated', 'onError', 'onShow', 'onHide', 'onPropsChange',
-        'onBeforeLeave', 'onRouteChange', 'onVisible', 'onResize']) {
-        if (new RegExp(`(?<![\\w.])${prim}\\(`).test(code)) usedFeatures.add(prim);
+    for (const { name, pattern } of primitiveCalls) {
+        if (pattern.test(code)) usedFeatures.add(name);
     }
     // Pipe + pipe operators (regex avoids matching .map()/.filter() on arrays)
     if (/(?<!\.)pipe\(/.test(code)) usedFeatures.add('pipe');

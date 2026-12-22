@@ -4,11 +4,11 @@
 
 import ts from 'typescript';
 import type { ScriptAnalysis } from './script-analyzer-types';
-import { parseTs } from './parse-ts';
+import { parseTsExpression } from './parse-ts';
 
 /** The expression of `source`, parenthesised away; null when it is not one expression. */
 function expressionOf(source: string): ts.Expression | null {
-    const file = parseTs(`(${source});`);
+    const file = parseTsExpression(source);
     const stmt = file.statements[0];
     if (file.statements.length !== 1 || !stmt || !ts.isExpressionStatement(stmt)) return null;
     let e: ts.Expression = stmt.expression;

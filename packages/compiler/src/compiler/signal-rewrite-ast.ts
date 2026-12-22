@@ -1,8 +1,7 @@
 // Signal/callable rewriter (AST) — the TypeScript-AST rewriter for setup() bodies.
 //
-// NOTE: the mutation rewrites do not preserve the expression's value —
-// `const a = count++` becomes the return of .set() (undefined), not the previous value.
-// Use the mutations as statements, not as expressions.
+// When the result is consumed, keep the JavaScript operator and give it an assignable
+// property. This also handles destructuring, defaults, await and short-circuit evaluation.
 //
 // One walk rewrites, in a single pass:
 //   • signal reads      count       → __count()
@@ -131,7 +130,30 @@ export function rewriteAst(code: string, signalNames: Set<string>, callableNames
         if (frame) scopeStack.pop();
     }
 
+    // A replacement starting with '(' can continue the preceding line as a call.
+    // Separate statements only in a list: a semicolon after an unbraced if changes its body.
+    function separator(id: ts.Identifier): string {
+        const start = id.getStart(sf);
+        if (!start || !/[\r\n]/.test(code.slice(id.pos, start))) return '';
+        let node: ts.Node = id;
+        while (node.parent && !ts.isStatement(node) && node.parent.getStart(sf) === start) node = node.parent;
+        if (!ts.isExpressionStatement(node)) return '';
+        const p = node.parent;
+        return ts.isBlock(p) || ts.isSourceFile(p) || ts.isCaseOrDefaultClause(p) ? ';' : '';
+    }
+
+    function writeTarget(id: ts.Identifier, read = false): void {
+        const cell = '__' + id.text;
+        const key = ts.isShorthandPropertyAssignment(id.parent) ? id.text + ': ' : '';
+        const getter = read ? `get v(){return ${cell}.peek()},` : '';
+        edits.push({ start: id.getStart(sf), end: id.end, text: `${separator(id)}${key}({${getter}set v(x){${cell}.setRaw(x)}}).v` });
+    }
+
     function handle(node: ts.Node, peekName?: string): boolean {
+        if (isSignal(node) && isDestructuringAssignmentTarget(node)) {
+            writeTarget(node);
+            return true;
+        }
         // shown = on → ctx.state('shown', !!(on)), for a state declared `@state shown;` (#1436): the
         // write is the setter, as `ctx.state` is in TypeScript, with no signal behind it.
         if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
@@ -147,6 +169,10 @@ export function rewriteAst(code: string, signalNames: Set<string>, callableNames
         if ((ts.isPostfixUnaryExpression(node) || ts.isPrefixUnaryExpression(node)) &&
             (node.operator === ts.SyntaxKind.PlusPlusToken || node.operator === ts.SyntaxKind.MinusMinusToken) &&
             isSignal(node.operand)) {
+            if (!ts.isExpressionStatement(node.parent)) {
+                writeTarget(node.operand, true);
+                return true;
+            }
             const name = (node.operand as ts.Identifier).text;
             const op = node.operator === ts.SyntaxKind.PlusPlusToken ? '+' : '-';
             edits.push({ start: node.getStart(sf), end: node.getEnd(), text: `__${name}.set(__v => __v ${op} 1)` });
@@ -156,6 +182,14 @@ export function rewriteAst(code: string, signalNames: Set<string>, callableNames
         if (ts.isBinaryExpression(node) && isSignal(node.left)) {
             const name = (node.left as ts.Identifier).text;
             const logicalOp = LOGICAL_ASSIGN_OP[node.operatorToken.kind];
+            const compound = COMPOUND_OP[node.operatorToken.kind];
+            if (isAssignmentOp(node.operatorToken.kind) &&
+                (!ts.isExpressionStatement(node.parent) || (compound && !ts.isLiteralExpression(node.right) &&
+                    !(ts.isIdentifier(node.right) && node.right.text !== '__v')))) {
+                writeTarget(node.left, !!(logicalOp || compound));
+                visit(node.right, node.operatorToken.kind === ts.SyntaxKind.EqualsToken ? name : peekName);
+                return true;
+            }
             if (logicalOp) {
                 // Short-circuiting compound assignment: `c ||= x` / `c &&= x` / `c ??= x`. An
                 // assignment, so it stores `x` as it is (setRaw: a function is kept, not called as
@@ -163,7 +197,7 @@ export function rewriteAst(code: string, signalNames: Set<string>, callableNames
                 //   c ||= x  → (__c() || __c.setRaw(x))      (sets only when falsy)
                 //   c &&= x  → (__c() && __c.setRaw(x))      (sets only when truthy)
                 //   c ??= x  → (__c() ?? __c.setRaw(x))      (sets only when null/undefined)
-                edits.push({ start: node.left.getStart(sf), end: node.right.getStart(sf), text: `(__${name}() ${logicalOp} __${name}.setRaw(` });
+                edits.push({ start: node.left.getStart(sf), end: node.right.getStart(sf), text: `${separator(node.left)}(__${name}() ${logicalOp} __${name}.setRaw(` });
                 edits.push({ start: node.right.getEnd(), end: node.right.getEnd(), text: '))' });
                 visit(node.right, peekName);
                 return true;
@@ -309,6 +343,13 @@ const LOGICAL_ASSIGN_OP: Partial<Record<ts.SyntaxKind, string>> = {
     [ts.SyntaxKind.QuestionQuestionEqualsToken]: '??',
 };
 
+/** The key in `{ save() {} }` is a name. In `{ save }` and `{ [save]() {} }` it reads a value. */
+export function isLiteralKey(id: ts.Identifier): boolean {
+    const p = id.parent;
+    return (ts.isPropertyAssignment(p) || ts.isMethodDeclaration(p) ||
+        ts.isGetAccessorDeclaration(p) || ts.isSetAccessorDeclaration(p)) && p.name === id;
+}
+
 /** True when this Identifier is a genuine value READ (not a property name, declaration, callee,
  *  assignment target, ++/-- operand, type, or import specifier). Mirrors the regex read filter. */
 export function isReadPosition(id: ts.Identifier): boolean {
@@ -319,13 +360,13 @@ export function isReadPosition(id: ts.Identifier): boolean {
     if (isDestructuringAssignmentTarget(id)) return false;
     if (ts.isPropertyAccessExpression(p) && p.name === id) return false;   // obj.count
     if (ts.isQualifiedName(p) && p.right === id) return false;             // ns.Type
-    if (ts.isPropertyAssignment(p) && p.name === id) return false;         // { count: … }
+    if (isLiteralKey(id)) return false;
     if (ts.isShorthandPropertyAssignment(p)) return false;                 // handled separately
     if (ts.isVariableDeclaration(p) && p.name === id) return false;
     if (ts.isParameter(p) && p.name === id) return false;
     if (ts.isBindingElement(p) && (p.name === id || p.propertyName === id)) return false;
     if ((ts.isFunctionDeclaration(p) || ts.isFunctionExpression(p) || ts.isClassDeclaration(p) ||
-         ts.isMethodDeclaration(p) || ts.isPropertyDeclaration(p)) && p.name === id) return false;
+         ts.isPropertyDeclaration(p)) && p.name === id) return false;
     if (ts.isLabeledStatement(p) && p.label === id) return false;
     if (ts.isBreakOrContinueStatement(p)) return false;
     if ((ts.isCallExpression(p) || ts.isNewExpression(p)) && p.expression === id) return false; // count(
@@ -363,8 +404,7 @@ function isAssignmentOp(kind: ts.SyntaxKind): boolean {
  * True when `id` sits on the LHS of a destructuring assignment — `[count] = pair`,
  * `({ a: count } = obj)`, `[count = 1] = pair` (default) — i.e. a WRITE target reached
  * through array/object literals used as an assignment pattern. Such targets must not be
- * rewritten to a call (an invalid assignment LHS). NOTE: destructuring-to-`.set()` is not
- * lowered — the target is simply left untouched (safe: no syntax error).
+ * rewritten to a call (an invalid assignment LHS).
  */
 function isDestructuringAssignmentTarget(id: ts.Identifier): boolean {
     let node: ts.Node = id;
@@ -377,14 +417,14 @@ function isDestructuringAssignmentTarget(id: ts.Identifier): boolean {
         if (ts.isPropertyAssignment(parent) && parent.initializer === node) {
             node = parent; parent = parent.parent; continue;
         }
-        if (ts.isShorthandPropertyAssignment(parent)) {
+        if (ts.isShorthandPropertyAssignment(parent) && parent.name === node) {
             node = parent; parent = parent.parent; continue;
         }
         // `[a = 1] = x` — the default's `=` binary sits inside the array-literal pattern.
         if (ts.isBinaryExpression(parent) && parent.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
-            // Reached the destructuring assignment itself (its LHS is our accumulated node),
-            // or a default-value `=` whose target (left) is our node.
-            return parent.left === node;
+            if (parent.left !== node) return false;
+            if (ts.isObjectLiteralExpression(node) || ts.isArrayLiteralExpression(node)) return true;
+            node = parent; parent = parent.parent; continue;
         }
         return false;
     }
@@ -398,7 +438,8 @@ export function scopeBindings(node: ts.Node): string[] | null {
         ts.isGetAccessorDeclaration(node) || ts.isSetAccessorDeclaration(node)) {
         const names: string[] = [];
         for (const p of node.parameters) names.push(...bindingNames(p.name));
-        if ('name' in node && node.name && ts.isIdentifier(node.name)) names.push(node.name.text);
+        // A named function can refer to itself. An object method's key creates no local binding.
+        if ((ts.isFunctionExpression(node) || ts.isFunctionDeclaration(node)) && node.name) names.push(node.name.text);
         return names;
     }
     if (ts.isCatchClause(node) && node.variableDeclaration) return bindingNames(node.variableDeclaration.name);

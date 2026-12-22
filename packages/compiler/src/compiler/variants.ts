@@ -130,11 +130,13 @@ export function variantProps(axes: VariantAxis[]): PropInfo[] {
  * reflects it on the host under its kebab attribute (#834), with a value outside the axis reflected as
  * the default; it takes the first value as the default, so the default is written first.
  */
-export function variantsDescriptor(axes: VariantAxis[]): string {
+export function variantsDescriptor(axes: VariantAxis[], production = false): string {
     const entries = axes.map((a) => {
         const values = [a.default, ...a.values.filter((v) => v !== a.default)];
         const key = /^[A-Za-z_$][\w$]*$/.test(a.name) ? a.name : JSON.stringify(a.name);
-        if (!a.native) return `${key}: [${values.map((v) => JSON.stringify(v)).join(', ')}]`;
+        // The manifest reads native selectors at build time. Core only reads
+        // the ordered keys, including the first one as the default.
+        if (production || !a.native) return `${key}: [${values.map((v) => JSON.stringify(v)).join(', ')}]`;
         return `${key}: { ${values.map((v) => `${JSON.stringify(v)}: ${JSON.stringify(a.native![v])}`).join(', ')} }`;
     });
     return `{ ${entries.join(', ')} }`;

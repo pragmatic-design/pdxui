@@ -27,6 +27,7 @@ export type { SourceMapJSON } from './compiler/sourcemap';
 
 // Re-export parser/compiler for advanced use
 export { parseSFC } from './parser/sfc';
+export { withParseCache } from './compiler/parse-ts';
 export type { SFCDescriptor, SFCBlock, SFCScript, SFCStyle } from './parser/sfc';
 
 export { parseTemplate, templateStartInFile } from './parser/template';

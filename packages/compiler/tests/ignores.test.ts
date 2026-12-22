@@ -39,6 +39,14 @@ describe('pdx-ignore, the next line', () => {
     });
 });
 
+it.each([
+    '<div title="<!-- pdx-ignore-file PDX_X: sample -->"></div>',
+    '@raw { <!-- pdx-ignore-file PDX_X: sample --> }',
+    "{{ '<!-- pdx-ignore-file PDX_X: sample -->' }}",
+])('keeps literal examples inert inside %s', body => {
+    expect(parseIgnores('<template>\n' + body + '\n</template>')).toEqual([]);
+});
+
 describe('pdx-ignore-file', () => {
     it('silences that code on every line of the file', () => {
         const src = [

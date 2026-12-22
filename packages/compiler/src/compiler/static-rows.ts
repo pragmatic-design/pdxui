@@ -25,10 +25,10 @@ import { escapeForRegExp } from './regexp-escape';
 const BOUND = /(?<=\s)((?:::|:|attach:)[\w.:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
 
 /** Is every value bound in `nodes` constant, with `item` constant? Null-safe: anything unknown says no. */
-function allConstant(nodes: TemplateNode[], constants: string[]): boolean {
+function allConstant(nodes: TemplateNode[], keys: string[], constant: (name: string) => boolean): boolean {
     for (const node of nodes) {
         if (node.type === 'interpolation') {
-            if (node.pipes.length > 0 || !isLiteralExpression(node.expr, constants)) return false;
+            if (node.pipes.length > 0 || !isLiteralExpression(node.expr, keys, constant)) return false;
             continue;
         }
         if (node.type !== 'html' || node.raw) return false;
@@ -36,7 +36,7 @@ function allConstant(nodes: TemplateNode[], constants: string[]): boolean {
             for (const m of tag.matchAll(BOUND)) {
                 const name = m[1];
                 if (name.startsWith('::') || name.startsWith('attach:') || name === ':ref' || name === ':show') return false;
-                if (!isLiteralExpression(m[2] ?? m[3] ?? '', constants)) return false;
+                if (!isLiteralExpression(m[2] ?? m[3] ?? '', keys, constant)) return false;
             }
         }
     }
@@ -98,8 +98,8 @@ export function isStaticRow(node: ForNode, ctx: CompileContext): boolean {
     // row's index is its position when built, which a move does not update.
     if (node.index && mayRead(node.body, node.index)) return false;
     const item = node.item.trim();
-    const consts = [...ctx.literalConsts].filter((n) => !ctx.scopeVars.has(n) && n !== item && n !== node.index);
+    const constant = (name: string) => name !== item && name !== node.index && ctx.literalConsts.has(name) && !ctx.scopeVars.has(name);
     // The track expression is constant for the row too (#110), whitespace removed as the keys are.
     const track = node.track.replace(/\s+/g, '');
-    return allConstant(node.body, [item, ...(track ? [track] : []), ...consts]);
+    return allConstant(node.body, track ? [item, track] : [item], constant);
 }

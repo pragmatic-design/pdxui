@@ -14,6 +14,9 @@
 // PDX_IGNORE_UNUSED, so it cannot outlive what it was for — reported only by a caller that ran
 // every check (`pdx check`), since a partial run cannot tell unused from not-yet-checked.
 
+import { parseSFC } from '../parser/sfc';
+import { findTagEnd } from './codegen-template-rewrite';
+import { findClosing, skipNonCode } from './tokenizer';
 import type { ValidationWarning } from './validate';
 
 /** What an exemption matches on: the code, and the line. */
@@ -72,9 +75,50 @@ function readIgnore(text: string): { file: boolean; code: string; reason: string
 /** The exemptions a file declares, in order. */
 export function parseIgnores(source: string): Ignore[] {
     const out: Ignore[] = [];
+    if (!source.includes('pdx-ignore')) return out;
+    // Keep offsets into the original file. A quoted example is not a comment.
+    const { script, styles, template } = parseSFC(source);
+    const comments = new Set<number>();
+    for (const block of [script, ...styles]) {
+        if (!block) continue;
+        const code = block.content;
+        for (let i = 0; i < code.length;) {
+            if (code.startsWith('/*', i) || (block === script && code.startsWith('//', i))) {
+                comments.add(block.start + i);
+            }
+            i = skipNonCode(code, i) ?? i + 1;
+        }
+    }
+    if (template) {
+        const code = template.content;
+        const raw = /@raw\s*\{/y;
+        for (let i = 0; i < code.length; i++) {
+            if (code.startsWith('<!--', i)) {
+                comments.add(template.start + i);
+                const end = code.indexOf('-->', i + 4);
+                if (end < 0) break;
+                i = end + 2;
+            } else if (code[i] === '<' && /[a-zA-Z]/.test(code[i + 1] ?? '')) {
+                i = findTagEnd(code, i);
+            } else {
+                raw.lastIndex = i;
+                if (code.startsWith('{{', i) || (code[i] === '@' && raw.test(code))) {
+                    i = findClosing(code, raw.lastIndex > i ? raw.lastIndex - 1 : i);
+                    if (i < 0) break;
+                }
+            }
+        }
+    }
+    let offset = 0;
     source.split('\n').forEach((text, i) => {
         const m = readIgnore(text);
+        const start = offset;
+        offset += text.length + 1;
         if (!m) return;
+        const at = start + m.index;
+        if (script && at >= script.start && at < script.end || styles.some(b => at >= b.start && at < b.end)) {
+            if (!comments.has(at)) return;
+        } else if (template && at >= template.start && at < template.end && !comments.has(at)) return;
         out.push({ code: m.code, reason: m.reason, line: i + 1, column: m.index + 1, scope: m.file ? 'file' : 'next-line' });
     });
     return out;

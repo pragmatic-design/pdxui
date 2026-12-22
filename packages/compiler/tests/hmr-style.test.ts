@@ -11,8 +11,26 @@ import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pdx } from '../src/plugin';
-import { styleOnlyUpdate } from '../src/hmr-style';
+import { styleOnlyUpdate, styleSwapListener } from '../src/hmr-style';
 import { hash } from '../src/compiler/codegen-styles';
+
+it.each([1, 10, 100, 500])('writes only changed sheets across %i hot modules', count => {
+    const listeners: ((data: unknown) => void)[] = [];
+    const hot = { on: (_: string, listener: typeof listeners[number]) => listeners.push(listener) };
+    let writes = 0;
+    const sheets = new Map(['first', 'second'].map(id => {
+        let css = '';
+        return [id, { get textContent() { return css; }, set textContent(value: string) { writes++; css = value; } }];
+    }));
+    const register = new Function('hot', 'document', styleSwapListener().replaceAll('import.meta.hot', 'hot'));
+    for (let i = 0; i < count; i++) register(hot, { getElementById: (id: string) => sheets.get(id) });
+    const data = { styles: [{ id: 'first', css: 'p{color:blue}' }, { id: 'second', css: 'a{color:red}' }] };
+    for (const listener of listeners) listener(data);
+    expect(writes).toBe(2);
+    data.styles[0].css = 'p{color:green}';
+    for (const listener of listeners) listener(data);
+    expect(writes).toBe(3);
+});
 
 const PAGE = `<template>
   <p class="note">{{ text }}</p>

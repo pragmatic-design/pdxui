@@ -18,6 +18,30 @@ import type { ValidationWarning } from '../src/compiler/validate';
 const pdx = (template: string, script: string, style = ''): string =>
     `<template>\n  ${template}\n</template>\n<script>\n${script}\n</script>\n${style ? `<style scoped>\n${style}\n</style>\n` : ''}`;
 
+describe('positions for many declarations', () => {
+    it('indexes the script once and prefers top-level declarations over shadows', () => {
+        const names = Array.from({ length: 200 }, (_, i) => 'signal' + i);
+        const source = ['// const signal0 = 0;', 'function f() { let signal1 = 1; }',
+            ...names.map(name => 'let ' + name + ' = $signal(0);')].join('\r\n');
+        const warnings: ValidationWarning[] = names.map(name => ({
+            code: 'PDX_UNUSED_REACTIVE', severity: 'info', message: `Reactive variable '${name}' is unused.`,
+        }));
+        let scans = 0;
+        const exec = RegExp.prototype.exec;
+        RegExp.prototype.exec = function (this: RegExp, text: string) {
+            if (text === source && this.lastIndex === 0) scans++;
+            return exec.call(this, text);
+        };
+        try {
+            positionWarnings(source, warnings);
+        } finally {
+            RegExp.prototype.exec = exec;
+        }
+        expect(warnings.map(w => [w.line, w.column])).toEqual(names.map((_, i) => [i + 3, 5]));
+        expect(scans).toBeLessThan(30);
+    });
+});
+
 interface Row {
     src: string;
     /** Text that appears only on the line the finding must point at. */
@@ -35,6 +59,11 @@ const ROWS: Record<string, Row> = {
     PDX_UNKNOWN_ENTITY: { src: pdx('<p>x</p>\n  <button>&tims;</button>', ''), at: '&tims;' },
     PDX_DEFER_UNKNOWN_TRIGGER: { src: pdx('@defer (viewprt) { <p>x</p> }', ''), at: '@defer (viewprt)' },
     PDX_HYDRATE_UNKNOWN_TRIGGER: { src: pdx('<p>x</p>\n  @hydrate (visible) { <p>y</p> }', ''), at: '@hydrate (visible)' },
+    PDX_HANDLER_SIGNAL: { src: pdx('<button @click="save">Save</button>', 'let save = $signal(() => 1);'), at: 'save' },
+    PDX_TWO_WAY_MEMBER: { src: pdx('<input ::value="user.name">', "let user = $signal({ name: '' });"), at: 'user.name' },
+    PDX_EVENT_MODIFIER: { src: pdx('<button @keydown.entr="save">Save</button>', 'function save() {}'), at: '@keydown.entr' },
+    PDX_HANDLER_TARGET: { src: pdx('<button @click="n++">{{ n }}</button>', 'const n = 1;'), at: 'n++' },
+    PDX_DYNAMIC_ATTRIBUTE: { src: pdx('<component :is="view" class="panel" />', "let view = $signal('app-view');"), at: 'class' },
     PDX_KEEPALIVE_MAX: { src: pdx('<p>x</p>\n  <component :is="view" @keepAlive(0)></component>', "let view = $signal('pdx-a');"), at: '@keepAlive(0)' },
     PDX_DYNAMIC_CONTENT: { src: pdx('<p>x</p>\n  <component :is="view"><b>lost</b></component>', "let view = $signal('pdx-a');"), at: '<b>lost</b>' },
     PDX_UNKNOWN_DIRECTIVE: { src: pdx("<p>first</p>\n  <p>@tooltip ('a') { x }</p>", ''), at: '@tooltip' },

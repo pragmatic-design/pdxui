@@ -13,7 +13,7 @@ import ts from 'typescript';
 import type { CompileContext } from './compile-context';
 import { bindingNames } from './codegen-prefix';
 import { maskNonCode } from './tokenizer';
-import { parseTs } from './parse-ts';
+import { parseTs, parseTsExpression } from './parse-ts';
 
 /** The keywords a literal expression may contain as words. */
 const LITERAL_NAMES = new Set(['true', 'false', 'null']);
@@ -32,9 +32,10 @@ function rootNames(expr: string): string[] {
  * track expressions in scope, whitespace removed; a sub-expression that is exactly one of them counts
  * as a literal, so `'kpi-' + k.key` under `track k.key` is constant.
  */
-function literalOnly(node: ts.Node, sf: ts.SourceFile, keys: readonly string[]): boolean {
+function literalOnly(node: ts.Node, sf: ts.SourceFile, keys: readonly string[], constant?: (name: string) => boolean): boolean {
+    if (constant && ts.isIdentifier(node) && constant(node.getText(sf))) return true;
     if (keys.length > 0 && keys.includes(normalize(node.getText(sf)))) return true;
-    const sub = (n: ts.Node): boolean => literalOnly(n, sf, keys);
+    const sub = (n: ts.Node): boolean => literalOnly(n, sf, keys, constant);
     switch (node.kind) {
         case ts.SyntaxKind.StringLiteral:
         case ts.SyntaxKind.NumericLiteral:
@@ -68,19 +69,19 @@ function literalOnly(node: ts.Node, sf: ts.SourceFile, keys: readonly string[]):
 }
 
 /** Is the template expression `expr` made of literals, and of the row keys `keys`, only? */
-export function isLiteralExpression(expr: string, keys: readonly string[] = []): boolean {
+export function isLiteralExpression(expr: string, keys: readonly string[] = [], constant?: (name: string) => boolean): boolean {
     const text = expr.trim();
     if (!text) return false;
     // Most bindings name a signal: a name that is neither a literal keyword nor the start of a key
     // settles it without a parse. Strings are blanked first, by the tokenizer's linear scan, so their
     // words are not names. A template literal's `${…}` is blanked with it: the parse below settles it.
     const unquoted = maskNonCode(text);
-    const keyRoots = new Set(keys.flatMap(rootNames));
-    if (rootNames(unquoted).some(n => !LITERAL_NAMES.has(n) && !keyRoots.has(n))) return false;
-    const sf = parseTs(`(${text});`);
+    const keyRoots = keys.length ? new Set(keys.flatMap(rootNames)) : undefined;
+    if (rootNames(unquoted).some(n => !LITERAL_NAMES.has(n) && !keyRoots?.has(n) && !constant?.(n))) return false;
+    const sf = parseTsExpression(text);
     const statement = sf.statements[0];
     if (sf.statements.length !== 1 || !statement || !ts.isExpressionStatement(statement)) return false;
-    return literalOnly(statement.expression, sf, keys);
+    return literalOnly(statement.expression, sf, keys, constant);
 }
 
 /**
@@ -181,7 +182,7 @@ export function literalConstNames(script: string): Set<string> {
 
 /** Can the binding written `expr` in the template never change where it is? */
 export function isConstantBinding(expr: string, ctx: CompileContext): boolean {
-    // A literal const counts as a literal — unless a loop or a boundary has put the same name in scope.
-    const consts = [...ctx.literalConsts].filter(n => !ctx.scopeVars.has(n));
-    return isLiteralExpression(expr, consts.length > 0 ? [...ctx.rowKeys, ...consts] : ctx.rowKeys);
+    // Only look up names this expression reads. Enumerating all script constants for every
+    // binding took quadratic time on large generated components.
+    return isLiteralExpression(expr, ctx.rowKeys, name => ctx.literalConsts.has(name) && !ctx.scopeVars.has(name));
 }

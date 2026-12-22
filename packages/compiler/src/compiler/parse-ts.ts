@@ -35,6 +35,11 @@ export function parseTs(text: string): ts.SourceFile {
     return sf;
 }
 
+/** Use the same wrapper as the signal rewriter so validation and emission share its tree. */
+export function parseTsExpression(expr: string): ts.SourceFile {
+    return parseTs(`(${expr})`);
+}
+
 /** Run `fn` with one parse per distinct text, the cache dropped after it. A nested call shares the outer one. */
 export function withParseCache<T>(fn: () => T): T {
     if (cache) return fn();

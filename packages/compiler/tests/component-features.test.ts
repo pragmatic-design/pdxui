@@ -30,6 +30,21 @@ describe('a compiled component names the features it uses (#1246)', () => {
         expect(d.imports).toContain('exposeOnElement');
     });
 
+    it('keeps the public part in production markup without repeating the manifest in the descriptor', () => {
+        const source = '<template><span data-part="label">Text</span></template>\n<script>\n@part label;\n</script>';
+        const { code } = compile(source, 'app-label.pdx', [], undefined, { production: true });
+        expect(code).toContain('data-part=');
+        expect(code).not.toContain('parts: [');
+        expect(compile(source, 'app-label.pdx').code).toContain("parts: ['label']");
+    });
+
+    it('does not pull event modifiers into an attribute-only host', () => {
+        const source = '<template><p></p></template>\n<script>\n@host { role="button" }\n</script>';
+        const { code } = compile(source, 'app-role.pdx', [], undefined, { production: true });
+        expect(code).toContain('host: bindHostAttributes');
+        expect(definition(source.replace('role="button"', '@click="notify()"')).features).toBe('{ host: bindHost }');
+    });
+
     it('@host is given bindHost', () => {
         const d = definition(`<template><p></p></template>\n<script>\n@host { role="button" }\n</script>`);
         expect(d.features).toBe('{ host: bindHost }');

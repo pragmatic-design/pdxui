@@ -8,12 +8,41 @@
 
 import { describe, it, expect } from 'vitest';
 import { compile } from '../src/plugin';
+import { dependencyOrder, lateSignals } from '../src/compiler/setup-signal-placement';
 
 function at(code: string, needle: string): number {
     const i = code.indexOf(needle);
     expect(i, `not in the output: ${needle}`).toBeGreaterThan(-1);
     return i;
 }
+
+describe('placing chains of late declarations', () => {
+    const chain = Array.from({ length: 200 }, (_, i) => ({
+        name: 's' + i,
+        initialExpr: i ? 's' + (i - 1) : 'seed',
+    })).reverse();
+
+    it('follows reverse dependencies without reading every initializer at each level', () => {
+        let reads = 0;
+        const input = chain.map(s => ({ name: s.name, get initialExpr() { reads++; return s.initialExpr; } }));
+        const late = lateSignals(input, new Set(['seed']));
+        expect(late).toEqual(new Set(chain.map(s => s.name)));
+        expect(reads).toBeLessThanOrEqual(chain.length);
+    });
+
+    it('orders a deep chain without rescanning the declarations on every pass', () => {
+        let reads = 0;
+        const input = chain.map(s => ({ name: s.name, get initialExpr() { reads++; return s.initialExpr; } }));
+        expect(dependencyOrder(input).map(s => s.name)).toEqual(chain.map(s => s.name).reverse());
+        expect(reads).toBeLessThanOrEqual(chain.length);
+    });
+
+    it('keeps source order within each level, then leaves cycles and their dependents in order', () => {
+        const input = [['x', 'y'], ['a', 'd'], ['b', 'c'], ['z', 'x'], ['c', 'c'], ['d', 'seed'], ['y', 'x'], ['e', 'a + b + a']];
+        const ordered = dependencyOrder(input.map(([name, initialExpr]) => ({ name, initialExpr })));
+        expect(ordered.map(s => s.name)).toEqual(['c', 'd', 'a', 'b', 'e', 'x', 'z', 'y']);
+    });
+});
 
 describe('a $signal that reads a script local', () => {
     it('is declared after the local and before the top-level statement that reads it', () => {

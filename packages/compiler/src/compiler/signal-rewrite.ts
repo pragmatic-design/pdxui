@@ -7,7 +7,7 @@ import type { SignalDecl } from './script-analyzer';
 import { skipNonCode } from './tokenizer';
 import { rewriteAst, type WarningSink } from './signal-rewrite-ast';
 import { jsQuote } from './js-literal';
-import { parseTs } from './parse-ts';
+import { parseTsExpression } from './parse-ts';
 
 /**
  * Is this fragment, as a whole, an arrow function? The question `$derived(…)` has to answer before
@@ -19,7 +19,7 @@ import { parseTs } from './parse-ts';
  * fails at runtime, far from here).
  */
 function isArrowFunction(expr: string): boolean {
-    const sf = parseTs(`(${expr})`);
+    const sf = parseTsExpression(expr);
     const statement = sf.statements[0];
     if (!statement || !ts.isExpressionStatement(statement)) return false;
     const inner = ts.isParenthesizedExpression(statement.expression)
