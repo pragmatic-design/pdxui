@@ -197,3 +197,64 @@ export function openingTagTexts(markup: string): string[] {
     }
     return out;
 }
+
+/**
+ * Link attributes in the document head, scanned in place. Skipping a comment or raw text
+ * must not join fragments into a new tag or let a literal </head> end the scan.
+ */
+export function* headLinks(html: string): Generator<Map<string, string>> {
+    let at = 0;
+    let raw = '';
+    let templates = 0;
+    while (at < html.length) {
+        const open = html.indexOf(raw ? '</' : '<', at);
+        if (open < 0) return;
+        if (!raw && html.startsWith('<!--', open)) {
+            const close = html.indexOf('-->', open + 4);
+            if (close < 0) return;
+            at = close + 3;
+            continue;
+        }
+        const closing = html[open + 1] === '/';
+        const start = open + (closing ? 2 : 1);
+        at = start;
+        if (raw && html.slice(start, start + raw.length).toLowerCase() !== raw) continue;
+        while (at < html.length && !isSpace(html[at]) && html[at] !== '/' && html[at] !== '>') at++;
+        const name = html.slice(start, at).toLowerCase();
+        if (raw && name !== raw) continue;
+        if (!templates && (closing ? name === 'head' : name === 'body')) return;
+        const attrs = !templates && !closing && name === 'link' ? new Map<string, string>() : null;
+        while (at < html.length && html[at] !== '>') {
+            if (isSpace(html[at]) || html[at] === '/') { at++; continue; }
+            const key = at++;
+            while (at < html.length && !isSpace(html[at]) && !'=/>'.includes(html[at])) at++;
+            const end = at;
+            while (isSpace(html[at])) at++;
+            let value = '';
+            if (html[at] === '=') {
+                at++;
+                while (isSpace(html[at])) at++;
+                const quote = html[at];
+                if (quote === '"' || quote === "'") {
+                    const close = html.indexOf(quote, at + 1);
+                    if (close < 0) return;
+                    if (attrs) value = html.slice(at + 1, close);
+                    at = close + 1;
+                } else {
+                    const from = at;
+                    while (at < html.length && !isSpace(html[at]) && html[at] !== '>') at++;
+                    if (attrs) value = html.slice(from, at);
+                }
+            }
+            if (attrs) {
+                const attr = html.slice(key, end).toLowerCase();
+                if (!attrs.has(attr)) attrs.set(attr, value);
+            }
+        }
+        if (at === html.length) return;
+        at++;
+        if (attrs) yield attrs;
+        if (name === 'template') templates = Math.max(0, templates + (closing ? -1 : 1));
+        raw = !closing && (name === 'script' || name === 'style' || name === 'title' || name === 'noscript') ? name : '';
+    }
+}

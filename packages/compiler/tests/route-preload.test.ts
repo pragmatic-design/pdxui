@@ -184,3 +184,26 @@ it('adds only missing hints by destination, including when another plugin has pr
     expect(pageTags({ css: { type: 'asset', fileName: 'a.css', source: 'a{}' } }, ['a.css'], '/app/', named))
         .toBe('<style data-pdx-route-css="a.css">a{}</style>');
 });
+
+it('counts only real hints in the head, even with quoted angles and inert markup', () => {
+    const head = `<!DOCTYPE html><html><head>
+        <!-- </head> <link rel=modulepreload href=/comment.js> -->
+        <SCRIPT data-text=">">const snippet = '</head><link rel=modulepreload href=/code.js>';</SCRIPT >
+        <style>body::before { content: '<link rel=modulepreload href=/style.js>'; }</style>
+        <title>Examples of <link rel=modulepreload href=/title.js></title>
+        <noscript><link rel=modulepreload href=/disabled.js></noscript>
+        <template><template></template><link rel=modulepreload href=/inert.js></template>
+        <meta content="<link rel=modulepreload href=/attribute.js>">
+        <link data-note="> href=/bogus.js" rel=modulepreload>
+        <link rel="modulepreload" href="/first.js" href="/second.js">
+        <LINK data-info='a > b' REL="preload" as=STYLE href=/ok.css>
+        </head><body><link rel=modulepreload href=/body.js></body>`;
+    expect([...preloadedFiles(head, '/')]).toEqual(['first.js', 'ok.css']);
+});
+
+it('stops at the body or an unclosed comment, tag or script without joining fragments', () => {
+    for (const prefix of ['<body>', '<!-- ', '<script>', '<link data-note="', '<lin<!-- -->k ']) {
+        const tail = prefix.startsWith('<lin<!--') ? 'rel=modulepreload href=/missing.js>' : '<link rel=modulepreload href=/missing.js>';
+        expect([...preloadedFiles('<head>' + prefix + tail, '/')], prefix).toEqual([]);
+    }
+});

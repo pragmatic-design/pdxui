@@ -11,7 +11,7 @@ import { analyzeScript } from './compiler/script-analyzer';
 import { parseSFC } from './parser/sfc';
 import { moduleDir } from './module-dir';
 import { jsQuote } from './compiler/js-literal';
-import { elementContent, findOpenTag, removeHtmlComments } from './text-scan';
+import { elementContent, findOpenTag, headLinks, removeHtmlComments } from './text-scan';
 import { iconImportLines } from './icon-imports';
 import { uiLocaleInstallLines } from './ui-locale-install';
 import { classSheetImportLines, classSheetUse } from './class-sheet-imports';
@@ -430,12 +430,7 @@ export function preloadTags(files: string[], base: string, named = new Set<strin
 export function preloadedFiles(html: string, base: string): Set<string> {
     const prefix = base.endsWith('/') ? base : base + '/';
     const named = new Set<string>();
-    const head = html.split(/<\/head\s*>/i, 1)[0].replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '');
-    for (const [link] of head.matchAll(/<link\s+(?:"[^"]*"|'[^']*'|[^'">])*>/gi)) {
-        const attrs = new Map<string, string>();
-        for (const [, key, double, single, bare] of link.matchAll(/\s([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)) {
-            attrs.set(key.toLowerCase(), double ?? single ?? bare);
-        }
+    for (const attrs of headLinks(html)) {
         const href = attrs.get('href');
         if (!href?.startsWith(prefix)) continue;
         const rel = attrs.get('rel')?.toLowerCase().split(/\s+/);
