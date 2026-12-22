@@ -144,10 +144,7 @@ test('the app starts in English', async ({ page }) => {
 
 test('the SHELL starts in English too, on a fresh load', async ({ page }) => {
     // The page's own copy is not where this fails, which is why the test above can pass while the
-    // header reads `app.nav.dashboard`. The shell renders at module evaluation —
-    // `import './src/app.pdx'` is hoisted above `setupI18n()`, whatever the order in the file —
-    // so it renders before a single translation is loaded, and only a reactive dictionary tells it
-    // afterwards.
+    // header reads `app.nav.dashboard`. The shell needs its dictionary on the first render.
     //
     // It has to be a FRESH load in the default locale: switching the language hides the defect,
     // because a locale that really changes re-runs everything. `en → it → en` gives "Dashboard"

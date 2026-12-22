@@ -15,12 +15,12 @@
 </template>
 
 <script>
+import { localeReady, stringsReady, ensureSections } from './boot-i18n';
 // The side-effect import registers `<pdx-router-outlet>`. It is NOT redundant with the compiler's
 // auto-import: measured by removing it, the router leaves the entry chunk entirely and the outlet
 // is never defined. The compiler's tag scan matches `pdx-*` tags to @pdxui/ui, and the outlet
 // does not live there.
 import '@pdxui/router';
-import { localeReady, stringsReady, ensureSections } from './i18n';
 import { currentPath, prefetchRoute } from '@pdxui/router';
 // The session: importing it here is what puts `guardFailRedirect` and the user → permissions
 // effect in place before the outlet boots the router and the first guarded route is matched.
@@ -32,21 +32,25 @@ import './route-strings';
 // The app declares no @page, so it is a component and not a route — which is also why the outlet
 // it renders marks no route as a parent.
 
-// The active locale's strings, AND the ones this route reads. Both are gates on the
-// same paint for the same reason: a page is where the imperative components are — a wizard's
-// stepper, a grid's header — and those write their names once, at mount.
+// On a cold client load the page must mount with its translations in place:
+// the grid and wizard read their labels once. Later navigations wait for the
+// next dictionary in route-strings, keeping the previous page mounted.
 //
-// `stringsReady` is read SYNCHRONOUSLY with the path rather than from a watcher, so a navigation
-// hides the outlet in the same tick it changes the route. A gate that lagged one tick would paint
-// the new screen with the old one's dictionary.
-const ready = $derived(localeReady() && stringsReady(currentPath()));
+// A generated page already has an outlet. Its own route adoption loads the page
+// and refreshes stale data. A second prefetch would race that refresh.
+@host host;
+const generated = host.firstElementChild?.localName === 'pdx-router-outlet';
+const ready = $derived(localeReady() && (generated || stringsReady(currentPath())));
 
 // The fetch for the COLD load: there is no navigation before the first route, so nothing else
 // would ask, and the gate above is what holds the paint until it lands.
 // The route's chunk starts WITH its strings, not after them: the outlet that would import it is
 // held by the gate above, so without this a cold non-landing route loads strings, then its chunk,
 // then the chunk's dependencies — four waves.
-onMount(() => { prefetchRoute(currentPath()); void ensureSections(currentPath()); });
+onMount(() => {
+  if (!generated) prefetchRoute(currentPath());
+  void ensureSections(currentPath());
+});
 
 // Every navigation after that holds until its dictionary is in: `./route-strings`, imported above.
 

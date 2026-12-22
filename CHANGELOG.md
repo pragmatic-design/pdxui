@@ -25,6 +25,10 @@ semver.
 - After a component is destroyed, DevTools releases its numeric lookup. Reconnecting the
   same element restores the original ID. A group reset in the same frame as a click also
   restores the checked state of its children.
+- Static builds install the server DOM before loading shared component chunks. A relation
+  picker keeps existing content when it builds its grid. When hydration falls back to a
+  fresh render, only the replacement setup receives the mount callback.
+- The wizard keeps its footer spacing when loaded without the form stylesheet.
 - Route hints coexist with existing module preloads. The editor and CLI check parts drawn by
   imported internal views and modules.
 

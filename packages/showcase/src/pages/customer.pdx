@@ -87,7 +87,7 @@
           <section data-test="customer-services">
             <div class="section-head">
               <h2 class="pdx-txt-heading">{{ $t('customers.sections2.services') }}</h2>
-              @show (subscriptions.length > 0) { <pdx-button size="sm" @click="openSubscribe" data-test="subscription-add">{{ $t('customers.services.addShort') }}</pdx-button> }
+              @if (subscriptions.length > 0) { <pdx-button size="sm" @click="openSubscribe" data-test="subscription-add">{{ $t('customers.services.addShort') }}</pdx-button> }
             </div>
             <ul class="subscriptions">
               @for (subscriptions as s; track s.key) {

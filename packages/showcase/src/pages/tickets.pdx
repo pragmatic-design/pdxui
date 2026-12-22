@@ -639,6 +639,9 @@ onMount(() => onDestroy(registerDemo([
 
   .page { display: flex; flex-direction: column; gap: var(--pdx-space-lg); }
 
+  /* The breadcrumb writes its line on the first frame after hydration. */
+  pdx-breadcrumb { min-block-size: 1lh; }
+
   .bulk-outcome {
     display: flex;
     align-items: center;
