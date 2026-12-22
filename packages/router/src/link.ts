@@ -19,10 +19,10 @@ import { fillParams } from './navigation';
 import { prefetchRoute, policyFor, whenInView } from './prefetch';
 
 class PdxLink extends HTMLElement {
-    private _dispose: (() => void) | null = null;
-    private _unwatch: (() => void) | null = null;
-    private _prefetchDone = false;
-    private _params: Record<string, string | number> | undefined;
+    #dispose: (() => void) | null = null;
+    #unwatch: (() => void) | null = null;
+    #prefetchDone = false;
+    #params: Record<string, string | number> | undefined;
 
     static get observedAttributes() { return ['to', 'params', 'active-class', 'exact']; }
 
@@ -54,16 +54,16 @@ class PdxLink extends HTMLElement {
      * `params='{"id":42}'` the attribute. The link points at the filled URL — the href a middle
      * click opens, the path it is active on — and the editor checks both against the app's routes.
      */
-    get params(): Record<string, string | number> | undefined { return this._params; }
+    get params(): Record<string, string | number> | undefined { return this.#params; }
     set params(value: Record<string, string | number> | undefined) {
-        this._params = value ?? undefined;
-        this._retarget();
+        this.#params = value ?? undefined;
+        this.#retarget();
     }
 
     /** Where the link goes: `to` with its params filled in. */
-    private _target(): string {
+    #target(): string {
         const to = this.getAttribute('to') ?? '';
-        return this._params ? fillParams(to, this._params) : to;
+        return this.#params ? fillParams(to, this.#params) : to;
     }
 
     get exact(): boolean { return this.hasAttribute('exact'); }
@@ -88,13 +88,13 @@ class PdxLink extends HTMLElement {
         // Render as <a> for a11y if not already wrapped
         if (!this.querySelector('a')) {
             const a = document.createElement('a');
-            a.href = sanitizeUrl(this._target()) ?? '#';
+            a.href = sanitizeUrl(this.#target()) ?? '#';
             while (this.firstChild) a.appendChild(this.firstChild);
             this.appendChild(a);
             this.style.display = 'contents';
         }
 
-        this.addEventListener('click', this._onClick);
+        this.addEventListener('click', this.#onClick);
 
         // The three signals that a navigation is about to happen. Hover is the obvious
         // one, focus is the keyboard's, and `pointerdown` is the only one a touch device gives —
@@ -105,32 +105,32 @@ class PdxLink extends HTMLElement {
         // the attribute is kept as a local override — `prefetch="never"` on a link the page draws
         // a hundred times, or one nobody is expected to follow.
         if (this.getAttribute('prefetch') !== 'never') {
-            this.addEventListener('pointerenter', this._onPrefetchSignal);
-            this.addEventListener('focusin', this._onPrefetchSignal);
-            this.addEventListener('pointerdown', this._onPrefetchSignal);
-            this._applyPrefetchPolicy();
+            this.addEventListener('pointerenter', this.#onPrefetchSignal);
+            this.addEventListener('focusin', this.#onPrefetchSignal);
+            this.addEventListener('pointerdown', this.#onPrefetchSignal);
+            this.#applyPrefetchPolicy();
         }
 
         // Active class tracking. The effect follows the PATH; `attributeChangedCallback` follows
         // `to`, because a template binding writes it after the element is connected and on a deep
         // link the path never moves afterwards — the link a visitor arrived at would never be marked.
         if (this.getAttribute('active-class')) {
-            this._dispose = effect(() => {
+            this.#dispose = effect(() => {
                 currentPath();
-                this._applyActiveClass();
+                this.#applyActiveClass();
             });
         }
     }
 
     disconnectedCallback() {
-        this.removeEventListener('click', this._onClick);
-        this.removeEventListener('pointerenter', this._onPrefetchSignal);
-        this.removeEventListener('focusin', this._onPrefetchSignal);
-        this.removeEventListener('pointerdown', this._onPrefetchSignal);
-        this._unwatch?.();
-        this._unwatch = null;
-        this._dispose?.();
-        this._dispose = null;
+        this.removeEventListener('click', this.#onClick);
+        this.removeEventListener('pointerenter', this.#onPrefetchSignal);
+        this.removeEventListener('focusin', this.#onPrefetchSignal);
+        this.removeEventListener('pointerdown', this.#onPrefetchSignal);
+        this.#unwatch?.();
+        this.#unwatch = null;
+        this.#dispose?.();
+        this.#dispose = null;
     }
 
     /**
@@ -141,15 +141,15 @@ class PdxLink extends HTMLElement {
      * scrolls to it. Run at connect time AND when `to` changes: a bound `:to` is written after the
      * element connects, and read only at connect time the policy was always `hover`.
      */
-    private _applyPrefetchPolicy(): void {
-        this._unwatch?.();
-        this._unwatch = null;
-        if (!this.isConnected || this._prefetchDone || this.getAttribute('prefetch') === 'never') return;
-        const policy = policyFor(sanitizeUrl(this._target()) ?? '');
-        if (policy === 'eager') this._onPrefetchSignal();
+    #applyPrefetchPolicy(): void {
+        this.#unwatch?.();
+        this.#unwatch = null;
+        if (!this.isConnected || this.#prefetchDone || this.getAttribute('prefetch') === 'never') return;
+        const policy = policyFor(sanitizeUrl(this.#target()) ?? '');
+        if (policy === 'eager') this.#onPrefetchSignal();
         // The anchor, not this element: the host is `display: contents`, has no box, and an
         // IntersectionObserver never reports it as intersecting.
-        else if (policy === 'viewport') this._unwatch = whenInView(this.querySelector('a') ?? this, this._onPrefetchSignal);
+        else if (policy === 'viewport') this.#unwatch = whenInView(this.querySelector('a') ?? this, this.#onPrefetchSignal);
     }
 
     /**
@@ -157,11 +157,11 @@ class PdxLink extends HTMLElement {
      *
      * Boundary-aware: '/dash' must NOT light up on '/dashboard'.
      */
-    private _applyActiveClass(): void {
+    #applyActiveClass(): void {
         const activeClass = this.getAttribute('active-class');
         if (!activeClass) return;
         const current = currentPath();
-        const to = this._target();
+        const to = this.#target();
         const isActive = this.hasAttribute('exact')
             ? current === to
             : current === to || current.startsWith(to.endsWith('/') ? to : to + '/');
@@ -177,28 +177,28 @@ class PdxLink extends HTMLElement {
 
     attributeChangedCallback(name: string) {
         // `exact` changes what the active state MEANS, so it re-applies it too.
-        if (name === 'exact') this._applyActiveClass();
+        if (name === 'exact') this.#applyActiveClass();
         if (name === 'params') {
             const raw = this.getAttribute('params');
-            this._params = raw ? parseParams(raw) : undefined;
-            this._retarget();
+            this.#params = raw ? parseParams(raw) : undefined;
+            this.#retarget();
         }
-        if (name === 'to') this._retarget();
+        if (name === 'to') this.#retarget();
     }
 
     /** The target changed — `to` or its params: the href, the active state and the prefetch follow. */
-    private _retarget(): void {
+    #retarget(): void {
         const a = this.querySelector('a');
-        if (a) a.href = sanitizeUrl(this._target()) ?? '#';
+        if (a) a.href = sanitizeUrl(this.#target()) ?? '#';
         // And the active state, which cannot be left to the effect above: that one re-runs on
         // a navigation, and a link told where it points AFTER it is connected — every `:to`
         // binding — sees no navigation on the page it was rendered into.
-        this._applyActiveClass();
+        this.#applyActiveClass();
         // And the prefetch policy, for the same reason: the route is known only now.
-        this._applyPrefetchPolicy();
+        this.#applyPrefetchPolicy();
     }
 
-    private _onClick = (e: Event) => {
+    #onClick = (e: Event) => {
         const me = e as MouseEvent;
         // Allow ctrl/meta click for open-in-new-tab
         if (me.ctrlKey || me.metaKey || me.shiftKey || me.altKey) return;
@@ -206,7 +206,7 @@ class PdxLink extends HTMLElement {
         e.preventDefault();
         if (!this.getAttribute('to')) return;
         // The filled URL, already resolved: the router matches it like any other.
-        navigate.url(this._target());
+        navigate.url(this.#target());
     };
 
     /**
@@ -217,13 +217,13 @@ class PdxLink extends HTMLElement {
      * the route's JavaScript. `prefetchRoute` calls the route's own `import()` instead, and the
      * module cache makes the load on the click a no-op.
      */
-    private _onPrefetchSignal = () => {
-        if (this._prefetchDone) return;
-        const safe = sanitizeUrl(this._target());
+    #onPrefetchSignal = () => {
+        if (this.#prefetchDone) return;
+        const safe = sanitizeUrl(this.#target());
         if (!safe) return;
         // Only mark it done once something was actually started: a route whose table has not
         // landed yet must still be prefetchable on the next hover.
-        if (prefetchRoute(safe)) this._prefetchDone = true;
+        if (prefetchRoute(safe)) this.#prefetchDone = true;
     };
 }
 

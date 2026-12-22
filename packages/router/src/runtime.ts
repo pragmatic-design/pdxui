@@ -10,12 +10,13 @@
 import { DEV, setDevtoolsRouteSource, recordDevtoolsNavigation, setDevtoolsMapSource, setDevtoolsLoaderSource } from '@pdxui/core';
 import { saveScrollPosition as saveScroll, setLocationSource, setNavigator } from '@pdxui/core';
 import { compileMatcher } from './matcher';
+import { resetLoaderPrefetch } from './loader-prefetch';
 import { clearLoaders } from './loaders';
 import { forgetKeptResults } from './loader-cache';
 import { installRouteTable, toRouteConfig } from './route-table';
 import { isBrowser, _path, _params, _query, _route, _navError, _state, _loaderState, _loaderError, _loaderStale, _loaderData } from './state';
-import { isWritingUrl, writeUrl, primaryOutlet } from './address';
-import { config, handleNavigation, stripBase, onAfterNavigate, guardAnswer, navigate } from './navigation';
+import { isWritingUrl, writeUrl, setQueryNavigation, primaryOutlet } from './address';
+import { config, cancelNavigation, handleNavigation, stripBase, onAfterNavigate, guardAnswer, navigate } from './navigation';
 import { routeMap } from './devtools-map';
 import type { RouteConfig, RouterOptions, RouteTable } from './types';
 
@@ -72,6 +73,15 @@ export function createRouter(routes: RouteConfig[], options?: string | RouterOpt
 
     if (!isBrowser) return;
     _routerCleanup = listen();
+    // History writes are guarded against re-entry. Resolve a changed loader query
+    // explicitly on both history backends, committing only after the before-hooks.
+    setQueryNavigation((url, commit) => {
+        const path = stripBase(url.pathname);
+        const route = config.matcher.match(path)?.route;
+        if (!route || !config.matcher.chain(route).some(level => level.loader)) return false;
+        void handleNavigation(path + url.search, false, 0, target => commit(config.basePath + target + url.hash));
+        return true;
+    });
     handleNavigation(stripBase(location.pathname));
 }
 
@@ -110,6 +120,9 @@ export function configureRouter(options?: RouterOptions): void {
  * Call on app teardown or before re-creating the router (HMR). Idempotent.
  */
 export function destroyRouter(): void {
+    cancelNavigation();
+    setQueryNavigation(null);
+    resetLoaderPrefetch();
     _routerCleanup?.();
     _routerCleanup = null;
     // No router, no router path: core's current location is the address bar's again, and a link
@@ -156,7 +169,10 @@ function listen(): () => void {
             // A traversal is Back or Forward: the page comes back where it was left, as on
             // popstate. Resolved as a new navigation it would come back at the top.
             const isBack = e.navigationType === 'traverse';
-            e.intercept({ handler: () => handleNavigation(path, isBack) });
+            e.intercept({ handler: () => {
+                if (isBack) _state.set(history.state ?? undefined);
+                return handleNavigation(path, isBack);
+            } });
         };
         nav.addEventListener('navigate', onNavigate);
         return () => nav.removeEventListener('navigate', onNavigate);

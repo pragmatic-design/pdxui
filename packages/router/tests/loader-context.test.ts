@@ -146,6 +146,30 @@ describe('a loader receives its context', () => {
         vi.useRealTimers();
     });
 
+    it('prefetches a child under the current fresh parent', async () => {
+        const seen: unknown[] = [];
+        createRouter([
+            { path: '/', component: page('home') },
+            { path: '/tickets/:id', component: page('ticket'), hasOutlet: true, loaderStaleTime: 30000,
+                loader: async ctx => ctx.params.id },
+            { path: '/tickets/:id/notes', component: page('notes'),
+                loader: async () => { seen.push(loaderData('/tickets/:id')); return []; } },
+        ]);
+        await tick();
+        navigate('/tickets/1');
+        await settle();
+        prefetchRoute('/tickets/1/notes');
+        await settle();
+        expect(seen).toEqual(['1']);
+        navigate('/tickets/1/notes');
+        await settle();
+        expect(seen).toEqual(['1']);
+        prefetchRoute('/tickets/2/notes');
+        await settle();
+        expect(loaderData('/tickets/:id')).toBe('1');
+        expect(seen).toEqual(['1']);
+    });
+
     it("a child level's loader reads its parent's data, which is published first", async () => {
         let parentSeen: unknown = 'not read';
         createRouter([

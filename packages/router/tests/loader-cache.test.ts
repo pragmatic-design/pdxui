@@ -16,7 +16,7 @@ import {
 } from '../src/runtime';
 import type { LoaderContext } from '../src/runtime';
 import { prefetchRoute, resetPrefetch } from '../src/prefetch';
-import { resetLoaderPrefetch } from '../src/loader-prefetch';
+import { prefetchLoaderCall, resetLoaderPrefetch, parseLoaderQuery } from '../src/loader-prefetch';
 import { resetLoadQueue } from '../../core/src/renderer/load-queue';
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
@@ -139,6 +139,76 @@ describe('a level entered again', () => {
 });
 
 describe('a prefetched result', () => {
+    it('does not publish an aborted navigation after destroy', async () => {
+        let finish!: () => void;
+        createRouter([
+            { path: '/', component: page('home') },
+            { path: '/slow', component: page('slow'), loader: () => new Promise<void>(r => { finish = r; }) },
+        ]);
+        navigate('/slow');
+        await tick();
+        destroyRouter();
+        finish();
+        await settle();
+        expect(currentRoute()?.path).not.toBe('/slow');
+    });
+
+    it.each(['invalidated', 'destroyed', 'fresh'])('only reuses a valid result (%s)', async mode => {
+        let calls = 0;
+        const routes = [
+            { path: '/', component: page('home') },
+            { path: '/list', component: page('list'), loaderStaleTime: 30_000, loader: async () => ++calls },
+        ];
+        createRouter(routes);
+        prefetchRoute('/list');
+        await settle();
+        expect(calls).toBe(1);
+        if (mode === 'invalidated') invalidate(['loader:/list']);
+        if (mode === 'destroyed') { destroyRouter(); createRouter(routes); }
+        if (mode === 'fresh') { now += 11_000; prefetchRoute('/list'); await settle(); }
+        navigate('/list');
+        await settle();
+        expect(calls).toBe(mode === 'fresh' ? 1 : 2);
+    });
+
+    it('discards late results of replaced calls and releases unrelated expired keys', async () => {
+        let finish!: (value: string) => void;
+        const kept: unknown[] = [];
+        const signals: AbortSignal[] = [];
+        prefetchLoaderCall('a', () => new Promise<string>(r => { finish = r; }), v => kept.push(v));
+        prefetchLoaderCall('b', signal => signals.push(signal));
+        await tick();
+        now += 11_000;
+        prefetchLoaderCall('a', () => 'new', v => kept.push(v));
+        await tick();
+        finish('old');
+        await tick();
+        expect(kept).toEqual(['new']);
+        expect(signals[0].aborted).toBe(true);
+    });
+
+    it('parses repeated query names in order, even names shared with Object', () => {
+        expect(parseLoaderQuery('?constructor=a&constructor=b&id=0')).toEqual({ constructor: ['a', 'b'], id: '0' });
+    });
+
+    it.each(['prefetch', 'stale'])('loads a child with the target parent during %s', async mode => {
+        let calls = 0;
+        const parent = '/tickets/:id';
+        const child = parent + '/notes';
+        createRouter([
+            { path: '/', component: page('home') },
+            { path: parent, hasOutlet: true, component: page('ticket'), loader: async () => ++calls },
+            { path: child, component: page('notes'), loader: async () => 'notes ' + loaderData(parent) },
+        ]);
+        navigate('/tickets/1');
+        await settle();
+        if (mode === 'stale') navigate('/');
+        else prefetchRoute('/tickets/2/notes');
+        await settle();
+        navigate(mode === 'stale' ? '/tickets/1/notes' : '/tickets/2/notes');
+        await settle();
+        expect(loaderData(child)).toBe('notes ' + loaderData(parent));
+    });
     it('enters the cache under the same key: a navigation within staleTime runs nothing more', async () => {
         let calls = 0;
         createRouter([

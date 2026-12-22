@@ -117,6 +117,25 @@ describe('a navigation to a route with a loader', () => {
         expect(currentRoute()?.path).toBe('/tickets/:id/notes');
     });
 
+    it('starts the child on parent data while the parent chunk is pending', async () => {
+        const chunk = deferred();
+        const child = vi.fn(async () => 'notes');
+        installRouteTable({ routes: [], pageModules: { '/tickets/:id': () => chunk.promise } });
+        createRouter([
+            { path: '/', component: page('home') },
+            { path: '/tickets/:id', component: page('ticket'), hasOutlet: true, loader: async () => 'ticket' },
+            { path: '/tickets/:id/notes', component: page('notes'), loader: child },
+        ]);
+        await tick();
+        navigate('/tickets/1/notes');
+        await tick();
+        expect(child).toHaveBeenCalledOnce();
+        expect(currentRoute()?.path).toBe('/');
+        chunk.resolve({});
+        await tick();
+        expect(currentRoute()?.path).toBe('/tickets/:id/notes');
+    });
+
     it('control — a route with no loader still resolves in the same task', async () => {
         installRouteTable({ routes: [], pageModules: { '/plain': () => Promise.resolve({}) } });
         createRouter([{ path: '/', component: page('home') }, { path: '/plain', component: page('plain') }]);

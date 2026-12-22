@@ -189,10 +189,7 @@ function go(resolved: string, state?: NavigationState): void {
     // too, but only AFTER navigate has written the address bar. Checked on `resolved`, i.e. on
     // what pushState will receive.
     if (!isRouterTarget(resolved)) {
-        console.warn(
-            `[pdx-router] Refused to navigate to "${resolved}": a router target must be a path `
-            + `inside this origin. Use location.href for an external destination.`,
-        );
+        refuse('to navigate', resolved);
         return;
     }
 
@@ -218,6 +215,12 @@ let _navSeq = 0;
 /** The last navigation that ended while it was still the current one: equal to `_navSeq` when none is in flight. */
 let _navEnded = 0;
 
+/** Invalidate deferred guards, before-hooks and loaders when the router goes away. */
+export function cancelNavigation(): void {
+    _navEnded = ++_navSeq;
+    _navTarget.set(null);
+}
+
 /** Whether a navigation is under way: started, and neither published, refused, denied nor failed yet. */
 export function navigationInFlight(): boolean {
     return _navEnded !== _navSeq;
@@ -237,7 +240,8 @@ function redirectFor(path: string): string | undefined {
 }
 
 function refuse(source: string, target: string): void {
-    console.warn(`[pdx-router] Refused ${source} to "${target}": a router target must be a path inside this origin.`);
+    const hint = source === 'to navigate' ? ' Use location.href for an external destination.' : '';
+    console.warn(`[pdx-router] Refused ${source} to "${target}": a router target must be a path inside this origin.${hint}`);
 }
 
 /**
@@ -277,10 +281,7 @@ async function resolveNavigation(navId: number, fullPath: string, isBack: boolea
     // hand `replaceState` a target it cannot use. All four are developer-authored, so this is
     // defence in depth, not an open redirect; redirects are not exempt.
     if (!isRouterTarget(fullPath)) {
-        console.warn(
-            `[pdx-router] Refused to navigate to "${fullPath}": a router target must be a path inside `
-            + `this origin. Use location.href for an external destination.`,
-        );
+        refuse('to navigate', fullPath);
         return;
     }
     // Redirect loop protection
@@ -399,7 +400,7 @@ async function resolveNavigation(navId: number, fullPath: string, isBack: boolea
     const plan = planLoaders(chain, params, search);
     if (plan.pending.length > 0) {
         const outcome = await runLoaders(plan.pending, isCurrent, { chunks, params, search });
-        if (outcome.kind === 'superseded') return;
+        if (!isCurrent() || outcome.kind === 'superseded') return;
         // A loader's outcome (#147). The address already says `path` — the commit ran when the
         // hooks accepted — so a redirect replaces that entry, unless the loader asked to keep it.
         if (outcome.kind === 'redirect') {

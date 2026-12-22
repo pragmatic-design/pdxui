@@ -19,8 +19,9 @@
 import { queuePrefetch, takePrefetch, cancelPrefetches } from '@pdxui/core';
 import { routeTable, pageModule } from './active';
 import { config, chainAllowed } from './navigation';
-import { loaderIdentity, parseLoaderQuery, prefetchLoaderCall } from './loader-prefetch';
-import { keepResult } from './loader-cache';
+import { loaderIdentity, parseLoaderQuery, prefetchGeneration, prefetchLoaderCall } from './loader-prefetch';
+import { keptResult, keepResult } from './loader-cache';
+import { hasPublishedLoader } from './loaders';
 import { coerceParams } from './matcher';
 import { isBrowser } from './state';
 
@@ -201,13 +202,24 @@ async function prefetchData(url: string): Promise<boolean> {
     const search = url.indexOf('?') >= 0 ? url.slice(url.indexOf('?')) : '';
     const match = config.matcher.match(path);
     if (!match?.route.loader || match.route.redirect) return false;
-    const loader = match.route.loader;
-    if (!await chainAllowed(config.matcher.chain(match.route))) return false;
-    // The same context a navigation gives the loader (#505), with the prefetch's own signal.
-    const params = coerceParams(match.route.path, match.params);
-    const query = parseLoaderQuery(search);
-    const identity = loaderIdentity(match.route.path, match.params, search);
-    // The result enters the router's cache under the same key (#148), as a navigation's would.
-    return prefetchLoaderCall(identity, (signal) => loader({ params, query, signal }),
-        (result) => keepResult(match.route, identity, result));
+    const chain = config.matcher.chain(match.route);
+    const generation = prefetchGeneration();
+    if (!await chainAllowed(chain) || generation !== prefetchGeneration()) return false;
+    // Skip only fresh levels whose data the child can actually see. A cache entry
+    // for a different visit is not a reason to run a child against the current page.
+    for (const level of chain) {
+        const loader = level.loader;
+        if (!loader) continue;
+        const identity = loaderIdentity(level.path, match.params, search);
+        const kept = keptResult(identity);
+        if (kept?.fresh) {
+            if (!hasPublishedLoader(level.path, identity, kept.data)) return false;
+            continue;
+        }
+        const params = coerceParams(level.path, match.params);
+        const query = parseLoaderQuery(search);
+        return prefetchLoaderCall(identity, (signal) => loader({ params, query, signal }),
+            result => keepResult(level, identity, result), () => !!keptResult(identity));
+    }
+    return false;
 }
