@@ -195,6 +195,23 @@ describe('how an app is entered and built', () => {
         expect(home).toContain('<h1>Home</h1>');
     }, 180_000);
 
+    it('installs the server DOM before a shared chunk evaluates PdxElement', async () => {
+        const compiler = join(__dirname, '..', '..', 'compiler', 'src', 'index.ts').replace(/\\/g, '/');
+        const split = app('split', {
+            ...FILES,
+            'vite.config.mjs': `import { pdx } from '${compiler}';
+                export default {
+                    plugins: [pdx({ devtools: false, hydrate: true })],
+                    build: { rollupOptions: { output: {
+                        manualChunks(id) { if (id.endsWith('/component/element.ts')) return 'shared-element'; }
+                    } } }
+                };`,
+        });
+        roots.push(split);
+        await buildSsg(split, resolveConfig({}, split), join(split, 'dist'), false);
+        expect(readFileSync(join(split, 'dist', 'index.html'), 'utf-8')).toContain('<p class="card"><!--pdx-->first<!--/pdx--></p>');
+    }, 180_000);
+
     it('builds with the config it is handed, beside the one the app builds its client with', async () => {
         const compiler = join(__dirname, '..', '..', 'compiler', 'src', 'index.ts').replace(/\\/g, '/');
         const variant = app('variant', {
