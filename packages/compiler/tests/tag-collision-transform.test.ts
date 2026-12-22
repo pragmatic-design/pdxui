@@ -1,7 +1,7 @@
 // Two .pdx files that derive the same tag stop the build (PDX_TAG_COLLISION): the plugin reads the tag
 // each compiled module defines, and the second file to define one already defined throws. The tag is
 // read from the compiled call, so this is what says the plugin still finds it when the call changes
-// shape (#1246: `defineComponent('app-card', …)`).
+// shape (#1246: `__view('app-card', …)`).
 
 import { describe, it, expect, afterEach } from 'vitest';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
@@ -32,7 +32,7 @@ describe('PDX_TAG_COLLISION from the plugin\'s transform', () => {
 
     it('a second file that defines the same tag throws, naming the first', () => {
         const run = plugin();
-        expect(run('src/a/card.pdx').code).toContain("defineComponent('app-card'");
+        expect(run('src/a/card.pdx').code).toContain("__view('app-card'");
         expect(() => run('src/b/card.pdx')).toThrow(/PDX_TAG_COLLISION: "app-card" is already registered by/);
     });
 

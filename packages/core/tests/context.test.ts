@@ -49,6 +49,18 @@ describe('provide/inject', () => {
     });
 });
 
+it('a stale cleanup cannot withdraw a later provider of the same value', () => {
+    const key = context<number>('replaced');
+    const host = document.createElement('div');
+    const child = host.appendChild(document.createElement('span'));
+    const first = provide(key, 1, host);
+    const second = provide(key, 1, host);
+    first();
+    expect(inject(key, child, undefined)).toBe(1);
+    second();
+    expect(inject(key, child, undefined)).toBeUndefined();
+});
+
 // inject has to cross the shadow boundaries
 
 describe('inject through the Shadow DOM', () => {

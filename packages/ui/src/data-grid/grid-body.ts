@@ -8,7 +8,7 @@ import { renderExpandCell, renderDetailRow } from './grid-detail';
 import { renderCellNode, renderActions } from './grid-cell';
 import { t } from './grid-i18n';
 import { startCellEdit, createDefaultEditor, startRowEdit, commitRowEdit, cancelRowEdit, deleteRow, openEditDialog, appendCellEditor, commitOnPointerOutside } from './grid-edit';
-import { recordRow, onActivate, onDoubleActivate } from './grid-delegate';
+import { recordRow, retainRow, onActivate, onDoubleActivate } from './grid-delegate';
 import { decorateTreeCell, applyTreeRowAria } from './grid-tree';
 
 export function renderRows(
@@ -18,166 +18,27 @@ export function renderRows(
     cols: AnyColumn[],
     /** If true, don't clear the container (used by grouping to append after group header). */
     append = false,
+    reuse = false,
 ): void {
-    if (!append) container.innerHTML = '';
+    // Reconcile plain data changes only. A detail, a tree or an editor can
+    // change the row structure independently of the row object.
+    const retain = reuse && !append && !gc.isExpandable() && !gc.tree && gc.editMode() === 'none';
+    let cursor = retain ? container.firstElementChild : null;
+    if (!append && !retain) container.innerHTML = '';
     const visibleCols = cols.filter(c => c.visible);
     const idFieldName = gc.getIdField();
 
     for (let i = 0; i < rows.length; i++) {
         const row = rows[i];
-        const rowEl = document.createElement('div');
-        rowEl.className = 'pdx-dg-row';
-        rowEl.dataset.part = 'row';
-        // The consumer's own mark on the row. Before the selection and the drag
-        // classes, so a `pdx-dg-row-selected` still wins where they overlap.
-        const rowClass = gc.getRowClass?.(row, i);
-        if (rowClass) rowEl.classList.add(...rowClass.split(' ').filter(Boolean));
-        rowEl.setAttribute('role', 'row');
-        rowEl.setAttribute('data-row-index', String(i));
-        // A row of the grid's data source is data repetition, which `__PDX_DEVTOOLS__.outline()`
-        // summarises (#271). Development only, as core's `@for` marker.
-        if (DEV) rowEl.setAttribute('data-pdx-item', '');
+        const old = cursor;
+        if (old) {
+            cursor = old.nextElementSibling;
+            if (retainRow(old, rows, i, idFieldName, visibleCols)) continue;
+        }
         const rowId = row[idFieldName];
-        if (rowId != null) rowEl.setAttribute('data-row-id', String(rowId));
-        // Its click, its checkbox and its drag are the body's listeners (grid-delegate.ts).
-        recordRow(rowEl, { row, index: i, id: rowId, rows });
-
-        // Drag-to-reorder (opt-in via `row-reorder`; non-virtual grids): the body handles the drag.
-        if (gc.isRowReorder()) {
-            rowEl.setAttribute('draggable', 'true');
-            rowEl.classList.add('pdx-dg-row-draggable');
-        }
-
-        // A tree row's level, place and open state (#1670).
-        const treeRow = gc.tree?.info.get(rowId);
-        if (treeRow) applyTreeRowAria(rowEl, treeRow);
-
-        // Selection highlight, and the state a screen reader reads
-        if (gc.getSelectionMode() !== 'none') {
-            const selected = gc.selectedIds.has(rowId);
-            if (selected) rowEl.classList.add('pdx-dg-row-selected');
-            rowEl.setAttribute('aria-selected', String(selected));
-        }
-
-        // Expand chevron cell (before checkbox)
-        if (gc.isExpandable()) {
-            rowEl.appendChild(renderExpandCell(gc, rowId));
-        }
-
-        // Selection cell: a radio under single selection, a checkbox under multiple (#1526).
-        if (gc.getSelectionMode() !== 'none') rowEl.appendChild(selectionCell(gc, rowId, i));
-
-        for (const col of visibleCols) {
-            const td = document.createElement('div');
-            td.className = 'pdx-dg-td';
-            td.dataset.part = 'cell';
-            if (col.def.command) td.classList.add('pdx-dg-td-command');
-            applyColAlign(td, col);
-            applyColSize(td, col);
-            td.setAttribute('role', 'gridcell');
-            td.setAttribute('data-field', col.field);
-            // What a card draws before the value, where no header is in view (#1614).
-            td.setAttribute('data-label', col.header);
-
-            let value: unknown;
-            if (col.def.compute) {
-                value = col.def.compute(row);
-            } else {
-                value = getFieldValue(row, col.field);
-            }
-
-            const isEditMode = gc.editMode() !== 'none';
-            // A pinned row's edit (#1809) is not this row's, whatever id the two share.
-            const isCellEditing = !gc.editingCell?.pinned && gc.editingCell?.rowId === rowId && gc.editingCell?.field === col.field;
-            const isRowEditing = gc.editingRowId === rowId;
-            const isColEditable = col.def.editable !== false && !col.def.command && !col.def.compute;
-
-            if (isCellEditing && isColEditable) {
-                // Cell edit mode — show editor for this cell
-                appendCellEditor(gc, td, row, col, value);
-            } else if (isRowEditing && isColEditable) {
-                // Row edit mode — all editable cells become editors
-                const fieldObj = gc.editForm ? formField(gc.editForm, col.field) : undefined;
-                td.appendChild(createDefaultEditor(col, value,
-                    (val) => { fieldObj?.onChange(val); },
-                    () => { commitRowEdit(gc); },
-                    () => { cancelRowEdit(gc); },
-                ));
-                td.classList.add('pdx-dg-cell-editing');
-            } else if (isRowEditing && col.def.command) {
-                // Command column during row edit — show Save/Cancel
-                const actions = document.createElement('div');
-                actions.className = 'pdx-dg-edit-actions';
-                const saveBtn = document.createElement('pdx-button');
-                saveBtn.setAttribute('size', 'xs');
-                saveBtn.setAttribute('variant', 'primary');
-                saveBtn.textContent = t('edit.save');
-                onActivate(saveBtn, () => commitRowEdit(gc));
-                const cancelBtn = document.createElement('pdx-button');
-                cancelBtn.setAttribute('size', 'xs');
-                cancelBtn.setAttribute('variant', 'ghost');
-                cancelBtn.textContent = t('edit.cancel');
-                onActivate(cancelBtn, () => cancelRowEdit(gc));
-                actions.appendChild(saveBtn);
-                actions.appendChild(cancelBtn);
-                td.appendChild(actions);
-            } else {
-                // Display mode — use batch value if dirty, else original
-                let displayValue = value;
-                if (gc.editMode() === 'batch' && gc.batchChanges.has(rowId)) {
-                    const changes = gc.batchChanges.get(rowId);
-                    if (changes && col.field in changes) displayValue = changes[col.field];
-                }
-
-                // Normal display — a boolean shows its check or cross mark (read-only)
-                const custom = gc.customCell(row, col, displayValue, i);
-                td.appendChild(custom ?? renderCellNode(displayValue, col, row));
-
-                // Double-click to start cell edit (all editable types including boolean)
-                if (isEditMode && isColEditable && (gc.editMode() === 'cell' || gc.editMode() === 'batch')) {
-                    onDoubleActivate(td, () => {
-                        startCellEdit(gc, rowId, col.field, displayValue);
-                        gc.forceUpdate();
-                    });
-                    td.style.cursor = 'cell';
-                }
-
-                // Command column: auto-render Edit/Delete when the page drew nothing there, and editable.
-                // The quiet icon pair of an actions() cell, not two filled buttons down every row (#1527).
-                if (col.def.command && isEditMode && !custom) {
-                    const actions = renderActions([
-                        { icon: 'pencil', label: t('edit.edit'), onClick: () => {
-                            if (gc.editMode() === 'dialog') openEditDialog(gc, rowId);
-                            else startRowEdit(gc, rowId);
-                        } },
-                        { icon: 'trash', label: t('edit.delete'), tone: 'danger', onClick: () => deleteRow(gc, rowId) },
-                    ], row);
-                    actions.classList.add('pdx-dg-edit-actions');
-                    td.appendChild(actions);
-                }
-            }
-
-            // Batch mode: highlight dirty cells
-            if (gc.editMode() === 'batch' && gc.batchChanges.has(rowId)) {
-                const changes = gc.batchChanges.get(rowId);
-                if (changes && col.field in changes) {
-                    td.classList.add('pdx-dg-cell-dirty');
-                }
-            }
-
-            if (col.def.cellClass) {
-                const cls = typeof col.def.cellClass === 'function'
-                    ? col.def.cellClass(value, row)
-                    : col.def.cellClass;
-                if (cls) td.classList.add(...cls.split(' '));
-            }
-
-            if (treeRow && col.field === gc.tree!.column) decorateTreeCell(gc, td, treeRow);
-
-            rowEl.appendChild(td);
-        }
-
-        container.appendChild(rowEl);
+        const rowEl = renderRow(gc, rows, i, rowId, visibleCols);
+        if (old) old.replaceWith(rowEl);
+        else container.appendChild(rowEl);
 
         // Detail row (expanded)
         if (gc.isExpandable()) {
@@ -186,8 +47,178 @@ export function renderRows(
         }
     }
 
+    while (cursor) {
+        const next = cursor.nextElementSibling;
+        cursor.remove();
+        cursor = next;
+    }
+
     // Click ANYWHERE outside editing cell → commit and exit edit. A pinned row's cell is not in the
     // body: its section listens for it (#1809).
     if (gc.editingCell && !gc.editingCell.pinned && !append) commitOnPointerOutside(gc, container);
 }
 
+/** Both bodies render the same cells. A virtual window has fixed-height rows,
+ * without the paged body's detail, editing and drag controls. */
+export function renderRow(
+    gc: GridContext,
+    rows: Record<string, unknown>[],
+    i: number,
+    rowId: unknown,
+    visibleCols: AnyColumn[],
+    virtual = false,
+): HTMLElement {
+    const row = rows[i];
+    const rowEl = document.createElement('div');
+    rowEl.className = 'pdx-dg-row';
+    rowEl.dataset.part = 'row';
+    // The consumer's own mark on the row. Before the selection and the drag
+    // classes, so a `pdx-dg-row-selected` still wins where they overlap.
+    const rowClass = gc.getRowClass?.(row, i);
+    if (rowClass) rowEl.classList.add(...rowClass.split(' ').filter(Boolean));
+    rowEl.setAttribute('role', 'row');
+    rowEl.setAttribute('data-row-index', String(i));
+    // A row of the grid's data source is data repetition, which `__PDX_DEVTOOLS__.outline()`
+    // summarises (#271). Development only, as core's `@for` marker.
+    if (DEV) rowEl.setAttribute('data-pdx-item', '');
+    if (rowId != null) rowEl.setAttribute('data-row-id', String(rowId));
+    // Its click, its checkbox and its drag are the body's listeners (grid-delegate.ts).
+    recordRow(rowEl, { row, index: i, id: rowId, rows });
+
+    // Drag-to-reorder (opt-in via `row-reorder`; non-virtual grids): the body handles the drag.
+    if (!virtual && gc.isRowReorder()) {
+        rowEl.setAttribute('draggable', 'true');
+        rowEl.classList.add('pdx-dg-row-draggable');
+    }
+
+    // A tree row's level, place and open state (#1670).
+    const treeRow = virtual ? undefined : gc.tree?.info.get(rowId);
+    if (treeRow) applyTreeRowAria(rowEl, treeRow);
+
+    // Selection highlight, and the state a screen reader reads
+    if (gc.getSelectionMode() !== 'none') {
+        const selected = gc.selectedIds.has(rowId);
+        if (selected) rowEl.classList.add('pdx-dg-row-selected');
+        rowEl.setAttribute('aria-selected', String(selected));
+    }
+
+    // Expand chevron cell (before checkbox)
+    if (!virtual && gc.isExpandable()) {
+        rowEl.appendChild(renderExpandCell(gc, rowId));
+    }
+
+    // Selection cell: a radio under single selection, a checkbox under multiple (#1526).
+    if (gc.getSelectionMode() !== 'none') rowEl.appendChild(selectionCell(gc, rowId, i));
+
+    for (const col of visibleCols) {
+        const td = document.createElement('div');
+        td.className = 'pdx-dg-td';
+        td.dataset.part = 'cell';
+        if (col.def.command) td.classList.add('pdx-dg-td-command');
+        applyColAlign(td, col);
+        applyColSize(td, col);
+        td.setAttribute('role', 'gridcell');
+        td.setAttribute('data-field', col.field);
+        // What a card draws before the value, where no header is in view (#1614).
+        td.setAttribute('data-label', col.header);
+
+        let value: unknown;
+        if (col.def.compute) {
+            value = col.def.compute(row);
+        } else {
+            value = getFieldValue(row, col.field);
+        }
+
+        const isEditMode = !virtual && gc.editMode() !== 'none';
+        // A pinned row's edit (#1809) is not this row's, whatever id the two share.
+        const isCellEditing = !virtual && !gc.editingCell?.pinned && gc.editingCell?.rowId === rowId && gc.editingCell?.field === col.field;
+        const isRowEditing = !virtual && gc.editingRowId === rowId;
+        const isColEditable = col.def.editable !== false && !col.def.command && !col.def.compute;
+
+        if (isCellEditing && isColEditable) {
+            // Cell edit mode — show editor for this cell
+            appendCellEditor(gc, td, row, col, value);
+        } else if (isRowEditing && isColEditable) {
+            // Row edit mode — all editable cells become editors
+            const fieldObj = gc.editForm ? formField(gc.editForm, col.field) : undefined;
+            td.appendChild(createDefaultEditor(col, value,
+                (val) => { fieldObj?.onChange(val); },
+                () => { commitRowEdit(gc); },
+                () => { cancelRowEdit(gc); },
+            ));
+            td.classList.add('pdx-dg-cell-editing');
+        } else if (isRowEditing && col.def.command) {
+            // Command column during row edit — show Save/Cancel
+            const actions = document.createElement('div');
+            actions.className = 'pdx-dg-edit-actions';
+            const saveBtn = document.createElement('pdx-button');
+            saveBtn.setAttribute('size', 'xs');
+            saveBtn.setAttribute('variant', 'primary');
+            saveBtn.textContent = t('edit.save');
+            onActivate(saveBtn, () => commitRowEdit(gc));
+            const cancelBtn = document.createElement('pdx-button');
+            cancelBtn.setAttribute('size', 'xs');
+            cancelBtn.setAttribute('variant', 'ghost');
+            cancelBtn.textContent = t('edit.cancel');
+            onActivate(cancelBtn, () => cancelRowEdit(gc));
+            actions.appendChild(saveBtn);
+            actions.appendChild(cancelBtn);
+            td.appendChild(actions);
+        } else {
+            // Display mode — use batch value if dirty, else original
+            let displayValue = value;
+            if (!virtual && gc.editMode() === 'batch' && gc.batchChanges.has(rowId)) {
+                const changes = gc.batchChanges.get(rowId);
+                if (changes && col.field in changes) displayValue = changes[col.field];
+            }
+
+            // Normal display — a boolean shows its check or cross mark (read-only)
+            const custom = gc.customCell(row, col, displayValue, i);
+            td.appendChild(custom ?? renderCellNode(displayValue, col, row));
+
+            // Double-click to start cell edit (all editable types including boolean)
+            if (isEditMode && isColEditable && (gc.editMode() === 'cell' || gc.editMode() === 'batch')) {
+                onDoubleActivate(td, () => {
+                    startCellEdit(gc, rowId, col.field, displayValue);
+                    gc.forceUpdate();
+                });
+                td.style.cursor = 'cell';
+            }
+
+            // Command column: auto-render Edit/Delete when the page drew nothing there, and editable.
+            // The quiet icon pair of an actions() cell, not two filled buttons down every row (#1527).
+            if (col.def.command && isEditMode && !custom) {
+                const actions = renderActions([
+                    { icon: 'pencil', label: t('edit.edit'), onClick: () => {
+                        if (gc.editMode() === 'dialog') openEditDialog(gc, rowId);
+                        else startRowEdit(gc, rowId);
+                    } },
+                    { icon: 'trash', label: t('edit.delete'), tone: 'danger', onClick: () => deleteRow(gc, rowId) },
+                ], row);
+                actions.classList.add('pdx-dg-edit-actions');
+                td.appendChild(actions);
+            }
+        }
+
+        // Batch mode: highlight dirty cells
+        if (!virtual && gc.editMode() === 'batch' && gc.batchChanges.has(rowId)) {
+            const changes = gc.batchChanges.get(rowId);
+            if (changes && col.field in changes) {
+                td.classList.add('pdx-dg-cell-dirty');
+            }
+        }
+
+        if (!virtual && col.def.cellClass) {
+            const cls = typeof col.def.cellClass === 'function'
+                ? col.def.cellClass(value, row)
+                : col.def.cellClass;
+            if (cls) td.classList.add(...cls.split(' '));
+        }
+
+        if (treeRow && col.field === gc.tree!.column) decorateTreeCell(gc, td, treeRow);
+
+        rowEl.appendChild(td);
+    }
+
+    return rowEl;
+}

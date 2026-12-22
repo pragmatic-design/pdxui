@@ -278,6 +278,10 @@ before the click. The result waits ten seconds for the navigation, under the rou
 its query — `?a=1&b=2` and `?b=2&a=1` are one call — and a route the visitor may not enter is never
 asked for its data: its guards answer first.
 
+For a nested route, the child loader can be prefetched when the matching parent data is
+fresh and already published. A cached parent that has yet to appear on the page still
+takes priority, so the child gets its parent data when it runs.
+
 ## Shared layouts: @layout
 
 A **shell around a group of pages** — a rail, a topbar, whatever every screen in a section has —
@@ -677,10 +681,10 @@ setQueryParam('filter', null);     // null removes it
 setQuery({ page: '2', sort: 'name' });   // the whole query, replacing what was there
 ```
 
-> **Do not write the URL yourself.** `history.replaceState` moves the address bar and leaves the
-> router's own state behind: `currentQuery()` keeps the old value, and so does every
-> [`@search`](/docs/router) declaration reading it. These two write the URL *and* update the signals,
-> which is the only reason to prefer them.
+A changed query updates the current history entry while preserving its state and fragment.
+The running router updates `currentQuery()` and `@search` and resolves loaders for the new query.
+A cached result may satisfy the loader. Writing the same query again leaves the navigation alone.
+Calling `history.replaceState` directly leaves the router's signals behind.
 
 Both use `replaceState`, so changing a filter does not add a history entry the Back button has to
 walk through. Reach for `navigate()` when the new query *is* a new place the user should be able to

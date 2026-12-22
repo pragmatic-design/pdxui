@@ -44,11 +44,12 @@ import type { SourceMapJSON } from './compiler/sourcemap';
 import { PluginRunner } from './plugin-system';
 import type { CompilerPlugin } from './plugin-system';
 import { landingPreloadScript, scriptHash } from './landing-preload';
-import { discoverPragmaticAliases, scanForStores, scanForRoutes, scanRouteFile, isScannedFile, injectStoreImports, injectComponentImports, routePreloadFiles, preloadTags, pageTags, isRouterSeam, injectAfterHeadOpen, shortPath, type BundleChunk } from './plugin-utils';
+import { discoverPragmaticAliases, scanForStores, scanForRoutes, scanRouteFile, isScannedFile, injectStoreImports, injectComponentImports, routePreloadFiles, preloadedFiles, preloadTags, pageTags, isRouterSeam, injectAfterHeadOpen, shortPath, type BundleChunk } from './plugin-utils';
 import { generateRouteTable, routerSeamModule, devRouteTableModule, buildSpecifier, devSpecifier, ROUTE_TABLE_ID } from './route-table';
 import { generateLoaderModule, LOADER_MODULE_PREFIX } from './loader-module';
 import { writeRouteTypes, ROUTE_TYPES_FILE } from './route-types';
 import type { ScannedRoute } from './plugin-utils';
+import { iconChunks } from './icon-chunks';
 import { ComponentResolver } from './component-resolver';
 import { runtimeClassWarnings, type ClassSheets } from './class-sheet-imports';
 import { importedInternals, checkInternalUses, viewParts, type ReadComponent } from './internal-components';
@@ -190,6 +191,23 @@ export interface PdxPluginOptions {
     hydrate?: boolean;
 }
 
+/** Resolve part declarations for both the standalone validation and generation passes of one file. */
+export function partDependencies(script: string, filename: string) {
+    const files = new Map<string, string | null>();
+    const readComponent = (path: string) => {
+        if (!files.has(path)) {
+            try { files.set(path, readFileSync(path, 'utf8')); }
+            catch { files.set(path, null); }
+        }
+        return files.get(path)!;
+    };
+    return {
+        readComponent,
+        viewParts: viewParts(script, filename, readComponent),
+        importedPartWrites: importedPartWrites(script, filename, readComponent),
+    };
+}
+
 /**
  * Vite plugin for .pdx Single File Components.
  *
@@ -220,6 +238,7 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
     // Vite's `base`, for the preload hrefs: an app served under a sub-path has to name its chunks
     // the way the browser will ask for them.
     let viteBase = '/';
+    let groupIcons = false;
     // Vite's logger, for what a build reports: the landing preload's CSP hash.
     let viteLogger: { info(msg: string): void } | undefined;
     // The root Vite resolved for this build. Set in configResolved, read by the @page/@store scan.
@@ -325,7 +344,7 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
             }
 
             // Build mode treeshake: handled per-module via transform() return value
-            // (moduleSideEffects: 'no-treeshake') — no global treeshake override needed.
+            // (moduleSideEffects: true) — no global treeshake override needed.
 
             // The target, for core (#156): under baseline-2026 the design CSS reads the behaviour
             // tokens through style queries, and setTheme stops mirroring them as attributes.
@@ -348,8 +367,9 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
             return Object.keys(result).length > 0 ? result : undefined;
         },
 
-        configResolved(resolved: { root: string; base?: string; server: { fs: { allow: string[] } }; logger?: { info(msg: string): void } }) {
+        configResolved(resolved: { build?: UserConfig['build']; root: string; base?: string; server: { fs: { allow: string[] } }; logger?: { info(msg: string): void } }) {
             viteBase = resolved.base ?? '/';
+            groupIcons = !isDevMode && !resolved.build?.lib && !resolved.build?.ssr;
             viteLogger = resolved.logger;
             viteRoot = resolved.root;
             // Dev: let the server read the @pdxui packages, IN ADDITION to what Vite allows.
@@ -365,6 +385,13 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
                     if (!allow.includes(d)) allow.push(d);
                 }
             }
+        },
+
+        // Leave user-defined splitting, library output and single-file builds alone.
+        outputOptions(output) {
+            if (!groupIcons || output.manualChunks || output.preserveModules || output.inlineDynamicImports
+                || output.file || (output.format && output.format !== 'es')) return;
+            return { ...output, manualChunks: iconChunks() };
         },
 
         // Pre-scan for @store and @page declarations at build start
@@ -526,16 +553,17 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
             // otherwise learn about only after running the entry — one round-trip later, and two for
             // what those chunks import. `ctx.bundle` exists only in a build, which is also the only
             // place the file names exist.
-            if (!isDevMode && ctx?.bundle && preloadRoutes.length > 0 && !html.includes('rel="modulepreload"')) {
+            if (!isDevMode && ctx?.bundle && preloadRoutes.length > 0) {
                 const landing = routePreloadFiles(ctx.bundle, scannedRoutes, preloadRoutes);
-                const tags = preloadTags(landing, viteBase);
+                const named = preloadedFiles(html, viteBase);
+                const tags = preloadTags(landing, viteBase, named);
                 // In the head, before the entry's own script: the browser starts them together
                 // rather than after it.
                 if (tags) html = html.replace('</head>', `${tags}\n</head>`);
                 // Any other address preloads its own route from an inline script (#1975). Not on a
                 // generated page, which names its route's files itself (`routePreloads` below).
-                const script = hydrate ? '' : landingPreloadScript(ctx.bundle, scannedRoutes, new Set(landing), viteBase);
-                if (script) {
+                const script = hydrate ? '' : landingPreloadScript(ctx.bundle, scannedRoutes, new Set([...named, ...landing]), viteBase);
+                if (script && !html.includes(script)) {
                     // At the end of the head, after the entry's script: the browser has asked for the
                     // entry before the route's files queue up beside it. Measured on the showcase, slow
                     // 4G, cold: /tickets 2240 → 2064 ms on HTTP/2 and 3452 → 3368 on HTTP/1.1, /customers
@@ -553,7 +581,7 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
                     const bundle = ctx.bundle;
                     routePreloads = {
                         landing: tags,
-                        routes: new Map(scannedRoutes.map((r) => [r.path, pageTags(bundle, routePreloadFiles(bundle, scannedRoutes, [r.path]), viteBase)])),
+                        routes: new Map(scannedRoutes.map((r) => [r.path, pageTags(bundle, routePreloadFiles(bundle, scannedRoutes, [r.path]), viteBase, named)])),
                     };
                 }
             }
@@ -664,8 +692,8 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
                 output = injectComponentImports(output, id, code, componentResolver, result.resolvedTemplate, shiftMap, result.internalTags, result.lazyTags);
 
                 // Tag collision detection: two .pdx files must not derive the same CE tag
-                // Match: the tag the module defines, `defineComponent('app-x'` (#1246). Groups: [1]=the tag
-                const tagMatch = output.match(/\bdefineComponent\('([\w-]+)'/);
+                // Match: the tag the module defines with either registration helper. Groups: [1]=the tag
+                const tagMatch = output.match(/\b(?:defineComponent|__view)\('([\w-]+)'/);
                 if (tagMatch) {
                     const tag = tagMatch[1];
                     const existingFile = tagRegistry.get(tag);
@@ -689,12 +717,13 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
                     compiledSources.set(id, code);
                 }
 
-                // 'no-treeshake': compiled .pdx modules register Custom Elements globally
-                // via component() → customElements.define(). Rollup must preserve them.
+                // Registration is an observable top-level call, including for a
+                // side-effect-only import. Allow Rollup to prune dead code inside
+                // the module, in particular warnings guarded by core's DEV.
                 // SourceMapJSON.sourcesContent is (string|null)[]; Vite's SourceMapInput
                 // wants string[]. Genuine framework-boundary impedance — Vite accepts it.
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                return { code: output, map: map as any, moduleSideEffects: 'no-treeshake' as const };
+                return { code: output, map: map as any, moduleSideEffects: true };
             } catch (e: unknown) {
                 this.error(`[pdx] ${id}: ${(e as Error).message}`);
             }

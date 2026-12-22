@@ -11,11 +11,11 @@
 import { test, expect, type Page } from './fixture';
 import type { Server } from 'node:http';
 import { scenarioDist } from './scenarios-build';
-import { serveSite } from './static-site';
+import { closeScenarioServer, serveSite } from './static-site';
 
 let site: { url: string; server: Server };
 test.beforeAll(async () => { site = await serveSite(scenarioDist('ssg')); });
-test.afterAll(async () => { await new Promise((r) => site.server.close(r)); });
+test.afterAll(async () => { await closeScenarioServer(site.server); });
 
 /** Record, from before the page is parsed, the elements removed and the first heading the parser made. */
 async function watch(page: Page): Promise<string[]> {

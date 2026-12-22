@@ -999,6 +999,12 @@ function entryChunk(): string {
     return m[1];
 }
 
+test('the registered grid ships without its development-only diagnostics', () => {
+    const scripts = readdirSync(DIST).filter(f => f.endsWith('.js')).map(f => readFileSync(join(DIST, f), 'utf8'));
+    expect(scripts.some(code => /\(["']pdx-data-grid["'],\{/.test(code))).toBe(true);
+    expect(scripts.filter(code => code.includes('rowHeight is set, but it applies only')).length).toBe(0);
+});
+
 test('the build produces more than one JavaScript chunk', () => {
     const js = readdirSync(DIST).filter((f) => f.endsWith('.js'));
     expect(js.length, 'one chunk means every route is in the first download').toBeGreaterThan(1);

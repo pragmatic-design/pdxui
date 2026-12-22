@@ -98,6 +98,24 @@ test('a disabled fieldset disables the components that declare `disabled`, and t
     expect(await formData(page)).toEqual([['t', 'init'], ['n', '0']]);
 });
 
+
+test('local disabled and the browser fieldset state are independent', async ({ page }) => {
+    await setProp(page, 'app-fm-text', 'disabled', true);
+    expect.soft(await formData(page)).toEqual([['n', '0']]);
+    await setProp(page, '#fs', 'disabled', true);
+    await setProp(page, 'fm-number', 'disabled', true);
+    await setProp(page, '#fs', 'disabled', false);
+    expect.soft(await formData(page)).toEqual([]);
+    await expect(page.locator('app-fm-text input.inner')).toBeDisabled();
+    await setProp(page, 'app-fm-text', 'disabled', false);
+    expect(await formData(page)).toEqual([['t', 'init']]);
+    await setProp(page, '#fs', 'disabled', true);
+    await setProp(page, 'fm-number', 'disabled', false);
+    await expect(page.locator('fm-number')).toHaveJSProperty('disabled', true);
+    await setProp(page, '#fs', 'disabled', false);
+    expect(await formData(page)).toEqual([['t', 'init'], ['n', '0']]);
+});
+
 // `{ form: () => expr }` (#751): what the form submits when it is not the model.
 test('a model\'s { form: () => expr } is what the form submits; a null model with { form } submits nothing', async ({ page }) => {
     const second = () => page.evaluate(() => [...new FormData(document.getElementById('f2') as HTMLFormElement).entries()]

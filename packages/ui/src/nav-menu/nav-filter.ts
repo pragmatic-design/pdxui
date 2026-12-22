@@ -5,10 +5,21 @@
 // The menu imports this module dynamically, the first time its filter is not empty: a menu nobody
 // searches does not carry the matcher. So what the menu needs to mark a match comes from here too.
 
-import { textMatches } from '../shared/text-match';
+import { textMatches, highlightParts } from '../shared/text-match';
 import type { NavMenuItem } from './nav-menu-types';
 
-export { highlightParts } from '../shared/text-match';
+/** Render the marks only for a menu using the filter. */
+export function writeMatches(el: HTMLElement, text: string, query: string): void {
+    for (const part of highlightParts(text, query)) {
+        if (part.match) {
+            const mark = document.createElement('mark');
+            mark.textContent = part.text;
+            el.appendChild(mark);
+        } else {
+            el.appendChild(document.createTextNode(part.text));
+        }
+    }
+}
 
 /** What a filter leaves of a menu. */
 export interface NavFilterResult {

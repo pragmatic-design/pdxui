@@ -38,7 +38,7 @@
 // Same pattern as pdx-dialog: CSS backdrop + :state(open), overlayStack, focusTrap.
 // Cannot close via the backdrop. Escape runs Cancel by default (#1920). Auto-focuses cancel button.
 // Supports: danger variant, type-to-confirm, timer-gated confirm, loading state.
-import { focusTrap, generatedId, overlayStack } from '@pdxui/core';
+import { focusTrap, generatedId, overlayStack, onNextFrame } from '@pdxui/core';
 import type { Dispose } from '@pdxui/core';
 // The stylesheet of the dialog classes this renders, as pdx-dialog imports it. Without it, a page
 // with no pdx-dialog of its own would draw a CLOSED confirmation inline.
@@ -91,8 +91,7 @@ let trapDispose: Dispose | null = null;
 let dismissDispose: Dispose | null = null;
 let overlayId = '';
 let backdropEl: HTMLElement | null = null;
-let _bound = false;
-let _rafId = 0;
+let focusTimer = 0;
 let typedText = $signal('');
 let countdown = $signal(0);
 let countdownInterval: ReturnType<typeof setInterval> | null = null;
@@ -129,22 +128,16 @@ function onTypedInput(e: Event) {
   typedText = (e.target as HTMLInputElement).value;
 }
 
+onNextFrame(() => {
+  backdropEl = host.querySelector('.pdx-dialog-backdrop');
+  const panel = host.querySelector('.pdx-dialog-panel') as HTMLElement | null;
+  if (backdropEl && panel) holdModalFocus(backdropEl, panel);
+});
+
 $effect(() => {
   const isNowOpen = open as boolean;
 
-  // Find the DOM once, a frame after mount, as the TypeScript version did
-  if (!_bound) {
-    _bound = true;
-    requestAnimationFrame(() => {
-      backdropEl = host.querySelector('.pdx-dialog-backdrop');
-      const panel = host.querySelector('.pdx-dialog-panel') as HTMLElement | null;
-      if (backdropEl && panel) holdModalFocus(backdropEl, panel);
-    });
-  }
-
-  if (_rafId) { cancelAnimationFrame(_rafId); _rafId = 0; }
-  _rafId = requestAnimationFrame(() => {
-    _rafId = 0;
+  let frame = requestAnimationFrame(() => {
     if (isNowOpen) {
       overlayId = generatedId('pdx-alert');
       const zIndex = overlayStack.push(overlayId, { modal: true });
@@ -177,11 +170,11 @@ $effect(() => {
       }
 
       // Focus trap + auto-focus cancel
-      requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
         const panel = host.querySelector('.pdx-dialog-panel') as HTMLElement;
         if (panel) trapDispose = focusTrap(panel, { restoreFocus: true, escapeDeactivates: false });
         const cancelBtn = host.querySelector('.pdx-alert-cancel') as HTMLElement;
-        if (cancelBtn) setTimeout(() => cancelBtn.focus(), 0);
+        if (cancelBtn) focusTimer = window.setTimeout(() => cancelBtn.focus(), 0);
       });
     } else {
       shown = false;
@@ -193,6 +186,8 @@ $effect(() => {
   });
 
   return () => {
+    cancelAnimationFrame(frame);
+    if (focusTimer) { clearTimeout(focusTimer); focusTimer = 0; }
     if (trapDispose) { trapDispose(); trapDispose = null; }
     if (dismissDispose) { dismissDispose(); dismissDispose = null; }
     if (overlayId) { overlayStack.pop(overlayId); overlayId = ''; }

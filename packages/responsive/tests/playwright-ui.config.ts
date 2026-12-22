@@ -40,7 +40,8 @@ export default defineConfig({
     // failure it saw is not reporting. Measured on Playwright 1.58.2 with a test that fails on the
     // first attempt and passes on the second: exit 0 without this, exit 1 with it.
     failOnFlakyTests: true,
-    reporter: [['line'], ['../../../scripts/lib/keep-failed-runs.mjs']],
+    // Record a refused scenario module or stylesheet (#617) before the keeper copies the run.
+    reporter: [['line'], ['../../../scripts/lib/socket-sampler.mjs'], ['../../../scripts/lib/keep-failed-runs.mjs']],
     use: {
         baseURL: 'http://localhost:5220',
         viewport: { width: 1280, height: 800 },

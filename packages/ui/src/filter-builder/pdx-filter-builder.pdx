@@ -37,7 +37,12 @@ import { filterToState, filterField } from '../shared/filter-state';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/filter-builder.css';
-import '../auto-form/pdx-auto-form.pdx'; // rendered by this component, and registered by nobody else
+// The filter popover creates these controls itself. It needs no form generator.
+import '../button/pdx-button.pdx';
+import '../input/pdx-input.pdx';
+import '../select/pdx-select.pdx';
+import '../number-input/pdx-number-input.pdx';
+import '../date-picker/pdx-date-picker.pdx';
 import { savedFiltersMenu, localSavedFilters } from './saved-filters';
 import type { SavedFilter, SavedFiltersStore } from './saved-filters';
 export type { SavedFilter, SavedFiltersStore } from './saved-filters';

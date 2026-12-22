@@ -122,7 +122,7 @@ import './image-editor-rotate.pdx';
 import './image-editor-resize.pdx';
 import './image-editor-adjust.pdx';
 import './image-editor-filter.pdx';
-import './image-editor-annotate-panel.pdx';
+@lazy pdx-image-editor-annotate-panel;
 import './image-editor-redact-panel.pdx';
 import { createAnnotator } from './image-editor-annotator';
 import { createRedactor } from './image-editor-redactor';
@@ -241,6 +241,17 @@ const source = (): Size | null => image.bitmap() && { width: image.bitmap()!.wid
 const ready = (): boolean => !!image.bitmap() && !disabled;
 const toolList = (): ImageEditorTool[] => (readonly ? [] : (tools as ImageEditorTool[]).filter((t) => BUILT.includes(t)));
 const canEdit = (): boolean => ready() && !readonly;
+// Warm the optional controls alongside the image. A read-only viewer or a
+// crop-only editor never needs the annotation panel or its colour picker.
+$effect(() => {
+  if (disabled || !toolList().includes('annotate') || !(src || (provider && path))) return;
+  if (customElements.get('pdx-image-editor-annotate-panel')) return;
+  let live = true;
+  void import('./image-editor-annotate-panel.pdx').catch(error => {
+    if (live) pdxError({ error });
+  });
+  return () => { live = false; };
+});
 const activeTool = (): ImageEditorTool | '' => (canEdit() && toolList().includes(tool as ImageEditorTool) ? tool as ImageEditorTool : '');
 const lockOf = (e: ImageEdits): number | null => (source() ? lockedRatio(aspect as string, cropShape as 'rect' | 'circle', source()!, e) : null);
 const locked = (): boolean => lockOf(edited.good()) !== null;

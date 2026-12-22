@@ -16,6 +16,7 @@
  * connected is one counted. An element a component's own script creates with `document` and places in
  * a copy (pdx-page-header's heading) goes the other way, and is not what this counts.
  */
+import { closeScenarioServer } from './static-site';
 import { test, expect } from './fixture';
 import { createServer, type Server } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
@@ -72,7 +73,7 @@ function countCrossings(): void {
 
 let site: { url: string; server: Server };
 test.beforeAll(async () => { site = await serve(scenarioDist('component-mount')); });
-test.afterAll(async () => { await new Promise((r) => site.server.close(r)); });
+test.afterAll(async () => { await closeScenarioServer(site.server); });
 
 test('the control: a copy\'s element moved into a fragment of the page is counted', async ({ page }) => {
     await page.goto(site.url);

@@ -1,5 +1,6 @@
 <template>
-  <span :ref="containerEl" class="pdx-icon-container" data-part="root"></span>
+  <span :ref="containerEl" class="pdx-icon-container" data-part="root"
+    :role="label ? 'img' : null" :aria-label="label || null" :aria-hidden="label ? null : 'true'"></span>
 </template>
 
 <script>
@@ -59,21 +60,9 @@ $effect(() => {
   const nameProp = name as string;
   const setProp = set as string;
   const sizePx = iconSizePx((size as string) || 'md');
-  const labelVal = label as string;
   const weightVal = weight as string;
 
   el.style.setProperty('--pdx-icon-size', `${sizePx}px`);
-
-  // ARIA
-  if (labelVal) {
-    el.setAttribute('role', 'img');
-    el.setAttribute('aria-label', labelVal);
-    el.removeAttribute('aria-hidden');
-  } else {
-    el.removeAttribute('role');
-    el.removeAttribute('aria-label');
-    el.setAttribute('aria-hidden', 'true');
-  }
 
   // Resolve SVG source
   if (svgProp) {

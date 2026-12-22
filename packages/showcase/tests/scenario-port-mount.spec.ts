@@ -20,6 +20,7 @@
  * build on both sides, by the same procedure, and its ratio is held to the same band. The band comes
  * from that control over CI runs, written at BAND with the runs it was set from.
  */
+import { closeScenarioServer } from './static-site';
 import { test, expect, type Browser, type CDPSession, type Page } from './fixture';
 import { createServer, type Server } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
@@ -197,7 +198,7 @@ test.beforeAll(async () => {
     site = await serve(scenarioDist('component-mount'));
     main = await serve(scenarioDist(COMPONENT_MOUNT_MAIN));
 });
-test.afterAll(async () => { await Promise.all([site, main].map((s) => new Promise((r) => s.server.close(r)))); });
+test.afterAll(async () => { await Promise.all([site, main].map((s) => closeScenarioServer(s.server))); });
 
 const mainCommit = (): string => readFileSync(join(scenarioDist(COMPONENT_MOUNT_MAIN), 'commit.txt'), 'utf8').trim().slice(0, 8);
 

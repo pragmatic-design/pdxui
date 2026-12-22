@@ -16,7 +16,7 @@
 import { test, expect, type Page, type Browser, type BrowserContext } from './fixture';
 import type { Server } from 'node:http';
 import { scenarioDist } from './scenarios-build';
-import { serveSite } from './static-site';
+import { closeScenarioServer, serveSite } from './static-site';
 import { SLOW_4G } from './lcp';
 import { DEFAULT_SERVER_ROWS } from '../../core/src/server/virtual';
 
@@ -28,7 +28,7 @@ const RUNS = 3;
 
 let site: { url: string; server: Server };
 test.beforeAll(async () => { site = await serveSite(scenarioDist('ssg-virtual')); });
-test.afterAll(async () => { await new Promise((r) => site.server.close(r)); });
+test.afterAll(async () => { await closeScenarioServer(site.server); });
 
 /** The rows a list as tall as the screen shows at once, under the heading. */
 const capacity = (height: number) => Math.ceil((height - HEADING) / ROW);

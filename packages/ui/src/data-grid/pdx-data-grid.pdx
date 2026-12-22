@@ -65,7 +65,7 @@
 //
 // The grid is built by the script, a frame after mount and again after a prop it is built from
 // changes, as the TypeScript version built it.
-import { useDataGrid, isDataSource, createDataSource, effect, untracked, onDestroy, onMount, DEV } from '@pdxui/core';
+import { useDataGrid, isDataSource, createDataSource, arrayTransport, effect, untracked, onDestroy, onMount, DEV } from '@pdxui/core';
 import type { DataSource, ColumnDef, Dispose, GridState, ColumnChange } from '@pdxui/core';
 import type { GridContext, GridEmits, AnyColumn } from './grid-context';
 import { buildHeader, replaceHeader } from './grid-header';
@@ -522,9 +522,11 @@ function retryLoad(): void {
   void gc.grid?.source.refresh();
 }
 let gridEffect: Dispose | null = null;
-let virtualState: VirtualScrollState | null = null;
+let virtualState: (VirtualScrollState & { updateRows(): void }) | null = null;
 let cachedDS: DataSource<Record<string, unknown>> | null = null;
+let cachedIdField = '';
 let cachedDataRef: unknown = undefined;
+let localRows: ReturnType<typeof arrayTransport<Record<string, unknown>>> | null = null;
 
 // Resolve filter mode: toolbar active → always 'toolbar' (never inline row)
 function resolveFilterMode(): string {
@@ -821,10 +823,12 @@ function resolveSource(): DataSource<Record<string, unknown>> {
   if (src && isDataSource(src)) return src as unknown as DataSource<Record<string, unknown>>;
   const rawDataRef = data;
   const rawData = (rawDataRef ?? []) as unknown as Record<string, unknown>[];
-  // Rebuild the array-backed source when the `data` prop reference changes — otherwise a
-  // post-mount `data` swap would keep showing the first dataset (stale cache).
-  if (!cachedDS || cachedDataRef !== rawDataRef) {
-    cachedDS = createDataSource({ data: rawData, pageSize: 0 });
+  const key = gc.getIdField();
+  if (!cachedDS || cachedDataRef !== rawDataRef || cachedIdField !== key) {
+    cachedDS?.dispose();
+    cachedIdField = key;
+    localRows = arrayTransport({ data: rawData, idField: key });
+    cachedDS = createDataSource({ transport: localRows, pageSize: 0, idField: key });
     cachedDataRef = rawDataRef;
   }
   return cachedDS;
@@ -1087,12 +1091,13 @@ function buildGrid(): void {
   let lastCols: AnyColumn[] = [];
   // The frame scheduled for the runs since the last one drew, with what the latest run read.
   let pendingFrame: {
-    leastWidthsOnly: boolean; body: boolean; newRows: Record<string, unknown>[]; newCols: AnyColumn[];
+    leastWidthsOnly: boolean; body: boolean; reuse: boolean; newRows: Record<string, unknown>[]; newCols: AnyColumn[];
     newGroups: unknown; newLoading: boolean; newError: Error | null;
   } | null = null;
   joinPendingFrame = () => {
     if (!pendingFrame) return false;
     pendingFrame.body = true;
+    pendingFrame.reuse = false;
     pendingFrame.leastWidthsOnly = false;
     return true;
   };
@@ -1138,6 +1143,12 @@ function buildGrid(): void {
     const bodyReads: unknown[] = [strings, locale, newRows, newGroups, ...treeReads];
     const bodyChanged = lastBodyReads === null || !leastWidthsOnly && (!sameBodyColumns(lastCols, newCols)
       || bodyReads.length !== lastBodyReads.length || !bodyReads.every((v, i) => Object.is(v, lastBodyReads![i])));
+    // Only plain text has no per-row closures, computed styles or snippet ownership.
+    const rowsOnly = !cell && !rowClass && !editable && !gc.isExpandable()
+      && newCols.every(c => c.type === 'text' && !c.def.cell && !c.def.format && !c.def.compute && !c.def.cellClass && !c.def.command)
+      && g.source === cachedDS && !gc.tree && !newGroups?.length && lastBodyReads !== null
+      && !lastBodyReads[3] && sameBodyColumns(lastCols, newCols)
+      && strings === lastBodyReads[0] && locale === lastBodyReads[1];
     lastReads = reads;
     lastBodyReads = bodyReads;
     lastCols = newCols;
@@ -1148,6 +1159,7 @@ function buildGrid(): void {
     pendingFrame = {
       leastWidthsOnly: leastWidthsOnly && (prev?.leastWidthsOnly ?? true),
       body: bodyChanged || !!prev?.body,
+      reuse: rowsOnly && (prev?.reuse ?? true),
       newRows, newCols, newGroups, newLoading, newError,
     };
     if (prev) return;
@@ -1188,10 +1200,11 @@ function buildGrid(): void {
           bodyEl!.innerHTML = '';
           renderGroupedRows(gc, bodyEl!, newGroups as any, newCols, renderRows);
         } else {
-          renderRows(gc, bodyEl!, newRows, newCols);
+          renderRows(gc, bodyEl!, newRows, newCols, false, frame.reuse);
         }
       } else {
-        virtualState.update();
+        if (frame.reuse) virtualState.updateRows();
+        else virtualState.update();
       }
 
       // Summary row — recompute aggregates over the current rows (sort/filter/page).
@@ -1302,10 +1315,20 @@ $effect(() => {
 });
 
 // ─── Track prop changes ──────────────────────
+// With explicit columns a new data snapshot does not change the grid's structure.
+$effect(() => {
+  const snapshot = data;
+  untracked(() => {
+    if (!localRows || !cachedDS || gc.grid?.source !== cachedDS || !columns?.length || snapshot === cachedDataRef) return;
+    cachedDataRef = snapshot;
+    localRows.replaceData((snapshot ?? []) as Record<string, unknown>[]);
+    void cachedDS.refresh();
+  });
+});
+
 $effect(() => {
   void source;
-  void columns;
-  void data;
+  if (!columns?.length) void data;
   void stickyHeader;
   void selection;
   void idField;
@@ -1447,5 +1470,6 @@ onDestroy(() => {
   gridEffect?.();
   virtualState?.dispose();
   gc.grid?.dispose();
+  cachedDS?.dispose();
 });
 </script>

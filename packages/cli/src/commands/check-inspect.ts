@@ -5,7 +5,7 @@
 import { readFileSync } from 'fs';
 import { dirname, resolve as resolvePath } from 'path';
 import {
-    parseSFC, parseTemplate, templateStartInFile, analyzeScript, validate, compile, designHeuristics, positionWarnings, applyIgnores,
+    parseSFC, parseTemplate, templateStartInFile, analyzeScript, validate, compile, partDependencies, designHeuristics, positionWarnings, applyIgnores,
     DIAGNOSTICS, withParseCache,
 } from '@pdxui/compiler';
 import type { AlphaLookup, FixProposal } from '@pdxui/compiler';
@@ -98,7 +98,9 @@ function inspectSource(source: string, file: string, options: InspectOptions): I
     for (const w of positionWarnings(source, analysis.warnings, analysis.body)) add(w);
 
     // Cross-check template vs script
+    const parts = partDependencies(descriptor.script?.content ?? '', file);
     const validated = validate(analysis, ast, file, {
+        ...parts,
         ...(options.isKnownTag ? { isKnownTag: options.isKnownTag, knownTags: options.knownTags, searched: options.searched } : {}),
         enumValues: options.enumValues,
         methodsOf: options.methodsOf,
@@ -118,6 +120,7 @@ function inspectSource(source: string, file: string, options: InspectOptions): I
     if (!validated.some((w) => w.code === 'PDX_RAW_INTERPOLATION_IN_BINDING')) {
         // Exemptions are applied below, once, to everything: compile() would apply them to its part only.
         const compiled = compile(source, file, [], (src, from) => readFileSync(resolvePath(dirname(from), src), 'utf-8'), {
+            readComponent: parts.readComponent,
             propsOf: options.propsOf, attributesOf: options.attributesOf, iconNames: options.iconNames, iconPropsOf: options.iconPropsOf, enumValues: options.enumValues, booleanPropsOf: options.booleanPropsOf, slotlessTags: options.slotlessTags, methodsOf: options.methodsOf, modelsOf: options.modelsOf, alphaOf: options.alphaOf, requiredPropsOf: options.requiredPropsOf, requiredSlotsOf: options.requiredSlotsOf, applyIgnores: false,
             // compile() knows the tag the file registers, which a listener above it is not written on.
             eventHeardAbove: options.eventHeardAbove,

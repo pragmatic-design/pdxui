@@ -208,9 +208,16 @@ const canAdd = $derived(draft.name.length > 0);
 The first parameter is what `execute(arg)` passes; `{ signal }`, when you write it, is the call's
 own, aborted by `addUser.cancel()`. `when` is `addUser.enabled()`, and `with` takes `mutation()`'s
 options — `invalidate`, `optimistic`, `onSuccess`, `onError`, `concurrency` — and `agent` and
-`consequential`, which expose the action to an agent ([the CLI](/docs/cli)). Any other option is
+`consequential`, which describe the action for agent tooling ([the CLI](/docs/cli)). Any other option is
 `PDX_ACTION_UNKNOWN_OPTION`. In the editor `addUser` is typed by its parameter and by what the body
 returns, so `addUser.execute(1)` is an error where it is written.
+
+Bind an agent action to a control with `:action="save"` or call `save.execute(draft)` from its
+handler. The checker follows inline callbacks in objects and arrays passed to a call, such as
+`askUser({ onOk: () => save.execute(draft) })`. It stops at a local variable declaration.
+If `askUser(options)` triggers `PDX_AGENT_ACTION_UNBOUND`, pass the callback inline.
+The declaration records metadata for analysis. Availability in a browser also depends on
+the app's WebMCP integration.
 
 ## Writing before the server agrees
 

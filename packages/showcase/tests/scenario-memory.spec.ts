@@ -17,6 +17,7 @@
  * the criterion, the resource cache holding no subscription of a destroyed instance, is case 8 of
  * `packages/core/tests/async-contract.test.ts` (#254).
  */
+import { closeScenarioServer } from './static-site';
 import { test, expect, type Page } from './fixture';
 import { createServer, type Server } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
@@ -75,7 +76,7 @@ async function measure(page: Page, url: string, tag: string, n: number): Promise
 
 let site: { url: string; server: Server };
 test.beforeAll(async () => { site = await serve(scenarioDist('memory')); });
-test.afterAll(async () => { await new Promise((r) => site.server.close(r)); });
+test.afterAll(async () => { await closeScenarioServer(site.server); });
 
 test.describe('a page mounted and destroyed 100 times', () => {
     test.setTimeout(120_000);

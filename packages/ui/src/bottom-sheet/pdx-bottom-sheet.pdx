@@ -42,7 +42,7 @@
 //
 // The sheet is opened and sized by the script, a frame after `open` changes, as the TypeScript
 // version did it.
-import { overlayStack, focusTrap, generatedId } from '@pdxui/core';
+import { overlayStack, focusTrap, generatedId, onNextFrame } from '@pdxui/core';
 import type { Dispose } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
 import './bottom-sheet-strings';
@@ -99,9 +99,7 @@ let backdropEl: HTMLElement | null = null;
 let sheetEl: HTMLElement | null = null;
 let handleEl: HTMLElement | null = null;
 let bodyEl: HTMLElement | null = null;
-let bound = false;
-let rafId = 0;
-let innerRafId = 0;
+let closeTimer = 0;
 
 // Drag state
 let startY = 0;
@@ -261,7 +259,8 @@ function animateOut() {
   dragging = false;
   if (sheetEl) sheetEl.style.height = '0px';
   // Wait for animation then actually close
-  setTimeout(() => doClose(), 300);
+  if (closeTimer) clearTimeout(closeTimer);
+  closeTimer = window.setTimeout(doClose, 300);
 }
 
 // ─── Drag Handlers ───
@@ -325,35 +324,28 @@ function onBackdropClick() {
 
 // ─── Lifecycle ───
 
+onNextFrame(() => {
+  backdropEl = host.querySelector('.pdx-bottom-sheet-backdrop');
+  sheetEl = host.querySelector('.pdx-bottom-sheet');
+  handleEl = host.querySelector('.pdx-bottom-sheet-handle');
+  bodyEl = host.querySelector('.pdx-bottom-sheet-body');
+
+  if (backdropEl) backdropEl.addEventListener('click', onBackdropClick);
+
+  // Drag on handle
+  if (handleEl) {
+    handleEl.addEventListener('pointerdown', onPointerDown);
+  }
+  // Drag on body when scrolled to top
+  if (bodyEl) {
+    bodyEl.addEventListener('pointerdown', onPointerDown);
+  }
+});
+
 $effect(() => {
   const isOpenNow = open;
 
-  if (!bound) {
-    bound = true;
-    requestAnimationFrame(() => {
-      backdropEl = host.querySelector('.pdx-bottom-sheet-backdrop');
-      sheetEl = host.querySelector('.pdx-bottom-sheet');
-      handleEl = host.querySelector('.pdx-bottom-sheet-handle');
-      bodyEl = host.querySelector('.pdx-bottom-sheet-body');
-
-      if (backdropEl) backdropEl.addEventListener('click', onBackdropClick);
-
-      // Drag on handle
-      if (handleEl) {
-        handleEl.addEventListener('pointerdown', onPointerDown);
-      }
-      // Drag on body when scrolled to top
-      if (bodyEl) {
-        bodyEl.addEventListener('pointerdown', onPointerDown);
-      }
-    });
-  }
-
-  if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-  if (innerRafId) { cancelAnimationFrame(innerRafId); innerRafId = 0; }
-
-  rafId = requestAnimationFrame(() => {
-    rafId = 0;
+  let frame = requestAnimationFrame(() => {
     // Lazy (re)resolve: the once-on-mount capture above runs in a rAF and can miss the sheet if the
     // render hasn't painted it yet (render timing in a real browser differs from jsdom) — leaving
     // sheetEl/backdropEl null forever so the sheet is never sized and never opens.
@@ -375,8 +367,7 @@ $effect(() => {
         sheetEl.style.height = '0px';
       }
 
-      innerRafId = requestAnimationFrame(() => {
-        innerRafId = 0;
+      frame = requestAnimationFrame(() => {
         shown = true;
         if (sheetEl) {
           // Animate to initial detent
@@ -415,6 +406,8 @@ $effect(() => {
   });
 
   return () => {
+    cancelAnimationFrame(frame);
+    if (closeTimer) { clearTimeout(closeTimer); closeTimer = 0; }
     if (trapDispose) { trapDispose(); trapDispose = null; }
     if (dismissDispose) { dismissDispose(); dismissDispose = null; }
     if (overlayId) { overlayStack.pop(overlayId); overlayId = ''; }

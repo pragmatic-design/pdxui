@@ -419,11 +419,31 @@ function isEntry(bundle: Record<string, BundleChunk>, fileName: string): boolean
  * `rel="stylesheet"`: it downloads without blocking the splash's paint, and the `<link>` Vite's
  * loader inserts later (also `crossorigin`) finds it in the cache.
  */
-export function preloadTags(files: string[], base: string): string {
+export function preloadTags(files: string[], base: string, named = new Set<string>()): string {
     const prefix = base.endsWith('/') ? base : `${base}/`;
-    return files.map((f) => f.endsWith('.css')
+    return files.filter(f => !named.has(f)).map((f) => f.endsWith('.css')
         ? `<link rel="preload" as="style" crossorigin href="${prefix}${f}">`
         : `<link rel="modulepreload" crossorigin href="${prefix}${f}">`).join('\n');
+}
+
+/** Files already hinted by the app or Vite. A fetch preload is not a module or style hint. */
+export function preloadedFiles(html: string, base: string): Set<string> {
+    const prefix = base.endsWith('/') ? base : base + '/';
+    const named = new Set<string>();
+    const head = html.split(/<\/head\s*>/i, 1)[0].replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '');
+    for (const [link] of head.matchAll(/<link\s+(?:"[^"]*"|'[^']*'|[^'">])*>/gi)) {
+        const attrs = new Map<string, string>();
+        for (const [, key, double, single, bare] of link.matchAll(/\s([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)) {
+            attrs.set(key.toLowerCase(), double ?? single ?? bare);
+        }
+        const href = attrs.get('href');
+        if (!href?.startsWith(prefix)) continue;
+        const rel = attrs.get('rel')?.toLowerCase().split(/\s+/);
+        const as = attrs.get('as')?.toLowerCase();
+        if (href.endsWith('.css') ? rel?.includes('preload') && as === 'style'
+            : rel?.includes('modulepreload') && (!as || as === 'script')) named.add(href.slice(prefix.length));
+    }
+    return named;
 }
 
 /**
@@ -436,8 +456,8 @@ export function preloadTags(files: string[], base: string): string {
  * route: started with the entry, the file is in the cache by then. Without it the take-over of the
  * showcase's generated `/` came 130 ms later (1201 ms against 1069).
  */
-export function pageTags(bundle: Record<string, BundleChunk>, files: string[], base: string): string {
-    const scripts = preloadTags(files, base);
+export function pageTags(bundle: Record<string, BundleChunk>, files: string[], base: string, named?: Set<string>): string {
+    const scripts = preloadTags(files, base, named);
     const styles = files.filter((f) => f.endsWith('.css')).map((f) => {
         const asset = Object.values(bundle).find((c) => c.fileName === f);
         const source = asset?.source;

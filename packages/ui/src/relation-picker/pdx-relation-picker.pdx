@@ -61,7 +61,7 @@ import '@pdxui/design/components/relation-picker.css';
 @part(external) grid, foot, count, create, add;
 @host host;
 
-let built = false;
+let builtFor: unknown = null;
 let selected: Record<string, unknown>[] = [];
 let _createBtn: HTMLElement | null = null;
 let _addBtn: HTMLElement | null = null;
@@ -73,12 +73,21 @@ $effect(() => {
   const addText = (addLabel as string) || uiString('relation-picker', 'add');
   const idName = idField as string;
   const narrow = searchable as boolean;
+  if (src !== builtFor) {
+    selected = [];
+    builtFor = null;
+    _addBtn = _createBtn = null;
+    host.replaceChildren();
+  }
   if (!src) return;
-  // label and idField update after the build too: ignoring changes after the
-  // first build would be a prop-reactivity violation.
-  if (built) { requestAnimationFrame(() => syncAll(src, cols, createText, addText, idName, narrow)); return; }
-  built = true;
-  requestAnimationFrame(() => build(src, cols, createText, addText, idName, narrow));
+  const frame = requestAnimationFrame(() => {
+    if (builtFor) syncAll(src, cols, createText, addText, idName, narrow);
+    else {
+      build(src, cols, createText, addText, idName, narrow);
+      builtFor = src;
+    }
+  });
+  return () => cancelAnimationFrame(frame);
 });
 
 function build(src: unknown, cols: unknown, createText: string, addText: string,

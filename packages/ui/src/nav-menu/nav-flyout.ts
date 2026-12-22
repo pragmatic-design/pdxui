@@ -6,6 +6,7 @@
 // is styled — measured before, a block there is as wide as the body. Never hidden while measured:
 // see `open`.
 
+import { collectDisposers } from '@pdxui/core';
 import type { NavMenuItem } from './nav-menu-types';
 import { NAV_ENTRY } from './nav-keys';
 // The DOM it builds draws with the CSS-only tier's nav sheet, which base.css does not carry (#1564).
@@ -41,6 +42,7 @@ export interface NavFlyout {
 
 export function createNavFlyout(host: NavFlyoutHost): NavFlyout {
     let el: HTMLElement | null = null;
+    let disposeEntries: (() => void) | undefined;
     let openKey = '';
     let closeTimer: ReturnType<typeof setTimeout> | null = null;
     let returning = false;
@@ -105,7 +107,7 @@ export function createNavFlyout(host: NavFlyoutHost): NavFlyout {
         title.className = 'pdx-nav-flyout-title pdx-nav-heading';
         title.textContent = item.label;
         fly.appendChild(title);
-        host.build(item.children ?? [], fly);
+        disposeEntries = collectDisposers(() => host.build(item.children ?? [], fly))[1];
         // Reached by ArrowRight from the entry, not by Tab: the menu stays ONE Tab stop.
         for (const e of fly.querySelectorAll<HTMLElement>(NAV_ENTRY)) e.tabIndex = -1;
 
@@ -137,6 +139,8 @@ export function createNavFlyout(host: NavFlyoutHost): NavFlyout {
         cancelClose();
         if (!el) return;
         const key = openKey;
+        disposeEntries?.();
+        disposeEntries = undefined;
         el.remove();
         el = null;
         openKey = '';

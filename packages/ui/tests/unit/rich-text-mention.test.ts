@@ -98,6 +98,9 @@ describe('pdx-rich-text — mentioning a person', () => {
         const el = await make((e) => { e.mentionSource = PEOPLE; e.addEventListener('pdx-mention-add', added); });
         const area = content(el);
         type(area, 'Hi @ma');
+        // The first trigger imports the controller. Wait for the cold module before
+        // testing the list update, which may itself use an async source.
+        await import('../../src/rich-text/view/suggestion-controller.js');
         await vi.waitFor(() => expect(options().map(o => o.textContent)).toEqual(['Mara Rossi', 'Marco Bianchi']));
         // The text keeps the focus, and points at the active option.
         expect(area.getAttribute('aria-activedescendant')).toBe(options()[0].id);

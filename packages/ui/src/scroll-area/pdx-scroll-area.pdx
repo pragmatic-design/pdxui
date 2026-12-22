@@ -23,7 +23,7 @@
 //
 // The viewport is found by its class a frame after mount, as the TypeScript version found it: a ref
 // would bind it at every mount, for a scroll area whose script reads it only in that frame.
-import { onDestroy, useScrollbar } from '@pdxui/core';
+import { useScrollbar } from '@pdxui/core';
 import type { ScrollbarReturn } from '@pdxui/core';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
@@ -60,7 +60,6 @@ import '@pdxui/design/components/scroll-area.css';
 // are native Element methods; flattening them onto the host would shadow the natives.
 @expose scrollArea;
 
-let _built = false;
 let _scrollbar: ScrollbarReturn | null = null;
 let _viewportEl: HTMLElement | null = null;
 
@@ -90,9 +89,6 @@ $effect(() => {
   applyRegion();
 });
 
-// The primitive attaches listeners/observers: dispose on destroy
-onDestroy(() => { _scrollbar?.dispose(); _scrollbar = null; });
-
 $effect(() => {
   const scrollType = type as string;
   const direction = axis as string;
@@ -100,10 +96,9 @@ $effect(() => {
   const maxH = maxHeight as string;
   const h = height as string;
 
-  if (_built) return;
-  _built = true;
+  let events: AbortController | undefined;
   // The host carries no class (#290): scroll-area.css draws it on the tag.
-  requestAnimationFrame(() => {
+  const frame = requestAnimationFrame(() => {
     // The viewport is in the template, around the slot: the children are projected
     // into it when the scroll area mounts. They are not MOVED into a viewport built
     // here, a frame after they have mounted: a move is a disconnect, and every component
@@ -112,6 +107,8 @@ $effect(() => {
     _viewportEl = host.querySelector<HTMLElement>(':scope > .pdx-scroll-area-viewport');
     const vp = _viewportEl;
     if (!vp) return;
+    events = new AbortController();
+    const signal = events.signal;
     // Keyboard operability (WCAG 2.1.1): a scrollable region whose content alone is
     // not focusable would be unreachable from the keyboard. tabindex=0 makes it
     // focusable and scrollable with the arrows; role=region + aria-label only with `label`.
@@ -119,8 +116,8 @@ $effect(() => {
     applyRegion();
     // It normalizes bare numeric values ("160", say) into px: without a unit the CSS is
     // invalid and would be ignored in silence (the region would not be constrained).
-    if (maxH) vp.style.maxHeight = toCssLength(maxH);
-    if (h) vp.style.height = toCssLength(h);
+    vp.style.maxHeight = toCssLength(maxH);
+    vp.style.height = toCssLength(h);
 
     // Set overflow based on axis
     if (direction === 'horizontal') {
@@ -166,7 +163,7 @@ $effect(() => {
           e.preventDefault();
           vp.scrollLeft += e.deltaY;
         }
-      }, { passive: false });
+      }, { passive: false, signal });
     }
 
     // Scroll event emission
@@ -179,7 +176,7 @@ $effect(() => {
         clientHeight: vp.clientHeight,
         clientWidth: vp.clientWidth,
       });
-    }, { passive: true });
+    }, { passive: true, signal });
 
     // The edges it has scrolled to, as the host's custom states (#290).
     const updateEdges = () => {
@@ -190,9 +187,15 @@ $effect(() => {
         atRight = vp.scrollLeft + vp.clientWidth >= vp.scrollWidth - 1;
       }
     };
-    vp.addEventListener('scroll', updateEdges, { passive: true });
+    vp.addEventListener('scroll', updateEdges, { passive: true, signal });
     updateEdges();
   });
+  return () => {
+    cancelAnimationFrame(frame);
+    events?.abort();
+    _scrollbar?.dispose();
+    _scrollbar = null;
+  };
 });
 
 /**

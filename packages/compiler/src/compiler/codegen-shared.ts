@@ -347,8 +347,9 @@ export function assembleModule(
     code += generateStyles(descriptor, filename, production || ssr, target);
     code += hoistedLoader;
     if (hasModuleHoists) code += MODULE_HOISTS_SLOT + '\n';
-    code += `defineComponent(${jsQuote(tag)}, {\n`;
-    code += `  props: ${propsCode},\n`;
+    const register = propsCode ? 'defineComponent' : '__view';
+    code += `${register}(${jsQuote(tag)}, {\n`;
+    if (propsCode) code += `  props: ${propsCode},\n`;
     // The descriptor's `models` (#124): props the component writes, each with its `<name>-change`.
     if (modelsCode) code += `  models: ${modelsCode},\n`;
     // The descriptor's `events` (#123): what `event()` returns for each — `{ bubbles: true }` for an

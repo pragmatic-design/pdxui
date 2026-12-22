@@ -40,11 +40,12 @@ const globalRegistry = new Map<Context<unknown>, unknown>();
 // ─── Element-Scoped Providers ───────────────────────────────────
 
 /** Map of element → map of key → value. Providers register here. */
-const elementProviders = new WeakMap<HTMLElement, Map<Context<unknown>, unknown>>();
+const elementProviders = new WeakMap<HTMLElement, Map<Context<unknown>, { value: unknown }>>();
 
 /**
  * Provide a value under `token` on an element (DOM-scoped): descendants inject it. Without an
- * element it is provided globally (app-wide).
+ * element it is provided globally (app-wide). With a host it returns a cleanup function
+ * that withdraws the value so descendants can resolve an outer provider again.
  *
  * It answers the Web Components context protocol's `context-request`, from any library: the
  * request's `context` is compared with the token by identity. A request with `subscribe: true` is
@@ -53,15 +54,21 @@ const elementProviders = new WeakMap<HTMLElement, Map<Context<unknown>, unknown>
  * once, which the protocol allows. A request without `subscribe` gets the value as provided. A
  * provided signal is writable by whoever injects it.
  */
-export function provide<T>(token: Context<T>, value: T, host?: HTMLElement): void {
+export function provide<T>(token: Context<T>, value: T, host: HTMLElement): () => void;
+export function provide<T>(token: Context<T>, value: T, host?: HTMLElement): void;
+export function provide<T>(token: Context<T>, value: T, host?: HTMLElement): void | (() => void) {
     // A lookup that missed may find this one: the misses kept for this task are forgotten (#1287).
     misses.clear();
     if (host) {
         let map = elementProviders.get(host);
         if (!map) { map = new Map(); elementProviders.set(host, map); }
-        map.set(token, value);
+        const entry = { value };
+        map.set(token, entry);
         // Listen for context-request from descendants
         _ensureContextListener(host);
+        return () => {
+            if (map.get(token) === entry) map.delete(token);
+        };
     } else {
         globalRegistry.set(token, value);
         // The global listener answers from this registry, so it is installed with its first value
@@ -126,7 +133,8 @@ function _resolve(key: Context<unknown>, from?: HTMLElement): unknown {
         let el: HTMLElement | null = _parentOrHost(from);
         while (el) {
             const map = elementProviders.get(el);
-            if (map?.has(key)) return map.get(key);
+            const entry = map?.get(key);
+            if (entry) return entry.value;
             el = _parentOrHost(el);
         }
         // 2. A provider of another library, through the protocol: a one-time request (no `subscribe`)
@@ -165,9 +173,10 @@ function _ensureContextListener(element: HTMLElement): void {
         // not find a key of another kind.
         const key = req.context as Context<unknown>;
         const map = elementProviders.get(element);
-        if (!map?.has(key)) return;
+        const entry = map?.get(key);
+        if (!entry) return;
         e.stopPropagation();
-        _answer(req, map.get(key), element);
+        _answer(req, entry.value, element);
     }) as EventListener);
 }
 

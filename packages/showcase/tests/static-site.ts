@@ -22,6 +22,15 @@ function fileFor(dir: string, url: string): string | null {
     return extname(path) ? null : join(dir, 'index.html');
 }
 
+// Stop accepting connections first, then release even a partial HTTP request. A browser can
+// leave one behind when a page closes mid-load. Keep-alive stays untouched during the test.
+export function closeScenarioServer(server: Server): Promise<void> {
+    return new Promise((resolve, reject) => {
+        server.close(error => error ? reject(error) : resolve());
+        server.closeAllConnections();
+    });
+}
+
 export function serveSite(dir: string): Promise<{ url: string; server: Server }> {
     const server = createServer((req, res) => {
         const file = fileFor(dir, req.url ?? '/');

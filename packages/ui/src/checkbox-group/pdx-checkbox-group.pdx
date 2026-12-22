@@ -14,6 +14,7 @@
  * @alphadetail value $event.detail.value
  * @alphadetail values $event.detail.value.split(',').filter(Boolean)
  */
+import { groupChildren, syncChoice } from '../shared/group-children';
 // pdx-checkbox-group — Manages multiple selection across child <pdx-checkbox> elements.
 // Propagates size/disabled. Uses createSelection() for state management. Its model is `value`, the
 // comma-separated selection (#480): a user change writes it, and the write dispatches `value-change`.
@@ -111,6 +112,7 @@ onDestroy(stopChildEvents);
 
 // The group's name: `label`, or a pdx-label right before it.
 const authored = authoredName(el);
+const syncChildren = groupChildren(el);
 $effect(() => {
   const l = label as string;
   if (!authored) requestAnimationFrame(() => nameGroup(el, el, l));
@@ -143,14 +145,13 @@ $effect(() => {
   const d = disabled;
   const e = error;
 
-  requestAnimationFrame(() => {
+  syncChildren(disable => {
     for (const cb of getCheckboxes()) {
       if (s) cb.setAttribute('size', s); else cb.removeAttribute('size');
-      if (d) cb.setAttribute('disabled', ''); else cb.removeAttribute('disabled');
+      disable(cb, d);
       if (e) cb.setAttribute('error', ''); else cb.removeAttribute('error');
       const cbVal = cb.getAttribute('value') || '';
-      if (cbVal && selected.has(cbVal)) cb.setAttribute('checked', '');
-      else if (cbVal) cb.removeAttribute('checked');
+      if (cbVal) syncChoice(cb, 'checked', selected.has(cbVal));
     }
   });
 });

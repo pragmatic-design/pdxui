@@ -11,6 +11,7 @@
  * Durations are what these cases are about — «for one second nothing runs», «the timeout fires 700 ms
  * after the resume» — so the spec waits them out; it waits for nothing else that way.
  */
+import { closeScenarioServer } from './static-site';
 import { test, expect, type Page } from './fixture';
 import { createServer, type Server } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
@@ -55,7 +56,7 @@ const go = (page: Page, path: string) => page.evaluate((p) => (window as unknown
 
 let site: { url: string; server: Server };
 test.beforeAll(async () => { site = await serve(scenarioDist('lifecycle')); });
-test.afterAll(async () => { await new Promise((r) => site.server.close(r)); });
+test.afterAll(async () => { await closeScenarioServer(site.server); });
 
 /** Open the app on `/`, then show the kept page with its data in. */
 async function openKept(page: Page): Promise<void> {

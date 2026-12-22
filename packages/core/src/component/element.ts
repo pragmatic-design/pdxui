@@ -10,7 +10,7 @@ import { trackInstance, untrackInstance } from './define';
 import type { SlotProjection } from './slots';
 import { componentLabel, componentFile } from './global-error';
 import { errorBox } from '../renderer/dev-error-box';
-import { devInstanceId, devRecordError } from '../debug/devtools-api';
+import { devInstanceId, devUnmountId, devRecordError } from '../debug/devtools-api';
 import { DEV } from '../utils/env';
 import type { HydrateOnOptions } from '../renderer/hydrate-on';
 
@@ -401,7 +401,7 @@ export abstract class PdxElement extends HTMLElementBase {
         } finally {
             if (DEV) untrackInstance(this.tagName.toLowerCase(), this);
             if (DEV) unregisterComponent(this);
-            if (DEV) emitDevTools('component:unmount', { tag: this.tagName.toLowerCase(), id: DEV ? devInstanceId(this) : undefined });
+            if (DEV) emitDevTools('component:unmount', { tag: this.tagName.toLowerCase(), id: devUnmountId(this) });
             this._disposers = [];
             this._attrHandlers = null;
             this._scope = null;

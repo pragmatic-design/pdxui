@@ -24,6 +24,27 @@ describe('a compiled component names the features it uses (#1246)', () => {
         for (const fn of ['exposeOnElement', 'bindHost']) expect(d.imports).not.toContain(fn);
     });
 
+    it('only omits property wiring when a browser build needs no accessors', () => {
+        const build = (script: string) => compile(
+            '<template><p>Hello</p></template>\n<script>\n' + script + '\n</script>',
+            'app-probe.pdx', [], undefined, { production: true },
+        ).code;
+        expect(build('')).toContain("__view('app-probe'");
+        expect(build('')).not.toContain(' as defineComponent');
+        expect(build('')).not.toContain('props: {}');
+        for (const script of [
+            '@prop label: string = "";',
+            '@model value: string = "";',
+            '@slot row?: (value: string);',
+            "@variants {\n  tone: { neutral: '.tone-neutral', danger: '.tone-danger' } = neutral;\n}",
+            "import { signal as __view } from '@pdxui/core';\nconst name = __view('ok');",
+            "import { defineComponent } from '@pdxui/core';\nconst register = defineComponent;",
+        ]) {
+            expect(build(script), script).toContain("defineComponent('app-probe'");
+        }
+        expect(() => build("import { component as defineComponent } from '@pdxui/core';")).toThrow(/PDX_IMPORT_NAME_TAKEN/);
+    });
+
     it('@expose is given exposeOnElement', () => {
         const d = definition(`<template><p></p></template>\n<script>\n@expose open;\nfunction open() {}\n</script>`);
         expect(d.features).toBe('{ expose: exposeOnElement }');

@@ -177,6 +177,18 @@ function apply(on: boolean): void {
   if (left > 0) hideTimer = setTimeout(hide, left); else hide();
 }
 
+function syncSpinner(wrap: Element): void {
+  const current = wrap.querySelector('pdx-spinner');
+  if (variant.peek() === 'none') current?.remove();
+  else if (!current) {
+    const spinner = document.createElement('pdx-spinner');
+    spinner.setAttribute('size', 'md');
+    // Only the message is a live region.
+    spinner.setAttribute('aria-hidden', 'true');
+    wrap.prepend(spinner);
+  }
+}
+
 // Built a frame after mount: a setup a move destroyed does not build again.
 // The host carries no class (#291): block-ui.css draws it from the tag.
 onNextFrame(() => {
@@ -189,16 +201,7 @@ onNextFrame(() => {
   spinnerWrap.className = 'pdx-block-ui-spinner';
   spinnerWrap.setAttribute('data-part', 'spinner');
 
-  if (variant.peek() !== 'none') {
-    const spinner = document.createElement('pdx-spinner');
-    spinner.setAttribute('size', 'md');
-    // Decorative HERE: the overlay already has a live region, the message
-    // below, and pdx-spinner carries its own role="status" with a "Loading"
-    // label. Two live regions in one overlay is what the block announces
-    // twice, and the invariant this component's own test states is ONE.
-    spinner.setAttribute('aria-hidden', 'true');
-    spinnerWrap.appendChild(spinner);
-  }
+  syncSpinner(spinnerWrap);
 
   // Live region: the screen reader announces the loading state.
   msgEl = document.createElement('span');
@@ -221,6 +224,7 @@ $effect(() => {
   const isFullscreen = fullscreen as boolean;
   variant;
   if (!overlayEl) return; // still building: the frame above applies the current state
+  if (msgEl?.parentElement) syncSpinner(msgEl.parentElement);
   overlayEl.classList.toggle('pdx-block-ui-fullscreen', isFullscreen);
   apply(on);
 });

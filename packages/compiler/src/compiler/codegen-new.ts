@@ -294,7 +294,17 @@ export function compileNewMode(
     // import, which a .pdx script never writes.
     if (!/\bhtml`/.test(finalRenderCode) && !/\bhtml\b/.test(setupParts)) imports.delete('html');
 
-    return assembleModule(imports, allUserImports, descriptor, filename, tag, propsCode, setupParts, finalRenderCode, analysis.route, production, ctx.warnings, ctx.importPathOf ?? undefined, ctx.mapOrigins, ctx.sourceFile, templateHoists.lines.length > 0,
+    // A view can omit property wiring only if no declaration creates an accessor. Keep the
+    // regular binding if the script imports defineComponent or already binds __view.
+    const view = production && !scriptOnly && !ctx.ssr && !analysis.props.length && !variantsCode && !typedSlots.length
+        && !analysis.coreImportNames.some(name => /\b(?:defineComponent|__view)\b/.test(name))
+        && !allUserImports.some(line => /\b__view\b/.test(line));
+    if (view) {
+        imports.delete('defineComponent');
+        imports.add('__view');
+    }
+
+    return assembleModule(imports, allUserImports, descriptor, filename, tag, view ? '' : propsCode, setupParts, finalRenderCode, analysis.route, production, ctx.warnings, ctx.importPathOf ?? undefined, ctx.mapOrigins, ctx.sourceFile, templateHoists.lines.length > 0,
         analysis.events,
         analysis.states.map(s => s.name),
         hostCode,

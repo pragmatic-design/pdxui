@@ -318,6 +318,19 @@ export function defineComponent<P extends PropMap, S extends Record<string, unkn
 export function defineComponent<P extends PropMap, E extends EventMap = Record<never, never>, M extends ModelMap = Record<never, never>, const V extends VariantMap = Record<never, never>>(
     tag: string, options: ComponentOptions<P, E, M, V>, features?: ComponentFeatures): void;
 export function defineComponent<P extends PropMap, E extends EventMap, M extends ModelMap, V extends VariantMap>(tag: string, options: ComponentOptions<P, E, M, V>, features: ComponentFeatures = {}): void {
+    registerComponent(tag, options, features, propertyBindings);
+}
+
+/** Compiler entry for a view with no props, models, typed slots or variant axes. */
+export function __view<P extends PropMap, E extends EventMap, M extends ModelMap, V extends VariantMap>(
+    tag: string, options: ComponentOptions<P, E, M, V>, features: ComponentFeatures = {},
+): void {
+    registerComponent(tag, options, features);
+}
+
+function registerComponent<P extends PropMap, E extends EventMap, M extends ModelMap, V extends VariantMap>(
+    tag: string, options: ComponentOptions<P, E, M, V>, features: ComponentFeatures, bindings?: typeof propertyBindings,
+): void {
     const { expose, host: hostFeature, form: formBase, projection } = features;
     // A descriptor whose `host` or variant axes nothing would bind: the definition was not given the
     // host feature. The compiler gives it to every component that declares either.
@@ -394,34 +407,9 @@ export function defineComponent<P extends PropMap, E extends EventMap, M extends
     // This element as the form base it extends, for the form wiring below: the class's base is the
     // form feature's exactly when the component is form-associated.
     const asForm = (el: PdxElement): FormPdxElement | null => (Base === PdxElement ? null : el as FormPdxElement);
-    // _skipAttrSync removed — attribute→prop sync must be identical in dev and prod
-
-    // Object/Array/Function props are property-only (not attributes).
-    // Attributes only support strings — complex types must use JS property setters.
-    const PROP_ONLY_TYPES: Set<PropType> = new Set([Object, Array, Function]);
-    // Global attributes the browser acts on. A prop with one of these names reads the attribute and
-    // takes it off the host: left there, `title` would be a native tooltip over the whole component,
-    // and `hidden`, `lang` and `dir` would hide it or change its language or direction.
-    const HOST_STRIPPED_ATTRS = new Set(['title', 'hidden', 'lang', 'dir']);
-    const jsonPropKebab = new Map<string, string>();
-    // HTML lowercases all attributes — map camelCase prop names to lowercase for observedAttributes.
-    // We also observe the KEBAB form (ariaLabel → aria-label, say) as an ALIAS of the same prop,
-    // so the standard hyphenated attributes (aria-*, data-*, max-length, ...) keep the prop in
-    // sync. Backwards compatible: the lowercase form without a hyphen keeps working.
-
-    const attrCanonical = new Map<string, string>();    // every observed attr (kebab included) → the canonical one
-    for (const name of propNames) {
-        const lower = name.toLowerCase();
-        const kebab = name.replace(/[A-Z]/g, m => `-${m.toLowerCase()}`);
-        const type = propDefs[name].type;
-        if (PROP_ONLY_TYPES.has(type)) {
-            // Structured props accept an initial JSON attribute, but never observe it.
-            if (type !== Function && kebab !== lower) jsonPropKebab.set(name, kebab);
-        } else {
-            attrCanonical.set(lower, lower);
-            if (kebab !== lower) attrCanonical.set(kebab, lower);
-        }
-    }
+    const attrCanonical = new Map<string, string>();
+    const properties = propNames.length ? bindings?.(tag, propDefs, propNames, modelNames, attrCanonical) : undefined;
+    if (DEV && propNames.length && !properties) throw new Error(`[pdx] <${tag}> requires property bindings`);
     const attrNames = Array.from(attrCanonical.keys());
 
     const hydrateLater = options.hydrate ?? null;
@@ -520,115 +508,9 @@ export function defineComponent<P extends PropMap, E extends EventMap, M extends
                 ctx.setValidity = (flags: ValidityStateFlags, msg?: string) => formEl.setValidity(flags, msg);
             }
 
-            // Create typed prop signals with dual sync:
-            //   1. HTML attribute changes (setAttribute) → prop signal
-            //   2. JS property sets (el.prop = value) → prop signal
-            // This ensures both patterns work:
-            //   <pdx-stats total="6">                    → attribute
-            //   <pdx-stats :total="store.stats().total"> → JS property via bindProperty
-            // The property's accessor is the class's, defined once (`propAccessors`, #1246 3b): this
-            // mount gives it the signals it reads and writes, by the prop's index.
-            const prevSignals = this._propSignals;
-            const changed = this._detachedAttrs;
-            this._detachedAttrs = undefined;
-            const pending = this._propPending;
-            this._propPending = null;
-            const signals: Signal<unknown>[] = new Array(propNames.length);
-            this._propSignals = signals;
-            for (let i = 0; i < propNames.length; i++) {
-                const name = propNames[i];
-                const def = propDefs[name];
-                const isPropOnly = PROP_ONLY_TYPES.has(def.type);
-                // HTML lowercases attributes — read from lowercase key, or from an alias of it
-                const attrRaw = isPropOnly ? this.getAttribute(name.toLowerCase()) : attrValue(this, name.toLowerCase());
-
-                // Re-parent/reconnect: an earlier mount's signals are still the element's.
-                // Attributes survive the move in the DOM, values set through a JS property
-                // do not — without this carry-over `el.showActions = false` would go back to the default after
-                // a drawer or dialog re-parented the content: the last signal holds the last known value.
-                const existingDesc = Object.getOwnPropertyDescriptor(this, name);
-                // By index: a hot update that changed the props has no previous signal for a new one.
-                const prevSignal = prevSignals?.[i];
-                const carriedFromPrevMount = prevSignal && !changed?.has(name.toLowerCase()) ? { value: prevSignal.peek() } : null;
-
-                const kebab = jsonPropKebab.get(name);
-                const initialRaw = attrRaw ?? (kebab ? this.getAttribute(kebab) : null);
-                const initial = carriedFromPrevMount
-                    ? carriedFromPrevMount.value
-                    : initialRaw !== null
-                        ? coerce(initialRaw, def)
-                        : changed?.has(name.toLowerCase()) && def.type === Boolean ? false : resolveDefault(def);
-                const propSig = signal(initial);
-                signals[i] = propSig;
-                // A global attribute the browser acts on is read into the prop, then taken off the
-                // host. `stripping` marks our own removal, which Sync 1 must not read as
-                // the author's: removing an attribute resets a prop, or sets a Boolean to false.
-                const strips = HOST_STRIPPED_ATTRS.has(name);
-                let stripping = false;
-                const strip = (): void => {
-                    if (!this.hasAttribute(name)) return;
-                    stripping = true;
-                    this.removeAttribute(name);
-                };
-
-                // Sync 1: HTML attribute CHANGES → update prop signal, called by
-                // attributeChangedCallback (watchAttr), as the JS setter below is by a property set.
-                // We apply only the CHANGES (not the initial value, already in `initial`): a value
-                // carried over from the previous mount is not clobbered.
-                // Explicitly removing a Boolean attribute that is present → false, not the default:
-                // its initial absence means "use the default", its removal is an action.
-                if (!isPropOnly) {
-                    let prevRaw = attrRaw;
-                    watchAttr(this, name.toLowerCase(), (raw) => {
-                        if (raw === null && stripping) { stripping = false; prevRaw = null; return; }
-                        if (raw === prevRaw) return; // no attribute change
-                        const wasPresent = prevRaw !== null;
-                        prevRaw = raw;
-                        const val = raw !== null
-                            ? coerce(raw, def)
-                            : (wasPresent && def.type === Boolean
-                                ? false
-                                : resolveDefault(def));
-                        const oldValue = propSig.peek();
-                        propSig.set(val as never);
-                        // Notify onPropsChange so setAttribute() and `el.prop=` are coherent.
-                        // The peek/compare above prevents a redundant notification when the
-                        // value did not actually change (and the JS setter handles its own path).
-                        if (oldValue !== val && this._propsChangeCallbacks.length > 0) {
-                            for (const fn of this._propsChangeCallbacks) {
-                                fn([{ name, oldValue, newValue: val }]);
-                            }
-                        }
-                        if (strips && raw !== null) strip();
-                    });
-                    // Read at mount — from the markup, or reflected by a property set before the
-                    // accessor existed (a parent's `:title` binding) — and taken off now.
-                    if (strips) strip();
-                }
-
-                // Sync 2: JS property setter → update prop signal directly
-                // This is how :attr bindings from parent templates work: the class's accessor.
-                // A value set before this mount goes through it now — one set before the element was
-                // upgraded, an own data property over the accessor, or one the accessor held while
-                // the element was not mounted.
-                const hasPreUpgrade = existingDesc !== undefined && 'value' in existingDesc;
-                if (hasPreUpgrade) delete (this as unknown as Record<string, unknown>)[name];
-                const early = hasPreUpgrade ? existingDesc.value : pending?.get(name);
-                if (early !== undefined) (this as unknown as Record<string, unknown>)[name] = early;
-
-                // A required prop (`prop.required()`) the host did not set by the time it mounts (#123).
-                if (DEV && (def as PropSpec<unknown>).required && initialRaw === null && !carriedFromPrevMount
-                    && early === undefined) {
-                    console.warn(`[pdx] <${tag}> mounted without its required prop '${name}'.`);
-                }
-
-                ctx[name] = modelNames.has(name) ? modelSignal(propSig, (value) => {
-                    this.emit(modelEvent(name), { value }, { bubbles: false });
-                }) : propSig;
-            }
-
+            const signals = properties?.mount(this, ctx);
             // The model declared `{ form }` is the form's value, and the form's lifecycle writes it (#135).
-            if (wireForm && formEl?._internals) formEl._formModel = wireForm(formEl, (fn) => this.track(fn), ctx, formModel!, propNames, tag);
+            if (wireForm && formEl?._internals) formEl._formModel = wireForm(formEl, (fn) => this.track(fn), ctx, formModel!, propNames, tag, signals);
 
             // Activate composable lifecycle scope during setup
             const scope: ComponentScope = {
@@ -721,52 +603,203 @@ export function defineComponent<P extends PropMap, E extends EventMap, M extends
         }
     }
 
-    // Each prop's property, once, on the class (#1246, 3b): it was an accessor and two closures defined
-    // on every instance at every mount — measured, a third of the mount's own time. After the check above,
-    // which reads the class's members before these are among them.
-    for (let i = 0; i < propNames.length; i++) {
-        const name = propNames[i];
-        const def = propDefs[name];
-        // A prop named after an HTMLElement member kept on purpose (`id`, `title`, `prefix`): unmounted,
-        // it is that member, as it was before the component had defined the prop on the instance.
-        const native = nativeDescriptor(PdxElement.prototype, name);
-        Object.defineProperty(Comp.prototype, name, {
-            get(this: Comp) {
-                const signals = this._propSignals;
-                if (signals) return signals[i]();
-                if (native?.get) return native.get.call(this);
-                return this._propPending?.get(name);
-            },
-            set(this: Comp, value: unknown) {
-                const signals = this._propSignals;
-                if (!signals) {
-                    if (native?.set) native.set.call(this, value);
-                    else (this._propPending ??= new Map()).set(name, value);
-                    return;
-                }
-                const propSig = signals[i];
-                const oldValue = propSig.peek();
-                const coerced = value !== null && value !== undefined
-                    ? (typeof value === 'string' ? coerce(value, def) : value)
-                    : resolveDefault(def);
-                // Use setRaw to avoid signal.set() treating functions as updaters
-                propSig.setRaw(coerced as never);
-                // Notify onPropsChange callbacks
-                if (oldValue !== coerced && this._propsChangeCallbacks.length > 0) {
-                    for (const fn of this._propsChangeCallbacks) {
-                        fn([{ name, oldValue, newValue: coerced }]);
-                    }
-                }
-            },
-            configurable: true,
-        });
-    }
+    properties?.install(Comp.prototype);
 
     // HMR's state save and restore (#1246, part 3a): on the prototype in development only, where a hot
     // update reads them (`__pdx_hmr_save`, `__pdx_hmr_restore` call them only if they are there).
     if (DEV) Object.assign(Comp.prototype, HMR_STATE);
 
     define(tag, Comp as unknown as new () => PdxElement);
+}
+
+interface PropHost extends PdxElement {
+    _propSignals: Signal<unknown>[] | null;
+    _propPending: Map<string, unknown> | null;
+}
+
+/** One set of accessors per component class. Only declarations with properties need this module's
+ * coercion and attribute sync. The definition, mount, setup and render path stay shared. */
+function propertyBindings(
+    tag: string, propDefs: Record<string, PropRuntime>, propNames: string[], modelNames: Set<string>,
+    attrCanonical: Map<string, string>,
+) {
+    // Object/Array/Function props are property-only (not attributes).
+    // Attributes only support strings — complex types must use JS property setters.
+    const PROP_ONLY_TYPES: Set<PropType> = new Set([Object, Array, Function]);
+    // Global attributes the browser acts on. A prop with one of these names reads the attribute and
+    // takes it off the host: left there, `title` would be a native tooltip over the whole component,
+    // and `hidden`, `lang` and `dir` would hide it or change its language or direction.
+    const HOST_STRIPPED_ATTRS = new Set(['title', 'hidden', 'lang', 'dir']);
+    const jsonPropKebab = new Map<string, string>();
+    // HTML lowercases all attributes — map camelCase prop names to lowercase for observedAttributes.
+    // We also observe the KEBAB form (ariaLabel → aria-label, say) as an ALIAS of the same prop,
+    // so the standard hyphenated attributes (aria-*, data-*, max-length, ...) keep the prop in
+    // sync. Backwards compatible: the lowercase form without a hyphen keeps working.
+    for (const name of propNames) {
+        const lower = name.toLowerCase();
+        const kebab = name.replace(/[A-Z]/g, m => `-${m.toLowerCase()}`);
+        const type = propDefs[name].type;
+        if (PROP_ONLY_TYPES.has(type)) {
+            // Structured props accept an initial JSON attribute, but never observe it.
+            if (type !== Function && kebab !== lower) jsonPropKebab.set(name, kebab);
+        } else {
+            attrCanonical.set(lower, lower);
+            if (kebab !== lower) attrCanonical.set(kebab, lower);
+        }
+    }
+
+    function notify(el: PropHost, name: string, oldValue: unknown, newValue: unknown): void {
+        if (oldValue !== newValue && el._propsChangeCallbacks.length) {
+            for (const fn of el._propsChangeCallbacks) fn([{ name, oldValue, newValue }]);
+        }
+    }
+
+    function mount(el: PropHost, ctx: Record<string, unknown>): Signal<unknown>[] {
+        // Create typed prop signals with dual sync:
+        //   1. HTML attribute changes (setAttribute) → prop signal
+        //   2. JS property sets (el.prop = value) → prop signal
+        // This ensures both patterns work:
+        //   <pdx-stats total="6">                    → attribute
+        //   <pdx-stats :total="store.stats().total"> → JS property via bindProperty
+        // The property's accessor is the class's, defined once (`propAccessors`, #1246 3b): this
+        // mount gives it the signals it reads and writes, by the prop's index.
+        const prevSignals = el._propSignals;
+        const changed = el._detachedAttrs;
+        el._detachedAttrs = undefined;
+        const pending = el._propPending;
+        el._propPending = null;
+        const signals: Signal<unknown>[] = new Array(propNames.length);
+        el._propSignals = signals;
+        for (let i = 0; i < propNames.length; i++) {
+            const name = propNames[i];
+            const def = propDefs[name];
+            const isPropOnly = PROP_ONLY_TYPES.has(def.type);
+            // HTML lowercases attributes — read from lowercase key, or from an alias of it
+            const lower = name.toLowerCase();
+            const attrRaw = isPropOnly ? el.getAttribute(lower) : attrValue(el, lower);
+
+            // Re-parent/reconnect: an earlier mount's signals are still the element's.
+            // Attributes survive the move in the DOM, values set through a JS property
+            // do not — without this carry-over `el.showActions = false` would go back to the default after
+            // a drawer or dialog re-parented the content: the last signal holds the last known value.
+            const existingDesc = Object.getOwnPropertyDescriptor(el, name);
+            // By index: a hot update that changed the props has no previous signal for a new one.
+            const edited = changed?.has(lower);
+            const prevSignal = edited ? undefined : prevSignals?.[i];
+
+            const kebab = jsonPropKebab.get(name);
+            const initialRaw = attrRaw ?? (kebab ? el.getAttribute(kebab) : null);
+            const initial = prevSignal
+                ? prevSignal.peek()
+                : initialRaw !== null
+                    ? coerce(initialRaw, def)
+                    : edited && def.type === Boolean ? false : resolveDefault(def);
+            const propSig = signal(initial);
+            signals[i] = propSig;
+            // A global attribute the browser acts on is read into the prop, then taken off the
+            // host. `stripping` marks our own removal, which Sync 1 must not read as
+            // the author's: removing an attribute resets a prop, or sets a Boolean to false.
+            const strips = HOST_STRIPPED_ATTRS.has(name);
+            let stripping = false;
+            const strip = (): void => {
+                if (!el.hasAttribute(name)) return;
+                stripping = true;
+                el.removeAttribute(name);
+            };
+
+            // Sync 1: HTML attribute CHANGES → update prop signal, called by
+            // attributeChangedCallback (watchAttr), as the JS setter below is by a property set.
+            // We apply only the CHANGES (not the initial value, already in `initial`): a value
+            // carried over from the previous mount is not clobbered.
+            // Explicitly removing a Boolean attribute that is present → false, not the default:
+            // its initial absence means "use the default", its removal is an action.
+            if (!isPropOnly) {
+                let prevRaw = attrRaw;
+                watchAttr(el, lower, (raw) => {
+                    if (raw === null && stripping) { stripping = false; prevRaw = null; return; }
+                    if (raw === prevRaw) return; // no attribute change
+                    const wasPresent = prevRaw !== null;
+                    prevRaw = raw;
+                    const val = raw !== null
+                        ? coerce(raw, def)
+                        : (wasPresent && def.type === Boolean
+                            ? false
+                            : resolveDefault(def));
+                    const oldValue = propSig.peek();
+                    propSig.set(val as never);
+                    // Notify onPropsChange so setAttribute() and `el.prop=` are coherent.
+                    // The peek/compare above prevents a redundant notification when the
+                    // value did not actually change (and the JS setter handles its own path).
+                    notify(el, name, oldValue, val);
+                    if (strips && raw !== null) strip();
+                });
+                // Read at mount — from the markup, or reflected by a property set before the
+                // accessor existed (a parent's `:title` binding) — and taken off now.
+                if (strips) strip();
+            }
+
+            // Sync 2: JS property setter → update prop signal directly
+            // This is how :attr bindings from parent templates work: the class's accessor.
+            // A value set before this mount goes through it now — one set before the element was
+            // upgraded, an own data property over the accessor, or one the accessor held while
+            // the element was not mounted.
+            const hasPreUpgrade = existingDesc !== undefined && 'value' in existingDesc;
+            if (hasPreUpgrade) delete (el as unknown as Record<string, unknown>)[name];
+            const early = hasPreUpgrade ? existingDesc.value : pending?.get(name);
+            if (early !== undefined) (el as unknown as Record<string, unknown>)[name] = early;
+
+            // A required prop (`prop.required()`) the host did not set by the time it mounts (#123).
+            if (DEV && (def as PropSpec<unknown>).required && initialRaw === null && !prevSignal
+                && early === undefined) {
+                console.warn(`[pdx] <${tag}> mounted without its required prop '${name}'.`);
+            }
+
+            ctx[name] = modelNames.has(name) ? modelSignal(propSig, (value) => {
+                el.emit(modelEvent(name), { value }, { bubbles: false });
+            }) : propSig;
+        }
+        return signals;
+    }
+
+    function install(prototype: PropHost): void {
+        // Each prop's property, once, on the class (#1246, 3b): it was an accessor and two closures defined
+        // on every instance at every mount — measured, a third of the mount's own time. After the check above,
+        // which reads the class's members before these are among them.
+        for (let i = 0; i < propNames.length; i++) {
+            const name = propNames[i];
+            const def = propDefs[name];
+            // A prop named after an HTMLElement member kept on purpose (`id`, `title`, `prefix`): unmounted,
+            // it is that member, as it was before the component had defined the prop on the instance.
+            const native = nativeDescriptor(PdxElement.prototype, name);
+            Object.defineProperty(prototype, name, {
+                get(this: PropHost) {
+                    const signals = this._propSignals;
+                    if (signals) return signals[i]();
+                    if (native?.get) return native.get.call(this);
+                    return this._propPending?.get(name);
+                },
+                set(this: PropHost, value: unknown) {
+                    const signals = this._propSignals;
+                    if (!signals) {
+                        if (native?.set) native.set.call(this, value);
+                        else (this._propPending ??= new Map()).set(name, value);
+                        return;
+                    }
+                    const propSig = signals[i];
+                    const oldValue = propSig.peek();
+                    const coerced = value !== null && value !== undefined
+                        ? (typeof value === 'string' ? coerce(value, def) : value)
+                        : resolveDefault(def);
+                    // Use setRaw to avoid signal.set() treating functions as updaters
+                    propSig.setRaw(coerced as never);
+                    notify(this, name, oldValue, coerced);
+                },
+                configurable: true,
+            });
+        }
+    }
+
+    return { install, mount };
 }
 
 /** The accessor or value `name` has on `proto`'s chain, the nearest one, or null. */

@@ -43,6 +43,7 @@ import { formatWithCalendar, today, parseISO, getMonthNames, getFiscalQuarter, g
 import type { CalendarSystem } from '@pdxui/core';
 import { resolveLocale } from '../shared/locale';
 import { uiAttr, uiString } from '../shared/i18n';
+import { calendarDate } from '../shared/calendar-date';
 import { setOwnProp } from '../shared/own-prop';
 import { parseTypedDateTime, formatTypedDate, dateAllowed } from './typed-date';
 import { initCalendarStructuralProps, makeTimePicker, makeCompareRow, makeTriggerIcon, makePresets, makeFooter } from './date-picker-dom';
@@ -334,6 +335,12 @@ $effect(() => {
       if (modeStr() === 'time') { timeValue = v; timeSet = true; }
       else {
         const [d, t] = splitDateTime(v);
+        // Keep invalid external dates out of both Intl and the submitted model.
+        if (!calendarDate(d)) {
+          internalValue = '';
+          setOwnProp(el, 'value', '');
+          return;
+        }
         internalValue = d;
         if (t) timeValue = t;
       }

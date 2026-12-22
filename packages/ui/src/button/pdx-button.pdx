@@ -95,7 +95,11 @@ function isDisabled() {
 function runAction() {
   const a = asAction(action);
   if (!a) return;
-  Promise.resolve(a.execute(actionArg)).then(undefined, (error) => { pdxActionError({ error }); });
+  try {
+    Promise.resolve(a.execute(actionArg)).catch(error => pdxActionError({ error }));
+  } catch (error) {
+    pdxActionError({ error });
+  }
 }
 
 // Disabled or loading: the click stops at the host, before the app's @click.

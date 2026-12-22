@@ -12,6 +12,7 @@
  * The build on disk (`scenarios-build.ts`), served from the path its `base` names, with the browser's
  * own setup functions recorded before any script of the page runs.
  */
+import { closeScenarioServer } from './static-site';
 import { test, expect } from './fixture';
 import { createServer, type Server } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
@@ -38,7 +39,7 @@ test.beforeAll(async () => {
     url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
 });
 // The browser keeps its connections alive, and `close` waits for them: closed first.
-test.afterAll(async () => { server.closeAllConnections(); await new Promise((r) => server.close(r)); });
+test.afterAll(async () => { await closeScenarioServer(server); });
 
 test('the benchmark app installs no listener, observer or query, and reads no storage, at startup', async ({ page }) => {
     await page.addInitScript((base) => {

@@ -7,6 +7,7 @@
  * (`scenarios/lifecycle/`, built by `scenarios-build.ts`) has `/late-slot`, a header with one action
  * always there and one inside `@if (editing)`, which `window.__lc_editing(on)` sets.
  */
+import { closeScenarioServer } from './static-site';
 import { test, expect } from './fixture';
 import { createServer, type Server } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
@@ -31,7 +32,7 @@ function serve(dir: string): Promise<{ url: string; server: Server }> {
 
 let site: { url: string; server: Server };
 test.beforeAll(async () => { site = await serve(scenarioDist('lifecycle')); });
-test.afterAll(() => new Promise<void>((resolve) => site.server.close(() => resolve())));
+test.afterAll(() => closeScenarioServer(site.server));
 
 test('an action an @if adds after mount goes to the actions slot, leaves with the block, comes back once', async ({ page }) => {
     await page.goto(`${site.url}/late-slot`);

@@ -58,7 +58,7 @@ export function componentLabel(tag: string, file = componentFile(tag)): string {
 export function ownerContext(owner: unknown): { component?: string; file?: string } {
     const tag = (owner as { localName?: unknown } | null)?.localName;
     if (typeof tag !== 'string' || !tag.includes('-')) return {};
-    const file = componentFile(tag);
+    const file = DEV ? componentFile(tag) : undefined;
     return file ? { component: tag, file } : { component: tag };
 }
 
@@ -101,7 +101,7 @@ export function onGlobalError(handler: GlobalErrorHandler): () => void {
  */
 export function dispatchGlobalError(error: unknown, context: ErrorContext): void {
     const err = error instanceof Error ? error : new Error(String(error));
-    if (context.component && !context.file) {
+    if (DEV && context.component && !context.file) {
         const file = componentFile(context.component);
         if (file) context = { ...context, file };
     }

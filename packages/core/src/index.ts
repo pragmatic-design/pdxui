@@ -202,7 +202,7 @@ export { generatedId } from './utils/generated-id';
 export { PdxElement, moveMounted, lightChildren } from './component/element';
 export type { EmitOptions } from './component/element';
 export { define, __pdx_hmr_swap, __pdx_hmr_rerender } from './component/define';
-export { component, defineComponent, __pdx_hmr_save, __pdx_hmr_restore } from './component/component';
+export { component, defineComponent, __view, __pdx_hmr_save, __pdx_hmr_restore } from './component/component';
 export type { ComponentFeatures } from './component/component';
 export type { ComponentOptions, ComponentOptionsWithSetup, ComponentContext, ComponentContextBase, TypedComponentContext, PropMap, ComponentDeclarations, EventMap, HostOf } from './component/component';
 export { prop, event, model, slot } from './component/component-descriptor';

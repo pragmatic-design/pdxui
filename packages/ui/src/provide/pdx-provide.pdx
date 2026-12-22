@@ -44,11 +44,11 @@ $effect(() => {
 
   // Multiple values mode
   if (all instanceof Map) {
-    for (const [k, v] of all) provide(k, v, el);
-    return;
+    const release = Array.from(all, ([k, v]) => provide(k, v, el));
+    return () => { for (const remove of release) remove(); };
   }
 
   // Single value mode: the token its prop carries.
-  if (token) provide(token as unknown as Context<unknown>, value, el);
+  if (token) return provide(token as unknown as Context<unknown>, value, el);
 });
 </script>

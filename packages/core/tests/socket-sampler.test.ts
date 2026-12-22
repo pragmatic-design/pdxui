@@ -166,6 +166,7 @@ describe('the reporter', () => {
 
 /** The configs whose preview server has refused a chunk under the gate (#617). */
 const REFUSING = [
+    'packages/responsive/tests/playwright-ui.config.ts',
     'packages/showcase/tests/playwright.config.ts',
     'packages/showcase/tests/playwright.timing.config.ts',
     'packages/site/tests/playwright.config.ts',

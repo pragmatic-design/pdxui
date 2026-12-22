@@ -7,6 +7,8 @@
 // The component that renders one imports it: the resolver never auto-imports an internal tag.
 
 import { dirname, resolve } from 'path';
+import ts from 'typescript';
+import { parseTs } from './compiler/parse-ts';
 import type { TemplateNode } from './parser/template';
 import type { ValidationWarning } from './compiler/validate';
 import { usesOf } from './compiler/validate-required-slots';
@@ -32,12 +34,28 @@ const IMPORT_START = /^[ \t]*import(?=[\s{*])/gm;
 const RELATIVE_PDX = /^\.{1,2}\/[^'"]+\.pdx$/;
 
 /**
- * The relative `.pdx` specifiers a script imports statically: `import './x.pdx'`, or with bindings,
- * `import X from './x.pdx'`, `import {X}from './x.pdx'`, across lines. A dynamic `import()` is not one.
+ * The relative `.pdx` specifiers a script imports statically or for a declared lazy tag: `import './x.pdx'`, or with bindings,
+ * `import X from './x.pdx'`, `import {X}from './x.pdx'`, across lines. Other dynamic imports stay outside this set.
  * Linear in the script's length: each statement is read up to its first quote.
  */
 function relativePdxImports(script: string): string[] {
-    return relativeImports(script).filter((spec) => RELATIVE_PDX.test(spec));
+    const files = relativeImports(script).filter((spec) => RELATIVE_PDX.test(spec));
+    // A component declaring a lazy tag owns its internal view even though its
+    // registration is deferred. Do not treat arbitrary dynamic imports as views.
+    if (!script.includes('@lazy') || !script.includes('import(')) return files;
+    const lazy = [...script.matchAll(/^\s*@lazy\s+([\w-]+)/gm)].map(m => m[1]);
+    function visit(node: ts.Node): void {
+        if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
+            const spec = node.arguments[0];
+            if (spec && ts.isStringLiteral(spec) && RELATIVE_PDX.test(spec.text)) {
+                const stem = spec.text.slice(spec.text.lastIndexOf('/') + 1, -4);
+                if (lazy.some(tag => tag === stem || tag.endsWith('-' + stem))) files.push(spec.text);
+            }
+        }
+        ts.forEachChild(node, visit);
+    }
+    visit(parseTs(script));
+    return files;
 }
 
 /**

@@ -11,7 +11,7 @@
 // This file measures the choice — which chunks, and which deliberately not. The effect on the
 // browser is `packages/showcase/tests/first-paint-waves.spec.ts`, which counts the waves.
 import { describe, it, expect } from 'vitest';
-import { routePreloadFiles, preloadTags, pageTags, type BundleChunk, type ScannedRoute } from '../src/plugin-utils';
+import { routePreloadFiles, preloadedFiles, preloadTags, pageTags, type BundleChunk, type ScannedRoute } from '../src/plugin-utils';
 
 const route = (path: string, file: string): ScannedRoute => ({ path, file, tag: `pdx-${path.slice(1) || 'home'}` });
 
@@ -169,4 +169,18 @@ describe('the stylesheets a landing route needs', () => {
     it('control — not the entry\'s stylesheet, which the page already links', () => {
         expect(routePreloadFiles(BUNDLE, ROUTES, ['/'])).not.toContain('assets/index-FFF.css');
     });
+});
+
+it('adds only missing hints by destination, including when another plugin has preloaded a module', () => {
+    const head = `<head><link href='/app/a.js' rel='modulepreload'>
+        <link rel=preload href="/app/a.css" as=style>
+        <link href="/app/b.js" rel=preload as=fetch>
+        <!-- <link rel=modulepreload href="/app/b.js"> --></head>`;
+    const files = ['a.js', 'a.css', 'b.js', 'b.css'];
+    const named = preloadedFiles(head, '/app');
+    const extra = preloadTags(files, '/app', named);
+    expect(extra).toBe(preloadTags(['b.js', 'b.css'], '/app/'));
+    expect(preloadTags(files, '/app/', preloadedFiles(head.replace('</head>', extra + '</head>'), '/app/'))).toBe('');
+    expect(pageTags({ css: { type: 'asset', fileName: 'a.css', source: 'a{}' } }, ['a.css'], '/app/', named))
+        .toBe('<style data-pdx-route-css="a.css">a{}</style>');
 });

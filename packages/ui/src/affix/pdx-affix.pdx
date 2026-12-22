@@ -83,7 +83,8 @@ $effect(() => {
   const bottom = offsetBottom as number;
   const targetSelector = target as string;
 
-  requestAnimationFrame(() => {
+  let affixRaf = 0;
+  const setup = requestAnimationFrame(() => {
     // Host must be block-level: a custom element defaults to display:inline,
     // but position:sticky/fixed require a block box to reserve space and honor top/bottom.
     if (!host.style.display) host.style.display = 'block';
@@ -93,11 +94,8 @@ $effect(() => {
     if (targetSelector) {
       host.style.position = 'sticky';
       host.style.zIndex = '10';
-      if (bottom >= 0) {
-        host.style.bottom = bottom + 'px';
-      } else {
-        host.style.top = top + 'px';
-      }
+      host.style.bottom = bottom >= 0 ? bottom + 'px' : '';
+      host.style.top = bottom >= 0 ? '' : top + 'px';
       // pdx-ignore PDX_DOCUMENT_QUERY: `target` names the app's scroll container, outside this component by design
       const root = document.querySelector(targetSelector);
       if (root) observeStuck(root, top, bottom);
@@ -110,7 +108,6 @@ $effect(() => {
       window.removeEventListener('scroll', scrollHandler);
     }
 
-    let affixRaf = 0;
     scrollHandler = () => {
       // A gBCR on every scroll event without a throttle = layout thrash
       if (affixRaf) return;
@@ -158,6 +155,8 @@ $effect(() => {
   });
 
   return () => {
+    cancelAnimationFrame(setup);
+    if (affixRaf) cancelAnimationFrame(affixRaf);
     if (scrollHandler) {
       window.removeEventListener('scroll', scrollHandler);
       scrollHandler = null;
