@@ -171,12 +171,16 @@ import { scenarioDist } from './scenarios-build';
  *
  * crud js 53.2 → 48.3 (48.1 measured, 48.0 on CI) with the same change: the budget follows the
  * measurement down.
+ *
+ * A browser view with no props, models, typed slots or variant axes uses the same class and render
+ * path without the property accessors. Measured locally, hello 6.1, benchmark 10.3, dashboard 18.1.
+ * Keep the margin for small differences between runners. The mixed CRUD app still needs accessors.
  */
 const BUDGET_KB: Record<string, { js: number; css: number }> = {
-    hello: { js: 7.3, css: 0 },
-    benchmark: { js: 11.6, css: 0 },
+    hello: { js: 6.3, css: 0 },
+    benchmark: { js: 10.5, css: 0 },
     crud: { js: 48.3, css: 8.2 },
-    dashboard: { js: 19.3, css: 10.6 },
+    dashboard: { js: 18.3, css: 10.6 },
 };
 /**
  * How much headroom a budget may keep before it stops measuring anything, as a share of the

@@ -37,7 +37,7 @@ function frameworkAliases(): { find: RegExp; replacement: string }[] {
  * gzipped KB of the stylesheets the build emits for it (`cssKb`): a consumer with no dynamic import has
  * only stylesheets its first paint waits for.
  */
-async function initialKb(code: string): Promise<{ kb: number; cssKb: number; modules: string[]; text: string }> {
+async function initialKb(code: string): Promise<{ kb: number; cssKb: number; modules: string[]; text: string; deferred: string }> {
     const CONSUMER = '\0consumer';
     const result = await build({
         configFile: false,
@@ -76,9 +76,12 @@ async function initialKb(code: string): Promise<{ kb: number; cssKb: number; mod
     const bytes = [...seen].reduce((sum, name) => sum + gzipSync(chunks.get(name)!.code, { level: 9 }).length, 0);
     const modules = [...seen].flatMap((name) => Object.keys(chunks.get(name)!.modules));
     const text = [...seen].map((name) => chunks.get(name)!.code).join('\n');
+    // Only chunks actually imported by the initial graph count as deferred registrations.
+    const lazy = new Set([...seen].flatMap(name => chunks.get(name)!.dynamicImports));
+    const deferred = [...lazy].map(name => chunks.get(name)?.code).join('\n');
     const cssBytes = output.output.filter((o): o is Rollup.OutputAsset => o.type === 'asset' && o.fileName.endsWith('.css'))
         .reduce((sum, a) => sum + gzipSync(a.source, { level: 9 }).length, 0);
-    return { kb: Math.round((bytes / 1024) * 10) / 10, cssKb: Math.round((cssBytes / 1024) * 10) / 10, modules, text };
+    return { kb: Math.round((bytes / 1024) * 10) / 10, cssKb: Math.round((cssBytes / 1024) * 10) / 10, modules, text, deferred };
 }
 
 /**
@@ -649,10 +652,12 @@ const SLACK_KB = 2;
 describe('what each public entry costs an app', () => {
     const measured = new Map<string, number>();
     const texts = new Map<string, string>();
+    let deferredUI = '';
     const measure = async (name: string) => {
         if (!measured.has(name)) {
             const consumer = CONSUMERS.find((c) => c.name === name)!;
-            const { kb, modules, text } = await initialKb(consumer.code);
+            const { kb, modules, text, deferred } = await initialKb(consumer.code);
+            if (name === '@pdxui/framework/ui') deferredUI = deferred;
             texts.set(name, text);
             // The resolver reached the built packages, not their TypeScript sources.
             expect(modules.filter((m) => /[\\/]packages[\\/][^\\/]+[\\/]src[\\/]/.test(m)), `${name} was built from src/, not dist/`).toEqual([]);
@@ -720,7 +725,11 @@ describe('what each public entry costs an app', () => {
         expect(INTERNAL_TAGS.length, 'no @internal view found in ui\'s sources').toBeGreaterThan(7);
         await measure('@pdxui/framework/ui');
         const all = registered(texts.get('@pdxui/framework/ui')!, INTERNAL_TAGS);
-        expect(INTERNAL_TAGS.filter((t) => !all.includes(t)), '/ui drops these internal views').toEqual([]);
+        // A crop-only editor must not download the annotation panel. Its registration
+        // is required in a direct dynamic import and exercised by the browser scenario.
+        const panel = 'pdx-image-editor-annotate-panel';
+        expect(INTERNAL_TAGS.filter(t => !all.includes(t)), '/ui initial registration').toEqual([panel]);
+        expect(registered(deferredUI, [panel]), '/ui lazy registration').toEqual([panel]);
     }, 240_000);
 
     // #1540: the server renderer decodes every named character reference with core's copy of the

@@ -9201,7 +9201,7 @@
               "type": {
                 "text": "CustomEvent"
               },
-              "description": "The clipboard refused the write: no permission, or no secure context.",
+              "description": "The source selector was invalid, the target was absent, or the clipboard refused the write.",
               "detail": "{ error: Error }"
             }
           ],

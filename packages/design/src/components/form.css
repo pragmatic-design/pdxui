@@ -341,15 +341,6 @@
     min-height: 200px;
 }
 
-.pdx-wizard-nav {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: var(--pdx-space-lg);
-    padding-top: var(--pdx-space-md);
-    border-top: 1px solid var(--pdx-color-border);
-}
-
 /* ─── Status badges for demo ────────────────────────── */
 .form-status {
     display: flex;

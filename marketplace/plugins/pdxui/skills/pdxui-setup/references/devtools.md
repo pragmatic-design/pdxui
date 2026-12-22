@@ -100,6 +100,11 @@ with the total, the sort and the filter where the page says them), the forms (th
 and apart the row actions), and the routes the page links to. Everything is read from the routed
 element and its ARIA — what the user is shown — and an empty member is left out.
 
+For each form, read `valid` first. The optional `invalid` list names visible controls
+marked with `aria-invalid`. Check `nativeInvalid` for visible browser constraint failures
+and `hiddenInvalid` for blockers outside the visible set. Reveal a hidden field's section
+before trying to focus it.
+
 **`outline()`** is the accessibility tree of the route's content — the router's boundary, never the
 shell around it — compressed for an agent. An overlay open over the page is part of it even when it
 is mounted outside the route: a filter's popover, a select's list, a menu. The user is looking at
@@ -176,6 +181,10 @@ __PDX_DEVTOOLS__.navigations()     // the last 20: [{ time, from, to, matched, e
 __PDX_DEVTOOLS__.stores()          // [{ id, snapshot }]
 __PDX_DEVTOOLS__.connect({ emit(event, payload) { … } })   // returns the disconnect
 ```
+
+Use the numeric ID from `tree()` to inspect one mounted instance. After the component is destroyed,
+`inspect(id)` returns `null`. Reconnecting the same element restores that ID. A hidden keep-alive
+instance keeps its ID while suspended.
 
 `state` is what the component's setup declared with `$signal`, by variable name, and `deriveds` its
 `$derived`s; `file` is the `.pdx` it was compiled from. An error's `source` is `setup`, `render`,

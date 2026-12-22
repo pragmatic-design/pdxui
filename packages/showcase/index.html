@@ -15,14 +15,7 @@
         // component, so this app ships the styles of what it renders.
         import '@pdxui/design/base';
         import '@pdxui/design/themes/pragmatic';
-        // Both dictionaries, before the first page renders: the app's own and the library's.
-        // A component mounted before `setLocaleStrings` keeps the English it registered with.
-        import { setupI18n } from './src/i18n';
-        // Fire and forget: the app's own copy is installed synchronously for the default locale,
-        // and a second locale arrives as a chunk that reaches what is already on screen by
-        // itself. <html lang> moves when it lands.
-        void setupI18n();
-        // The shell.
+        // The shell initializes translations before registering the root element.
         import './src/app.pdx';
         // NO route glob here, and that is the point.
         //

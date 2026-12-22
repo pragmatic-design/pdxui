@@ -9,6 +9,29 @@ semver.
 
 ## Unreleased
 
+- A form control disabled through its property is excluded from submission. Re-enabling a
+  fieldset preserves a control's own disabled state. Groups follow newly inserted children.
+- A removed source or provider releases its context. A missing or invalid copy target raises
+  `pdx-error` and leaves the clipboard unchanged. A button reports synchronous action failures
+  through `pdx-action-error` too.
+- Removing an opening modal releases its scroll lock. A local grid with explicit plain text
+  columns keeps the focused cell and selection when a row changes at the same key and position.
+- Filter builder loads its own controls directly. The image editor loads its annotation panel
+  when annotation is enabled on an editable image.
+- Browser builds can omit property accessors and attribute synchronization when no component
+  declares props, models, typed slots or variants. The compiler and core packages must be updated together.
+- Production builds drop unused development diagnostics from components. The default browser
+  build groups icons with identical static imports. A custom manual chunk policy takes precedence.
+- After a component is destroyed, DevTools releases its numeric lookup. Reconnecting the
+  same element restores the original ID. A group reset in the same frame as a click also
+  restores the checked state of its children.
+- Static builds install the server DOM before loading shared component chunks. A relation
+  picker keeps existing content when it builds its grid. When hydration falls back to a
+  fresh render, only the replacement setup receives the mount callback.
+- The wizard keeps its footer spacing when loaded without the form stylesheet.
+- Route hints coexist with existing module preloads. The editor and CLI check parts drawn by
+  imported internal views and modules.
+
 ### Migration
 
 Three template diagnostics now stop compilation. Check these bindings before upgrading.

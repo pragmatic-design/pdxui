@@ -104,9 +104,21 @@ export const imageEditor: ComponentManifest = {
             title: 'Image editor — the annotate panel open, four annotations, the rectangle selected (#1858)',
             html: `
                 <div style="padding: 8px; max-width: 760px;">
-                    <pdx-image-editor data-test="ie" label="Screenshot" tool="annotate" style="block-size: 480px"></pdx-image-editor>
+                    <pdx-image-editor data-test="ie" label="Screenshot" style="block-size: 480px"></pdx-image-editor>
                 </div>`,
             setup: `${IMAGE}
+    // Open the tool from its rendered toolbar. The image can finish decoding
+    // before either the named glyphs or the optional panel has arrived.
+    await customElements.whenDefined('pdx-image-editor-annotate-panel');
+    await new Promise((resolve) => {
+        const ready = () => {
+            const buttons = el.querySelectorAll('[data-tool]');
+            if (buttons.length && [...buttons].every((b) => b.querySelector('svg'))) resolve();
+            else requestAnimationFrame(ready);
+        };
+        ready();
+    });
+    el.querySelector('[data-tool="annotate"]').click();
     const stroke = { stroke: '#111111', strokeWidth: 4 };
     el.edits = { ...el.edits, annotations: [
         { id: 'box', kind: 'rect', x: 40, y: 30, width: 120, height: 60, rotation: 0, fill: null, ...stroke },

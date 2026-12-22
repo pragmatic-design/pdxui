@@ -37,6 +37,7 @@ import {
 import type { CalendarCell, CalendarSystem } from '@pdxui/core';
 import { uiString, uiAttr } from '../shared/i18n';
 import { resolveLocale } from '../shared/locale';
+import { calendarDate } from '../shared/calendar-date';
 import { setOwnProp } from '../shared/own-prop';
 import { renderDayView, renderMonthView, renderYearView } from './calendar-dom';
 import type { CalendarViews, SelectionMode, ViewMode } from './calendar-dom';
@@ -497,6 +498,10 @@ function updateCellStyles(): void {
 // `rangeStart` / `rangeEnd`, so it is copied there; the multi selection is the list itself.
 $effect(() => {
   const raw = value;
+  if (typeof raw === 'string' && raw && !calendarDate(raw)) {
+    setOwnProp(el, 'value', '');
+    return;
+  }
   if (Array.isArray(raw)) {
     if (selMode() === 'multi') multiSelected = [...raw as string[]];
     else {

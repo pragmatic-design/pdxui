@@ -13,6 +13,7 @@
  * A tag in RETAINED is known to keep its instances, for the reason its issue gives. Its row passes
  * while it still does, and fails once it no longer does, so the list cannot outlive the fix.
  */
+import { closeScenarioServer } from './static-site';
 import { test, expect, type Page } from './fixture';
 import { createServer, type Server } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
@@ -78,7 +79,7 @@ async function liveInstances(page: Page, tag: string): Promise<{ live: number; h
 
 let site: { url: string; server: Server };
 test.beforeAll(async () => { site = await serve(scenarioDist('component-mount')); });
-test.afterAll(async () => { await new Promise((r) => site.server.close(r)); });
+test.afterAll(async () => { await closeScenarioServer(site.server); });
 
 test('the scenario registers every tag of the manifest', async ({ page }) => {
     await page.goto(site.url);
@@ -86,6 +87,95 @@ test('the scenario registers every tag of the manifest', async ({ page }) => {
     const missing = await page.evaluate((tags) => tags.filter((t) => !customElements.get(t)), TAGS);
     expect(TAGS.length, 'the manifest lists no tag').toBeGreaterThan(100);
     expect(missing, 'tags in custom-elements.json the library does not register').toEqual([]);
+});
+
+test('the annotation panel loads when a crop-only editor enables annotation', async ({ page }) => {
+    await page.goto(site.url);
+    await page.waitForFunction(() => customElements.get('pdx-image-editor') !== undefined);
+    await page.evaluate(() => {
+        const canvas = document.createElement('canvas');
+        document.body.append(Object.assign(document.createElement('pdx-image-editor'), {
+            tools: ['crop'], src: canvas.toDataURL(),
+        }));
+    });
+    await expect(page.locator('[data-tool=crop]')).toBeEnabled();
+    expect(await page.evaluate(() => !!customElements.get('pdx-image-editor-annotate-panel'))).toBe(false);
+    await page.evaluate(() => {
+        Object.assign(document.querySelector('pdx-image-editor')!, { tools: ['crop', 'annotate'] });
+    });
+    await page.locator('[data-tool=annotate]').click();
+    await expect(page.locator('[data-part=annotateKind]')).toHaveCount(7);
+});
+
+test('the first mention after a cold start uses the latest query', async ({ page }) => {
+    await page.goto(site.url);
+    await page.waitForFunction(() => customElements.get('pdx-rich-text') !== undefined);
+    await page.evaluate(() => {
+        document.body.append(Object.assign(document.createElement('pdx-rich-text'), {
+            mentionSource: [{ id: '1', label: 'Mara Rossi' }, { id: '2', label: 'Marco Bianchi' }, { id: '3', label: 'Luca Verdi' }],
+        }));
+    });
+    await page.locator('.pdx-rt-content').click();
+    await page.keyboard.type('Hi @ma');
+    await expect(page.locator('.pdx-rt-suggestions [role=option]')).toHaveText(['Mara Rossi', 'Marco Bianchi']);
+});
+
+for (const virtualScroll of [false, true]) {
+    test(`an edited text cell keeps focus, selection and the current record (virtual ${virtualScroll})`, async ({ page }) => {
+        await page.goto(site.url);
+        await page.waitForFunction(() => !!customElements.get('pdx-data-grid'));
+        await page.evaluate(virtual => {
+            const data = Array.from({ length: virtual ? 10_000 : 100 }, (_, id) => ({ id, name: 'Name ' + id }));
+            const grid = Object.assign(document.createElement('pdx-data-grid'), {
+                columns: [{ field: 'name', header: 'Name' }], data, virtualScroll: virtual, selection: 'multiple',
+            });
+            grid.addEventListener('pdx-row-click', e => { grid.dataset.clicked = (e as CustomEvent).detail.row.name; });
+            document.body.append(grid);
+        }, virtualScroll);
+        const row = page.locator('pdx-data-grid [data-row-id="1"]');
+        const cell = row.locator('[data-field=name]');
+        await row.locator('input[type=checkbox]').check();
+        await expect(row).toHaveAttribute('aria-selected', 'true');
+        await cell.focus();
+        await expect(cell).toBeFocused();
+        await cell.evaluate(el => {
+            const grid = el.closest('pdx-data-grid') as HTMLElement & { data: { id: number; name: string }[] };
+            grid.data = grid.data.map(r => r.id === 1 ? { ...r, name: 'New name' } : r);
+        });
+        await expect(cell).toHaveText('New name');
+        await expect(cell).toBeFocused();
+        await expect(row).toHaveAttribute('aria-selected', 'true');
+        await expect(row.locator('input[type=checkbox]')).toBeChecked();
+        await cell.click();
+        await expect(page.locator('pdx-data-grid')).toHaveAttribute('data-clicked', 'New name');
+    });
+}
+
+test('removing an opening overlay leaves Escape and scroll with the underlying dialog', async ({ page }) => {
+    await page.goto(site.url);
+    await page.waitForFunction(() => (window as unknown as { __ready?: boolean }).__ready === true);
+    for (const tag of ['pdx-dialog', 'pdx-alert-dialog', 'pdx-bottom-sheet', 'pdx-drawer']) {
+        for (const frames of [0, 1, 3]) {
+            const lower = page.locator('pdx-dialog#lower');
+            await page.evaluate(() => {
+                document.body.append(Object.assign(document.createElement('pdx-dialog'), { open: true, id: 'lower' }));
+            });
+            await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('hidden');
+            await page.evaluate(async ({ tag, frames }) => {
+                const upper = document.body.appendChild(Object.assign(document.createElement(tag), { open: true }));
+                for (let i = 0; i < frames; i++) await new Promise(requestAnimationFrame);
+                upper.remove();
+                // Let an opening callback that survived the removal reach its frame.
+                await new Promise(requestAnimationFrame);
+                await new Promise(requestAnimationFrame);
+            }, { tag, frames });
+            await expect(lower).toHaveJSProperty('open', true);
+            await page.keyboard.press('Escape');
+            await expect(lower).toHaveJSProperty('open', false);
+            await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('');
+            await lower.evaluate(el => el.remove());
+        }
+    }
 });
 
 test('RETAINED names only tags of the manifest', () => {

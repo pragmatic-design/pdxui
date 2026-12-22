@@ -1,4 +1,19 @@
-<template></template>
+<template>
+ <div class="pdx-bottom-nav-bar" data-part="bar">
+ @for (entries() as row; track row.key) {
+   <button type="button" class="pdx-bottom-nav-item" data-part="item" :data-nav-key="row.key"
+     :aria-current="row.key === activeKey ? 'page' : null"
+     :aria-label="row.badge ? format(uiString('bottom-nav','badge'),{badge: row.badge, label: row.label}) : null"
+     @click="pdxSelect({key: row.key, item: row})">
+     <span data-part="icon" class="pdx-bottom-nav-icon">
+       <pdx-icon :name="row.icon" size="22"></pdx-icon>
+       @if (row.badge) { <span data-part="badge" :class="badgeClass(row.badgeVariant)">{{ row.badge }}</span> }
+     </span>
+     <span class="pdx-bottom-nav-label" data-part="label">{{ row.label }}</span>
+   </button>
+ }
+ </div>
+</template>
 
 <script>
 /**
@@ -14,7 +29,6 @@
  */
 // pdx-bottom-nav — Mobile bottom tab bar. Fixed at bottom, 3-5 items with icons.
 //
-// Its DOM is built by the script, a frame after mount, as the TypeScript version built it.
 import { uiString, format, uiAttr } from '../shared/i18n';
 import './bottom-nav-strings';
 import type { BottomNavItem } from './bottom-nav-types';
@@ -27,97 +41,18 @@ import '../icon/pdx-icon.pdx'; // rendered by this component, and registered by 
 /** An item was chosen: its `key` and its item. */
 @event 'pdx-select': { key: string; item: BottomNavItem };
 // A state, not a class (#289): bottom-nav.css pins the bar from it.
-@state ready = isReady;
-// Every element is built by the script, a frame after mount (#1284).
-@part(external) bar, item, icon, badge, label;
+@state ready = true;
+@part bar, item, icon, badge, label;
 @prop items: unknown[] = [];
 @prop activeKey: string = '';
 @host el;
 
-let isReady = $signal(false);
-let built = false;
+function entries(): BottomNavItem[] { return items as BottomNavItem[]; }
 
-function buildItems(list: BottomNavItem[], current: string): void {
-  const bar = el.querySelector('.pdx-bottom-nav-bar') || document.createElement('div');
-  bar.className = 'pdx-bottom-nav-bar';
-  bar.setAttribute('data-part', 'bar');
-  bar.innerHTML = '';
-
-  for (const entry of list) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'pdx-bottom-nav-item';
-    btn.setAttribute('data-part', 'item');
-    // The active tab is its aria-current, which bottom-nav.css selects: no class (#289).
-    if (entry.key === current) btn.setAttribute('aria-current', 'page');
-    btn.setAttribute('data-nav-key', entry.key);
-
-    // Icon
-    const iconWrap = document.createElement('span');
-    iconWrap.className = 'pdx-bottom-nav-icon';
-    iconWrap.setAttribute('data-part', 'icon');
-    const glyph = document.createElement('pdx-icon');
-    glyph.setAttribute('name', entry.icon);
-    glyph.setAttribute('size', '22');
-    iconWrap.appendChild(glyph);
-
-    // Badge
-    if (entry.badge) {
-      const count = document.createElement('span');
-      count.className = 'pdx-bottom-nav-badge';
-      count.setAttribute('data-part', 'badge');
-      if (entry.badgeVariant && entry.badgeVariant !== 'default') {
-        count.classList.add('pdx-bottom-nav-badge-' + entry.badgeVariant);
-      }
-      count.textContent = entry.badge;
-      iconWrap.appendChild(count);
-      // The name holds what is shown, in the order shown (WCAG 2.5.3, label in name, #1154):
-      // the badge is drawn in the icon, before the label, so "3 Messages". Captured, not
-      // read in the closure: the count this name describes is the one rendered above it,
-      // and the narrowing from `if (entry.badge)` does not survive a callback that runs
-      // again on a locale change.
-      const badgeText = entry.badge;
-      uiAttr(btn, 'aria-label', () => format(uiString('bottom-nav', 'badge'), { label: entry.label, badge: badgeText }));
-    }
-
-    btn.appendChild(iconWrap);
-    // A space between the badge and the label, so the text reads "3 Messages", not
-    // "3Messages". The button is a flex container: the space is not laid out.
-    if (entry.badge) btn.appendChild(document.createTextNode(' '));
-
-    // Label
-    const text = document.createElement('span');
-    text.className = 'pdx-bottom-nav-label';
-    text.setAttribute('data-part', 'label');
-    text.textContent = entry.label;
-    btn.appendChild(text);
-
-    btn.addEventListener('click', () => {
-      pdxSelect({ key: entry.key, item: entry });
-    });
-
-    bar.appendChild(btn);
-  }
-
-  if (!el.contains(bar)) el.appendChild(bar);
+function badgeClass(variant?: string): string {
+  return 'pdx-bottom-nav-badge' + (variant && variant !== 'default' ? ' pdx-bottom-nav-badge-' + variant : '');
 }
 
-// Its items a frame after mount and after each change, as the TypeScript version built them.
-$effect(() => {
-  const list = items as BottomNavItem[];
-  const current = activeKey as string;
-
-  if (!built) {
-    built = true;
-    requestAnimationFrame(() => {
-      isReady = true;
-      el.setAttribute('role', 'navigation');
-      uiAttr(el, 'aria-label', () => uiString('bottom-nav', 'label'));
-      buildItems(list, current);
-    });
-    return;
-  }
-
-  requestAnimationFrame(() => buildItems(list, current));
-});
+el.setAttribute('role', 'navigation');
+uiAttr(el, 'aria-label', () => uiString('bottom-nav', 'label'));
 </script>

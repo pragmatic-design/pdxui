@@ -81,9 +81,14 @@ function crumbs(): BreadcrumbItem[] {
 
 $effect(() => {
   const trail = crumbs();
-  const sepText = separator as string;
   const limit = maxItems as number;
-  requestAnimationFrame(() => buildBreadcrumb(trail, sepText, limit));
+  const frame = requestAnimationFrame(() => buildBreadcrumb(trail, separator.peek(), limit));
+  return () => cancelAnimationFrame(frame);
+});
+
+$effect(() => {
+  const text = separator as string;
+  for (const sep of host.querySelectorAll('.pdx-breadcrumb-sep')) sep.textContent = text;
 });
 
 function buildBreadcrumb(trail: BreadcrumbItem[], sepText: string, limit: number): void {

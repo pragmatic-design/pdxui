@@ -3,19 +3,17 @@
 // global, and the components register in its one registry, so a second build in the same process
 // would find every tag taken.
 //
-// The order of the entry's imports is the one thing it must get right. The server DOM is installed by
-// the FIRST import, a module that brings nothing of core: `PdxElement` extends the `HTMLElement` it
-// finds when its module is evaluated, and an ES module's imports are evaluated in the order they are
-// written. Only then come core, the router and, in `renderAll`, the module `ssg.setup` names, the app's
-// own entry scripts — the ones its `index.html` loads — and every lazy page.
+// PdxElement extends the HTMLElement it finds when its module is evaluated. Rollup can move it to
+// a shared chunk that runs before the entry's body, even if the first static import installs the DOM.
+// Load the renderer and all its dependencies dynamically once the DOM is in place.
 
 import type { Plugin } from 'vite';
 import { join } from 'pathe';
 
 export const SSG_ENTRY_ID = 'virtual:pdx-ssg-entry';
-const SSG_DOM_ID = 'virtual:pdx-ssg-dom';
+const SSG_RENDERER_ID = 'virtual:pdx-ssg-renderer';
 const RESOLVED_ENTRY = '\0' + SSG_ENTRY_ID;
-const RESOLVED_DOM = '\0' + SSG_DOM_ID;
+const RESOLVED_RENDERER = '\0' + SSG_RENDERER_ID;
 
 /** A page's head as the server collected it (core's `ServerHead`). */
 export interface PageHead {
@@ -51,8 +49,7 @@ export function ssgEntryModule(appEntries: readonly string[], setup: string | nu
     // An inline script is imported as the module the plugin serves for it (`inlineEntryId`).
     const imports = [...(setup ? [setup] : []), ...appEntries]
         .map((src) => `        await import(${JSON.stringify(src)});`).join('\n');
-    return `import ${JSON.stringify(SSG_DOM_ID)};
-import { html } from '@pdxui/core';
+    return `import { html } from '@pdxui/core';
 import { renderToStringWithReport } from '@pdxui/core/server';
 import { serverRoute, serverRoutes, loadServerPages, ssgDataScript } from '@pdxui/router/server';
 
@@ -163,7 +160,7 @@ writeFileSync(output, JSON.stringify(await renderAll(markup, extraPaths, origin)
 setImmediate(() => process.exit(0));
 `;
 
-/** The plugin that answers for the entry and for the module that installs the server DOM. */
+/** The plugin that supplies the bootstrap and its lazy renderer. */
 export function ssgEntryPlugin(entries: readonly AppEntry[], root: string, setup: string | null): Plugin {
     // An inline script's module is at a path of the root — one no file has — so that its relative
     // imports (`./src/app.pdx`) resolve as they do from the index.html it was written in.
@@ -176,14 +173,20 @@ export function ssgEntryPlugin(entries: readonly AppEntry[], root: string, setup
         name: 'pragmatic-pdx-ssg-entry',
         resolveId(id: string) {
             if (id === SSG_ENTRY_ID) return RESOLVED_ENTRY;
-            if (id === SSG_DOM_ID) return RESOLVED_DOM;
+            if (id === SSG_RENDERER_ID) return RESOLVED_RENDERER;
             const at = inline.findIndex((_, i) => id === inlineEntryId(i));
             if (at !== -1) return inlinePath(at);
             return undefined;
         },
         load(id: string) {
-            if (id === RESOLVED_ENTRY) return ssgEntryModule(ids, setup);
-            if (id === RESOLVED_DOM) return `import { installServerDom } from '@pdxui/core/server-dom';\ninstallServerDom();\n`;
+            if (id === RESOLVED_ENTRY) return `import { installServerDom } from '@pdxui/core/server-dom';
+installServerDom();
+export async function renderAll(...args) {
+    const renderer = await import(${JSON.stringify(SSG_RENDERER_ID)});
+    return renderer.renderAll(...args);
+}
+`;
+            if (id === RESOLVED_RENDERER) return ssgEntryModule(ids, setup);
             const at = inline.findIndex((_, i) => id === inlinePath(i));
             if (at !== -1) return inline[at];
             return undefined;

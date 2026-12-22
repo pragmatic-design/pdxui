@@ -105,6 +105,38 @@ const ROUTES = [
 /** The session for each server: the client build's (5314) and the generated site's. */
 const sessionFor = (base: string): string => sessionFile(Number(new URL(base).port));
 
+test('the generated intake keeps its customer picker and mounts one working grid', async ({ browser, locale }) => {
+    const context = await browser.newContext({ baseURL: SSG_URL, storageState: sessionFor(SSG_URL), locale });
+    try {
+        const page = await context.newPage();
+        const errors: string[] = [];
+        page.on('pageerror', e => errors.push(e.message));
+        // Hold the entry while the HTML parser creates the actual server host.
+        let resume!: () => void;
+        const entry = new Promise<void>(resolve => { resume = resolve; });
+        await page.route('**/*.js', async route => { await entry; await route.continue(); });
+        const picker = page.locator('[data-test="customer-picker"]');
+        try {
+            await page.goto('/intake', { waitUntil: 'commit' });
+            await expect(picker).toHaveAttribute('data-pdx-ssr', /.+/);
+            await picker.evaluate(el => { Reflect.set(window, '__initialPicker', el); });
+        } finally {
+            resume();
+        }
+        await expect(picker.locator('pdx-data-grid')).toHaveCount(1);
+        await expect(picker.locator('[data-part="foot"]')).toHaveCount(1);
+        expect(await picker.evaluate(el => el === Reflect.get(window, '__initialPicker'))).toBe(true);
+        const first = picker.locator('[data-row-id]').first();
+        await expect(first).toContainText('Northwind Traders');
+        await first.locator('input[type="checkbox"]').check();
+        await picker.locator('[data-part="add"] button').click();
+        await expect(page.locator('[data-test="customer-picked"]')).toHaveText('Northwind Traders');
+        expect(errors).toEqual([]);
+    } finally {
+        await context.close();
+    }
+});
+
 /**
  * The app once it runs: the outlet's markup — the shell and the page — with what differs by
  * construction taken out. The server's marks (`data-pdx-ssr`, `data-pdx-ssg`) and the comments

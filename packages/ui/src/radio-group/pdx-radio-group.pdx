@@ -14,6 +14,7 @@
  * @alphaevent pdx-change
  * @alphadetail value $event.detail.value
  */
+import { groupChildren, syncChoice } from '../shared/group-children';
 // pdx-radio-group — Manages single selection across child <pdx-radio> elements.
 // Propagates name/size/disabled/error. Its model is `value` (#480): choosing a radio writes it, and
 // the write dispatches `value-change`.
@@ -73,6 +74,7 @@ onDestroy(stopChildEvents);
 
 // The group's name: `label`, or a pdx-label right before it.
 const authored = authoredName(el);
+const syncChildren = groupChildren(el);
 $effect(() => {
   const l = label as string;
   if (!authored) requestAnimationFrame(() => nameGroup(el, el, l));
@@ -87,18 +89,17 @@ $effect(() => {
   const d = disabled;
   const e = error;
   const val = value as string;
+  const groupName = (name as string) || fallbackName;
 
-  requestAnimationFrame(() => {
+  syncChildren(disable => {
     const radios = getRadios();
-    const groupName = untracked(() => name as string) || fallbackName;
     for (const r of radios) {
       r.setAttribute('name', groupName);
       if (s) r.setAttribute('size', s); else r.removeAttribute('size');
-      if (d) r.setAttribute('disabled', ''); else r.removeAttribute('disabled');
+      disable(r, d);
       if (e) r.setAttribute('error', ''); else r.removeAttribute('error');
       const rv = r.getAttribute('value') || '';
-      if (val && rv === val) r.setAttribute('checked', '');
-      else r.removeAttribute('checked');
+      syncChoice(r, 'checked', !!val && rv === val);
     }
   });
 });

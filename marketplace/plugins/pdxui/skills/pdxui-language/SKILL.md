@@ -284,7 +284,11 @@ Types map to the runtime as: `T[]` → Array, the primitives → their counterpa
 `pdx migrate` rewrites each removed form; `{{ a | f }}` with one pipe is `PDX_PIPE_SINGLE` (info),
 fixed to `{{ f(a) }}` by `pdx check --fix`.
 
-Modifiers on events: `.prevent .stop .self .once .capture .passive`, plus key filters. The raw event
+Use a declared function by name, or `@click="save()"` to call a function held in a signal.
+A handler can write a signal. For a field of a signal object, supply a getter and a setter
+that replaces the object. Combining `.passive` with `.prevent` raises `PDX_EVENT_MODIFIER`.
+
+Event modifiers include `.prevent .stop .self .once .capture .passive`, plus key filters. The raw event
 is `$event`.
 
 **What the editor types in a template** (and `pdx check --types`): `$event` is the DOM event by its

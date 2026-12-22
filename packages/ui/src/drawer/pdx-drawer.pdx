@@ -97,7 +97,6 @@ let dismissDispose: Dispose | null = null;
 let overlayId = '';
 let backdropEl: HTMLElement | null = null;
 let drawerEl: HTMLElement | null = null;
-let rafId = 0;
 let portaled = false;
 let restoreTimer = 0;
 
@@ -248,9 +247,7 @@ $effect(() => {
   const sizeNow = size as string || 'md';
   const modeNow = mode as string || 'overlay';
 
-  if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-  rafId = requestAnimationFrame(() => {
-    rafId = 0;
+  let frame = requestAnimationFrame(() => {
     // Resolved in the frame, once the template is in the page: the panel and its backdrop.
     if (!drawerEl) drawerEl = host.querySelector('.pdx-drawer');
     if (!backdropEl) backdropEl = host.querySelector('.pdx-drawer-backdrop');
@@ -292,7 +289,7 @@ $effect(() => {
       if (drawerEl) drawerEl.style.zIndex = String(zIndex);
 
       // 2. Next frame: re-enable transitions and open
-      requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
         if (drawerEl) drawerEl.style.transition = '';
         shown = true;
         // Moved under <body>, where `:state(open)` on the host cannot reach them: the
@@ -364,6 +361,7 @@ $effect(() => {
   });
 
   return () => {
+    cancelAnimationFrame(frame);
     if (trapDispose) { trapDispose(); trapDispose = null; }
     if (dismissDispose) { dismissDispose(); dismissDispose = null; }
     if (swipeDispose) { swipeDispose(); swipeDispose = null; }

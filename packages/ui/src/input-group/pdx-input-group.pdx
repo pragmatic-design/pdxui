@@ -10,6 +10,7 @@
  *
  * @cssstate disabled - `disabled`: the group and its children are disabled.
  */
+import { groupChildren } from '../shared/group-children';
 // pdx-input-group — Groups inputs, buttons, and addons with joined borders.
 // Propagates size to children. Uses host element directly (Light DOM).
 // Pattern: same approach as pdx-button-group.
@@ -28,6 +29,7 @@ import '@pdxui/design/surfaces/inputs.css';
   :aria-disabled="disabled ? 'true' : null"
 }
 
+const syncChildren = groupChildren(el);
 $effect(() => {
   // Read first, so the effect follows them; written a frame later, when the children are in place. A
   // plain frame, not onNextFrame: that one needs the setup's scope, which a re-run of the effect has not.
@@ -35,14 +37,13 @@ $effect(() => {
   const d = disabled;
 
   // Propagate size/disabled to children after render
-  requestAnimationFrame(() => {
+  syncChildren(disable => {
     // Two-way propagation: taking size/disabled off the group must
     // remove them from the children too.
     const applyGroupAttrs = (node: HTMLElement): void => {
       if (s) node.setAttribute('size', s);
       else node.removeAttribute('size');
-      if (d) node.setAttribute('disabled', '');
-      else node.removeAttribute('disabled');
+      disable(node, d);
     };
     // pdx-input children
     const inputs = el.querySelectorAll<HTMLElement>('pdx-input');
@@ -56,7 +57,7 @@ $effect(() => {
     const nativeInputs = el.querySelectorAll<HTMLElement>(':scope > input, :scope > button, :scope > select');
     for (const native of nativeInputs) {
       if (s) native.setAttribute('size', s);
-      if (d) (native as HTMLInputElement).disabled = true;
+      disable(native, d);
     }
   });
 });

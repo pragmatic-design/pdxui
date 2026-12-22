@@ -3,11 +3,9 @@
 // No external virtualizer dependency — direct DOM manipulation.
 
 import type { GridContext, AnyColumn } from './grid-context';
-import { applyColAlign, applyColSize } from './grid-context';
-import { getFieldValue, collectDisposers, DEV } from '@pdxui/core';
-import { renderCellNode } from './grid-cell';
-import { selectionCell } from './grid-selection';
-import { recordRow } from './grid-delegate';
+import { collectDisposers } from '@pdxui/core';
+import { renderRow } from './grid-body';
+import { retainRow } from './grid-delegate';
 
 export interface VirtualScrollState {
     update: () => void;
@@ -22,7 +20,7 @@ export function setupVirtualScroll(
     getRows: () => Record<string, unknown>[],
     getCols: () => AnyColumn[],
     fill = false,
-): VirtualScrollState {
+): VirtualScrollState & { updateRows(): void } {
     const overscan = 5;
     // A row is a touch target: CSS gives .pdx-dg-row min-block-size: var(--pdx-target-min), which
     // is 44px under a coarse pointer. Rows are placed here by number, so they use the same one, or a
@@ -74,7 +72,7 @@ export function setupVirtualScroll(
         rowContainer.innerHTML = '';
     }
 
-    function render(): void {
+    function render(reuse = false): void {
         const rows = getRows();
         const cols = getCols();
         const totalRows = rows.length;
@@ -103,22 +101,23 @@ export function setupVirtualScroll(
 
         // A row is built once while it stays in the range (#902): one that leaves it is disposed and
         // removed, and only the ones that enter are built, each in its own ownership scope.
-        if (rows !== builtRows || cols !== builtCols) {
+        const idFieldName = gc.getIdField();
+        const visibleCols = cols.filter(c => c.visible);
+        if (!reuse && (rows !== builtRows || cols !== builtCols)) {
             clearRows();
-            builtRows = rows;
-            builtCols = cols;
         } else {
             for (const [i, r] of live) {
-                if (i >= startIdx && i < endIdx) continue;
+                if (i >= startIdx && i < endIdx && (!reuse || retainRow(r.el, rows, i, idFieldName, visibleCols))) continue;
                 r.dispose();
                 r.el.remove();
                 live.delete(i);
             }
         }
+        builtRows = rows;
+        builtCols = cols;
         rowContainer.style.transform = `translateY(${startIdx * rowHeight}px)`;
 
-        const visibleCols = cols.filter(c => c.visible);
-        const idFieldName = gc.getIdField();
+        let cursor = reuse ? rowContainer.firstElementChild : null;
 
         // The kept rows are one run of indices: a row that enters above it goes before it, the
         // others after it.
@@ -127,64 +126,16 @@ export function setupVirtualScroll(
         const below = document.createDocumentFragment();
         for (let i = startIdx; i < endIdx; i++) {
             const row = rows[i];
-            if (!row || live.has(i)) continue;
-            const [built, dispose] = collectDisposers(() => {
-
-            const rowEl = document.createElement('div');
-            rowEl.className = 'pdx-dg-row';
-            rowEl.dataset.part = 'row';
-            // The same mark as the non-virtual body: two views of one grid that disagree is the
-            // drift `grid-cell.ts` exists to avoid.
-            const rowClass = gc.getRowClass?.(row as Record<string, unknown>, i);
-            if (rowClass) rowEl.classList.add(...rowClass.split(' ').filter(Boolean));
-            rowEl.style.height = `${rowHeight}px`;
-            rowEl.setAttribute('role', 'row');
-            rowEl.setAttribute('data-row-index', String(i));
-            // Data repetition, for `__PDX_DEVTOOLS__.outline()` (#271): as the non-virtual body.
-            if (DEV) rowEl.setAttribute('data-pdx-item', '');
-            const rowId = row[idFieldName];
-            if (rowId != null) rowEl.setAttribute('data-row-id', String(rowId));
-            // Its click and its checkbox are the body's listeners (grid-delegate.ts), as in the paged body.
-            recordRow(rowEl, { row, index: i, id: rowId, rows });
-
-            // Selection
-            if (gc.getSelectionMode() !== 'none') {
-                const selected = gc.selectedIds.has(rowId);
-                if (selected) rowEl.classList.add('pdx-dg-row-selected');
-                rowEl.setAttribute('aria-selected', String(selected));
+            if (!row) continue;
+            if (live.has(i)) {
+                if (cursor) cursor = cursor.nextElementSibling;
+                continue;
             }
-
-            // Selection cell, as in the paged body (#1526).
-            if (gc.getSelectionMode() !== 'none') rowEl.appendChild(selectionCell(gc, rowId, i));
-
-            // Cells
-            for (const col of visibleCols) {
-                const td = document.createElement('div');
-                td.className = 'pdx-dg-td';
-                td.dataset.part = 'cell';
-                if (col.def.command) td.classList.add('pdx-dg-td-command');
-                applyColAlign(td, col);
-                applyColSize(td, col);
-                td.setAttribute('role', 'gridcell');
-                td.setAttribute('data-field', col.field);
-                td.setAttribute('data-label', col.header);
-
-                let value: unknown;
-                if (col.def.compute) {
-                    value = col.def.compute(row);
-                } else {
-                    value = getFieldValue(row, col.field);
-                }
-
-                td.appendChild(gc.customCell(row, col, value, i) ?? renderCellNode(value, col, row));
-
-                rowEl.appendChild(td);
-            }
-
-            return rowEl;
-            });
+            const [built, dispose] = collectDisposers(() => renderRow(gc, rows, i, row[idFieldName], visibleCols, true));
+            built.style.height = `${rowHeight}px`;
             live.set(i, { el: built, dispose });
-            (i < keptMin ? above : below).appendChild(built);
+            if (reuse) rowContainer.insertBefore(built, cursor);
+            else (i < keptMin ? above : below).appendChild(built);
         }
         rowContainer.insertBefore(above, rowContainer.firstChild);
         rowContainer.appendChild(below);
@@ -207,11 +158,11 @@ export function setupVirtualScroll(
     bodyEl.addEventListener('scroll', onScroll, { passive: true });
 
     /** Force re-render (invalidate range cache — used by column toggle, etc). */
-    function forceRender(): void {
+    function forceRender(reuse = false): void {
         lastStart = -1;
         lastEnd = -1;
         builtRows = null;
-        render();
+        render(reuse);
     }
 
     // In fill mode the available height is layout-driven and can change (window resize,
@@ -223,7 +174,8 @@ export function setupVirtualScroll(
     }
 
     return {
-        update: forceRender,
+        update: () => forceRender(),
+        updateRows: () => forceRender(true),
         dispose: () => {
             bodyEl.removeEventListener('scroll', onScroll);
             if (frame) cancelAnimationFrame(frame);

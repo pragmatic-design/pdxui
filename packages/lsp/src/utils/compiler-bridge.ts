@@ -2,7 +2,7 @@
 // The LSP must never crash on malformed input; these wrappers catch errors.
 
 // Import from @pdxui/compiler — resolved via esbuild alias to source
-import { parseSFC, parseTemplate, templateStartInFile, analyzeScript, validate, compile, positionWarnings, applyIgnores } from '@pdxui/compiler';
+import { parseSFC, parseTemplate, templateStartInFile, analyzeScript, validate, compile, partDependencies, positionWarnings, applyIgnores } from '@pdxui/compiler';
 import type { AlphaLookup, SFCDescriptor, TemplateNode, ScriptAnalysis, ValidationWarning } from '@pdxui/compiler';
 
 export interface AnalysisResult {
@@ -42,6 +42,7 @@ export interface AnalyzeOptions {
 
 /** Parse and analyze a .pdx source string. Never throws. */
 export function analyzeDocument(source: string, filename: string, options?: AnalyzeOptions): AnalysisResult {
+    let parts: ReturnType<typeof partDependencies> | undefined;
     const result: AnalysisResult = {
         descriptor: null,
         ast: [],
@@ -72,6 +73,7 @@ export function analyzeDocument(source: string, filename: string, options?: Anal
 
     if (result.descriptor.script) {
         try {
+            parts = partDependencies(result.descriptor.script.content, filename);
             result.analysis = analyzeScript(result.descriptor.script.content, filename);
             result.warnings.push(...result.analysis.warnings);
         } catch { /* malformed script */ }
@@ -87,7 +89,7 @@ export function analyzeDocument(source: string, filename: string, options?: Anal
             // The column too, for a template that starts on the `<template>` line.
             const start = templateStartInFile(source, template);
             const fileAst = parseTemplate(template.content, start.line, undefined, start.column);
-            result.warnings.push(...validate(result.analysis, fileAst, filename, { enumValues: options?.enumValues, methodsOf: options?.methodsOf, modelsOf: options?.modelsOf, requiredPropsOf: options?.requiredPropsOf, requiredSlotsOf: options?.requiredSlotsOf }));
+            result.warnings.push(...validate(result.analysis, fileAst, filename, { ...parts, enumValues: options?.enumValues, methodsOf: options?.methodsOf, modelsOf: options?.modelsOf, requiredPropsOf: options?.requiredPropsOf, requiredSlotsOf: options?.requiredSlotsOf }));
         } catch { /* validation error */ }
     }
 
@@ -98,7 +100,7 @@ export function analyzeDocument(source: string, filename: string, options?: Anal
     if (result.descriptor.template) {
         try {
             const listed = new Map(result.warnings.map((w, i) => [`${w.code}: ${w.message}`, i]));
-            for (const w of compile(source, filename, [], undefined, { propsOf: options?.propsOf, attributesOf: options?.attributesOf, iconNames: options?.iconNames, iconPropsOf: options?.iconPropsOf, enumValues: options?.enumValues, booleanPropsOf: options?.booleanPropsOf, slotlessTags: options?.slotlessTags, methodsOf: options?.methodsOf, modelsOf: options?.modelsOf, alphaOf: options?.alphaOf, requiredPropsOf: options?.requiredPropsOf, requiredSlotsOf: options?.requiredSlotsOf, eventHeardAbove: options?.eventHeardAbove, applyIgnores: false }).warnings) {
+            for (const w of compile(source, filename, [], undefined, { readComponent: parts?.readComponent, propsOf: options?.propsOf, attributesOf: options?.attributesOf, iconNames: options?.iconNames, iconPropsOf: options?.iconPropsOf, enumValues: options?.enumValues, booleanPropsOf: options?.booleanPropsOf, slotlessTags: options?.slotlessTags, methodsOf: options?.methodsOf, modelsOf: options?.modelsOf, alphaOf: options?.alphaOf, requiredPropsOf: options?.requiredPropsOf, requiredSlotsOf: options?.requiredSlotsOf, eventHeardAbove: options?.eventHeardAbove, applyIgnores: false }).warnings) {
                 const key = `${w.code}: ${w.message}`;
                 const at = listed.get(key);
                 if (at !== undefined) { result.warnings[at] = w; continue; }

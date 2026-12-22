@@ -16,7 +16,7 @@ to make visible.
 
 ## @pdxui/core
 
-538 value exports.
+539 value exports.
 
 ### `__adoptStyles`
 
@@ -120,6 +120,16 @@ function __staticHTML(content: string): DocumentFragment
 
 Pre-compile static HTML into a cached template. Faster than html`` for fully static content.
  Used by the compiler in production mode for components with no reactive bindings.
+
+### `__view`
+
+```ts
+import { __view } from '@pdxui/core';
+
+function __view(tag: string, options: ComponentOptions<P, E, M, V>, features: ComponentFeatures = {}): void
+```
+
+Compiler entry for a view with no props, models, typed slots or variant axes.
 
 ### `$d`
 
@@ -509,7 +519,7 @@ Apply a theme by setting all its CSS variables on target (default: :root).
 ```ts
 import { arrayTransport } from '@pdxui/core';
 
-function arrayTransport(options: ArrayTransportOptions<T>): IDataTransport<T>
+function arrayTransport(options: ArrayTransportOptions<T>): IDataTransport<T> & { replaceData(data: T[]): void }
 ```
 
 A {@link createDataSource} backend over an in-memory array: sorting, filtering, paging, grouping
@@ -4717,11 +4727,12 @@ Declare a prop: `prop<T>(default, { type?, iconName? })`, `prop.required<T>({ ty
 ```ts
 import { provide } from '@pdxui/core';
 
-function provide(token: Context<T>, value: T, host?: HTMLElement): void
+function provide(token: Context<T>, value: T, host?: HTMLElement): void | (() => void)
 ```
 
 Provide a value under `token` on an element (DOM-scoped): descendants inject it. Without an
-element it is provided globally (app-wide).
+element it is provided globally (app-wide). With a host it returns a cleanup function
+that withdraws the value so descendants can resolve an outer provider again.
 
 It answers the Web Components context protocol's `context-request`, from any library: the
 request's `context` is compared with the token by identity. A request with `subscribe: true` is
@@ -7118,7 +7129,7 @@ between two markers, and rebuild it only when the pick changes. What a transitio
 ```ts
 import { wireFormModel } from '@pdxui/core';
 
-function wireFormModel(el: FormModelElement, track: (fn: () => void) => void, ctx: Record<string, unknown>, model: string, props: readonly string[], tag: string): FormModelCallbacks
+function wireFormModel(el: FormModelElement, track: (fn: () => void) => void, ctx: Record<string, unknown>, model: string, props: readonly string[], tag: string, signals?: Signal<unknown>[]): FormModelCallbacks
 ```
 
 Wire one instance's model to its form: value, validity, and the lifecycle callbacks. `ctx` is the

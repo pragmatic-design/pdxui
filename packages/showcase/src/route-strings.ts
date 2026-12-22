@@ -13,8 +13,10 @@
 import { onBeforeNavigate, prefetchRoute } from '@pdxui/router';
 import { ensureSections } from './i18n';
 
-onBeforeNavigate(async (_from, to) => {
-    prefetchRoute(to);   // the chunk alongside the strings, as at boot
+onBeforeNavigate(async (from, to) => {
+    // At boot the URL is already current. Importing the page inside this
+    // hook upgrades its server host before the router publishes its data.
+    if (from !== to) prefetchRoute(to);
     await ensureSections(to);
     return true;
 });

@@ -61,10 +61,8 @@ import '@pdxui/design/components/relation-picker.css';
 @part(external) grid, foot, count, create, add;
 @host host;
 
-let built = false;
+let mounted: ReturnType<typeof build> | null = null;
 let selected: Record<string, unknown>[] = [];
-let _createBtn: HTMLElement | null = null;
-let _addBtn: HTMLElement | null = null;
 
 $effect(() => {
   const src = source;
@@ -73,19 +71,24 @@ $effect(() => {
   const addText = (addLabel as string) || uiString('relation-picker', 'add');
   const idName = idField as string;
   const narrow = searchable as boolean;
+  // Server rendering and the first hydration pass have no grid to retire.
+  // Removing only our own nodes also preserves any other children of the host.
+  if (mounted && src !== mounted.src) {
+    selected = [];
+    mounted.gridEl.remove();
+    mounted.footEl.remove();
+    mounted = null;
+  }
   if (!src) return;
-  // label and idField update after the build too: ignoring changes after the
-  // first build would be a prop-reactivity violation.
-  if (built) { requestAnimationFrame(() => syncAll(src, cols, createText, addText, idName, narrow)); return; }
-  built = true;
-  requestAnimationFrame(() => build(src, cols, createText, addText, idName, narrow));
+  const frame = requestAnimationFrame(() => {
+    if (mounted) syncAll(mounted, cols, createText, addText, idName, narrow);
+    else mounted = build(src, cols, createText, addText, idName, narrow);
+  });
+  return () => cancelAnimationFrame(frame);
 });
 
 function build(src: unknown, cols: unknown, createText: string, addText: string,
-  idName: string, narrow: boolean): void {
-  // No class on the host (#292): the design CSS selects the element itself.
-  host.innerHTML = '';
-
+  idName: string, narrow: boolean) {
   const gridEl = document.createElement('pdx-data-grid') as HTMLElement & { source: unknown; columns: unknown };
   gridEl.dataset.part = 'grid';
   gridEl.setAttribute('selection', 'multiple');
@@ -113,14 +116,14 @@ function build(src: unknown, cols: unknown, createText: string, addText: string,
 
   // Labels through pdx-button's `label` prop. `textContent` on a connected pdx-button
   // replaces its rendered <button> with bare text: no role, no tab stop.
+  let createBtn: HTMLElement | null = null;
   if (createText) {
-    const createBtn = document.createElement('pdx-button');
+    createBtn = document.createElement('pdx-button');
     createBtn.setAttribute('variant', 'ghost'); createBtn.setAttribute('size', 'sm');
     createBtn.setAttribute('label', createText);
     createBtn.dataset.part = 'create';
     createBtn.addEventListener('click', () => pdxCreate());
     footEl.appendChild(createBtn);
-    _createBtn = createBtn;
   }
 
   const addBtn = document.createElement('pdx-button');
@@ -129,7 +132,6 @@ function build(src: unknown, cols: unknown, createText: string, addText: string,
   addBtn.dataset.part = 'add';
   addBtn.addEventListener('click', () => { if (selected.length) pdxPick({ items: selected }); });
   footEl.appendChild(addBtn);
-  _addBtn = addBtn;
 
   host.appendChild(footEl);
 
@@ -139,25 +141,16 @@ function build(src: unknown, cols: unknown, createText: string, addText: string,
     addBtn.toggleAttribute('disabled', selected.length === 0);
   }
   updateCount();
+  return { src, gridEl, footEl, createBtn, addBtn };
 }
 
-function syncGrid(src: unknown, cols: unknown): void {
-  const gridEl = host.querySelector('pdx-data-grid') as (HTMLElement & { source: unknown; columns: unknown }) | null;
-  if (gridEl) { gridEl.source = src; gridEl.columns = cols; }
-}
-
-/** Full post-build sync: data + label + idField + searchable. */
-function syncAll(src: unknown, cols: unknown, createText: string, addText: string,
+function syncAll(view: ReturnType<typeof build>, cols: unknown, createText: string, addText: string,
   idName: string, narrow: boolean): void {
-  syncGrid(src, cols);
-  const gridEl = host.querySelector('pdx-data-grid');
-  if (gridEl) {
-    gridEl.setAttribute('id-field', idName);
-    // Toggled, not set once: a picker that becomes searchable after its first build
-    // would otherwise be the same prop-reactivity violation as the labels.
-    gridEl.toggleAttribute('filterable', narrow);
-  }
-  if (_createBtn) _createBtn.setAttribute('label', createText);
-  if (_addBtn) _addBtn.setAttribute('label', addText);
+  const { gridEl, createBtn, addBtn } = view;
+  gridEl.columns = cols;
+  gridEl.setAttribute('id-field', idName);
+  gridEl.toggleAttribute('filterable', narrow);
+  createBtn?.setAttribute('label', createText);
+  addBtn.setAttribute('label', addText);
 }
 </script>

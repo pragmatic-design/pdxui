@@ -137,7 +137,7 @@ function getInputmode(): string {
 $effect(() => {
   const propVal = value as string;
   // A `date`'s ISO value is shown in the locale's order; any other value is masked as given.
-  if (propVal) displayValue = applyMask(mask as string, maskInput(mask as string, propVal, loc()), loc());
+  displayValue = propVal ? applyMask(mask as string, maskInput(mask as string, propVal, loc()), loc()) : '';
 });
 
 function focus() { inputEl?.focus(); }

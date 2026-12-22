@@ -14,6 +14,7 @@
  * @alphadetail value $event.detail.value
  * @alphadetail values $event.detail.value.split(',').filter(Boolean)
  */
+import { groupChildren, syncChoice } from '../shared/group-children';
 // pdx-toggle-group — the toggles of one value, single or multiple; its own module since #1210,
 // imported by pdx-toggle so that `@pdxui/ui/toggle` still registers both.
 // This component's styles travel with it: the joined row is toggle.css's.
@@ -91,6 +92,7 @@ function handleToggle(val: string) {
 // Wire child toggles. One ARIA pattern per type, in full: `single` is an APG radio group — each
 // toggle a radio (its `radio` prop), the tab stop on the checked one or else the first enabled;
 // `multiple` is a group of aria-pressed toggle buttons, each in the tab order.
+const syncChildren = groupChildren(el);
 $effect(() => {
   const vals = getValues();
   const dis = disabled;
@@ -98,17 +100,12 @@ $effect(() => {
   const s = size as string;
   const single = type !== 'multiple';
 
-  requestAnimationFrame(() => {
+  syncChildren(disable => {
     const toggles = Array.from(el.querySelectorAll('pdx-toggle'));
     for (const t of toggles) {
-      // Set pressed state
-      if (vals.includes(valueOf(t))) {
-        t.setAttribute('pressed', '');
-      } else {
-        t.removeAttribute('pressed');
-      }
+      syncChoice(t, 'pressed', vals.includes(valueOf(t)));
       // Propagate disabled, variant, size, and the radio role of a single group
-      if (dis) t.setAttribute('disabled', '');
+      disable(t, dis);
       if (v) t.setAttribute('variant', v);
       if (s) t.setAttribute('size', s);
       t.toggleAttribute('radio', single);

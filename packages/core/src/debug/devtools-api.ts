@@ -71,8 +71,16 @@ export function devInstanceId(el: Element): number {
     if (id === undefined) {
         id = nextInstanceId++;
         instanceIds.set(el, id);
-        instancesById.set(id, new WeakRef(el));
     }
+    if (!instancesById.has(id)) instancesById.set(id, new WeakRef(el));
+    return id;
+}
+
+/** A destroyed host is no longer inspectable by id. Its weak key preserves
+ * identity across a move, without retaining a WeakRef per discarded host. */
+export function devUnmountId(el: Element): number | undefined {
+    const id = instanceIds.get(el);
+    if (id !== undefined) instancesById.delete(id);
     return id;
 }
 

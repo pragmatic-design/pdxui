@@ -29,7 +29,7 @@ import '@pdxui/design/components/copy-button.css';
 
 /** The value was written to the clipboard. */
 @event 'pdx-copy': { value: string };
-/** The clipboard refused the write: no permission, or no secure context. */
+/** The source selector was invalid, the target was absent, or the clipboard refused the write. */
 @event 'pdx-error': { error: Error };
 @state copied = phase === 'copied';
 @state error = phase === 'error';
@@ -83,12 +83,19 @@ const clipboard = useClipboard({
 function source(): string {
   if (value) return value;
   if (!from) return '';
-  return el.ownerDocument.querySelector(from)?.textContent ?? '';
+  const target = el.ownerDocument.querySelector(from);
+  if (!target) throw new Error('Copy target not found: ' + from);
+  return target.textContent ?? '';
 }
 
 function copy() {
   if (disabled) return;
-  void clipboard.copy(source());
+  try {
+    void clipboard.copy(source());
+  } catch (error) {
+    show('error');
+    pdxError({ error: error instanceof Error ? error : new Error(String(error)) });
+  }
 }
 
 onDestroy(() => clearTimeout(timer));

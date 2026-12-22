@@ -53,7 +53,7 @@ normalizing the `'avg'` ↔ `'average'` alias (AggregateType uses `avg`, Aggrega
 ```ts
 import { arrayTransport } from '@pdxui/core';
 
-function arrayTransport(options: ArrayTransportOptions<T>): IDataTransport<T>
+function arrayTransport(options: ArrayTransportOptions<T>): IDataTransport<T> & { replaceData(data: T[]): void }
 ```
 
 A {@link createDataSource} backend over an in-memory array: sorting, filtering, paging, grouping

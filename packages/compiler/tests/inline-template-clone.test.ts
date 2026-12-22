@@ -31,7 +31,11 @@ function pick(id) {}
 `;
 
 const render = (code: string) => code.slice(code.indexOf('render:'));
-const hoisted = (code: string) => code.slice(0, code.indexOf("defineComponent('"));
+const hoisted = (code: string) => {
+    const start = code.indexOf("__view('app-rows'");
+    expect(start).toBeGreaterThan(0);
+    return code.slice(0, start);
+};
 
 describe('a block clones its static DOM', () => {
     it('a row\'s static markup is built once, outside the render, and cloned in it', () => {

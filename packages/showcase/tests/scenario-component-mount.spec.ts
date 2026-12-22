@@ -20,6 +20,7 @@
  * `tools/perf/compare.mjs` is for. A tag that `main` does not have yet is measured and reported, and
  * held once it is merged.
  */
+import { closeScenarioServer } from './static-site';
 import { test, expect, type Page } from './fixture';
 import { createServer, type Server } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
@@ -78,7 +79,7 @@ test.beforeAll(async () => {
     site = await serve(scenarioDist('component-mount'));
     main = await serve(scenarioDist(COMPONENT_MOUNT_MAIN));
 });
-test.afterAll(async () => { await Promise.all([site, main].map((s) => new Promise((r) => s.server.close(r)))); });
+test.afterAll(async () => { await Promise.all([site, main].map((s) => closeScenarioServer(s.server))); });
 
 test.describe('a component mounts within its budget', () => {
     for (const tag of TAGS) {

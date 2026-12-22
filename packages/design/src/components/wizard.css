@@ -110,6 +110,7 @@ pdx-wizard {
 /* ─── Navigation footer ─── */
 .pdx-wizard-nav {
     display: flex;
+    margin-top: var(--pdx-space-lg);
     justify-content: space-between;
     align-items: center;
     padding-top: var(--pdx-space-md);

@@ -8,6 +8,7 @@
  * Groups action buttons visually, and passes variant, size and disabled on to its buttons. To select
  * among buttons, use `pdx-toggle-group`.
  */
+import { groupChildren } from '../shared/group-children';
 // Selecting among buttons is pdx-toggle-group: the selection modes (mode="single"|"multiple") left this
 // component in #286 (decision 51), and `pdx migrate` rewrites a group that used them.
 
@@ -28,6 +29,7 @@
 }
 
 let labelled = false;
+const syncChildren = groupChildren(el);
 $effect(() => {
   // The name goes where the role is, on the host. Without `label`, an author's aria-label stays, which
   // a host binding would remove: the binding is written here, removing only the name it wrote.
@@ -40,11 +42,11 @@ $effect(() => {
   const v = variant;
   const s = size;
   const d = disabled;
-  requestAnimationFrame(() => {
+  syncChildren(disable => {
     for (const btn of el.querySelectorAll('pdx-button')) {
       if (v) btn.setAttribute('variant', v);
       if (s) btn.setAttribute('size', s);
-      if (d) btn.setAttribute('disabled', '');
+      disable(btn, d);
     }
   });
 });

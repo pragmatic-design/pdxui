@@ -408,6 +408,9 @@ applyDensity(storedDensity());
        MARGIN box, so a pixel of negative margin lets it overhang the shell by that fraction. */
     margin-bottom: -1px;
     align-self: flex-start;
+    /* Reserve the rail before the sidebar writes its width on the first frame. */
+    width: var(--app-rail-width);
+    min-width: var(--app-rail-width);
     height: 100vh;
     height: 100dvh;
     display: flex;

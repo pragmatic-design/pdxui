@@ -1,6 +1,6 @@
 # @pdxui/ui
 
-The component library of PDX UI: 120 Web Components, designed with its compiler and its design system.
+PDX UI's Web Components are built with its compiler and design system. The [generated catalog](./custom-elements.json) lists the available tags.
 Among them are the data grid, forms and fields, date and time pickers, dialogs, drawers and toasts,
 menus, tabs, trees, charts and a rich-text editor. Every component is a standard custom element
 (`<pdx-*>`). Most of them carry a certification manifest, which measures them in 13 themes for

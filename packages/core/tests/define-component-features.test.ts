@@ -2,7 +2,7 @@
 // every feature. A descriptor that uses a feature the definition was not given is refused in development.
 
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { defineComponent, component, exposeOnElement, bindHost, FormPdxElement, PdxElement, model, slotProjection } from '../src/index';
+import { __view, defineComponent, component, exposeOnElement, bindHost, FormPdxElement, PdxElement, model, slotProjection } from '../src/index';
 
 let n = 0;
 const tag = (): string => `x-features-${++n}`;
@@ -35,6 +35,20 @@ function mountWith(name: string, childrenHtml: string): HTMLElement {
 }
 
 describe('defineComponent: the features given, and no other (#1246)', () => {
+    it('a compiled view keeps projection, host bindings and setup on every mount', () => {
+        const name = tag();
+        const setup = vi.fn(() => ({}));
+        __view(name, { setup, host: { role: 'group' }, render: slotted }, { host: bindHost, projection: slotProjection });
+        const el = mountWith(name, '<strong>text</strong>');
+        const child = el.querySelector('strong');
+        expect(el.querySelector('.box strong')?.textContent).toBe('text');
+        expect(el.getAttribute('role')).toBe('group');
+        el.remove();
+        document.body.append(el);
+        expect(setup).toHaveBeenCalledTimes(2);
+        expect(el.querySelector('.box strong')).toBe(child);
+    });
+
     it('given none, the context has no expose', () => {
         let seen: Record<string, unknown> = {};
         const name = tag();

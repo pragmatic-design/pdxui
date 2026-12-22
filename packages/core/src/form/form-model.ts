@@ -134,11 +134,22 @@ function partOfAnother(el: FormModelElement): boolean {
  */
 export function wireFormModel(
     el: FormModelElement, track: (fn: () => void) => void, ctx: Record<string, unknown>,
-    model: string, props: readonly string[], tag: string,
+    model: string, props: readonly string[], tag: string, signals?: Signal<unknown>[],
 ): FormModelCallbacks {
     const declared = (n: string): Signal<unknown> | undefined =>
         n !== model && props.includes(n) ? ctx[n] as Signal<unknown> : undefined;
     const signal = ctx[model] as Signal<unknown>;
+    const local = declared('disabled');
+    // The browser reports the aggregate attribute/fieldset state (including the first legend
+    // exception). It must never overwrite a local property write, even while already disabled.
+    const native = createSignal(false);
+    const disabled = () => native() || local?.() === true;
+    if (local) {
+        // The class accessor reads the effective state. Its raw peek carries the author's
+        // value across a move, so a fieldset cannot follow the control to its next parent.
+        if (signals) signals[props.indexOf('disabled')] = Object.assign(disabled, local);
+        ctx.disabled = Object.assign(() => disabled(), local, { peek: () => native.peek() || local.peek() === true });
+    }
     const checkedValue = declared('value');
     const errorProp = declared('error');
     const requiredProp = declared('required');
@@ -164,6 +175,7 @@ export function wireFormModel(
 
     track(() => {
         const value = signal();
+        if (disabled()) { el.setFormValue(null, stateOf(value)); return; }
         const get = submitted();
         const checked = checkedValue?.();
         const entry = toFormValue(get ? get() : value, name(), typeof checked === 'string' && checked !== '' ? checked : 'on');
@@ -180,6 +192,7 @@ export function wireFormModel(
 
     track(() => {
         const value = signal();
+        if (disabled()) { el.setValidity({}); return; }
         const error = errorProp?.();
         const required = requiredProp?.() === true;
         const judge = missingWhen();
@@ -199,9 +212,7 @@ export function wireFormModel(
         reset: () => {
             if (!partOfAnother(el)) signal.set(initial);
         },
-        disabled: (disabled) => {
-            if (props.includes('disabled')) (el as unknown as { disabled: boolean }).disabled = disabled;
-        },
+        disabled: native.set,
         // The browser hands back the state this element saved, which `stateOf` wrote as JSON.
         restore: (state) => {
             if (typeof state === 'string' && !partOfAnother(el)) signal.set(JSON.parse(state));

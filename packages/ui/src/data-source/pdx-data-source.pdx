@@ -79,9 +79,14 @@ $effect(() => {
   });
   ds = next;
   // Under the token it is given, for a component that wants this source by name (#495)…
-  if (token) provide(token as unknown as Context<DataSource<Record<string, unknown>>>, next, el);
+  const release = token ? provide(token as unknown as Context<DataSource<Record<string, unknown>>>, next, el) : null;
   // …and always under DataSourceContext: the nearest source, for the library's consumers.
-  provide(DataSourceContext, next, el);
+  const remove = provide(DataSourceContext, next, el);
+  return () => {
+    release?.();
+    remove();
+    next.dispose();
+  };
 });
 
 /** The DataSource itself, as a computed: call it — `el.source()` — and it re-reads when the source is replaced. */

@@ -115,8 +115,7 @@ let modelessDispose: (() => void) | null = null;
 let floatingDispose: (() => void) | null = null;
 /** Counts the openings: a floating module that arrives after its dialog closed is not started. */
 let opening = 0;
-let rafId = 0;
-let innerRafId = 0;
+let focusTimer = 0;
 
 /**
  * A close attempt.
@@ -164,8 +163,9 @@ function setupScrollShadow(el: HTMLElement): () => void {
     atBottom = scrollTop + clientHeight < scrollHeight - 4;
   }
   el.addEventListener('scroll', update, { passive: true });
-  requestAnimationFrame(update);
+  const frame = requestAnimationFrame(update);
   return () => {
+    cancelAnimationFrame(frame);
     el.removeEventListener('scroll', update);
     atTop = false;
     atBottom = false;
@@ -234,11 +234,7 @@ onNextFrame(() => {
 $effect(() => {
   const isOpenNow = open as boolean;
 
-  // Cancel any pending open/close frame to prevent race conditions
-  if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-  if (innerRafId) { cancelAnimationFrame(innerRafId); innerRafId = 0; }
-  rafId = requestAnimationFrame(() => {
-    rafId = 0;
+  let frame = requestAnimationFrame(() => {
     const backdropNow = host.querySelector<HTMLElement>('.pdx-dialog-backdrop');
     const panel = host.querySelector<HTMLElement>('.pdx-dialog-panel');
     if (isOpenNow) {
@@ -256,15 +252,14 @@ $effect(() => {
       }
 
       // Animate in next frame (tracked for cancellation)
-      innerRafId = requestAnimationFrame(() => {
-        innerRafId = 0;
+      frame = requestAnimationFrame(() => {
         // A frame after the backdrop is placed, so the design CSS animates it in.
         shown = true;
         if (panel) {
           // A modal holds Tab inside; a non-modal lets it go to the page, as a native <dialog>'s show().
           if (isModal) trapDispose = focusTrap(panel, { restoreFocus: true, escapeDeactivates: false });
           // Focus after trap initializes (next microtask)
-          setTimeout(() => focusInitial(), 0);
+          focusTimer = window.setTimeout(() => focusInitial(), 0);
           if (backdropNow) startFloatingIfAsked(backdropNow, panel);
         }
         // Hide footer if no slotted content
@@ -285,6 +280,10 @@ $effect(() => {
     }
   });
 
-  return release;
+  return () => {
+    cancelAnimationFrame(frame);
+    if (focusTimer) { clearTimeout(focusTimer); focusTimer = 0; }
+    release();
+  };
 });
 </script>

@@ -105,21 +105,29 @@ onNextFrame(() => {
     own(descEl);
   }
 
-  // Action button
-  if (actionText) {
-    btnEl = document.createElement('button');
-    btnEl.className = 'pdx-primary pdx-empty-state-action';
-    btnEl.setAttribute('data-part', 'action');
-    btnEl.setAttribute('size', 'sm');
-    btnEl.textContent = actionText;
-    btnEl.addEventListener('click', () => pdxAction());
-    own(btnEl);
-  }
+  syncAction(actionText);
 
   // Slot for custom content
   // (children passed by user are already in the element)
   built = true;
 });
+
+function syncAction(text: string) {
+  if (!text) {
+    btnEl?.remove();
+    return;
+  }
+  if (!btnEl) {
+    btnEl = document.createElement('button');
+    btnEl.setAttribute('type', 'button');
+    btnEl.className = 'pdx-primary pdx-empty-state-action';
+    btnEl.setAttribute('data-part', 'action');
+    btnEl.setAttribute('size', 'sm');
+    btnEl.addEventListener('click', () => pdxAction());
+    own(btnEl);
+  } else if (!btnEl.parentNode) el.appendChild(btnEl);
+  btnEl.textContent = text;
+}
 
 // Update on prop changes — the icon and the action label too, or they would stay inert after the mount.
 $effect(() => {
@@ -136,7 +144,7 @@ $effect(() => {
     if (titleEl) { titleEl.textContent = titleText; titleEl.setAttribute('aria-level', level); }
     if (descEl) descEl.textContent = descText;
     if (iconEl && iconName) iconEl.setAttribute('name', iconName);
-    if (btnEl && actionText) btnEl.textContent = actionText;
+    syncAction(actionText);
   });
 });
 </script>

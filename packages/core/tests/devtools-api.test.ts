@@ -91,6 +91,16 @@ describe('__PDX_DEVTOOLS__ v1', () => {
         expect(info?.deriveds).toEqual({ doubled: 0 });
     });
 
+    it('withdraws a destroyed instance by id and restores the same id on reconnect', () => {
+        const el = mount('Reused');
+        const id = api().inspect(el)!.id;
+        el.remove();
+        expect(api().inspect(id)).toBeNull();
+        document.body.append(el);
+        expect(api().inspect(el)?.id).toBe(id);
+        expect(api().inspect(id)?.tag).toBe(TAG);
+    });
+
     it('inspect takes an element or a selector as well', () => {
         const el = mount('Z');
         expect(api().inspect(el)?.props).toEqual({ label: 'Z' });

@@ -5,6 +5,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { cleanup, tick } from './helpers';
 import { actions } from '@pdxui/core';
+import { columnMenuPart } from '../../src/data-grid/grid-parts';
 import '../../src/data-grid/pdx-data-grid.pdx';
 
 type Grid = HTMLElement & Record<string, unknown>;
@@ -64,7 +65,8 @@ describe('a command column', () => {
     it('is not in the column chooser', async () => {
         const el = await mountGrid({ showToolbar: true });
         (el.querySelector('.pdx-dg-toolbar [aria-label="Columns"]') as HTMLButtonElement).click();
-        await tick();
+        // The click opens the chooser when its lazy chunk arrives.
+        await columnMenuPart.load();
         const names = [...document.querySelectorAll('.pdx-dg-col-menu input[type="checkbox"]')].map(c => c.getAttribute('aria-label'));
         expect(names).toEqual(['Name']);
     });

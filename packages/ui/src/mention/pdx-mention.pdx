@@ -311,6 +311,7 @@ onNextFrame(() => {
   // A value may carry the markup the form submits: its mentions are read back (#1555).
   const loaded = parseMentionMarkup((value.peek() as string) || '', getTriggers());
   mentions = loaded.mentions;
+  markup = mentionMarkup(loaded.text, loaded.mentions);
   const frame = buildMentionFrame({
     placeholder: (placeholder.peek() as string) || getComponentString('mention', 'placeholder')(),
     label: label.peek() as string,

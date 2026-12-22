@@ -236,7 +236,13 @@ function cancel() { console.log('Cancelled'); }
 ```
 
 `.prevent`, `.stop`, `.self`, `.once`, `.capture`, `.passive` and key filters (`.enter`, `.escape`,
-`.space`, `.tab`, arrows…) compose freely: `@keydown.enter.prevent="submit"`.
+`.space`, `.tab`, arrows…) can be combined, as in `@keydown.enter.prevent="submit"`.
+Choose either `.passive` or `.prevent`. A passive listener cannot cancel the default action.
+Combining them or using an unknown modifier raises `PDX_EVENT_MODIFIER`.
+
+Pass a declared function by name. When a signal holds the callback, use `@click="save()"`.
+For a field of an object held in a signal, bind `::value="{ get: () => user.name, set: rename }"`
+and have `rename` replace the object.
 
 ## Behaviour on an element: `attach:`
 

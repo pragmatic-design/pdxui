@@ -647,7 +647,7 @@ Use this in custom validators for i18n support.
 ```ts
 import { wireFormModel } from '@pdxui/core';
 
-function wireFormModel(el: FormModelElement, track: (fn: () => void) => void, ctx: Record<string, unknown>, model: string, props: readonly string[], tag: string): FormModelCallbacks
+function wireFormModel(el: FormModelElement, track: (fn: () => void) => void, ctx: Record<string, unknown>, model: string, props: readonly string[], tag: string, signals?: Signal<unknown>[]): FormModelCallbacks
 ```
 
 Wire one instance's model to its form: value, validity, and the lifecycle callbacks. `ctx` is the

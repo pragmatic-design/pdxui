@@ -35,6 +35,7 @@
  * unfair to the change: the unchanged build moved up to 38% between runs, and a synchronous
  * calibration does not take the waits a mount does on a busy machine.
  */
+import { closeScenarioServer } from './static-site';
 import { test, expect, type Page } from './fixture';
 import { createServer, type Server } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
@@ -110,7 +111,7 @@ test.beforeAll(async () => {
     pdx = await serve(scenarioDist('pilot-pdx'));
     main = await serve(scenarioDist(PILOT_MAIN));
 });
-test.afterAll(async () => { await Promise.all([ts, pdx, main].map((s) => new Promise((r) => s.server.close(r)))); });
+test.afterAll(async () => { await Promise.all([ts, pdx, main].map((s) => closeScenarioServer(s.server))); });
 
 test.describe('the pilot mounted 100 at a time, .pdx against TypeScript, production builds', () => {
     // Each row's sides alternate in one test, so a slower moment hits all three. The rows run one after

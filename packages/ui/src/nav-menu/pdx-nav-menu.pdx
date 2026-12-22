@@ -27,7 +27,7 @@
 //
 // The menu's <nav> and its entries are built by the script, a frame after mount and a frame after a
 // change, as the TypeScript version built them.
-import { sanitizeUrl, generatedId, onNextFrame, onDestroy } from '@pdxui/core';
+import { sanitizeUrl, generatedId, onNextFrame, onDestroy, collectDisposers } from '@pdxui/core';
 import { sanitizeSVG } from '../shared/sanitize';
 import { uiString, format, uiAttr, uiText } from '../shared/i18n';
 import './nav-menu-strings';
@@ -177,19 +177,18 @@ function statusText(): string {
 function writeLabel(el: HTMLElement, text: string): void {
   const query = filtered && filterCode ? (filter as string).trim() : '';
   if (!query || !filterCode) { el.textContent = text; return; }
-  for (const part of filterCode.highlightParts(text, query)) {
-    if (part.match) {
-      const mark = document.createElement('mark');
-      mark.textContent = part.text;
-      el.appendChild(mark);
-    } else {
-      el.appendChild(document.createTextNode(part.text));
-    }
-  }
+  filterCode.writeMatches(el, text, query);
 }
+
+let disposeEntries: (() => void) | undefined;
 
 /** Draw the entries into the <nav>, and say so when a filter left none. */
 function drawEntries(nav: HTMLElement): void {
+  disposeEntries?.();
+  disposeEntries = collectDisposers(() => drawList(nav))[1];
+}
+
+function drawList(nav: HTMLElement): void {
   buildItems(visibleItems(), nav, 0);
   if (filtered && filtered.items.length === 0) {
     const empty = document.createElement('div');
@@ -250,6 +249,15 @@ const flyout = createNavFlyout({
 });
 
 // ─── Build item DOM ──────────────────────────────────
+function groupContainer(key: string, name: string): HTMLElement {
+  const section = document.createElement('div');
+  section.className = name;
+  section.setAttribute('data-part', 'group');
+  section.setAttribute('role', 'group');
+  section.id = uid + '-' + key;
+  return section;
+}
+
 /** `labels`: draw every entry with its label even in a collapsed menu — the flyout's. */
 function buildItems(list: NavMenuItem[], container: HTMLElement, level: number, labels = false): void {
   const isCollapsed = !labels && (collapsed as boolean);
@@ -287,11 +295,7 @@ function buildItems(list: NavMenuItem[], container: HTMLElement, level: number, 
       // the menu collapsed to icons the heading is text there is no room for, and its
       // entries stay — folding a group of icons would hide the navigation.
       const isOpen = isCollapsed || open.has(entry.key);
-      const section = document.createElement('div');
-      section.className = 'pdx-nav-section';
-      section.setAttribute('data-part', 'group');
-      section.setAttribute('role', 'group');
-      section.id = `${uid}-${entry.key}`;
+      const section = groupContainer(entry.key, 'pdx-nav-section');
       if (!isCollapsed) {
         const hdr = document.createElement('button');
         hdr.type = 'button';
@@ -475,12 +479,7 @@ function buildItems(list: NavMenuItem[], container: HTMLElement, level: number, 
 
     // Children (if expanded)
     if (hasChildren && isExpanded && !isCollapsed) {
-      const groupEl = document.createElement('div');
-      groupEl.className = 'pdx-nav-group';
-      groupEl.setAttribute('data-part', 'group');
-      groupEl.setAttribute('role', 'group');
-      // The toggle says what it opens: aria-controls beside aria-expanded.
-      groupEl.id = `${uid}-${entry.key}`;
+      const groupEl = groupContainer(entry.key, 'pdx-nav-group');
       el.setAttribute('aria-controls', groupEl.id);
       buildItems(entry.children!, groupEl, level + 1, labels);
       container.appendChild(groupEl);
@@ -534,14 +533,14 @@ function rebuildItems(): void {
 }
 
 // ─── Initial expanded keys from data ─────────────────
-function initExpanded(list: NavMenuItem[]): void {
+function initExpanded(list: NavMenuItem[], all = false): void {
   const next = new Set<string>();
   function walk(level: NavMenuItem[]) {
     for (const entry of level) {
-      if (entry.expanded && entry.children?.length) next.add(entry.key);
+      if (!entry.children?.length) continue;
       // A folding heading is open unless it says otherwise.
-      if (entry.type === 'header' && entry.children?.length && !entry.collapsed) next.add(entry.key);
-      if (entry.children) walk(entry.children);
+      if (all || entry.expanded || (entry.type === 'header' && !entry.collapsed)) next.add(entry.key);
+      walk(entry.children);
     }
   }
   walk(list);
@@ -588,11 +587,12 @@ $effect(() => {
 
   if (!started) { started = true; return; }
 
-  // Rebuild on any prop change
-  requestAnimationFrame(() => {
+  // Rebuild on any prop change. Dispose pending work with its menu.
+  const frame = requestAnimationFrame(() => {
     folded = isCollapsedNow;
     rebuildItems();
   });
+  return () => cancelAnimationFrame(frame);
 });
 
 // A frame after mount: a setup a move destroyed does not build again.
@@ -615,20 +615,14 @@ onNextFrame(() => {
 });
 
 // Teardown on destroy only: the flyout is on <body> and would outlive the menu.
-onDestroy(() => flyout.close(false));
+onDestroy(() => {
+  flyout.close(false);
+  disposeEntries?.();
+});
 
 /** Expand every group that has children, at any depth. */
 function expandAll(): void {
-  const list = items as unknown as NavMenuItem[];
-  const next = new Set<string>();
-  function walk(level: NavMenuItem[]) {
-    for (const entry of level) {
-      if (entry.children?.length) next.add(entry.key);
-      if (entry.children) walk(entry.children);
-    }
-  }
-  walk(list);
-  expandedKeys = next;
+  initExpanded(items as unknown as NavMenuItem[], true);
   rebuildItems();
 }
 

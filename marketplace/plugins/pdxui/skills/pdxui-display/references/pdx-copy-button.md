@@ -15,7 +15,7 @@ Copy a value to the clipboard, with a copied state a screen reader hears.
 | `iconOnly` | `icononly` | boolean | `false` | Only the icon: the label becomes the button's accessible name. |
 | `disabled` | `disabled` | boolean | `false` | Disables interaction and dims the control. |
 
-**Events:** `pdx-copy` → `detail: { value: string }` — The value was written to the clipboard.; `pdx-error` → `detail: { error: Error }` — The clipboard refused the write: no permission, or no secure context.
+**Events:** `pdx-copy` → `detail: { value: string }` — The value was written to the clipboard.; `pdx-error` → `detail: { error: Error }` — The source selector was invalid, the target was absent, or the clipboard refused the write.
 
 **States:** `:state(copied)` — The value was copied, for `feedback-ms`.; `:state(error)` — The last copy failed, for `feedback-ms`.
 

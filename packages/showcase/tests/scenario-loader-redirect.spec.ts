@@ -6,6 +6,7 @@
  * measured in Chromium, on a production build. The `lifecycle` scenario (`scenarios/lifecycle/`,
  * built by `scenarios-build.ts`) has `/moved`, whose loader always throws `redirect('/')`.
  */
+import { closeScenarioServer } from './static-site';
 import { test, expect } from './fixture';
 import { createServer, type Server } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
@@ -31,7 +32,7 @@ function serve(dir: string): Promise<{ url: string; server: Server }> {
 
 let site: { url: string; server: Server };
 test.beforeAll(async () => { site = await serve(scenarioDist('lifecycle')); });
-test.afterAll(() => new Promise<void>((resolve) => site.server.close(() => resolve())));
+test.afterAll(() => closeScenarioServer(site.server));
 
 test('the first load of a route whose loader redirects ends on the target, address and page', async ({ page, context }) => {
     // The entries a first load leaves without a redirect: the count the redirect must not raise.

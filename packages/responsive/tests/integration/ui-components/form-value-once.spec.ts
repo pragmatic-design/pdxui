@@ -444,6 +444,27 @@ test.describe('the form model: a group owns its children', () => {
     const checkedOf = (page: Page) => page.evaluate(() => [...document.querySelectorAll('#f pdx-checkbox, #f pdx-radio')]
         .map((el) => `${el.getAttribute('value')}:${(el as HTMLElement & { checked: boolean }).checked}`));
 
+    for (const kind of ['checkbox', 'radio']) {
+        test(`${kind} reset in the same frame restores child models even with unchanged attributes`, async ({ page }) => {
+            await form(page, `<pdx-${kind}-group name="g" value="a"><pdx-${kind} value="a" label="A"></pdx-${kind}><pdx-${kind} value="b" label="B"></pdx-${kind}></pdx-${kind}-group>`);
+            await expect.poll(() => checkedOf(page)).toEqual(['a:true', 'b:false']);
+            const clicked = await page.evaluate(async kind => {
+                const f = document.getElementById('f') as HTMLFormElement;
+                const children = [...f.querySelectorAll<HTMLElement & { checked: boolean }>('pdx-' + kind)];
+                children[1].querySelector('input')!.click();
+                if (kind === 'checkbox') children[0].querySelector('input')!.click();
+                const values = children.map(child => child.checked);
+                f.reset();
+                await new Promise(requestAnimationFrame);
+                await new Promise(requestAnimationFrame);
+                return values;
+            }, kind);
+            expect(clicked).toEqual([false, true]);
+            expect(await submitted(page, 'g')).toEqual(['a']);
+            expect(await checkedOf(page)).toEqual(['a:true', 'b:false']);
+        });
+    }
+
     test('pdx-checkbox-group', async ({ page }) => {
         await form(page, '<pdx-checkbox-group name="g" value="a"><pdx-checkbox value="a" label="A"></pdx-checkbox><pdx-checkbox value="b" label="B"></pdx-checkbox></pdx-checkbox-group>');
         await page.locator('#f pdx-checkbox[value="b"] label').click();

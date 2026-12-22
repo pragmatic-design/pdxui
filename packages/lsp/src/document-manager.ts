@@ -1,6 +1,7 @@
 // Document Manager — tracks open .pdx documents with cached analysis.
 // Re-analyzes on content change. Provides analysis results to capabilities.
 
+import { fileURLToPath } from 'node:url';
 import type { TextDocument } from 'vscode-languageserver-textdocument';
 import { analyzeDocument } from './utils/compiler-bridge';
 import type { AnalysisResult, AnalyzeOptions } from './utils/compiler-bridge';
@@ -55,9 +56,10 @@ export function clearCache(): void {
 }
 
 function uriToFilename(uri: string): string {
-    // file:///path/to/file.pdx -> file.pdx
+    // Relative imports of views and helpers resolve from the document directory.
     try {
         const url = new URL(uri);
+        if (url.protocol === 'file:') return fileURLToPath(url);
         return url.pathname.split('/').pop() ?? 'unknown.pdx';
     } catch {
         return uri.split('/').pop() ?? 'unknown.pdx';
