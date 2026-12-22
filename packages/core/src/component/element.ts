@@ -1,7 +1,7 @@
 // PdxElement — base class for Pragmatic Web Components.
 // Light DOM rendering (no Shadow DOM) so CSS tokens pass through.
 
-import { signal, effect, untracked, collectScope, suspendScope, resumeScope, runInScope, currentScope, pushErrorOwner, popErrorOwner, getTopErrorHandler } from '../reactivity/signal';
+import { signal, effect, untracked, drainCleanups, collectScope, suspendScope, resumeScope, runInScope, currentScope, pushErrorOwner, popErrorOwner, getTopErrorHandler } from '../reactivity/signal';
 import type { OwnerScope } from '../reactivity/signal';
 import type { Signal, Dispose } from '../utils/types';
 import type { EffectOptions } from '../reactivity/signal';
@@ -155,7 +155,7 @@ export abstract class PdxElement extends HTMLElementBase {
     static slotProjection: SlotProjection | null = null;
 
     /** Attribute-backed signals, keyed by attribute name. */
-    private _attrSignals = new Map<string, Signal<string | null>>();
+    #attrSignals = new Map<string, Signal<string | null>>();
 
     /** Effect disposers for cleanup on disconnect. */
     _disposers: Dispose[] = [];
@@ -164,7 +164,7 @@ export abstract class PdxElement extends HTMLElementBase {
     private _mounted = false;
 
     /** The scope its body rendered in: suspended while the component is frozen (#269). */
-    private _scope: OwnerScope | null = null;
+    #scope: OwnerScope | null = null;
 
     /** Keep-alive flag — when true, disconnectedCallback skips cleanup (freeze, not destroy). */
     _keepAlive = false;
@@ -179,7 +179,7 @@ export abstract class PdxElement extends HTMLElementBase {
     _moving = false;
 
     /** True once the pdx-route-change listener is attached (bound once per element). */
-    private _routeListenerBound = false;
+    #routeListenerBound = false;
 
     /** Lifecycle callback queues — populated by composable hooks during setup. */
     _mountCallbacks: (() => void)[] = [];
@@ -202,16 +202,18 @@ export abstract class PdxElement extends HTMLElementBase {
      * fifteen of each on every mount. A field, not a method: a member is a name no prop may take.
      */
     _attrHandlers: Map<string, (raw: string | null) => void> | null = null;
+    /** Original values of attributes edited between destruction and the next mount. */
+    _detachedAttrs?: Map<string, string | null>;
 
     /**
      * Returns the attribute signal for reactive attribute reading, made on first use. Alias
      * attributes (aria-label, say) share the CANONICAL signal (arialabel, say).
      */
     attr(name: string): Signal<string | null> {
-        let sig = this._attrSignals.get(name);
+        let sig = this.#attrSignals.get(name);
         if (!sig) {
             sig = signal<string | null>(attrValue(this, name));
-            this._attrSignals.set(name, sig);
+            this.#attrSignals.set(name, sig);
         }
         return sig;
     }
@@ -314,7 +316,7 @@ export abstract class PdxElement extends HTMLElementBase {
                 }
                 const content = rendered.content;
                 this._disposers.push(disposeBody);
-                this._scope = scope;
+                this.#scope = scope;
                 // The slots this template rendered — taken NOW, while the content is detached and
                 // no child component has rendered its own <slot> into it. A hydrated render is in place
                 // already: its own slots are the ones the adoption left, which received nothing.
@@ -351,8 +353,8 @@ export abstract class PdxElement extends HTMLElementBase {
             // Listen for route param changes (same page, different params).
             // Bound ONCE per element: without the guard, every destroy→remount cycle
             // would pile up one more listener and the callbacks would run N times.
-            if (!this._routeListenerBound) {
-                this._routeListenerBound = true;
+            if (this._routeChangeCallbacks.length && !this.#routeListenerBound) {
+                this.#routeListenerBound = true;
                 this.addEventListener('pdx-route-change', ((e: CustomEvent) => {
                     for (const fn of this._routeChangeCallbacks) fn(e.detail);
                 }) as EventListener);
@@ -361,14 +363,14 @@ export abstract class PdxElement extends HTMLElementBase {
             // Resume from freeze: DOM is intact. Each effect a change came due for while frozen runs
             // once, and the framework's polling and timers start again (#269).
             this._frozenWithAncestor = false;
-            if (this._scope) resumeScope(this._scope);
+            if (this.#scope) resumeScope(this.#scope);
             if (DEV) emitDevTools('component:show', { tag: this.tagName.toLowerCase(), id: DEV ? devInstanceId(this) : undefined });
             for (const fn of this._showCallbacks) fn();
-        } else if (this._scope) {
+        } else if (this.#scope) {
             // Moved out with `_keepAlive` set only for the move — a parent taking its light-DOM children
             // to project them marks them so — and the flag cleared before it came back: the move froze
             // it, and this connect ends that.
-            resumeScope(this._scope);
+            resumeScope(this.#scope);
         }
     }
 
@@ -387,37 +389,38 @@ export abstract class PdxElement extends HTMLElementBase {
             for (const fn of this._hideCallbacks) fn();
             // A frozen page costs no CPU (#269): its effects are parked, its polling and timers paused.
             // After onHide, which may still write the state a resume reads.
-            if (this._scope) suspendScope(this._scope);
+            if (this.#scope) suspendScope(this.#scope);
             if (DEV) emitDevTools('component:hide', { tag: this.tagName.toLowerCase(), id: DEV ? devInstanceId(this) : undefined });
             return;
         }
 
         // Destroy mode: full cleanup
-        this._mountGeneration++;
-        for (const fn of this._destroyCallbacks) fn();
-        this.disconnected();
-        if (DEV) untrackInstance(this.tagName.toLowerCase(), this);
-        if (DEV) unregisterComponent(this);
-        if (DEV) emitDevTools('component:unmount', { tag: this.tagName.toLowerCase(), id: DEV ? devInstanceId(this) : undefined });
-        for (const d of this._disposers) d();
-        this._disposers = [];
-        this._attrHandlers = null;
-        this._scope = null;
+        this.#mountGeneration++;
+        try {
+            drainCleanups([...this._destroyCallbacks, () => this.disconnected(), ...this._disposers]);
+        } finally {
+            if (DEV) untrackInstance(this.tagName.toLowerCase(), this);
+            if (DEV) unregisterComponent(this);
+            if (DEV) emitDevTools('component:unmount', { tag: this.tagName.toLowerCase(), id: DEV ? devInstanceId(this) : undefined });
+            this._disposers = [];
+            this._attrHandlers = null;
+            this.#scope = null;
 
-        // Reset so a re-append re-mounts (re-renders) instead of staying dead.
-        // Lifecycle callback queues are repopulated by the next body()/setup run,
-        // so clear them here to avoid stale/duplicate callbacks.
-        this._mounted = false;
-        this._mountCallbacks = [];
-        this._destroyCallbacks = [];
-        this._updatedCallbacks = [];
-        this._errorCallbacks = [];
-        this._showCallbacks = [];
-        this._hideCallbacks = [];
-        this._propsChangeCallbacks = [];
-        this._beforeLeaveCallbacks = [];
-        this._routeChangeCallbacks = [];
-        this._restoreLightChildren();
+            // Reset so a re-append re-mounts (re-renders) instead of staying dead.
+            // Lifecycle callback queues are repopulated by the next body()/setup run,
+            // so clear them here to avoid stale/duplicate callbacks.
+            this._mounted = false;
+            this._mountCallbacks = [];
+            this._destroyCallbacks = [];
+            this._updatedCallbacks = [];
+            this._errorCallbacks = [];
+            this._showCallbacks = [];
+            this._hideCallbacks = [];
+            this._propsChangeCallbacks = [];
+            this._beforeLeaveCallbacks = [];
+            this._routeChangeCallbacks = [];
+            this._restoreLightChildren();
+        }
     }
 
     /**
@@ -444,8 +447,13 @@ export abstract class PdxElement extends HTMLElementBase {
     attributeChangedCallback(name: string, _old: string | null, value: string | null): void {
         const ctor = this.constructor as typeof PdxElement;
         const canonical = ctor.attrCanonical?.get(name) ?? name;
+        if (this.#mountGeneration && !this._mounted && !this._attrHandlers) {
+            const changed = this._detachedAttrs ??= new Map();
+            if (!changed.has(canonical)) changed.set(canonical, _old);
+            if (value === changed.get(canonical)) changed.delete(canonical);
+        }
         this._attrHandlers?.get(canonical)?.(value);
-        const sig = this._attrSignals.get(canonical);
+        const sig = this.#attrSignals.get(canonical);
         if (sig) sig.set(value);
     }
 
@@ -486,7 +494,7 @@ export abstract class PdxElement extends HTMLElementBase {
     }
 
     /** Bumped by every destroying disconnect: a frame scheduled by an earlier mount checks it. */
-    private _mountGeneration = 0;
+    #mountGeneration = 0;
 
     /**
      * Run `fn` in the next animation frame, only if the mount that scheduled it is still alive.
@@ -497,9 +505,9 @@ export abstract class PdxElement extends HTMLElementBase {
      * rows twice.
      */
     frame(fn: () => void): void {
-        const generation = this._mountGeneration;
+        const generation = this.#mountGeneration;
         requestAnimationFrame(() => {
-            if (generation === this._mountGeneration) fn();
+            if (generation === this.#mountGeneration) fn();
         });
     }
 
@@ -507,7 +515,7 @@ export abstract class PdxElement extends HTMLElementBase {
     protected track(fn: () => void | (() => void), options?: EffectOptions): Dispose {
         // Also after mount (from onMount, a timer, a rAF): the effect is this component's.
         // Outside any scope (onMount, a timer) it joins the component's own, and is frozen with it.
-        const scope = currentScope() === null ? this._scope : null;
+        const scope = currentScope() === null ? this.#scope : null;
         pushErrorOwner(this);
         let dispose: Dispose;
         try { dispose = scope ? runInScope(scope, () => effect(fn, options)) : effect(fn, options); } finally { popErrorOwner(); }

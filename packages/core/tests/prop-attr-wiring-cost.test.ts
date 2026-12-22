@@ -68,5 +68,16 @@ describe('the mount of a component, per prop', () => {
         el.remove();
         el.setAttribute('label', 'b');
         expect(el.label).toBe('a');
+        document.body.appendChild(el);
+        expect(el.label).toBe('b');
+        el.label = 'JS';
+        el.remove();
+        document.body.appendChild(el);
+        expect(el.label).toBe('JS');
+        el.remove();
+        el.removeAttribute('label');
+        document.body.appendChild(el);
+        expect(el.label).toBe('');
+        el.remove();
     });
 });

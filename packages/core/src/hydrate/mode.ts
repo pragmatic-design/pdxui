@@ -6,6 +6,32 @@
 
 let depth = 0;
 
+type PendingBinding = (node: Node, type: string, handler: EventListener, options?: AddEventListenerOptions) => EventListener;
+let pendingBinding: PendingBinding | undefined;
+
+/** Only the hydration entry collects bindings, and only while an early edit is pending. */
+export function collectPendingBindings(collect?: PendingBinding): void {
+    pendingBinding = collect;
+}
+
+/** Register a template listener. Return the actual listener for hosts that unbind on disposal. */
+export function listenHydrated(node: Node, type: string, handler: EventListener, options?: AddEventListenerOptions): EventListener {
+    const listener = pendingBinding ? pendingBinding(node, type, handler, options) : handler;
+    node.addEventListener(type, listener, options);
+    return listener;
+}
+
+const edited = new WeakSet<Element>();
+
+/** Preserve the DOM value until the activating event reaches its two-way listener. */
+export function rememberEdit(event: Event): void {
+    if ((event.type === 'input' || event.type === 'change') && event.target instanceof Element) edited.add(event.target);
+}
+
+export function takeEdit(el: Element): boolean {
+    return edited.delete(el);
+}
+
 /** True while a pre-rendered component's render is being adopted. */
 export function isHydrating(): boolean {
     return depth > 0;

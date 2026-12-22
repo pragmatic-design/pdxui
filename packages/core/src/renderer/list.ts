@@ -4,9 +4,8 @@
 
 import { effect, collectDisposers, onDispose, signal, untracked } from '../reactivity/signal';
 import type { Signal } from '../utils/types';
-import { listAnimation } from './transitions';
-import type { ListAnimation } from './transitions';
-import { placePartNode, placePartNodes } from './part-nodes';
+import { listAnimation, type ListAnimation } from './list-animation';
+import { moveListNode, placePartNode, placePartNodes } from './part-nodes';
 import { trackReconcile, isReconcileTrackingEnabled } from '../debug/inspector';
 import { DEV } from '../utils/env';
 import { isDeferring, deferredBlock } from './deferred-block';
@@ -164,7 +163,7 @@ export function mountList<T>(
 
 /**
  * Keep the list's rows between its markers, reconciled by key. `adopted`: the rows already there,
- * hydrated, and their keys; null when none is rendered yet. A hydrated `@empty` is in its ListEmpty.
+ * hydrated, or null when none is rendered yet. A hydrated `@empty` is in its ListEmpty.
  */
 export function followList<T>(
     startMarker: Comment,
@@ -173,10 +172,9 @@ export function followList<T>(
     keyFn: (item: T, index: number) => unknown,
     renderer: RowRenderer<T>,
     options: RepeatOptions | undefined,
-    adopted: { mapped: MappedItem<T>[]; keys: unknown[] } | null,
+    adopted: MappedItem<T>[] | null,
 ): void {
-    let mapped: MappedItem<T>[] = adopted?.mapped ?? [];
-    let prevKeys: unknown[] = adopted?.keys ?? [];
+    let mapped = adopted ?? [];
     const empty = options?.empty;
     // Transitions run with the animation the options give (#1246): given none, the list renders
     // without them, and development says so.
@@ -204,25 +202,31 @@ export function followList<T>(
         // the KEYS: if they are identical, updating the contents goes through the per-item
         // bindings; if they differ, we reconcile.
         const n = list.length;
-        const keys: unknown[] = new Array(n);
-        for (let i = 0; i < n; i++) keys[i] = keyFn(list[i], i);
         if (empty && n === 0) {
             // Nothing to show: the rows go, as a reconciliation to none removes them, and `@empty` comes.
             if (mapped.length > 0 || pending) {
                 pending?.abort();
                 pending = null;
-                mapped = reconcile(list, keyFn, renderer, mapped, startMarker, endMarker, transitions, keys, slice);
+                mapped = reconcile(list, [], renderer, mapped, startMarker, endMarker, transitions, slice);
             }
-            prevKeys = keys;
             empty.show(endMarker);
             return;
         }
+        // Each row already owns its key. A same-order update needs no separate key array.
+        // Pending slices always reconcile from the rows actually built so far.
+        let keys: unknown[] | undefined = n > 0 && n === mapped.length && !pending ? undefined : new Array(n);
+        for (let i = 0; i < n; i++) {
+            const key = keyFn(list[i], i);
+            if (!keys) {
+                if (key === mapped[i].key) continue;
+                keys = new Array(n);
+                for (let j = 0; j < i; j++) keys[j] = mapped[j].key;
+            }
+            keys[i] = key;
+        }
         empty?.hide();
-        // While slices are pending `mapped` is shorter than the keys: the list always reconciles.
-        if (mapped.length > 0 && n === prevKeys.length && !pending) {
-            let same = true;
-            for (let i = 0; i < n; i++) { if (keys[i] !== prevKeys[i]) { same = false; break; } }
-            if (same && renderer.mode === 'getters') {
+        if (!keys) {
+            if (renderer.mode === 'getters') {
                 // Same keys, same positions: only the objects may have been replaced. Move each
                 // reused row's getter to its new object; its bindings re-run, its DOM stays. A value
                 // row is updated in its cell; a static row cannot update: it is built again in its place.
@@ -232,9 +236,7 @@ export function followList<T>(
                     if (statics) { if (!statics.update(m, list[i])) mapped[i] = statics.rebuild(m, list[i], i); }
                     else { m.item = list[i]; m.row?.item.setRaw(list[i]); }
                 }
-                return;
-            }
-            if (same) {
+            } else {
                 // Keys are identical → the item DOM is reused and its bindings only update
                 // if the item itself is reactive ($store / signals). With an immutable update
                 // (rows.map(r => r.id === x ? {...r} : r)) the reference changed but the key
@@ -253,15 +255,14 @@ export function followList<T>(
                         }
                     }
                 }
-                return;
             }
+            return;
         }
         // A newer list replaces the slices still pending: it reconciles from the rows made so far,
         // and the ones never made are simply new rows of this pass.
         pending?.abort();
         pending = null;
-        prevKeys = keys;
-        mapped = reconcile(list, keyFn, renderer, mapped, startMarker, endMarker, transitions, keys, slice);
+        mapped = reconcile(list, keys, renderer, mapped, startMarker, endMarker, transitions, slice);
     });
 
     // Teardown: dispose every surviving item's effects when the enclosing scope
@@ -354,13 +355,12 @@ type SliceRest<T> = (rows: MappedItem<T>[], from: number, to: number, create: (i
 
 function reconcile<T>(
     newItems: T[],
-    keyFn: (item: T, index: number) => unknown,
+    newKeys: unknown[],
     renderer: RowRenderer<T>,
     oldMapped: MappedItem<T>[],
     startMarker: Comment,
     endMarker: Comment,
     transitions?: Animated,
-    precomputedKeys?: unknown[],
     slice?: SliceRest<T>
 ): MappedItem<T>[] {
     // Telemetry only when tracking is on — it avoids 2× performance.now()
@@ -376,20 +376,16 @@ function reconcile<T>(
     // Pre-allocate with known sizes to reduce allocation overhead
     const newLen = newItems.length;
     const oldLen = oldMapped.length;
-    const newKeys: unknown[] = precomputedKeys ?? new Array(newLen);
-    if (!precomputedKeys) {
-        for (let i = 0; i < newLen; i++) newKeys[i] = keyFn(newItems[i], i);
-    }
 
     // Warn on duplicate keys (dev aid — duplicate keys cause reconciliation bugs)
     if (DEV) {
-        const seen = new Set<unknown>();
+        const seen = new Map<unknown, number>();
         for (let i = 0; i < newLen; i++) {
             if (seen.has(newKeys[i])) {
-                console.warn(`[pdx] Duplicate key "${String(newKeys[i])}" in @for list. This may cause rendering bugs. Ensure track expression returns unique values.`);
+                console.warn(`[pdx] Duplicate key "${String(newKeys[i])}" in @for list at indices ${seen.get(newKeys[i])} and ${i}. This may cause rendering bugs. Ensure track expression returns unique values.`);
                 break;
             }
-            seen.add(newKeys[i]);
+            seen.set(newKeys[i], i);
         }
     }
 
@@ -440,46 +436,46 @@ function reconcile<T>(
         }
     }
 
+    // Reserve untouched rows in place. Only changed or displaced rows need a key lookup,
+    // a signal write or disposal. Check the key too: the same object can change its key.
+    const newMapped: MappedItem<T>[] = new Array(newLen);
+    const oldMap = new Map<unknown, number>();
+    for (let i = 0; i < oldLen; i++) {
+        const old = oldMapped[i];
+        if (i < newLen && old.key === newKeys[i] && old.item === newItems[i]) newMapped[i] = old;
+        else oldMap.set(old.key, i);
+    }
+
     // Fast path: REPLACE with many rows (#242) — no old row is kept, so this is a clear followed by an
     // append, and the append slices. Not under a transition, whose timing is its own.
-    if (slice && newLen > LIST_SLICE_THRESHOLD && oldLen > 0 && !transitions?.enter && !transitions?.exit
+    if (slice && newLen > LIST_SLICE_THRESHOLD && oldLen > 0 && oldMap.size === oldLen && !transitions?.enter && !transitions?.exit
         && !transitions?.move && startMarker.parentNode === parent) {
-        const oldKeys = new Set<unknown>();
-        for (const m of oldMapped) oldKeys.add(m.key);
         let shared = false;
-        for (let i = 0; i < newLen; i++) { if (oldKeys.has(newKeys[i])) { shared = true; break; } }
+        for (let i = 0; i < newLen; i++) { if (oldMap.has(newKeys[i])) { shared = true; break; } }
         if (!shared) {
             for (const m of oldMapped) m.dispose?.();
             clearBetween(parent, startMarker, endMarker);
-            return reconcile(newItems, keyFn, renderer, [], startMarker, endMarker, transitions, newKeys, slice);
+            return reconcile(newItems, newKeys, renderer, [], startMarker, endMarker, transitions, slice);
         }
     }
 
     // FLIP: record old positions before mutation — only when a move transition will use them.
     const oldPositions = transitions?.move ? transitions.animate.recordPositions(oldMapped.flatMap(m => m.nodes)) : null;
 
-    const oldMap = new Map<unknown, MappedItem<T>>();
-    const oldKeyToIndex = new Map<unknown, number>();
-    for (let i = 0; i < oldLen; i++) {
-        oldMap.set(oldMapped[i].key, oldMapped[i]);
-        oldKeyToIndex.set(oldMapped[i].key, i);
-    }
-
-    const newMapped: MappedItem<T>[] = new Array(newLen);
     const lisPositions: number[] = new Array(newLen);
 
     // Build new mapped items (reuse or create) + collect old positions for LIS
     for (let i = 0; i < newLen; i++) {
+        if (newMapped[i]) {
+            lisPositions[i] = i;
+            continue;
+        }
         const key = newKeys[i];
-        const existing = oldMap.get(key);
+        const index = oldMap.get(key);
+        const existing = index === undefined ? undefined : oldMapped[index];
 
-        if (existing && statics && existing.item !== newItems[i] && !statics.update(existing, newItems[i])) {
-            // A static row whose item was replaced cannot update: it leaves as a removed row does
-            // (below, from oldMap), and a new row is built for the key. A value row was updated in
-            // place, and is reused below.
-            newMapped[i] = createRow(renderer, key, newItems[i], i);
-            lisPositions[i] = -1;
-        } else if (existing) {
+        // A replaced static row that cannot update stays in oldMap for disposal.
+        if (existing && (!statics || existing.item === newItems[i] || statics.update(existing, newItems[i]))) {
             // Reuse the old node for THIS key, then remove it from oldMap so a
             // DUPLICATE key later in newItems can't reuse the same MappedItem
             // (which would alias one DOM node to two list slots → corruption).
@@ -490,7 +486,7 @@ function reconcile<T>(
             existing.row?.index.set(i);
             newMapped[i] = existing;
             oldMap.delete(key);
-            lisPositions[i] = oldKeyToIndex.get(key)!;
+            lisPositions[i] = index!;
         } else {
             // A new row, in its own ownership scope (createRow); disposed on removal and on teardown.
             newMapped[i] = createRow(renderer, key, newItems[i], i);
@@ -504,7 +500,8 @@ function reconcile<T>(
     const mode = transitions?.mode ?? 'simultaneous';
     const arriving = !!transitions?.enter && lisPositions.some((p) => p === -1);
     const leavingNodes: Node[] = [];
-    for (const old of oldMap.values()) {
+    for (const index of oldMap.values()) {
+        const old = oldMapped[index];
         if (transitions?.exit) leavingNodes.push(...old.nodes);
         else for (const n of old.nodes) n.parentNode?.removeChild(n);
         old.dispose?.();
@@ -515,34 +512,26 @@ function reconcile<T>(
 
     // Find LIS of old positions (items already in correct relative order)
     const lisIndices = longestIncreasingSubsequence(lisPositions);
-    const lisSet = new Set(lisIndices);
-
-    // Place items: LIS items don't move, others are inserted before the next LIS item
+    // The LIS is already in order. Walk it backwards with the rows instead
+    // of allocating a Set and probing it once per item.
+    let stable = lisIndices.length - 1;
+    let active: Element | null | undefined;
     for (let i = newMapped.length - 1; i >= 0; i--) {
         const entry = newMapped[i];
-        const nextSibling = i + 1 < newMapped.length
-            ? newMapped[i + 1].nodes[0]
-            : endMarker;
-
-        if (lisSet.has(i)) {
-            // Already in correct position — skip if nodes are already before nextSibling
-            const firstNode = entry.nodes[0];
-            if (firstNode && firstNode.nextSibling !== nextSibling &&
-                firstNode.parentNode === parent) {
-                // Check if really in the right spot
-                // If the node IS the nextSibling's previous, it's fine
-            }
-            // LIS items: usually already in place, but we need to ensure
-            // they're in the parent. For new items in LIS (shouldn't happen), insert.
-            if (!entry.nodes[0]?.parentNode) {
-                for (const n of entry.nodes) placePartNode(parent, n, nextSibling);
-            }
-        } else {
-            // Not in LIS — insert/move before next sibling
-            for (const n of entry.nodes) {
-                placePartNode(parent, n, nextSibling);
-            }
+        if (stable >= 0 && i === lisIndices[stable]) {
+            stable--;
+            if (entry.nodes[0]?.parentNode) continue;
         }
+        const nextSibling = i + 1 < newMapped.length ? newMapped[i + 1].nodes[0] : endMarker;
+        if (lisPositions[i] < 0) {
+            for (const n of entry.nodes) placePartNode(parent, n, nextSibling);
+            continue;
+        }
+        if (active === undefined) {
+            const focused = (parent.getRootNode() as Document | ShadowRoot).activeElement;
+            active = focused && parent.contains(focused) ? focused : null;
+        }
+        for (const n of entry.nodes) moveListNode(parent, n, nextSibling, active);
     }
 
     // Enter transition for new items: the n-th arriving row waits n × `@stagger` ms (#207), and under
@@ -571,7 +560,7 @@ function reconcile<T>(
     if (DEV && trackingOn) {
         let reusedCount = 0;
         for (let i = 0; i < newLen; i++) { if (lisPositions[i] >= 0) reusedCount++; }
-        const movedCount = newMapped.length - lisSet.size - (newLen - reusedCount);
+        const movedCount = newMapped.length - lisIndices.length - (newLen - reusedCount);
         trackReconcile({
             listId: `list-${reconcileCounter++}`,
             oldCount: oldLen,
@@ -580,7 +569,7 @@ function reconcile<T>(
             added: newLen - reusedCount,
             removed: oldLen - reusedCount,
             moved: Math.max(0, movedCount),
-            lisLength: lisSet.size,
+            lisLength: lisIndices.length,
             durationMs: Math.round((performance.now() - reconcileStart) * 100) / 100,
         });
     }
@@ -596,52 +585,24 @@ function reconcile<T>(
  * O(n log n) algorithm using patience sorting.
  */
 function longestIncreasingSubsequence(arr: number[]): number[] {
-    if (arr.length === 0) return [];
-
-    // Filter to only reused items (position >= 0)
-    const indices: number[] = [];
-    const values: number[] = [];
+    // Store original indices in the tails. A negative position is a new row.
+    const tails: number[] = [];
+    const predecessors = new Array<number>(arr.length);
     for (let i = 0; i < arr.length; i++) {
-        if (arr[i] >= 0) {
-            indices.push(i);
-            values.push(arr[i]);
-        }
-    }
-
-    if (values.length === 0) return [];
-
-    // Patience sorting for LIS
-    const tails: number[] = []; // tails[i] = smallest tail value for IS of length i+1
-    const tailIndices: number[] = []; // index in values[] for each tail
-    const predecessors: number[] = new Array(values.length).fill(-1);
-
-    for (let i = 0; i < values.length; i++) {
-        const val = values[i];
-
-        // Binary search for the leftmost tail >= val
-        let lo = 0, hi = tails.length;
+        const value = arr[i];
+        if (value < 0) continue;
+        // Most rows still follow their predecessor, even after a splice or a swap.
+        let hi = tails.length;
+        let lo = hi && arr[tails[hi - 1]] < value ? hi : 0;
         while (lo < hi) {
             const mid = (lo + hi) >> 1;
-            if (tails[mid] < val) lo = mid + 1;
+            if (arr[tails[mid]] < value) lo = mid + 1;
             else hi = mid;
         }
-
-        tails[lo] = val;
-        tailIndices[lo] = i;
-
-        if (lo > 0) {
-            predecessors[i] = tailIndices[lo - 1];
-        }
+        if (lo) predecessors[i] = tails[lo - 1];
+        tails[lo] = i;
     }
-
-    // Reconstruct LIS by walking predecessors
-    const result: number[] = [];
-    let k = tailIndices[tails.length - 1];
-    for (let i = tails.length - 1; i >= 0; i--) {
-        result.push(indices[k]); // Map back to original array index
-        k = predecessors[k];
-    }
-
-    result.reverse();
-    return result;
+    // The last tail ends a longest sequence. Reuse the array for its indices.
+    for (let i = tails.length - 1; i > 0; i--) tails[i - 1] = predecessors[tails[i]];
+    return tails;
 }

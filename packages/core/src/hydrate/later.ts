@@ -7,22 +7,18 @@
 // elements, not a sentinel: the markup here is the content, and a span put in it would be one more
 // node than a mount has. `interaction` is the pointer coming over the part or the focus going in.
 //
-// The first event on the part does not wait: it hydrates the part at once and is dispatched again on
-// the same element, once the handlers are there. A click and a submit are held until then — their
-// default runs with the replay, so a link the part has not taken over yet still navigates, and a
-// button still submits, through the handlers the part now has. Typing is not held: the field has its
-// value, and the replayed `input` hands it to the binding.
+// Capture installs the handlers synchronously. The original event and its browser
+// default continue through those handlers. Only events queued before upgrade need replay.
 
 import { collectDisposers, currentScope, onDispose, runInScope, type OwnerScope } from '../reactivity/signal';
 import { activateTrigger, activateWhen } from '../renderer/defer';
 import type { HydrateOnOptions } from '../renderer/hydrate-on';
 import { DEV } from '../utils/env';
-import { withHydration, withoutHydration, withLateAdoption } from './mode';
+import { hasEarlyInteraction } from './early-events';
+import { rememberEdit, withHydration, withoutHydration, withLateAdoption } from './mode';
 
-/** The events that hydrate the part at once, and are dispatched again once it is live. */
+/** Events that hydrate the part before reaching the target. */
 const REPLAYED = ['click', 'submit', 'input', 'change', 'keydown'] as const;
-/** Of those, the ones whose default waits for the replay. */
-const HELD: ReadonlySet<string> = new Set(['click', 'submit']);
 /** What `interaction` means here: the pointer over the part, the focus in it. */
 const INTERACTION = ['pointerover', 'focusin'] as const;
 
@@ -37,15 +33,15 @@ export interface WaitingPart {
 }
 
 /**
- * Wait for a trigger in `options`, or for the first event on `part`: `fire` runs once, with that
- * event or null. Returns what stops the wait. A trigger that fires at once (`immediate`, an unknown
+ * Wait for a trigger in `options`, or for the first event on `part`. Run `fire` once.
+ * Returns what stops the wait. A trigger that fires at once (`immediate`, an unknown
  * one) fires before this returns.
  */
 export function waitForTrigger(
     part: WaitingPart,
     options: HydrateOnOptions,
     scope: OwnerScope | null,
-    fire: (first: Event | null) => void,
+    fire: () => void,
 ): () => void {
     const disarm: (() => void)[] = [];
     let done = false;
@@ -53,19 +49,16 @@ export function waitForTrigger(
         done = true;
         for (const off of disarm.splice(0)) off();
     };
-    const fireOnce = (first: Event | null): void => {
+    const fireOnce = (): void => {
         if (done) return;
         stop();
-        fire(first);
+        fire();
     };
 
     const onEvent = (e: Event): void => {
         if (done || !part.inPart(e.target)) return;
-        if (HELD.has(e.type)) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-        }
-        fireOnce(e);
+        rememberEdit(e);
+        fireOnce();
     };
     for (const type of REPLAYED) {
         part.listener.addEventListener(type, onEvent, true);
@@ -74,14 +67,14 @@ export function waitForTrigger(
 
     for (const trigger of (options.trigger ?? '').split('|').map((t) => t.trim()).filter(Boolean)) {
         if (done) break;
-        if (trigger === 'viewport') disarm.push(watchViewport(part, () => fireOnce(null)));
-        else if (trigger === 'interaction') disarm.push(watchInteraction(part, () => fireOnce(null)));
+        if (trigger === 'viewport') disarm.push(watchViewport(part, () => fireOnce()));
+        else if (trigger === 'interaction') disarm.push(watchInteraction(part, () => fireOnce()));
         else {
-            const off = activateTrigger(trigger, part.listener, part.listener.lastChild ?? part.listener, scope, () => fireOnce(null));
+            const off = activateTrigger(trigger, part.listener, part.listener.lastChild ?? part.listener, scope, () => fireOnce());
             if (off) disarm.push(off);
         }
     }
-    if (options.when && !done) disarm.push(activateWhen(options.when, () => fireOnce(null)));
+    if (options.when && !done) disarm.push(activateWhen(options.when, () => fireOnce()));
     return stop;
 }
 
@@ -118,15 +111,14 @@ export function takeOverLater(
         for (let n = start.nextSibling; n && n !== end; n = start.nextSibling) n.parentNode?.removeChild(n);
         withoutHydration(() => end.parentNode?.insertBefore(renderFn(), end));
     };
-    const fire = (first: Event | null): void => {
+    const fire = (): void => {
         if (scope) runInScope(scope, takeOver);
         else takeOver();
-        if (first) replay(first);
     };
 
     // Not in an element (a fragment the page never placed): nothing to watch, nothing to put off.
     if (!(parent instanceof Element)) {
-        fire(null);
+        fire();
         return;
     }
     const nodes = (): Node[] => {
@@ -134,7 +126,7 @@ export function takeOverLater(
         for (let n = start.nextSibling; n && n !== end; n = n.nextSibling) list.push(n);
         return list;
     };
-    const stop = waitForTrigger({
+    const part: WaitingPart = {
         listener: parent,
         inPart: (target) => {
             if (!(target instanceof Node)) return false;
@@ -143,7 +135,12 @@ export function takeOverLater(
             return top !== null && nodes().includes(top);
         },
         elements: () => nodes().filter((n): n is Element => n instanceof Element),
-    }, options, scope, fire);
+    };
+    if (hasEarlyInteraction(part.inPart)) {
+        fire();
+        return;
+    }
+    const stop = waitForTrigger(part, options, scope, fire);
     // Taken from the page with the component before it fired: nothing waits for it any more.
     onDispose(stop);
 }
@@ -163,26 +160,4 @@ function watchInteraction(part: WaitingPart, fire: () => void): () => void {
     const onEvent = (e: Event): void => { if (part.inPart(e.target)) fire(); };
     for (const type of INTERACTION) part.listener.addEventListener(type, onEvent, true);
     return () => { for (const type of INTERACTION) part.listener.removeEventListener(type, onEvent, true); };
-}
-
-/** The first event again, on the element it happened on, now that the part has its handlers. */
-export function replay(e: Event): void {
-    const target = e.target;
-    // Rendered afresh, the element is gone: the event had no part left to reach.
-    if (!(target instanceof Element) || !target.isConnected) return;
-    // A submit runs as a form's own does, with its submitter, default included.
-    if (e.type === 'submit' && target instanceof HTMLFormElement) {
-        target.requestSubmit(e instanceof SubmitEvent ? e.submitter : null);
-        return;
-    }
-    target.dispatchEvent(copyOf(e));
-}
-
-/** An event of the same kind and the same fields as `e`, to dispatch again. */
-function copyOf(e: Event): Event {
-    if (e instanceof MouseEvent) return new MouseEvent(e.type, e);
-    if (e instanceof KeyboardEvent) return new KeyboardEvent(e.type, e);
-    if (e instanceof InputEvent) return new InputEvent(e.type, e);
-    if (e instanceof FocusEvent) return new FocusEvent(e.type, e);
-    return new Event(e.type, e);
 }

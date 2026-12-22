@@ -143,6 +143,9 @@ export function followBoundary(
     const resetOn = options?.resetOn;
     const onRecover = options?.onRecover;
     let showingFallback = false;
+    let disposed = false;
+    let revision = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     // Since the last error, until the content renders: the render that ends it calls onRecover.
     let failed = false;
     // While the fallback shows: the effect watching `resetOn`, disposed when the content comes back.
@@ -166,7 +169,7 @@ export function followBoundary(
             if (start.parentNode !== end.parentNode) { queueMicrotask(() => handleError(error)); return; }
             handleError(error);
         },
-        accepts: () => !showingFallback,
+        accepts: () => !disposed && !showingFallback,
     });
     boundaryEnds.set(end, start);
 
@@ -200,6 +203,9 @@ export function followBoundary(
     }
 
     function renderContent(): void {
+        if (disposed) return;
+        const version = ++revision;
+        clearTimeout(timer);
         resetWatch?.();
         resetWatch = null;
         childDispose?.();  // dispose the previous render's effects
@@ -212,7 +218,7 @@ export function followBoundary(
         // Effects created while this handler is on the stack capture it (per-effect, at
         // creation time) and route their async errors here — even after we pop it below.
         const errorHandler = (err: unknown) => {
-            handleError(err instanceof Error ? err : new Error(String(err)));
+            if (version === revision) handleError(err instanceof Error ? err : new Error(String(err)));
         };
 
         pushErrorHandler(errorHandler);
@@ -233,13 +239,15 @@ export function followBoundary(
     }
 
     function handleError(error: Error): void {
+        if (disposed || showingFallback) return;
         failed = true;
         retryCount++;
         onError?.(error, retryCount);
 
         if (autoRetry && retryCount < maxRetries) {
             // Auto-retry after delay
-            setTimeout(() => renderContent(), retryDelay);
+            clearTimeout(timer);
+            if (!disposed) timer = setTimeout(renderContent, retryDelay);
             return;
         }
 
@@ -255,7 +263,12 @@ export function followBoundary(
         showingFallback = true;
         const canRetry = retryCount < maxRetries;
         try {
-            take(() => fallbackFn(error, canRetry ? retry : () => {}));
+            const version = ++revision;
+            const retry = () => {
+                if (canRetry && version === revision) renderContent();
+            };
+            const [, dispose] = collectDisposers(() => take(() => fallbackFn(error, retry)));
+            childDispose = dispose;
         } catch {
             const msg = document.createTextNode(`Error: ${error.message}`);
             const parent = end.parentNode;
@@ -282,10 +295,13 @@ export function followBoundary(
         });
     }
 
-    function retry(): void {
-        if (retryCount >= maxRetries) return;
-        renderContent();
-    }
+    onDispose(() => {
+        disposed = true;
+        clearTimeout(timer);
+        boundaryStarts.delete(start);
+        boundaryEnds.delete(end);
+        try { childDispose?.(); } finally { resetWatch?.(); }
+    });
 
     // The server rendered the fallback: the content threw there, as it does here, and is handled so.
     if (adoption?.caught) {
@@ -294,5 +310,4 @@ export function followBoundary(
         renderContent();
     }
     // Teardown: dispose the current content's effects when the enclosing scope is removed.
-    onDispose(() => { childDispose?.(); childDispose = null; resetWatch?.(); resetWatch = null; });
 }

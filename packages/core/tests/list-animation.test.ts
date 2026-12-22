@@ -7,7 +7,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { signal } from '../src/reactivity/signal';
 import { repeat, mountList } from '../src/renderer/list';
 import { each } from '../src/renderer/helpers';
-import { listAnimation } from '../src/renderer/transitions';
+import { listAnimation } from '../src/renderer/list-animation';
 
 const hosts: HTMLElement[] = [];
 afterEach(() => { for (const h of hosts.splice(0)) h.remove(); });

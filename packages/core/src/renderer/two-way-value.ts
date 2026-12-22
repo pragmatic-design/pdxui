@@ -9,6 +9,7 @@
 //   .lazy          which event commits — the binding's business (template.ts), not the setter's
 
 import { onDispose } from '../reactivity/signal';
+import { listenHydrated } from '../hydrate/mode';
 import type { Signal } from '../utils/types';
 
 /** What a two-way binding reads and writes. */
@@ -42,7 +43,7 @@ export interface TwoWayField {
      * A `.debounce` binding's pending write, which the form runs before it submits or validates
      * (beta rule F6). Returns the function that withdraws it.
      */
-    hold(flush: () => void): () => void;
+    hold(flush: () => void, cancel: () => void): () => void;
 }
 
 /** The modifiers after the name: `value.trim.debounce(300)`. */
@@ -100,7 +101,7 @@ export function bindGroup(el: HTMLInputElement, accessor: TwoWayAccessor, effect
     };
     effect(sync);
     queueMicrotask(sync);
-    el.addEventListener('change', () => {
+    listenHydrated(el, 'change', () => {
         if (!checkbox) {
             if (el.checked) accessor.set(el.value);
             return;
@@ -171,11 +172,17 @@ export function twoWayWriter(el: Element, accessor: TwoWayAccessor, mods: TwoWay
     document.addEventListener('submit', onSubmit, true);
     // Bound to a form field, the form writes it too, for a submit or a validate the page starts
     // itself, with no submit event (beta rule F6).
-    const release = accessor.field?.hold(flush);
+    const cancel = (): void => {
+        pending = null;
+        if (timer !== null) clearTimeout(timer);
+        timer = null;
+    };
+    const release = accessor.field?.hold(flush, cancel);
     onDispose(() => {
         release?.();
         document.removeEventListener('submit', onSubmit, true);
-        if (timer !== null) clearTimeout(timer);
+        el.removeEventListener('focusout', flush);
+        cancel();
     });
     return (raw) => {
         pending = { raw };

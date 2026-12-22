@@ -5,7 +5,7 @@ import { signal } from '../src/reactivity/signal';
 import { html } from '../src/renderer/template';
 import { each } from '../src/renderer/helpers';
 import { defer } from '../src/renderer/defer';
-import { recordPositions, flipAnimate } from '../src/renderer/transitions';
+import { recordPositions, flipAnimate } from '../src/renderer/list-animation';
 import { waitUntil } from './wait-until';
 
 // ─── defer() ───────────────────────────────────────────────────────

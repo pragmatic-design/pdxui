@@ -3,7 +3,7 @@
 // Template caching: same template strings → reuse parsed HTMLTemplateElement.
 // Importable without a DOM; calling html`` needs one (#93).
 
-import { collectDisposers, effect, onDispose, signal, untracked } from '../reactivity/signal';
+import { collectDisposers, currentScope, runInScope, effect, onDispose, signal, untracked } from '../reactivity/signal';
 import { setProp, bindGesture } from './dom';
 import { placePartNode } from './part-nodes';
 import { isComponentValue, sanitizeBoundUrl } from '../security/sanitize-url';
@@ -12,7 +12,7 @@ import { modelEvent } from '../utils/model-event';
 import { parseTwoWay, twoWayAccessor, twoWayWriter, bindGroup, type TwoWayField } from './two-way-value';
 import { attach, type Attachment } from './attach';
 import { isServerRender, deferredTemplate } from '../server/mode';
-import { isHydrating } from '../hydrate/mode';
+import { isHydrating, listenHydrated, takeEdit } from '../hydrate/mode';
 import { writeInlineStyle } from './inline-style';
 import { classText } from './class-value';
 import {
@@ -715,7 +715,20 @@ export function bindTwoWay(el: Element, descriptor: string, value: TemplateValue
             bindGroup(el, accessor, (fn) => { effect(fn); });
             return;
         }
-        const models = (customElements.get(el.tagName.toLowerCase()) as { models?: ReadonlySet<string> } | undefined)?.models;
+        const tag = el.tagName.toLowerCase();
+        if (tag.includes('-') && !customElements.get(tag)) {
+            const scope = currentScope();
+            let disposed = false;
+            onDispose(() => { disposed = true; });
+            void customElements.whenDefined(tag).then(() => {
+                if (disposed) return;
+                const bind = () => bindTwoWay(el, descriptor, value);
+                if (scope) runInScope(scope, bind);
+                else bind();
+            });
+            return;
+        }
+        const models = (customElements.get(tag) as { models?: ReadonlySet<string> } | undefined)?.models;
         if (models && models.size === 1) name = [...models][0];
     }
     // Convert kebab-case prop to camelCase for JS property access
@@ -725,8 +738,10 @@ export function bindTwoWay(el: Element, descriptor: string, value: TemplateValue
     // through the sanitiser and as the attribute: `formaction` is not the `formAction` property, and
     // a `javascript:` value must not reach the element whichever way it is bound.
     const urlName = URL_PROPS.has(name.toLowerCase());
+    let preserve = isHydrating() && prop === 'value' && takeEdit(el);
     effect(() => {
         const v = accessor.get();
+        if (preserve) { preserve = false; return; }
         if (urlName) setUrlAttribute(el, name, v);
         // `.number`'s null is an empty entry, not the text "null".
         else (el as unknown as Record<string, unknown>)[prop] = mods.number && v == null ? '' : v;
@@ -748,7 +763,7 @@ export function bindTwoWay(el: Element, descriptor: string, value: TemplateValue
             // `.lazy` is the commit (#479): the model's event is live, and a text field's commit is its
             // inner input's native `change`, which bubbles to the host. The model holds the value.
             if (mods.lazy) {
-                el.addEventListener('change', () => applyValue((el as unknown as Record<string, unknown>)[prop]));
+                listenHydrated(el, 'change', () => applyValue((el as unknown as Record<string, unknown>)[prop]));
                 return;
             }
             el.addEventListener(modelEvent(prop), (e) => {
@@ -765,7 +780,7 @@ export function bindTwoWay(el: Element, descriptor: string, value: TemplateValue
 
     // Native elements: read the property on the appropriate DOM event.
     const eventName = mods.lazy ? 'change' : resolveTwoWayEvent(el, prop);
-    el.addEventListener(eventName, () => {
+    listenHydrated(el, eventName, () => {
         applyValue((el as unknown as Record<string, unknown>)[prop]);
     });
 }
@@ -833,7 +848,7 @@ const keyMap: Record<string, string | string[]> = {
 /** Event binding with modifier support (.prevent, .stop, .once, .self, key filters). */
 function bindEvent(el: Element, descriptor: string, handler: TemplateValue): void {
     const { type, listener, options } = eventListenerFor(descriptor, handler as EventListener);
-    el.addEventListener(type, listener, options);
+    listenHydrated(el, type, listener, options);
 }
 
 /**

@@ -38,6 +38,7 @@
 // session, median of three runs: create 10 000 1.29× → 1.16× vanillajs; run, replace and
 // create-after-1k unchanged or faster. The INP of the 10 000-row append still holds under 200 ms.
 
+import { deferredOwner } from '../reactivity/signal';
 import { processInSlices, yieldToBrowser } from '../utils/slices';
 import { placePartNodes } from './part-nodes';
 
@@ -68,8 +69,7 @@ function afterNextPaint(): Promise<void> {
  * `endMarker` and pushing each row onto `rows`. Returns the controller that stops it: a new
  * reconciliation of the list, and the list's teardown, abort it before they touch `rows`.
  *
- * `onDone` runs when every row exists. An error a row's render throws is not swallowed: the
- * promise rejects, as the error would have escaped the single pass.
+ * `onDone` runs when every row exists. Errors follow the same route as the synchronous rows.
  */
 export function appendInSlices<R extends { nodes: Node[] }>(
     rows: R[],
@@ -80,6 +80,7 @@ export function appendInSlices<R extends { nodes: Node[] }>(
     onDone: () => void,
 ): AbortController {
     const controller = new AbortController();
+    const owner = deferredOwner();
     const chunks: number[] = [];
     for (let start = from; start < to; start += CHUNK) chunks.push(start);
     // The rows the later slices make wait off the document and are placed once, with the last (#1222).
@@ -101,15 +102,19 @@ export function appendInSlices<R extends { nodes: Node[] }>(
     void afterNextPaint().then(() => processInSlices(chunks, (start) => {
         if (!endMarker.parentNode) { controller.abort(); return; }
         const end = Math.min(start + CHUNK, to);
-        for (let i = start; i < end; i++) {
-            const row = create(i);
-            rows.push(row);
-            for (const n of row.nodes) waiting.push(n);
-        }
-    }, { signal: controller.signal, sliceMs: LIST_SLICE_MS })).then(() => { place(); onDone(); }, (error: unknown) => {
+        owner.run(() => {
+            for (let i = start; i < end; i++) {
+                const row = create(i);
+                rows.push(row);
+                for (const n of row.nodes) waiting.push(n);
+            }
+        });
+    }, { signal: controller.signal, sliceMs: LIST_SLICE_MS })).then(() => { place(); onDone(); }).catch((error: unknown) => {
         // Stopped on purpose: a newer reconciliation or the teardown owns the list now.
         if (controller.signal.aborted) return;
-        throw error;
+        controller.abort();
+        onDone();
+        owner.fail(error);
     });
     return controller;
 }

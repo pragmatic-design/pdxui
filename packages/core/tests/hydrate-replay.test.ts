@@ -7,7 +7,7 @@
 // again on its element once every host around it is live — what `@hydrate trigger;` already did for
 // its own first event (later.ts), made the default.
 
-import { describe, it, expect, beforeAll, afterEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
 import { html } from '../src/renderer/template';
 import { renderToString } from '../src/server/render-string';
 import { installHydration } from '../src/hydrate/host';
@@ -23,13 +23,23 @@ function define(tag: string): void {
     component(tag, {
         render: () => html`<button @click=${() => clicks.set((n) => n + 1)}>${clicks}</button>
             <input @input=${(e: Event) => typed.set((e.target as HTMLInputElement).value)} @keydown=${(e: KeyboardEvent) => keys.push(e.key)} />
-            <a href="#elsewhere">elsewhere</a>`,
+            <form></form><a href="#elsewhere">elsewhere</a>`,
     });
 }
 
+const captured = new WeakMap<EventTarget, number>();
+function observe(e: Event) {
+    if (e.target) captured.set(e.target, (captured.get(e.target) ?? 0) + 1);
+}
 beforeAll(() => {
+    document.addEventListener('click', observe, true);
+    document.addEventListener('submit', observe, true);
     installHydration();
     define('hr-early');
+});
+afterAll(() => {
+    document.removeEventListener('click', observe, true);
+    document.removeEventListener('submit', observe, true);
 });
 
 const pages: HTMLElement[] = [];
@@ -64,11 +74,26 @@ describe('an event before the host is live', () => {
         expect(host.querySelector('button'), 'the host rendered afresh instead of adopting its markup').toBe(button);
         expect(clicks(), 'the click before the host was live was lost, or counted twice').toBe(1);
         expect(button.textContent).toBe('1');
+        expect(captured.get(button)).toBe(1);
+    });
+
+    it('a submit held before upgrade reaches a pre-existing document capture listener only once', () => {
+        const { box, tag, arrive } = generatedNotLive();
+        const form = box.querySelector(tag)!.querySelector('form')!;
+        let submits = 0;
+        form.addEventListener('submit', e => { e.preventDefault(); submits++; });
+        form.requestSubmit();
+        expect(submits).toBe(0);
+        arrive();
+        expect(submits).toBe(1);
+        expect(captured.get(form)).toBe(1);
     });
 
     it('what was typed reaches the binding, and the keys are replayed in order', () => {
         const { box, tag, arrive } = generatedNotLive();
         const field = box.querySelector(tag)!.querySelector('input')!;
+        const captured: string[] = [];
+        box.addEventListener('keydown', e => captured.push(e.key), true);
         field.value = 'ab';
         field.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
         field.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', bubbles: true }));
@@ -77,6 +102,7 @@ describe('an event before the host is live', () => {
         arrive();
         expect(typed()).toBe('ab');
         expect(keys).toEqual(['a', 'b']);
+        expect(captured).toEqual(['a', 'b']);
     });
 
     it('a link is left to the browser: its click is not held', () => {

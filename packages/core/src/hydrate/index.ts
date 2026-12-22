@@ -8,6 +8,7 @@
 // for an app that never hydrates.
 
 export { installHydration, installCompiledHydration } from './host';
+export { listenHydrated } from './mode';
 export { useAdoption, type BlockAdoption, type HydrationBlock } from './adoption';
 export {
     adoptWhen, adoptChain, adoptMatch, adoptShow, adoptList, adoptVirtualList, adoptDefer, adoptAwait,

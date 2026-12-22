@@ -45,6 +45,13 @@ export default defineConfig({
                 // claims (signal.ts, the inspector), an entry leaves them where they are. Not a public
                 // sub-path: the barrel re-exports it.
                 'each-virtual': 'src/renderer/virtual-list.ts',
+                // Keep @for reconciliation out of a shell that uses only @if and the router.
+                // Otherwise Rollup puts it in the module with hydration mode and transitions,
+                // even when the first list is behind a page's dynamic import.
+                'deferred-block': 'src/renderer/deferred-block.ts',
+                transitions: 'src/renderer/transitions.ts',
+                // @move is opt-in. A list without an animation uses no FLIP code.
+                'list-animation': 'src/renderer/list-animation.ts',
                 // Rollup groups modules by the set of entries that reach them, and these two reach the
                 // same set as eachVirtual: without an entry each, they shared its chunk, and every
                 // `@for … @empty` (listEmpty) and pdx-select (createVirtualizer) imported eachVirtual

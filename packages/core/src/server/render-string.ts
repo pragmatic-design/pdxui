@@ -260,6 +260,7 @@ interface ElementState {
     props: Map<string, unknown>;
     /** A `<select>`'s bound value: written on the option it names, not on the select (#934). */
     selectValue: string | null;
+    group?: unknown;
 }
 
 /**
@@ -285,6 +286,13 @@ function element(n: ElementNode, values: readonly unknown[], slots: Projection |
     if (mark?.item) s.attributes.set('data-pdx-item', '');
     if (mark?.hidden && n.name !== 'svg' && n.name !== 'math') s.style.push('display: none;');
     const attrs = new Map(s.attributes);
+    if ('group' in s) {
+        const option = attrs.get('value') ?? 'on';
+        const radio = attrs.get('type')?.toLowerCase() === 'radio';
+        const checked = radio ? String(s.group) === option : Array.isArray(s.group) && s.group.some(v => String(v) === option);
+        if (checked) attrs.set('checked', null);
+        else attrs.delete('checked');
+    }
     if (s.classes.length) attrs.set('class', [attrs.get('class'), ...s.classes].filter(Boolean).join(' '));
     if (s.style.length) attrs.set('style', joinStyle([attrs.get('style'), ...s.style]));
     // An option of a select with a bound value: selected when it is the one the value names — by its
@@ -306,6 +314,12 @@ function element(n: ElementNode, values: readonly unknown[], slots: Projection |
     let inner: string;
     if (s.html !== null) inner = s.html;
     else if (s.text !== null) inner = escapeText(s.text);
+    else if (n.name === 'textarea') {
+        // A textarea is RCDATA. Comment markers would become part of its value.
+        inner = n.children.map(child => child.kind === 'hole'
+            ? escapeText(textOf(read(values[child.index])))
+            : nodes([child], values, slots)).join('');
+    }
     else {
         // A block among its children knows the element it is in: a virtual list reads its role.
         inner = writingInside({ tag: n.name, role: attrs.get('role') ?? null, tabindex: attrs.get('tabindex') ?? null }, () => {
@@ -434,6 +448,7 @@ function property(s: ElementState, prop: string, value: unknown): void {
     if (lower === 'innerhtml') { s.html = textOf(value); s.text = null; return; }
     if (UNREFLECTED.has(lower)) return;
     if (camel === 'style') { if (value != null) s.style.push(typeof value === 'object' ? styleObject(value) : String(value)); return; }
+    if (camel === 'group' && s.tag === 'input') { s.group = value; return; }
     if (camel === 'value' && s.tag === 'textarea') { s.text = textOf(value); return; }
     if (camel === 'value' && s.tag === 'select') { s.selectValue = value == null ? null : String(value); return; }
     const attr = aria ? prop : prop.toLowerCase();
