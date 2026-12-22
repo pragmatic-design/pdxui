@@ -13,7 +13,7 @@ import { scanPdxFiles } from '../manifest/scanner';
 import type { ResolvedConfig } from '../config/schema';
 import { projectComponents } from '../config/components';
 import { inspectFile, categoryOf, type InspectOptions } from './check-inspect';
-import { applyFixes, reportFix, type ReportedFix } from './check-fix';
+import { applyFixes, remapPositions, reportFix, type ReportedFix } from './check-fix';
 
 /** How many times `--fix` applies and re-inspects one file. */
 const MAX_FIX_ROUNDS = 5;
@@ -41,9 +41,12 @@ export interface FileReport {
     warnings: CheckFinding[];
     /** The fixes `--fix` applied to this file; its `warnings` are what is left after them. */
     fixed: { code: string; title: string }[];
+    rejected?: { code: string; reason: string }[];
 }
 
 export interface CheckOptions {
+    /** One per long-lived workspace. Each request still discovers files and config anew. */
+    index?: { previous?: ComponentResolver };
     fix?: boolean;
     /** Minimum severity to report: error, warn, info. */
     severity?: string;
@@ -56,6 +59,11 @@ export interface CheckOptions {
 
 export interface CheckResult {
     reports: FileReport[];
+    selection?: {
+        requested: string[];
+        examined: string[];
+        excluded: { file: string; reason: 'missing' | 'outside-scan' }[];
+    };
     /** How many .pdx files were checked. */
     checked: number;
     totalErrors: number;
@@ -71,6 +79,7 @@ export function checkJson(result: CheckResult) {
     return {
         // Each finding names where its code is explained, and whether it is a
         // defect or a design-review question.
+        ...(result.selection ? { selection: result.selection } : {}),
         files: result.reports.map((r) => ({ ...r, warnings: r.warnings.map((w) => ({ ...w, category: categoryOf(w.code), url: diagnosticUrl(w.code) })) })),
         summary: {
             total: result.checked,
@@ -84,11 +93,23 @@ export function checkJson(result: CheckResult) {
 
 /** Check the project at `cwd`: the work of `pdx check`, without its output. */
 export async function runCheck(cwd: string, resolved: ResolvedConfig, args: CheckOptions = {}): Promise<CheckResult> {
-    let files = await scanPdxFiles(resolved.root);
-    if (args.files && args.files.length > 0) {
-        const wanted = new Set(args.files.map((f) => resolve(cwd, f).replace(/\\/g, '/').toLowerCase()));
-        files = files.filter((f) => wanted.has(resolve(f).replace(/\\/g, '/').toLowerCase()));
+    const result: CheckResult = { reports: [], checked: 0, totalErrors: 0, totalWarnings: 0, totalFixed: 0, totalIgnored: 0 };
+    let files = args.files?.length === 0 ? [] : await scanPdxFiles(resolved.root);
+    if (args.files !== undefined) {
+        const pathKey = (file: string) => process.platform === 'win32' ? file.toLowerCase() : file;
+        const wanted = new Set(args.files.map(file => pathKey(resolve(cwd, file))));
+        files = files.filter(file => wanted.has(pathKey(resolve(file))));
+        const found = new Set(files.map(file => pathKey(resolve(file))));
+        const excluded = args.files.filter(file => !found.has(pathKey(resolve(cwd, file))));
+        if (excluded.length && args.fix) files = [];
+        result.selection = {
+            requested: [...args.files],
+            examined: files.map(file => relative(cwd, file).replace(/\\/g, '/')),
+            excluded: excluded.map(file => ({ file, reason: existsSync(resolve(cwd, file)) ? 'outside-scan' : 'missing' })),
+        };
     }
+    result.checked = files.length;
+    if (!files.length && !args.i18n) return result;
 
     // What tags will actually be registered: the ones @pdxui/ui exports, plus the ones the
     // project's own .pdx files declare. Without this set the unresolved-component check does
@@ -140,7 +161,8 @@ export async function runCheck(cwd: string, resolved: ResolvedConfig, args: Chec
         // resolve the same components. The i18n dictionaries avoid the same doubled path, below.
         // The build's scan rule: src/ and pages/ plus the folders and the prefix of the config the
         // build reads (#1743).
-        resolver.registerProjectComponents(resolved.cwd, components.dirs, components.prefix);
+        resolver.registerProjectComponents(resolved.cwd, components.dirs, components.prefix, args.index?.previous);
+        if (args.index) args.index.previous = resolver;
         // `knownWithoutImport`, not `resolve`. The question this diagnostic asks is "will this
         // element work?", and there are two ways for the answer to be yes with nothing to
         // import: the design system STYLES the tag (pdx-stack, pdx-row …), or another
@@ -164,9 +186,6 @@ export async function runCheck(cwd: string, resolved: ResolvedConfig, args: Chec
         requiredSlotsOf = (tag: string) => resolver.requiredSlotsOf(tag);
         eventHeardAbove = (event: string, tag: string) => resolver.eventHeardAbove(event, tag);
     } catch { /* no resolver → the check stays silent, which is the honest default */ }
-
-    const result: CheckResult = { reports: [], checked: files.length, totalErrors: 0, totalWarnings: 0, totalFixed: 0, totalIgnored: 0 };
-    if (files.length === 0) return result;
 
     const severityOrder = { error: 0, warn: 1, info: 2 };
     const minLevel = severityOrder[(args.severity ?? 'warn') as keyof typeof severityOrder] ?? 1;
@@ -212,15 +231,43 @@ export async function runCheck(cwd: string, resolved: ResolvedConfig, args: Chec
                 // A fix is applied whatever the level shown: an info such as PDX_PIPE_SINGLE carries one
                 // too (#129), and `--severity` decides what is reported, not what is fixed.
                 const fixOptions = { ...options, minLevel: severityOrder.info };
+                const original = source;
+                let current = minLevel === severityOrder.info ? inspected : inspectFile(source, file, fixOptions);
+                const accepted: FileReport['fixed'] = [];
                 for (let round = 0; round < MAX_FIX_ROUNDS; round++) {
-                    const fixable = inspectFile(source, file, fixOptions).warnings.flatMap((w) => (w.fix ? [{ ...w, fix: w.fix }] : []));
+                    const fixable = current.warnings.flatMap(w => w.fix ? [{ ...w, fix: w.fix }] : []);
                     const applied = applyFixes(source, fixable);
                     if (applied.applied.length === 0) break;
+                    try {
+                        const candidate = parseSFC(applied.source);
+                        if (!candidate.template || candidate.errors?.length) throw new Error('Invalid component after fix');
+                        const next = inspectFile(applied.source, file, fixOptions);
+                        const remap = remapPositions(source, applied.source, applied.applied.flatMap(w => w.fix.edits));
+                        const prior = current.warnings.filter(w => w.severity === 'error')
+                            .map(w => ({ code: w.code, message: w.message, at: remap(w) }));
+                        for (const warning of next.warnings) {
+                            if (warning.severity !== 'error') continue;
+                            const i = prior.findIndex(w => w.code === warning.code && w.message === warning.message
+                                && w.at !== null && w.at.line === warning.line && w.at.column === warning.column);
+                            if (i < 0) throw new Error(warning.message);
+                            prior.splice(i, 1);
+                        }
+                        current = next;
+                    } catch (error) {
+                        report.rejected = applied.applied.map(w => ({ code: w.code, reason: String(error) }));
+                        report.errors.push('Rejected unsafe fixes: ' + String(error));
+                        result.totalErrors++;
+                        break;
+                    }
                     source = applied.source;
+                    accepted.push(...applied.applied.map(w => ({ code: w.code, title: w.fix.title })));
+                }
+                if (source !== original) {
+                    inspected = minLevel === severityOrder.info ? current : inspectFile(source, file, options);
+                    if (readFileSync(file, 'utf8') !== original) throw new Error('File changed during check, retry the fix');
                     writeFileSync(file, source, 'utf-8');
-                    report.fixed.push(...applied.applied.map((w) => ({ code: w.code, title: w.fix.title })));
-                    result.totalFixed += applied.applied.length;
-                    inspected = inspectFile(source, file, options);
+                    report.fixed = accepted;
+                    result.totalFixed += accepted.length;
                 }
             }
             sources.push({ file, source });
@@ -300,9 +347,11 @@ export async function runCheck(cwd: string, resolved: ResolvedConfig, args: Chec
     // i18n cross-locale validation
     if (args.i18n) {
         for (const r of checkI18nKeys(resolved.root)) {
+            if (!r.error && minLevel < severityOrder.warn) continue;
+            if (r.error) result.totalErrors++;
             reports.push({
                 file: r.file,
-                errors: [],
+                errors: r.error ? [r.error] : [],
                 warnings: r.missingKeys.map(k => ({
                     code: 'PDX_I18N_MISSING_KEY',
                     severity: 'warn',
@@ -321,7 +370,7 @@ export async function runCheck(cwd: string, resolved: ResolvedConfig, args: Chec
 // ─── i18n Cross-Locale Check ────────────────────────────────────────
 
 interface I18nMissingKey { key: string; locale: string; }
-interface I18nFileReport { file: string; missingKeys: I18nMissingKey[]; }
+interface I18nFileReport { file: string; error?: string; missingKeys: I18nMissingKey[]; }
 
 export function checkI18nKeys(root: string): I18nFileReport[] {
     // `root` is already the project source root (cwd/src by convention), so translations
@@ -330,7 +379,7 @@ export function checkI18nKeys(root: string): I18nFileReport[] {
     if (!existsSync(translationsDir)) return [];
 
     const files = readdirSync(translationsDir).filter(f => f.endsWith('.json'));
-    if (files.length < 2) return [];
+    const reports: I18nFileReport[] = [];
 
     // Load all locale keys
     const localeKeys = new Map<string, Set<string>>();
@@ -340,7 +389,9 @@ export function checkI18nKeys(root: string): I18nFileReport[] {
             const content = JSON.parse(readFileSync(join(translationsDir, file), 'utf-8'));
             const keys = flattenKeys(content);
             localeKeys.set(locale, new Set(keys));
-        } catch { /* malformed JSON */ }
+        } catch (error) {
+            reports.push({ file: join(translationsDir, file), missingKeys: [], error: String(error) });
+        }
     }
 
     // Find union of all keys
@@ -350,7 +401,6 @@ export function checkI18nKeys(root: string): I18nFileReport[] {
     }
 
     // Find missing keys per locale
-    const reports: I18nFileReport[] = [];
     for (const [locale, keys] of localeKeys) {
         const missingKeys: I18nMissingKey[] = [];
         for (const k of allKeys) {

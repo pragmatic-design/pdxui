@@ -36,7 +36,7 @@ const TOOLS = [
         inputSchema: {
             type: 'object',
             properties: {
-                files: { type: 'array', items: { type: 'string' }, description: 'Only these files (relative to the project); all when absent' },
+                files: { type: 'array', items: { type: 'string' }, description: 'Only these files (relative to the project); all when absent, none for []. An incomplete selection prevents every write.' },
                 design: { type: 'boolean', description: 'Add the design review (heuristics and cross-file rules)' },
                 types: { type: 'boolean', description: 'Add the TypeScript check of scripts and templates (PDX_TS)' },
                 fix: { type: 'boolean', description: 'Apply the fixes the findings carry — this WRITES the files' },
@@ -93,6 +93,7 @@ const refuse = (data: unknown): ToolResult => ({ ...answer(data), isError: true 
 
 /** An MCP server rooted at the project in `cwd`. Connect it to a transport to serve. */
 export function createPdxMcpServer(cwd: string, options: PdxMcpOptions = {}): Server {
+    const index = {};
     const server = new Server(
         { name: 'pdx', version: options.version ?? '0.0.0' },
         { capabilities: { tools: {} } },
@@ -120,8 +121,15 @@ export function createPdxMcpServer(cwd: string, options: PdxMcpOptions = {}): Se
             switch (request.params.name) {
                 case 'check': {
                     const resolved = await project();
-                    const files = Array.isArray(args.files) ? args.files.map(String) : undefined;
-                    const result = await runCheck(cwd, resolved, { files, design: !!args.design, types: !!args.types, fix: !!args.fix });
+                    const files = args.files;
+                    if (files !== undefined && (!Array.isArray(files) || files.some(f => typeof f !== 'string'))) {
+                        return refuse({ error: 'files must be an array of project paths' });
+                    }
+                    if (args.fix !== undefined && typeof args.fix !== 'boolean') return refuse({ error: 'fix must be boolean' });
+                    const result = await runCheck(cwd, resolved, { index, files, design: !!args.design, types: !!args.types, fix: !!args.fix });
+                    if (result.selection?.excluded.length) {
+                        return refuse({ ...checkJson(result), error: 'Incomplete file selection. No fixes written.' });
+                    }
                     return answer(checkJson(result));
                 }
                 case 'explain': {

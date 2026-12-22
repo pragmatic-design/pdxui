@@ -8,7 +8,9 @@
 // Component tags (<pdx-foo>) are matched on their name span in raw file content.
 
 import { Position, Range } from 'vscode-languageserver';
-import { maskNonCode } from '@pdxui/compiler';
+import ts from 'typescript';
+import { maskNonCode, parseTemplate } from '@pdxui/compiler';
+import { buildVirtualFile, virtualToPdx } from './virtual-file';
 import type { SFCDescriptor } from '@pdxui/compiler';
 import { offsetToPosition } from './positions';
 
@@ -74,9 +76,46 @@ export function findTemplateOccurrences(source: string, template: { content: str
     return out;
 }
 
+/** Resolve one component's top-level symbol on the same projection as editor type checking.
+ * The file has no external dependencies for this query. The event declaration itself is
+ * synthetic in the projection, so include its original source name separately. */
+function projectedOccurrences(source: string, descriptor: SFCDescriptor, name: string): Range[] | null {
+    const { script, template } = descriptor;
+    if (!script) return null;
+    const declaration = new RegExp(`(?:^|[;\\n])\\s*@(prop|model|event)(?:\\([^)]*\\))?\\s+(${escapeRegex(name)})(?![\\w$])`).exec(script.content);
+    if (!declaration) return null;
+    const offset = script.start + declaration.index + declaration[0].length - name.length;
+    const ast = template ? parseTemplate(template.content, 1) : null;
+    const vf = buildVirtualFile(script.content, script.start, ast, template?.content ?? null, template?.start ?? -1);
+    const file = 'component.ts';
+    const tree = ts.createSourceFile(file, vf.content, ts.ScriptTarget.Latest, true);
+    const options = { noLib: true, noResolve: true, types: [] };
+    const host = ts.createCompilerHost(options);
+    host.getSourceFile = path => path === file ? tree : undefined;
+    const checker = ts.createProgram([file], options, host).getTypeChecker();
+    const symbol = checker.getSymbolsInScope(tree, ts.SymbolFlags.Variable).find(s => s.name === name);
+    if (!symbol) return null;
+    const offsets = new Set([offset]);
+    const visit = (node: ts.Node): void => {
+        if (ts.isIdentifier(node) && node.text === name) {
+            const found = ts.isShorthandPropertyAssignment(node.parent)
+                ? checker.getShorthandAssignmentValueSymbol(node.parent) : checker.getSymbolAtLocation(node);
+            if (found === symbol) {
+                const at = virtualToPdx(vf, node.getStart(tree));
+                if (at >= 0 && source.slice(at, at + name.length) === name) offsets.add(at);
+            }
+        }
+        ts.forEachChild(node, visit);
+    };
+    visit(tree);
+    return [...offsets].map(at => rangeAt(source, at, name.length));
+}
+
 /** All occurrences of a local identifier in the current document (script + template zones). */
 export function findLocalOccurrences(source: string, descriptor: SFCDescriptor, name: string): Range[] {
     const out: Range[] = [];
+    const mapped = projectedOccurrences(source, descriptor, name);
+    if (mapped) return mapped;
     if (descriptor.script) out.push(...findScriptOccurrences(source, descriptor.script, name));
     if (descriptor.template) out.push(...findTemplateOccurrences(source, descriptor.template, name));
     return out;
@@ -98,6 +137,7 @@ function* openingTags(content: string, tag: string): Generator<{ attrsStart: num
             else if (c === '>') break;
             i++;
         }
+        re.lastIndex = i + 1;
         yield { attrsStart, attrsText: content.slice(attrsStart, i) };
     }
 }
@@ -111,18 +151,22 @@ function* openingTags(content: string, tag: string): Generator<{ attrsStart: num
  */
 export function findAttributeOccurrences(content: string, tag: string, name: string, kind: 'prop' | 'event'): Range[] {
     const out: Range[] = [];
-    const sigil = kind === 'event' ? '(@)' : '(:?:?)';
-    // Groups: [1]=leading space [2]=sigil [3]=name. Lookahead = attribute boundary.
-    const re = new RegExp(`(\\s)${sigil}(${escapeRegex(name)})(?=[\\s=/>])`, 'g');
-    for (const { attrsStart, attrsText } of openingTags(content, tag)) {
-        re.lastIndex = 0;
-        let m: RegExpExecArray | null;
-        while ((m = re.exec(attrsText)) !== null) {
-            const nameStart = attrsStart + m.index + m[1].length + m[2].length;
-            out.push(rangeAt(content, nameStart, name.length));
+    const alternate = kebabName(name);
+    const attr = /"[^"]*"|'[^']*'|\s+(@|::?)?([\w$-]+)(?=[.\s=/>]|$)/g;
+    for (const { attrsStart, attrsText } of openingTags(maskHtmlComments(content), tag)) {
+        for (const match of attrsText.matchAll(attr)) {
+            const token = match[2];
+            if (!token || (kind === 'event') !== (match[1] === '@')) continue;
+            if (token !== name && token !== alternate) continue;
+            const start = attrsStart + match.index + match[0].length - token.length;
+            out.push(rangeAt(content, start, token.length));
         }
     }
     return out;
+}
+
+export function kebabName(name: string): string {
+    return name.replace(/[A-Z]/g, c => '-' + c.toLowerCase());
 }
 
 /** Blank out <!-- HTML comments --> preserving length/newlines (offset-stable). */

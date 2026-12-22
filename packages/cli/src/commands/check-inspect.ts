@@ -6,7 +6,7 @@ import { readFileSync } from 'fs';
 import { dirname, resolve as resolvePath } from 'path';
 import {
     parseSFC, parseTemplate, templateStartInFile, analyzeScript, validate, compile, designHeuristics, positionWarnings, applyIgnores,
-    DIAGNOSTICS,
+    DIAGNOSTICS, withParseCache,
 } from '@pdxui/compiler';
 import type { AlphaLookup, FixProposal } from '@pdxui/compiler';
 
@@ -69,11 +69,15 @@ export interface InspectResult {
  * it is an error the build would hit too. The file must have a `<template>`.
  */
 export function inspectFile(source: string, file: string, options: InspectOptions): InspectResult {
+    return withParseCache(() => inspectSource(source, file, options));
+}
+
+function inspectSource(source: string, file: string, options: InspectOptions): InspectResult {
     const out: InspectedWarning[] = [];
     const reported = new Set<string>();
     // `everyOne`: a heuristic can say the same thing on two lines, and each is a finding.
     const add = (w: { code: string; severity?: string; message: string; hint?: string; line?: number; column?: number; fix?: FixProposal }, everyOne = false): void => {
-        const key = `${w.code}: ${w.message}`;
+        const key = `${w.line}:${w.column}:${w.code}: ${w.message}`;
         if (!everyOne && reported.has(key)) return;
         reported.add(key);
         // The analyzer's warnings carry a severity only where it is not the default.

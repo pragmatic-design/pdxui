@@ -7,7 +7,7 @@ import type { TextDocument } from 'vscode-languageserver-textdocument';
 import { getAnalysis } from '../document-manager';
 import { resolveTagDefinition, resolveComponentDefinition, resolveImportDefinition, resolveImportedSymbol, resolveLocalSymbolDefinition, getWordAtPosition } from './definition';
 import { tsDefinition } from './ts-features';
-import { getTagContext, positionToOffset } from '../utils/tag-context';
+import { getTagContext } from '../utils/tag-context';
 import { pdxToVirtual } from '../utils/virtual-file';
 import type { Workspace } from '../workspace';
 import { isComponentTag } from '../utils/tag-names';
@@ -19,7 +19,7 @@ export function definitionAt(ws: Workspace, document: TextDocument, params: Defi
     const { manifest, components } = ws.registryOf(uri);
 
     // 1. A tag (or one of its attributes/events) → the component's file.
-    const tagCtx = getTagContext(source, params.position);
+    const tagCtx = getTagContext(source, document.offsetAt(params.position), document);
     if (tagCtx) {
         // attrToken: jump to that specific member (prop/event); otherwise to the component's declaration.
         const loc = resolveComponentDefinition(tagCtx.tag, manifest, components, tagCtx.attrToken);
@@ -47,7 +47,7 @@ export function definitionAt(ws: Workspace, document: TextDocument, params: Defi
     if (tsService) {
         const vf = ws.getVirtual(document);
         if (vf) {
-            const v = pdxToVirtual(vf, positionToOffset(source, params.position));
+            const v = pdxToVirtual(vf, document.offsetAt(params.position));
             if (v >= 0) {
                 const locs = tsDefinition(tsService, uri, vf, v, source);
                 if (locs.length) return locs;

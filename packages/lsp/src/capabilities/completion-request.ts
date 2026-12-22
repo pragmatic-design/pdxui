@@ -6,7 +6,7 @@ import type { TextDocument } from 'vscode-languageserver-textdocument';
 
 import { getRuneCompletions, getRegistryTagCompletions, getSlotCompletions, getTranslationKeyCompletions, getTagAttributeCompletions } from './completion';
 import { tsCompletions } from './ts-features';
-import { getTagContext, positionToOffset, enclosingCustomElement } from '../utils/tag-context';
+import { getTagContext, enclosingCustomElement } from '../utils/tag-context';
 import { pdxToVirtual } from '../utils/virtual-file';
 import type { Workspace } from '../workspace';
 
@@ -17,7 +17,7 @@ export function completionsAt(ws: Workspace, document: TextDocument, params: Com
     const line = document.getText({ start: { line: params.position.line, character: 0 }, end: params.position });
 
     // $t(' trigger: the translation keys.
-    if (line.includes("$t('") || line.includes('$t("')) {
+    if (/\$t\(\s*(?:'[^']*|"[^"]*)$/.test(line)) {
         return getTranslationKeyCompletions(ws.translations);
     }
 
@@ -26,7 +26,7 @@ export function completionsAt(ws: Workspace, document: TextDocument, params: Com
     if (tsService) {
         const vf = ws.getVirtual(document);
         if (vf) {
-            const v = pdxToVirtual(vf, positionToOffset(source, params.position));
+            const v = pdxToVirtual(vf, document.offsetAt(params.position));
             if (v >= 0) {
                 const items = tsCompletions(tsService, uri, vf, v);
                 return line.trim().startsWith('@') ? [...getRuneCompletions(), ...items] : items;
@@ -38,7 +38,7 @@ export function completionsAt(ws: Workspace, document: TextDocument, params: Com
     //    component from its manifest, for a project one from its analysed .pdx. A child's
     //    `slot="…"` offers the named slots of the component around it.
     const registry = ws.registryOf(uri);
-    const tagCtx = getTagContext(source, params.position);
+    const tagCtx = getTagContext(source, document.offsetAt(params.position), document);
     if (tagCtx && !tagCtx.onTagName) {
         if (tagCtx.inValue === 'slot') {
             const parent = enclosingCustomElement(source, tagCtx.tagStart);
