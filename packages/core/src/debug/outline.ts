@@ -154,14 +154,21 @@ export function overlaysOutside(route: Element): Element[] {
  * What `exclude` holds is left out with everything under it — the route and the open overlays, when
  * the shell is outlined.
  */
-function build(el: Element, parentName: string, exclude: readonly Element[]): Node[] {
+function build(el: Element, parentName: string, exclude: readonly Element[], maxItems: number, summarised = false): Node[] {
     if (exclude.includes(el) || !isPerceivable(el)) return [];
     const role = roleOf(el);
+    // A visible list item with direct text contributes a row even if every nested
+    // control is hidden. Beyond the sample limit only its selector and count survive.
+    if (summarised && role === 'listitem' && el.hasAttribute('data-pdx-item')
+        && el.firstChild?.nodeType === 3 && clean(el.firstChild.textContent)) {
+        return [{ role, name: '', el, item: true, children: [] }];
+    }
     const name = role ? nameOf(el) : '';
     const kept = KEPT_ROLES.has(role) && !(KEPT_IF_NAMED.has(role) && !name);
     const item = el.hasAttribute('data-pdx-item');
     const ownName = kept ? name : parentName;
     const children: Node[] = [];
+    let itemRun = 0;
     // A control named by its content says it all: only the controls inside it are kept (a row's buttons).
     const skipText = kept && NAMED_BY_CONTENT.has(role) && !!name;
     for (const child of Array.from(el.childNodes)) {
@@ -169,11 +176,13 @@ function build(el: Element, parentName: string, exclude: readonly Element[]): No
             if (skipText) continue;
             const text = clean(child.textContent);
             if (!text || text === ownName) continue;
+            itemRun = 0;
             const last = children[children.length - 1];
             if (last && last.role === 'text') last.name = clean(`${last.name} ${text}`);
             else children.push({ role: 'text', name: text, el: null, item: false, children: [] });
         } else if (child.nodeType === 1) {
-            const sub = build(child as Element, ownName, exclude);
+            const sub = build(child as Element, ownName, exclude, maxItems, itemRun >= maxItems);
+            for (const node of sub) itemRun = node.item ? itemRun + 1 : 0;
             children.push(...(skipText ? sub.filter((n) => n.role !== 'text') : sub));
         }
     }
@@ -298,6 +307,7 @@ export interface OutlineOptions {
  */
 export function outlineOf(root: Element, options: OutlineOptions = {}, exclude: readonly Element[] = []): string {
     const out: string[] = [];
-    render(build(root, '', exclude), 0, Math.max(2, options.maxItems ?? 5), out);
+    const maxItems = Math.max(2, options.maxItems ?? 5);
+    render(build(root, '', exclude, maxItems), 0, maxItems, out);
     return out.join('\n');
 }

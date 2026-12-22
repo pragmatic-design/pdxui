@@ -24,7 +24,7 @@ export interface DevtoolsDelta {
 }
 
 /** The outline lines that changed: `changed` are the lines of an addressable node whose text is new. */
-export interface DevtoolsOutlineDelta { added: string[]; removed: string[]; changed: string[] }
+export interface DevtoolsOutlineDelta { added: string[]; removed: string[]; changed: string[]; reordered?: true }
 
 export interface DevtoolsAction {
     component: string; name: string; enabled: boolean; pending: boolean; error: string | null; schema: unknown;
@@ -78,6 +78,9 @@ const QUOTED = /"(?:[^"\\]|\\.)*"/g;
 
 /** The lines that differ between two outlines, an addressable node's new text as `changed`. */
 function diffOutline(before: readonly string[], after: readonly string[]): DevtoolsOutlineDelta {
+    if (before.length === after.length && before.every((line, i) => line === after[i])) {
+        return { added: [], removed: [], changed: [] };
+    }
     const count = (lines: readonly string[]) => {
         const m = new Map<string, number>();
         for (const l of lines) m.set(l, (m.get(l) ?? 0) + 1);
@@ -103,6 +106,7 @@ function diffOutline(before: readonly string[], after: readonly string[]): Devto
         const ref = refOf(l);
         if (ref === null || !newRefs.has(ref)) removed.push(l);
     }
+    if (!added.length && !removed.length && !changed.length) return { added, removed, changed, reordered: true };
     return { added, removed, changed };
 }
 

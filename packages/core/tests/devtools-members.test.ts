@@ -29,6 +29,16 @@ const g = globalThis as unknown as { __bodyRuns: number };
 afterEach(() => { document.body.innerHTML = ''; g.__bodyRuns = 0; setDevtoolsRouteSource(() => null); });
 
 describe('delta()', () => {
+    it('reports order changes even between repeated lines', () => {
+        document.body.innerHTML = '<main data-pdx-route><ul><li id="a">A</li><li id="b">B</li><li id="c">A</li></ul></main>';
+        devtoolsApi.page();
+        devtoolsApi.outline();
+        const list = document.querySelector('ul')!;
+        list.prepend(list.children[1]);
+        expect(devtoolsApi.delta().outline).toEqual({ added: [], removed: [], changed: [], reordered: true });
+        expect(devtoolsApi.delta().outline).toEqual({ added: [], removed: [], changed: [] });
+    });
+
     it('after a change returns only the changed card key and outline lines', async () => {
         type Host = HTMLElement & { add(): void };
         const el = mount<Host>('deltalist',
