@@ -15,6 +15,8 @@
  * server — testing the dev server here would test the thing that already worked.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const APP = '/';
 const SCENARIO = 'component=button&scenario=button-variants&theme=cupertino&scheme=light';
@@ -32,6 +34,13 @@ const fetchText = (page: Page, url: string) =>
         const res = await fetch(u);
         return { status: res.status, type: res.headers.get('content-type') ?? '', body: await res.text() };
     }, url);
+
+test('the deployed scenario pages match the builder catalog exactly', () => {
+    const dir = join(process.cwd(), 'dist', 'scenarios');
+    const catalog: { components: { page: string }[] } = JSON.parse(readFileSync(join(dir, 'catalog.json'), 'utf8'));
+    const pages = new Set(catalog.components.map(c => `${c.page}.html`));
+    expect(readdirSync(dir).filter(f => f.endsWith('.html')).sort()).toEqual([...pages].sort());
+});
 
 test('the catalog is served as JSON, not as the index fallback', async ({ page }) => {
     await open(page, SCENARIO);
