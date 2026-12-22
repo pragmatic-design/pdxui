@@ -31,6 +31,9 @@ function filesAndSources(extension: '.js' | '.cjs'): { file: string; sources: st
 
 /** Each runtime loaded on demand: its module, and every source its file may hold. */
 const ON_DEMAND = [
+    // A shell with @if and the router needs hydration mode and transitions. Only the
+    // lazy page with @for should fetch list reconciliation and the slicing helpers.
+    { name: 'each', module: 'renderer/list.ts', own: ['renderer/list.ts', 'renderer/list-slices.ts', 'utils/slices.ts'] },
     { name: 'eachVirtual', module: 'renderer/virtual-list.ts', own: ['renderer/virtual-list.ts'] },
     {
         name: 'createTransformable',

@@ -1143,6 +1143,16 @@ function routeCostsKb(): { path: string; kb: number }[] {
     }).sort((a, b) => a.kb - b.kb);
 }
 
+test('the board loads list movement code without charging the entry or dashboard for it', () => {
+    // The reconciler calls options.animate.flipAnimate(...) on demand. Only the module
+    // that supplies the implementation defines the pair of methods on listAnimation.
+    const hasFlip = (file: string) => file.endsWith('.js')
+        && /recordPositions:\w+,flipAnimate:\w+/.test(readFileSync(join(DIST, file), 'utf8'));
+    expect(hasFlip(entryChunk())).toBe(false);
+    expect(routeClosure('/board').some(hasFlip)).toBe(true);
+    expect(routeClosure('/').some(hasFlip)).toBe(false);
+});
+
 test('what the heaviest route and the median route load before they paint is within its budget', () => {
     const costs = routeCostsKb();
     const heaviest = costs[costs.length - 1];

@@ -24,7 +24,7 @@
 //     be CSS loaded as modules, which a browser refuses, or a second copy of those styles.
 //
 // Run after the library build, with `emptyOutDir: false`, so it adds dist/browser/ beside dist/.
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, transformWithEsbuild, type Plugin } from 'vite';
 import { libraryPlugins } from './library-config';
 // @ts-expect-error — plain .mjs build script, no type declarations by design
 import { libraryEntries } from './scripts/library-entries.mjs';
@@ -58,16 +58,34 @@ function stylesFromTheSheet(): Plugin {
     };
 }
 
+// Vite preserves whitespace in ES libraries so downstream bundlers can use pure annotations.
+// The browser consumes these chunks directly. Lower and minify them together in one pass.
+function minifyBrowserChunks(): Plugin {
+    return {
+        name: 'pdx-minify-browser-chunks',
+        renderChunk: {
+            order: 'post',
+            handler(code, chunk) {
+                return transformWithEsbuild(code, chunk.fileName, {
+                    format: 'esm', target: 'es2022', charset: 'utf8', minify: true, sourcemap: false,
+                });
+            },
+        },
+    };
+}
+
 export default defineConfig({
-    plugins: [stylesFromTheSheet(), ...libraryPlugins()],
+    plugins: [stylesFromTheSheet(), ...libraryPlugins(), minifyBrowserChunks()],
     define: {
         'process.env.NODE_ENV': '"production"',
     },
     build: {
         emptyOutDir: false,
         outDir: 'dist/browser',
-        target: 'es2022',
-        minify: 'esbuild',
+        target: false, // minifyBrowserChunks handles the JS target and minification.
+        minify: false,
+        cssTarget: 'es2022',
+        cssMinify: 'esbuild',
         // No source maps, as the library build ships none: measured, they were 7.9 MB of the 11.9 MB
         // this build adds, paid by every install for the pages that open a debugger on CDN code.
         sourcemap: false,
