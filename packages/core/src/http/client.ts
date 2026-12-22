@@ -90,6 +90,7 @@ function createBaseFetcher(config: HttpClientConfig): HttpHandler {
         let timeoutId: ReturnType<typeof setTimeout> | undefined;
         let fetchSignal = request.signal;
         let controller: AbortController | undefined;
+        const forwardAbort = () => controller?.abort(request.signal?.reason);
 
         if (timeout > 0) {
             controller = new AbortController();
@@ -101,13 +102,16 @@ function createBaseFetcher(config: HttpClientConfig): HttpHandler {
                 if (request.signal.aborted) {
                     controller.abort(request.signal.reason);
                 } else {
-                    request.signal.addEventListener('abort', () => controller!.abort(request.signal!.reason), { once: true });
+                    request.signal.addEventListener('abort', forwardAbort, { once: true });
                 }
             }
             fetchSignal = controller.signal;
         }
 
+        const responseType = (request.meta._responseType as ResponseType | undefined) ?? 'json';
         let response: Response;
+        let data: unknown;
+        let streaming = false;
         try {
             response = await fetch(request.url, {
                 method: request.method,
@@ -116,23 +120,24 @@ function createBaseFetcher(config: HttpClientConfig): HttpHandler {
                 signal: fetchSignal,
                 credentials: 'same-origin', // Security: no cross-origin cookies by default
             });
+            data = await readResponseBody(response, responseType);
+            if (fetchSignal?.aborted) throw fetchSignal.reason;
+            streaming = responseType === 'stream' && response.ok && data != null;
         } catch (err) {
-            if (timeoutId !== undefined) clearTimeout(timeoutId);
             // The deadline ran out: a failure with its own error, not a cancellation (beta spec,
             // data.md, E3). fetch rejects with the signal's reason, or with a DOMException where it
             // does not; the signal says which abort it was either way.
             const reason: unknown = controller?.signal.reason;
             if (reason instanceof HttpTimeoutError) throw reason;
-            if (err instanceof DOMException && err.name === 'AbortError') {
+            if (fetchSignal?.aborted || (err instanceof DOMException && err.name === 'AbortError')) {
                 throw new AbortError(request.url);
             }
             throw err; // Network error — rethrow as-is
         } finally {
             if (timeoutId !== undefined) clearTimeout(timeoutId);
+            // After a stream is handed off the caller's signal still owns its lifetime.
+            if (controller && !streaming) request.signal?.removeEventListener('abort', forwardAbort);
         }
-
-        const responseType = (request.meta._responseType as ResponseType | undefined) ?? 'json';
-        const data = await readResponseBody(response, responseType);
 
         const result: HttpResponse = {
             status: response.status,

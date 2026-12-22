@@ -45,7 +45,7 @@ export function markShown(): void {
 export function restoreShown(): void {
     if (!isBrowser || _shownUrl === null) return;
     _state.set((_shownState ?? undefined) as Record<string, unknown> | undefined);
-    if (location.pathname + location.search + location.hash === _shownUrl) return;
+    if (location.pathname + location.search + location.hash === _shownUrl && history.state === _shownState) return;
     writeUrl('replace', _shownState, _shownUrl);
 }
 
@@ -108,14 +108,36 @@ export function sameEntries(prev: Record<string, string>, next: Record<string, s
     return keys.length === Object.keys(prev).length && keys.every(k => prev[k] === next[k]);
 }
 
+type QueryNavigation = (url: URL, commit: (target: string) => void) => boolean;
+let navigateQuery: QueryNavigation | null = null;
+
+/** Installed by the live router. Query-only consumers also work before createRouter(). */
+export function setQueryNavigation(navigate: QueryNavigation | null): void {
+    navigateQuery = navigate;
+}
+
+function replaceQuery(sp: URLSearchParams): void {
+    const url = new URL(location.href);
+    url.search = sp.toString();
+    const commit = (target: string) => {
+        writeUrl('replace', history.state, target);
+        markShown();
+        publishQuery(parseQueryString());
+        _search.set(location.search);
+    };
+    if (url.search !== location.search && navigateQuery?.(url, commit)) return;
+    if (url.search !== location.search) commit(url.href);
+    else {
+        publishQuery(parseQueryString());
+        _search.set(location.search);
+    }
+}
+
 /** Set the entire query string reactively. Updates URL + signal. */
 export function setQuery(params: Record<string, string>): void {
     if (!isBrowser) return;
     const sp = new URLSearchParams(params);
-    const newUrl = `${location.pathname}?${sp.toString()}`;
-    history.replaceState(null, '', newUrl);
-    publishQuery(params);
-    _search.set(location.search);
+    replaceQuery(sp);
 }
 
 /** Set or remove a single query param. Pass null to remove. */
@@ -124,10 +146,7 @@ export function setQueryParam(key: string, value: string | null): void {
     const sp = new URLSearchParams(location.search);
     if (value === null) sp.delete(key);
     else sp.set(key, value);
-    const qs = sp.toString();
-    history.replaceState(null, '', qs ? `${location.pathname}?${qs}` : location.pathname);
-    publishQuery(parseQueryString());
-    _search.set(location.search);
+    replaceQuery(sp);
 }
 
 export function parseQueryString(): Record<string, string> {

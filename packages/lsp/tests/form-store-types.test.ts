@@ -120,6 +120,13 @@ describe('an inline @form', () => {
         expect(diagnose(form + uses)).toEqual([]);
     });
 
+    it('infers a row from an inline array declaration in templates and checks writes', () => {
+        const form = '@form o: { lines: [{ product: string, qty: number }] };\n';
+        expect(diagnose(form, '@for (o.array("lines").items() as row; track row.__id) { <b>{{ row.value.product }}</b> }')).toEqual([]);
+        const bad = diagnose(form + 'function add() { o.array("lines").append({ product: "Book", qty: "one" }); }');
+        expect(bad.some(m => /number/.test(m)), JSON.stringify(bad)).toBe(true);
+    });
+
     it('with options after the fields', () => {
         const form = "@form f: { starts: string, ends: string } { validate: (v) => (v.ends < v.starts ? { ends: 'x' } : {}) };\n";
         expect(diagnose(form + 'function g() { return f.ends.value(); }')).toEqual([]);

@@ -31,6 +31,24 @@ export function reportFix(source: string, fix: FixProposal): ReportedFix {
     };
 }
 
+/** Map a diagnostic's original start through a non-overlapping batch of edits.
+ * A diagnostic inside replaced text has no surviving anchor. */
+export function remapPositions(source: string, output: string, edits: FixEdit[]) {
+    const starts = [0];
+    for (let i = 0; i < source.length; i++) if (source[i] === '\n') starts.push(i + 1);
+    return ({ line, column }: { line?: number; column?: number }) => {
+        if (line === undefined) return { line, column };
+        const at = starts[line - 1] + (column ?? 1) - 1;
+        let offset = at;
+        for (const edit of edits) {
+            if (at >= edit.end) offset += edit.newText.length - (edit.end - edit.start);
+            else if (at >= edit.start) return null;
+        }
+        const mapped = lineColumn(output, offset);
+        return { line: mapped.line, column: column === undefined ? undefined : mapped.column };
+    };
+}
+
 /** Two edits touch the same text. Two inserts at one offset overlap too: their order is not defined. */
 const overlaps = (a: FixEdit, b: FixEdit): boolean =>
     a.start === b.start || (a.start < b.end && b.start < a.end);

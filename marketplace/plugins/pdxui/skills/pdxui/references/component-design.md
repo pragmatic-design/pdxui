@@ -245,10 +245,16 @@ visit loads them, and every component inside, before anyone asks. `PDX_OVERLAY_N
 left outside; its quick fix writes the block. Not a popover: it opens itself from the element before it.
 
 ```pdx
-@defer (idle) {
-    <pdx-dialog ::open="editing" title="Edit">…</pdx-dialog>
-    <pdx-drawer ::open="filtersOpen" title="Filters">…</pdx-drawer>
-}
+<template>
+  @defer (idle) {
+      <pdx-dialog ::open="editing" title="Edit">…</pdx-dialog>
+      <pdx-drawer ::open="filtersOpen" title="Filters">…</pdx-drawer>
+  }
+</template>
+<script>
+let editing = $signal(false);
+let filtersOpen = $signal(false);
+</script>
 ```
 
 ## 6. Styles

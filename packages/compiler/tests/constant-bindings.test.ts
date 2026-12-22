@@ -8,6 +8,23 @@
 
 import { describe, it, expect } from 'vitest';
 import { compile } from '../src/plugin';
+import { createCompileContext } from '../src/compiler/compile-context';
+import { isConstantBinding } from '../src/compiler/codegen-constant-bindings';
+
+it('checks only referenced constants and respects shadowing and the current track key', () => {
+    const ctx = createCompileContext();
+    for (let i = 0; i < 500; i++) ctx.literalConsts.add('limit' + i);
+    const has = ctx.scopeVars.has.bind(ctx.scopeVars);
+    let lookups = 0;
+    ctx.scopeVars.has = name => { lookups++; return has(name); };
+    ctx.rowKeys.push('row.id');
+    expect(isConstantBinding('limit42 + row.id', ctx)).toBe(true);
+    ctx.scopeVars.add('limit42');
+    expect(isConstantBinding('limit42 + row.id', ctx)).toBe(false);
+    expect(isConstantBinding('limit43 + row.label', ctx)).toBe(false);
+    expect(isConstantBinding('notConstant', ctx)).toBe(false);
+    expect(lookups).toBeLessThan(12);
+});
 
 function render(template: string, script = "let rows = $signal([]);\nlet label = $signal('x');"): string {
     const src = `<template>${template}</template>\n<script>\n${script}\n</script>\n`;

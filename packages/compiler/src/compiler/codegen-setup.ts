@@ -17,7 +17,6 @@ import { arrowOf, jsQuote, jsString } from './js-literal';
 import { formRuleNames, CORE_FORM_RULES } from './form-rules';
 import { splitUnion } from './model-options';
 import { mayHoldFunction } from './script-analyzer-helpers';
-import { escapeForRegExp } from './regexp-escape';
 import { coreUntrackedName } from './core-import-names';
 
 // ─── Public API ────────────────────────────────────────────────────
@@ -140,11 +139,6 @@ export function buildSetupBody(
         parts.push(`    const __i18nLoader = createI18nLoader({ mode: 'static', basePath: ${jsQuote(cfg.translationsPath)} });`);
     }
 
-    // Prop accessors — only generate if prop is actually referenced in body/lifecycle/effects/watches.
-    // The watches count too: a prop read only in a `$watch` is rewritten to a call of the
-    // accessor, and without the accessor declared, setup throws.
-    // A reactive `@fetch` URL counts as well: `${userId}` is rewritten to a call of the accessor (#101).
-    const bodyText = setupSourceText(analysis);
     // A `@model` (#124) is a signal of the script, as a `$signal` is: reads are calls and an
     // assignment is `.set()`, on the context's model signal, whose writes dispatch `<name>-change`.
     for (const p of analysis.props) if (p.model) parts.push(`    const __${p.name} = ctx.${p.name};`);
@@ -467,51 +461,22 @@ export function buildSetupBody(
     // body before the body. This keeps each before-body derived's derived-dependencies before it
     // too (filtering only by "name in body" would hoist `tag` but leave its dep `_decl` after the
     // body → TDZ "Cannot access _decl before initialization").
+    const bodyWords = new Set(analysis.deriveds.length ? bodyForDerived.match(/\w+/g) : null);
     let lastBeforeIdx = -1;
-    analysis.deriveds.forEach((d, i) => {
-        if (new RegExp(`\\b${d.name}\\b`).test(bodyForDerived)) lastBeforeIdx = i;
-    });
-    // A derived whose expression reads a TDZ-prone body-local (a `const`/`let` declared INSIDE
-    // the body — e.g. `const docs = ...; const navItems = $derived(docs.map(...))`) cannot be
-    // hoisted before the body: its dependency only exists after the body runs. The body's own
-    // references to LATER deriveds (what set lastBeforeIdx) live in deferred closures —
-    // `effect()`/`onMount`, guarded before they read — so they never TDZ even when their derived
-    // is declared after the body. Since the before-body group is a contiguous source prefix,
-    // clamp it to stop before the FIRST body-local-dependent derived.
-    const bodyLocalTdzNames = collectBodyLocalTdzNames(analysis.body);
-    const refsBodyLocalTdz = (expr: string): boolean => {
-        for (const n of bodyLocalTdzNames) {
-            if (new RegExp(`\\b${n}\\b`).test(expr)) return true;
+    for (let i = analysis.deriveds.length - 1; i >= 0; i--) {
+        if (bodyWords.has(analysis.deriveds[i].name)) { lastBeforeIdx = i; break; }
+    }
+    // A derived that reads a body-local, or a signal/store waiting for one (#1051),
+    // cannot move ahead of its dependency. Only the proposed prefix needs checking.
+    if (lastBeforeIdx >= 0) {
+        const delayed = collectBodyLocalTdzNames(analysis.body);
+        for (const name of late) delayed.add(name);
+        for (let i = 0; delayed.size && i <= lastBeforeIdx; i++) {
+            if (analysis.deriveds[i].expr.match(/\w+/g)?.some(name => delayed.has(name))) {
+                lastBeforeIdx = i - 1;
+                break;
+            }
         }
-        return false;
-    };
-    let firstBodyLocalDerivedIdx = -1;
-    for (let i = 0; i < analysis.deriveds.length; i++) {
-        if (refsBodyLocalTdz(analysis.deriveds[i].expr)) { firstBodyLocalDerivedIdx = i; break; }
-    }
-    if (firstBodyLocalDerivedIdx !== -1) {
-        lastBeforeIdx = Math.min(lastBeforeIdx, firstBodyLocalDerivedIdx - 1);
-    }
-    // Same clamp, one level of indirection out.
-    //
-    // A derived that reads a SIGNAL which is itself waiting for a body-local cannot be hoisted
-    // either: that signal emits after the body, so the derived would call `__name()` above
-    // `const __name = signal(...)`. computed() is lazy, so the TDZ would lie latent until the first
-    // read, and its message would name `__name` — an internal the author never wrote. The clamp
-    // costs nothing.
-    //
-    // One signal reading a body-local (`params`) can pull many signals after the body, and without
-    // the clamp any derived reading one of them breaks the app.
-    // A late store is waited for the same way (#1051).
-    const afterBodySignalNames = [...signalsAfterBody, ...storesAfterBody].map(s => s.name);
-    const refsAfterBodySignal = (expr: string): boolean =>
-        afterBodySignalNames.some(n => new RegExp(`\\b${n}\\b`).test(expr));
-    let firstAfterSignalDerivedIdx = -1;
-    for (let i = 0; i < analysis.deriveds.length; i++) {
-        if (refsAfterBodySignal(analysis.deriveds[i].expr)) { firstAfterSignalDerivedIdx = i; break; }
-    }
-    if (firstAfterSignalDerivedIdx !== -1) {
-        lastBeforeIdx = Math.min(lastBeforeIdx, firstAfterSignalDerivedIdx - 1);
     }
     const derivedsBeforeBody = analysis.deriveds.slice(0, lastBeforeIdx + 1);
     const derivedsAfterBody = analysis.deriveds.slice(lastBeforeIdx + 1);
@@ -524,7 +489,6 @@ export function buildSetupBody(
     // derived reading it there too, after the effect() that read one of them (#1596). Without the
     // line (an analysis that did not record it), one that reads nothing the body declares, and that the
     // body reads, goes at its start; one the body does not read, at its end.
-    const bodyReads = (name: string): boolean => new RegExp(`\\b${name}\\b`).test(bodyForDerived);
     const lateDecls = [
         // Signals and stores in an order where each follows the late ones it reads: placement reads the
         // offsets of the declarations before it in this list.
@@ -535,7 +499,7 @@ export function buildSetupBody(
         ...lateForms,
         ...derivedsAfterBody.map(d => ({
             name: d.name, initialExpr: d.expr, line: d.bodyLine,
-            unplaced: bodyReads(d.name) ? 'start' as const : 'end' as const,
+            unplaced: bodyWords.has(d.name) ? 'start' as const : 'end' as const,
             declare: () => declareDerived(d),
         })),
     ];
@@ -768,7 +732,7 @@ export function buildSetupBody(
     if (returnOnly) returned = returned.filter(e => returnOnly.has(e.name));
     parts.push(generateAutoReturn(returned));
 
-    const accessors = propAccessors(analysis, bodyText, parts.slice(accessorsAt + 1).join('\n'));
+    const accessors = propAccessors(analysis, parts, accessorsAt);
     if (accessors) parts[accessorsAt] = accessors;
     else parts.splice(accessorsAt, 1);
     return parts.join('\n');
@@ -784,21 +748,24 @@ const PROP_ACCESSORS_SLOT = '/*__pdx_prop_accessors__*/';
  * as an identifier: a rune's expression, rewritten to a call of the accessor (#980). A name after a dot
  * is a property, `ctx.error()`, not a read of the accessor.
  */
-function propAccessors(analysis: ScriptAnalysis, bodyText: string, generated: string): string {
-    const lines: string[] = [];
-    // A prop named in a comment is not read (#1207): the switch's JSDoc names `label`, `size` and
-    // `value`, and each was an accessor nothing called. Strings stay: a template literal's `${…}` reads.
-    const code = maskComments(bodyText);
-    const generatedCode = maskComments(generated);
+function propAccessors(analysis: ScriptAnalysis, parts: string[], accessorsAt: number): string {
     // A typed snippet is read the same way: core keeps it in a signal on the context (#1291).
     const names = [...analysis.props.filter(p => !p.model).map(p => ({ name: p.name, publicName: p.publicName })),
         ...typedSlots(analysis).map(name => ({ name, publicName: undefined }))];
+    if (!names.length) return '';
+
+    // Index all uses once, even when a component has many props and initializers.
+    // Keep template literals and reactive fetch URLs, but ignore names in comments (#1207).
+    const reads = new Set(maskComments(setupSourceText(analysis)).match(/\w+/g));
+    for (const sig of analysis.signals) for (const word of sig.initialExpr.match(/\w+/g) ?? []) reads.add(word);
+    for (const d of analysis.deriveds) for (const word of d.expr.match(/\w+/g) ?? []) reads.add(word);
+    const generated = maskComments(parts.slice(accessorsAt + 1).join('\n'));
+    for (const word of generated.match(/(?<![\w$.])[\w$]+/g) ?? []) reads.add(word);
+
+    const lines: string[] = [];
     for (const { name, publicName } of names) {
-        const word = new RegExp(`\\b${escapeForRegExp(name)}\\b`);
-        const read = new RegExp(`(?<![\\w$.])${escapeForRegExp(name)}(?![\\w$])`);
         // An aliased prop (#1239) is always read: the setup returns it, the template's way to it.
-        if (publicName !== undefined || word.test(code) || analysis.signals.some(s => word.test(s.initialExpr))
-            || analysis.deriveds.some(d => word.test(d.expr)) || read.test(generatedCode)) {
+        if (publicName !== undefined || reads.has(name)) {
             lines.push(`    const ${name} = ctx.${publicName ?? name};`);
         }
     }

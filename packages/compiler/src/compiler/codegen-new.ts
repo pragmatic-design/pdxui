@@ -212,7 +212,7 @@ export function compileNewMode(
     // A `@model` is a prop the component writes (#124): the descriptor declares it under `models`. An
     // `@variants` axis is declared under `variants`, which core makes a prop reflected on the host (#986).
     const propsCode = buildPropsObject(analysis.props.filter(p => !p.model && !p.variant));
-    const variantsCode = analysis.variants && analysis.variants.length > 0 ? variantsDescriptor(analysis.variants) : '';
+    const variantsCode = analysis.variants && analysis.variants.length > 0 ? variantsDescriptor(analysis.variants, production) : '';
     const models = analysis.props.filter(p => p.model);
     const modelsCode = models.length > 0 ? buildPropsObject(models) : '';
     // A model `{ form }` (#135) names core's form wiring in its entry.
@@ -243,6 +243,9 @@ export function compileNewMode(
 
     // Merge plugin user imports into the user imports list
     const allUserImports = [...analysis.userImports];
+    if (ctx.hydrate && imports.delete('listenHydrated')) {
+        allUserImports.push("import { listenHydrated } from '@pdxui/core/hydrate';");
+    }
     if (runner) allUserImports.push(...runner.extraUserImports);
     if (adoptions.length > 0) allUserImports.push(`import { useAdoption, ${adoptions.join(', ')} } from '@pdxui/core/hydrate';`);
     // @search: import currentSearch from `@pdxui/router`, the only address of the router that is

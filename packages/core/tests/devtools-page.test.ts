@@ -16,6 +16,22 @@ function routed(html: string): HTMLElement {
 }
 
 describe('the page card', () => {
+    it('reports native constraints separately and omits fields in hidden ancestors', () => {
+        const root = routed('<form><input type="email" name="user" required><section hidden><input name="secret" required></section></form>');
+        let events = 0;
+        root.addEventListener('invalid', () => { events++; }, true);
+        const card = () => pageCard(null, []).forms![0];
+        expect(card()).toEqual({
+            name: '', fields: ['user'], required: ['user'], valid: false,
+            nativeInvalid: ['user'], hiddenInvalid: ['secret'],
+        });
+        root.querySelector('input')!.value = 'a@example.org';
+        expect(card().valid).toBe(false);
+        root.querySelector('section')!.remove();
+        expect(card().valid).toBe(true);
+        expect(events).toBe(0);
+    });
+
     it('describes the routed element, not the shell around it', () => {
         const shell = document.createElement('nav');
         shell.innerHTML = '<button>Shell action</button>';
@@ -37,7 +53,7 @@ describe('the page card', () => {
         const [form] = pageCard(null, []).forms!;
         expect(form).toEqual({
             name: 'Intake', fields: ['requester', 'email', 'notes', 'phone'],
-            required: ['requester', 'email'], invalid: ['phone'], valid: false,
+            required: ['requester', 'email'], invalid: ['phone'], nativeInvalid: ['email'], valid: false,
         });
     });
 

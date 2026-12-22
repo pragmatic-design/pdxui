@@ -10,6 +10,41 @@ import { pausableTimeout } from '../src/reactivity/scope-timer';
 import { defer } from '../src/renderer/defer';
 
 describe('a suspended scope', () => {
+    it('never visits an independent scope when a sibling pauses or resumes', () => {
+        const [, stop, scope] = collectScope(() => {});
+        const [, end, sibling] = collectScope(() => {});
+        onScopeSuspension(sibling, () => {}, () => {});
+        const read = vi.fn(() => false);
+        Object.defineProperty(sibling, 'suspended', { get: read });
+        suspendScope(scope);
+        resumeScope(scope);
+        expect(read).not.toHaveBeenCalled();
+        end();
+        stop();
+    });
+    it('keeps eager comparisons current for an active reader while its sibling is parked', () => {
+        const input = signal(0);
+        const calculate = vi.fn(() => input() * 2);
+        const parked: number[] = [];
+        const active: number[] = [];
+        const [read, dispose, scope] = collectScope(() => {
+            const value = computed(calculate, { equals: Object.is });
+            effect(() => { parked.push(value()); });
+            return value;
+        });
+        const stop = effect(() => { active.push(read()); });
+        suspendScope(scope);
+        input.set(1);
+        input.set(2);
+        expect(calculate).toHaveBeenCalledTimes(3);
+        expect(parked).toEqual([0]);
+        expect(active).toEqual([0, 2, 4]);
+        resumeScope(scope);
+        expect(parked).toEqual([0, 4]);
+        stop();
+        dispose();
+    });
+
     it('parks an effect while suspended and runs it once on resume', () => {
         const count = signal(0);
         const seen: number[] = [];

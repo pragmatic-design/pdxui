@@ -4,7 +4,47 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { collectRuns, runsTitle, jfbInvocations, SUB_MS_BENCHMARKS, SUB_MS_COUNT } from './runs.mjs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { collectRuns, runsTitle, jfbInvocations, jfbCommands, SUB_MS_BENCHMARKS, SUB_MS_COUNT } from './runs.mjs';
+import { finishComparison } from './run.mjs';
+
+test('a failed local selection check still leaves the JFB report and fails the command', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'jfb-report-'));
+    try {
+        const options = { runs: 1, runner: 'playwright', json: join(dir, 'comparison.json') };
+        const medians = { pdx: { '05_swap1k': 20 }, vanillajs: { '05_swap1k': 10 } };
+        const means = { pdx: { '05_swap1k': 21 }, vanillajs: { '05_swap1k': 11 } };
+        const comparison = { options, runs: [{ medians, means }], failures: [], frameworks: Object.keys(medians) };
+        await assert.rejects(finishComparison(comparison, async ({ runner }) => {
+            assert.equal(runner, 'playwright');
+            throw new Error('local check failed');
+        }), /local check failed/);
+        assert.deepEqual(JSON.parse(readFileSync(options.json, 'utf8')), { ...medians, $means: means, $runner: 'playwright' });
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
+    }
+});
+
+test('switching drivers preserves the framework pair, browser and sample counts', () => {
+    const only = ['05_swap1k', '01_run1k'];
+    const browser = ['--chromeBinary', 'a path/chrome', '--headless'];
+    for (const runner of ['puppeteer', 'playwright']) {
+        const common = ['dist/benchmarkRunner.js', ...browser, '--runner', runner,
+            '--framework', 'keyed/pdx', 'keyed/vanillajs', '--benchmark'];
+        assert.deepEqual(jfbCommands({ only, runner }, browser, ['pdx', 'vanillajs']), [
+            [...common, '01_run1k'], [...common, '05_swap1k', '--count', '100'],
+        ]);
+    }
+});
+
+test('the comparison accepts the two upstream browser drivers and rejects typos before setup', () => {
+    // An invalid run count stops the command before any clone, install or browser launch.
+    const cli = fileURLToPath(new URL('./run.mjs', import.meta.url));
+    const error = runner => spawnSync(process.execPath, [cli, '--runner', runner, '--runs', '0'], { encoding: 'utf8' }).stderr;
+    for (const runner of ['puppeteer', 'playwright']) assert.match(error(runner), /--runs takes a positive integer/);
+    assert.match(error('typo'), /--runner takes puppeteer or playwright/);
+});
 
 /** A run that measures `value` for pdx, its medians and means, or throws for the runs listed in `failing`. */
 const fakeRun = (failing = []) => (i) => {

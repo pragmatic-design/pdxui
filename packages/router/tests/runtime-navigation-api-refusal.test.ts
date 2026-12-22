@@ -10,7 +10,7 @@
 // resolution, so the control checks it does not happen.
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { createRouter, destroyRouter, navigate, currentPath, onBeforeNavigate, onAfterNavigate } from '../src/runtime';
+import { createRouter, destroyRouter, navigate, currentPath, currentState, setQuery, setQueryParam, onBeforeNavigate, onAfterNavigate } from '../src/runtime';
 
 const settle = (): Promise<void> => new Promise(r => setTimeout(r, 20));
 
@@ -106,6 +106,51 @@ afterEach(() => {
     for (const off of offs.splice(0)) off();
     destroyRouter();
     api.uninstall();
+});
+
+it('restores a null history state when traversing away from a stateful entry', async () => {
+    navigate.url('/b', { id: 2 });
+    await settle();
+    expect(currentState()).toEqual({ id: 2 });
+    api.traverse('/a');
+    await settle();
+    expect(currentState()).toBeUndefined();
+});
+
+it('restores both states on a refused traversal to the identical URL', async () => {
+    navigate.url('/b', { id: 2 });
+    await settle();
+    offs.push(onBeforeNavigate(() => false));
+    api.traverse('/b');
+    await settle();
+    expect(currentState()).toEqual({ id: 2 });
+    expect(history.state).toEqual({ id: 2 });
+});
+
+it('refreshes query-dependent data once per actual query change', async () => {
+    destroyRouter();
+    const seen: unknown[] = [];
+    createRouter([{ path: '/a', component: () => document.createElement('div'),
+        loader: async ctx => { seen.push(ctx.query.q); return ctx.query.q ?? ''; } }]);
+    await settle();
+    setQueryParam('q', 'one');
+    await settle();
+    setQuery({ q: 'one' });
+    await settle();
+    setQuery({});
+    await settle();
+    expect(seen).toEqual([undefined, 'one', undefined]);
+});
+
+it('preserves the fragment and state through query changes', async () => {
+    navigate.url('/b#part', { id: 2 });
+    await settle();
+    setQueryParam('q', '1');
+    expect(location.hash).toBe('#part');
+    expect(history.state).toEqual({ id: 2 });
+    setQuery({});
+    expect(location.pathname + location.search + location.hash).toBe('/b#part');
+    expect(history.state).toEqual({ id: 2 });
 });
 
 describe('runtime router under the Navigation API — a before-hook that refuses', () => {

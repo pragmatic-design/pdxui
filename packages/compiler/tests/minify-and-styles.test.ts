@@ -10,6 +10,17 @@ import { markup } from './static-markup-of';
 // ─── HTML Minification ──────────────────────────────────────────
 
 describe('minifyHTML', () => {
+    it('never restores user text as placeholders', () => {
+        const input = '<pre>A  B</pre><p>__PDX_PRESERVE_0__ __PDX_PRESERVE_12__</p>';
+        expect(minifyHTML(input)).toBe(input);
+    });
+
+    it('retains the contents of attributes, comments, expressions and raw text elements', () => {
+        const input = `<span title=">  <">  {{ 'A  B'.length }}  </span><!-- a  b --><textarea>A
+  B</textarea>`;
+        expect(minifyHTML(input)).toBe(input.replace('  {{', ' {{').replace('}}  ', '}} '));
+    });
+
     it('collapses whitespace between tags to one space (to none, it runs inline siblings together)', () => {
         expect(minifyHTML('<div>  <span>hi</span>  </div>')).toBe('<div> <span>hi</span> </div>');
     });

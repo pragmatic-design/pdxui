@@ -109,7 +109,7 @@ const reference = () => ts.transpileModule(REFERENCE_SOURCE, REFERENCE_OPTIONS);
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 
 /** A case's median, the reference's, measured in turn on every iteration, and their ratio. */
-function measure(label: string, fn: () => void, iterations = 100): { median: number; reference: number; ratio: number } {
+function measure(label: string, fn: () => void, iterations = 100, budget = COMPILE_BUDGET): { median: number; reference: number; ratio: number } {
     // Warm up: 10 runs left the JIT still settling on the complex page, whose median then read
     // 4.6 ms against 3.3 after 20.
     for (let i = 0; i < 30; i++) { fn(); reference(); }
@@ -127,7 +127,7 @@ function measure(label: string, fn: () => void, iterations = 100): { median: num
 
     const m = median(times);
     const r = median(refs);
-    console.log(`  ⏱ ${label}: median=${m.toFixed(3)}ms reference=${r.toFixed(3)}ms ratio=${(m / r).toFixed(3)} (budget ${COMPILE_BUDGET.toFixed(3)})`);
+    console.log(`  ⏱ ${label}: median=${m.toFixed(3)}ms reference=${r.toFixed(3)}ms ratio=${(m / r).toFixed(3)} (budget ${budget.toFixed(3)})`);
     return { median: m, reference: r, ratio: m / r };
 }
 
@@ -153,7 +153,7 @@ describe('compiler benchmarks', () => {
             for (let i = 0; i < 10; i++) {
                 compile(counterPdx, `comp-${i}.pdx`);
             }
-        }, 20);
+        }, 20, 10 * COMPILE_BUDGET);
         // 10 compiles under 50 ms: the same 5 ms each, back to back, as a build does them.
         expect(ratio).toBeLessThan(10 * COMPILE_BUDGET);
     });

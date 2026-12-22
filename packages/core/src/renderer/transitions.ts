@@ -18,24 +18,7 @@ import { placePartNode } from './part-nodes';
  * Returns a Promise that resolves when the transition completes.
  */
 export function enter(node: Node, animation?: string): Promise<void> {
-    if (!animation || !(node instanceof HTMLElement)) return Promise.resolve();
-
-    const el = node;
-    const cls = animation;
-
-    // Initial state: enter-from + animation class
-    el.classList.add(`pdx-${cls}`, 'pdx-enter-from');
-
-    // Force reflow to ensure the from-state is applied before transitioning
-    void el.offsetHeight;
-
-    // Transition to enter-active
-    el.classList.remove('pdx-enter-from');
-    el.classList.add('pdx-enter-active');
-
-    return onTransitionEnd(el).then(() => {
-        el.classList.remove(`pdx-${cls}`, 'pdx-enter-active');
-    });
+    return animation ? enterRow(node, animation) : Promise.resolve();
 }
 
 /**
@@ -102,17 +85,7 @@ export function insertWithTransition(
     const stagger = options?.stagger ?? 0;
     for (let i = 0; i < nodes.length; i++) {
         placePartNode(parent, nodes[i], before);
-        if (options?.enter) {
-            const delay = stagger * i;
-            if (delay > 0 && nodes[i] instanceof HTMLElement) {
-                (nodes[i] as HTMLElement).style.transitionDelay = `${delay}ms`;
-            }
-            enter(nodes[i], options.enter).then(() => {
-                if (delay > 0 && nodes[i] instanceof HTMLElement) {
-                    (nodes[i] as HTMLElement).style.transitionDelay = '';
-                }
-            });
-        }
+        if (options?.enter) void enterRow(nodes[i], options.enter, stagger * i);
     }
 }
 
@@ -134,90 +107,13 @@ export function removeWithTransition(
     ).then(() => {});
 }
 
-// ─── FLIP Animations for List Reorder ──────────────────────────────
-
-interface Rect { left: number; top: number; width: number; height: number; }
-
-/**
- * Record positions of elements before a DOM mutation.
- * Returns a map of element → bounding rect.
- */
-export function recordPositions(nodes: Node[]): Map<Element, Rect> {
-    const positions = new Map<Element, Rect>();
-    for (const n of nodes) {
-        if (n instanceof HTMLElement) {
-            const rect = n.getBoundingClientRect();
-            positions.set(n, { left: rect.left, top: rect.top, width: rect.width, height: rect.height });
-        }
-    }
-    return positions;
-}
-
-/**
- * FLIP animate elements that changed position after a DOM mutation.
- * Compares old positions to new positions and animates the delta.
- *
- * @param oldPositions - Map from recordPositions() before mutation
- * @param nodes - Current nodes after mutation
- * @param duration - Animation duration in ms (default 300)
- */
-export function flipAnimate(
-    oldPositions: Map<Element, Rect>,
-    nodes: Node[],
-    duration = 300
-): void {
-    if (typeof window === 'undefined') return;
-
-    // Phase 1: Batch-read ALL new positions (single layout flush)
-    const deltas: { el: HTMLElement; dx: number; dy: number }[] = [];
-    for (const n of nodes) {
-        if (!(n instanceof HTMLElement)) continue;
-        const oldRect = oldPositions.get(n);
-        if (!oldRect) continue;
-
-        const newRect = n.getBoundingClientRect();
-        const dx = oldRect.left - newRect.left;
-        const dy = oldRect.top - newRect.top;
-
-        if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
-        deltas.push({ el: n, dx, dy });
-    }
-
-    if (deltas.length === 0) return;
-
-    // Phase 2: Batch-write transforms (no layout reads here — no thrashing)
-    for (const { el, dx, dy } of deltas) {
-        el.style.transform = `translate(${dx}px, ${dy}px)`;
-        el.style.transition = 'none';
-    }
-
-    // Phase 3: Animate back to real position (next frame)
-    requestAnimationFrame(() => {
-        for (const { el } of deltas) {
-            el.style.transition = `transform ${duration}ms ease`;
-            el.style.transform = '';
-
-            const cleanup = () => {
-                el.style.transition = '';
-                el.style.transform = '';
-                el.removeEventListener('transitionend', cleanup);
-            };
-            el.addEventListener('transitionend', cleanup);
-            setTimeout(cleanup, duration + 50);
-        }
-    });
-}
-
 // ─── Internal ──────────────────────────────────────────────────────
 
 /** Wait for CSS transitionend (with fallback timeout). */
 function onTransitionEnd(el: HTMLElement, timeout = 1000): Promise<void> {
     return new Promise(resolve => {
-        let resolved = false;
-
         const done = () => {
-            if (resolved) return;
-            resolved = true;
+            clearTimeout(timer);
             el.removeEventListener('transitionend', onEnd);
             resolve();
         };
@@ -231,7 +127,7 @@ function onTransitionEnd(el: HTMLElement, timeout = 1000): Promise<void> {
 
         // Fallback: resolve after timeout even if no transition fires
         // (e.g., element has no CSS transition defined)
-        setTimeout(done, timeout);
+        const timer = setTimeout(done, timeout);
     });
 }
 
@@ -306,22 +202,6 @@ export function injectTransitionCSS(): void {
 `;
     document.head.appendChild(style);
 }
-
-/**
- * What a keyed list runs its `@transition`, `@stagger`, `@mode` and `@move` with (#1246): given as its
- * transition options' `animate`, by the compiler for a `@for` that declares one and by the hand-written
- * `repeat()`, `repeatRows()` and `each()` themselves, so the reconciler in list.ts imports none of this
- * module and a list with no transition does not carry it.
- */
-export interface ListAnimation {
-    enterRow: typeof enterRow;
-    exit: typeof exit;
-    recordPositions: typeof recordPositions;
-    flipAnimate: typeof flipAnimate;
-}
-
-/** The animation a list with transitions is given. */
-export const listAnimation: ListAnimation = { enterRow, exit, recordPositions, flipAnimate };
 
 /**
  * What a conditional block runs its `@transition` and `@mode` with (#1259): given as its transition

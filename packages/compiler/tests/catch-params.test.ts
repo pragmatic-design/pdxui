@@ -98,17 +98,20 @@ describe('the recipe an app copies', () => {
     // skill is checked too; this one stays because it is the one an app copies verbatim.)
     // CRLF normalised: a Windows checkout (core.autocrlf) writes \r\n, and the fence below needs \n.
     const md = readFileSync(RECIPES, 'utf-8').replace(/\r\n/g, '\n');
-    const block = (md.match(/```html\n(@try \{[\s\S]*?\n\})\n```/) ?? [])[1];
+    const block = [...md.matchAll(/```pdx\n([\s\S]*?)\n```/g)]
+        .map(match => match[1]).find(source => /<template>\s*@try \{/.test(source));
 
     it('still contains the error-boundary block, with two names in its @catch', () => {
         expect(block, 'the @try block is gone from recipes.md').toBeDefined();
         expect(block).toMatch(/@catch \(err, retry\)/);
+        expect(block).toContain('<script>');
     });
 
     for (const [name, opts] of Object.entries(PATHS)) {
         it(`compiles to valid JavaScript — ${name}`, () => {
-            const source = `<template>\n${block}\n</template>\n<script>\n  let agencies = $signal([]);\n</script>`;
-            const code = compile(source, 'recipe.pdx', [], undefined, opts).code;
+            if (!block) throw new Error('Missing @try component in recipes.md');
+            const { code, warnings } = compile(block, 'recipe.pdx', [], undefined, opts);
+            expect(warnings.filter(w => w.severity === 'error')).toEqual([]);
             parses(code);
             expect(fallbackParams(code)).toBe('err,retry');
         });

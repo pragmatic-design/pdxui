@@ -2,6 +2,8 @@
 
 import { describe, it, expect } from 'vitest';
 import { Range } from 'vscode-languageserver';
+import { TextDocument } from 'vscode-languageserver-textdocument';
+import { findTagOccurrencesInScript } from '../src/utils/occurrences';
 import { analyzeDocument } from '../src/utils/compiler-bridge';
 import { prepareRename, getRenameEdits, InvalidRenameError } from '../src/capabilities/rename';
 import { buildComponentIndex } from '../src/utils/component-index';
@@ -73,6 +75,42 @@ describe('rename — local symbol', () => {
 });
 
 describe('rename — @prop / @event cross-file', () => {
+    it('updates reads inside directives and quoted bindings, preserving strings and shadows', () => {
+        const template = "<template>@if (label) {<input :value=\"label || 'fallback'\"><b>{{ label }}</b><i>{{ 'label' }}</i>}</template>";
+        const local = "function f(label: string) { return label; }";
+        const source = [template, '<script>', "@prop label: string = 'Hi';", local, 'function g() { return label; }', '</script>'].join('\n');
+        const { descriptor, analysis } = analyzeDocument(source, 'counter.pdx');
+        const edit = getRenameEdits({ word: 'label', newName: 'renamed', source, uri: COUNTER_URI, descriptor, analysis, files: [] })!;
+        const doc = TextDocument.create(COUNTER_URI, 'pdx', 1, source);
+        const result = TextDocument.applyEdits(doc, edit.changes![COUNTER_URI]);
+        expect(result).toBe([
+            "<template>@if (renamed) {<input :value=\"renamed || 'fallback'\"><b>{{ renamed }}</b><i>{{ 'label' }}</i>}</template>",
+            '<script>', "@prop renamed: string = 'Hi';", local, 'function g() { return renamed; }', '</script>',
+        ].join('\n'));
+        expect(analyzeDocument(result, 'counter.pdx').analysis?.props[0].name).toBe('renamed');
+    });
+
+    it.each([
+        ['label', 'caption', 'label="ok"', 'caption="ok"'],
+        ['userName', 'displayName', ':user-name="x" :userName="y"', ':display-name="x" :displayName="y"'],
+        ['changed', 'updated', '@changed.once="onChange"', '@updated.once="onChange"'],
+    ])('edits only attribute names for %s', (word, newName, before, after) => {
+        const source = counter.replace('@event', '@prop userName: string;\n@event');
+        const { descriptor, analysis } = analyzeDocument(source, 'counter.pdx');
+        const render = (attrs: string) => `<!-- <app-counter ${before} /> -->\r\n<app-counter title="my label here" ${attrs}/>`;
+        const content = render(before);
+        const edit = getRenameEdits({ word, newName, source, uri: COUNTER_URI, descriptor, analysis, files: [{ uri: APP_URI, content }] })!;
+        expect(TextDocument.applyEdits(TextDocument.create(APP_URI, 'pdx', 1, content), edit.changes![APP_URI])).toBe(render(after));
+    });
+
+    it('maps all 2,000 tag ranges after a surrogate pair and CRLF', () => {
+        const line = "const name = '😀'; document.createElement('app-card');\r\n";
+        const ranges = findTagOccurrencesInScript(line.repeat(2000), 'app-card');
+        expect(ranges).toHaveLength(2000);
+        const start = line.indexOf('app-card');
+        expect(ranges.every((r, i) => r.start.line === i && r.start.character === start && r.end.character === start + 8)).toBe(true);
+    });
+
     it('updates the @prop declaration and every consumer attribute', () => {
         const edit = symbolRename('label', 'caption')!;
         // counter.pdx: @prop decl + {{ label }} = 2

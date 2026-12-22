@@ -65,6 +65,15 @@ export function jfbInvocations(only) {
     ];
 }
 
+/** Keep one upstream driver for every framework and sample group in a comparison. */
+export function jfbCommands({ only, runner }, browserArgs, frameworks) {
+    return jfbInvocations(only).map(({ benchmarks, count }) => [
+        'dist/benchmarkRunner.js', ...browserArgs, '--runner', runner,
+        '--framework', ...frameworks.map(f => `keyed/${f}`), '--benchmark', ...benchmarks,
+        ...(count ? ['--count', String(count)] : []),
+    ]);
+}
+
 /** What the table is a median of: `median of 2 of 3 runs` when a run failed. */
 export function runsTitle(completed, total) {
     if (completed === total) return total > 1 ? `median of ${total} runs` : 'one run';

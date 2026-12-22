@@ -364,7 +364,7 @@ export function defineComponent<P extends PropMap, E extends EventMap, M extends
     const propNames = Object.keys(propDefs);
     // Declared events (#123): with any declared, a name that is not one is reported in development.
     // A model's event counts as declared.
-    const declaredEvents = options.events
+    const declaredEvents = DEV && options.events
         ? new Set([...Object.keys(options.events), ...[...modelNames].map(modelEvent)])
         : null;
     // Declared states (#132): the host attaches its internals for them, and ctx.state sets them.
@@ -403,30 +403,26 @@ export function defineComponent<P extends PropMap, E extends EventMap, M extends
     // takes it off the host: left there, `title` would be a native tooltip over the whole component,
     // and `hidden`, `lang` and `dir` would hide it or change its language or direction.
     const HOST_STRIPPED_ATTRS = new Set(['title', 'hidden', 'lang', 'dir']);
-    const attrPropNames = propNames.filter(n => !PROP_ONLY_TYPES.has(propDefs[n].type));
+    const jsonPropKebab = new Map<string, string>();
     // HTML lowercases all attributes — map camelCase prop names to lowercase for observedAttributes.
     // We also observe the KEBAB form (ariaLabel → aria-label, say) as an ALIAS of the same prop,
     // so the standard hyphenated attributes (aria-*, data-*, max-length, ...) keep the prop in
     // sync. Backwards compatible: the lowercase form without a hyphen keeps working.
-    const attrToPropsMap = new Map<string, string>();   // chiave canonica (lowercase) → prop
+
     const attrCanonical = new Map<string, string>();    // every observed attr (kebab included) → the canonical one
-    for (const name of attrPropNames) {
+    for (const name of propNames) {
         const lower = name.toLowerCase();
-        attrToPropsMap.set(lower, name);
-        attrCanonical.set(lower, lower);
         const kebab = name.replace(/[A-Z]/g, m => `-${m.toLowerCase()}`);
-        if (kebab !== lower) attrCanonical.set(kebab, lower);
+        const type = propDefs[name].type;
+        if (PROP_ONLY_TYPES.has(type)) {
+            // Structured props accept an initial JSON attribute, but never observe it.
+            if (type !== Function && kebab !== lower) jsonPropKebab.set(name, kebab);
+        } else {
+            attrCanonical.set(lower, lower);
+            if (kebab !== lower) attrCanonical.set(kebab, lower);
+        }
     }
     const attrNames = Array.from(attrCanonical.keys());
-    // An Array/Object prop is not observed, so no alias carries its kebab form: its initial value is
-    // read from `foo-bar` when `foobar` is absent, so `group-by='[…]'` is not dropped in silence.
-    const jsonPropKebab = new Map<string, string>();
-    for (const name of propNames) {
-        const type = propDefs[name].type;
-        if (type !== Array && type !== Object) continue;
-        const kebab = name.replace(/[A-Z]/g, m => `-${m.toLowerCase()}`);
-        if (kebab !== name.toLowerCase()) jsonPropKebab.set(name, kebab);
-    }
 
     const hydrateLater = options.hydrate ?? null;
 
@@ -491,8 +487,10 @@ export function defineComponent<P extends PropMap, E extends EventMap, M extends
             const ctx: Record<string, unknown> = {
                 el: this,
                 emit: (event: string, detail?: unknown, emitOptions?: EmitOptions) => {
-                    if (declaredEvents && !declaredEvents.has(event)) {
-                        if (DEV) console.warn(`[pdx] <${tag}> emitted '${event}', which its descriptor does not declare in \`events\` (declared: ${[...declaredEvents].join(', ') || 'none'}).`);
+                    if (DEV && declaredEvents && !declaredEvents.has(event)) {
+                        console.warn(`[pdx] <${tag}> emitted '${event}', which its descriptor does not declare in \`events\` (declared: ${[...declaredEvents].join(', ') || 'none'}).`);
+                    }
+                    if (options.events && !Object.hasOwn(options.events, event)) {
                         return this.emit(event, detail, emitOptions);
                     }
                     // The declaration is the default and the call's options win: an event declared
@@ -531,6 +529,8 @@ export function defineComponent<P extends PropMap, E extends EventMap, M extends
             // The property's accessor is the class's, defined once (`propAccessors`, #1246 3b): this
             // mount gives it the signals it reads and writes, by the prop's index.
             const prevSignals = this._propSignals;
+            const changed = this._detachedAttrs;
+            this._detachedAttrs = undefined;
             const pending = this._propPending;
             this._propPending = null;
             const signals: Signal<unknown>[] = new Array(propNames.length);
@@ -549,7 +549,7 @@ export function defineComponent<P extends PropMap, E extends EventMap, M extends
                 const existingDesc = Object.getOwnPropertyDescriptor(this, name);
                 // By index: a hot update that changed the props has no previous signal for a new one.
                 const prevSignal = prevSignals?.[i];
-                const carriedFromPrevMount = prevSignal ? { value: prevSignal.peek() } : null;
+                const carriedFromPrevMount = prevSignal && !changed?.has(name.toLowerCase()) ? { value: prevSignal.peek() } : null;
 
                 const kebab = jsonPropKebab.get(name);
                 const initialRaw = attrRaw ?? (kebab ? this.getAttribute(kebab) : null);
@@ -557,7 +557,7 @@ export function defineComponent<P extends PropMap, E extends EventMap, M extends
                     ? carriedFromPrevMount.value
                     : initialRaw !== null
                         ? coerce(initialRaw, def)
-                        : resolveDefault(def);
+                        : changed?.has(name.toLowerCase()) && def.type === Boolean ? false : resolveDefault(def);
                 const propSig = signal(initial);
                 signals[i] = propSig;
                 // A global attribute the browser acts on is read into the prop, then taken off the

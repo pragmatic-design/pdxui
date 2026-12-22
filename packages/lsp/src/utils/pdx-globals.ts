@@ -22,8 +22,8 @@ declare global {
   // The untyped emit the compiler declares when a script calls it (#206).
   function $emit(event: string, detail?: unknown): void;
   function $t(key: string, params?: Record<string, unknown>): string;
-  function $n(v: number, opts?: Intl.NumberFormatOptions): string;
-  function $d(v: Date | number | string, opts?: Intl.DateTimeFormatOptions): string;
+  function $n(v: number, opts?: string | Intl.NumberFormatOptions): string;
+  function $d(v: Date | number | string, opts?: string | Intl.DateTimeFormatOptions): string;
   function $r(v: number, unit: Intl.RelativeTimeFormatUnit): string;
   // A handler's event is typed by the template projection, each handler its own (#122): the event a
   // component declares, \`PdxEvent\` otherwise. Outside a handler there is none.
@@ -171,9 +171,9 @@ declare global {
     reset(newValues?: Partial<V>): void;
     setValues(values: Partial<V>): void;
     validate(): Promise<boolean>;
-    // One generic signature, not core's two overloads: a page that hands the form to a helper typed
-    // \`Form<Values>\` (four in the showcase) needs this to be assignable to core's Form, and
-    // TypeScript cannot relate core's conditional return across two different value types.
+    // Inline arrays carry the row type declared by the form. A dotted path may
+    // still provide the row type explicitly, as in core's second overload.
+    array<K extends keyof V>(name: K): PdxFieldArray<V[K] extends (infer U)[] ? U : unknown extends V[K] ? unknown : never>;
     array<U = unknown>(name: string): PdxFieldArray<U>;
     getValues(): V;
     onFieldSave(callback: (fieldName: string, value: unknown) => void | Promise<unknown>): void;

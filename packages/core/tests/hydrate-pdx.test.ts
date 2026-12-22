@@ -147,3 +147,190 @@ describe('the module compiled to hydrate', () => {
         expect(code).not.toContain('placePart');
     });
 });
+
+function beforeAdoption(template: string, script: string, arriveLate = false) {
+    const row = { name: 'early', template, script };
+    const name = 'late' + ++seq;
+    const client = 'app-' + name;
+    const server = define(row, 'initial' + seq, { ssr: true });
+    const markup = renderToString(() => new Function('html', `return html\`<${server}></${server}>\``)(core.html))
+        .replaceAll(server, client);
+    const arrive = () => define(row, name, { hydrate: true });
+    if (!arriveLate) arrive();
+    const box = document.createElement('div');
+    box.innerHTML = markup;
+    boxes.push(box);
+    return { box, markup, arrive, mount: () => document.body.appendChild(box) };
+}
+
+it.each([
+    ['input', '<input ::value="s">', 'typed'],
+    ['textarea', '<textarea ::value="s"></textarea>', 'typed'],
+    ['select', '<select ::value="s"><option value="a">A</option><option value="b">B</option></select>', 'b'],
+])('preserves %s edits made before upgrade', async (tag, template, typed) => {
+    const { box, arrive, mount } = beforeAdoption(template + '<p>{{ s }}</p>', "let s = $signal('a');", true);
+    mount();
+    const field = box.querySelector<HTMLInputElement>(tag)!;
+    field.value = typed;
+    field.dispatchEvent(new Event(tag === 'select' ? 'change' : 'input', { bubbles: true }));
+    arrive();
+    await settle();
+    expect(box.querySelector(tag)).toBe(field);
+    expect(field.value).toBe(typed);
+    expect(box.querySelector('p')!.textContent).toBe(typed);
+});
+
+it.each(['input', 'change', 'keydown', 'focusin'])('keeps %s live outside a late definition', async event => {
+    const { box, mount, arrive } = beforeAdoption(`<div @${event}="n++"><input></div><p>{{ n }}</p>`, 'let n = $signal(0);', true);
+    mount();
+    const outer = vi.fn();
+    const capture = vi.fn();
+    box.addEventListener(event, capture, true);
+    box.addEventListener(event, outer);
+    const field = box.querySelector('input')!;
+    const alreadyLive = vi.fn();
+    field.addEventListener(event, alreadyLive);
+    if (event === 'focusin') field.focus();
+    else field.dispatchEvent(new Event(event, { bubbles: true }));
+    expect(outer).toHaveBeenCalledOnce();
+    expect(capture).toHaveBeenCalledOnce();
+    arrive();
+    await settle();
+    expect(box.querySelector('p')!.textContent).toBe('1');
+    expect(outer).toHaveBeenCalledOnce();
+    expect(capture).toHaveBeenCalledOnce();
+    expect(alreadyLive).toHaveBeenCalledOnce();
+});
+
+it('replays a key through local capture, target and bubble with the original type, key and once semantics', async () => {
+    const { box, mount, arrive } = beforeAdoption(
+        '<div @keydown.capture="log(1, $event)" @keydown="log(3, $event)"><input @keydown.enter.once="log(2, $event)"></div><p>{{ out }}</p>',
+        `let out = $signal('');
+        function log(n: number, e: KeyboardEvent) {
+            if (e.type === 'keydown' && e.key === 'Enter' && e.target instanceof HTMLInputElement
+                && e.currentTarget === (n === 2 ? e.target : e.target.parentNode)) out += n;
+        }`, true);
+    mount();
+    const field = box.querySelector('input')!;
+    const send = () => field.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Enter' }));
+    const capture = vi.fn();
+    box.addEventListener('keydown', capture, true);
+    send();
+    send();
+    arrive();
+    await settle();
+    expect(box.querySelector('p')!.textContent).toBe('12313');
+    send();
+    await settle();
+    expect(box.querySelector('p')!.textContent).toBe('1231313');
+    expect(capture).toHaveBeenCalledTimes(3);
+});
+
+it('replays a delegated key on its own row without notifying live ancestors again', async () => {
+    const { box, mount, arrive } = beforeAdoption(
+        '<div>@for (items as item; track item) { <input @keydown.enter="n += item"> }</div><p>{{ n }}</p>',
+        'const items = [1, 2]; let n = $signal(0);', true);
+    mount();
+    const capture = vi.fn();
+    box.addEventListener('keydown', capture, true);
+    box.querySelectorAll('input')[1].dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Enter' }));
+    arrive();
+    await settle();
+    expect(box.querySelector('p')!.textContent).toBe('2');
+    expect(capture).toHaveBeenCalledOnce();
+});
+
+describe.each(['interaction', 'viewport'])('a key before the %s module', trigger => {
+    it.each(['host', 'block'])('activates the late %s', async kind => {
+        const host = kind === 'host';
+        const field = '<input @keydown="n++">';
+        const { box, mount, arrive } = beforeAdoption(
+            (host ? field : `@hydrate (${trigger}) { ${field} }`) + '<p>{{ n }}</p>',
+            (host ? `@hydrate ${trigger};\n` : '') + 'let n = $signal(0);', true);
+        mount();
+        const seen = vi.fn();
+        box.addEventListener('keydown', seen, true);
+        const input = box.querySelector('input')!;
+        input.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'x' }));
+        arrive();
+        await settle();
+        expect(box.querySelector('p')!.textContent).toBe('1');
+        expect(seen).toHaveBeenCalledOnce();
+        input.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'y' }));
+        await settle();
+        expect(box.querySelector('p')!.textContent).toBe('2');
+        expect(seen).toHaveBeenCalledTimes(2);
+    });
+});
+
+// A router moves the focus to the page it shows, before the page's chunk has arrived. That focus is
+// an early event on the host, and only a host waiting for `interaction` is taken over by it.
+it.each([['timer(600000)', true], ['interaction', false]])('a focus before the %s module leaves it waiting: %s', async (trigger, waits) => {
+    const { box, mount, arrive } = beforeAdoption('<button @click="n++">{{ n }}</button>', `@hydrate ${trigger};\nlet n = $signal(0);`, true);
+    mount();
+    const host = box.firstElementChild as HTMLElement;
+    host.tabIndex = -1;
+    host.focus();
+    expect(document.activeElement).toBe(host);
+    arrive();
+    await settle();
+    expect(host.hasAttribute('data-pdx-ssr')).toBe(waits);
+});
+
+it.each(['input', 'change', 'keydown'])('delivers the activating %s once', async event => {
+    const { box, mount } = beforeAdoption(`<input @${event}="n++"><p>{{ n }}</p>`, '@hydrate interaction;\nlet n = $signal(0);');
+    const outer = vi.fn();
+    box.addEventListener(event, outer);
+    mount();
+    const input = box.querySelector('input')!;
+    input.dispatchEvent(new Event(event, { bubbles: true }));
+    await settle();
+    expect(box.querySelector('p')!.textContent).toBe('1');
+    expect(outer).toHaveBeenCalledOnce();
+});
+
+it.each(['checkbox', 'radio'])('writes the initial %s selection before JS runs', type => {
+    const group = type === 'checkbox' ? "['b']" : "'b'";
+    const { box, mount } = beforeAdoption(`<input ::group="s" value="b" type="${type}" name="g"><input type="${type}" name="g" value="c" ::group="s">`, `let s = $signal(${group});`);
+    const fields = [...box.querySelectorAll('input')];
+    expect(fields.map(f => f.checked)).toEqual([true, false]);
+    expect(box.querySelector('[group]')).toBeNull();
+    mount();
+    expect(box.querySelector('input')).toBe(fields[0]);
+    expect(fields.map(f => f.checked)).toEqual([true, false]);
+});
+
+it('adopts textarea interpolation as text without exposing comments', () => {
+    const { box, markup, mount } = beforeAdoption('<textarea>{{ s }}</textarea>', "let s = $signal('a & b');");
+    expect(markup).toContain('<textarea>a &amp; b</textarea>');
+    const area = box.querySelector('textarea')!;
+    expect(area.value).toBe('a & b');
+    mount();
+    expect(box.querySelector('textarea')).toBe(area);
+    expect(area.value).toBe('a & b');
+});
+
+it('keeps table nodes when HTML parsing adds a tbody', () => {
+    const { box, mount } = beforeAdoption('<table><tr><td>{{ s }}</td></tr><tr><td>end</td></tr></table>', "let s = $signal('text');");
+    const table = box.querySelector('table')!;
+    const row = table.rows[0];
+    if (!table.tBodies.length) table.createTBody().append(...table.querySelectorAll('tr'));
+    mount();
+    expect(box.querySelector('table')).toBe(table);
+    expect(table.rows[0]).toBe(row);
+    expect(row.textContent).toBe('text');
+});
+
+it('connects ::group to the only model after a late upgrade', async () => {
+    const tag = 'late-rating-' + ++seq;
+    const host = document.createElement(define({ name: 'parent', template: `<${tag} ::group="s"></${tag}><p>{{ s }}</p>`,
+        script: "let s = $signal('a');" }, 'parent' + seq, {}));
+    page('').appendChild(host);
+    const child = host.querySelector(tag) as HTMLElement & { rating: string };
+    core.component(tag, { models: { rating: core.model('default') },
+        render: ctx => core.html`<button @click=${() => ctx.rating.set('b')}>Set</button>` });
+    await settle();
+    expect(child.rating).toBe('a');
+    child.querySelector('button')!.click();
+    expect(host.querySelector('p')!.textContent).toBe('b');
+});

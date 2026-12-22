@@ -114,7 +114,7 @@ export const adoptList: BlockAdoption = {
                 const nodes: Node[] = [];
                 for (let n = start.nextSibling; n && n !== end; n = n.nextSibling) nodes.push(n);
                 empty.adopt(nodes, dispose);
-                followList(start, end, items, keyFn, renderer, options, { mapped: [], keys });
+                followList(start, end, items, keyFn, renderer, options, []);
                 return end.nextSibling;
             }
             let next: Node | null = start.nextSibling;
@@ -124,7 +124,7 @@ export const adoptList: BlockAdoption = {
                 return row.mapped;
             });
             if (next !== end) a.fail('the list has markup its rows do not');
-            followList(start, end, items, keyFn, renderer, options, { mapped, keys });
+            followList(start, end, items, keyFn, renderer, options, mapped);
             return end.nextSibling;
         },
         build: () => mountList(items, keyFn, renderer, options),

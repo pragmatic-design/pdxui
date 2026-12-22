@@ -8,16 +8,25 @@ export interface ScriptBlock { content: string; start: number; }
 /** Declaration keywords a PDX symbol may be defined with (used to locate its declaration). */
 export const DECL_KEYWORDS = ['@prop', '@event', '@fetch', '@form', '@expose', '@derived', 'let', 'const', 'var', 'function'];
 
+// Keep just the last document version. Thousands of occurrence ranges share this index.
+let indexedSource = '';
+let starts = [0];
+
 /** Convert a UTF-16 code-unit offset into a 0-based LSP Position (line/character). */
 export function offsetToPosition(source: string, offset: number): Position {
-    let line = 0;
-    let col = 0;
-    const end = Math.min(offset, source.length);
-    for (let i = 0; i < end; i++) {
-        if (source[i] === '\n') { line++; col = 0; }
-        else col++;
+    if (source !== indexedSource) {
+        indexedSource = source;
+        starts = [0];
+        for (let i = source.indexOf('\n'); i >= 0; i = source.indexOf('\n', i + 1)) starts.push(i + 1);
     }
-    return Position.create(line, col);
+    const end = Math.max(0, Math.min(offset, source.length));
+    let low = 0, high = starts.length;
+    while (low + 1 < high) {
+        const mid = (low + high) >>> 1;
+        if (starts[mid] <= end) low = mid;
+        else high = mid;
+    }
+    return Position.create(low, end - starts[low]);
 }
 
 /** `s` as a regex that matches it literally: every metacharacter escaped. */

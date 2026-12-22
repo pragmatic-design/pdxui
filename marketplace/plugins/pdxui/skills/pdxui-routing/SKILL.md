@@ -20,6 +20,8 @@ A `.pdx` file becomes a page with `@page`. Everything else here is a declaration
 | the tab title and meta tags | `@title` · `@meta` | [head-scroll](references/head-scroll.md) |
 | a page that always enters at the top | `@scroll 'top'` | [head-scroll](references/head-scroll.md) § Per page |
 
+A route guard controls navigation. Check permissions again on the server for every request, including direct calls to loaders and actions.
+
 ## Traps
 
 - **A denial is not a missing session.** By default a refused route shows a 403 where it happened;

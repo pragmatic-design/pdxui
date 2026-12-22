@@ -74,6 +74,61 @@ describe('HMR prototype swapping', () => {
         expect(el.querySelector('span')?.textContent).toBe('v1');
     });
 
+    it('finishes every teardown after a destroy hook throws', () => {
+        const tag = uniqueTag();
+        const calls: string[] = [];
+        component(tag, {
+            props: {},
+            setup() {
+                core.onDestroy(() => { throw Error('hook'); });
+                core.onDestroy(() => { calls.push('destroy'); });
+                core.effect(() => () => { calls.push('effect'); });
+                return {};
+            },
+            render: () => html`live`,
+        });
+        const el = document.createElement(tag);
+        document.body.appendChild(el);
+        const remove = () => el.remove();
+        expect(remove).toThrow('hook');
+        expect(calls).toEqual(['destroy', 'effect']);
+    });
+
+    it('updates the registered prototype before the first mount', () => {
+        const tag = uniqueTag();
+        component(tag, { props: {}, render: () => html`v1` });
+        component(tag, { props: {}, render: () => html`v2` });
+        __pdx_hmr_swap(tag);
+        const el = document.createElement(tag);
+        document.body.appendChild(el);
+        expect(el.textContent).toBe('v2');
+        el.remove();
+    });
+
+    it('destroys each old setup before starting the next one', () => {
+        const tag = uniqueTag();
+        let live = 0;
+        const register = () => component(tag, {
+            props: {},
+            setup() {
+                live++;
+                core.onDestroy(() => { live--; });
+                return {};
+            },
+            render: () => html`active`,
+        });
+        register();
+        const el = document.createElement(tag);
+        document.body.appendChild(el);
+        expect(live).toBe(1);
+        register();
+        __pdx_hmr_swap(tag);
+        __pdx_hmr_rerender(tag);
+        expect(live).toBe(1);
+        el.remove();
+        expect(live).toBe(0);
+    });
+
     it('__pdx_hmr_swap + rerender updates DOM with new template', async () => {
         const tag = uniqueTag();
         component(tag, {

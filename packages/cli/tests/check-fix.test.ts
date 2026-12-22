@@ -9,6 +9,7 @@ import type { Mock } from 'vitest';
 import { mkdirSync, writeFileSync, readFileSync, rmSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
+import * as inspection from '../src/commands/check-inspect';
 import checkCmd from '../src/commands/check';
 import { applyFixes } from '../src/commands/check-fix';
 
@@ -72,6 +73,84 @@ describe('pdx check --fix and --json', COMMAND, () => {
         expect(printed, 'check printed no JSON report').toBeTruthy();
         return JSON.parse(printed!);
     }
+
+    it.each(['0 // default', '1 +\n 2;', '0 /* init ; */;'])('wraps only the initializer in %s', async init => {
+        const file = join(root, 'counter.pdx');
+        const src = '<template><button @click="n++">{{ n }}</button></template>\n<script>\nlet n = ' + init + '\n</script>';
+        writeFileSync(file, src);
+        const result = await check({ fix: true });
+        expect(result.summary.fixed).toBe(1);
+        const value = init.startsWith('1') ? '1 +\n 2' : '0';
+        expect(readFileSync(file, 'utf8')).toBe(src.replace('= ' + value, '= $signal(' + value + ')'));
+    });
+
+    it.each([false, true])('checks existing errors at their remapped positions (moved=%s)', async moved => {
+        const file = join(root, 'counter.pdx');
+        writeFileSync(file, TWO_COUNTS);
+        const inspect = inspection.inspectFile;
+        const spy = vi.spyOn(inspection, 'inspectFile').mockImplementation((source, ...rest) => {
+            const result = inspect(source, ...rest);
+            const line = source.split('\n')[6];
+            result.warnings.push({
+                code: 'PDX_UNKNOWN_DECLARATION', message: 'same message', severity: 'error',
+                line: 7, column: line.length + (moved && line.includes('$signal') ? -2 : 0),
+            });
+            return result;
+        });
+        try {
+            const report = await check({ fix: true });
+            expect(report.summary.fixed).toBe(moved ? 0 : 1);
+            if (moved) expect(readFileSync(file, 'utf8')).toBe(TWO_COUNTS);
+        } finally {
+            spy.mockRestore();
+        }
+    });
+
+    it('fixes every independent occurrence once, respecting local exemptions', async () => {
+        const line = '<p>${n}</p>\n';
+        const source = '<template>\n<!-- pdx-ignore PDX_RAW_INTERPOLATION: demo -->\n' + line.repeat(8)
+            + '</template>\n<script>\nlet n = $signal(0);\n</script>';
+        const file = join(root, 'many.pdx');
+        writeFileSync(file, source);
+        expect((await check({ fix: true })).summary.fixed).toBe(7);
+        expect(readFileSync(file, 'utf8').split(line)).toHaveLength(2);
+        logSpy.mockClear();
+        expect((await check({ fix: true })).summary.fixed).toBe(0);
+    });
+
+    it('checks a file with an example of a directive inside a string', async () => {
+        writeFileSync(join(root, 'counter.pdx'), TWO_COUNTS.replace('<script>', "<script>\nconst example = '// pdx-ignore-file PDX_NON_REACTIVE: example';"));
+        expect((await check()).files[0].warnings.some(w => w.code === 'PDX_NON_REACTIVE')).toBe(true);
+    });
+
+    it('returns an empty JSON report for an empty project', async () => {
+        expect((await check()).summary).toMatchObject({ total: 0, errors: 0 });
+    });
+
+    it('validates the warning budget before applying any fix', async () => {
+        const file = join(root, 'counter.pdx');
+        writeFileSync(file, TWO_COUNTS);
+        await check({ fix: true, 'max-warnings': 'oops' });
+        expect(exitSpy).toHaveBeenCalledWith(1);
+        expect(readFileSync(file, 'utf8')).toBe(TWO_COUNTS);
+    });
+
+    it('reports a malformed dictionary even if it is the only one', async () => {
+        mkdirSync(join(root, 'translations'));
+        writeFileSync(join(root, 'translations', 'it.json'), '{');
+        writeFileSync(join(root, 'counter.pdx'), '<template>ok</template>');
+        expect((await check({ i18n: true })).summary).toMatchObject({ errors: 1 });
+        expect(exitSpy).toHaveBeenCalledWith(1);
+    });
+
+    it('filters i18n warnings with the same severity as component warnings', async () => {
+        mkdirSync(join(root, 'translations'));
+        writeFileSync(join(root, 'translations', 'it.json'), '{}');
+        writeFileSync(join(root, 'translations', 'en.json'), '{"ok":"OK"}');
+        writeFileSync(join(root, 'counter.pdx'), '<template>ok</template>');
+        expect((await check({ i18n: true, severity: 'error', 'max-warnings': 0 })).summary.warnings).toBe(0);
+        expect(exitSpy).not.toHaveBeenCalled();
+    });
 
     it('--fix rewrites the declaration the finding is about, not the first one that looks like it', async () => {
         writeFileSync(join(root, 'counter.pdx'), TWO_COUNTS);

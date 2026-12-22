@@ -36,16 +36,49 @@ function tokenAt(source: string, offset: number, cls: RegExp): string {
     return source.slice(start, end);
 }
 
-/** Works out the tag context at the given position, or null when it is not in an opening tag. */
-export function getTagContext(source: string, position: Position): TagContext | null {
-    const offset = positionToOffset(source, position);
+// A document can be edited in place. Reuse the last known text boundary only while
+// its prefix is unchanged, so edits before an unfinished tag also invalidate it.
+const checkpoints = new WeakMap<object, { source: string; start: number }>();
 
-    // Walk back to the nearest '<' without meeting a '>' first.
+/** The opening tag at the cursor. Document-backed requests pass their indexed offset. */
+export function getTagContext(source: string, position: Position | number, document?: object): TagContext | null {
+    const offset = typeof position === 'number' ? position : positionToOffset(source, position);
+    const previous = document && checkpoints.get(document);
+    // TextDocument returns the same string for requests in one version. Compare
+    // the prefix only after an edit, never on every hover of an unchanged file.
+    const from = previous && offset >= previous.start && (previous.source === source
+        || source.startsWith(previous.source.slice(0, previous.start))) ? previous.start : 0;
     let lt = -1;
-    for (let i = offset - 1; i >= 0; i--) {
+    let quote = '';
+    let equals = false;
+    for (let i = from; i < offset; i++) {
+        if (lt < 0) {
+            i = source.indexOf('<', i);
+            if (i < 0 || i >= offset) break;
+        }
         const c = source[i];
-        if (c === '>') return null;
-        if (c === '<') { lt = i; break; }
+        if (quote) {
+            if (c === quote) quote = '';
+        } else if (c === '<') {
+            if (source.startsWith('<!--', i)) {
+                const end = source.indexOf('-->', i + 4);
+                if (end < 0 || end >= offset) return null;
+                i = end + 2;
+                lt = -1;
+            } else {
+                lt = /[a-zA-Z]/.test(source[i + 1] ?? '') ? i : -1;
+            }
+            equals = false;
+        } else if (c === '>') {
+            lt = -1;
+        } else if (!/\s/.test(c)) {
+            // An apostrophe in prose after a comparison is not an attribute delimiter.
+            if (equals && (c === '"' || c === "'")) quote = c;
+            equals = c === '=';
+        }
+    }
+    if (document && lt >= 0 && (lt !== previous?.start || source !== previous.source)) {
+        checkpoints.set(document, { source, start: lt });
     }
     if (lt < 0) return null;
     if (source[lt + 1] === '/' || source[lt + 1] === '!') return null; // a closing tag or a comment

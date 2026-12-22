@@ -36,6 +36,7 @@ export function compileSFC(
     runner?: PluginRunner | null,
     options?: {
         production?: boolean;
+        minify?: boolean;
         scriptOnly?: boolean;
         /**
          * Sink for diagnostics raised during CODE GENERATION, which validate() never runs and so
@@ -79,7 +80,7 @@ export function compileSFC(
             for (const name of directives.keys()) customDirectives.add(name);
         }
     }
-    const ctx = createCompileContext({ production, ssr: options?.ssr, hydrate: options?.hydrate, customDirectiveHandlers, customDirectives, warnings: options?.warnings, propsOf: options?.propsOf, attributesOf: options?.attributesOf, importPathOf: options?.importPathOf, mapOrigins: options?.mapOrigins, templateOrigin: options?.templateOrigin, sourceFile: production ? null : options?.sourceFile, staticMarkup: options?.staticMarkup, target: options?.target, tagPrefix: options?.tagPrefix });
+    const ctx = createCompileContext({ production, minify: options?.minify, ssr: options?.ssr, hydrate: options?.hydrate, customDirectiveHandlers, customDirectives, warnings: options?.warnings, propsOf: options?.propsOf, attributesOf: options?.attributesOf, importPathOf: options?.importPathOf, mapOrigins: options?.mapOrigins, templateOrigin: options?.templateOrigin, sourceFile: production ? null : options?.sourceFile, staticMarkup: options?.staticMarkup, target: options?.target, tagPrefix: options?.tagPrefix });
 
     // A scoped block under baseline-2026 stops at nested components (#152): what the template writes
     // inside a child's tag is marked as this component's, so the donut scope still reaches it.

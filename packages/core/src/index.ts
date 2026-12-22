@@ -167,8 +167,10 @@ export { whenChain } from './renderer/when-chain';
 export { pages } from './renderer/pages';
 
 // Transitions + FLIP
-export { enter, exit, injectTransitionCSS, flipAnimate, recordPositions, listAnimation, blockAnimation } from './renderer/transitions';
-export type { ListAnimation, BlockAnimation } from './renderer/transitions';
+export { enter, exit, injectTransitionCSS, blockAnimation } from './renderer/transitions';
+export type { BlockAnimation } from './renderer/transitions';
+export { flipAnimate, recordPositions, listAnimation } from './renderer/list-animation';
+export type { ListAnimation } from './renderer/list-animation';
 
 // Keyframe Animations
 export { keyframes, playKeyframes } from './renderer/keyframes';
@@ -227,7 +229,7 @@ export { exposeOnElement } from './component/channel';
 
 // The features `defineComponent` is given (#1246), beside `exposeOnElement`: what a compiled `.pdx` names
 // for `@host`, and for a model declared `{ form }`.
-export { bindHost } from './component/host';
+export { bindHost, bindHostAttributes } from './component/host';
 export { hostClass, hostStyle } from './component/host-class-style';
 export { FormPdxElement } from './component/form-element';
 export { slotProjection } from './component/slots';

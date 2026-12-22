@@ -65,7 +65,7 @@ describe('@let — local template variables', () => {
         }));
     });
 
-    it('compiles @let to ctx assignment', () => {
+    it('compiles @let to a local reactive getter', () => {
         const { code } = c(`
 <template>
   @let total = count * price;
@@ -75,7 +75,10 @@ describe('@let — local template variables', () => {
   let count = $signal(5);
   let price = $signal(10);
 </script>`);
-        expect(code).toContain('ctx.total');
+        const getter = /const (__let\d+_total)=computed\(/.exec(code)?.[1];
+        expect(getter).toBeDefined();
+        expect(code).toContain(`${getter}()`);
+        expect(code).not.toContain('ctx.total');
     });
 
     it('supports complex expressions', () => {

@@ -32,7 +32,6 @@ import { validateAgentActions } from './compiler/validate-agent-actions';
 import { setupRedundant } from './language/script-setup';
 import { validateDynamicContent } from './compiler/dynamic-content';
 import { routeLayout } from './compiler/codegen-shared';
-import { minifyHTML } from './compiler/minify';
 import { locateBoundName } from './compiler/codegen-prop-names';
 import { positionWarnings } from './compiler/position-warnings';
 import { parseIgnores, exemptionFor, applyIgnores } from './compiler/ignores';
@@ -1082,9 +1081,8 @@ function compileModule(
         }
     }
 
-    // Minify template HTML if requested (strip whitespace between tags)
-    let templateContent = descriptor.template!.content;
-    if (options?.minify) templateContent = minifyHTML(templateContent);
+    // Parse the original source. Only generated text nodes are compacted.
+    const templateContent = descriptor.template!.content;
 
     // Collect plugin custom directive names for the parser
     const parserDirectives = new Set<string>();
@@ -1114,10 +1112,11 @@ function compileModule(
             column: loc.column,
         });
     }
-    let cachedAnalysis: ReturnType<typeof analyzeScript> | null = null;
+    let cachedAnalysis: ReturnType<typeof analyzeScript>;
     // The parts this component's @internal views draw, which are its own (#1110).
     const partsOfViews = options?.readComponent ? viewParts(scriptContent, filename, options.readComponent) : undefined;
-    if (scriptContent) {
+    {
+        // Validate even an empty script scope, including templates without a script block.
         // Where the script starts in the .pdx, so the analysis can say where each line came from and
         // the source map follows it. Not for a script read from another file, nor one a
         // plugin rewrote: its lines are no longer the .pdx's.
@@ -1235,9 +1234,8 @@ function compileModule(
           sourceFile: options?.sourceFile, staticMarkup: options?.staticMarkup, target: options?.target, tagPrefix: options?.prefix,
           ssr: options?.ssr,
           hydrate: options?.hydrate,
-          // The template's code is marked too — not when minifying rewrote it, nor when
-          // it was read from another file: its offsets would not be the .pdx's.
-          templateOrigin: descriptor.template && !descriptor.template.src && !options?.minify ? descriptor.template.start : null },
+          minify: options?.minify,
+          templateOrigin: descriptor.template && !descriptor.template.src ? descriptor.template.start : null },
         cachedAnalysis,
     );
     // Where they are: the rewrite has no positions, the source does. `pdx check` and the editor

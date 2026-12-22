@@ -160,7 +160,27 @@ function keptEditorAttr(name: string, value: string, tag: string, keep: Sanitize
     return !!own && own.tags.has(tag) && own.value.test(value);
 }
 
-function stripDangerousAttrs(el: Element, allowed: Set<string>, keep: SanitizeOptions = {}): void {
+// The SVG path never opts into the HTML editor's attributes or styles.
+// Pass the extension only from sanitizeHTML so an icon does not ship those rules.
+type ExtraAttribute = (el: Element, tag: string, name: string, value: string) => boolean;
+
+function htmlAttributes(keep: SanitizeOptions): ExtraAttribute {
+    return (el, tag, name, value) => {
+        if (name === 'style' && (keep.colors || keep.alignment) && !SVG_TAGS.has(tag)) {
+            const kept = keptStyle(value, tag, keep);
+            if (!kept) return false;
+            el.setAttribute('style', kept);
+            return true;
+        }
+        if (name === 'target' && keep.newTabLinks && tag === 'a' && value === '_blank') {
+            el.setAttribute('rel', 'noopener noreferrer');
+            return true;
+        }
+        return keptEditorAttr(name, value, tag, keep);
+    };
+}
+
+function stripDangerousAttrs(el: Element, allowed: Set<string>, extra?: ExtraAttribute): void {
     // A SMIL animation that targets a URL attribute can smuggle a javascript: URL past the
     // per-attribute check below — drop the whole element if it animates href/xlink:href.
     const tag = el.tagName.toLowerCase();
@@ -174,22 +194,11 @@ function stripDangerousAttrs(el: Element, allowed: Set<string>, keep: SanitizeOp
     // `id` is allowed (via SVG_ATTRS) only for SVG elements, which need it for internal
     // gradient/clip/use references. On HTML elements a user-supplied id is a DOM-clobbering
     // vector, so strip it there.
-    const isSvg = SVG_TAGS.has(tag);
-    const attrs = Array.from(el.attributes);
-    for (const attr of attrs) {
+    for (const attr of Array.from(el.attributes)) {
         const name = attr.name.toLowerCase();
-        if (EVENT_ATTR_RE.test(name)) {
+        if (EVENT_ATTR_RE.test(name) || (name === 'id' && !SVG_TAGS.has(tag))) {
             el.removeAttribute(attr.name);
-        } else if (name === 'id' && !isSvg) {
-            el.removeAttribute(attr.name);
-        } else if (name === 'style' && (keep.colors || keep.alignment) && !isSvg) {
-            const kept = keptStyle(attr.value, tag, keep);
-            if (kept) el.setAttribute('style', kept);
-            else el.removeAttribute(attr.name);
-        } else if (name === 'target' && keep.newTabLinks && tag === 'a' && attr.value === '_blank') {
-            // The new tab gets no hold on the page that opened it.
-            el.setAttribute('rel', 'noopener noreferrer');
-        } else if (!allowed.has(name) && !keptEditorAttr(name, attr.value, tag, keep)) {
+        } else if (!allowed.has(name) && !extra?.(el, tag, name, attr.value)) {
             el.removeAttribute(attr.name);
         } else if (URL_ATTR_NAMES.has(name) && !safeUrlAttr(tag, name, attr.value)) {
             // sanitizeUrl rejects javascript:/data:/vbscript:, control-char-smuggled schemes
@@ -200,7 +209,7 @@ function stripDangerousAttrs(el: Element, allowed: Set<string>, keep: SanitizeOp
     }
 }
 
-function walkAndSanitize(node: Node, allowedTags: Set<string>, allowedAttrs: Set<string>, keep: SanitizeOptions = {}): void {
+function walkAndSanitize(node: Node, allowedTags: Set<string>, allowedAttrs: Set<string>, extra?: ExtraAttribute): void {
     const children = Array.from(node.childNodes);
     for (const child of children) {
         if (child.nodeType === Node.ELEMENT_NODE) {
@@ -215,13 +224,13 @@ function walkAndSanitize(node: Node, allowedTags: Set<string>, allowedAttrs: Set
                 // Sanitize the subtree FIRST, then promote the (now-clean) children and drop the
                 // wrapper. Without this, promoted children bypass sanitization (they aren't in the
                 // iterated snapshot) → e.g. <wrapper><img onerror=…></wrapper> would survive. XSS.
-                walkAndSanitize(el, allowedTags, allowedAttrs, keep);
+                walkAndSanitize(el, allowedTags, allowedAttrs, extra);
                 while (el.firstChild) node.insertBefore(el.firstChild, el);
                 el.remove();
                 continue;
             }
-            stripDangerousAttrs(el, allowedAttrs, keep);
-            walkAndSanitize(el, allowedTags, allowedAttrs, keep);
+            stripDangerousAttrs(el, allowedAttrs, extra);
+            walkAndSanitize(el, allowedTags, allowedAttrs, extra);
         }
     }
 }
@@ -275,7 +284,7 @@ export function sanitizeSVG(input: string): string {
 export function sanitizeHTML(input: string, options: SanitizeOptions = {}): string {
     if (!input || !input.includes('<')) return input;
     const doc = getParser().parseFromString(input, 'text/html');
-    walkAndSanitize(doc.body, HTML_TAGS, HTML_ATTRS, options);
+    walkAndSanitize(doc.body, HTML_TAGS, HTML_ATTRS, htmlAttributes(options));
     return doc.body.innerHTML;
 }
 

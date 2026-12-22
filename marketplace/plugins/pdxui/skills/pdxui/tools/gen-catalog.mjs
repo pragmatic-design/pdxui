@@ -322,7 +322,7 @@ const codeSpan = (c) => (/`|&#96;|&#x60;/i.test(c) ? '`` ' + c + ' ``' : '`' + c
 const plainText = (s) => unescapeHtml(removeAll(s.replace(/<code>([\s\S]*?)<\/code>/g, (_, c) => codeSpan(c)), /<[^>]+>/g)
   .replace(/(`[^`]*`)|&lt;(\/?[a-z][\w-]*)&gt;/g, (m, code, tag) => code ?? `\`<${tag}>\``)).replace(/\s+/g, ' ').trim();
 /** A line that starts script rather than markup: where a Source block's JS part begins. */
-const SCRIPT_START = /^(import |export |const |let |var |function |async |await |class |\/\/|\/\*|[A-Za-z_$][\w$.]*\s*(=|\())/;
+const SCRIPT_START = /^(import |export |const |let |var |function |async |await |class |interface |type |\/\/|\/\*|[A-Za-z_$][\w$.]*\s*(=|\())/;
 /** A line that is template: an element, or a block directive (`@try {`, `@for (…)`). */
 const MARKUP_START = /^\s*(<|@(try|for|if|await|switch|defer)\b)/;
 
@@ -352,16 +352,20 @@ function splitRuns(lines) {
   const runs = [];
   let prev = '';
   let inTag = false;
+  let inSource = false;
   for (const l of lines) {
+    // A source disclosure inside @raw is one HTML fragment, even across JS statements.
+    if (/@raw\s*\{\s*<details\b/.test(l)) inSource = true;
     const t = l.trim();
     const cur = runs[runs.length - 1];
     let lang = cur ? cur.lang : (MARKUP_START.test(l) ? 'html' : 'js');
-    if (cur?.lang === 'html' && !inTag && t && SCRIPT_START.test(t) && !/^\s*</.test(l)) lang = 'js';
+    if (cur?.lang === 'html' && !inSource && !inTag && t && SCRIPT_START.test(t) && !/^\s*</.test(l)) lang = 'js';
     else if (cur?.lang === 'js' && /^(<|@(try|for|if|await|switch|defer)\b)/.test(l)
       && (prev === '' || prev.startsWith('//') || /[;})\]]$/.test(prev))) lang = 'html';
     if (!cur || lang !== cur.lang) runs.push({ lang, lines: [l] }); else cur.lines.push(l);
     prev = t;
-    if (lang === 'html') inTag = tagOpenAfter(l, inTag);
+    if (inSource && /<\/details>\s*\}/.test(l)) inSource = false;
+    if (lang === 'html' && !inSource) inTag = tagOpenAfter(l, inTag);
   }
   return runs.map(r => ({ lang: r.lang, code: r.lines.join('\n').trim() })).filter(r => r.code);
 }

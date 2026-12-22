@@ -1,7 +1,7 @@
 // PdxElement — base class for Pragmatic Web Components.
 // Light DOM rendering (no Shadow DOM) so CSS tokens pass through.
 
-import { signal, effect, untracked, collectScope, suspendScope, resumeScope, runInScope, currentScope, pushErrorOwner, popErrorOwner, getTopErrorHandler } from '../reactivity/signal';
+import { signal, effect, untracked, drainCleanups, collectScope, suspendScope, resumeScope, runInScope, currentScope, pushErrorOwner, popErrorOwner, getTopErrorHandler } from '../reactivity/signal';
 import type { OwnerScope } from '../reactivity/signal';
 import type { Signal, Dispose } from '../utils/types';
 import type { EffectOptions } from '../reactivity/signal';
@@ -202,6 +202,8 @@ export abstract class PdxElement extends HTMLElementBase {
      * fifteen of each on every mount. A field, not a method: a member is a name no prop may take.
      */
     _attrHandlers: Map<string, (raw: string | null) => void> | null = null;
+    /** Original values of attributes edited between destruction and the next mount. */
+    _detachedAttrs?: Map<string, string | null>;
 
     /**
      * Returns the attribute signal for reactive attribute reading, made on first use. Alias
@@ -351,7 +353,7 @@ export abstract class PdxElement extends HTMLElementBase {
             // Listen for route param changes (same page, different params).
             // Bound ONCE per element: without the guard, every destroy→remount cycle
             // would pile up one more listener and the callbacks would run N times.
-            if (!this._routeListenerBound) {
+            if (this._routeChangeCallbacks.length && !this._routeListenerBound) {
                 this._routeListenerBound = true;
                 this.addEventListener('pdx-route-change', ((e: CustomEvent) => {
                     for (const fn of this._routeChangeCallbacks) fn(e.detail);
@@ -394,30 +396,31 @@ export abstract class PdxElement extends HTMLElementBase {
 
         // Destroy mode: full cleanup
         this._mountGeneration++;
-        for (const fn of this._destroyCallbacks) fn();
-        this.disconnected();
-        if (DEV) untrackInstance(this.tagName.toLowerCase(), this);
-        if (DEV) unregisterComponent(this);
-        if (DEV) emitDevTools('component:unmount', { tag: this.tagName.toLowerCase(), id: DEV ? devInstanceId(this) : undefined });
-        for (const d of this._disposers) d();
-        this._disposers = [];
-        this._attrHandlers = null;
-        this._scope = null;
+        try {
+            drainCleanups([...this._destroyCallbacks, () => this.disconnected(), ...this._disposers]);
+        } finally {
+            if (DEV) untrackInstance(this.tagName.toLowerCase(), this);
+            if (DEV) unregisterComponent(this);
+            if (DEV) emitDevTools('component:unmount', { tag: this.tagName.toLowerCase(), id: DEV ? devInstanceId(this) : undefined });
+            this._disposers = [];
+            this._attrHandlers = null;
+            this._scope = null;
 
-        // Reset so a re-append re-mounts (re-renders) instead of staying dead.
-        // Lifecycle callback queues are repopulated by the next body()/setup run,
-        // so clear them here to avoid stale/duplicate callbacks.
-        this._mounted = false;
-        this._mountCallbacks = [];
-        this._destroyCallbacks = [];
-        this._updatedCallbacks = [];
-        this._errorCallbacks = [];
-        this._showCallbacks = [];
-        this._hideCallbacks = [];
-        this._propsChangeCallbacks = [];
-        this._beforeLeaveCallbacks = [];
-        this._routeChangeCallbacks = [];
-        this._restoreLightChildren();
+            // Reset so a re-append re-mounts (re-renders) instead of staying dead.
+            // Lifecycle callback queues are repopulated by the next body()/setup run,
+            // so clear them here to avoid stale/duplicate callbacks.
+            this._mounted = false;
+            this._mountCallbacks = [];
+            this._destroyCallbacks = [];
+            this._updatedCallbacks = [];
+            this._errorCallbacks = [];
+            this._showCallbacks = [];
+            this._hideCallbacks = [];
+            this._propsChangeCallbacks = [];
+            this._beforeLeaveCallbacks = [];
+            this._routeChangeCallbacks = [];
+            this._restoreLightChildren();
+        }
     }
 
     /**
@@ -444,6 +447,11 @@ export abstract class PdxElement extends HTMLElementBase {
     attributeChangedCallback(name: string, _old: string | null, value: string | null): void {
         const ctor = this.constructor as typeof PdxElement;
         const canonical = ctor.attrCanonical?.get(name) ?? name;
+        if (this._mountGeneration && !this._mounted && !this._attrHandlers) {
+            const changed = this._detachedAttrs ??= new Map();
+            if (!changed.has(canonical)) changed.set(canonical, _old);
+            if (value === changed.get(canonical)) changed.delete(canonical);
+        }
         this._attrHandlers?.get(canonical)?.(value);
         const sig = this._attrSignals.get(canonical);
         if (sig) sig.set(value);

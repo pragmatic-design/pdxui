@@ -33,6 +33,7 @@ export function hostDescriptor(attrs: readonly HostAttr[], ctx: CompileContext, 
             if (value === undefined) continue;
             const event = name.slice(1).split('.')[0];
             imports.add('eventHandler');
+            imports.add('bindHost');
             const handler = templateEventHandler(value, ctx, event);
             entries.push(`${jsQuote(name)}: (ctx, e) => (${handler})(e)`);
         } else {

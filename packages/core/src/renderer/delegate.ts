@@ -18,6 +18,8 @@
 // The listener is on the component's shadow root when it has one: an event that is not composed —
 // `change`, `input` from a form control — does not cross the shadow boundary to the host.
 
+import { listenHydrated } from '../hydrate/mode';
+
 /** The property holding an element's handler for one event type: `__pdx_on_click`. */
 const ON = '__pdx_on_';
 /** The property holding the scope an element's handler for one event type is called with: `__pdx_in_click`. */
@@ -48,7 +50,7 @@ export function delegate(
     if (types.has(type)) return;
     types.add(type);
     const root: Node = host.shadowRoot ?? host;
-    root.addEventListener(type, (event) => dispatch(host, root, type, event));
+    listenHydrated(root, type, (event) => dispatch(host, root, type, event));
 }
 
 /** Call, from the target up to `root`, every handler `host` stored for `type`. */

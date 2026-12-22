@@ -12,6 +12,7 @@
 
 import type { HttpMiddleware, HttpRequest, HttpResponse, HttpHandler } from './types';
 import { OfflineError } from './types';
+import { dispatchGlobalError } from '../component/global-error';
 
 // ─── Types ─────────────────────────────────────────────────────────
 
@@ -111,12 +112,17 @@ export function offlineMiddleware(options: OfflineMiddlewareOptions = {}): HttpM
                     if (typeof navigator !== 'undefined' && !navigator.onLine) break;
 
                     const entry = queue.shift()!;
+                    let result: HttpResponse | Error;
                     try {
-                        const response = await next(entry.request);
-                        options.onReplay?.(entry.request, response);
+                        result = await next(entry.request);
                     } catch (err) {
-                        options.onReplay?.(entry.request, err instanceof Error ? err : new Error(String(err)));
-                        // Don't re-queue — the request failed, caller should handle via onReplay
+                        result = err instanceof Error ? err : new Error(String(err));
+                    }
+                    // An observer failure is neither a failed request nor a reason to stop the drain.
+                    try {
+                        options.onReplay?.(entry.request, result);
+                    } catch (error) {
+                        dispatchGlobalError(error, { source: 'async' });
                     }
                 }
 
@@ -179,7 +185,7 @@ export function offlineMiddleware(options: OfflineMiddlewareOptions = {}): HttpM
     // queue before anything decides what to do with a new one, or a mutation made straight after a
     // reload jumps ahead of the ones the user made before it.
     const restored: Promise<void> = persist ? restoreQueue() : Promise.resolve();
-    let restoredDrained = false;
+    let initialDrain: Promise<void> | undefined;
 
     // The middleware
     const middleware: HttpMiddleware = async (request, next) => {
@@ -199,12 +205,13 @@ export function offlineMiddleware(options: OfflineMiddlewareOptions = {}): HttpM
         // are older than the request in hand, and FIFO across a reload is only a guarantee if the
         // new request waits. It costs the first request after a reload the backlog it inherited, and
         // only when there is one — `replayQueue` also stops the moment the device is offline again.
-        if (persist && !restoredDrained) {
-            restoredDrained = true;
-            await restored;
-            if (queue.length > 0 && (typeof navigator === 'undefined' || navigator.onLine)) {
-                await replayQueue(next);
-            }
+        if (persist) {
+            initialDrain ??= restored.then(() => {
+                if (queue.length > 0 && (typeof navigator === 'undefined' || navigator.onLine)) {
+                    return replayQueue(next);
+                }
+            });
+            await initialDrain;
         }
 
         // GET/HEAD/OPTIONS pass through — cache layer handles offline reads

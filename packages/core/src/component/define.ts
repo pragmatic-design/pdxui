@@ -1,6 +1,8 @@
 // Helper to register Custom Elements with a pdx- prefix convention.
 // Supports HMR via prototype swapping — existing instances update in-place.
 
+import { drainCleanups } from '../reactivity/signal';
+import { dispatchGlobalError } from './global-error';
 import type { PdxElement } from './element';
 
 type PdxElementConstructor = new () => PdxElement;
@@ -47,8 +49,7 @@ export function untrackInstance(tag: string, el: PdxElement): void {
  */
 export function __pdx_hmr_swap(tag: string): void {
     const NewCtor = latestCtorMap.get(tag);
-    const instances = instanceRegistry.get(tag);
-    if (!NewCtor || !instances || instances.size === 0) return;
+    if (!NewCtor) return;
 
     // Swap the prototype on the *registered* class so new instances use updated code.
     // Existing instances also get the new prototype.
@@ -81,7 +82,7 @@ interface HmrInternals {
     _renderTarget?: Node;
     _mounted: boolean;
     _mountCallbacks: unknown[];
-    _destroyCallbacks: unknown[];
+    _destroyCallbacks: Array<() => void>;
     _updatedCallbacks: unknown[];
     _errorCallbacks: unknown[];
     _showCallbacks: unknown[];
@@ -106,6 +107,12 @@ export function __pdx_hmr_rerender(tag: string): void {
 
     for (const el of instances) {
         const inst = el as unknown as HmrInternals;
+        try {
+            drainCleanups([...inst._destroyCallbacks, ...(inst._disposers ?? [])]);
+        } catch (error) {
+            dispatchGlobalError(error, { source: 'effect', component: tag });
+        }
+        inst._disposers = [];
         // Clear rendered content
         const target = inst._renderTarget ?? el;
         while (target.firstChild) target.removeChild(target.firstChild);
@@ -123,12 +130,6 @@ export function __pdx_hmr_rerender(tag: string): void {
         inst._beforeLeaveCallbacks = [];
         inst._routeChangeCallbacks = [];
 
-        // Dispose old effects
-        const disposers = inst._disposers;
-        if (disposers) {
-            for (const d of disposers) d();
-            inst._disposers = [];
-        }
         // The props' attribute handlers belong to the body that is being replaced.
         inst._attrHandlers = null;
 

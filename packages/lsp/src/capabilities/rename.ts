@@ -9,7 +9,7 @@
 
 import type { Range, WorkspaceEdit, TextEdit } from 'vscode-languageserver';
 import type { ScriptAnalysis, SFCDescriptor } from '@pdxui/compiler';
-import { findLocalOccurrences, findAttributeOccurrences, findTagUses } from '../utils/occurrences';
+import { findLocalOccurrences, findAttributeOccurrences, findTagUses, kebabName } from '../utils/occurrences';
 import { collectDeclaredNames } from './references';
 import { tagFromUri, type ComponentInfo } from '../utils/component-index';
 import type { WorkspaceFile } from './references';
@@ -109,7 +109,11 @@ function renameSymbol(ctx: RenameEditContext): WorkspaceEdit | null {
         for (const file of ctx.files) {
             const attrs = findAttributeOccurrences(file.content, tag, ctx.word, akind);
             if (attrs.length === 0) continue;
-            (changes[file.uri] ??= []).push(...attrs.map(range => ({ range, newText: ctx.newName })));
+            (changes[file.uri] ??= []).push(...attrs.map(range => ({
+                range,
+                newText: range.end.character - range.start.character === ctx.word.length
+                    ? ctx.newName : kebabName(ctx.newName),
+            })));
         }
     }
 

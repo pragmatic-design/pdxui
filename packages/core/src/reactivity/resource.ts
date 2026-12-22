@@ -185,6 +185,7 @@ export function resource<T>(
     // The shared request this resource waits for, and the key it was for (beta spec, data.md, E7):
     // concurrent reads of one key share one request, which is aborted when its last consumer leaves.
     let current: { key: string; flight: Flight } | null = null;
+    let cancelRetry: (() => void) | undefined;
     let fetchGeneration = 0; // guards against stale responses
     let disposed = false;
 
@@ -200,6 +201,10 @@ export function resource<T>(
     // the cache does not tell its own writes.
     const onWrite: CacheWriteListener = (value) => {
         if (disposed) return;
+        if (cancelRetry) {
+            fetchGeneration++;
+            cancelRetry();
+        }
         succeed(value as T);
     };
 
@@ -250,6 +255,7 @@ export function resource<T>(
     // value no longer known to be current.
     async function doFetch(attempt = 0, byHand = false): Promise<void> {
         const generation = ++fetchGeneration;
+        cancelRetry?.();
 
         // Resolve dynamic key
         if (keyFn) {
@@ -263,6 +269,7 @@ export function resource<T>(
         // Check enabled
         const isEnabled = typeof opts.enabled === 'function' ? opts.enabled() : opts.enabled;
         if (isEnabled === false) {
+            leaveCurrent();
             batch(() => { _pending.set(false); _state.set('idle'); });
             settledState = 'idle';
             return;
@@ -273,6 +280,7 @@ export function resource<T>(
             const hadData = _data.peek() !== undefined;
             const isFresh = loadFromCache(resolvedKey);
             if (isFresh) {
+                leaveCurrent();
                 _pending.set(false);
                 return; // Cache hit, data is fresh
             }
@@ -304,16 +312,18 @@ export function resource<T>(
             // Guard: if another fetch started, or this one was left, discard this result
             if (generation !== fetchGeneration) return;
             if (current?.flight !== flight) return;
-            current = null;
-
             const data = transform ? transform(raw) : raw as unknown as T;
-
-            // Update cache: silent, so this write triggers no refetch; the other consumers of the key
-            // are told the value through their write listeners.
-            cache.set(resolvedKey, data, { tags: tagsFor(resolvedKey), staleTime, silent: true, writer: onWrite });
-            subscribeToCacheKey(resolvedKey);
-
-            succeed(data);
+            const tags = tagsFor(resolvedKey);
+            const published = flight.published;
+            // Each reader still transforms and receives its own callback. A matching
+            // silent write already reached all other readers through onWrite.
+            if (!published || !Object.is(published.data, data) || published.staleTime !== staleTime ||
+                published.tags.length !== tags.length || tags.some((tag, i) => tag !== published.tags[i])) {
+                cache.set(resolvedKey, data, { tags, staleTime, silent: true, writer: onWrite });
+                flight.published = { data, staleTime, tags };
+                succeed(data);
+            }
+            current = null;
 
             opts.onSuccess?.(data);
         } catch (err) {
@@ -331,7 +341,15 @@ export function resource<T>(
             // A retry is part of its request: pending() stays true while it waits and runs.
             if (attempt < maxRetry && isRetryableError(err)) {
                 const delay = retryDelayMs(err, attempt);
-                await new Promise(r => setTimeout(r, delay));
+                await new Promise<void>(resolve => {
+                    const timer = setTimeout(finish, delay);
+                    function finish(): void {
+                        clearTimeout(timer);
+                        cancelRetry = undefined;
+                        resolve();
+                    }
+                    cancelRetry = finish;
+                });
                 if (generation === fetchGeneration) {
                     return doFetch(attempt + 1, byHand);
                 }
@@ -421,7 +439,8 @@ export function resource<T>(
         },
 
         abort(): void {
-            if (!current) return;
+            if (!current && !cancelRetry) return;
+            cancelRetry?.();
             // Cancelling is not failing (beta spec, data.md, E3): the bump stops the retry chain
             // too, and the source goes back to the state its last request settled in — the late
             // answer discarded. error() is left as it was. The shared request is left, and aborted
@@ -434,6 +453,7 @@ export function resource<T>(
         dispose(): void {
             if (disposed) return;
             disposed = true;
+            cancelRetry?.();
             // It invalidates the retries waiting in the backoff too: without the bump, the chain
             // would start fetching again after the dispose.
             fetchGeneration++;

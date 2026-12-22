@@ -2,7 +2,7 @@
 // Only DATA repetition is summarised — the rows the runtime marks — and a run of controls sharing a
 // role is kept whole: the prototype's role-based rule hid toolbar buttons until it was narrowed.
 
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { outlineOf, selectorOf } from '../src/debug/outline';
 import { eachRow } from '../src/renderer/helpers';
 import { generatedId, isGeneratedId } from '../src/utils/generated-id';
@@ -21,6 +21,19 @@ function page(html: string): HTMLElement {
 const rows = (n: number) => Array.from({ length: n }, (_, i) => `<li data-pdx-item><a href="/c/${i}">Customer ${i}</a></li>`).join('');
 
 describe('the outline rules', () => {
+    it('does not inspect nested controls in summarised rows with visible text', () => {
+        const root = page('<ul>' + Array.from({ length: 10 }, (_, n) =>
+            `<li data-pdx-item>Row ${n}<button aria-label="Open ${n}">Open</button></li>`).join('') + '</ul>');
+        const last = root.querySelector('li:last-child button')!;
+        const read = vi.spyOn(last, 'getAttribute');
+        expect(outlineOf(root)).toContain('8 more listitem');
+        expect(read).not.toHaveBeenCalledWith('aria-label');
+        last.parentElement!.parentElement!.prepend(last.parentElement!);
+        expect(outlineOf(root)).toContain('Open 9');
+        last.parentElement!.hidden = true;
+        expect(outlineOf(root)).toContain('7 more listitem');
+    });
+
     it('data repetition above maxItems: two samples, then the count line with the next refs', () => {
         const out = outlineOf(page(`<ul data-test="list">${rows(8)}</ul>`), { maxItems: 5 });
         expect(out).toContain('link "Customer 0"');

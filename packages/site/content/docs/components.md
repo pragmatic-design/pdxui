@@ -213,6 +213,11 @@ the type. You read them in the template as normal values:
     <span class="role">{{ role }}</span>
   </div>
 </template>
+<script>
+@prop name: string = 'Anonymous';
+@prop role: string = '';
+@prop verified: boolean = false;
+</script>
 ```
 
 From the outside: `<app-user-card name="Ada" role="Engineer" verified>`.
@@ -370,7 +375,12 @@ That function is the only way to dispatch: there is no `$emit`. The consumer lis
 component, like any DOM event:
 
 ```pdx
-<app-user-card @selected="onSelect" />
+<template>
+  <app-user-card @selected="onSelect" />
+</template>
+<script>
+function onSelect(event: CustomEvent) { console.log(event.detail); }
+</script>
 ```
 
 **The event stays on the component.** It does not bubble, so a `<section @selected>` around the card
@@ -422,7 +432,13 @@ dispatches that `change` itself. So a field that saves when the user is done lis
 and reads the host:
 
 ```pdx
-<pdx-input ::value="name" @change="e => save(e.currentTarget.value)" />
+<template>
+  <pdx-input ::value="name" @change="e => save(e.currentTarget.value)" />
+</template>
+<script>
+let name = $signal('');
+function save(value: string) { localStorage.setItem('name', value); }
+</script>
 ```
 
 `::value.lazy="name"` writes the signal on that `change` instead of on every keystroke.
@@ -496,9 +512,14 @@ parent provides and the component renders where it wants, with the values it cho
 The parent writes it inside the component's tag, naming the parameters:
 
 ```pdx
-<app-user-list :items="users">
-  @snippet row(u, i) { <span>{{ i + 1 }}. {{ u.name }}</span> }
-</app-user-list>
+<template>
+  <app-user-list :items="users">
+    @snippet row(u, i) { <span>{{ i + 1 }}. {{ u.name }}</span> }
+  </app-user-list>
+</template>
+<script>
+const users = [{ id: 1, name: 'Ada' }];
+</script>
 ```
 
 A snippet is a function the component calls, not content projected into it: one rendered inside an
@@ -523,9 +544,15 @@ reference lists: `pdx-select`'s `item(option, index)` and `selected(option)`, `p
 `item(item)` for `pdx-menu`, `pdx-dropdown-menu` and `pdx-context-menu`:
 
 ```pdx
-<pdx-select :options="countries" ::value="country">
-  @snippet item(o, i) { <span>{{ o.label }}</span> <small>{{ o.value }}</small> }
-</pdx-select>
+<template>
+  <pdx-select :options="countries" ::value="country">
+    @snippet item(o, i) { <span>{{ o.label }}</span> <small>{{ o.value }}</small> }
+  </pdx-select>
+</template>
+<script>
+const countries = [{ label: 'Italy', value: 'IT' }, { label: 'France', value: 'FR' }];
+let country = $signal('IT');
+</script>
 ```
 
 So do the lists and the navigation (#595): `pdx-list`'s `item(item, index)` and `empty()`,
@@ -556,17 +583,29 @@ column's filter and closes it. The three draw nothing for a column to leave it t
 grid's `DataGrid`, and `empty()` replaces the empty state.
 
 ```pdx
-<pdx-data-grid :columns="columns" :data="orders">
-  @snippet cell(row, column) {
-    @if (column.field === 'customer') { <a :href="'/customers/' + row.customerId">{{ row.customer }}</a> }
-  }
-</pdx-data-grid>
+<template>
+  <pdx-data-grid :columns="columns" :data="orders">
+    @snippet cell(row, column) {
+      @if (column.field === 'customer') { <a :href="'/customers/' + row.customerId">{{ row.customer }}</a> }
+    }
+  </pdx-data-grid>
+</template>
+<script>
+const columns = [{ field: 'customer', label: 'Customer' }];
+const orders = [{ id: 1, customerId: 7, customer: 'Ada' }];
+</script>
 ```
 
 ```pdx
-<pdx-pagination :total="total" :page-size="20" :page="page">
-  @snippet item(p, active) { <b :class="{ current: active }">{{ p }}</b> }
-</pdx-pagination>
+<template>
+  <pdx-pagination :total="total" :page-size="20" :page="page">
+    @snippet item(p, active) { <b :class="{ current: active }">{{ p }}</b> }
+  </pdx-pagination>
+</template>
+<script>
+const total = 120;
+let page = $signal(1);
+</script>
 ```
 
 A snippet's parameter is the **app's own item** (#651): the library's lists, menus, trees and the data

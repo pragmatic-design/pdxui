@@ -77,10 +77,10 @@ describe('a typed @fetch in the template', () => {
     it('the example data.md teaches is clean', () => {
         // The page's own lines, so the documentation cannot teach code the editor marks red.
         const page = readFileSync(join(ROOT, 'packages/site/content/docs/data.md'), 'utf-8').replace(/\r\n/g, '\n');
-        const block = /```pdx\n(@if \(users\.state\(\) === 'pending'[\s\S]*?)```/.exec(page);
+        const block = /```pdx\n<template>\n( +@if \(users\.state\(\) === 'pending'[\s\S]*?)<\/template>\n<script>\n([\s\S]*?)<\/script>\n```/.exec(page);
         expect(block, 'the @fetch example is no longer in data.md').not.toBeNull();
-        const script = "interface User { id: number; name: string }\n@fetch users: 'GET /api/users' as User[];\n";
-        expect(diagnose(script, block![1])).toEqual([]);
+        expect(block![2]).toContain("@fetch users: 'GET /api/users' as User[];");
+        expect(diagnose(block![2], block![1])).toEqual([]);
     });
 });
 

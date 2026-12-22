@@ -322,14 +322,24 @@ export class StaticTree {
                     lastIn.set(group, { v: kid.v, at: inGroup });
                 } else {
                     from = prev === null ? step(top ? 'r.at' : `${expr}.firstChild`, i) : step(prev, i - prevAt);
+                    // HTML parsers group direct table rows in an implicit tbody.
+                    if (n.tag === 'table' && kid.tag === 'tr') {
+                        const first = n.kids.findIndex(child => child.tag === 'tr');
+                        const base = step(`${expr}.firstChild`, first);
+                        from = step(`(${base}?.localName==="tbody"?${base}.firstChild:${base})`, i - first);
+                    }
                 }
                 let value = from;
                 if (kid.kind === 'element') {
                     imports.add('checkNode');
                     value = `checkNode(${from},${jsString(kid.svg ? kid.tag! : kid.tag!.toLowerCase())})`;
                 } else if (kid.kind === 'anchor' && kid.text) {
-                    imports.add('partText');
-                    value = `partText(${from})`;
+                    if (n.tag === 'textarea' && n.kids.length === 1) {
+                        value = `(${expr}.firstChild??${expr}.appendChild(${expr}.ownerDocument.createTextNode("")))`;
+                    } else {
+                        imports.add('partText');
+                        value = `partText(${from})`;
+                    }
                 }
                 decls.push(`const ${kid.v}=${value};`);
                 prev = kid.v;

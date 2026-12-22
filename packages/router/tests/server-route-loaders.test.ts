@@ -7,6 +7,7 @@ import { html, component } from '@pdxui/core';
 import { renderToString } from '@pdxui/core/server';
 
 const calls: unknown[] = [];
+let groupVersion = 0;
 
 (globalThis as Record<string, unknown>).__pdx_route_table = {
     routes: [
@@ -22,6 +23,12 @@ const calls: unknown[] = [];
         { path: '/broken', tag: 'sl-ticket', loader: async () => { throw new Error('the database is down'); } },
         { path: '/dated', tag: 'sl-ticket', loader: async () => ({ when: new Date(0) }) },
         { path: '/callable', tag: 'sl-ticket', loader: async () => ({ open: () => {} }) },
+        { path: '/lists/:id', tag: 'sl-ticket', hasOutlet: true, loaderStaleTime: 30_000,
+            loader: async ({ params }: { params: { id: string } }) => params.id },
+        { path: '/lists/:id/notes', tag: 'sl-ticket', loaderStaleTime: 30_000,
+            loader: async () => 'notes ' + loaderData('/lists/:id') },
+        { path: '/groups/:id', tag: 'sl-ticket', hasOutlet: true, loader: async () => ++groupVersion },
+        { path: '/groups/:id/notes', tag: 'sl-ticket', loader: async () => 'notes ' + loaderData('/groups/:id') },
         { path: '/fresh', tag: 'sl-ticket', loaderStaleTime: 30_000, loader: async () => ({ title: 'kept', tags: ['a'], none: null }) },
     ],
 };
@@ -51,6 +58,19 @@ describe('a route\'s loaders on the server', () => {
     it('a redirect() or a notFound() leaves the route out, and says which', async () => {
         expect(await serverRoute('/moved')).toEqual({ path: '/moved', route: null, skipped: 'loader-redirect' });
         expect(await serverRoute('/gone')).toEqual({ path: '/gone', route: null, skipped: 'loader-not-found' });
+    });
+
+    it('carries the target parent and child together, also on the next generated page', async () => {
+        for (const id of ['7', '8']) {
+            const route = await serverRoute('/lists/' + id + '/notes');
+            expect(route.data?.map(entry => entry.value)).toEqual([id, 'notes ' + id]);
+        }
+    });
+
+    it('refreshes a stale parent before generating its previously uncached child', async () => {
+        await serverRoute('/groups/1');
+        const result = await serverRoute('/groups/1/notes');
+        expect(result.data?.map(entry => entry.value)).toEqual([2, 'notes 2']);
     });
 
     it('hands back each level\'s result, under its identity and staleTime, for the page to carry', async () => {

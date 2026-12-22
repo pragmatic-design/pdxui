@@ -117,9 +117,11 @@ export function boundNameFix(source: string, w: ValidationWarning): FixProposal 
  * PDX_UNDECLARED_REF: the misspelt read → the one declared name near it, at the place
  * the finding points to. Another read of the same name is found and fixed on `--fix`'s next round.
  */
-export function undeclaredRefFix(source: string, w: ValidationWarning): FixProposal | undefined {
+export function undeclaredRefFix(source: string, w: ValidationWarning, starts?: number[]): FixProposal | undefined {
+    if (!w.suggestion) return undefined;
     const name = /^'([\w$]+)'/.exec(w.message)?.[1];
-    const start = at(source, w);
+    const base = w.line === undefined ? undefined : starts?.[w.line - 1];
+    const start = base !== undefined && w.column !== undefined ? base + w.column - 1 : at(source, w);
     if (!name || !w.suggestion || start === undefined || source.slice(start, start + name.length) !== name) return undefined;
     return { title: `Rename ${name} to ${w.suggestion}`, edits: [{ start, end: start + name.length, newText: w.suggestion }] };
 }

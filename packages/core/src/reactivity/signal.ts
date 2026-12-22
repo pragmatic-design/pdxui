@@ -91,6 +91,24 @@ export function currentErrorRoute(): { taken: boolean; owner: unknown } {
     return { taken: (resolveRoute(route) ?? getTopErrorHandler()) !== null, owner: route };
 }
 
+/** Capture the current component or boundary before yielding to a later task. */
+export function deferredOwner() {
+    const route = errorHandlerStack.at(-1) ?? (currentEffect as { __pdx_errh?: ErrorRoute } | null)?.__pdx_errh;
+    const scope = currentScope();
+    return {
+        run<T>(fn: () => T): T {
+            if (route) errorHandlerStack.push(route);
+            try { return scope ? runInScope(scope, fn) : fn(); }
+            finally { if (route) errorHandlerStack.pop(); }
+        },
+        fail(error: unknown): void {
+            const handler = resolveRoute(route);
+            if (handler) handler(error);
+            else dispatchGlobalError(error, { source: 'async', ...ownerContext(route) });
+        },
+    };
+}
+
 /** Get the top error handler (if any). Used by safeHandler to try local boundaries first. */
 export function getTopErrorHandler(): ErrorHandler | null {
     return errorHandlerStack.length > 0 ? resolveRoute(errorHandlerStack[errorHandlerStack.length - 1]) : null;
@@ -285,21 +303,38 @@ export function collectDisposers<T>(fn: () => T): [T, Dispose] {
     currentOwner = scope;
     try {
         return [fn(), disposerOf(scope)];
+    } catch (error) {
+        try { disposerOf(scope)(); }
+        catch (cleanup) { throw new AggregateError([error, cleanup], 'Scope setup and cleanup failed', { cause: cleanup }); }
+        throw error;
     } finally {
         currentOwner = prev;
     }
 }
 
+/** Run every cleanup exactly once, then surface failures to the owner. */
+export function drainCleanups(callbacks: Dispose[]): void {
+    let failures: unknown[] | undefined;
+    for (let i = 0; i < callbacks.length; i++) {
+        try { callbacks[i](); }
+        catch (error) { (failures ??= []).push(error); }
+    }
+    callbacks.length = 0;
+    if (failures) throw failures.length === 1 ? failures[0] : new AggregateError(failures, 'Cleanup failures');
+}
+
 /** The idempotent Dispose of `scope`: what it holds torn down. */
 function disposerOf(scope: OwnerScope): Dispose {
     const owned = scope.disposers;
+    let disposed = false;
     return () => {
+        if (disposed) return;
+        disposed = true;
         // Disposed while suspended — a frozen page destroyed: nothing is held any more.
         if (scope.suspended) { scope.suspended = false; suspendedCount--; }
         scope.parked = null;
-        if (scope.hooks !== 0) removeHooksOf(scope);
-        for (let i = 0; i < owned.length; i++) owned[i]();
-        owned.length = 0;
+        if (scope.hooks !== 0) hookRegistry?.remove(scope);
+        drainCleanups(owned);
     };
 }
 
@@ -382,7 +417,19 @@ interface SuspensionHook {
     readonly suspend: () => void;
     readonly resume: () => void;
 }
-const suspensionHooks = new Set<SuspensionHook>();
+// A transition visits only hooks in its subtree. Registration and removal cost O(depth).
+// Apps with no timers, polling or other suspension hooks need only the
+// effect parking path. Install the registry when the first hook is bound.
+let hookRegistry: { remove: typeof removeHooksOf; transition: typeof hooksBeforeTransition } | undefined;
+const suspensionHooks = new WeakMap<OwnerScope, Set<SuspensionHook>>();
+
+function removeHook(hook: SuspensionHook): void {
+    if (!suspensionHooks.get(hook.scope)?.delete(hook)) return;
+    hook.scope.hooks--;
+    for (let ancestor = hook.scope.parent; ancestor; ancestor = ancestor.parent) {
+        suspensionHooks.get(ancestor)?.delete(hook);
+    }
+}
 
 /**
  * Pause and resume with `scope`: `suspend` runs when the scope (or one above it) is suspended,
@@ -391,31 +438,32 @@ const suspensionHooks = new Set<SuspensionHook>();
  * or by the returned function. Registered while the scope is suspended, `suspend` runs at once.
  */
 export function onScopeSuspension(scope: OwnerScope, suspend: () => void, resume: () => void): Dispose {
+    hookRegistry ??= { remove: removeHooksOf, transition: hooksBeforeTransition };
     const hook: SuspensionHook = { scope, suspend, resume };
-    suspensionHooks.add(hook);
+    for (let owner: OwnerScope | null = scope; owner; owner = owner.parent) {
+        let hooks = suspensionHooks.get(owner);
+        if (!hooks) suspensionHooks.set(owner, hooks = new Set());
+        hooks.add(hook);
+    }
     scope.hooks++;
-    if (isScopeSuspended(scope)) suspend();
-    return () => { if (suspensionHooks.delete(hook)) scope.hooks--; };
+    if (isScopeSuspended(scope)) {
+        try { suspend(); } catch (error) { removeHook(hook); throw error; }
+    }
+    return () => removeHook(hook);
 }
 
 /** Remove the hooks registered on a scope being disposed. */
 function removeHooksOf(scope: OwnerScope): void {
-    for (const hook of suspensionHooks) if (hook.scope === scope) suspensionHooks.delete(hook);
-    scope.hooks = 0;
+    const hooks = suspensionHooks.get(scope);
+    if (hooks) for (const hook of hooks) if (hook.scope === scope) removeHook(hook);
 }
 
-/** The hooks whose scope is running now, before a scope changes state. */
-function runningHooks(): SuspensionHook[] {
-    const out: SuspensionHook[] = [];
-    for (const hook of suspensionHooks) if (!isScopeSuspended(hook.scope)) out.push(hook);
-    return out;
-}
-
-/** The hooks whose scope is held now. */
-function heldHooks(): SuspensionHook[] {
-    const out: SuspensionHook[] = [];
-    for (const hook of suspensionHooks) if (isScopeSuspended(hook.scope)) out.push(hook);
-    return out;
+function hooksBeforeTransition(scope: OwnerScope, held: boolean): Dispose | undefined {
+    const hooks = suspensionHooks.get(scope);
+    if (!hooks) return;
+    const pending = Array.from(hooks).filter(hook => isScopeSuspended(hook.scope) === held);
+    return () => drainCleanups(pending.filter(hook => isScopeSuspended(hook.scope) !== held)
+        .map(hook => held ? hook.resume : hook.suspend));
 }
 
 /**
@@ -424,10 +472,10 @@ function heldHooks(): SuspensionHook[] {
  */
 export function suspendScope(scope: OwnerScope): void {
     if (scope.suspended) return;
-    const running = suspensionHooks.size === 0 ? [] : runningHooks();
+    const notify = hookRegistry?.transition(scope, false);
     scope.suspended = true;
     suspendedCount++;
-    for (const hook of running) if (isScopeSuspended(hook.scope)) hook.suspend();
+    notify?.();
 }
 
 /**
@@ -436,7 +484,7 @@ export function suspendScope(scope: OwnerScope): void {
  */
 export function resumeScope(scope: OwnerScope): void {
     if (!scope.suspended) return;
-    const held = suspensionHooks.size === 0 ? [] : heldHooks();
+    const notify = hookRegistry?.transition(scope, true);
     scope.suspended = false;
     suspendedCount--;
     const parked = scope.parked;
@@ -448,7 +496,7 @@ export function resumeScope(scope: OwnerScope): void {
         if (batchDepth === 0) flush();
     }
     // After the parked effects: a source refreshed on resume sees the request they started.
-    for (const hook of held) if (!isScopeSuspended(hook.scope)) hook.resume();
+    notify?.();
 }
 
 // --- Untracked ---
@@ -702,7 +750,11 @@ export function computed<T>(fn: () => T, options?: ComputedOptions<T>): Readonly
         currentComputedReads = null;
         _insideComputed = true;
         try { cached = fn(); dirty = disposed; initialized = true; }
-        finally {
+        catch (error) {
+            // A failed read must be able to notify again on the next source change.
+            dirtyEpoch = -1;
+            throw error;
+        } finally {
             currentEffect = prev; currentTracker = prevTracker; _insideComputed = prevInsideComputed;
             currentComputedReads = prevComputedReads;
             // Deps read only conditionally last time stop notifying this computed.
@@ -720,7 +772,12 @@ export function computed<T>(fn: () => T, options?: ComputedOptions<T>): Readonly
             if (equals && initialized) {
                 // Eagerly recompute to check equality before notifying downstream
                 const oldCached = cached;
-                recompute();
+                try { recompute(); }
+                catch (error) {
+                    if (!subscribers.size) throw error;
+                    notifySet(subscribers);
+                    return;
+                }
                 // Same value: no one is told, and the value readers hold stays the value. Kept as the
                 // NEW copy, a reader that runs for another source would read an object `equals`
                 // calls the same and `Object.is` does not — pdx-data-grid redrew its body for it.
@@ -827,7 +884,7 @@ export interface EffectOptions {
  * a computed written the long way round.
  */
 export function effect(fn: () => void | (() => void), options?: EffectOptions): Dispose {
-    let cleanups: (() => void)[] = [];
+    const cleanups: (() => void)[] = [];
     let disposed = false;
     // The sources this effect reads, kept between runs (#116): `tracker`, declared once `run` exists.
     /** The computeds the last run read, with their values: what a «maybe» is checked against. */
@@ -844,8 +901,7 @@ export function effect(fn: () => void | (() => void), options?: EffectOptions): 
 
     const run = () => {
         if (disposed) return;
-        for (let i = 0; i < cleanups.length; i++) cleanups[i]();
-        cleanups = [];
+        if (cleanups.length) drainCleanups(cleanups);
 
         // Its subscriptions are kept and updated as it reads, not dropped and re-taken (#116).
         // While it runs, a source it has not read yet in this run does not schedule it — as when
@@ -899,17 +955,20 @@ export function effect(fn: () => void | (() => void), options?: EffectOptions): 
         if (currentOwner === rowRunsScope && currentEffect === null) { rowRuns.push(run); rowRun = true; }
         else rowRunsNested = true;
     }
-    run();
-
     const dispose: Dispose = () => {
         if (disposed) return;
         disposed = true;
         if (DEV && inspected) unregisterEffect(inspected.id);
-        for (let i = 0; i < cleanups.length; i++) cleanups[i]();
-        cleanups = [];
         for (let i = 0; i < tracker.deps.length; i++) tracker.deps[i].delete(run);
         tracker.deps.length = 0;
+        drainCleanups(cleanups);
     };
+    try { run(); }
+    catch (error) {
+        try { dispose(); }
+        catch (cleanup) { throw new AggregateError([error, cleanup], 'Effect setup and cleanup failed', { cause: cleanup }); }
+        throw error;
+    }
     // Inert (#1237): its first run read no source and left no cleanup, so nothing can run it again and
     // nothing is left to dispose. It is not registered with its scope — a binding of a plain value,
     // written once, holds no scope. An inspected effect keeps its entry, which the inspector lists.
@@ -919,7 +978,7 @@ export function effect(fn: () => void | (() => void), options?: EffectOptions): 
     }
     // Register with the enclosing ownership scope so removed subtrees dispose
     // their effects (idempotent — safe even if also disposed explicitly).
-    if (currentOwner) currentOwner.disposers.push(dispose);
+    currentScope()?.disposers.push(dispose);
     return dispose;
 }
 

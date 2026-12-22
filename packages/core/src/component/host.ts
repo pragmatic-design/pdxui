@@ -11,6 +11,7 @@
 //   }
 
 import { eventListenerFor } from '../renderer/template';
+import { listenHydrated } from '../hydrate/mode';
 import { DEV } from '../utils/env';
 
 /**
@@ -49,14 +50,27 @@ export function bindHost(
     ctx: unknown,
     track: (fn: () => void | (() => void)) => unknown,
 ): void {
+    bindHostAttributes(el, host, ctx, track, (key, value) => {
+        const fn = value as (ctx: unknown, event: Event) => unknown;
+        const { type, listener, options } = eventListenerFor(key.slice(1), (e) => { fn(ctx, e); });
+        track(() => {
+            const bound = listenHydrated(el, type, listener, options);
+            return () => el.removeEventListener(type, bound, options);
+        });
+    });
+}
+
+/** Compiler entry for hosts with only attributes and variant axes. */
+export function bindHostAttributes(
+    el: HTMLElement,
+    host: HostBindings,
+    ctx: unknown,
+    track: (fn: () => void | (() => void)) => unknown,
+    onEvent?: (key: string, value: HostValue) => void,
+): void {
     for (const [key, value] of Object.entries(host)) {
         if (key.startsWith('@')) {
-            const fn = value as (ctx: unknown, event: Event) => unknown;
-            const { type, listener, options } = eventListenerFor(key.slice(1), (e) => { fn(ctx, e); });
-            track(() => {
-                el.addEventListener(type, listener, options);
-                return () => el.removeEventListener(type, listener, options);
-            });
+            onEvent?.(key, value);
         } else if (key.startsWith(':')) {
             const name = key.slice(1);
             if (typeof value === 'object') {

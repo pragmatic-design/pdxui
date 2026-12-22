@@ -14,6 +14,23 @@ function fakeJwt(claims: Record<string, unknown>): string {
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe('isAuthenticated is reactive to expiry', () => {
+    it('changes when only the token expiration changes', () => {
+        vi.useFakeTimers();
+        const store = createAuthStore({ decodeUser: c => c.sub });
+        for (const seconds of [-60, 60, -60]) {
+            store.setTokens({ access: fakeJwt({ sub: 'same', exp: Date.now() / 1000 + seconds }) });
+            expect(store.isAuthenticated()).toBe(seconds > 0);
+        }
+    });
+
+    it('preserves Request headers unless init overrides them', async () => {
+        vi.stubGlobal('fetch', async (input: Request, init: RequestInit) =>
+            new Response(null, { headers: new Request(input, init).headers }));
+        const req = new Request('https://example.test/', { headers: { 'X-Example': 'old' } });
+        const store = createAuthStore();
+        expect((await store.authFetch(req)).headers.get('X-Example')).toBe('old');
+        expect((await store.authFetch(req, { headers: { 'X-Example': 'new' } })).headers.get('X-Example')).toBe('new');
+    });
     it('flips to false when the token expires', async () => {
         vi.useFakeTimers();
         const exp = Math.floor(Date.now() / 1000) + 2; // expires in 2s
@@ -30,6 +47,40 @@ describe('isAuthenticated is reactive to expiry', () => {
         store.setTokens({ access: fakeJwt({ sub: 'u1' }) });
         expect(store.isAuthenticated()).toBe(true);
     });
+});
+
+it('keeps tokens in memory when the storage API is absent during static rendering', () => {
+    vi.stubGlobal('localStorage', undefined);
+    const store = createAuthStore({ storageKey: 'session' });
+    const access = fakeJwt({ sub: 'server' });
+    store.setTokens({ access });
+    expect(store.getToken()).toBe(access);
+    store.clear();
+    expect(store.getToken()).toBeNull();
+});
+
+it('requires explicit consent for memory-only sign-in and reports incomplete logout', () => {
+    const old = fakeJwt({ sub: 'old' });
+    const next = fakeJwt({ sub: 'next' });
+    const storageKey = 'session';
+    vi.stubGlobal('localStorage', {
+        getItem: () => JSON.stringify({ access: old }),
+        setItem: () => { throw Error('quota'); },
+        removeItem: () => { throw Error('denied'); },
+    });
+    const store = createAuthStore({ storageKey });
+    expect(() => store.setTokens({ access: next })).toThrow('quota');
+    expect(store.getToken()).toBe(old);
+    expect(() => store.clear()).toThrow('denied');
+    expect(store.isAuthenticated()).toBe(false);
+    const onStorageError = vi.fn();
+    const reopened = createAuthStore({ storageKey, onStorageError });
+    expect(reopened.getToken()).toBe(old);
+    reopened.setTokens({ access: next });
+    expect(reopened.getToken()).toBe(next);
+    reopened.clear();
+    expect(reopened.getToken()).toBeNull();
+    expect(onStorageError.mock.calls.map(args => args[1])).toEqual(['set', 'clear']);
 });
 
 describe('authFetch — the Bearer only goes to trusted origins', () => {

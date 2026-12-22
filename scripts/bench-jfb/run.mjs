@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // pnpm bench:jfb [--with vanillajs svelte …] [--runs N] [--only 01_,07_] [--port 8080]
-//                [--chrome <path>] [--headless] [--json <file>]
+//                [--chrome <path>] [--headless] [--json <file>] [--runner puppeteer|playwright]
+// The upstream Playwright driver traces a different interval. Compare runs with the same driver.
 //
 // Runs js-framework-benchmark with PDX and the reference frameworks in ONE run, and prints a markdown
 // table of the medians with their ratio to vanillajs. Totals vary between runs on the same machine, so
@@ -43,7 +44,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { combineRuns, readRun, toMarkdown } from './summarize.mjs';
 import { measureSelect10k, select10kMarkdown } from './select10k.mjs';
-import { collectRuns, jfbInvocations, runsTitle } from './runs.mjs';
+import { collectRuns, jfbCommands, runsTitle } from './runs.mjs';
 
 const JFB_REPO = 'https://github.com/krausest/js-framework-benchmark.git';
 // The commit the procedure was first run against by hand (2026-10-10). Moving it is a change to
@@ -56,7 +57,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 
 function parseArgs(argv) {
-    const options = { with: DEFAULT_WITH, runs: 1, only: [], port: 8080, chrome: null, headless: false, json: null };
+    const options = { with: DEFAULT_WITH, runs: 1, only: [], port: 8080, chrome: null, headless: false, json: null, runner: 'puppeteer' };
     for (let i = 0; i < argv.length; i++) {
         const arg = argv[i];
         if (arg === '--with') {
@@ -69,6 +70,9 @@ function parseArgs(argv) {
             options.only = (argv[++i] ?? '').split(',').filter(Boolean);
         } else if (arg === '--port') {
             options.port = Number(argv[++i]);
+        } else if (arg === '--runner') {
+            options.runner = argv[++i];
+            if (!['puppeteer', 'playwright'].includes(options.runner)) throw new Error('--runner takes puppeteer or playwright');
         } else if (arg === '--chrome') {
             options.chrome = argv[++i];
         } else if (arg === '--headless') {
@@ -224,8 +228,9 @@ function portOpen(port) {
 async function startServer(jfb, port) {
     if (await portOpen(port)) throw new Error(`port ${port} is already in use: stop what listens there, or pass --port`);
     const server = join(jfb, 'server');
-    const tsx = join(server, 'node_modules', 'tsx', 'dist', 'cli.mjs');
-    const child = spawn(process.execPath, [tsx, 'index.ts'], {
+    // Load tsx in the server process. The CLI starts a second Node process that
+    // can keep the port open when Windows cannot enumerate a process tree.
+    const child = spawn(process.execPath, ['--import', 'tsx', 'index.ts'], {
         cwd: server, stdio: 'inherit', detached: !WIN, env: cloneEnv({ PORT: String(port) }),
     });
     for (let waited = 0; waited < 30_000; waited += 250) {
@@ -237,10 +242,10 @@ async function startServer(jfb, port) {
     throw new Error(`the benchmark server did not listen on ${port} within 30 s`);
 }
 
-/** Stops the server and every process it started: tsx runs the server in a child of its own. */
+/** Stop the listener we launched, including its process group on POSIX. */
 function stopServer(child) {
-    if (child.exitCode !== null) return;
-    if (WIN) spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
+    if (child.exitCode !== null || child.signalCode !== null) return;
+    if (WIN) child.kill();
     else process.kill(-child.pid, 'SIGTERM');
 }
 
@@ -276,17 +281,12 @@ async function main() {
     step('building PDX from this checkout');
     buildPdx(jfb);
 
-    step(`starting the benchmark server on ${options.port}`);
-    const server = await startServer(jfb, options.port);
-    let runs = [];
-    let failures = [];
-    let select10k = null;
-    try {
+    await withBenchmarkServer(jfb, options.port, async () => {
         step('checking that the PDX implementation is keyed');
         checkKeyed(webdriver, env, browserArgs);
         // Each completed run's medians on disk as it completes, beside the clone (#374).
         const saveDir = join(jfb, 'pdx-runs', new Date().toISOString().replace(/[:.]/g, '-'));
-        ({ runs, failures } = collectRuns({
+        const { runs, failures } = collectRuns({
             total: options.runs,
             saveDir,
             runOnce: (i) => {
@@ -295,32 +295,39 @@ async function main() {
                 rmSync(results, { recursive: true, force: true });
                 // Two invocations into one results folder: the four sub-millisecond benchmarks take more
                 // samples, and --count applies to every benchmark of an invocation (#736, runs.mjs).
-                for (const { benchmarks, count } of jfbInvocations(options.only)) {
-                    const args = ['dist/benchmarkRunner.js', ...browserArgs, '--framework', ...frameworks.map(f => `keyed/${f}`),
-                        '--benchmark', ...benchmarks, ...(count ? ['--count', String(count)] : [])];
+                for (const args of jfbCommands(options, browserArgs, frameworks)) {
                     run(process.execPath, args, webdriver, env);
                 }
                 const medians = readRun(results);
                 const missing = frameworks.filter(f => !medians[f]);
                 if (missing.length) throw new Error(`run ${i} has no results for ${missing.join(', ')}`);
-                return { medians, means: readRun(results, 'mean') };
+                return { medians, means: readRun(results, 'mean'), runner: options.runner };
             },
-        }));
+        });
         if (runs.length === 0) {
             throw new Error(`no run completed: ${failures.map(f => `run ${f.run}: ${f.message}`).join('; ')}`);
         }
-        step('selecting a row among 10,000 (not one of the benchmark\'s results)');
-        select10k = await measureSelect10k({ jfb, port: options.port, frameworks, chrome: options.chrome, headless: options.headless });
+        await finishComparison({ jfb, frameworks, runs, failures, options });
+    });
+}
+
+export async function withBenchmarkServer(jfb, port, work) {
+    step(`starting the benchmark server on ${port}`);
+    const server = await startServer(jfb, port);
+    try {
+        await work();
     } finally {
         step('stopping the benchmark server');
         stopServer(server);
-        if (!(await waitClosed(options.port))) {
-            console.error(`[bench:jfb] something still listens on port ${options.port} after the run`);
+        if (!(await waitClosed(port))) {
+            console.error(`[bench:jfb] something still listens on port ${port} after the run`);
             process.exitCode = 1;
         }
     }
+}
 
-    console.log(`\n## js-framework-benchmark, ${runsTitle(runs.length, options.runs)} (benchmark ${JFB_COMMIT.slice(0, 12)})\n`);
+export async function finishComparison({ jfb, frameworks, runs, failures, options }, measure = measureSelect10k) {
+    console.log(`\n## js-framework-benchmark, ${runsTitle(runs.length, options.runs)} (benchmark ${JFB_COMMIT.slice(0, 12)}, ${options.runner})\n`);
     const combined = combineRuns(runs.map(r => r.medians));
     console.log(toMarkdown(combined, frameworks));
     // A failed run is reported beside the table it is missing from, and the command fails: the table
@@ -334,15 +341,19 @@ async function main() {
         // The medians as before, at the top; the means beside them under `$means`, a key no framework
         // folder can have, so a reader of the medians alone is unchanged (#736).
         const means = combineRuns(runs.map(r => r.means));
-        writeFileSync(resolve(options.json), JSON.stringify({ ...combined, $means: means }, null, 2));
+        writeFileSync(resolve(options.json), JSON.stringify({ ...combined, $means: means, $runner: options.runner }, null, 2));
         console.log(`\n[bench:jfb] the combined medians, and the means under $means, are in ${resolve(options.json)}`);
     }
     // A local check, measured on the same builds after the runs, and kept apart from them (#117).
+    step('selecting a row among 10,000 (not one of the benchmark\'s results)');
+    const select10k = await measure({ jfb, port: options.port, frameworks, chrome: options.chrome, headless: options.headless, runner: options.runner });
     console.log('\n## Local check, not part of js-framework-benchmark\n');
     console.log(select10kMarkdown(select10k));
 }
 
-main().catch(error => {
-    console.error(`[bench:jfb] ${error.message ?? error}`);
-    process.exitCode = 1;
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+    main().catch(error => {
+        console.error(`[bench:jfb] ${error.message ?? error}`);
+        process.exitCode = 1;
+    });
+}

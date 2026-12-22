@@ -8,6 +8,9 @@ import { frameworkName, readRun, combineRuns, toMarkdown } from './summarize.mjs
 
 test('frameworkName drops the version and the keyed suffix', () => {
     assert.equal(frameworkName('pdx-v1.0.0-alpha.1-keyed'), 'pdx');
+    assert.equal(frameworkName('pdx-v1.0.0-beta.3-dev-keyed'), 'pdx');
+    assert.equal(frameworkName('react-hooks-v19.2.0-rc.2+build.4-keyed'), 'react-hooks');
+    assert.equal(frameworkName('example-v2-widget-keyed'), 'example-v2-widget');
     assert.equal(frameworkName('react-hooks-v19.2.0-keyed'), 'react-hooks');
     assert.equal(frameworkName('svelte-v5.42.1-keyed'), 'svelte');
     assert.equal(frameworkName('vanillajs-keyed'), 'vanillajs');

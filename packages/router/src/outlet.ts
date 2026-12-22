@@ -158,9 +158,10 @@ function autoInitRouter(): void {
  * `route.config.component()` only for a route the map does not know: one an app handed to
  * `createRouter` itself.
  */
-function elementFor(route: ResolvedRoute): HTMLElement {
-    const tag = routeConfigMap.get(route.config.path)?.tag;
-    return tag ? document.createElement(tag) : (route.config.component() as HTMLElement);
+function elementFor(route: ResolvedRoute, config: RegisteredRoute | undefined): HTMLElement {
+    const element = config?.tag ? document.createElement(config.tag) : route.config.component() as HTMLElement;
+    if (config?.keepAlive !== undefined && config.keepAlive !== false) element._keepAlive = true;
+    return element;
 }
 
 /** The routed element and every component inside it that registered an onBeforeLeave guard. */
@@ -194,9 +195,7 @@ async function checkBeforeLeave(element: HTMLElement): Promise<boolean | 'destro
 // ─── Transition Helpers ─────────────────────────────────────────────
 
 /** Animate exit on an element WITHOUT removing it from DOM (outlet manages removal). */
-function animateExit(el: HTMLElement, animation?: string): Promise<void> {
-    if (!animation) return Promise.resolve();
-
+function animateExit(el: HTMLElement, animation: string): Promise<void> {
     el.classList.add(`pdx-${animation}`, 'pdx-exit-from');
     void el.offsetHeight;  // force reflow
     el.classList.remove('pdx-exit-from');
@@ -204,16 +203,13 @@ function animateExit(el: HTMLElement, animation?: string): Promise<void> {
 
     return new Promise(resolve => {
         const handler = () => {
+            clearTimeout(timer);
             el.classList.remove(`pdx-${animation}`, 'pdx-exit-active');
             el.removeEventListener('transitionend', handler);
             resolve();
         };
-        el.addEventListener('transitionend', handler, { once: true });
-        // Fallback timeout in case transitionend doesn't fire (no transition defined)
-        setTimeout(() => {
-            el.classList.remove(`pdx-${animation}`, 'pdx-exit-active');
-            resolve();
-        }, 500);
+        el.addEventListener('transitionend', handler);
+        const timer = setTimeout(handler, 500);
     });
 }
 
@@ -221,23 +217,23 @@ function animateExit(el: HTMLElement, animation?: string): Promise<void> {
 export const routeParams = signal<Record<string, string>>({});
 
 class PdxRouterOutlet extends HTMLElement {
-    private _dispose: (() => void) | null = null;
-    private _previousRoute: ResolvedRoute | null = null;
+    #dispose: (() => void) | null = null;
+    #previousRoute: ResolvedRoute | null = null;
 
     /** The page this outlet is showing (the destroy-mode one; a kept page is in `_frozenPages`). */
-    private _activeElement: HTMLElement | null = null;
+    #activeElement: HTMLElement | null = null;
     /** The «Loading...» of a lazy page whose chunk is in flight, while it stands in for the page. */
-    private _placeholder: HTMLElement | null = null;
+    #placeholder: HTMLElement | null = null;
     /** The navigation's focus is owed to the page the placeholder stands in for. */
-    private _focusOnArrival = false;
+    #focusOnArrival = false;
     /** Keep-alive frozen pages of THIS outlet: path → { fragment, element, timeout }. */
-    private readonly _frozenPages = new Map<string, {
+    readonly #frozenPages = new Map<string, {
         fragment: DocumentFragment;
         element: HTMLElement;
         timeout?: ReturnType<typeof setTimeout>;
     }>();
     /** This outlet's active layout stack, outermost first. Only the root outlet builds one. */
-    private readonly _layoutStack: LayoutInstance[] = [];
+    readonly #layoutStack: LayoutInstance[] = [];
 
     /**
      * How many outlets are above this one. 0 = the root outlet.
@@ -247,7 +243,7 @@ class PdxRouterOutlet extends HTMLElement {
      * depths without being reconnected, and reading it per navigation would cost a DOM walk on
      * every route change.
      */
-    private _depth = 0;
+    #depth = 0;
 
     /**
      * Monotonic navigation generation: async work (a lazy import) from a superseded navigation must
@@ -257,7 +253,7 @@ class PdxRouterOutlet extends HTMLElement {
      * PARENT outlet had captured, and the parent's in-flight lazy import would be dropped as stale
      * when nothing about the parent had changed.
      */
-    private _navGen = 0;
+    #navGen = 0;
     /**
      * The route this outlet has COMMITTED to, written before anything is awaited.
      *
@@ -269,31 +265,31 @@ class PdxRouterOutlet extends HTMLElement {
      * Released back to the previous route on every exit that does NOT activate, so a refusal or a
      * pre-bootstrap call cannot leave the outlet believing it moved.
      */
-    private _claimedRoute: ResolvedRoute | null = null;
-    private _swipeDispose: (() => void) | null = null;
-    private _name: string = ''; // empty = main outlet
-    private _errorElement: HTMLElement | null = null;
+    #claimedRoute: ResolvedRoute | null = null;
+    #swipeDispose: (() => void) | null = null;
+    #name: string = ''; // empty = main outlet
+    #errorElement: HTMLElement | null = null;
     /** Bumped per view transition, so the end of an older one cannot strip a newer one's name. */
-    private _vtToken = 0;
+    #vtToken = 0;
     /** The before-navigate hook that asks the page's leave guards; the main outlet's only. */
-    private _leaveHookOff: (() => void) | null = null;
+    #leaveHookOff: (() => void) | null = null;
     /**
      * The page element the leave guards let go, and the destination they were asked about. A
      * route-level redirect (or a guard's redirect) runs the before-hooks again for the same
      * navigation, and asking twice would show "Unsaved changes" twice.
      */
-    private _leaveApproved: { el: HTMLElement; to: string } | null = null;
+    #leaveApproved: { el: HTMLElement; to: string } | null = null;
     /** The route path whose frozen page a guard answered 'destroy' for, applied when it is left. */
-    private _destroyOnLeave: string | null = null;
+    #destroyOnLeave: string | null = null;
 
     static get observedAttributes() { return ['name']; }
     attributeChangedCallback(attr: string, _old: string, val: string) {
-        if (attr === 'name') this._name = val ?? '';
+        if (attr === 'name') this.#name = val ?? '';
     }
 
     connectedCallback() {
-        this._name = this.getAttribute('name') ?? '';
-        this._depth = this._measureDepth();
+        this.#name = this.getAttribute('name') ?? '';
+        this.#depth = this.#measureDepth();
         this.style.display = 'block';
         // ⚠️ No view-transition-name here. An element with a view-transition-name is a STACKING
         // CONTEXT: set on connect and left there, every drawer or dialog declared inside a page
@@ -306,9 +302,9 @@ class PdxRouterOutlet extends HTMLElement {
         // Only the ROOT outlet boots the router, owns the layouts, the swipe, the leave hook, the
         // routeParams context and the error page. An outlet nested inside a page is a level of the
         // same navigation, not a second router: it renders its level and nothing else.
-        if (!this._name && this._depth === 0) {
+        if (!this.#name && this.#depth === 0) {
             // Main outlet: manages pages, layouts, swipe nav
-            this._setupSwipeNavigation();
+            this.#setupSwipeNavigation();
             queueMicrotask(() => {
                 autoInitRouter();
                 routerBootstrapped = true;
@@ -316,17 +312,17 @@ class PdxRouterOutlet extends HTMLElement {
                 // with no route table to resolve against. Resolve again now that there is
                 // one. A route that resolved during autoInitRouter's own navigation is
                 // caught by the same-path early return, so this never renders twice.
-                this._handleRouteChange(this._levelRoute(currentRoute()));
+                this.#handleRouteChange(this.#levelRoute(currentRoute()));
             });
             // Provide routeParams to all descendants via hierarchical Context Protocol, under its token
             provide(RouteParams, routeParams, this);
             // The page's leave guards are asked where onBeforeNavigate is: BEFORE the address is
             // written. Asked once the route has changed, the address bar would name the destination
             // while "Unsaved changes" is open, and a refusal would come back with a push.
-            this._leaveHookOff = onBeforeNavigate((from, to, hop) => this._askLeave(from, to, hop));
+            this.#leaveHookOff = onBeforeNavigate((from, to, hop) => this.#askLeave(from, to, hop));
         }
 
-        this._dispose = effect(() => {
+        this.#dispose = effect(() => {
             const route = currentRoute();
             // A failed navigation leaves `currentRoute()` at null, so TWO failures in a row are
             // one unchanged signal and, subscribed to the route alone, this effect would not re-run:
@@ -341,10 +337,10 @@ class PdxRouterOutlet extends HTMLElement {
             // onBeforeLeave twice for a single navigation. In the null state there is no route to
             // be inconsistent with.
             if (!route) { currentNavError(); currentNavErrorDepth(); currentPath(); }
-            if (this._name) {
-                this._handleNamedOutletChange(route);
+            if (this.#name) {
+                this.#handleNamedOutletChange(route);
             } else {
-                this._handleRouteChange(this._levelRoute(route));
+                this.#handleRouteChange(this.#levelRoute(route));
             }
         });
     }
@@ -356,7 +352,7 @@ class PdxRouterOutlet extends HTMLElement {
      * (`_handleNamedOutletChange`), not a level of the path, so a page inside one is still at the
      * depth of the outlet that page's route was matched at.
      */
-    private _measureDepth(): number {
+    #measureDepth(): number {
         let depth = 0;
         for (let el = this.parentElement; el; el = el.parentElement) {
             if (el.tagName === 'PDX-ROUTER-OUTLET' && !el.getAttribute('name')) depth++;
@@ -374,25 +370,25 @@ class PdxRouterOutlet extends HTMLElement {
      * route for the root outlet, so its existing same-path early return leaves the parent mounted.
      * That is the whole value of nesting, and it comes for free.
      */
-    private _levelRoute(route: ResolvedRoute | null): ResolvedRoute | null {
+    #levelRoute(route: ResolvedRoute | null): ResolvedRoute | null {
         if (!route) return null;
         const chain = route.chain ?? [route.config];
-        const config = chain[this._depth];
+        const config = chain[this.#depth];
         if (!config) return null;
         return config === route.config ? route : { ...route, path: config.path, config };
     }
 
     disconnectedCallback() {
-        this._dispose?.();
-        this._dispose = null;
-        this._leaveHookOff?.();
-        this._leaveHookOff = null;
-        this._swipeDispose?.();
-        this._swipeDispose = null;
-        for (const [, entry] of this._frozenPages) {
+        this.#dispose?.();
+        this.#dispose = null;
+        this.#leaveHookOff?.();
+        this.#leaveHookOff = null;
+        this.#swipeDispose?.();
+        this.#swipeDispose = null;
+        for (const [, entry] of this.#frozenPages) {
             if (entry.timeout) clearTimeout(entry.timeout);
         }
-        this._frozenPages.clear();
+        this.#frozenPages.clear();
     }
 
     /**
@@ -408,11 +404,11 @@ class PdxRouterOutlet extends HTMLElement {
      * promise here on every navigation would defer the resolution of pages with no guard at all,
      * and a page resolved a second time after it has mounted can lose what it rendered.
      */
-    private _askLeave(from: string, to: string, hop?: NavigationHop): boolean | Promise<boolean> {
+    #askLeave(from: string, to: string, hop?: NavigationHop): boolean | Promise<boolean> {
         if (from === to) return true;
-        const prevRoute = this._previousRoute;
+        const prevRoute = this.#previousRoute;
         if (!prevRoute) return true;
-        const el = this._activeElement || this._frozenPages.get(prevRoute.config.path)?.element;
+        const el = this.#activeElement || this.#frozenPages.get(prevRoute.config.path)?.element;
         if (!el || leaveGuarded(el).length === 0) return true;
 
         // The same navigation, on another hop of itself: asked once per GESTURE, not once per
@@ -424,36 +420,36 @@ class PdxRouterOutlet extends HTMLElement {
         // `location.pathname.endsWith(approved.to)` — holds only while the router leaves the
         // address on the source path through a redirect, which depends on whether the URL was
         // already written. `redirected` is a fact the router has and the address bar is not.
-        const approved = this._leaveApproved;
+        const approved = this.#leaveApproved;
         if (hop?.redirected && approved && approved.el === el) return true;
 
         return checkBeforeLeave(el).then((result) => {
             if (result === false) {
-                this._leaveApproved = null;
+                this.#leaveApproved = null;
                 return false;
             }
-            this._leaveApproved = { el, to };
-            this._destroyOnLeave = result === 'destroy' ? prevRoute.config.path : null;
+            this.#leaveApproved = { el, to };
+            this.#destroyOnLeave = result === 'destroy' ? prevRoute.config.path : null;
             return true;
         });
     }
 
-    private async _handleRouteChange(route: ResolvedRoute | null): Promise<void> {
-        const prevRoute = this._previousRoute;
+    async #handleRouteChange(route: ResolvedRoute | null): Promise<void> {
+        const prevRoute = this.#previousRoute;
 
         // Everything below this point may await, so the "am I already on this route?" question has
         // to be answered against a value written HERE, synchronously. `_previousRoute` is written
         // after the await and is therefore stale for anything that starts in between. Before the
         // first claim it is `_previousRoute`.
-        const claimed = this._claimedRoute ?? prevRoute;
-        this._claimedRoute = route;
+        const claimed = this.#claimedRoute ?? prevRoute;
+        this.#claimedRoute = route;
 
         // Same route, check param changes
         if (claimed && route && claimed.config.path === route.config.path) {
             if (JSON.stringify(claimed.params) !== JSON.stringify(route.params)) {
                 // Update provided routeParams signal (reactive, cascades to all descendants)
                 routeParams.set(route.params);
-                const el = this._activeElement || this._frozenPages.get(claimed.config.path)?.element;
+                const el = this.#activeElement || this.#frozenPages.get(claimed.config.path)?.element;
                 if (el) {
                     // The attributes follow the params, not only the event.
                     //
@@ -462,13 +458,13 @@ class PdxRouterOutlet extends HTMLElement {
                     // read 7 while `currentParams()` says 9. Rare on a flat route — you seldom
                     // look at a param twice on the same page — and constant with nested routes,
                     // where moving between siblings is the whole gesture.
-                    this._applyParams(el, route.params);
+                    this.#applyParams(el, route.params);
                     el.dispatchEvent(new CustomEvent('pdx-route-change', {
                         detail: route.params, bubbles: false,
                     }));
                 }
             }
-            this._previousRoute = route;
+            this.#previousRoute = route;
             return;
         }
 
@@ -476,7 +472,7 @@ class PdxRouterOutlet extends HTMLElement {
         //
         // AFTER the same-route return. As the first statement of this method, a second
         // notification for the route already being activated would invalidate that activation's
-        // own lazy import: the module arrives, finds `gen !== this._navGen`, removes its
+        // own lazy import: the module arrives, finds `gen !== this.#navGen`, removes its
         // placeholder and mounts nothing. The outlet stays empty for good, with no error and
         // nothing in the console.
         //
@@ -484,16 +480,16 @@ class PdxRouterOutlet extends HTMLElement {
         // flight, and a guard denial redirecting makes it certain: the router sets the path and the
         // route index either side of an await, so the target route is notified twice. A call that
         // returns above has started no activation and must therefore invalidate none.
-        const gen = ++this._navGen;
+        const gen = ++this.#navGen;
 
         // The page's leave guards were asked before the address moved (`_askLeave`), so a route
         // change reaching here was let through. What is left of their answer is 'destroy': the page
         // is deactivated as a page that is not kept. It is passed to `_deactivate`, not applied
         // here as `_destroyFrozen(path)`: before `_deactivate` there is no frozen entry yet, and the
         // page would then be frozen as if the guard had said `true`.
-        const destroyPrev = !!prevRoute && this._destroyOnLeave === prevRoute.config.path;
-        this._destroyOnLeave = null;
-        this._leaveApproved = null;
+        const destroyPrev = !!prevRoute && this.#destroyOnLeave === prevRoute.config.path;
+        this.#destroyOnLeave = null;
+        this.#leaveApproved = null;
 
         // Before the route table exists, NOTHING here is renderable — and that is true of a matched
         // route as much as of a null one. A null route is not "no such page" yet, only "not resolved
@@ -511,7 +507,7 @@ class PdxRouterOutlet extends HTMLElement {
             // SAME route the moment the table lands. Holding the claim would make that second call
             // take the same-route early return and leave the page blank forever — the failure the
             // comment above describes, from the other side.
-            this._claimedRoute = prevRoute;
+            this.#claimedRoute = prevRoute;
             return;
         }
 
@@ -521,18 +517,18 @@ class PdxRouterOutlet extends HTMLElement {
         // sets '404' and a refusal '403'. Read as a 404 it drew an error page and, through
         // `_focusActive`, let the start-up splash go before any page was there.
         if (!route && currentRoute() === null && currentNavError() === null) {
-            this._claimedRoute = prevRoute;
+            this.#claimedRoute = prevRoute;
             return;
         }
 
-        this._previousRoute = route;
+        this.#previousRoute = route;
         // Update provided routeParams signal for new route
         routeParams.set(route?.params ?? {});
         // The route a generated page holds, when the app hydrates (`hydrate.ts`).
-        const server = adoption.take?.(this, route, route ? routeConfigMap.get(route.config.path) : undefined, this._depth) ?? null;
+        const server = adoption.take?.(this, route, route ? routeConfigMap.get(route.config.path) : undefined, this.#depth) ?? null;
         if (!route) {
-            if (prevRoute) await this._deactivate(prevRoute.config.path, destroyPrev);
-            this._teardownLayouts(0);
+            if (prevRoute) await this.#deactivate(prevRoute.config.path, destroyPrev);
+            this.#teardownLayouts(0);
             // A nested outlet with no level of its own simply empties: `/tickets/1` under a parent
             // that expects a child is the parent alone, which is what a bare parent URL means —
             // not a 404.
@@ -543,52 +539,52 @@ class PdxRouterOutlet extends HTMLElement {
             // refused, the page stays. `currentNavErrorDepth()` is that level, and it is 0 for a
             // no-match 404 and for an error with nothing above it, which is the whole-page
             // behaviour of a flat route.
-            const erredHere = currentNavError() !== null && currentNavErrorDepth() === this._depth;
-            if (this._depth > 0 && !erredHere) return;
+            const erredHere = currentNavError() !== null && currentNavErrorDepth() === this.#depth;
+            if (this.#depth > 0 && !erredHere) return;
             // 403 (guard denied), 404 (no match, or notFound()), 500 (a loader failed) — the runtime
             // tells us which.
-            this._showErrorPage(currentNavError() ?? '404', location.pathname);
-            this._focusActive(); // error page self-announces via role="alert"
+            this.#showErrorPage(currentNavError() ?? '404', location.pathname);
+            this.#focusActive(); // error page self-announces via role="alert"
             return;
         }
 
         // A real route is taking over: the error page goes, whatever `activeElement`
         // happens to point at. Unconditional — an error page is reachable from a matched
         // route too (a guard denial), so `!prevRoute` is not the right condition.
-        this._clearErrorPage();
+        this.#clearErrorPage();
 
         // Clean up stale elements (e.g. 404 page from initial null route)
-        if (!prevRoute && this._activeElement) {
-            this._activeElement.remove();
-            this._activeElement = null;
+        if (!prevRoute && this.#activeElement) {
+            this.#activeElement.remove();
+            this.#activeElement = null;
         }
 
         // Layout diff: reuse common layouts, destroy/create divergent ones.
         // Layouts are the root outlet's: a nested level renders into its parent's page, and the
         // shell around that page was already built one level up.
         const newConfig = routeConfigMap.get(route.config.path);
-        const newLayouts = this._depth === 0 ? (newConfig?.layouts ?? []) : [];
-        if (!server) this._diffLayouts(newLayouts);
+        const newLayouts = this.#depth === 0 ? (newConfig?.layouts ?? []) : [];
+        if (!server) this.#diffLayouts(newLayouts);
 
         // Use View Transitions API for smooth cross-fade/slide (baseline 2024)
         const hasTransition = prevRoute && routeConfigMap.get(prevRoute.config.path)?.transition;
         if (server) {
-            this._layoutStack.push(...server.layouts);
-            this._activeElement = server.page;
-            this._applyParams(server.page, route.params);
+            this.#layoutStack.push(...server.layouts);
+            this.#activeElement = server.page;
+            this.#applyParams(server.page, route.params);
         } else if (hasTransition && 'startViewTransition' in document) {
-            this._withViewTransition(() => {
-                if (prevRoute) this._deactivateImmediate(prevRoute.config.path, destroyPrev);
-                this._activateImmediate(route);
+            this.#withViewTransition(() => {
+                if (prevRoute) this.#deactivateImmediate(prevRoute.config.path, destroyPrev);
+                this.#activateImmediate(route);
             });
         } else {
-            if (prevRoute) await this._deactivate(prevRoute.config.path, destroyPrev);
-            await this._activate(route);
+            if (prevRoute) await this.#deactivate(prevRoute.config.path, destroyPrev);
+            await this.#activate(route);
         }
 
         // A navigation started while this page activated — from its own onMount — owns the outlet now
         // (#1957): it moves the focus and announces its page, not this one.
-        if (gen !== this._navGen) return;
+        if (gen !== this.#navGen) return;
 
         // A11y: move focus to the new page and announce the navigation so
         // keyboard/screen-reader users aren't stranded on the previous focus (WCAG 2.4.3).
@@ -596,8 +592,8 @@ class PdxRouterOutlet extends HTMLElement {
         // Once per navigation, from the root: a nested level would move the focus a second time,
         // landing it on the child rather than on the page the user navigated to, and announce the
         // same title twice.
-        if (this._depth > 0) return;
-        this._focusActive();
+        if (this.#depth > 0) return;
+        this.#focusActive();
         announce(document.title || route.config.path);
     }
 
@@ -609,25 +605,25 @@ class PdxRouterOutlet extends HTMLElement {
      * removed whether `finished` fulfils or rejects (a skipped transition rejects), and only by the
      * transition that set it: a newer one started meanwhile keeps its name.
      */
-    private _withViewTransition(update: () => void): void {
-        const token = ++this._vtToken;
-        this.style.setProperty('view-transition-name', this._name ? `pdx-outlet-${this._name}` : 'pdx-page');
+    #withViewTransition(update: () => void): void {
+        const token = ++this.#vtToken;
+        this.style.setProperty('view-transition-name', this.#name ? `pdx-outlet-${this.#name}` : 'pdx-page');
         const transition = document.startViewTransition!(update);
         const clear = () => {
-            if (token === this._vtToken) this.style.removeProperty('view-transition-name');
+            if (token === this.#vtToken) this.style.removeProperty('view-transition-name');
         };
         if (transition?.finished) transition.finished.then(clear, clear);
         else clear();
     }
 
     /** Make the active page programmatically focusable and move focus to it. */
-    private _focusActive(): void {
-        const el = this._activeElement;
+    #focusActive(): void {
+        const el = this.#activeElement;
         if (!el || typeof el.focus !== 'function') return;
         // A lazy page still in flight: its placeholder is not the page. Focusing it would draw the
         // browser's focus ring round «Loading...» and lose the focus to <body> when the page
         // replaces it; the page takes it when it arrives instead.
-        if (el === this._placeholder) { this._focusOnArrival = true; return; }
+        if (el === this.#placeholder) { this.#focusOnArrival = true; return; }
         // The root outlet shows a page — or its refusal: either way the app has its first screen.
         firstPageShown();
         if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
@@ -644,60 +640,35 @@ class PdxRouterOutlet extends HTMLElement {
      * Deactivate without CSS animation (used when View Transitions API handles the visual).
      * `destroy`: a leave guard answered 'destroy', so a keep-alive page is not kept.
      */
-    private _deactivateImmediate(path: string, destroy = false): void {
+    #deactivateImmediate(path: string, destroy = false): void {
         const config = routeConfigMap.get(path);
         const isKeepAlive = !destroy && config?.keepAlive !== undefined && config.keepAlive !== false;
 
-        if (isKeepAlive && this._activeElement) {
+        if (isKeepAlive && this.#activeElement) {
             const fragment = document.createDocumentFragment();
-            this._activeElement._keepAlive = true;
-            fragment.appendChild(this._activeElement);
-            this._frozenPages.set(path, { fragment, element: this._activeElement });
-            this._activeElement = null;
-            this._boundFrozen();
+            this.#activeElement._keepAlive = true;
+            fragment.appendChild(this.#activeElement);
+            this.#frozenPages.set(path, { fragment, element: this.#activeElement });
+            this.#activeElement = null;
+            this.#boundFrozen();
             if (typeof config.keepAlive === 'number' && config.keepAlive > 0) {
-                const entry = this._frozenPages.get(path)!;
-                entry.timeout = setTimeout(() => this._destroyFrozen(path), config.keepAlive);
+                const entry = this.#frozenPages.get(path)!;
+                entry.timeout = setTimeout(() => this.#destroyFrozen(path), config.keepAlive);
             }
-        } else if (this._activeElement) {
-            discard(this._activeElement);
-            this._activeElement = null;
+        } else if (this.#activeElement) {
+            discard(this.#activeElement);
+            this.#activeElement = null;
         }
     }
 
-    /** `destroy`: a leave guard answered 'destroy', so a keep-alive page is not kept. */
-    private async _deactivate(path: string, destroy = false): Promise<void> {
-        const config = routeConfigMap.get(path);
-        const isKeepAlive = !destroy && config?.keepAlive !== undefined && config.keepAlive !== false;
-        const { exit: exitAnim } = resolveTransition(config?.transition);
-
-        if (isKeepAlive && this._activeElement) {
-            // Exit animation before freezing
-            if (exitAnim) await animateExit(this._activeElement, exitAnim);
-
-            // Freeze: move to DocumentFragment (disconnects from DOM)
-            const fragment = document.createDocumentFragment();
-            this._activeElement._keepAlive = true;
-            fragment.appendChild(this._activeElement);
-            this._frozenPages.set(path, { fragment, element: this._activeElement });
-            this._activeElement = null;
-            this._boundFrozen();
-
-            // Start auto-destroy timer if keepAlive has timeout
-            if (typeof config.keepAlive === 'number' && config.keepAlive > 0) {
-                const entry = this._frozenPages.get(path)!;
-                entry.timeout = setTimeout(() => {
-                    this._destroyFrozen(path);
-                }, config.keepAlive);
-            }
-        } else if (this._activeElement) {
-            // Exit animation before destroying
-            if (exitAnim) await animateExit(this._activeElement, exitAnim);
-
-            // Destroy: remove from DOM (full disconnectedCallback cleanup)
-            discard(this._activeElement);
-            this._activeElement = null;
-        }
+    /** After the optional exit animation, use the same freeze and disposal path
+     * as a view transition. A later navigation may have replaced the page. */
+    async #deactivate(path: string, destroy = false): Promise<void> {
+        const element = this.#activeElement;
+        if (!element) return;
+        const { exit } = resolveTransition(routeConfigMap.get(path)?.transition);
+        if (exit) await animateExit(element, exit);
+        if (element === this.#activeElement) this.#deactivateImmediate(path, destroy);
     }
 
     /**
@@ -705,18 +676,18 @@ class PdxRouterOutlet extends HTMLElement {
      * destroyed (#270). The map's insertion order is that order — a resumed page leaves it, and comes
      * back at the end when it is frozen again. `@page { keepAlive: n }` stays a timeout in ms.
      */
-    private _boundFrozen(): void {
+    #boundFrozen(): void {
         const raw = this.getAttribute('keep-alive-max');
         const asked = raw === null ? NaN : Number(raw);
         const max = Number.isInteger(asked) && asked >= 1 ? asked : DEFAULT_KEEP_ALIVE_MAX;
-        for (const path of this._frozenPages.keys()) {
-            if (this._frozenPages.size <= max) break;
-            this._destroyFrozen(path);
+        for (const path of this.#frozenPages.keys()) {
+            if (this.#frozenPages.size <= max) break;
+            this.#destroyFrozen(path);
         }
     }
 
-    private _destroyFrozen(path: string): void {
-        const entry = this._frozenPages.get(path);
+    #destroyFrozen(path: string): void {
+        const entry = this.#frozenPages.get(path);
         if (!entry) return;
         if (entry.timeout) clearTimeout(entry.timeout);
         // Set _keepAlive to false so disconnectedCallback does full cleanup (dispose effects/subs).
@@ -734,30 +705,19 @@ class PdxRouterOutlet extends HTMLElement {
         }
         (entry.element as { disconnectedCallback?: () => void }).disconnectedCallback?.();
         entry.element.remove();
-        this._frozenPages.delete(path);
+        this.#frozenPages.delete(path);
     }
 
-    /** Synchronous activate — no CSS animation. Used inside View Transition callback. */
-    private _activateImmediate(route: ResolvedRoute): void {
+    /** Resume or create a page synchronously, including inside a View Transition. */
+    #activateImmediate(route: ResolvedRoute): HTMLElement | undefined {
         const path = route.config.path;
-        const config = routeConfigMap.get(path);
-        const container = this._getPageContainer();
-
-        const frozen = this._frozenPages.get(path);
+        const frozen = this.#frozenPages.get(path);
         if (frozen) {
-            if (frozen.timeout) { clearTimeout(frozen.timeout); frozen.timeout = undefined; }
-            this._frozenPages.delete(path);
-            if (!this._connectActive(frozen.element, () => container.appendChild(frozen.element))) return;
-            this._applyParams(frozen.element, route.params);
-            return;
+            clearTimeout(frozen.timeout);
+            this.#frozenPages.delete(path);
         }
-
-        const element = elementFor(route);
-        if (config?.keepAlive !== undefined && config.keepAlive !== false) {
-            element._keepAlive = true;
-        }
-        if (!this._connectActive(element, () => container.appendChild(element))) return;
-        this._applyParams(element, route.params);
+        const element = frozen?.element ?? elementFor(route, routeConfigMap.get(path));
+        if (this.#connectActive(element, route)) return element;
     }
 
     /**
@@ -770,36 +730,24 @@ class PdxRouterOutlet extends HTMLElement {
      * one, and the activation that connected it stops: going on, it would record it again, beside the
      * page the visitor was sent to.
      */
-    private _connectActive(element: HTMLElement, connect: () => void): boolean {
-        this._activeElement = element;
-        connect();
-        return this._activeElement === element;
+    #connectActive(element: HTMLElement, route: ResolvedRoute, placeholder?: HTMLElement): boolean {
+        this.#activeElement = element;
+        if (placeholder) placeholder.replaceWith(element);
+        else this.#getPageContainer().appendChild(element);
+        if (this.#activeElement !== element) return false;
+        this.#applyParams(element, route.params);
+        return true;
     }
 
-    private async _activate(route: ResolvedRoute): Promise<void> {
+    async #activate(route: ResolvedRoute): Promise<void> {
         const path = route.config.path;
         const config = routeConfigMap.get(path);
         const { enter: enterAnim } = resolveTransition(config?.transition);
-        const container = this._getPageContainer();
 
-        // Check frozen cache first (resume from freeze)
-        const frozen = this._frozenPages.get(path);
-        if (frozen) {
-            if (frozen.timeout) {
-                clearTimeout(frozen.timeout);
-                frozen.timeout = undefined;
-            }
-            this._frozenPages.delete(path);
-            if (!this._connectActive(frozen.element, () => container.appendChild(frozen.element))) return;
-            this._applyParams(frozen.element, route.params);
-            if (enterAnim) await enter(frozen.element, enterAnim);
-            return;
-        }
-
-        // Lazy loading — only if CE is NOT already registered (eagerly imported in index.html)
+        // A frozen page is already loaded, even for an originally lazy route.
         const tableLoad = pageModule(path);
-        if (config?.lazy && (tableLoad || config.file) && !customElements.get(config.tag)) {
-            const gen = this._navGen; // capture: a newer navigation invalidates this import result
+        if (config?.lazy && (tableLoad || config.file) && !this.#frozenPages.has(path) && !customElements.get(config.tag)) {
+            const gen = this.#navGen; // capture: a newer navigation invalidates this import result
             // The stand-in, on the design system's tokens (`injectPlaceholderCSS`) and HIDDEN for
             // its first `LOADING_DELAY_MS`: a chunk that arrives sooner is never announced by a
             // flash of «Loading...», and while the start-up splash is up it is the loading state,
@@ -814,10 +762,19 @@ class PdxRouterOutlet extends HTMLElement {
             const reveal = setTimeout(() => {
                 if (placeholder.isConnected && !isSplashUp()) placeholder.hidden = false;
             }, LOADING_DELAY_MS);
-            container.appendChild(placeholder);
-            this._activeElement = placeholder;
-            this._placeholder = placeholder;
-            this._focusOnArrival = false;
+            this.#getPageContainer().appendChild(placeholder);
+            this.#activeElement = placeholder;
+            this.#placeholder = placeholder;
+            this.#focusOnArrival = false;
+
+            // A superseded import must leave the new page and its placeholder alone.
+            const stale = () => {
+                clearTimeout(reveal);
+                if (gen === this.#navGen) return false;
+                placeholder.remove();
+                if (this.#placeholder === placeholder) this.#placeholder = null;
+                return true;
+            };
 
             // The route table's literal `import()` when there is one, the runtime string
             // otherwise. The literal is what makes the page its own chunk: `/* @vite-ignore */`
@@ -834,37 +791,21 @@ class PdxRouterOutlet extends HTMLElement {
             // one starts now — every other queued prefetch is dropped, and its own load holds the
             // queue back until it lands.
             loadPage(route, config, tableLoad).then(async () => {
-                clearTimeout(reveal);
-                // Superseded while importing: drop the result. Don't mount, don't clobber
-                // activeElement (a newer page now owns it). Remove our stale placeholder.
-                if (gen !== this._navGen) {
-                    placeholder.remove();
-                    if (this._placeholder === placeholder) this._placeholder = null;
-                    return;
-                }
-                const element = document.createElement(config.tag);
-                if (config.keepAlive !== undefined && config.keepAlive !== false) {
-                    element._keepAlive = true;
-                }
-                this._placeholder = null;
-                if (!this._connectActive(element, () => placeholder.replaceWith(element))) return;
-                this._applyParams(element, route.params);
+                if (stale()) return;
+                const element = elementFor(route, config);
+                this.#placeholder = null;
+                if (!this.#connectActive(element, route, placeholder)) return;
                 // The focus the navigation owed this page — unless the reader has put it somewhere
                 // since, which is theirs to keep.
-                if (this._focusOnArrival) {
-                    this._focusOnArrival = false;
+                if (this.#focusOnArrival) {
+                    this.#focusOnArrival = false;
                     const active = document.activeElement;
-                    if (!active || active === document.body) this._focusActive();
+                    if (!active || active === document.body) this.#focusActive();
                 }
                 firstPageShown();
                 if (enterAnim) await enter(element, enterAnim);
             }).catch((err: Error) => {
-                clearTimeout(reveal);
-                if (gen !== this._navGen) {
-                    placeholder.remove();
-                    if (this._placeholder === placeholder) this._placeholder = null;
-                    return;
-                }
+                if (stale()) return;
                 // Surface the failure both visually (accessible) and in the console — at once, not
                 // after the delay, and over the splash's head: the app is as ready as it will be.
                 placeholder.setAttribute('role', 'alert');
@@ -877,17 +818,11 @@ class PdxRouterOutlet extends HTMLElement {
             return;
         }
 
-        // Eager: create element directly
-        const element = elementFor(route);
-        if (config?.keepAlive !== undefined && config.keepAlive !== false) {
-            element._keepAlive = true;
-        }
-        if (!this._connectActive(element, () => container.appendChild(element))) return;
-        this._applyParams(element, route.params);
-        if (enterAnim) await enter(element, enterAnim);
+        const element = this.#activateImmediate(route);
+        if (element && enterAnim) await enter(element, enterAnim);
     }
 
-    private _applyParams(element: HTMLElement, params: Record<string, string>): void {
+    #applyParams(element: HTMLElement, params: Record<string, string>): void {
         // The route/shell boundary, as the router knows it: `__PDX_DEVTOOLS__.outline()` and `page()`
         // describe the outermost routed element, never the layout around it (#271). Development
         // only, like the rest of the devtools.
@@ -901,7 +836,7 @@ class PdxRouterOutlet extends HTMLElement {
     // ─── Swipe Navigation ─────────────────────────────────────────
 
     /** Enable swipe-left to go back in browser history. */
-    private _setupSwipeNavigation(): void {
+    #setupSwipeNavigation(): void {
         let startX = 0;
         let startY = 0;
         let startTime = 0;
@@ -922,7 +857,7 @@ class PdxRouterOutlet extends HTMLElement {
         };
         this.addEventListener('pointerdown', onDown);
         this.addEventListener('pointerup', onUp);
-        this._swipeDispose = () => {
+        this.#swipeDispose = () => {
             this.removeEventListener('pointerdown', onDown);
             this.removeEventListener('pointerup', onUp);
         };
@@ -935,10 +870,10 @@ class PdxRouterOutlet extends HTMLElement {
      * Looks for @outlet declarations in the matched route's config.
      * Renders the assigned component, or clears if no assignment.
      */
-    private _handleNamedOutletChange(route: ResolvedRoute | null): void {
+    #handleNamedOutletChange(route: ResolvedRoute | null): void {
         const config = route ? routeConfigMap.get(route.config.path) : null;
         const outlets = config?.outlets;
-        const assignment = outlets?.find(o => o.name === this._name);
+        const assignment = outlets?.find(o => o.name === this.#name);
 
         if (assignment) {
             // Both decisions below are about what THIS outlet is showing, so both read
@@ -969,12 +904,12 @@ class PdxRouterOutlet extends HTMLElement {
      * Looks for registered error page CE tags in __pdx_error_pages,
      * falls back to a default inline error display.
      */
-    private _showErrorPage(code: string, path: string): void {
+    #showErrorPage(code: string, path: string): void {
         // An error page REPLACES what is showing, error pages included. Tracked per-outlet
         // because a single shared slot would let a second error render overwrite the pointer to
         // the first, and nothing could reclaim it afterwards — the orphan would stay in the DOM
         // through every later navigation.
-        this._clearErrorPage();
+        this.#clearErrorPage();
 
         // Look for registered error page components
         const errorPages = globalThis.__pdx_error_pages as Record<string, string> | undefined;
@@ -985,8 +920,8 @@ class PdxRouterOutlet extends HTMLElement {
             el.setAttribute('code', code);
             el.setAttribute('path', path);
             this.appendChild(el);
-            this._errorElement = el;
-            this._activeElement = el;
+            this.#errorElement = el;
+            this.#activeElement = el;
             return;
         }
 
@@ -1027,25 +962,24 @@ class PdxRouterOutlet extends HTMLElement {
             _homeEl?.before(retry);
         }
         this.appendChild(el);
-        this._errorElement = el;
-        this._activeElement = el;
+        this.#errorElement = el;
+        this.#activeElement = el;
     }
 
     /** Remove the error page this outlet is showing, if any. */
-    private _clearErrorPage(): void {
-        if (!this._errorElement) return;
-        this._errorElement.remove();
-        if (this._activeElement === this._errorElement) this._activeElement = null;
-        this._errorElement = null;
+    #clearErrorPage(): void {
+        if (!this.#errorElement) return;
+        this.#errorElement.remove();
+        if (this.#activeElement === this.#errorElement) this.#activeElement = null;
+        this.#errorElement = null;
     }
 
     // ─── Layout Management ──────────────────────────────────────────
 
     /** Get the container where pages should be appended (innermost layout or this outlet). */
-    private _getPageContainer(): HTMLElement {
-        if (this._layoutStack.length === 0) return this;
+    #getPageContainer(): HTMLElement {
         // The host the layout projected into its slot — see `LayoutInstance.host`.
-        return this._layoutStack[this._layoutStack.length - 1].host;
+        return this.#layoutStack.at(-1)?.host ?? this;
     }
 
     /**
@@ -1053,8 +987,8 @@ class PdxRouterOutlet extends HTMLElement {
      * Example: old=['pdx-layout','pdx-admin'] new=['pdx-layout','pdx-settings']
      *   → keep pdx-layout, destroy pdx-admin, create pdx-settings
      */
-    private _diffLayouts(newLayouts: string[]): void {
-        const oldTags = this._layoutStack.map(l => l.tag);
+    #diffLayouts(newLayouts: string[]): void {
+        const oldTags = this.#layoutStack.map(l => l.tag);
 
         // Find divergence point
         let divergeIdx = 0;
@@ -1064,7 +998,7 @@ class PdxRouterOutlet extends HTMLElement {
         }
 
         // Tear down from divergeIdx onwards (reverse order)
-        this._teardownLayouts(divergeIdx);
+        this.#teardownLayouts(divergeIdx);
 
         // Build new layouts from divergeIdx onwards
         for (let i = divergeIdx; i < newLayouts.length; i++) {
@@ -1080,23 +1014,23 @@ class PdxRouterOutlet extends HTMLElement {
             element.appendChild(host);
 
             // Nest inside the previous layout's host, or this outlet
-            const parent = i === 0 ? this as HTMLElement : this._layoutStack[i - 1].host;
+            const parent = i === 0 ? this as HTMLElement : this.#layoutStack[i - 1].host;
             parent.appendChild(element);
             // A layout that drew a `<slot>` synchronously and does not project (plain HTML, a
             // hand-written element) left the host beside it: the host goes in.
             const slot = ownDefaultSlot(element);
             if (slot && !slot.contains(host)) slot.appendChild(host);
 
-            this._layoutStack.push({ tag, element, host });
+            this.#layoutStack.push({ tag, element, host });
         }
     }
 
     /** Remove layout instances from index onwards (reverse order). */
-    private _teardownLayouts(fromIndex: number): void {
-        for (let i = this._layoutStack.length - 1; i >= fromIndex; i--) {
-            this._layoutStack[i].element.remove();
+    #teardownLayouts(fromIndex: number): void {
+        for (let i = this.#layoutStack.length - 1; i >= fromIndex; i--) {
+            this.#layoutStack[i].element.remove();
         }
-        this._layoutStack.length = fromIndex;
+        this.#layoutStack.length = fromIndex;
     }
 }
 
@@ -1156,37 +1090,33 @@ const LOADING_DELAY_MS = 300;
 let firstPageShown: () => void = () => {};
 if (typeof document !== 'undefined') splashReady(new Promise<void>((resolve) => { firstPageShown = resolve; }));
 
-let placeholderCssInjected = false;
+function outletStyles(css: string): () => void {
+    let injected = false;
+    return () => {
+        if (injected || typeof document === 'undefined') return;
+        const style = document.createElement('style');
+        style.textContent = css;
+        document.head.appendChild(style);
+        injected = true;
+    };
+}
+
 /** The placeholder's look, on the design system's tokens, with a fallback where there is none. */
-function injectPlaceholderCSS(): void {
-    if (placeholderCssInjected || typeof document === 'undefined') return;
-    placeholderCssInjected = true;
-    const style = document.createElement('style');
-    style.textContent = `
+const injectPlaceholderCSS = outletStyles(`
 .pdx-route-loading { display: flex; align-items: center; justify-content: center; padding: var(--pdx-space-3xl, 40px); color: var(--pdx-color-muted, GrayText); }
 .pdx-route-loading[hidden] { display: none; }
 .pdx-route-loading.pdx-route-error { color: var(--pdx-color-danger-ink, #b3261e); }
-`;
-    document.head.appendChild(style);
-}
+`);
 
-// ─── View Transition CSS ────────────────────────────────────────────
-let vtCssInjected = false;
-function injectViewTransitionCSS(): void {
-    if (vtCssInjected || typeof document === 'undefined') return;
-    vtCssInjected = true;
-    const style = document.createElement('style');
-    style.textContent = `
-/* Only animate the outlet, not navbar/footer */
+// Only the outlet animates, leaving the navbar and footer in place.
+const injectViewTransitionCSS = outletStyles(`
 ::view-transition-old(pdx-page) { animation: pdx-vt-out 150ms ease both; }
 ::view-transition-new(pdx-page) { animation: pdx-vt-in 150ms ease both; }
 ::view-transition-old(root),
 ::view-transition-new(root) { animation: none; }
 @keyframes pdx-vt-out { to { opacity: 0; transform: translateX(-20px); } }
 @keyframes pdx-vt-in { from { opacity: 0; transform: translateX(20px); } }
-`;
-    document.head.appendChild(style);
-}
+`);
 
 if (typeof customElements !== 'undefined') {
     customElements.define('pdx-router-outlet', PdxRouterOutlet);

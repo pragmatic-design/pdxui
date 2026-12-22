@@ -43,71 +43,62 @@ function find(source: string, region: Region | undefined, re: RegExp, nth = 0): 
 const declarationOf = (name: string): RegExp =>
     new RegExp(`(?<=\\b(?:let|const|var|function)\\s+)${escape(name)}\\b`);
 
-/**
- * The declaration of `name` at the top of the script, where the component's own state lives; the
- * first one at any depth when there is none there. A `let count` inside a function is another
- * variable, and a fix written on it would change the wrong one.
- */
-function findDeclaration(source: string, script: Region | undefined, name: string): number | undefined {
-    if (!script) return undefined;
-    const re = new RegExp(declarationOf(name).source, 'g');
+/** One scan for all declaration diagnostics. A local can shadow a component declaration,
+ * so keep the first nested match only as a fallback. Skip comments and strings. */
+function declarationPositions(source: string, script?: Region): Map<string, number> {
+    const positions = new Map<string, number>();
+    if (!script) return positions;
     const text = source.slice(script.from, script.to);
-    const found: number[] = [];
-    let m: RegExpExecArray | null;
-    while ((m = re.exec(text)) !== null) found.push(m.index);
-    if (found.length === 0) return undefined;
-    // Bracket depth at each match, outside strings and comments.
-    let depth = 0;
-    let next = 0;
-    for (let i = 0; i < text.length && next < found.length; ) {
-        if (i === found[next]) {
-            if (depth === 0) return script.from + i;
-            next++;
-            continue;
+    const top = new Set<string>();
+    let depth = 0, cursor = 0;
+    for (const match of text.matchAll(/\b(?:let|const|var|function)\s+([\w$]+)/g)) {
+        const name = match[1];
+        const at = match.index + match[0].length - name.length;
+        while (cursor < at) {
+            const skipped = skipNonCode(text, cursor);
+            if (skipped !== null) { cursor = skipped; continue; }
+            const ch = text[cursor++];
+            if (ch === '{' || ch === '(' || ch === '[') depth++;
+            else if (ch === '}' || ch === ')' || ch === ']') depth = Math.max(0, depth - 1);
         }
-        const skipped = skipNonCode(text, i);
-        if (skipped !== null) {
-            // A match never starts inside a string or comment that is skipped past.
-            while (next < found.length && found[next] < skipped) next++;
-            i = skipped;
-            continue;
-        }
-        const ch = text[i];
-        if (ch === '{' || ch === '(' || ch === '[') depth++;
-        else if (ch === '}' || ch === ')' || ch === ']') depth = Math.max(0, depth - 1);
-        i++;
+        if (cursor > at || top.has(name)) continue;
+        if (depth === 0) top.add(name);
+        else if (positions.has(name)) continue;
+        positions.set(name, script.from + at);
     }
-    return script.from + found[0];
+    return positions;
 }
 
-/**
- * Where the template READS `name`: inside `{{ }}`, a bound attribute's value or a directive's
- * parentheses — not the same word in the page's text. The first such place, or the first word
- * anywhere in the template when none is recognised.
- */
-function findTemplateRead(source: string, template: Region | undefined, name: string): number | undefined {
-    if (!template) return undefined;
+/** Index first reads and fallback text positions once for all undeclared names. */
+function templateReads(source: string, template?: Region): Map<string, number> {
+    const reads = new Map<string, number>();
+    if (!template) return reads;
+    const first = new Map<string, number>();
     const text = source.slice(template.from, template.to);
-    const re = new RegExp(`(?<![\\w$.-])${escape(name)}(?![\\w$-])`, 'g');
-    let first: number | undefined;
-    let m: RegExpExecArray | null;
-    while ((m = re.exec(text)) !== null) {
-        first ??= m.index;
-        const before = text.slice(0, m.index);
-        const inMustache = before.lastIndexOf('{{') > before.lastIndexOf('}}');
-        const line = before.slice(before.lastIndexOf('\n') + 1);
-        // Match: an open bound value `:x="…`/`@x='…` or directive head `@if (…` on this line, not yet closed.
-        const inBinding = /(?:^|\s)[:@][\w.:-]+\s*=\s*(["'])[^"']*$/.test(line) || /@\w+\s*\([^)]*$/.test(line);
-        if (inMustache || inBinding) return template.from + m.index;
+    let interpolation = false;
+    let lineStart = 0;
+    for (const match of text.matchAll(/\n|\{\{|\}\}|(?<![\w$.-])[\w$]+(?![\w$-])/g)) {
+        const name = match[0];
+        if (name === '\n') { lineStart = match.index + 1; continue; }
+        if (name === '{{' || name === '}}') { interpolation = name === '{{'; continue; }
+        if (reads.has(name)) continue;
+        const offset = template.from + match.index;
+        if (!first.has(name)) first.set(name, offset);
+        if (!interpolation) {
+            const line = text.slice(lineStart, match.index);
+            if (!/(?:^|\s)[:@][\w.:-]+\s*=\s*(["'])[^"']*$/.test(line) && !/@\w+\s*\([^)]*$/.test(line)) continue;
+        }
+        reads.set(name, offset);
     }
-    return first === undefined ? undefined : template.from + first;
+    for (const [name, offset] of first) if (!reads.has(name)) reads.set(name, offset);
+    return reads;
 }
 
 /**
  * The offset a finding is about, by code. Each locator reads the text the message names, in the
  * block the code is raised from.
  */
-function locate(w: ValidationWarning, source: string, script?: Region, template?: Region): number | undefined {
+function locate(w: ValidationWarning, source: string, read: (name: string) => number | undefined, declaration: (name: string) => number | undefined, script?: Region, template?: Region): number | undefined {
     const name = quotedName(w.message);
     const text = quotedText(w.message);
     switch (w.code) {
@@ -284,12 +275,18 @@ function locate(w: ValidationWarning, source: string, script?: Region, template?
             const option = /^`([\w$]+)`/.exec(w.message)?.[1];
             return option ? find(source, script, new RegExp(`(?<=@page\\b[^;]*\\{[^;]*)(?<![\\w$])${escape(option)}(?![\\w$])`)) : undefined;
         }
+        case 'PDX_HANDLER_SIGNAL':
+        case 'PDX_HANDLER_TARGET':
+            return name ? read(name) : undefined;
+        case 'PDX_EVENT_MODIFIER':
+        case 'PDX_TWO_WAY_MEMBER':
+        case 'PDX_DYNAMIC_ATTRIBUTE':
         case 'PDX_KEEPALIVE_MAX':
             // Match: the `@keepAlive(…)` the message quotes, in the template.
             return text ? find(source, template, new RegExp(escape(text))) : undefined;
         case 'PDX_UNDECLARED_REF':
         case 'PDX_PRIVATE_REF':
-            return name ? findTemplateRead(source, template, name) : undefined;
+            return name ? read(name) : undefined;
         case 'PDX_INVALID_ENUM_VALUE': {
             // Match: `<pdx-button> size="huge"` — the tag, the attribute and the value.
             const m = /^<([\w-]+)> ([\w-]+)="([^"]*)"/.exec(w.message);
@@ -356,7 +353,7 @@ function locate(w: ValidationWarning, source: string, script?: Region, template?
         if (at !== undefined) return at;
     }
     // A finding about a declared name: PDX_NON_REACTIVE, PDX_UNUSED_REACTIVE, PDX_CIRCULAR_DERIVED.
-    if (name) return findDeclaration(source, script, name);
+    if (name) return declaration(name);
     return undefined;
 }
 
@@ -380,9 +377,14 @@ function locateSyntaxError(body: string, source: string, script?: Region): numbe
 }
 
 /** 1-based line and column of a file offset. */
-function lineColumn(source: string, offset: number): { line: number; column: number } {
-    const before = source.slice(0, offset);
-    return { line: before.split('\n').length, column: offset - before.lastIndexOf('\n') };
+function lineColumn(starts: number[], offset: number): { line: number; column: number } {
+    let low = 0, high = starts.length;
+    while (low + 1 < high) {
+        const mid = (low + high) >>> 1;
+        if (starts[mid] <= offset) low = mid;
+        else high = mid;
+    }
+    return { line: low + 1, column: offset - starts[low] + 1 };
 }
 
 /**
@@ -401,17 +403,23 @@ export function positionWarnings(source: string, warnings: ValidationWarning[], 
         : descriptor.script && !descriptor.script.src ? { from: descriptor.script.start, to: descriptor.script.end } : undefined;
     const template = descriptor.template && !descriptor.template.src ? { from: descriptor.template.start, to: descriptor.template.end } : undefined;
     const lines = source.split('\n');
+    const starts = [0];
+    for (let i = 1; i < lines.length; i++) starts.push(starts[i - 1] + lines[i - 1].length + 1);
+    let reads: Map<string, number> | undefined;
+    let declarations: Map<string, number> | undefined;
+    const declaration = (name: string) => (declarations ??= declarationPositions(source, script)).get(name);
+    const read = (name: string) => (reads ??= templateReads(source, template)).get(name);
     for (const w of warnings) {
         if (w.line === undefined) {
             const at = w.code === 'PDX_SCRIPT_SYNTAX_ERROR'
                 ? (body ? locateSyntaxError(body, source, script) : undefined)
-                : locate(w, source, script, template);
-            if (at !== undefined) Object.assign(w, lineColumn(source, at));
+                : locate(w, source, read, declaration, script, template);
+            if (at !== undefined) Object.assign(w, lineColumn(starts, at));
         } else if (w.column === undefined) {
             const text = lines[w.line - 1] ?? '';
             w.column = text.length - text.trimStart().length + 1;
         }
     }
     // A fix is built from the position just found, so it is attached here.
-    return proposeFixes(source, warnings);
+    return proposeFixes(source, warnings, starts);
 }

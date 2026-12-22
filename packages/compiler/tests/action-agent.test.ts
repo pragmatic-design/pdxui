@@ -12,6 +12,56 @@ const unbound = (template: string, action?: string) =>
     compile(file(template, action), 'editor.pdx').warnings.filter((w) => w.code === 'PDX_AGENT_ACTION_UNBOUND');
 
 describe('an @action with agent needs a control a person can use', () => {
+    it.each([
+        "run([() => save.execute('a')])",
+        "confirm({ buttons: [{ run: () => save.execute('a') }] })",
+        "confirm({ onOk() { save.execute('a') } })",
+        "confirm({ get label() { return draft }, set label(value) { draft = value }, onOk() { save.execute(draft) } })",
+        "confirm({ save() { save.execute(draft) } })",
+        "confirm({ buttons: [{ run(value) { save.execute(value) } }] })",
+        "confirm({ onOk() { const value = draft; save.execute(value) } })",
+    ])('accepts a control with inline options and no diagnostics: %s', body => {
+        const source = file(`<button @click="${body}">{{ draft }}</button>`, AGENT + '\nfunction run(callbacks) { callbacks[0](); }');
+        for (const production of [false, true]) {
+            expect(compile(source, 'editor.pdx', [], undefined, { production }).warnings).toEqual([]);
+        }
+    });
+
+    it('checks references inside methods and computed keys, and keeps array callbacks scoped', () => {
+        const check = (body: string) => compile(file(`<button @click="${body}">Save</button>`), 'editor.pdx').warnings;
+        const unknown = check('confirm({ [missingKey]() { save.execute(missingValue) } })');
+        expect(unknown.filter(w => w.code === 'PDX_UNDECLARED_REF').map(w => w.message)).toEqual([
+            expect.stringContaining("'missingKey'"), expect.stringContaining("'missingValue'"),
+        ]);
+        const missing = check('confirm({ onOk() { const value = onOk; save.execute(value) } })');
+        expect(missing.find(w => w.code === 'PDX_UNDECLARED_REF')?.message).toContain("'onOk'");
+        for (const body of [
+            'confirm({ buttons: [{ run: save => save.execute(draft) }] })',
+            'confirm({ buttons: [{ run(save) { save.execute(draft) } }] })',
+            'const unused = [() => save.execute(draft)]',
+            'confirm([() => { const later = () => save.execute(draft) }])',
+        ]) expect(check(body).map(w => w.code)).toEqual(['PDX_AGENT_ACTION_UNBOUND']);
+    });
+
+    it('recognises callbacks in options passed to a call, preserving their lexical scope', () => {
+        const run = (body: string) => unbound(`<button @click="${body}">Save</button>`);
+        expect(run("confirm({ onOk: () => save.execute('a') })")).toEqual([]);
+        expect(run('confirm({ onOk: function () { save.execute(draft) } })')).toEqual([]);
+        expect(run('confirm({ onOk() { save.execute(draft) } })')).toEqual([]);
+        expect(run('confirm({ onOk: save => save.execute(draft) })')).toHaveLength(1);
+        expect(run('confirm({ onOk(save) { save.execute(draft) } })')).toHaveLength(1);
+        expect(run('const unused = { onOk: () => save.execute(draft) }')).toHaveLength(1);
+        expect(run('confirm({ onOk: () => { const later = () => save.execute(draft) } })')).toHaveLength(1);
+    });
+
+    it('recognises a confirmation callback but not a shadow or an unused closure', () => {
+        const script = AGENT + '\nfunction ask() { return Promise.resolve(true); }';
+        const run = (body: string) => unbound(`<button @click="${body}">Save</button>`, script);
+        expect(run('ask().then(() => save.execute(draft))')).toEqual([]);
+        expect(run('ask().then(save => save.execute(draft))')).toHaveLength(1);
+        expect(run('const later = () => save.execute(draft)')).toHaveLength(1);
+    });
+
     it('with no control in the template it is PDX_AGENT_ACTION_UNBOUND, an error on the @action line', () => {
         const [w, ...rest] = unbound('<p>{{ draft }}</p>');
         expect(rest).toEqual([]);
@@ -46,6 +96,17 @@ describe('an @action with agent needs a control a person can use', () => {
     it('an action without agent is not checked', () => {
         expect(unbound('<p>{{ draft }}</p>', '@action save(dto: string) { await Promise.resolve(dto); }')).toEqual([]);
     });
+});
+
+it('recognises a uniquely defined handler without counting comments, nested functions or shadowing', () => {
+    const button = '<button @click="submit">Save</button>';
+    const handler = (body: string) => AGENT + '\nfunction submit() { ' + body + ' }';
+    expect(unbound(button, handler('save.execute(draft);'))).toEqual([]);
+    expect(unbound(button, handler("console.log('save.execute(draft)');"))).toHaveLength(1);
+    expect(unbound(button, handler('function later() { save.execute(draft); }'))).toHaveLength(1);
+    expect(unbound(button, handler('const save = () => {}; save();'))).toHaveLength(1);
+    expect(unbound('<button @click="() => save.execute(draft)">Save</button>')).toEqual([]);
+    expect(unbound('<button @click="log(\'save.execute(draft)\')">Save</button>')).toHaveLength(1);
 });
 
 // `__PDX_DEVTOOLS__.actions()` (#298): a development build registers every @action with its parameter's

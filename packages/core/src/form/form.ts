@@ -19,7 +19,7 @@ import type { Validator, AsyncValidator, StandardSchema } from './validators';
 import { validateSchema, isRequiredValidator } from './validators';
 import { createFieldArray } from './field-array';
 import type { FieldArray } from './field-array';
-import { flattenValues, unflattenValues, getNestedValue, setNestedValue } from './form-path';
+import { flattenValues, flattenWithArrays, unflattenValues, getNestedValue, setNestedValue } from './form-path';
 import { resolveValidationMessage } from './validation-i18n';
 import { createFormCoordinator } from './form-coordinator';
 import type { FormCoordinator } from './form-coordinator';
@@ -480,9 +480,13 @@ export function createForm<T extends Record<string, unknown>>(
      * or a validate reads the values, so they read what was typed. A write with nothing pending is a
      * no-op, so all of them run.
      */
-    const pendingWrites = new Set<() => void>();
+    const pendingWrites = new Map<() => void, () => void>();
+    let record = 0;
+    let validation = 0;
+    let edits = 0;
+    const fieldChecks = new Map<string, symbol>();
     function flushPendingWrites(): void {
-        for (const flush of [...pendingWrites]) flush();
+        for (const flush of [...pendingWrites.keys()]) flush();
     }
 
     function setParseError(name: string, message: string | null): void {
@@ -578,11 +582,19 @@ export function createForm<T extends Record<string, unknown>>(
 
             if (asyncTimers[name]) clearTimeout(asyncTimers[name]);
 
+            const check = Symbol();
+            fieldChecks.set(name, check);
             asyncTimers[name] = setTimeout(async () => {
-                const err = await asyncValidator(value as T[typeof name]);
-                if (_value.peek() === value) {
+                delete asyncTimers[name];
+                try {
+                    const err = await asyncValidator(value as T[typeof name]);
+                    if (fieldChecks.get(name) !== check || !Object.is(_value.peek(), value)) return;
                     _error.set(resolveValidationMessage(err));
                     recordAsyncAnswer(name, value, !!err);
+                } catch (error) {
+                    if (fieldChecks.get(name) !== check) return;
+                    _submitError.setRaw(error);
+                    _state.set('error');
                 }
             }, asyncDebounce);
         }
@@ -642,6 +654,8 @@ export function createForm<T extends Record<string, unknown>>(
             },
 
             onChange(newValue: T[typeof name]): void {
+                edits++;
+                fieldChecks.delete(name);
                 _value.set(newValue);
                 setParseError(name, null);
                 // What the server said about the old value no longer holds for the new one.
@@ -689,7 +703,7 @@ export function createForm<T extends Record<string, unknown>>(
             invalid: () => name in _parseErrors() || (_touched() && effectiveError(name) !== undefined),
             get required() { return field.required; },
             parseError: (message) => setParseError(name, message),
-            hold: (flush) => { pendingWrites.add(flush); return () => { pendingWrites.delete(flush); }; },
+            hold: (flush, cancel) => { pendingWrites.set(flush, cancel); return () => { pendingWrites.delete(flush); }; },
         };
 
         fieldMap[name] = field;
@@ -712,9 +726,10 @@ export function createForm<T extends Record<string, unknown>>(
     // Version signal — bumped when fields are added/removed dynamically
     const _fieldVersion = signal(0);
 
-    // Field-array values as last saved (JSON), once a submit has succeeded. Until then an array is
-    // compared to its initial value.
-    const arrayBaseline = new Map<string, string>();
+    // A reset may supply rows before the first call to array(). Retain the supplied baseline.
+    // Only an untouched empty array can be a read-only view over separately registered rows.
+    const emptyViews = new WeakSet<object>();
+    const arrayBaseline = new Map<string, unknown[]>();
 
     // Computed form-level state (reads _fieldVersion to re-evaluate on dynamic field changes)
     //
@@ -764,9 +779,8 @@ export function createForm<T extends Record<string, unknown>>(
         // what the last successful submit saved.
         for (const [key, arr] of fieldArrays) {
             arr.items(); // subscribe to array mutations
-            const baseline = arrayBaseline.get(key)
-                ?? JSON.stringify((getNestedValue(config.initialValues, key) ?? []) as unknown[]);
-            if (JSON.stringify(arr.getValues()) !== baseline) return true;
+            const baseline = arrayBaseline.get(key) ?? getNestedValue(config.initialValues, key) ?? [];
+            if (JSON.stringify(arr.getValues()) !== JSON.stringify(baseline)) return true;
         }
         return false;
     });
@@ -804,6 +818,22 @@ export function createForm<T extends Record<string, unknown>>(
 
     // Validate all fields (including schema validation)
     async function validateAll(): Promise<boolean> {
+        const attempt = ++validation;
+        fieldChecks.clear();
+        for (const timer of Object.values(asyncTimers)) clearTimeout(timer);
+        _submitError.set(undefined);
+        try {
+            return await validateAttempt(attempt);
+        } catch (error) {
+            if (attempt !== validation) return false;
+            validation++;
+            _submitError.setRaw(error);
+            _state.set('error');
+            throw error;
+        }
+    }
+
+    async function validateAttempt(attempt: number): Promise<boolean> {
         _state.set('validating');
         const currentFields = Object.keys(fieldValues);
         // What this validation is about. The async rules answer for these values; a field that
@@ -855,7 +885,7 @@ export function createForm<T extends Record<string, unknown>>(
         // keeps it one call instead of one per field. `validateOn: 'onSubmit'` never calls the
         // field path at all, so without this the one gate that matters would not see the rule.
         const crossErrors = runFormValidate();
-        if (hasError || Object.keys(crossErrors).length > 0) {
+        if (hasError || Object.keys(crossErrors).length > 0 || Object.keys(_parseErrors.peek()).length > 0) {
             _state.set('idle');
             return false;
         }
@@ -867,12 +897,15 @@ export function createForm<T extends Record<string, unknown>>(
             const asyncValidator = (config.asyncValidators as Record<string, (v: unknown) => Promise<string | undefined>>)?.[name];
             if (!asyncValidator) continue;
             const valueAtStart = fieldValues[name].peek();
+            const check = Symbol();
+            fieldChecks.set(name, check);
             asyncPromises.push(
                 asyncValidator(valueAtStart).then((err: string | undefined) => {
                     // The stale-guard — an answer about a value the field has since left is never
                     // written. The answer is written even when it is "no error": otherwise an
                     // async rule that stops failing would leave its old message behind.
-                    if (fieldValues[name] && fieldValues[name].peek() === valueAtStart) {
+                    if (attempt === validation && fieldChecks.get(name) === check &&
+                        fieldValues[name] && Object.is(fieldValues[name].peek(), valueAtStart)) {
                         fieldErrors[name].set(err);
                         recordAsyncAnswer(name, valueAtStart, !!err);
                         if (err) hasError = true;
@@ -882,6 +915,7 @@ export function createForm<T extends Record<string, unknown>>(
         }
 
         if (asyncPromises.length > 0) await Promise.all(asyncPromises);
+        if (attempt !== validation) return false;
 
         // A value edited during the wait was validated by nothing: the answer about the old value
         // was (rightly) dropped above, and a dropped answer is not a pass. That stops this submit —
@@ -914,7 +948,8 @@ export function createForm<T extends Record<string, unknown>>(
             fieldDirty[name].set(!Object.is(fieldValues[name].peek(), flatSnapshot[name]));
         }
         for (const key of fieldArrays.keys()) {
-            arrayBaseline.set(key, JSON.stringify(getNestedValue(saved, key) ?? []));
+            const rows = getNestedValue(saved, key);
+            arrayBaseline.set(key, Array.isArray(rows) ? rows.slice() : []);
         }
         _fieldVersion.set(v => v + 1);
     }
@@ -922,13 +957,19 @@ export function createForm<T extends Record<string, unknown>>(
     function getValues(): T {
         const flat: Record<string, unknown> = {};
         const names = Object.keys(fieldValues);
+        const parents = new Set<string>();
+        for (const name of names) {
+            for (let dot = name.indexOf('.'); dot >= 0; dot = name.indexOf('.', dot + 1)) {
+                parents.add(name.slice(0, dot));
+            }
+        }
         for (const name of names) {
             // A leaf that ALSO has dotted children is a stale copy of them, and it is skipped.
             // `flattenValues` leaves an empty array as a leaf, so `{ lines: [] }` makes a `lines`
             // field; rows then arrive as `lines.0.*` and a copy of them gets written back into
             // that leaf, which nothing updates on removal. Unflattening both would put the removed
             // row back, and the payload would carry the surviving row twice. The per-field values are the state; the leaf is a mirror.
-            if (names.some(other => other.startsWith(`${name}.`))) continue;
+            if (parents.has(name)) continue;
             flat[name] = fieldValues[name].peek();
         }
         const out = unflattenValues(flat) as Record<string, unknown>;
@@ -946,7 +987,7 @@ export function createForm<T extends Record<string, unknown>>(
             // Read off what was just assembled, not off the leaf signal: with rows present the
             // leaf is the stale mirror skipped above, and this has to see the real ones.
             const fromFields = getNestedValue(out, key);
-            if (fromArray.length === 0 && Array.isArray(fromFields) && fromFields.length > 0) continue;
+            if (emptyViews.has(arr.items.peek()) && Array.isArray(fromFields) && fromFields.length > 0) continue;
             setNestedValue(out, key, fromArray);
         }
         return out as T;
@@ -977,8 +1018,11 @@ export function createForm<T extends Record<string, unknown>>(
                 // toast — runs after the save, not before. Taken before the validation await, or two
                 // concurrent submits would both start while validateAll() is pending.
                 if (runningSubmit) return runningSubmit;
-                runningSubmit = runSubmit().finally(() => { runningSubmit = null; });
-                return runningSubmit;
+                const task = runSubmit().finally(() => {
+                    if (runningSubmit === task) runningSubmit = null;
+                });
+                runningSubmit = task;
+                return task;
             };
 
             async function runSubmit(): Promise<void> {
@@ -992,8 +1036,15 @@ export function createForm<T extends Record<string, unknown>>(
                     _formError.set(undefined);
                 });
 
+                const owner = record;
+                const version = edits;
+                const structure = _fieldVersion.peek();
+                const arrays = [...fieldArrays.values()].map(arr => [arr, arr.items.peek()] as const);
+                const attempt = validation + 1;
                 const isValid = await validateAll();
-                if (!isValid) return;
+                if (!isValid || record !== owner || validation !== attempt || edits !== version ||
+                    _fieldVersion.peek() !== structure || Object.keys(_parseErrors.peek()).length ||
+                    arrays.some(([arr, items]) => arr.items.peek() !== items)) return;
 
                 _state.set('submitting');
                 _submitError.set(undefined);
@@ -1001,12 +1052,14 @@ export function createForm<T extends Record<string, unknown>>(
                 try {
                     const submitted = getValues();
                     await fn(submitted);
+                    if (record !== owner) return;
                     batch(() => {
                         rebaseTo(submitted);
                         _state.set('success');
                         _submitted.set(true);
                     });
                 } catch (err) {
+                    if (record !== owner) return;
                     batch(() => {
                         _state.set('error');
                         _submitError.set(err);
@@ -1018,13 +1071,22 @@ export function createForm<T extends Record<string, unknown>>(
         },
 
         reset(newValues?: FormValuesPatch<T>): void {
+            record++;
+            validation++;
+            runningSubmit = null;
+            fieldChecks.clear();
+            for (const cancel of pendingWrites.values()) cancel();
+            for (const timer of Object.values(asyncTimers)) clearTimeout(timer);
+            for (const timer of Object.values(saveTimers)) clearTimeout(timer);
+            savesWaiting.clear();
             if (newValues) {
-                const flatNew = flattenValues(newValues as Record<string, unknown>, '', isFieldName);
+                const flatNew = flattenWithArrays(newValues as Record<string, unknown>, '', isFieldName,
+                    (path, rows) => arrayBaseline.set(path, rows.slice()));
                 Object.assign(flatSnapshot, flatNew);
             }
             batch(() => {
                 for (const name of Object.keys(fieldValues)) {
-                    if (flatSnapshot[name] !== undefined) {
+                    if (Object.prototype.hasOwnProperty.call(flatSnapshot, name)) {
                         fieldValues[name].set(flatSnapshot[name]);
                     }
                     fieldErrors[name].set(undefined);
@@ -1036,9 +1098,16 @@ export function createForm<T extends Record<string, unknown>>(
                 _submitted.set(false);
                 _submitError.set(undefined);
                 _parseErrors.set({});
+                _crossErrors.set({});
+                _asyncFailures.set({});
+                _serverErrors.set({});
+                _formError.set(undefined);
+                for (const [key, arr] of fieldArrays) {
+                    const rows = arrayBaseline.get(key) ?? (getNestedValue(config.initialValues, key) as unknown[] ?? []);
+                    arr.replace(rows);
+                    if (!arrayBaseline.has(key) && !rows.length) emptyViews.add(arr.items.peek());
+                }
             });
-            // Reset field arrays
-            for (const [, arr] of fieldArrays) arr.reset();
         },
 
         setValues(values: FormValuesPatch<T>): void {
@@ -1047,6 +1116,8 @@ export function createForm<T extends Record<string, unknown>>(
             batch(() => {
                 for (const [key, val] of Object.entries(flat)) {
                     if (fieldValues[key]) {
+                        edits++;
+                        fieldChecks.delete(key);
                         fieldValues[key].set(val);
                         fieldDirty[key].set(!Object.is(val, flatSnapshot[key]));
                     }
@@ -1080,8 +1151,9 @@ export function createForm<T extends Record<string, unknown>>(
                     );
                 }
                 // Support dotted paths for nested arrays (e.g., 'order.items')
-                const initial = (getNestedValue(config.initialValues, key) ?? []) as unknown[];
+                const initial = arrayBaseline.get(key) ?? (getNestedValue(config.initialValues, key) ?? []) as unknown[];
                 arr = createFieldArray(initial);
+                if (!arrayBaseline.has(key) && !initial.length) emptyViews.add(arr.items.peek());
                 fieldArrays.set(key, arr);
                 // Registering a new array changes the form's value/dirty surface — bump so the
                 // aggregate computeds (dirty, …) re-run and subscribe to the array.
@@ -1097,6 +1169,10 @@ export function createForm<T extends Record<string, unknown>>(
         },
 
         dispose(): void {
+            record++;
+            validation++;
+            fieldChecks.clear();
+            for (const cancel of pendingWrites.values()) cancel();
             for (const timer of Object.values(asyncTimers)) clearTimeout(timer);
             for (const timer of Object.values(saveTimers)) clearTimeout(timer);
             // A save waiting for the one in flight is dropped: nothing starts after dispose().

@@ -16,7 +16,7 @@ to make visible.
 
 ## @pdxui/core
 
-536 value exports.
+538 value exports.
 
 ### `__adoptStyles`
 
@@ -792,6 +792,16 @@ function bindHost(el: HTMLElement, host: HostBindings, ctx: unknown, track: (fn:
 Apply a descriptor's `host` to its element. Static attributes are set unless the element already
 carries them — the page's `role` or `tabindex` wins. Bound ones are written in an effect, and a
 listener is added in one, so both stop when the component disconnects.
+
+### `bindHostAttributes`
+
+```ts
+import { bindHostAttributes } from '@pdxui/core';
+
+function bindHostAttributes(el: HTMLElement, host: HostBindings, ctx: unknown, track: (fn: () => void | (() => void)) => unknown, onEvent?: (key: string, value: HostValue) => void): void
+```
+
+Compiler entry for hosts with only attributes and variant axes.
 
 ### `bindInterpolation`
 
@@ -3892,6 +3902,16 @@ function listEmpty(render: () => Node): ListEmpty
 ```
 
 The `@empty` a compiled `@for … @empty` hands its list: `render` shown while the list has no row.
+
+### `listenHydrated`
+
+```ts
+import { listenHydrated } from '@pdxui/core/hydrate';
+
+function listenHydrated(node: Node, type: string, handler: EventListener, options?: AddEventListenerOptions): EventListener
+```
+
+Register a template listener. Return the actual listener for hosts that unbind on disposal.
 
 ### `loadTranslations`
 

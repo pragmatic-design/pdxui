@@ -38,26 +38,30 @@ export function loaderIdentity(pattern: string, params: Record<string, string>, 
 /** The query a loader receives (#505): each key once, a repeated key as an array in URL order. */
 export function parseLoaderQuery(search: string): Record<string, string | string[]> {
     const raw = search.split('#')[0].replace(/^\?/, '');
-    const out: Record<string, string | string[]> = {};
+    const out: Record<string, string | string[]> = Object.create(null);
     if (raw === '') return out;
     for (const [k, v] of new URLSearchParams(raw)) {
         const held = out[k];
-        out[k] = held === undefined ? v : Array.isArray(held) ? [...held, v] : [held, v];
+        if (Array.isArray(held)) held.push(v);
+        else out[k] = held === undefined ? v : [held, v];
     }
     return out;
 }
 
 /** A held call: its promise, when it started, and its own controller, which aborts it if it goes unused. */
-export interface PrefetchedCall { promise: Promise<unknown>; at: number; controller: AbortController }
+export interface PrefetchedCall { promise: Promise<unknown>; at: number; controller: AbortController; valid?: () => boolean }
 
 const prefetched = new Map<string, PrefetchedCall>();
+const MAX_HELD = 200;
+let generation = 0;
+export function prefetchGeneration(): number { return generation; }
 
 /**
  * Whether a held call is young enough to be taken. Not a type guard: a call that fails it is still a
  * call — an expired one, which is aborted as it is dropped.
  */
 function fresh(entry: PrefetchedCall): boolean {
-    return Date.now() - entry.at <= PREFETCH_TTL_MS;
+    return Date.now() - entry.at <= PREFETCH_TTL_MS && (entry.valid?.() ?? true);
 }
 
 /**
@@ -69,14 +73,34 @@ function fresh(entry: PrefetchedCall): boolean {
  * the one the page reports. A call that succeeds hands its result to `keep` — the router's cache
  * (#148), where a navigation within the loader's `staleTime` finds it after this hold has expired.
  */
-export function prefetchLoaderCall(key: string, loader: (signal: AbortSignal) => unknown, keep?: (result: unknown) => void): boolean {
+export function prefetchLoaderCall(key: string, loader: (signal: AbortSignal) => unknown, keep?: (result: unknown) => void, valid?: () => boolean): boolean {
+    // Insertion order is start order. Drop the expired prefix even for single-use URLs.
+    for (const [id, entry] of prefetched) {
+        if (Date.now() - entry.at <= PREFETCH_TTL_MS) break;
+        prefetched.delete(id);
+        entry.controller.abort();
+    }
     const held = prefetched.get(key);
     if (held && fresh(held)) return false;
-    held?.controller.abort();
+    if (held) {
+        prefetched.delete(key);
+        held.controller.abort();
+    }
+    if (prefetched.size >= MAX_HELD) {
+        const oldest = prefetched.entries().next().value;
+        if (oldest) {
+            prefetched.delete(oldest[0]);
+            oldest[1].controller.abort();
+        }
+    }
     const controller = new AbortController();
     const entry: PrefetchedCall = { promise: Promise.resolve().then(() => loader(controller.signal)), at: Date.now(), controller };
     prefetched.set(key, entry);
-    entry.promise.then((result) => keep?.(result), () => {
+    entry.promise.then((result) => {
+        if (prefetched.get(key) !== entry || controller.signal.aborted) return;
+        keep?.(result);
+        entry.valid = valid;
+    }, () => {
         if (prefetched.get(key) === entry) prefetched.delete(key);
     });
     return true;
@@ -98,6 +122,7 @@ export function takePrefetchedLoaderCall(key: string): PrefetchedCall | undefine
 
 /** Test seam: the held calls are module state. Each is aborted as it goes. */
 export function resetLoaderPrefetch(): void {
+    generation++;
     for (const entry of prefetched.values()) entry.controller.abort();
     prefetched.clear();
 }

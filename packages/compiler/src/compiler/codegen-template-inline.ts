@@ -10,6 +10,8 @@ import type {
     CustomDirectiveNode, RenderNode, SnippetNode,
 } from '../parser/template';
 import { parseTemplate } from '../parser/template';
+import { maskNonCode } from './tokenizer';
+import { compactText, preservesWhitespace } from './minify';
 import type { ScriptSnippet } from './script-analyzer-types';
 import { prefixCtx, callSignals, isRowBinding, withLoopScope, withBoundaryScope, withPlainLocals, trackKeyArg, pipeChain } from './codegen-prefix';
 import { renderSnippetCall, snippetSourceOf } from './snippet-calls';
@@ -188,6 +190,8 @@ class InlineGen {
     private readonly baseOpaque: boolean;
     /** Parallel to the open elements: whether that element is a component, whose children it projects. */
     private hostStack: boolean[] = [];
+    private preserveStack: boolean[] = [];
+    private preservesText(): boolean { return this.preserveStack.at(-1) ?? false; }
     /** Whether `sole`, the node a block is alone, draws between markers (`place`'s `block`). */
     private soleBlock = true;
     /**
@@ -307,7 +311,8 @@ class InlineGen {
     private serverBind(el: string, name: string, value: string): void { this.tree.bound(el, name, value); }
 
     walk(nodes: TemplateNode[]): void {
-        for (const node of nodes) {
+        for (let i = 0; i < nodes.length; i++) {
+            const node = nodes[i];
             // Inside `<component :is>…</component>` only the markup is read, to find the closing tag.
             if (this.tree.discarding() && node.type !== 'html') continue;
             switch (node.type) {
@@ -323,7 +328,12 @@ class InlineGen {
                 case 'hydrate': this.hydrateN(node); break;
                 case 'try': this.tryN(node); break;
                 case 'await': this.awaitN(node); break;
-                case 'let': this.letN(node); break;
+                case 'let': {
+                    // Evaluate the initializer in the previous scope. Later declarations may
+                    // shadow this one without redeclaring a JS binding or a compiler helper.
+                    const getter = this.letN(node);
+                    return withLoopScope({ item: node.name }, true, this.ctx, () => this.walk(nodes.slice(i + 1)), getter);
+                }
                 case 'custom-directive': this.customDirectiveN(node as CustomDirectiveNode); break;
                 // An alpha scoped slot: PDX_REMOVED_FORM, and nothing rendered (#492).
                 case 'removed-slot': break;
@@ -397,14 +407,16 @@ class InlineGen {
                 // emitted: a node per gap on every row of a table (#111).
                 const blank = /^\s+$/.test(text);
                 if (text && !(blank && this.inTable())) {
-                    this.tree.text(blank ? ' ' : decodeEntities(text), raw);
+                    const preserve = raw || this.preservesText();
+                    const value = !preserve && this.ctx.minify ? compactText(text) : text;
+                    this.tree.text(blank && !preserve ? ' ' : decodeEntities(value), raw);
                 }
                 i = next === -1 ? content.length : next;
                 continue;
             }
             if (content[i + 1] === '/') {
                 const end = content.indexOf('>', i);
-                if (this.tree.depth() > 0) { this.tree.close(); this.svgStack.pop(); this.tableStack.pop(); this.opaqueStack.pop(); this.hostStack.pop(); }
+                if (this.tree.depth() > 0) { this.tree.close(); this.svgStack.pop(); this.tableStack.pop(); this.opaqueStack.pop(); this.hostStack.pop(); this.preserveStack.pop(); }
                 i = end === -1 ? content.length : end + 1;
             } else if (content[i + 1] === '!') {
                 const end = content.indexOf('-->', i);
@@ -459,6 +471,7 @@ class InlineGen {
                 this.tableStack.push(false);
                 this.opaqueStack.push(true);
                 this.hostStack.push(false);
+                this.preserveStack.push(false);
             }
             return;
         }
@@ -487,6 +500,7 @@ class InlineGen {
             this.tableStack.push(!svg && TABLE_INTERNAL.has(kind.tag));
             this.opaqueStack.push(this.opaque() || name.includes('-'));
             this.hostStack.push(kind.custom);
+            this.preserveStack.push(this.preservesText() || preservesWhitespace(kind.tag));
         }
     }
 
@@ -876,6 +890,23 @@ class InlineGen {
         if (this.ctx.ssr) return;
         const parts = desc.split('.');
         const ev = parts[0], mods = new Set(parts.slice(1));
+        const unknown = [...mods].find(mod => !['once', 'passive', 'capture', 'prevent', 'stop', 'self'].includes(mod)
+            && !Object.hasOwn(KEY_MAP, mod));
+        if (unknown || (mods.has('passive') && mods.has('prevent'))) {
+            this.ctx.warnings.push({
+                code: 'PDX_EVENT_MODIFIER', severity: 'error',
+                message: unknown ? `Unsupported modifier .${unknown} on "@${desc}".` : `Incompatible modifiers on "@${desc}".`,
+                hint: unknown === 'entr' ? 'Use .enter.' : unknown ? 'Remove this modifier and check the event in a handler.' : 'Use either .passive or .prevent.',
+            });
+        }
+        const ref = expr.trim();
+        if (!preRewritten && this.ctx.stateSignalNames?.has(ref) && !this.ctx.scopeVars.has(ref)) {
+            this.ctx.warnings.push({
+                code: 'PDX_HANDLER_SIGNAL', severity: 'warn',
+                message: `The event handler reads '${ref}' without calling the stored function.`,
+                hint: `Use @${desc}="${ref}()" to call the current callback.`,
+            });
+        }
         // A type this component delegates (inline-event-delegation.ts): stored on the element, called by
         // core's one listener per type, in DOM order.
         const delegated = this.ctx.delegatedEvents.has(ev) && delegableHandler(ev, [...mods], opaque);
@@ -883,10 +914,14 @@ class InlineGen {
         // A delegated handler in a @for row is declared once, before the outermost @for, and the row
         // stores with it the names in scope where it is written (#375): built per row, it was three
         // closures a row. A `${…}` value is an expression already, and stays where it is.
-        const scopeNames = [...this.ctx.scopeVars];
+        const scopeNames = [...this.ctx.scopeVars].map(n => this.ctx.rowVars.has(n) ? this.ctx.localGetters.get(n) ?? n : n);
         const hoisted = delegated && !preRewritten && this.ctx.rowHandlers !== null && scopeNames.length > 0;
         const scopeArg = scopeNames.length === 1 ? scopeNames[0] : `[${scopeNames.join(',')}]`;
         const listen = (fn: string, options: string): string => {
+            if (!delegated && this.ctx.hydrate && /^(input|change|keydown|focusin)$/.test(ev)) {
+                this.imports.add('listenHydrated');
+                return `listenHydrated(${el},${jsQuote(ev)},${fn}${options});`;
+            }
             if (!delegated) return `${el}.addEventListener(${jsQuote(ev)}, ${fn}${options});`;
             if (!hoisted) return `delegate(ctx.el,${el},${jsQuote(ev)},${fn});`;
             return `delegate(ctx.el,${el},${jsQuote(ev)},${this.rowHandler(fn)},${scopeArg});`;
@@ -934,7 +969,7 @@ class InlineGen {
                 return;
             }
             w.push(`(${handler})(e);`);
-            this.out(delegated
+            this.out(delegated || this.ctx.hydrate
                 ? listen(`(e)=>{${w.join('')}}`, opts)
                 : `${el}.addEventListener(${jsQuote(ev)},(e)=>{${w.join('')}}${opts});`);
         }
@@ -951,6 +986,14 @@ class InlineGen {
         this.imports.add('bindTwoWay');
         const [name, ...mods] = desc.split('.');
         const resolved = [this.boundName(name, kind), ...mods].join('.');
+        const member = /^([\w$]+)\s*(?:\?\.|\.|\[)/.exec(expr.trim());
+        if (member && this.ctx.stateSignalNames?.has(member[1]) && !this.ctx.scopeVars.has(member[1])) {
+            this.ctx.warnings.push({
+                code: 'PDX_TWO_WAY_MEMBER', severity: 'error',
+                message: `The signal member "${expr}" has no setter for ::${desc}.`,
+                hint: 'Use { get: () => user.name, set: rename } with a script function such as function rename(name: string) { user = { ...user, name }; }.',
+            });
+        }
         if (this.ctx.ssr) {
             this.serverBind(el, `::${resolved}`, rewriteTwoWayAccessor(expr, this.ctx) ?? prefixCtx(expr, this.ctx));
             return;
@@ -1057,6 +1100,7 @@ class InlineGen {
         // A block placed in a table-internal element — a @for row in <tbody> — is table-internal too.
         // A block among a component's children: what its body places at its top level is too (#1957).
         const g = new InlineGen(this.imports, this.idx, this.ctx, this.childrenSvg(), this.hoists, this.inTable(), opaque || this.opaque(), host);
+        if (this.preservesText()) g.preserveStack.push(true);
         const sole = soleControlFlow(nodes);
         if (sole) {
             g.sole = null;
@@ -1211,7 +1255,8 @@ class InlineGen {
         // 1500 times instead of recomputing once. Production only, like the template path's: in dev the
         // read stays where the author wrote it.
         if (this.ctx.production) {
-            const invariants = extractLoopInvariants(body, node.item, this.ctx);
+            const executable = maskNonCode(body);
+            const invariants = extractLoopInvariants(executable, node.item, this.ctx);
             if (invariants.length > 0) {
                 this.imports.add('computed');
                 for (const name of invariants) {
@@ -1223,8 +1268,9 @@ class InlineGen {
                     const read = new RegExp(`ctx\\.${name}\\(\\)`, 'g');
                     if (!read.test(body) && !byReference.test(body)) continue; // only a two-way target
                     const alias = this.hoist(name);
-                    body = body.replace(read, `${alias}()`);
-                    body = body.replace(byReference, `${alias}()`);
+                    const mask = maskNonCode(body);
+                    const replace = (match: string, offset: number) => mask[offset] === 'c' ? `${alias}()` : match;
+                    body = body.replace(new RegExp(read.source + '|' + byReference.source, 'g'), replace);
                 }
             }
         }
@@ -1264,21 +1310,25 @@ class InlineGen {
         return alias;
     }
 
-    letN(node: LetNode): void {
+    letN(node: LetNode): string {
         const expr = callSignals(prefixCtx(node.expr, this.ctx), this.ctx);
-        this.out(`ctx.${node.name}=${expr};`);
-        // What the @let holds is a value, as on the template path: read after this as `ctx.name`,
-        // not called. Called, it threw at mount — `ctx.total is not a function` (#162).
-        this.ctx.nonSignalNames?.add(node.name);
+        this.imports.add('computed');
+        const getter = `${this.v('let')}_${node.name}`;
+        this.out(`const ${getter}=computed(()=> (${expr}));`);
+        return getter;
     }
 
     switchN(node: SwitchNode): void {
         this.imports.add('match');
         const expr = callSignals(prefixCtx(node.expr, this.ctx), this.ctx);
-        const cases = node.cases.map(c => `${jsString(c.value)}:()=>{${this.sub(c.body)}}`);
+        // Escape the entire case domain if a literal would collide with match's
+        // fallback key or the special object-literal __proto__ setter.
+        const escape = node.cases.some(c => c.value === '_' || c.value === '__proto__');
+        const key = escape ? `':' + String(${expr})` : expr;
+        const cases = node.cases.map(c => `${jsString(escape ? ':' + c.value : c.value)}:()=>{${this.sub(c.body)}}`);
         if (node.defaultBody) cases.push(`_:()=>{${this.sub(node.defaultBody)}}`);
         const cf = this.v('cf');
-        this.out(`const ${cf}=match(${arrowOf(expr)},{${cases.join(',')}});`);
+        this.out(`const ${cf}=match(${arrowOf(key)},{${cases.join(',')}});`);
         this.place(cf);
     }
 

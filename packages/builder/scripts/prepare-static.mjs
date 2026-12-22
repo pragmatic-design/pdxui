@@ -40,13 +40,18 @@ rmSync(join(pkg, 'public'), { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 mkdirSync(pub, { recursive: true });
 
-const pages = readdirSync(scenariosSrc).filter(f => f.endsWith('.html'));
-for (const f of pages) copyFileSync(join(scenariosSrc, f), join(out, f));
-
 const catalog = join(scenariosSrc, 'catalog.json');
 if (!existsSync(catalog)) {
     console.error('catalog.json is missing — run the generator.');
     process.exit(1);
+}
+// The generator also writes certification-only pages. In particular, tier-blocks
+// needs the scenario server's component prefix and has no builder catalog entry.
+const { components } = JSON.parse(readFileSync(catalog, 'utf8'));
+const pages = new Set(components.map(c => c.page));
+for (const page of pages) {
+    if (typeof page !== 'string' || !/^[\w-]+$/.test(page)) throw new Error(`Invalid scenario page: ${page}`);
+    copyFileSync(join(scenariosSrc, `${page}.html`), join(out, `${page}.html`));
 }
 copyFileSync(catalog, join(pub, 'catalog.json'));
 
@@ -79,4 +84,4 @@ if (existsSync(deployDir)) {
     }
 }
 
-console.log(`prepare-static: ${pages.length} scenario pages, ${shipped.length} shipped themes, ${custom.length} custom, ${deployed} deploy file(s)`);
+console.log(`prepare-static: ${pages.size} scenario pages, ${shipped.length} shipped themes, ${custom.length} custom, ${deployed} deploy file(s)`);

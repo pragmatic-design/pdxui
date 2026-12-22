@@ -592,7 +592,9 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // the toolbar's button with its icon. The player and its remove button are a chunk loaded with the
     // first video, the URL forms and the popover one loaded when a video is inserted: 454.6 with both
     // in the entry.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 454.3 },
+    // 454.3 → 452.0 (451.7 on two rebuilt measurements): attribute-only hosts skip event wiring,
+    // production descriptors omit manifest-only data and list moves stay out of leaf components.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 452.0 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
@@ -662,6 +664,12 @@ describe('what each public entry costs an app', () => {
         }
         return measured.get(name)!;
     };
+
+    it('a dropdown with SVG icons leaves the rich text editor rules out of its initial download', async () => {
+        const { text } = await initialKb("import '@pdxui/ui/dropdown-menu';");
+        expect(text).toContain('lineargradient');
+        expect(text.includes('data-pdx-indent')).toBe(false);
+    });
 
     for (const { name, ceiling } of CONSUMERS) {
         it(`${name}: within its ceiling, and the ceiling within ${SLACK_KB} KB of it`, async () => {

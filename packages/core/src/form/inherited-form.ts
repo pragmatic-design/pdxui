@@ -48,7 +48,7 @@ function inheritedMember(current: () => AnyForm | undefined, key: PropertyKey): 
         invalid: () => twoWay()?.invalid() ?? false,
         get required() { return twoWay()?.required ?? false; },
         parseError: (message) => twoWay()?.parseError(message),
-        hold: (flush) => twoWay()?.hold(flush) ?? (() => {}),
+        hold: (flush, cancel) => twoWay()?.hold(flush, cancel) ?? (() => {}),
     };
     Object.defineProperties(member, {
         value: { value },

@@ -7,7 +7,7 @@
 import { CONTROL_ROLES, clean, isPerceivable, nameOf, roleOf } from './a11y-tree';
 
 export interface PageCardList { name: string; shown: number; total?: number; sort?: string; filter?: string }
-export interface PageCardForm { name: string; fields: string[]; required?: string[]; invalid?: string[]; valid: boolean }
+export interface PageCardForm { name: string; fields: string[]; required?: string[]; invalid?: string[]; nativeInvalid?: string[]; hiddenInvalid?: string[]; valid: boolean }
 export interface PageCard {
     route?: { path: string; matched: string | null; params?: Record<string, string> };
     title?: string;
@@ -62,12 +62,25 @@ const IN_COLLECTION = '[data-pdx-item], [role=grid], [role=table], [role=treegri
 const FIELD = 'input:not([type=hidden]):not([type=button]):not([type=submit]):not([type=reset]), select, textarea, [role=textbox], [role=combobox], [role=checkbox], [role=switch], [role=radiogroup], [role=spinbutton]';
 
 function formsIn(nodes: Element[]): PageCardForm[] {
-    return nodes.filter((el) => el.localName === 'form').map((form) => {
-        const fields = Array.from(form.querySelectorAll(FIELD)).filter((f) => isPerceivable(f) && !f.closest(IN_COLLECTION));
+    const forms = nodes.filter((el): el is HTMLFormElement => el.localName === 'form');
+    if (!forms.length) return [];
+    const visible = new Set(nodes);
+    return forms.map((form) => {
+        const fields = Array.from(form.querySelectorAll(FIELD)).filter((f) => visible.has(f) && !f.closest(IN_COLLECTION));
         const keys = (els: Element[]): string[] => [...new Set(els.map(fieldKey).filter(Boolean))];
         const required = keys(fields.filter((f) => (f as HTMLInputElement).required === true || f.getAttribute('aria-required') === 'true'));
-        const invalid = keys(fields.filter((f) => f.getAttribute('aria-invalid') === 'true'));
-        const card: PageCardForm = { name: nameOf(form) || form.getAttribute('data-test') || '', fields: keys(fields), valid: invalid.length === 0 };
+        const marked = fields.filter(f => f.getAttribute('aria-invalid') === 'true');
+        const invalid = keys(marked);
+        // Reading validity has no side effects. checkValidity() would fire invalid events.
+        const blockers = Array.from(form.elements).filter(el => {
+            const field = el as HTMLInputElement;
+            return field.willValidate && field.validity?.valid === false;
+        });
+        const native = keys(blockers.filter(el => visible.has(el)));
+        const hidden = keys(blockers.filter(el => !visible.has(el)));
+        const card: PageCardForm = { name: nameOf(form) || form.getAttribute('data-test') || '', fields: keys(fields), valid: !marked.length && !blockers.length };
+        if (native.length) card.nativeInvalid = native;
+        if (hidden.length) card.hiddenInvalid = hidden;
         if (required.length) card.required = required;
         if (invalid.length) card.invalid = invalid;
         return card;

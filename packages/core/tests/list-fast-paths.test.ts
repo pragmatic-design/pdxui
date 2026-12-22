@@ -78,6 +78,41 @@ async function records(parent: Node, act: () => void): Promise<string[]> {
     return calls;
 }
 
+describe('sparse changes in a keyed list', () => {
+    it('only indexes displaced rows and keeps positions and values current', async () => {
+        const initial = rows(1, 200);
+        const items = signal(initial);
+        const ul = document.createElement('ul');
+        ul.appendChild(repeatRows(items, r => r, (item, index) => {
+            const li = document.createElement('li');
+            effect(() => { li.textContent = index() + ':' + item().label; });
+            return li;
+        }));
+        const before = Array.from(ul.children);
+        const next = initial.slice();
+        [next[2], next[180]] = [next[180], next[2]];
+        const indexed = new Set<Row>();
+        // Count only our own row keys. Other maps (including the dev duplicate check) do
+        // not consume keys, so measure the diff's matching deletes instead of its inserts.
+        const remove = Map.prototype.delete;
+        Map.prototype.delete = function (this: Map<unknown, unknown>, key: Row) {
+            if (initial.includes(key)) indexed.add(key);
+            return remove.call(this, key);
+        };
+        try {
+            items.set(next);
+            await tick();
+        } finally {
+            Map.prototype.delete = remove;
+        }
+        expect(indexed.size).toBeLessThanOrEqual(2);
+        for (const [i, row] of next.entries()) {
+            expect(ul.children[i]).toBe(before[row.id - 1]);
+            expect(ul.children[i].textContent).toBe(i + ':' + row.label);
+        }
+    });
+});
+
 describe('clearing a list', () => {
     it('removes 1,000 rows in one bulk operation when the list is its parent\'s only content', async () => {
         const list = mount(true, rows(1, 1000));

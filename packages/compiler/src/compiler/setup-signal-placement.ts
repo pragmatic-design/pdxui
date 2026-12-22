@@ -49,16 +49,27 @@ function namesRead(expr: string, candidates: { has(name: string): boolean }): st
  */
 export function lateSignals<S extends LateSignal>(signals: S[], bodyLocals: Set<string>): Set<string> {
     const late = new Set<string>();
-    for (const s of signals) if (namesRead(s.initialExpr, bodyLocals).length > 0) late.add(s.name);
-    let grew = true;
-    while (grew) {
-        grew = false;
-        for (const s of signals) {
-            if (late.has(s.name)) continue;
-            if (namesRead(s.initialExpr, late).length > 0) { late.add(s.name); grew = true; }
+    if (!signals.length || !bodyLocals.size) return late;
+    const names = new Set(signals.map(s => s.name));
+    const dependents = new Map<string, string[]>();
+    const candidates = { has: (name: string) => names.has(name) || bodyLocals.has(name) };
+    for (const s of signals) {
+        for (const name of namesRead(s.initialExpr, candidates)) {
+            if (bodyLocals.has(name)) late.add(s.name);
+            else addDependent(dependents, name, s.name);
         }
     }
+    // A Set iterator also visits names added during the walk, once each, even in a cycle.
+    for (const name of late) {
+        for (const child of dependents.get(name) ?? []) late.add(child);
+    }
     return late;
+}
+
+function addDependent(dependents: Map<string, string[]>, name: string, child: string): void {
+    const children = dependents.get(name);
+    if (children) children.push(child);
+    else dependents.set(name, [child]);
 }
 
 /**
@@ -67,17 +78,34 @@ export function lateSignals<S extends LateSignal>(signals: S[], bodyLocals: Set<
  * before it (#1051). A cycle, which no initializer can satisfy, keeps the given order for its members.
  */
 export function dependencyOrder<S extends LateSignal>(decls: S[]): S[] {
-    const names = new Set(decls.map((d) => d.name));
-    const placed = new Set<string>();
-    const out: S[] = [];
-    let rest = decls;
-    while (rest.length > 0) {
-        const ready = rest.filter((d) => namesRead(d.initialExpr, names).every((n) => n === d.name || placed.has(n)));
-        const next = ready.length > 0 ? ready : rest;
-        for (const d of next) { out.push(d); placed.add(d.name); }
-        rest = rest.filter((d) => !placed.has(d.name));
+    if (decls.length < 2) return decls;
+    const names = new Set(decls.map(d => d.name));
+    const dependents = new Map<string, string[]>();
+    const remaining = new Map<string, number>();
+    const level = new Map<string, number>();
+    for (const d of decls) {
+        const deps = namesRead(d.initialExpr, names).filter(name => name !== d.name);
+        if (!deps.length) level.set(d.name, 0);
+        else remaining.set(d.name, deps.length);
+        for (const dep of deps) addDependent(dependents, dep, d.name);
     }
-    return out;
+    // Visit ready declarations breadth first. A dependent becomes ready on its last edge.
+    for (const [name, depth] of level) {
+        for (const child of dependents.get(name) ?? []) {
+            const count = remaining.get(child)! - 1;
+            remaining.set(child, count);
+            if (!count) level.set(child, depth + 1);
+        }
+    }
+    // Group in source order, independent of which dependency became ready first.
+    const groups: S[][] = [];
+    const blocked: S[] = [];
+    for (const d of decls) {
+        const depth = level.get(d.name);
+        if (depth === undefined) blocked.push(d);
+        else (groups[depth] ??= []).push(d);
+    }
+    return groups.flat().concat(blocked);
 }
 
 /** The names a top-level statement declares: variables (destructuring included), functions, classes. */
@@ -111,8 +139,9 @@ export function lateSignalOffsets(body: string, signals: LateSignal[]): Map<stri
     const offsets = new Map<string, number>();
     for (const s of signals) {
         let at = -1;
-        for (const n of namesRead(s.initialExpr, declaredAt)) at = Math.max(at, declaredAt.get(n)!);
-        for (const n of namesRead(s.initialExpr, offsets)) at = Math.max(at, offsets.get(n)!);
+        for (const name of s.initialExpr.match(NAME_RUN) ?? []) {
+            at = Math.max(at, declaredAt.get(name) ?? -1, offsets.get(name) ?? -1);
+        }
         if (s.line !== undefined) at = Math.max(at, lineStarts[Math.min(s.line, lineStarts.length - 1)]);
         offsets.set(s.name, at !== -1 ? at : s.unplaced === 'start' ? 0 : body.length);
     }
@@ -128,15 +157,20 @@ const MARKER_LINE = /^[ \t]*\/\*@pdx-late-signal:(\d+)\*\/[ \t]*$/gm;
  */
 export function insertLateSignalMarkers(body: string, signals: LateSignal[], offsets: Map<string, number>): string {
     const cuts = signals.map((s, i) => ({ at: offsets.get(s.name)!, i }))
-        .sort((a, b) => b.at - a.at || b.i - a.i);
-    let out = body;
-    for (const { at, i } of cuts) {
-        // The rest of the statement's line — a trailing comment, in a script without semicolons —
-        // goes on a line of its own, or the marker would not be one and would never be replaced.
-        const restOfLine = out.slice(at, out.indexOf('\n', at) < 0 ? out.length : out.indexOf('\n', at));
-        out = `${out.slice(0, at)}\n${MARKER(i)}${restOfLine.trim() ? '\n' : ''}${out.slice(at)}`;
+        .sort((a, b) => a.at - b.at || a.i - b.i);
+    const parts: string[] = [];
+    let cursor = 0;
+    for (let k = 0; k < cuts.length; k++) {
+        const { at, i } = cuts[k];
+        parts.push(body.slice(cursor, at), '\n', MARKER(i));
+        // A trailing comment needs its own line. The next marker already starts with
+        // a newline, so inspect only the text before it, including coincident cuts.
+        const rest = body.slice(at, cuts[k + 1]?.at).split('\n', 1)[0];
+        if (rest.trim()) parts.push('\n');
+        cursor = at;
     }
-    return out;
+    parts.push(body.slice(cursor));
+    return parts.join('');
 }
 
 /** Replaces each marker line with the declaration `declare(i)` emits for the i-th late signal. */

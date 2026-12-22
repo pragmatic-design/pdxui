@@ -35,7 +35,8 @@ import { isAssertionOperator, skipAssertedType } from './asserted-type';
 import { checkAwaitTiming } from './validate-await';
 import { snippetReads } from './validate-snippet-reads';
 import { checkRouteFnReads } from './validate-route-fn-reads';
-import { parseTs } from './parse-ts';
+import { parseTs, parseTsExpression } from './parse-ts';
+import { collectBlockBindings, isLiteralKey, scopeBindings } from './signal-rewrite-ast';
 import { checkUnknownEntities } from './validate-entities';
 
 /**
@@ -124,14 +125,16 @@ function referencedNamesOf(body: string): Set<string> | null {
  *
  * The declaration under test is excluded by name, so a rune never counts as reading itself.
  */
-function reactiveSurfaces(analysis: ScriptAnalysis, exclude: string): string[] {
-    const out: string[] = [];
-    const expr = (e: string | undefined): void => { if (e && e.trim()) out.push('(' + e + ');'); };
-    const block = (b: string | undefined): void => { if (b && b.trim()) out.push('function __pdx() {' + b + '}'); };
+function reactiveSurfaces(analysis: ScriptAnalysis): { code: string; owner?: string }[] {
+    const out: { code: string; owner?: string }[] = [];
+    const expr = (e: string | undefined, owner?: string): void => {
+        if (e?.trim()) out.push({ code: '(' + e + ')', owner });
+    };
+    const block = (b: string | undefined): void => { if (b?.trim()) out.push({ code: 'function __pdx() {' + b + '}' }); };
 
-    for (const sig of analysis.signals) if (sig.name !== exclude) expr(sig.initialExpr);
-    for (const der of analysis.deriveds) if (der.name !== exclude) expr(der.expr);
-    for (const sto of analysis.stores) if (sto.name !== exclude) expr(sto.initialExpr);
+    for (const sig of analysis.signals) expr(sig.initialExpr, sig.name);
+    for (const der of analysis.deriveds) expr(der.expr, der.name);
+    for (const sto of analysis.stores) expr(sto.initialExpr, sto.name);
     for (const w of analysis.watches) { expr(w.source); expr(w.callback); expr(w.options); }
     for (const pr of analysis.provides) expr(pr.expr);
     for (const inj of analysis.injects) if (inj.fallback) expr(inj.fallback);
@@ -149,9 +152,19 @@ function reactiveSurfaces(analysis: ScriptAnalysis, exclude: string): string[] {
     return out;
 }
 
-/** True when `name` is read by any of those pieces. Same rules as `isReferencedInBody`. */
-function isReadInReactiveSurfaces(analysis: ScriptAnalysis, name: string): boolean {
-    return reactiveSurfaces(analysis, name).some(piece => isReferencedInBody(piece, name));
+/** Index once, only if a name wasn't found in the template or body. As in isReferencedInBody,
+ * a piece that does not parse conservatively counts as a use of the names it contains. */
+function reactiveReads(pieces: ReturnType<typeof reactiveSurfaces>): (name: string) => boolean {
+    const reads = new Set<string>();
+    const invalid: typeof pieces = [];
+    for (const piece of pieces) {
+        const { code, owner } = piece;
+        if (!/[$_\p{ID_Start}]/u.test(code)) continue;
+        const names = referencedNamesOf(code);
+        if (!names) invalid.push(piece);
+        else for (const name of names) if (name !== owner && code.includes(name)) reads.add(name);
+    }
+    return name => reads.has(name) || invalid.some(p => p.owner !== name && p.code.includes(name));
 }
 
 // ─── Types ─────────────────────────────────────────────────────────
@@ -280,6 +293,18 @@ export interface ValidateOptions {
     searched?: () => readonly string[];
 }
 
+/** A let holding a reactive result or form handler can be used in a template as it is. */
+function hasReactiveCall(node: ts.Node): boolean {
+    if (ts.isCallExpression(node)) {
+        const target = node.expression;
+        const member = ts.isPropertyAccessExpression(target);
+        const name = member ? target.name.text : ts.isIdentifier(target) ? target.text : '';
+        if (/^(?:resource|linkedSignal|mutation|createForm|use[A-Z]\w*)$/.test(name)) return true;
+        if (member && /^(?:handleSubmit|handleChange|handleBlur)$/.test(name)) return true;
+    }
+    return ts.forEachChild(node, hasReactiveCall) ?? false;
+}
+
 export function validate(
     analysis: ScriptAnalysis,
     ast: TemplateNode[],
@@ -296,8 +321,8 @@ export function validate(
     // generated module as broken code, with no diagnostic. Parse the assembled setup
     // body and surface the first syntax error as a PDX finding. The body's lines are not the file's:
     // positionWarnings() places it in the file.
-    if (analysis.body && analysis.body.trim()) {
-        const sf = parseTs(analysis.body);
+    const sf = analysis.body?.trim() ? parseTs(analysis.body) : undefined;
+    if (sf) {
         const diags = (sf as unknown as { parseDiagnostics?: readonly ts.Diagnostic[] }).parseDiagnostics;
         if (diags && diags.length > 0) {
             const d = diags[0];
@@ -334,24 +359,18 @@ export function validate(
     ]);
     for (const e of analysis.exports) allDeclaredNames.add(e.name);
 
-    // Known reactive API calls in body
-    const reactiveApis = ['resource(', 'linkedSignal(', 'mutation(', 'createForm('];
-    const functionApis = ['.handleSubmit(', '.handleChange(', '.handleBlur('];
-    // Composable hook pattern: use*() returns reactive state (e.g. useTasks(), useCart())
-    const composablePattern = /\buse[A-Z]\w*\(/;
-
-    // Non-reactive declarations.
-    // NB: `let` only — a `const` is immutable and cannot be reassigned, so it never "changes" →
-    // the "won't update when changed" warning does not apply (immutable display values: title/crumbs/cols/…).
+    // Look up each exported let by its own declaration in the already parsed setup.
+    // A name prefix, a shadow in a function or an adjacent line belongs to another binding.
     const nonReactiveNames = new Set<string>();
     for (const e of analysis.exports) {
-        if (e.kind === 'let' && !reactiveNames.has(e.name)) {
-            const bodyLine = analysis.body.split('\n').find(l => l.trim().startsWith(`let ${e.name}`));
-            const usesReactiveApi = bodyLine && reactiveApis.some(api => bodyLine.includes(api));
-            const usesFunctionApi = bodyLine && functionApis.some(api => bodyLine.includes(api));
-            const usesComposable = bodyLine && composablePattern.test(bodyLine);
-            if (!usesReactiveApi && !usesFunctionApi && !usesComposable) {
-                nonReactiveNames.add(e.name);
+        if (e.kind === 'let' && !reactiveNames.has(e.name)) nonReactiveNames.add(e.name);
+    }
+    if (sf && nonReactiveNames.size) {
+        for (const statement of sf.statements) {
+            if (!ts.isVariableStatement(statement) || !(statement.declarationList.flags & ts.NodeFlags.Let)) continue;
+            for (const decl of statement.declarationList.declarations) {
+                if (ts.isIdentifier(decl.name) && nonReactiveNames.has(decl.name.text)
+                    && decl.initializer && hasReactiveCall(decl.initializer)) nonReactiveNames.delete(decl.name.text);
             }
         }
     }
@@ -439,6 +458,8 @@ export function validate(
 
     // A script @snippet's body is a template too: what it reads is read (#683).
     const snippetIds = snippetReads(analysis, (nodes) => collectTemplateIdentifiers(nodes, declaredNames));
+    const surfaces = reactiveSurfaces(analysis);
+    let readOutsideBody: ((name: string) => boolean) | undefined;
     for (const e of analysis.exports) {
         if (e.name.startsWith('_')) continue; // underscore = intentionally unused
         // A @part's ref (#134) is public by declaration: the element is the use, not a read.
@@ -454,7 +475,8 @@ export function validate(
                 if (isReferencedInBody(analysis.body, e.name)) continue;
                 // …and everywhere the analyzer moved OUT of the body: another rune's
                 // initialiser, a lifecycle block, a watch, a store.
-                if (isReadInReactiveSurfaces(analysis, e.name)) continue;
+                readOutsideBody ??= reactiveReads(surfaces);
+                if (readOutsideBody(e.name)) continue;
                 warnings.push({
                     code: 'PDX_UNUSED_REACTIVE',
                     severity: 'info',
@@ -576,7 +598,7 @@ export function validate(
         });
     }
     // @state name; is set, never read (#1436).
-    warnings.push(...checkSetStates(analysis, [analysis.body, ...reactiveSurfaces(analysis, '')], templateIds, allDeclaredNames));
+    warnings.push(...checkSetStates(analysis, [analysis.body, ...surfaces.map(p => p.code)], templateIds, allDeclaredNames));
 
     // ─── Check 10c: @host holds what a host can carry (#133) ─────
 
@@ -777,7 +799,7 @@ function checkAwaitWithoutLoading(ast: TemplateNode[], warnings: ValidationWarni
  */
 function referencedNames(expr: string): Set<string> {
     const names = new Set<string>();
-    const sf = parseTs(`(${expr});`);
+    const sf = parseTsExpression(expr);
     const visit = (node: ts.Node): void => {
         if (ts.isIdentifier(node)) {
             const p = node.parent;
@@ -973,7 +995,6 @@ function checkDeferTriggers(nodes: TemplateNode[], warnings: ValidationWarning[]
  * `${}` is not reactive in templates; use {{ expr }} for text or `:attr="expr"` for attributes.
  */
 function checkRawInterpolation(nodes: TemplateNode[], warnings: ValidationWarning[]): void {
-    const seen = new Set<string>();
     const walk = (list: TemplateNode[]): void => {
         for (const node of list) {
             // An @raw block is text as written: a `${` in it is shown, not interpolated.
@@ -993,8 +1014,6 @@ function checkRawInterpolation(nodes: TemplateNode[], warnings: ValidationWarnin
                     const at = m.index;
                     if (bound.some(([from, to]) => at >= from && at < to)) continue;
                     const snippet = m[0];
-                    if (seen.has(snippet)) continue;
-                    seen.add(snippet);
                     // Resolve source position: node.loc points at the html node's start; add the
                     // newlines/columns consumed up to the match offset inside node.content.
                     const pos = node.loc ? offsetToLineColumn(node.content, m.index, node.loc) : undefined;
@@ -1240,6 +1259,25 @@ function templateLiteralIdentifiers(expr: string, start: number, ids: Set<string
     return expr.length;
 }
 
+/** A block handler has lexical scopes. Use the same bindings as the write rewriter. */
+function handlerIdentifiers(expr: string, ids: Set<string>): void {
+    const tree = parseTs(expr);
+    const scopes = [new Set(collectBlockBindings(tree.statements))];
+    function visit(node: ts.Node): void {
+        const bound = scopeBindings(node);
+        if (bound) scopes.push(new Set(bound));
+        if (ts.isIdentifier(node) && !scopes.some(scope => scope.has(node.text))) {
+            const p = node.parent;
+            if (!(ts.isPropertyAccessExpression(p) && p.name === node) &&
+                !isLiteralKey(node) &&
+                !(ts.isBindingElement(p) && p.propertyName === node) && !ts.isTypeNode(p)) ids.add(node.text);
+        }
+        ts.forEachChild(node, visit);
+        if (bound) scopes.pop();
+    }
+    visit(tree);
+}
+
 function extractHtmlBindingIds(html: string, ids: Set<string>): void {
     // Match: a binding attribute `:name="expr"` / `@name='expr'` — the name may carry `-` and `.`
     // (`:active-key`, `@click.prevent`). Groups: [1]=double-quoted expr [2]=single-quoted expr.
@@ -1254,7 +1292,9 @@ function extractHtmlBindingIds(html: string, ids: Set<string>): void {
         let match;
         while ((match = bindingRegex.exec(tag)) !== null) {
             const expr = match[1] ?? match[2];
-            if (expr) extractIdentifiers(expr, ids);
+            // Object methods and inline callbacks have keys and parameters of their own.
+            if (match[0][0] === '@' && /[{}]|=>|\b(?:for|const|let|var|catch|function)\b/.test(expr)) handlerIdentifiers(expr, ids);
+            else if (expr) extractIdentifiers(expr, ids);
         }
     }
 }

@@ -32,6 +32,11 @@ export function templateListeners(source: string): TemplateListener[] {
 export class ProjectListeners {
     private files = new Map<string, { mtimeMs: number; listeners: TemplateListener[] }>();
 
+    reuse(previous: ProjectListeners, file: string): void {
+        const cached = previous.files.get(file);
+        if (cached) this.files.set(file, cached);
+    }
+
     /** Whether a listener for `event` sits, in one of `files`, on a tag other than `ownTag`. */
     heardAbove(event: string, ownTag: string, files: readonly string[]): boolean {
         const name = event.toLowerCase();

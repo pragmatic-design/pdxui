@@ -294,11 +294,11 @@ console.log('Hello Pragmatic!');
   </pdx-tabs>
 </div>
 <p class="pdx-txt-small pdx-ink-muted order">Order: {{ invoices.map(i => i.number).join(', ') }}</p>
-
-interface Invoice { id: string; number: string; customer: string; total: string }
 ```
 
 ```js
+interface Invoice { id: string; number: string; customer: string; total: string }
+
 const customers = ['Rossi S.r.l.', 'Bianchi & Figli', 'Verdi Logistica', 'Neri Design', 'Gallo Foods', 'Costa Marine'];
 let next = 1007;
 let invoices = $signal<Invoice[]>([1001, 1002, 1003, 1004, 1005, 1006].map((n, i) => ({

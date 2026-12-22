@@ -78,7 +78,7 @@ export function styleSwapListener(): string {
     return `  import.meta.hot.on('${STYLE_EVENT}', (data) => {
     for (const s of data.styles) {
       const el = document.getElementById(s.id);
-      if (el) el.textContent = s.css;
+      if (el && el.textContent !== s.css) el.textContent = s.css;
     }
   });
 `;

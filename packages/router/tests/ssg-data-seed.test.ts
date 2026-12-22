@@ -28,6 +28,13 @@ describe('the data a generated page carries', () => {
         expect(document.getElementById('pdx-ssg-data'), 'the script stays in the page').toBeNull();
     });
 
+    it('adopts both values under the identities of the destination', () => {
+        const child = { ...RESULT, key: '/tickets/:id/notes|id=1|', pattern: '/tickets/:id/notes', value: 'notes 1' };
+        document.body.innerHTML = ssgDataScript([RESULT, child], Date.now());
+        installRouteAdoption();
+        expect([RESULT, child].map(r => keptResult(r.key)?.data)).toEqual([RESULT.value, 'notes 1']);
+    });
+
     it('and stale once the build is older than it', () => {
         const old = { ...RESULT, key: '/tickets/:id|id=2|' };
         document.body.innerHTML = ssgDataScript([old], Date.now() - 60_000);

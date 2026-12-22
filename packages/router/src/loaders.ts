@@ -45,6 +45,12 @@ const asError = (reason: unknown): Error => (reason instanceof Error ? reason : 
  */
 let _loaderKeys: Record<string, string> = {};
 
+/** A descendant prefetch can read loaderData only for the parent actually on screen. */
+export function hasPublishedLoader(path: string, key: string, data: unknown): boolean {
+    const published = _loaderData.peek();
+    return _loaderKeys[path] === key && path in published && Object.is(published[path], data);
+}
+
 /** What a navigation's loaders have to do: run before the page is shown, or again behind a kept result. */
 export interface LoaderPlan {
     /** No result to show: run, outermost first, and the navigation waits for them. */
@@ -128,6 +134,14 @@ export function planLoaders(
         _loaderStale.set(stale);
     });
     _loaderKeys = keys;
+    // A missing child has no consistent snapshot until its stale ancestors finish.
+    // Keep stale-while-revalidate for levels without a pending descendant.
+    if (plan.pending.length && plan.revalidate.length) {
+        const last = chain.indexOf(plan.pending[plan.pending.length - 1]);
+        const work = new Set([...plan.pending, ...plan.revalidate]);
+        plan.pending = chain.slice(0, last + 1).filter(level => work.has(level));
+        plan.revalidate = chain.slice(last + 1).filter(level => work.has(level));
+    }
     return plan;
 }
 
@@ -155,9 +169,8 @@ export function startChunks(chain: RouteConfig[]): Map<string, Promise<unknown>>
 
 /**
  * Run the planned loaders in order, outermost first — the order the data depends in, and the order
- * the guards already run in. Each level settles when its loader AND its chunk have: the chunk is
- * already on its way (`startChunks`), and a failure of the chunk is the outlet's to report, not the
- * loader's. A call a prefetch started for the same identity is taken instead of calling the loader,
+ * the guards already run in. A child waits for parent data, independently of page chunks.
+ * The route still waits for the chunks before publication. A call a prefetch started for the same identity is taken instead of calling the loader,
  * with its controller: this navigation's supersede aborts it too.
  *
  * Each loader receives its level's context (#505): the params coerced by the level's constraints,
@@ -172,12 +185,11 @@ export async function runLoaders(
     { chunks, params = {}, search = '' }: { chunks?: Map<string, Promise<unknown>>; params?: Record<string, string>; search?: string } = {},
 ): Promise<LoaderOutcome> {
     const signal = currentSignal();
+    const ready = chunks && Promise.allSettled(pending.map(level => chunks.get(level.path)));
     for (const level of pending) {
         if (!level.loader) continue;
         try {
-            const [data] = await Promise.allSettled([callLoader(level, params, search, signal), chunks?.get(level.path)]);
-            if (data.status === 'rejected') throw data.reason;
-            const result = data.value;
+            const result = await callLoader(level, params, search, signal);
             if (!isCurrent()) return { kind: 'superseded' }; // a newer navigation won — drop this stale result
             publishResult(level, loaderIdentity(level.path, params, search), result);
         } catch (err) {
@@ -197,6 +209,7 @@ export async function runLoaders(
             return { kind: 'error', level };
         }
     }
+    if (ready) await ready;
     // Checked on the way out even when nothing ran. This function is async whatever the chain
     // holds, so every navigation yields a microtask here — and a navigation that started BEFORE a
     // newer one would otherwise resume and publish its route over it: the initial navigation to

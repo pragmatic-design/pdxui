@@ -11,7 +11,7 @@
 
 import ts from 'typescript';
 import { jsString } from './js-literal';
-import { parseTs } from './parse-ts';
+import { parseTsExpression } from './parse-ts';
 
 /** What else writes classes on the element: the generic routine must stay when anything does. */
 export interface ClassSources {
@@ -38,7 +38,7 @@ function classesOf(node: ts.Expression): string[] | null {
  * class, where the generic routine wrote the class "0".
  */
 function conditionalClasses(expr: string): { cond: string; whenTrue: string[]; whenFalse: string[] } | null {
-    const sf = parseTs(`(${expr});`);
+    const sf = parseTsExpression(expr);
     const statement = sf.statements[0];
     if (sf.statements.length !== 1 || !statement || !ts.isExpressionStatement(statement)) return null;
     let e = statement.expression;

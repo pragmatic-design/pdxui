@@ -47,9 +47,14 @@ logo built on it keeps its own look. The `.pdx-link` class draws it as the desig
 A link to a page with params names the pattern and binds the values; the `href` is the filled URL:
 
 ```pdx
-@for (users as u; track u.id) {
-  <pdx-link to="/users/:id" :params="{ id: u.id }">{{ u.name }}</pdx-link>
-}
+<template>
+  @for (users as u; track u.id) {
+    <pdx-link to="/users/:id" :params="{ id: u.id }">{{ u.name }}</pdx-link>
+  }
+</template>
+<script>
+const users = [{ id: 1, name: 'Ada' }];
+</script>
 ```
 
 ### Typed routes

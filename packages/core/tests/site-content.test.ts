@@ -293,15 +293,19 @@ describe('the docs import only what core exports', () => {
 
     it('names nothing @pdxui/core does not export', () => {
         const exported = coreExports();
+        const withTypes = surfaceOfPackage('core', { includeTypes: true }) as Map<string, unknown>;
+        expect(withTypes.has('TransferHandle')).toBe(true);
+        expect(exported.has('TransferHandle')).toBe(false);
         const missing: string[] = [];
         // The API reference pages are generated from that surface: checking them against it is circular.
         for (const file of readdirSync(DOCS).filter(f => f.endsWith('.md') && !isApiReferencePage(f))) {
             const text = readFileSync(join(DOCS, file), 'utf8');
             // The barrel and every sub-path: `@pdxui/core`, `@pdxui/core/testing`, …
-            for (const m of text.matchAll(/import\s*\{([^}]*)\}\s*from\s*'@pdxui\/core(?:\/[a-z-]+)?'/g)) {
-                for (const part of m[1].split(',')) {
-                    const name = part.trim().split(/\s+as\s+/)[0].trim();
-                    if (name && !exported.has(name)) missing.push(`${file}: ${name}`);
+            for (const m of text.matchAll(/import\s*(type\s*)?\{([^}]*)\}\s*from\s*['"]@pdxui\/core(?:\/[a-z-]+)?['"]/g)) {
+                for (const part of m[2].split(',')) {
+                    const surface = m[1] || /^\s*type\s+/.test(part) ? withTypes : exported;
+                    const name = part.trim().replace(/^type\s+/, '').split(/\s+as\s+/)[0].trim();
+                    if (name && !surface.has(name)) missing.push(`${file}: ${name}`);
                 }
             }
         }

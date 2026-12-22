@@ -60,7 +60,7 @@ describe('multi-line imports', () => {
 });
 
 describe('destructuring assignment target is not rewritten to a call', () => {
-    it('leaves an array-destructuring LHS untouched (no invalid [__count()] = ...)', () => {
+    it('writes both array-destructuring targets through their signals', () => {
         const src = tpl([
             'let count = $signal(0);',
             'let other = $signal(0);',
@@ -70,7 +70,7 @@ describe('destructuring assignment target is not rewritten to a call', () => {
         ].join('\n'));
         const { code } = compile(src, 'l122.pdx');
         expect(code).not.toContain('[__count()');
-        expect(code).toContain('[count, other] = pair');
+        expect(code).toContain('[({set v(x){__count.setRaw(x)}}).v, ({set v(x){__other.setRaw(x)}}).v] = pair');
     });
 });
 

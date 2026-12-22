@@ -8,7 +8,9 @@ const BASELINE = 'vanillajs';
 
 /** `pdx-v1.0.0-alpha.1-keyed` → `pdx`, `vanillajs-keyed` → `vanillajs`. */
 export function frameworkName(resultName) {
-    return resultName.replace(/-keyed$/, '').replace(/-v\d[^-]*(-[a-z]+\.\d+)?$/, '');
+    // A prerelease identifier may itself contain a hyphen, as in beta.3-dev.
+    // Only treat a hyphenated suffix as a version after a full major.minor.patch.
+    return resultName.replace(/-keyed$/, '').replace(/-v\d+(?:\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?|[^-]*)$/, '');
 }
 
 /**

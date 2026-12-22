@@ -76,7 +76,7 @@ describe('every template construct survives the inline production path', () => {
     it('@let — a local the rest of the template can read', () => {
         const code = inline('@let doubled = count * 2;\n<p>{{ doubled }}</p>');
         parses(code);
-        expect(code).toContain('doubled');
+        expect(code).toMatch(/const (__let\d+_doubled)=computed\([\s\S]*\1\(\)/);
     });
 
     it('@require — permission-gated markup', () => {

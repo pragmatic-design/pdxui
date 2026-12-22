@@ -58,32 +58,18 @@ export function watch(
         return typeof s === 'function' && !('set' in s) ? s() : (s as Signal<unknown>)();
     }
 
-    // Read without tracking (for initial oldValue). A plain getter is called untracked: a watch
-    // created inside a running effect (a component mounted by another component's effect) would
-    // otherwise make that effect depend on the source, and re-run it whenever the source changes.
-    function peek(s: WatchSource<unknown>): unknown {
-        if (typeof s === 'function' && 'peek' in s) return (s as Signal<unknown>).peek();
-        return typeof s === 'function' ? untracked(s as () => unknown) : s;
-    }
-
-    let oldValues = sources.map(peek);
+    let oldValues: unknown[] | undefined;
     let disposed = false;
-
-    if (options?.immediate) {
-        const currentValues = [...oldValues];
-        // Untracked for the same reason: what the callback reads is not the enclosing effect's.
-        untracked(() => {
-            if (isMulti) {
-                callback(currentValues, currentValues);
-            } else {
-                callback(currentValues[0], currentValues[0]);
-            }
-        });
-    }
-
     const dispose = effect(() => {
-        // Read all sources inside effect to track dependencies
         const newValues = sources.map(read);
+        if (!oldValues) {
+            oldValues = [...newValues];
+            if (options?.immediate) untracked(() => {
+                if (isMulti) callback(newValues, newValues);
+                else callback(newValues[0], newValues[0]);
+            });
+            return;
+        }
 
         // Check if any value changed
         let changed = false;

@@ -39,9 +39,15 @@ Each is a signal, so it is read with a call — `users.pending()`, not `users.pe
 function itself and always true:
 
 ```pdx
-@if (users.state() === 'pending') { <pdx-spinner /> }
-@if (users.state() === 'error')   { <p class="err" role="alert">{{ users.error()?.message }}</p> }
-@for (users.data() ?? [] as u; track u.id) { <li>{{ u.name }}</li> }
+<template>
+  @if (users.state() === 'pending') { <pdx-spinner /> }
+  @if (users.state() === 'error')   { <p class="err" role="alert">{{ users.error()?.message }}</p> }
+  @for (users.data() ?? [] as u; track u.id) { <li>{{ u.name }}</li> }
+</template>
+<script>
+interface User { id: number; name: string }
+@fetch users: 'GET /api/users' as User[];
+</script>
 ```
 
 A refresh keeps what is on screen: `state()` stays `'success'` while `pending()` is true. A refresh
@@ -52,14 +58,20 @@ The three branches have a block of their own, `@await`, which reads those states
 the data with `as`:
 
 ```pdx
-@await (users as list) {
-  @for (list as u; track u.id) { <li>{{ u.name }}</li> }
-  @if (users.error()) { <p role="alert">Could not refresh: showing the last list.</p> }
-} @loading {
-  <pdx-spinner />
-} @error (err, retry) {
-  <p role="alert">Could not load the users.</p> <button @click="retry()">Retry</button>
-}
+<template>
+  @await (users as list) {
+    @for (list as u; track u.id) { <li>{{ u.name }}</li> }
+    @if (users.error()) { <p role="alert">Could not refresh: showing the last list.</p> }
+  } @loading {
+    <pdx-spinner />
+  } @error (err, retry) {
+    <p role="alert">Could not load the users.</p> <button @click="retry()">Retry</button>
+  }
+</template>
+<script>
+interface User { id: number; name: string }
+@fetch users: 'GET /api/users' as User[];
+</script>
 ```
 
 `@loading` shows while there is no data yet; `@error` when the first load fails, and `retry` calls
@@ -458,11 +470,17 @@ const handle = uploadFile('/api/tickets/42/attachments', file, { fieldName: 'fil
 ```
 
 ```pdx
-<pdx-progress :value="handle.progress" />
-<pdx-button @click="handle.abort()">Cancel</pdx-button>
+<template>
+  <pdx-progress :value="handle.progress()" />
+  <pdx-button @click="handle.abort()">Cancel</pdx-button>
+</template>
+<script>
+import type { TransferHandle } from '@pdxui/core';
+@prop handle: TransferHandle;
+</script>
 ```
 
-Because they are signals, a progress bar bound to `handle.progress` just moves — you are not writing
+Because they are signals, a progress bar bound to `handle.progress()` just moves — you are not writing
 a callback that pokes at the DOM. `abort()` is a real cancel: the upload's request is aborted, not
 merely ignored.
 
@@ -474,18 +492,19 @@ the bytes — leave `action` off and let the component do what it is best at (th
 refusals, through `pdx-select` and `pdx-error`), then call `uploadFile` yourself:
 
 ```pdx
-<pdx-file-upload accept=".pdf,.png" @pdx-select="onSelect" @pdx-error="onRejected" />
-```
-
-```ts
-import { uploadFile } from '@pdxui/core';
+<template>
+  <pdx-file-upload accept=".pdf,.png" @pdx-select="onSelect" @pdx-error="onRejected" />
+</template>
+<script>
+import { uploadFile, type TransferHandle } from '@pdxui/core';
 
 // One row per transfer, each with its handle: the template reads the handle's signals,
 // `@for (transfers as t; track t.key) { <pdx-progress :value="t.handle.progress()"> … }`.
-let transfers = $signal([]);
+let transfers = $signal<{ key: number; name: string; handle: TransferHandle }[]>([]);
 let nextKey = 0;
 
-async function onSelect(e) {
+function onRejected(e: CustomEvent) { console.error(e.detail); }
+async function onSelect(e: CustomEvent<{ files: File[] }>) {
   await Promise.all(e.detail.files.map(async (file) => {
     const handle = uploadFile(`/api/attachments?name=${encodeURIComponent(file.name)}`, file);
     const key = nextKey++;
@@ -493,6 +512,7 @@ async function onSelect(e) {
     try { await handle.result; } finally { transfers = transfers.filter((t) => t.key !== key); }
   }));
 }
+</script>
 ```
 
 With `directory`, `e.detail.relativePaths[i]` is the path of `files[i]` in the folder it came in
@@ -700,7 +720,14 @@ rendering is slow but because the DOM is. **Virtualisation** renders only the ro
 show, plus a few above and below, and moves them as you scroll.
 
 ```pdx
-<pdx-data-grid :source="rows" :columns="cols" virtual-scroll row-height="40" max-height="400" />
+<template>
+  <pdx-data-grid :source="rows" :columns="cols" virtual-scroll row-height="40" max-height="400" />
+</template>
+<script>
+import { createDataSource } from '@pdxui/core';
+const rows = createDataSource(Array.from({ length: 10000 }, (_, id) => ({ id, name: 'User ' + id })));
+const cols = [{ field: 'name', label: 'Name' }];
+</script>
 ```
 
 Measured on this repository's own harness
@@ -842,7 +869,14 @@ const orders = createDataSource({ transport: myTransport }); // a server: the sa
 ```
 
 ```pdx
-<pdx-data-grid :source="users" :columns="cols" />
+<template>
+  <pdx-data-grid :source="users" :columns="cols" />
+</template>
+<script>
+import { createDataSource } from '@pdxui/core';
+const users = createDataSource([{ id: 1, name: 'Ada' }]);
+const cols = [{ field: 'name', label: 'Name' }];
+</script>
 ```
 
 That symmetry is the point, and it is the reason to reach for it rather than for a plain array: a
@@ -871,12 +905,19 @@ filter the source holds are asked for again. To say it your own way, give it an 
 which receives the error and the retry:
 
 ```pdx
-<pdx-data-grid :source="users" :columns="cols">
-  @snippet error(err, retry) {
-    <p>The users could not be loaded: {{ err.message }}</p>
-    <pdx-button @click="retry">Try again</pdx-button>
-  }
-</pdx-data-grid>
+<template>
+  <pdx-data-grid :source="users" :columns="cols">
+    @snippet error(err, retry) {
+      <p>The users could not be loaded: {{ err.message }}</p>
+      <pdx-button @click="retry">Try again</pdx-button>
+    }
+  </pdx-data-grid>
+</template>
+<script>
+import { createDataSource } from '@pdxui/core';
+const users = createDataSource([{ id: 1, name: 'Ada' }]);
+const cols = [{ field: 'name', label: 'Name' }];
+</script>
 ```
 
 `<pdx-entity-grid>`, `<pdx-kanban>` and `<pdx-scheduler>` take their rows, cards or events from the

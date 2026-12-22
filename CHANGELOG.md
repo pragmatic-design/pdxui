@@ -9,6 +9,43 @@ semver.
 
 ## Unreleased
 
+### Migration
+
+Three template diagnostics now stop compilation. Check these bindings before upgrading.
+
+- `PDX_HANDLER_TARGET` rejects a handler that writes a plain script binding. Declare mutable
+  state with `let n = $signal(0)` or call a script function from the handler.
+- `PDX_TWO_WAY_MEMBER` rejects `::value="user.name"` on a signal object. Use
+  `::value="{ get: () => user.name, set: rename }"` with a script function that replaces
+  the object, such as `function rename(name: string) { user = { ...user, name }; }`.
+- `PDX_EVENT_MODIFIER` rejects unknown modifiers and `.passive.prevent`. Correct the spelling
+  (for example, `@keydown.enter`) and remove `.passive` if the handler must cancel the default.
+
+Two new warnings flag bindings that previously looked effective. For `PDX_HANDLER_SIGNAL`,
+call the stored callback with `@click="save()"`. For `PDX_DYNAMIC_ATTRIBUTE`, move static
+attributes to a wrapper or put listeners and two-way bindings on a concrete component.
+
+- For an agent-enabled `@action`, the compiler checks whether a template control can run
+  the action. It does not follow a callback through a local variable. If
+  `const options = { onOk: () => save.execute(draft) }; confirm(options)` triggers
+  `PDX_AGENT_ACTION_UNBOUND`, pass the options inline in the handler with
+  `confirm({ onOk: () => save.execute(draft) })`.
+- A template `@let` now belongs to its own branch or keyed row. A later binding can shadow
+  it. Earlier reads keep their original binding, including after a reorder.
+- Forms block submission on a failed numeric conversion or edits during asynchronous
+  validation. Resetting to another record discards pending input and previous save results.
+- With a storage key, a failed token write throws and keeps the previous session. A failed
+  clear signs out in memory and throws, so the saved session may return on reload. Supply
+  `onStorageError(error, operation)` to handle persistence errors and continue in memory.
+  Environments without a storage API use memory only.
+- Query changes refresh route loaders while preserving history state and the fragment.
+  Child prefetches can reuse a fresh parent whose matching data is already on screen.
+  A failing offline replay callback is reported to the global error handler once per
+  failed callback and leaves subsequent requests free to proceed.
+- On generated pages, document listeners receive each early edit, key and focus event once.
+  An interaction while a component is downloading activates its deferred host or block
+  when the module arrives. Rebuild generated pages with the matching compiler and core.
+
 ### Features
 
 - `<pdx-rich-text>` embeds YouTube and Vimeo videos (#1872). The `video` toolbar button, in the `full`
@@ -727,6 +764,15 @@ semver.
   shows («Brand colour, #1e40af»). The popup is unchanged.
 
 ### Fixes
+
+- An agent-enabled `@action` can run from a callback passed in an array or an options
+  object, including `confirm({ buttons: [{ run: () => save.execute('a') }] })`.
+  The compiler also recognises inline methods such as `onOk() { save.execute('a') }`
+  and checks references inside them. A local parameter that shadows the action still
+  does not count as a binding.
+- Production builds leave the list reconciler out of a shell that uses only `@if`.
+  A page with `@move` loads its list animation code on demand. SVG menu icons no longer
+  bring the rich text editor's HTML formatting rules into the download.
 
 - `<pdx-rich-text output="html">` no longer counts its initial value as an edit (#2017): undo right
   after the page loaded emptied the editor, and the undo button was available before anything was

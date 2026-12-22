@@ -2,7 +2,7 @@
 // IntersectionObserver, ResizeObserver, MutationObserver as reactive signals.
 // Auto-cleanup, auto-tracked, zero boilerplate.
 
-import { signal, effect } from './signal';
+import { signal, effect, onDispose } from './signal';
 import type { ReadonlySignal, Dispose } from '../utils/types';
 
 type DisposableSignal<T> = ReadonlySignal<T> & { dispose: Dispose };
@@ -16,6 +16,7 @@ type DisposableSignal<T> = ReadonlySignal<T> & { dispose: Dispose };
 function follow<N extends Node>(target: N | (() => N | null), observe: (node: N) => void, disconnect: () => void): Dispose {
     if (typeof target !== 'function') {
         if (target) observe(target);
+        onDispose(disconnect);
         return disconnect;
     }
     const stop = effect(() => {
@@ -23,7 +24,9 @@ function follow<N extends Node>(target: N | (() => N | null), observe: (node: N)
         if (node) observe(node);
         else disconnect();
     });
-    return () => { stop(); disconnect(); };
+    const dispose = () => { stop(); disconnect(); };
+    onDispose(dispose);
+    return dispose;
 }
 
 // ─── fromIntersection() ─────────────────────────────────────────

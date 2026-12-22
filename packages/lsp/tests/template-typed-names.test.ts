@@ -141,6 +141,12 @@ describe('the error of @catch and @await … @error', () => {
         expect(found.map((f) => [f.code, f.at])).toEqual([['ts(18046)', 'err']]);
     });
 
+    it('narrows a local @let in an @if without consuming a TypeScript assertion', () => {
+        const script = 'let user = $signal<{ name: string } | null>(null);';
+        expect(diagnose(script, '@let item = user; @if (item) { <b>{{ item.name as string }}</b> }')).toEqual([]);
+        expect(diagnose(script, '@let item = user; <b>{{ item.name }}</b>').map(d => d.at)).toContain('item');
+    });
+
     it('narrowed, it reads as what it was narrowed to', () => {
         const ok = diagnose('let x = $signal(1);', '@try { <p>{{ x }}</p> } @catch (err) { <p>{{ err instanceof Error ? err.message : String(err) }}</p> }');
         expect(ok).toEqual([]);

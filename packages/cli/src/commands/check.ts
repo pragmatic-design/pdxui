@@ -48,13 +48,21 @@ export default defineCommand({
     async run({ args }) {
         const cwd = projectFolder(args._ as string[] | undefined);
         if (cwd === null) { process.exit(1); return; }
+        const maxWarnings = args['max-warnings'] === undefined ? undefined : Number(args['max-warnings']);
+        if (maxWarnings !== undefined && !(Number.isInteger(maxWarnings) && maxWarnings >= 0)) {
+            const error = `--max-warnings takes a whole number, got "${args['max-warnings']}"`;
+            if (args.json) console.log(JSON.stringify({ error }));
+            else logger.error(error);
+            process.exit(1);
+            return;
+        }
         const config = await loadConfigOrExit(cwd);
         const resolved = resolveConfig(config, cwd);
 
         const result = await runCheck(cwd, resolved, {
             fix: !!args.fix, severity: args.severity as string, i18n: !!args.i18n, design: !!args.design, types: !!args.types,
         });
-        if (result.checked === 0) {
+        if (!args.json && result.checked === 0 && result.reports.length === 0) {
             logger.warn('No .pdx files found in', resolved.root);
             return;
         }
@@ -96,12 +104,7 @@ export default defineCommand({
         }
 
         if (totalErrors > 0) process.exit(1);
-        // A budget for warnings, so CI can hold the line on them as it does on errors.
-        const maxWarnings = args['max-warnings'] === undefined ? undefined : Number(args['max-warnings']);
-        if (maxWarnings !== undefined && !(Number.isInteger(maxWarnings) && maxWarnings >= 0)) {
-            logger.error(`--max-warnings takes a whole number, got "${args['max-warnings']}"`);
-            process.exit(1);
-        } else if (maxWarnings !== undefined && totalWarnings > maxWarnings) {
+        if (maxWarnings !== undefined && totalWarnings > maxWarnings) {
             if (!args.json) logger.error(`${totalWarnings} warnings, more than --max-warnings ${maxWarnings}`);
             process.exit(1);
         }

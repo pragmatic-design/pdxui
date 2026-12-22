@@ -79,6 +79,7 @@ export class ComponentResolver {
     private projectRequired = new Map<string, { mtimeMs: number; props: Set<string>; slots: Set<string> }>();
     /** The project templates' listeners, for `eventHeardAbove` (#138). */
     private listeners = new ProjectListeners();
+    private projectIndex = new Map<string, { stamp: string; tag: string | null; internal: boolean }>();
     /** The icons a component package publishes one module each (`./icons/*`): name → import path. */
     private icons = new Map<string, string>();
     /** `icons`' names, as `iconNames` hands them out. Icons are only ever added, so a size that matches is current. */
@@ -651,7 +652,7 @@ export class ComponentResolver {
      * directories, #1746): `src/` and `pages/`, PLUS the directories passed in (`pdx({ components })`), relative to
      * the root or absolute. One rule, so a component cannot resolve in one and not the other.
      */
-    registerProjectComponents(rootDir: string, scanDirs: string[] = [], prefix: string = DEFAULT_TAG_PREFIX): void {
+    registerProjectComponents(rootDir: string, scanDirs: string[] = [], prefix: string = DEFAULT_TAG_PREFIX, previous?: ComponentResolver): void {
         this._prefix = prefix;
         this._root = rootDir;
         const dirs =[...new Set([join(rootDir, 'src'), join(rootDir, 'pages'), ...scanDirs.map(d => resolve(rootDir, d))])];
@@ -664,7 +665,7 @@ export class ComponentResolver {
 
         for (const dir of dirs) {
             if (!existsSync(dir)) continue;
-            this._scanDir(dir, rootDir);
+            this._scanDir(dir, rootDir, previous);
         }
     }
 
@@ -749,7 +750,7 @@ export class ComponentResolver {
         } catch { return { tag: null, internal: false }; }
     }
 
-    private _scanDir(dir: string, rootDir: string, depth = 0): void {
+    private _scanDir(dir: string, rootDir: string, previous?: ComponentResolver, depth = 0): void {
         if (depth > 5) return;
         try {
             const entries = readdirSync(dir);
@@ -759,13 +760,29 @@ export class ComponentResolver {
                 try {
                     const stat = statSync(fullPath);
                     if (stat.isDirectory()) {
-                        this._scanDir(fullPath, rootDir, depth + 1);
+                        this._scanDir(fullPath, rootDir, previous, depth + 1);
                     } else if (entry.endsWith('.pdx') && !entry.endsWith('.pdx.ts')) {
                         const baseName = entry.replace(/\.pdx$/, '');
                         // Skip special files (_layout, _error)
                         if (baseName.startsWith('_')) continue;
                         // Check for @tag override in script
-                        const { tag: declaredTag, internal } = this._detectTag(fullPath);
+                        // Rebuild tag ownership and collisions from the current directories/config.
+                        // Carry across only facts local to an unchanged file, never the old resolver.
+                        const path = normalizePath(fullPath);
+                        const stamp = `${stat.ino}:${stat.size}:${stat.ctimeMs}:${stat.mtimeMs}`;
+                        const prior = previous?.projectIndex.get(path);
+                        const entryInfo = prior?.stamp === stamp ? prior : { ...this._detectTag(fullPath), stamp };
+                        this.projectIndex.set(path, entryInfo);
+                        if (previous && entryInfo === prior) {
+                            const models = previous.projectModels.get(path);
+                            const exposed = previous.projectReactiveExposed.get(path);
+                            const required = previous.projectRequired.get(path);
+                            if (models) this.projectModels.set(path, models);
+                            if (exposed) this.projectReactiveExposed.set(path, exposed);
+                            if (required) this.projectRequired.set(path, required);
+                            this.listeners.reuse(previous.listeners, path);
+                        }
+                        const { tag: declaredTag, internal } = entryInfo;
                         const tag = declaredTag ?? deriveTag(normalizePath(fullPath), tagPrefixFor(fullPath, this._prefix, rootDir));
                         this.declaredTags.set(normalizePath(fullPath), declaredTag);
                         // Don't overwrite @pdxui/ui entries — library takes precedence

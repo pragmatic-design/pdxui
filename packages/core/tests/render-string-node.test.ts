@@ -22,11 +22,15 @@ let core: Core;
 beforeAll(async () => {
     expect(typeof document, 'this suite runs with no DOM').toBe('undefined');
     installServerDom();
-    const [template, render, comp, descriptor, signals, helpers] = await Promise.all([
-        import('../src/renderer/template'), import('../src/server/render-string'),
-        import('../src/component/component'), import('../src/component/component-descriptor'),
-        import('../src/reactivity/signal'), import('../src/renderer/helpers'),
-    ]);
+    // One at a time, the reactivity first. Asked for together, the test runner handed
+    // component-strings.ts a signal.ts whose body had not run yet (it was still waiting for its own
+    // imports), and the `computed` it calls at load failed on `currentOwner` — on CI, under coverage.
+    const signals = await import('../src/reactivity/signal');
+    const template = await import('../src/renderer/template');
+    const render = await import('../src/server/render-string');
+    const comp = await import('../src/component/component');
+    const descriptor = await import('../src/component/component-descriptor');
+    const helpers = await import('../src/renderer/helpers');
     core = {
         html: template.html, renderToStringWithReport: render.renderToStringWithReport, component: comp.component,
         prop: descriptor.prop, signal: signals.signal, PART_OPEN: render.PART_OPEN, PART_CLOSE: render.PART_CLOSE,

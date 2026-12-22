@@ -26,10 +26,6 @@ const DECLARATION = /^[ \t]*@[A-Za-z]/gm;
 // Match: the head of `@provide Token = value`, up to the `=`; the value is code (#550).
 const PROVIDE_HEAD = /^@provide\s+[A-Za-z_$][\w$]*\s*=/;
 
-/** Blank `code` from `at` to `end` to spaces, newlines kept. */
-const blank = (code: string, at: number, end: number): string =>
-    code.slice(0, at) + code.slice(at, end).replace(/[^\n]/g, ' ') + code.slice(end);
-
 /**
  * The script with every `@` declaration blanked to spaces, newlines kept: what is left is TypeScript,
  * at the same offsets. A rune inside a declaration (`@raw { … }`) is not a rune — except in the value
@@ -38,20 +34,20 @@ const blank = (code: string, at: number, end: number): string =>
  */
 export function withoutDeclarations(code: string): { code: string; values: [number, number][] } {
     const masked = maskNonCode(code);
-    let out = code;
+    let out = '', cursor = 0;
     const values: [number, number][] = [];
     for (const m of masked.matchAll(DECLARATION)) {
         const at = m.index + m[0].length - 2;
         const end = declarationEnd(code, masked, at);
         const head = PROVIDE_HEAD.exec(masked.slice(at, end));
-        if (head) {
-            out = blank(out, at, at + head[0].length);
-            values.push([at + head[0].length, end]);
-        } else {
-            out = blank(out, at, end);
-        }
+        const stop = head ? at + head[0].length : end;
+        if (head) values.push([stop, end]);
+        // A nested declaration may already be blanked by its enclosing block.
+        if (stop <= cursor) continue;
+        out += code.slice(cursor, at) + code.slice(Math.max(at, cursor), stop).replace(/[^\n]+/g, s => ' '.repeat(s.length));
+        cursor = stop;
     }
-    return { code: out, values };
+    return { code: out + code.slice(cursor), values };
 }
 
 /** The node an expression is the value of, past any parentheses around it. */

@@ -88,6 +88,10 @@ made anywhere:
   <pdx-select :value="currentTheme()" @value-change="e => setTheme(e.detail.value)" :options="themes" />
   <pdx-button @click="toggleDarkMode">{{ currentScheme() === 'dark' ? '☀' : '☾' }}</pdx-button>
 </template>
+<script>
+import { currentTheme, currentScheme, setTheme, toggleDarkMode } from '@pdxui/core';
+const themes = [{ label: 'Neutral', value: 'neutral' }, { label: 'Material', value: 'material' }];
+</script>
 ```
 
 `getTheme()` and `getScheme()` are the plain reads, for code that is not in a reactive context and

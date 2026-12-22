@@ -11,36 +11,22 @@ import {
     undeclaredRefFix, fetchTypeColonFix, routeFieldQuotedFix, singlePipeFix,
 } from './fix-builders';
 import { oneWayEditedFieldFix } from './validate-one-way-field';
+import ts from 'typescript';
+import { parseTs } from './parse-ts';
+import { parseSFC } from '../parser/sfc';
 
-/**
- * Where the initialiser of `name = …` ends: the first `;` or newline outside brackets and strings.
- * Returns [start, end) of the initialiser text, trimmed, or undefined when there is none.
- */
+/** Parse a declaration in isolation so PDX runes elsewhere cannot change its range. */
 function initialiserAt(source: string, nameStart: number, name: string): [number, number] | undefined {
     if (source.slice(nameStart, nameStart + name.length) !== name) return undefined;
-    // Match: ` = ` right after the name — an assignment, not `==`. A type annotation is not rewritten.
-    const eq = /^\s*=(?!=)\s*/.exec(source.slice(nameStart + name.length));
-    if (!eq) return undefined;
-    const start = nameStart + name.length + eq[0].length;
-    let depth = 0;
-    let quote = '';
-    let end = source.length;
-    for (let i = start; i < source.length; i++) {
-        const ch = source[i];
-        if (quote) {
-            if (ch === '\\') { i++; continue; }
-            if (ch === quote) quote = '';
-            continue;
-        }
-        if (ch === '"' || ch === "'" || ch === '`') { quote = ch; continue; }
-        if (ch === '(' || ch === '[' || ch === '{') depth++;
-        else if (ch === ')' || ch === ']' || ch === '}') {
-            if (depth === 0) { end = i; break; }
-            depth--;
-        } else if ((ch === ';' || ch === '\n') && depth === 0) { end = i; break; }
-    }
-    while (end > start && /\s/.test(source[end - 1])) end--;
-    return end > start ? [start, end] : undefined;
+    const end = parseSFC(source).script?.end;
+    const prefix = 'let ';
+    const tree = parseTs(prefix + source.slice(nameStart, end));
+    const first = tree.statements[0];
+    if (!first || !ts.isVariableStatement(first)) return undefined;
+    const decl = first.declarationList.declarations[0];
+    if (!decl?.initializer || decl.type || decl.initializer.getWidth(tree) === 0) return undefined;
+    const offset = nameStart - prefix.length;
+    return [offset + decl.initializer.getStart(tree), offset + decl.initializer.end];
 }
 
 /** PDX_NON_REACTIVE: `let count = 0` → `let count = $signal(0)`, at the declaration the finding points at. */
@@ -68,7 +54,6 @@ const BUILDERS: Record<string, (source: string, w: ValidationWarning) => FixProp
     PDX_PROP_NAME_CASE: boundNameFix,
     PDX_EVENT_NAME_CASE: eventNameFix,
     PDX_UNRESOLVED_COMPONENT: tagRenameFix,
-    PDX_UNDECLARED_REF: undeclaredRefFix,
     PDX_FETCH_TYPE_COLON: fetchTypeColonFix,
     PDX_ROUTE_FIELD_INVALID: routeFieldQuotedFix,
     PDX_PIPE_SINGLE: singlePipeFix,
@@ -79,10 +64,12 @@ const BUILDERS: Record<string, (source: string, w: ValidationWarning) => FixProp
  * Attach to each positioned finding the fix its code knows how to build, as edits into `source`.
  * A finding that already carries one keeps it.
  */
-export function proposeFixes(source: string, warnings: ValidationWarning[]): ValidationWarning[] {
+export function proposeFixes(source: string, warnings: ValidationWarning[], starts?: number[]): ValidationWarning[] {
     for (const w of warnings) {
         if (w.fix) continue;
-        const fix = BUILDERS[w.code]?.(source, w);
+        const fix = w.code === 'PDX_UNDECLARED_REF'
+            ? undeclaredRefFix(source, w, starts)
+            : BUILDERS[w.code]?.(source, w);
         if (fix) w.fix = fix;
     }
     return warnings;

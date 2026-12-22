@@ -3,7 +3,7 @@
 // All state is passed via CompileContext — no module-level mutable variables.
 
 import ts from 'typescript';
-import { skipNonCode, findClosing } from './tokenizer';
+import { skipNonCode, findClosing, maskNonCode } from './tokenizer';
 import type { CompileContext } from './compile-context';
 import { jsQuote } from './js-literal';
 import { isAssertionOperator, skipAssertedType } from './asserted-type';
@@ -22,7 +22,10 @@ import { parseTs } from './parse-ts';
 export function callSignals(expr: string, ctx: CompileContext): string {
     // Match: ctx.<name>, and what follows it when that is a call or a signal method call.
     // Groups: [1]=name [2]=`(` or `.peek(`/`.setRaw(` with the spaces before it
-    return expr.replace(/ctx\.([\w$]+)(?![\w$])(\s*\(|\.(?:peek|setRaw)\s*\()?/g, (match, name: string, after?: string) => {
+    if (!expr.includes('ctx.')) return expr;
+    const mask = /['"\x60/]/.test(expr) ? maskNonCode(expr, true) : expr;
+    return expr.replace(/ctx\.([\w$]+)(?![\w$])(\s*\(|\.(?:peek|setRaw)\s*\()?/g, (match, name: string, after: string | undefined, offset: number) => {
+        if (mask[offset] !== 'c') return match;
         if (ctx.nonSignalNames?.has(name)) return match;
         const state = ctx.stateSignalNames?.has(name) ?? false;
         if (after === undefined) return `ctx.${name}()`;
@@ -110,17 +113,20 @@ export function withLoopScope<T>(
     rows: boolean,
     ctx: CompileContext,
     generate: () => T,
+    getter?: string,
 ): T {
     const names = [...bindingNames(node.item), ...(node.index ? [node.index] : [])];
-    const before = names.map(n => ({ n, scope: ctx.scopeVars.has(n), row: ctx.rowVars.has(n) }));
+    const before = names.map(n => ({ n, scope: ctx.scopeVars.has(n), row: ctx.rowVars.has(n), alias: ctx.localGetters.get(n) }));
     for (const n of names) {
         ctx.scopeVars.add(n);
+        if (getter) ctx.localGetters.set(n, getter); else ctx.localGetters.delete(n);
         if (rows) ctx.rowVars.add(n); else ctx.rowVars.delete(n);
     }
     try {
         return generate();
     } finally {
-        for (const { n, scope, row } of before) {
+        for (const { n, scope, row, alias } of before) {
+            if (alias) ctx.localGetters.set(n, alias); else ctx.localGetters.delete(n);
             if (scope) ctx.scopeVars.add(n); else ctx.scopeVars.delete(n);
             if (row) ctx.rowVars.add(n); else ctx.rowVars.delete(n);
         }
@@ -167,7 +173,7 @@ export function withPlainLocals<T>(names: readonly string[], ctx: CompileContext
  * `outerLocals`: the names an enclosing expression binds, for a template literal's `${…}`.
  */
 export function prefixCtx(expr: string, ctx: CompileContext, outerLocals?: Set<string>): string {
-    if (expr.startsWith('ctx.')) return expr;
+    if (expr.startsWith('ctx.') && !ctx.localGetters.has('ctx')) return expr;
 
     let result = '';
     let pos = 0;
@@ -292,7 +298,8 @@ export function prefixCtx(expr: string, ctx: CompileContext, outerLocals?: Set<s
             // unless it is shadowed by a local (an arrow param of the same name) or is not a
             // reference at all (a property after `.`, an object key).
             if (ctx.rowVars.has(id) && !localVars.has(id) && !(prevChar === '.' && !isSpread) && !isObjectKey) {
-                result += isShorthand ? `${id}: ${id}()` : `${id}()`;
+                const getter = ctx.localGetters.get(id) ?? id;
+                result += isShorthand ? `${id}: ${getter}()` : `${getter}()`;
                 continue;
             }
             const skipAsFallbackVar = LOOP_VAR_FALLBACK.has(id) && !ctx.declaredNames?.has(id);

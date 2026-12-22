@@ -4,6 +4,11 @@ import { describe, it, expect } from 'vitest';
 import { join } from 'path';
 import { existsSync } from 'fs';
 import { getTagContext } from '../src/utils/tag-context';
+
+import { vi } from 'vitest';
+import { TextDocument } from 'vscode-languageserver-textdocument';
+import { completionsAt } from '../src/capabilities/completion-request';
+import { Workspace } from '../src/workspace';
 import { enumValues, type ManifestComponent } from '../src/utils/manifest-index';
 import { getTagAttributeCompletions } from '../src/capabilities/completion';
 import { getComponentHover } from '../src/capabilities/hover';
@@ -22,7 +27,41 @@ const button: ManifestComponent = {
 };
 const manifest = new Map([[button.tag, button]]);
 
+it.each(['n > 1', 'n<limit', 'x => x'])('stays inside the tag after a quoted %s', expr => {
+    const source = `<app-card :active="${expr}" lab`;
+    const ctx = getTagContext(source, { line: 0, character: source.length });
+    expect(ctx).toMatchObject({ tag: 'app-card', namePrefix: 'lab', inValue: null });
+});
+
+it('offers the next attribute after a complete translation expression', () => {
+    const source = `<pdx-button :title="$t('page.title')" var`;
+    const uri = 'untitled:test.pdx';
+    const doc = TextDocument.create(uri, 'pdx', 1, source);
+    const ws = new Workspace({ get: () => doc });
+    vi.spyOn(ws.registryOf(uri), 'describe').mockReturnValue(button);
+    const items = completionsAt(ws, doc, { textDocument: { uri }, position: doc.positionAt(source.length) });
+    expect(items.map(i => i.label)).toContain('variant');
+});
+
 describe('tag-context', () => {
+    it.each(['count < 3', 'count<limit'])('ignores a comparison and prose before a tag: %s', condition => {
+        const src = `@if (${condition}) { Don't worry <pdx-button var`;
+        expect(getTagContext(src, { line: 0, character: src.length })).toMatchObject({
+            tag: 'pdx-button', namePrefix: 'var', tagStart: src.indexOf('<pdx-button'),
+        });
+    });
+    it('reuses a document at the same tag and invalidates the boundary on an earlier edit', () => {
+        const document = {};
+        const source = '<section><pdx-button var';
+        expect(getTagContext(source, source.length, document)?.namePrefix).toBe('var');
+        expect(getTagContext(source, source.length - 1, document)?.namePrefix).toBe('va');
+        const typed = source + 'iant="p';
+        expect(getTagContext(typed, typed.length, document)?.inValue).toBe('variant');
+        const commented = typed.replace('<section>', '<!--     ');
+        expect(getTagContext(commented, commented.length, document)).toBeNull();
+        expect(getTagContext(source, 5, document)?.tag).toBe('section');
+    });
+
     it('detects the tag and attribute-name position', () => {
         const src = '<template><pdx-button var</template>';
         const ctx = getTagContext(src, { line: 0, character: 25 });

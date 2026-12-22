@@ -2,7 +2,7 @@
 // Converts any DOM event into a reactive signal, auto-disposed with component lifecycle.
 // Beats RxJS fromEvent: no subscribe/unsubscribe, auto-tracked in computed/effect.
 
-import { signal, effect, onCleanup } from './signal';
+import { signal, effect, onCleanup, onDispose } from './signal';
 import type { ReadonlySignal, Dispose } from '../utils/types';
 
 // ─── Types ─────────────────────────────────────────────────────────
@@ -78,6 +78,7 @@ export function fromEvent<T = Event>(
         if (disposeEffect) disposeEffect();
     };
 
+    onDispose(readable.dispose);
     return readable;
 }
 
@@ -136,5 +137,6 @@ export function fromEvents<T = Event>(
         if (disposeEffect) disposeEffect();
     };
 
+    onDispose(readable.dispose);
     return readable;
 }

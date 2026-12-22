@@ -140,9 +140,15 @@ function parseDiagnostics(sf: ts.SourceFile): readonly ts.Diagnostic[] {
 
 /** `code` with the ranges turned into spaces, newlines kept. */
 function blankOut(code: string, ranges: Range[]): string {
-    const chars = code.split('');
-    for (const [from, to] of ranges) for (let i = from; i < to; i++) if (chars[i] !== '\n' && chars[i] !== '\r') chars[i] = ' ';
-    return chars.join('');
+    // A return type can be recorded before its parameters. Copy untouched spans once,
+    // preserving both CR and LF even when ranges overlap.
+    let out = '', cursor = 0;
+    for (const [from, to] of ranges.sort((a, b) => a[0] - b[0])) {
+        if (to <= cursor) continue;
+        out += code.slice(cursor, from) + code.slice(Math.max(from, cursor), to).replace(/[^\r\n]+/g, s => ' '.repeat(s.length));
+        cursor = to;
+    }
+    return out + code.slice(cursor);
 }
 
 /** Whether a script's setup body parses: the check PDX_SCRIPT_SYNTAX_ERROR reports from (validate.ts). */

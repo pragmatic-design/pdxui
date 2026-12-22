@@ -6,7 +6,7 @@ import type { TextDocument } from 'vscode-languageserver-textdocument';
 
 import { getHoverInfo, getComponentHover } from './hover';
 import { tsHover } from './ts-features';
-import { getTagContext, positionToOffset } from '../utils/tag-context';
+import { getTagContext } from '../utils/tag-context';
 import { pdxToVirtual } from '../utils/virtual-file';
 import type { Workspace } from '../workspace';
 
@@ -15,7 +15,7 @@ export function hoverAt(ws: Workspace, document: TextDocument, params: HoverPara
     const source = document.getText();
 
     // A component/attribute from the manifest (tag, prop, event)
-    const tagCtx = getTagContext(source, params.position);
+    const tagCtx = getTagContext(source, document.offsetAt(params.position), document);
     if (tagCtx) {
         const comp = ws.registryOf(params.textDocument.uri).describe(tagCtx.tag);
         if (comp) {
@@ -32,7 +32,7 @@ export function hoverAt(ws: Workspace, document: TextDocument, params: HoverPara
     if (tsService) {
         const vf = ws.getVirtual(document);
         if (vf) {
-            const v = pdxToVirtual(vf, positionToOffset(source, params.position));
+            const v = pdxToVirtual(vf, document.offsetAt(params.position));
             if (v >= 0) return tsHover(tsService, params.textDocument.uri, vf, v);
         }
     }
