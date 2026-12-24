@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { cleanup, mount, tick } from './helpers';
 import '../../src/select/pdx-select.pdx';
 
@@ -22,6 +22,17 @@ describe('pdx-select', () => {
         expect(el.selectedItem).toBe(revised);
         el.options = [];
         expect(el.selectedItem).toBeNull();
+    });
+
+    it('a closed list draws its local options after the mount, not inside it', async () => {
+        // A local array is read at once: built with the select, its rows made one with eight
+        // options mount 2.7× slower than main's, whose rows arrived once its source had loaded.
+        const el = document.createElement('pdx-select') as HTMLElement & { options: unknown[] };
+        el.options = ['Red', 'Green', 'Blue'];
+        document.body.appendChild(el);
+        expect(el.querySelector('[role="combobox"]'), 'the select did not mount in the same task').toBeTruthy();
+        expect(el.querySelectorAll('[role="option"]')).toHaveLength(0);
+        await vi.waitFor(() => expect(el.querySelectorAll('[role="option"]')).toHaveLength(3));
     });
 
     // ─── Rendering ──────────────────���───────────────

@@ -876,6 +876,9 @@ const useVirtual = $derived(displayItems.length > VIRTUAL_THRESHOLD);
 
 let firstVisible = $signal(0);
 let itemHeight = $signal(ITEM_HEIGHT);
+/** Whether the mount's frame has passed: from then on a closed list holds its options (`readRows`). */
+let rowsDue = $signal(false);
+onNextFrame(() => { rowsDue = true; });
 
 function onListScroll(e: Event) {
   if (useVirtual) firstVisible = Math.floor((e.target as HTMLElement).scrollTop / itemHeight);
@@ -887,6 +890,11 @@ function onListScroll(e: Event) {
  * the groups; or every option.
  */
 function readRows(): ListRow[] {
+  // A closed list draws its options a frame after the mount, not inside it. A local array is read
+  // at once, with no source loading behind it, so its rows were built with the select: one with
+  // eight options mounted 2.7× slower than one whose rows arrived after it. Opened sooner, it draws
+  // them then.
+  if (!popupOpen && !rowsDue) return [];
   const entries = displayItems;
   if (useVirtual) {
     if (!popupOpen) return [];
