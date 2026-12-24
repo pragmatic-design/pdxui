@@ -178,8 +178,9 @@ describe("the data grid's header filter popover", () => {
         const funnel = grid.querySelector('.pdx-dg-filter-icon') as HTMLButtonElement;
         funnel.focus();
         funnel.click();
-        // The grid loads its filter panel on demand. A frame can finish before the import.
-        await vi.waitFor(() => expect(valuePop()).toBeTruthy());
+        // The grid loads its filter panel on demand. A frame can finish before the import, and a
+        // cold import on a loaded runner took more than the default second.
+        await vi.waitFor(() => expect(valuePop()).toBeTruthy(), { timeout: 5000 });
         expect(valuePop()!.getAttribute('role')).toBe('dialog');
         expect(valuePop()!.getAttribute('aria-label')).toBe('Name');
         expect(valuePop()!.contains(document.activeElement)).toBe(true);
