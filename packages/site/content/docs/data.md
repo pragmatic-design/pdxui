@@ -412,6 +412,23 @@ GET requests pass straight through in both directions: only mutations are queued
 rejects with `OfflineError` so the caller knows it has not happened yet, and the queue drops its
 oldest entry once `maxQueueSize` is reached.
 
+**Limit a queue to one session.** Pass an `AbortController` signal when installing
+the middleware. Abort it on logout, then create a fresh controller and middleware
+for the next session. This removes the reconnect listener, drops the in-memory
+backlog and asks the transport to cancel an active replay. It also stops further
+queue callbacks and rejects new uses of that instance with `AbortError`. Requests
+already sent may have reached the server. Use an idempotency key for writes that
+might be retried.
+
+`maxAgeMs` is optional. When replay reaches a write at least that old, it skips the
+send and calls `onReplay` with an error so the app can roll back an optimistic edit.
+Without a limit, queued writes do not expire.
+
+Aborting does **not** clear IndexedDB. If you enable persistence, give each account
+its own opaque `dbName` and reuse that name only for the same account. The default
+database is shared by clients on the same origin. A queued request includes its
+headers and body. Leave persistence off for data that must not survive logout.
+
 **The replay is sequential, in the order the calls were made** — FIFO, one at a time, waiting for
 each before sending the next. That is not an implementation detail to optimise away: two writes to
 the same record replayed out of order leave the wrong value, and a create replayed after the update
@@ -433,6 +450,14 @@ IndexedDB:
 ```ts
 offlineMiddleware({ maxQueueSize: 50, persist: true });
 ```
+
+With Web Locks, tabs on the same origin take turns draining the same IndexedDB queue.
+Each completed attempt is removed before the next one starts. A tab can still close after
+the server accepted a write and before IndexedDB recorded completion. Use a stable
+idempotency key and deduplicate on the server for operations that must run once.
+Without Web Locks, simultaneous tabs may replay the same entry. Keep queues separate
+across accounts with a distinct `dbName` per account and stop the old client on sign-out.
+Only persist requests whose contents can safely remain in this browser.
 
 Which one is right depends on what the queued write means. A draft the user can retype is fine in
 memory; a signed timesheet is not.
@@ -758,7 +783,9 @@ here than discovered:
 - **Row height is fixed.** The grid's virtualisation places rows by number, so it sets every row
   to `row-height` (42 when unset) — the arithmetic that turns a scroll offset into a row index
   needs one height, not a measurement per row. A grid whose rows size themselves to their content
-  is not a candidate. The reverse is guarded: `row-height` **without** `virtual-scroll` does
+  is not a candidate. **Inline editing requires a non-virtual grid.** Recycled body rows
+  cannot host a stable editor. For large datasets, open a separate form on row click
+  or use a paginated grid with `editable`. The reverse is guarded: `row-height` **without** `virtual-scroll` does
   nothing, and the component says so rather than letting you believe otherwise.
 - **Cards are not virtualised.** A grid with `mobile-layout="cards"` that is narrow enough to show
   cards renders every row: a card is as tall as its fields, which is exactly the varying height a
@@ -802,7 +829,8 @@ import { createVirtualizer } from '@pdxui/core';
 
 const virt = createVirtualizer({
     count: () => rows().length,
-    estimateSize: () => 40,          // per index: a guess is enough, see below
+    estimateSize: () => 40,
+    uniformEstimate: true,           // one estimate for all unmeasured items
     getScrollElement: () => listEl,
     overscan: 3,                     // extra items above and below (the default)
     gap: 0,
@@ -819,6 +847,11 @@ virt.dispose();
 **The honest limits.** `estimateSize` is a guess and `measureElement` is how it stops being one.
 `estimateSize` may read signals: a size you know without measuring — a row as tall as a setting —
 is computed again when they change, and the offsets after it follow.
+Set `uniformEstimate: true` when every unmeasured row has the same estimate.
+The virtualizer can multiply by the count and jump straight to a distant offset
+until individual measurements arrive. A reactive height still works. Leave it
+off when the estimate depends on the row index.
+
 Hand it each row you render, with `data-virtual-index` on it. It measures the row and keeps a
 `ResizeObserver` on it, so a row that changes size later — an image that loads, text that wraps on
 resize — is measured again and the rows after it move. A row above the viewport that changes size
@@ -909,6 +942,73 @@ every row with `all: true` in the request. Both transports read it as pages up t
 rows a page (`allPageSize`), because a backend takes `pageSize=0` as a page of no rows. A transport
 of your own does the same with `readAllPages(readPage, request)`, or answers `all` in one request
 when its server can.
+
+### Cancel an obsolete search
+
+A DataSource passes a second argument to `transport.read(request, signal)` for a
+page load. The next load and `dispose()` abort it. Forward it to `fetch` to stop
+network work. An adapter that only takes the request still works. The source ignores
+late answers even if the server keeps working. Reads such as a separate export may
+omit the signal. Keep it out of query parameters and cache keys.
+
+```pdx
+<template>
+  <pdx-autocomplete label="City" remote :source="cities" />
+  <output>
+    @if (cities.isLoading()) { Loading }
+    @else if (cities.error()) { Search failed }
+    @else if (cities.filter().length) { {{ cities.total() }} matches }
+  </output>
+  @if (cities.error()) { <button type="button" @click="retry">Retry</button> }
+</template>
+<script>
+import { createDataSource, onDestroy } from '@pdxui/core';
+type City = { id: number; label: string; value: string };
+const cities = createDataSource<City>({
+  autoLoad: false,
+  transport: {
+    async read(request, signal) {
+      const first = request.filter[0];
+      const text = first && 'value' in first ? String(first.value) : '';
+      if (!text) return { data: [], total: 0 };
+      const response = await fetch('/api/cities?q=' + encodeURIComponent(text), { signal });
+      if (!response.ok) throw new Error('Search failed');
+      const data: City[] = await response.json();
+      return { data, total: data.length };
+    }
+  }
+});
+function retry() { return cities.refresh(); }
+onDestroy(() => cities.dispose());
+</script>
+```
+
+The endpoint returns an array of matching cities. Replace the URL and the decoding
+step for your API. The component owns the query debounce and the keyboard selection.
+
+### Update one row during editing
+
+Use the row identity when a server event arrives. Double-click Ada's name and keep
+typing while the other record changes. The example uses a delayed update in place
+of a subscription. Replace the timer cleanup with the unsubscribe function for a live feed.
+
+```pdx
+<template>
+  <pdx-data-grid :source="people" :columns="columns" editable edit-mode="cell" />
+</template>
+<script>
+import { createDataSource, onDestroy, onMount } from '@pdxui/core';
+const people = createDataSource([{ id: 1, name: 'Ada' }, { id: 2, name: 'Bob' }]);
+const columns = [{ field: 'name', header: 'Name' }];
+onMount(() => {
+  const timer = setTimeout(() => {
+    people.applyServerChange({ type: 'updated', item: { id: 2, name: 'Robert' } });
+  }, 5000);
+  return () => clearTimeout(timer);
+});
+onDestroy(() => people.dispose());
+</script>
+```
 
 A load that fails is not "no data". `<pdx-data-grid>`, `<pdx-list>` and `<pdx-chart>` read the source's `error()` and show an alert
 with a **Retry** button in place of its empty state; Retry calls `refresh()`, so the page, sort and

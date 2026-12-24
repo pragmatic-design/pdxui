@@ -16,7 +16,7 @@ to make visible.
 
 ## @pdxui/core
 
-539 value exports.
+541 value exports.
 
 ### `__adoptStyles`
 
@@ -109,6 +109,17 @@ again — the store its previous version created is disposed (its onDestroy, its
 its signals' values are kept for the store `createGlobalStore` now creates from the new factory: as
 a component's HMR keeps its signals' values. Without this, the call found the name in the registry
 and returned the old instance, and the edit did nothing until a full reload. Internal.
+
+### `__rowBlock`
+
+```ts
+import { __rowBlock } from '@pdxui/core';
+
+function __rowBlock(build: (frag: DocumentFragment, doc: Document) => void): () => Element
+```
+
+Compiler helper for a row with one native element at its root.
+The builder runs once, on first use. Each call returns an independent clone.
 
 ### `__staticHTML`
 
@@ -527,8 +538,8 @@ and CRUD, all client-side.
 
 It works on a COPY of the array it is given, so the caller's data is never mutated behind its
 back. Use it when the whole dataset is already in the browser — a picker's options, a settings
-table — and note the ceiling: everything is O(n) per operation, so a few thousand rows is the
-point where a server-side transport earns its keep.
+table. An unsorted page without filters copies just that page. Sorting and filtering still
+work on the whole dataset before the page is taken.
 
 ### `arrow`
 
@@ -2726,6 +2737,16 @@ function formFieldNames(form: Form<Record<string, unknown>>): string[]
 ```
 
 The names of a form's fields as they are now, rows a field list added included.
+
+### `formFieldValidators`
+
+```ts
+import { formFieldValidators } from '@pdxui/core';
+
+function formFieldValidators(field: FormFieldSchema): Validator<unknown>[]
+```
+
+Build the synchronous rules of a schema field, including rows added after mount.
 
 ### `FormPdxElement`
 
@@ -5006,7 +5027,7 @@ wrote the snippet: they are disposed when it renders again and when the block ar
 ```ts
 import { renderToString } from '@pdxui/core/server';
 
-function renderToString(fn: () => unknown): string
+function renderToString(fn: () => unknown, i18n?: ServerI18n): string
 ```
 
 Render what `fn` returns — an html`` template, typically — to a string.
@@ -5016,7 +5037,7 @@ Render what `fn` returns — an html`` template, typically — to a string.
 ```ts
 import { renderToStringWithReport } from '@pdxui/core/server';
 
-function renderToStringWithReport(fn: () => unknown): { html: string; skipped: SkippedComponent[]; head: ServerHead }
+function renderToStringWithReport(fn: () => unknown, i18n?: ServerI18n): { html: string; skipped: SkippedComponent[]; head: ServerHead }
 ```
 
 The same, with the components that rendered as empty hosts and why.
@@ -7140,7 +7161,7 @@ form model carries none of it (#135).
 
 ## @pdxui/router
 
-37 value exports.
+39 value exports.
 
 ### `configureRouter`
 
@@ -7418,6 +7439,30 @@ import { PdxRouterOutlet } from '@pdxui/router';
 
 PdxRouterOutlet
 ```
+
+### `policyFor`
+
+```ts
+import { policyFor } from '@pdxui/router';
+
+function policyFor(url: string): PrefetchPolicy
+```
+
+What the route says, normalised; `hover` when it says nothing.
+
+### `prefetchAllowed`
+
+```ts
+import { prefetchAllowed } from '@pdxui/router';
+
+function prefetchAllowed(): boolean
+```
+
+Is prefetching worth someone's money right now?
+
+`saveData` is the visitor asking not to spend it, and a 2G connection is one where a speculative
+download competes with the page they are actually reading. Both are read defensively: the
+Network Information API is not in every browser, and the absence of it is not a slow connection.
 
 ### `prefetchRoute`
 

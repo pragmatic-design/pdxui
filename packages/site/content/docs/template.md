@@ -563,8 +563,13 @@ boundaries by hand. It's the right way to keep a chart you only see on scroll ou
 
 Loading the code and showing it can happen at different moments. The triggers after `; prefetch` only
 fetch the code, so it is already there when the block is shown; `when (…)` waits for a condition of
-the app, the first time it is true; and `@error` hands its branch the error and a `retry` that loads
-the code again:
+the app, the first time it is true. The `@error` branch receives the error and a
+`retry` function that invokes the loader again. A browser can remember a failed
+module import for the lifetime of the page. If the deployed chunk has disappeared,
+offer to save the draft and let the visitor reload the page. Avoid automatic reload
+loops that discard unfinished edits. The error branch also handles a loader
+that throws before it returns a promise. Once the block has recovered, calling
+the old retry handler again has no effect.
 
 ```pdx
 <template>
@@ -613,6 +618,13 @@ as if the block were not there. The compiler emits a `hydrateOn()` call; you nev
 
 A whole component, or a whole page, is put off the same way from its script: `@hydrate viewport;`
 leaves the component as the server wrote it until it comes into view, or until the first click on it.
+
+For a row loop directly inside `<table>`, the compiler supplies a `<tbody>` when the
+`@for` body and any `@empty` branch start with `<tr>`. This keeps the markers around
+the rows in the same section when the browser parses server HTML. Use an explicit
+`<tbody>` for conditional rows, virtual lists and hand-written HTML templates.
+If the browser inserts a section between the markers, hydration can rebuild the
+component and discard edits made before it became interactive.
 
 ## Waiting for data: `@await`
 

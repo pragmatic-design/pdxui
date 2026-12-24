@@ -56,9 +56,11 @@ test('inline code in a description renders as code, not as backticks', async ({ 
 
 test('an event shows its detail', async ({ page }) => {
     await openApi(page, 'pdx-auto-form');
-    const row = page.locator('.api .api-table tr', { has: page.locator('td code', { hasText: 'pdx-submit' }) });
+    const row = page.locator('.api .api-table tr', { has: page.locator('td code', { hasText: /^pdx-submit$/ }) });
     await expect(row).toContainText('values');
     await expect(row).toContainText('valid');
+    const failure = page.locator('.api .api-table tr', { has: page.locator('td code', { hasText: /^pdx-submit-error$/ }) });
+    await expect(failure).toContainText('unknown');
 });
 
 test('a method with no JSDoc says nothing rather than repeating its name', async ({ page }) => {

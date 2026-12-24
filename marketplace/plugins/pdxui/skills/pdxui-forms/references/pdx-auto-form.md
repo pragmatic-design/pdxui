@@ -41,7 +41,7 @@ all three) · `pdx-data-source` (`:source` load and save).
 | `reset(values?)` | Resets to the initial state. |
 | `validate()` | Runs validation and returns the result. |
 
-**Events:** `pdx-submit` → `detail: { values: Record<string, unknown>; valid: true }` — Save passed validation: the values (stored in the `source` when there is one).
+**Events:** `pdx-submit` → `detail: { values: Record<string, unknown>; valid: true }` — Validated values after a successful sync, or immediately when no source is set.; `pdx-submit-error` → `detail: { error: unknown }` — A missing record or failed save. The form stays available for correction and retry.
 
 **Parts:** `[data-part="root"]` — The wrapper that holds the generated form and its actions.; `[data-part="actions"]` — The bar of the two buttons, with `show-actions`.; `[data-part="reset"]` — The reset button.; `[data-part="submit"]` — The save button.
 

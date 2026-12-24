@@ -140,6 +140,16 @@ ships today:
 | `pdx-data-grid` | `getSelectedIds()`, `clearSelection()`, `addRow()`, `deleteRow(id)`, `startEdit(rowId, field?)`, `cancelEdit()`, `commitBatch()`, `revertBatch()`, `undo()`, `redo()`, `clearAllFilters()`, `toggleRowDetail(id)`, `openColumnMenu(el)`, … |
 | `pdx-scroll-area` | namespaced: `el.scrollArea.scrollTo(opts)`, `.scrollBy(opts)`, `.scrollIntoView(node)`, `.getViewport()`, `.recalculate()` — because `scrollTo`/`scrollBy`/`scrollIntoView` are native `Element` methods and must not be shadowed |
 
+### Saving a generated form
+
+When `pdx-auto-form` has a data source, `pdx-submit` follows a successful synchronization.
+Without a source, it follows successful validation. Listen for `pdx-submit-error` on the form
+and read `event.detail.error` to report a missing record or failed save. Keep the form open
+so the user can correct the data or retry. A second click while saving is ignored.
+
+Changing records, resetting the form or removing it during validation invalidates the pending
+submission. An operation already sent to a server may still complete.
+
 ## Exposing methods from your own component
 
 In a `.pdx` SFC, declare them with `@expose`:

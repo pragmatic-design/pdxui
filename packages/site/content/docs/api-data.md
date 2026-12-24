@@ -61,8 +61,8 @@ and CRUD, all client-side.
 
 It works on a COPY of the array it is given, so the caller's data is never mutated behind its
 back. Use it when the whole dataset is already in the browser — a picker's options, a settings
-table — and note the ceiling: everything is O(n) per operation, so a few thousand rows is the
-point where a server-side transport earns its keep.
+table. An unsorted page without filters copies just that page. Sorting and filtering still
+work on the whole dataset before the page is taken.
 
 ## `authMiddleware`
 

@@ -259,7 +259,12 @@ somewhere else, or to turn it off:
 export default defineConfig({ plugins: [pdx({ preloadRoutes: ['/dashboard'] })] });   // or []
 ```
 
-Only the named route's chunk and its static imports are announced. Preloading every route would
+Set `preloadRoutes: 'matched'` for an app with several common entry points. The inline script
+uses the current URL, so opening a ticket directly skips the dashboard's downloads. If your CSP
+blocks that script, navigation still works and starts loading the page after the entry runs.
+Generated pages keep their own per-page links.
+
+For a list of paths, only the named routes' chunks and their static imports are announced. Preloading every route would
 make the first screen pay for the whole application, which is what the code splitting was for.
 
 A visitor who lands anywhere else — a link someone sent, a bookmark, a reload on `/tickets` — gets

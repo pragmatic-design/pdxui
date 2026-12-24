@@ -9,6 +9,128 @@ semver.
 
 ## Unreleased
 
+- The compiler can omit unused controls for local text/select schemas and
+  explicit text inline editors. For imperative changes of schema or editor type,
+  import the normal UI entry explicitly. Precompiled components using the new
+  registrations need the matching UI package.
+- On supported Vite 6 client builds, concurrent imports wait for shared CSS.
+  A failed stylesheet can be requested again on retry.
+
+- Removing a form row moves validation and save paths with the remaining fields.
+  Undo and redo retain the original value for PATCH saves across page changes.
+- A pointer drag can take over from a keyboard lift. Lazy trees keep completed
+  branches on immutable updates with stable IDs, loader and field mapping.
+  CSS exit animations release their nodes within the one-second fallback.
+- Clearing loaded locales also invalidates existing loaders and late replies.
+  Persisted offline queues check storage on startup and reconnect instead of
+  taking a Web Lock before every online write.
+- Data grids prepare reachable panels at idle where the connection permits.
+  A text filter loads just the operator and text controls. Opening a filter
+  waits for its controls, including when the page skips prefetching.
+
+- A DataSource passes an optional AbortSignal as the second argument to transport's
+  `read` method. REST and Pragmatic reads stop on replacement or disposal. Custom
+  transports can forward the signal to fetch. A refresh directly after a setter
+  now sends one request and waits for that result.
+
+- Routed pages receive their parameters before connecting. For nested routes,
+  the deepest matched page announces the destination after it mounts. Focus
+  stays with the root page while a child loads.
+
+- `pdx-image` can recover from a failed load when the source changes. A new
+  authenticated source supersedes the previous request, and presentation
+  changes no longer start a lazy download before the image nears the viewport.
+- Server rendering omits empty CSS declarations in style bindings and objects,
+  matching the client when a component has no inline height.
+
+- A direct `@for` of `<tr>` under `<table>` now gets a `<tbody>` on both server
+  and client. This keeps edits and the first click intact during hydration.
+  Update CSS selectors such as `table > tr` to `table > tbody > tr`.
+
+- Chart redraws coalesce within a frame. The plot, figure label and accessible
+  table follow the same source, falling back to inline data when it is cleared.
+- Offline replay accepts a session `signal` and an optional `maxAgeMs`. Use a
+  separate `dbName` per account when persisting queued writes.
+- A slider releases its listeners when removed and ignores a cancelled drag or
+  a second pointer. Home and End reach the limits of large signed ranges.
+- Reordering a keyed list keeps mounted components inside each row, including
+  their local state, focus and selection. Removing a row still runs its cleanups.
+- A link follows a new destination after prefetching its previous one. Changing
+  `prefetch="never"` on a mounted link now stops or resumes future prefetches.
+- A button sets its native size and full-width attributes at render time, so
+  they are available before the first animation frame.
+
+- DataSource undo and redo keep the latest server value as the baseline for
+  unsaved edits after a live update. A subsequent PATCH uses that value.
+- Client-side sorting treats missing fields, nulls, invalid dates and NaN as
+  ties at the end in both directions. The next sort field breaks those ties.
+
+- Production client builds targeting `baseline-2026` now use native module
+  preload. Explicit Vite preload settings and `baseline-2024` keep their
+  previous behaviour.
+- The form template no longer registers `pdx-field-group` or `pdx-field-list`
+  as a side effect. Schema groups and lists still render as before. If you
+  create either standalone element from JavaScript, import
+  `@pdxui/ui/field-group` or `@pdxui/ui/field-list` directly. Custom mappings
+  and standalone uses of `search-input`, `masked-input`, `checkbox-group`,
+  `toggle` and `otp-input` also need their own `@pdxui/ui/<name>` imports.
+- ICU plural messages now use the platform's `Intl.PluralRules`. Regional
+  variants and fractional counts can select a different form. Exact matches
+  such as `=0` still win.
+
+- Unused loader prefetches now expire even on an idle page. A question mark
+  inside a fragment no longer sends the fragment to a speculative loader.
+- A synchronous deferred loader failure now reaches the error branch. Stale
+  retry handlers cannot restart a block that has already recovered.
+
+- Server renders accept a request's locale and dictionaries as a second argument.
+  Route translation loaders cache successful bundles by locale and resolved URL.
+
+- The compiler clones single native element rows directly when their bindings
+  allow it. Update core and compiler together for the generated `__rowBlock` helper.
+- Sortable lists follow scrolling during a drag and restore inline transforms,
+  transitions and opacity when the gesture ends.
+- Virtual selects support jumping to the last option with the scrollbar or End.
+  Home and arrow-key wrapping keep the highlighted option in the rendered window.
+- Keyed lists release the effects of a failed row during setup. Clearing or
+  unmounting a list continues through the remaining rows if one cleanup throws.
+- Field reset cancels outstanding checks and queued saves for that field. Autosaves
+  carry drafts, including invalid values. Form disposal releases validation subscriptions.
+- Persistent offline queues coordinate replay between tabs with Web Locks. Use server
+  idempotency keys to handle interruption after a request reaches the server.
+- Sortable lists reject stale moves and detached drop targets. Cancellation leaves the
+  source in place. Popovers follow moving anchors and can match their width.
+- The grid keeps a cell draft across patches to unrelated rows. Development builds
+  explain the inline editing restriction on virtual rows.
+- Locale loaders accept independent catalogues for the same language. Concurrent
+  requests to one loader coalesce. Date filters use local calendar boundaries.
+- The language server renames a model’s derived change event with its bindings.
+  DevTools marks deltas involving sampled outlines with `sampled: true`.
+- The first flag loads the region import map on demand. This removes the map from the
+  eager UI entry and adds a request before the first flag SVG.
+
+- A `pdx-select` with local options now exposes the selected record as soon as the array
+  is replaced. Local options no longer load the DataSource implementation.
+- In-memory pages and sorted results need fewer copies. Column minima and maxima work
+  even when the number of values exceeds the JavaScript engine's argument limit.
+- Dragging between sortable lists leaves untouched cards' transforms in place.
+- Production `@for` loops keep signal names such as `price` and `price$unit` distinct.
+  Server rendering reuses literal opening tags across rows while evaluating dynamic values per render.
+
+- **Migration for `pdx-auto-form`**. With a source, `pdx-submit` now waits for synchronization.
+  Listen for `pdx-submit-error` to surface missing records and failed saves. Repeated clicks during
+  a save are ignored. Changing records during validation no longer redirects an edit.
+- Concurrent `DataSource.sync()` calls wait for queued writes to finish. A second caller
+  can now use the returned promise to decide when to inspect `error()`.
+- Use `preloadRoutes: 'matched'` to select the initial page's hints from the URL.
+  The default remains `['/']`.
+- Cancelling an edit invalidates pending drawer validation. Generated controls follow model resets
+  and conditional visibility, list input retains focus and the wizard validates the current step.
+- Grid filters, column controls and export now load on demand. A failed request emits a bubbling
+  `pdx-load-error` event from the control. Escape cancels an opening while the module loads.
+- Theme startup works when storage is disabled. A cancelled list render discards unmounted rows.
+
+
 - A form control disabled through its property is excluded from submission. Re-enabling a
   fieldset preserves a control's own disabled state. Groups follow newly inserted children.
 - A removed source or provider releases its context. A missing or invalid copy target raises

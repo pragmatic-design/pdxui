@@ -7,9 +7,20 @@ parent: api
 
 # Rendering API
 
-Templates, lists, conditional and deferred blocks, error boundaries, portals, transitions, keyframes, springs, tweens, the virtualizer, rendering to a string for static generation, and what a .pdx compiled to hydrate calls. 111 exports, from `@pdxui/core` and `@pdxui/core/hydrate` and `@pdxui/core/server-dom` and `@pdxui/core/server`.
+Templates, lists, conditional and deferred blocks, error boundaries, portals, transitions, keyframes, springs, tweens, the virtualizer, rendering to a string for static generation, and what a .pdx compiled to hydrate calls. 112 exports, from `@pdxui/core` and `@pdxui/core/hydrate` and `@pdxui/core/server-dom` and `@pdxui/core/server`.
 
 Part of the [API reference](/docs/api), generated from the source by `packages/site/scripts/gen-api.mjs`.
+
+## `__rowBlock`
+
+```ts
+import { __rowBlock } from '@pdxui/core';
+
+function __rowBlock(build: (frag: DocumentFragment, doc: Document) => void): () => Element
+```
+
+Compiler helper for a row with one native element at its root.
+The builder runs once, on first use. Each call returns an independent clone.
 
 ## `__staticHTML`
 
@@ -1152,7 +1163,7 @@ wrote the snippet: they are disposed when it renders again and when the block ar
 ```ts
 import { renderToString } from '@pdxui/core/server';
 
-function renderToString(fn: () => unknown): string
+function renderToString(fn: () => unknown, i18n?: ServerI18n): string
 ```
 
 Render what `fn` returns — an html`` template, typically — to a string.
@@ -1162,7 +1173,7 @@ Render what `fn` returns — an html`` template, typically — to a string.
 ```ts
 import { renderToStringWithReport } from '@pdxui/core/server';
 
-function renderToStringWithReport(fn: () => unknown): { html: string; skipped: SkippedComponent[]; head: ServerHead }
+function renderToStringWithReport(fn: () => unknown, i18n?: ServerI18n): { html: string; skipped: SkippedComponent[]; head: ServerHead }
 ```
 
 The same, with the components that rendered as empty hosts and why.

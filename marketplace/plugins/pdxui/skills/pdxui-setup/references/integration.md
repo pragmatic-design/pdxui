@@ -20,24 +20,81 @@ imports `@pdxui/core`, `@pdxui/ui` and `@pdxui/router` by name, so a project of 
 those, as `pdx new project` does — a strict installer such as pnpm does not resolve them through
 `@pdxui/framework`.
 
-`@pdxui/framework` exports the API and registers no `<pdx-*>` component: code that takes one `signal`
-from it ships about 13 KB gzip in a production build, the router's root with its outlet and link
-included, against about 2 KB from `@pdxui/framework/core`. Built with the `pdx()` plugin, an app
-needs nothing more: the compiler imports each component its templates use. Built **without** the
-plugin, the entry registers every component with one import:
+For reactivity without a router, import `signal` from `@pdxui/framework/core` (about 2 KiB gzip).
+The root `@pdxui/framework` registers `<pdx-router-outlet>` and `<pdx-link>` in development and production.
+Importing a signal from the root costs about 20 KiB gzip. A standalone import of `navigate`
+from `@pdxui/framework/router` costs about 19 KiB.
+
+With `pdx()`, the compiler imports the UI components a template uses. Without the plugin you
+can import individual component entries. Use the following import only when the application
+needs the full catalogue (about 452 KiB gzip).
 
 ```ts
-import '@pdxui/framework/ui'; // every <pdx-*> registered, about 440 KB gzip
+import '@pdxui/framework/ui';
 ```
 
-Only a page built without the compiler pays that, all of it, in its first download. An app built
-with `pdx()` pays for the components its templates use, each loaded with the route that renders it.
-`packages/framework/tests/entry-cost.test.ts` holds these numbers.
+These are separate production builds. Shared code means their costs do not add up.
+Run `pnpm --filter @pdxui/framework exec vitest run tests/entry-cost.test.ts` after building
+the packages to reproduce the measurements.
 
 At level 3 and 4, core's own entries cut further: `@pdxui/core/reactivity` for signals alone (one
 `signal` is 1.8 KB gzip in a production Vite build), `@pdxui/core/renderer` for the template
 helpers, `@pdxui/core/component` for `component()` and the context API. Each is a module of its own
 that shares one reactive state with the root, so code mixing them still has one signal graph.
+
+## Upgrading an existing app
+
+Update `@pdxui/compiler` and `@pdxui/core` together and rebuild any precompiled component
+packages. The compiler can now emit `__rowBlock` for repeated rows. This runtime helper is
+generated code and needs no application import.
+
+- A direct `@for` of `<tr>` under `<table>` gets a `<tbody>` on the client and the server.
+  Change selectors such as `table > tr` to `table > tbody > tr`. Write the section yourself
+  if you need to address it by class or split the rows into groups.
+- With a data source, `pdx-auto-form` emits `pdx-submit` after synchronization succeeds.
+  Use it to close the editor or navigate away. Remove duplicate saves from that listener.
+  Handle `pdx-submit-error` to keep the draft available on failure or a missing record.
+- Schema forms register their built-in controls. For a standalone tag created in JavaScript
+  or a custom mapping with `registerFormFieldType`, import its definition explicitly.
+  For example, pair `import '@pdxui/ui/masked-input'` with
+  `registerFormFieldType('mask', 'pdx-masked-input')`. The same applies to the
+  `field-group`, `field-list`, `search-input`, `checkbox-group`, `toggle` and `otp-input`
+  entries. Built-in group and list fields need no extra imports.
+- ICU plurals use `Intl.PluralRules`. Check fractional values and regional locales in
+  translated messages. Exact selectors such as `=0` still take priority.
+
+## Keeping a small form small
+
+For a fixed form, declare the schema locally with `const schema = $derived({ fields: [...] })`
+and bind it directly with `:schema="schema"`. Literal `text` and `select` types let the compiler
+load just those controls with `pdx-auto-form`, `pdx-edit-drawer` or `pdx-form-template`.
+Labels and option lists can still change with the locale or record. A fixed
+`<pdx-inline-edit type="text">` uses the native input without importing the other editors.
+
+Keep the schema in the component that renders the form. A wrapper can project the form
+through a slot. If the schema comes from a server or a prop, pass it through normally.
+The compiler keeps the full set of built-in controls for open schemas, including
+wizard layouts and unknown field types. A delayed block loads the selected controls
+and their styles before mounting.
+
+If JavaScript replaces the schema or editor type through a DOM reference, import the
+normal entry explicitly, for example `import '@pdxui/ui/auto-form'`. This registers
+all built-in controls. The `/basic` paths are for compiler output. Keep the compiler
+and UI versions aligned when distributing precompiled components.
+
+## Preparing the first interaction
+
+For a frequently used dialog, `@defer (when (open); prefetch idle)` downloads the code
+at idle and waits for `open` before mounting. To respect a user's data preference, substitute
+`prefetch when (prepare)` with a browser-side flag computed using `prefetchAllowed()` from
+`@pdxui/router`. The prefetch queue runs at idle. A plain `@defer (when (open))` leaves the
+request to the gesture. Provide loading and recovery states for a click before the code arrives.
+
+A data grid prepares the column chooser and export when it has a toolbar, and the filter
+popover for eligible columns. Save-Data and 2G connections skip this work. Measure the first
+screen, bytes after idle and the first action separately. The showcase build shortens shared
+chunk names and writes the design layer order once because its base stylesheet loads first.
+Those savings depend on the app's build and stylesheet order.
 
 ## Level 1 — drop-in, no build (like jQuery)
 

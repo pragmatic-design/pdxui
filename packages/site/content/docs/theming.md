@@ -232,7 +232,7 @@ rather than an archetype: it is the `pragmatic` language with a different brand.
 ### Shipping one instead of thirteen
 
 `import '@pdxui/design'` gives you all of them, which is what you want while you are choosing
-and what you want if the app lets the **user** choose. An application that renders one theme is
+or when you want every theme to be ready as soon as the page loads. An application that renders one theme is
 paying for twelve it cannot reach — **about 10.5 KB gzipped** (the thirteen are 12.3 KB together,
 one of them 0.3 to 3 KB; measured on the package's built stylesheets), and it is render-blocking CSS,
 so it is the first paint and not only the transfer.
@@ -249,12 +249,39 @@ A project made by `pdx new project` starts this way, on `neutral` — the theme 
 CSS-only tier: a `.pdx-table`, a `.pdx-input` or an alert on plain markup in a template makes the
 compiler import the sheet that draws it. So the base and a theme are all a page needs before it
 renders one. Markup no compiler sees — an app built without the `pdx()` plugin, HTML a server or a
-CMS writes — takes every sheet of the tier with `import '@pdxui/design/native';`. Import several if you offer a few — or `@pdxui/design/themes` for all of them, which is what an
-app with a theme picker wants. The base goes in once either way. Both halves are needed: `base` is
+CMS writes — takes every sheet of the tier with `import '@pdxui/design/native';`. Import several for an instant switch, or `@pdxui/design/themes` for all thirteen. The base goes in once either way. Both halves are needed: `base` is
 where the `@layer` declaration lives, and that declaration is what makes **your** unlayered CSS beat
 everything the design system ships, with no `!important` anywhere.
 
-That is also why a global stylesheet you did not write for PDX — a CMS theme, an old reset, a
+A Vite app can also defer alternate themes. Keep the initial sheet in the entry. Await
+the chosen sheet before calling `setTheme`, so the previous theme stays visible until
+the new tokens are available. A slower download must not override a later choice.
+
+```js
+import '@pdxui/design/base';
+import '@pdxui/design/themes/pragmatic';
+import { setTheme } from '@pdxui/core';
+
+const sheets = {
+    pragmatic: () => Promise.resolve(),
+    fluent: () => import('@pdxui/design/themes/fluent'),
+    material: () => import('@pdxui/design/themes/material'),
+};
+let choice = 0;
+export async function chooseTheme(name) {
+    if (!Object.hasOwn(sheets, name)) throw new Error('Unknown theme');
+    const current = ++choice;
+    await sheets[name]();
+    if (choice === current) setTheme(name);
+}
+```
+
+Handle a rejected load in the picker and keep the previous selection. When restoring
+a saved choice on startup, load its sheet before revealing the app. If that first
+paint must happen without waiting for another request, ship the supported themes
+together.
+
+Because PDX uses CSS layers, a global stylesheet you did not write for PDX — a CMS theme, an old reset, a
 `button { … }` meant for the rest of the page — restyles the components: unlayered, it wins. To keep
 it away from them, put it in a layer declared **before** the design system's:
 
