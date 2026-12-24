@@ -8,6 +8,11 @@
 </head>
 <body>
     <app-app></app-app>
+    <!-- Independent of the module and dictionaries that failed to arrive. -->
+    <dialog id="load-failed" role="alertdialog" aria-labelledby="load-failed-title">
+        <p id="load-failed-title"><span lang="en">Could not load this page.</span> <span lang="it">Caricamento non riuscito.</span></p>
+        <button type="button"><span lang="en">Reload</span> / <span lang="it">Ricarica</span></button>
+    </dialog>
     <script type="module">
         // The design system's FOUNDATION — tokens, layout, surfaces, typography and the @layer
         // order — plus the ONE theme this app renders. `@pdxui/design` would bring all thirteen

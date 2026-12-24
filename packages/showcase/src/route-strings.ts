@@ -11,12 +11,16 @@
 // late to have loaded anything. Here it is in place before any page is.
 
 import { onBeforeNavigate, prefetchRoute } from '@pdxui/router';
-import { ensureSections } from './i18n';
+import { ensureSections, localeFailed } from './i18n';
 
 onBeforeNavigate(async (from, to) => {
     // At boot the URL is already current. Importing the page inside this
     // hook upgrades its server host before the router publishes its data.
     if (from !== to) prefetchRoute(to);
-    await ensureSections(to);
+    try { await ensureSections(to); }
+    catch {
+        localeFailed();
+        return false;
+    }
     return true;
 });

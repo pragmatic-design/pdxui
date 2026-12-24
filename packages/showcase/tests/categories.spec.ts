@@ -168,3 +168,40 @@ test('control — a deactivated category comes back when reactivated', async ({ 
     await toList(page, 'tickets');
     expect((await offeredInDrawer(page)).names).toContain('On site');
 });
+
+test('editing a customer keeps retired categories local to that record and preserves the creation form', async ({ page }) => {
+    await toLookups(page);
+    const category = page.locator('[data-test="lookup-categories"] [data-test="category"][data-code="key-account"]');
+    await category.locator('[data-test="category-toggle"] button').click();
+    await expect(category).toHaveAttribute('data-active', 'false');
+    await toList(page, 'customers');
+
+    const createName = page.locator('[data-test="create-form"] input[name="name"]');
+    await expect(createName).toBeAttached();
+    const original = await createName.elementHandle();
+    if (!original) throw new Error('Missing customer creation field');
+    const { drawer, names } = await offeredInDrawer(page, 2);
+    expect(names).toContain('Key account');
+    expect(await original.evaluate(input => input.isConnected)).toBe(true);
+    await drawer.getByRole('button', { name: /cancel/i }).click();
+    await expect(drawer).toBeHidden();
+
+    const dialog = page.locator('[data-test="create-dialog"] .pdx-dialog-panel');
+    for (const locale of ['en', 'it'] as const) {
+        if (locale === 'it') await pickLocale(page, locale);
+        await page.locator('[data-test="new"] button').click();
+        await expect(dialog).toBeVisible();
+        await expect.poll(() => dialog.evaluate(panel => panel.contains(document.activeElement))).toBe(true);
+        await dialog.locator('pdx-select[name="categories"] [role="combobox"]').click();
+        const options = page.getByRole('option');
+        await expect(options).toHaveCount(2);
+        expect(await options.allTextContents()).toEqual(expect.arrayContaining([
+            expect.stringContaining(locale === 'en' ? 'Billing' : 'Fatturazione'),
+            expect.stringContaining(locale === 'en' ? 'Public sector' : 'Pubblica amministrazione'),
+        ]));
+        await page.keyboard.press('Escape');
+        await expect(options).toHaveCount(0);
+        await page.keyboard.press('Escape');
+        await expect(dialog).toBeHidden();
+    }
+});

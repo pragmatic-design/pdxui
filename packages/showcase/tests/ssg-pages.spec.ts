@@ -10,6 +10,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { test, expect } from './fixture';
+import { dynamicAsset } from './dynamic-asset';
 import { SSG_REPORT, SSG_URL } from './ssg-site';
 import { sessionFile } from './session';
 import { throttle, LCP_RUNS } from './lcp';
@@ -104,6 +105,32 @@ const ROUTES = [
 
 /** The session for each server: the client build's (5314) and the generated site's. */
 const sessionFor = (base: string): string => sessionFile(Number(new URL(base).port));
+
+for (const name of ['tickets', 'intake']) {
+    test(name + ' retains its generated content while Italian is loading', async ({ browser }) => {
+        const context = await browser.newContext({ baseURL: SSG_URL, storageState: sessionFor(SSG_URL), locale: 'it-IT' });
+        let release!: () => void;
+        const dictionary = new Promise<void>(resolve => { release = resolve; });
+        try {
+            const page = await context.newPage();
+            const italian = dynamicAsset('src/locales/it.ts', 'dist-ssg');
+            await page.route(italian, async route => { await dictionary; await route.continue(); });
+            const request = page.waitForRequest(italian);
+            await page.goto('/' + name, { waitUntil: 'commit' });
+            await request;
+            const screen = page.locator('[data-test="' + name + '"]');
+            await expect(screen).toBeVisible();
+            await expect(screen.locator('h1,h2').first()).not.toBeEmpty();
+            release();
+            await expect(page.locator('html')).toHaveAttribute('data-locale-loaded', 'it');
+            await expect(screen).toHaveCount(1);
+            await expect(screen.locator('[role="gridcell"]').first()).toBeVisible();
+        } finally {
+            release();
+            await context.close();
+        }
+    });
+}
 
 test('the generated intake keeps its customer picker and mounts one working grid', async ({ browser, locale }) => {
     const context = await browser.newContext({ baseURL: SSG_URL, storageState: sessionFor(SSG_URL), locale });

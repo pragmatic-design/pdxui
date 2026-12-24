@@ -1,10 +1,6 @@
 /**
- * pdx-data-grid loads the parts a gesture opens when the grid is idle, not with the grid (#1975).
- *
- * Its chunk carried, beside what draws the rows, the code of every panel a click opens: the export's
- * file writers, the column chooser, the filter popover. A route that shows a grid waited for all of
- * it before its first paint. Each is now a chunk of its own, fetched at the first idle moment after
- * the grid mounts, so the click that needs it finds it there and makes no request.
+ * A grid prepares reachable panels at idle unless the connection asks to save data.
+ * Neither case puts panels in the grid chunk.
  *
  * Read off the sourcemaps of the build (`--sourcemap hidden`, see playwright.config.ts): which
  * modules each chunk carries, so the claim is about modules and not about file names.
@@ -77,21 +73,37 @@ test('the grid\'s chunk carries none of the parts a gesture opens', () => {
 });
 
 for (const part of PARTS) {
-    test(`${part.name} is fetched once the grid is idle, and its first use makes no request`, async ({ page }) => {
-        const files = holders(part.modules[0]).map((c) => c.file);
-        expect(files, `${part.modules[0]} is not in exactly one chunk`).toHaveLength(1);
-        // Fetched with no gesture: the grid asks for it when the page is idle.
-        const prefetched = page.waitForResponse((r) => r.url().endsWith(`/${files[0]}`));
+    test(`${part.name} is ready at idle without a request on first use`, async ({ page }) => {
+        const requested: string[] = [];
+        page.on('request', r => { if (r.url().endsWith('.js')) requested.push(r.url().split('/').pop()!); });
         await page.goto('/tickets');
         await expect(page.locator('[data-test="grid"] [role="gridcell"]').first()).toBeVisible();
-        await prefetched;
-        // The page's other idle loads (the shell's catalogue, the create dialog's fields) settle first:
-        // what is counted is what the gesture asks for.
         await page.waitForLoadState('networkidle');
+        for (const module of part.modules) {
+            expect(holders(module).some(c => requested.includes(c.file)), module).toBe(true);
+        }
+        requested.length = 0;
+        await part.open(page);
+        expect(requested).toEqual([]);
+    });
 
+    test(`${part.name} loads on first use with Save-Data and is reused without another request`, async ({ page }) => {
+        await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }));
+        const files = holders(part.modules[0]).map((c) => c.file);
+        expect(files, `${part.modules[0]} is not in exactly one chunk`).toHaveLength(1);
         const requested: string[] = [];
         page.on('request', (r) => { if (r.url().endsWith('.js')) requested.push(r.url().split('/').pop()!); });
+        await page.goto('/tickets');
+        await expect(page.locator('[data-test="grid"] [role="gridcell"]').first()).toBeVisible();
+        await page.waitForLoadState('networkidle');
+        expect(requested).not.toContain(files[0]);
+
         await part.open(page);
-        expect(requested, `opening ${part.name} waited for the network`).toEqual([]);
+        expect(requested.filter(f => f === files[0])).toHaveLength(1);
+        await page.mouse.click(10, 10);
+        await expect(page.locator('.pdx-dg-col-menu-list, .pdx-dg-fp-title')).not.toBeVisible();
+        requested.length = 0;
+        await part.open(page);
+        expect(requested, `reopening ${part.name} waited for the network`).toEqual([]);
     });
 }

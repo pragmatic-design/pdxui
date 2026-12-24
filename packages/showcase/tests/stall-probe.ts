@@ -4,7 +4,7 @@
 // the whole page frozen for ~9 s right after an in-app navigation: no frame, no header, and the DOM
 // snapshot itself 3 s late. It did not show WHY: a script that ran for 9 s, or a renderer the machine
 // did not schedule. This records the three things that tell those apart, and attaches them to a
-// failed test only:
+// failed test. PDX_STALL_SUMMARY=1 also attaches the longest durations on passing runs:
 //
 // - `page.heartbeat`: gaps over GAP_MS in a 100 ms interval inside the page. The page's main thread
 //   ran nothing at all for that long.
@@ -53,7 +53,7 @@ export interface StallRecord {
 export interface StallProbe {
     /** Stops recording in this process. */
     stop(): void;
-    /** Reads the record; only a failed test pays for it. */
+    /** Reads the record; a passing test only reads it on request. */
     read(): Promise<StallRecord>;
 }
 
@@ -117,10 +117,33 @@ export async function startStallProbe(page: Page): Promise<StallProbe> {
     };
 }
 
-/** Attaches the record to a test that did not end as expected; a passing test attaches nothing. */
-export async function attachStallRecord(testInfo: TestInfo, probe: StallProbe): Promise<void> {
+/** Passing runs can opt into timings only. Never copy page-provided strings to the summary. */
+function summary({ page, runner }: StallRecord) {
+    const longest = <T>(entries: T[], read: (entry: T) => number) =>
+        entries.reduce((max, entry) => {
+            const value = read(entry);
+            return Number.isFinite(value) && value > max ? value : max;
+        }, 0);
+    const runnerGapMs = longest(runner.heartbeat, h => h.gap);
+    if ('unreadable' in page) return { gapMs: GAP_MS, runnerGapMs, unreadable: true };
+    return {
+        gapMs: GAP_MS,
+        runnerGapMs,
+        pageGapMs: longest(page.heartbeat, h => h.gap),
+        longestTaskMs: longest(page.longTasks, t => t.duration),
+        longestFrameMs: longest(page.longFrames, f => f.duration),
+        blockingMs: longest(page.longFrames, f => f.blockingDuration),
+    };
+}
+
+/** Keep the full diagnostic on failure. By default a green test never reads the record. */
+export async function attachStallRecord(testInfo: Pick<TestInfo, 'status' | 'expectedStatus' | 'attach'>, probe: StallProbe): Promise<void> {
     probe.stop();
-    if (testInfo.status === testInfo.expectedStatus) return;
+    const passed = testInfo.status === testInfo.expectedStatus;
+    if (passed && process.env.PDX_STALL_SUMMARY !== '1') return;
     const record = await probe.read();
-    await testInfo.attach('stall-probe.json', { body: JSON.stringify({ gapMs: GAP_MS, ...record }, null, 2), contentType: 'application/json' });
+    const body = passed ? summary(record) : { gapMs: GAP_MS, ...record };
+    await testInfo.attach(passed ? 'stall-summary.json' : 'stall-probe.json', {
+        body: JSON.stringify(body, null, 2), contentType: 'application/json',
+    });
 }

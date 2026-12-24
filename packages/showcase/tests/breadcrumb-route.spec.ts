@@ -21,6 +21,8 @@ const crumbs = (page: Page) => page.locator('[data-test="crumbs"] .pdx-breadcrum
 test('a deep link shows the whole trail, without the page assembling one', async ({ page }) => {
     await page.goto('/tickets/1/interventions/2');
     await expect(crumbs(page)).toHaveCount(3);
+    await expect(page.locator('[data-test="intervention"]')).toBeVisible();
+    await expect(page).toHaveTitle('Intervention 2');
 
     await expect(crumbs(page)).toHaveText([/Tickets/, /T-1000 · Printer on floor 2 is jammed/, /Intervention 2/]);
 });

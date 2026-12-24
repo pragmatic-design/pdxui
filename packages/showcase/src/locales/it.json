@@ -144,6 +144,8 @@
         "onTicket": "Un intervento sul ticket {id}."
     },
     "tickets": {
+        "retryCreate": "Riprova ad aprire il modulo",
+        "reload": "Ricarica",
         "title": "Ticket",
         "intro": "Tutti i ticket, da filtrare, ordinare e aprire.",
         "new": "Nuovo ticket",

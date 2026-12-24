@@ -118,3 +118,13 @@ test('and it still carries the diagnostics a production build strips', async ({ 
     expect(await masonry.text(), 'a diagnostic was removed from the dev build too, not just guarded')
         .toContain('is neither a number nor');
 });
+
+test('dev opens a compiled text and select form without registering the other editors', async ({ page }) => {
+    await page.goto('/tickets');
+    await page.locator('[data-test="new"] button').click();
+    const dialog = page.locator('[data-test="create-dialog"] .pdx-dialog-panel');
+    await expect(dialog.locator('input[name=subject]')).toBeVisible();
+    await expect(dialog.locator('pdx-select').first()).toBeVisible();
+    expect(await page.evaluate(() => ['pdx-wizard', 'pdx-tag-input', 'pdx-rating', 'pdx-color-picker', 'pdx-file-upload']
+        .filter(tag => customElements.get(tag)))).toEqual([]);
+});

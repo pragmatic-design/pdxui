@@ -11,6 +11,7 @@
 // item rather than in a bell, the pin and the open-in-new an expanded entry offers, and the
 // environment badge with the version at the foot.
 import { test, expect, type Page } from './fixture';
+import { dynamicAsset } from './dynamic-asset';
 import { pickLocale } from './locale';
 
 /** The two, and the width each one is. «All entities» is a panel beside the rail,
@@ -229,7 +230,7 @@ test('the catalogue opened before its module has arrived still lands on its sear
     let release!: () => void;
     const held = new Promise<void>((r) => { release = r; });
     let asked = false;
-    await page.route(/\/assets\/catalog-[^/]+\.js$/, async (route) => {
+    await page.route(dynamicAsset('src/shell/catalog.pdx'), async (route) => {
         asked = true;
         await held;
         await route.fallback();

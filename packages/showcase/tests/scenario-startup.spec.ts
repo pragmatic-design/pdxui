@@ -77,3 +77,17 @@ test('the benchmark app installs no listener, observer or query, and reads no st
     expect(all.map((s) => s.what), 'the recording saw nothing').toContain('window:pdx-control');
     expect(fromApp, 'what the app set up at startup that it does not use').toEqual([]);
 });
+
+test('the app host wraps its block content in one box when rows move', async ({ page }) => {
+    await page.goto(url);
+    await page.locator('#run').click();
+    await expect(page.locator('tbody tr')).toHaveCount(1000);
+    const host = page.locator('app-bench');
+    await expect(host).toHaveCSS('display', 'block');
+    const before = await host.boundingBox();
+    expect(before?.height).toBeGreaterThan(0);
+    const row = await page.locator('tbody tr').nth(1).evaluateHandle(el => el);
+    await page.locator('#swaprows').click();
+    await expect.poll(() => row.evaluate(el => el === document.querySelectorAll('tbody tr')[998])).toBe(true);
+    expect(await host.boundingBox()).toEqual(before);
+});

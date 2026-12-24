@@ -1,6 +1,8 @@
 {
     "tickets": {
         "title": "Tickets",
+        "retryCreate": "Retry opening the form",
+        "reload": "Reload",
         "intro": "Every ticket, to filter, sort and open.",
         "new": "New ticket",
         "matching": "{count} matching",
