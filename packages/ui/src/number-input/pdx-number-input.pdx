@@ -427,6 +427,9 @@ function toggleSign() {
 }
 
 function onKeydown(e: KeyboardEvent) {
+  // The IME uses arrows to choose a candidate and Enter to confirm it.
+  // Process can arrive before compositionstart, when isComposing is still false.
+  if (e.isComposing || e.key === 'Process') return;
   // The rest of the spinbutton keys: PageUp/PageDown step ten steps, Home/End go
   // to min/max when there is one. With the steppers only: without them the field reads as text
   // to edit, and its Home/End move the caret.

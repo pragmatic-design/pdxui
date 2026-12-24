@@ -133,8 +133,16 @@
       "type": {
         "text": "CustomEvent"
       },
-      "description": "Save passed validation: the values (stored in the `source` when there is one).",
+      "description": "Validated values after a successful sync, or immediately when no source is set.",
       "detail": "{ values: Record<string, unknown>; valid: true }"
+    },
+    {
+      "name": "pdx-submit-error",
+      "type": {
+        "text": "CustomEvent"
+      },
+      "description": "A missing record or failed save. The form stays available for correction and retry.",
+      "detail": "{ error: unknown }"
     }
   ],
   "attributes": [

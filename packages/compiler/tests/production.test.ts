@@ -95,6 +95,38 @@ let x = $signal(0);
         expect(devCode).toContain('color: red');
     });
 
+    it('omits empty event options in production and keeps the dispatch flags', () => {
+        const source = `<template><button @click="saved()">Save</button></template>
+<script>
+@event saved;
+</script>`;
+        const build = (input: string, production: boolean) => {
+            const { code, warnings } = compile(input, 'event-check.pdx', [], undefined, { production });
+            expect(warnings.filter(w => w.severity === 'error')).toEqual([]);
+            return code;
+        };
+        expect(build(source, false)).toContain("events: { 'saved': {} }");
+        expect(build(source, true)).not.toContain('events:');
+        expect(build(source, true)).toContain("ctx.emit('saved'");
+        const configured = source.replace('@event saved', '@event(bubbles, cancelable) saved');
+        expect(build(configured, true)).toContain("'saved': { bubbles: true, cancelable: true }");
+    });
+
+    it('keeps a getter when a loop hoists the signal used by an attribute', () => {
+        const source = `<template>
+@for (items as item; track item) {
+  <button :disabled="disabled" :title="item">{{ item }}</button>
+}
+</template>
+<script>
+@prop disabled: boolean = false;
+@prop items: string[] = [];
+</script>`;
+        const { code, warnings } = compile(source, 'loop-getter.pdx', [], undefined, { production: true });
+        expect(warnings.filter(w => w.severity === 'error')).toEqual([]);
+        expect(code).toMatch(/"disabled", "disabled", \(\)=>__li\d+_disabled\(\)/);
+    });
+
     it('production strips signal debug names', () => {
         const source = `<template><div>{{ count }}</div></template>
 <script>

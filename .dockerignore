@@ -7,3 +7,8 @@
 **/playwright-report
 **/__screenshots__
 .git
+.internals
+.pnpm-store
+.playwright-mcp
+.env
+.env.local

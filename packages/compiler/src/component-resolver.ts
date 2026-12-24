@@ -36,6 +36,8 @@ import { loadClassSheets, type ClassSheets } from './class-sheet-imports';
 export interface ComponentEntry {
     tag: string;
     importPath: string;
+    /** Optional UI registration for a proven text/select schema. */
+    basicFormPath?: string;
     /** 'ui' = a component package (@pdxui/ui, @pdxui/router, any that declares customElements), 'project' = local .pdx file */
     source: 'ui' | 'project';
     /** A project `.pdx` that declares `@internal` (#1102): never auto-imported, rendered only from its folder. */
@@ -487,6 +489,7 @@ export class ComponentResolver {
         for (const [subpath, def] of Object.entries(exportsMap)) {
             if (subpath === '.' || subpath === './package.json' || subpath === './manifest') continue;
             const name = subpath.replace(/^\.\//, '');
+            if (pkg.name === '@pdxui/ui' && name.endsWith('/basic')) continue;
             for (const target of exportTargets(def)) {
                 targetToName.set(normalizeModulePath(target), name);
             }
@@ -505,6 +508,8 @@ export class ComponentResolver {
             this.map.set(decl.tagName, {
                 tag: decl.tagName,
                 importPath: `${pkg.name}/${name}`,
+                ...(pkg.name === '@pdxui/ui' && exportsMap['./' + name + '/basic']
+                    ? { basicFormPath: pkg.name + '/' + name + '/basic' } : {}),
                 source: 'ui',
             });
             const propEnums = new Map<string, string[]>();
@@ -691,7 +696,7 @@ export class ComponentResolver {
      * Generate import statements for a list of tags used in a template.
      * Only returns imports for tags that are in the registry AND not already imported.
      */
-    resolveImports(usedTags: string[], existingImports: string, currentFile: string): string[] {
+    resolveImports(usedTags: string[], existingImports: string, currentFile: string, basicForms?: ReadonlySet<string>): string[] {
         const imports: string[] = [];
 
         for (const tag of usedTags) {
@@ -716,7 +721,8 @@ export class ComponentResolver {
                 if (!rel.startsWith('.')) rel = './' + rel;
                 imports.push(`import ${jsQuote(rel)};`);
             } else {
-                imports.push(`import ${jsQuote(entry.importPath)};`);
+                const path = entry.basicFormPath && basicForms?.has(tag) ? entry.basicFormPath : entry.importPath;
+                imports.push(`import ${jsQuote(path)};`);
             }
         }
 

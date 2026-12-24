@@ -15,6 +15,7 @@
 // sanitises them.
 
 import { untracked, collectDisposers } from '../reactivity/signal';
+import { withRenderMessages, type ServerI18n } from '../i18n/translate';
 import { sanitizeUrlForTag } from '../security/sanitize-url';
 import { styleDeclarations } from '../renderer/inline-style';
 import { classText } from '../renderer/class-value';
@@ -71,12 +72,13 @@ let hostSeq = 0;
 let skipped: SkippedComponent[] = [];
 
 /** Render what `fn` returns — an html`` template, typically — to a string. */
-export function renderToString(fn: () => unknown): string {
-    return renderToStringWithReport(fn).html;
+export function renderToString(fn: () => unknown, i18n?: ServerI18n): string {
+    return renderToStringWithReport(fn, i18n).html;
 }
 
 /** The same, with the components that rendered as empty hosts and why. */
-export function renderToStringWithReport(fn: () => unknown): { html: string; skipped: SkippedComponent[]; head: ServerHead } {
+export function renderToStringWithReport(fn: () => unknown, i18n?: ServerI18n): { html: string; skipped: SkippedComponent[]; head: ServerHead } {
+    if (i18n) return withRenderMessages(i18n, () => renderToStringWithReport(fn));
     const outer = skipped;
     const outerSeq = hostSeq;
     skipped = [];
@@ -270,6 +272,11 @@ interface ElementState {
  */
 let selectValue: string | undefined;
 
+// Template nodes are shared across renders. Only cache a literal opening tag, never its
+// children or any request value. Keep the parent context used by virtual lists.
+const staticTags = new WeakMap<ElementNode, { open: string; role: string | null; tabindex: string | null }>();
+const WHOLE_BINDING = new RegExp(`^${PH_EXTRACT.source}$`);
+
 function element(n: ElementNode, values: readonly unknown[], slots: Projection | null, mark: BlockMark | null): string {
     // The slot this template rendered, with the content projected into it (element.ts `_projectSlots`):
     // replaced by it, or left with its own default content when it has none.
@@ -278,14 +285,20 @@ function element(n: ElementNode, values: readonly unknown[], slots: Projection |
         const projected = name ? slots.named.get(name) : slots.default;
         if (projected) return slotOpen(slots.owner, name ?? '') + projected + SLOT_CLOSE;
     }
+    const cached = !mark && staticTags.get(n);
+    if (cached) {
+        if (n.void) return cached.open;
+        const inner = writingInside({ tag: n.name, role: cached.role, tabindex: cached.tabindex }, () => nodes(n.children, values, slots));
+        return `${cached.open}${inner}</${n.name}>`;
+    }
     const s: ElementState = { tag: n.name, attributes: new Map(), classes: [], style: [], text: null, html: null, props: new Map(), selectValue: null };
     for (const a of n.attributes) attribute(s, a, values);
     // What the enclosing helper sets on a top-level element (list.ts `createRow`, helpers.ts `show`):
     // after the element's own bindings, as the client sets it after the template built the element.
-    for (const [name, value] of Object.entries(mark?.attributes ?? {})) s.attributes.set(name, value);
+    if (mark?.attributes) for (const [name, value] of Object.entries(mark.attributes)) s.attributes.set(name, value);
     if (mark?.item) s.attributes.set('data-pdx-item', '');
     if (mark?.hidden && n.name !== 'svg' && n.name !== 'math') s.style.push('display: none;');
-    const attrs = new Map(s.attributes);
+    const attrs = s.attributes;
     if ('group' in s) {
         const option = attrs.get('value') ?? 'on';
         const radio = attrs.get('type')?.toLowerCase() === 'radio';
@@ -310,6 +323,12 @@ function element(n: ElementNode, values: readonly unknown[], slots: Projection |
         if (own) return ownRender(n.name, attrs, own);
     }
     const open = openTag(n.name, attrs);
+    // An option depends on its select. Textarea children are RCDATA. Custom elements
+    // and slots can acquire a renderer or a projection on a later request.
+    if (!mark && !n.name.includes('-') && n.name !== 'slot' && n.name !== 'option' && n.name !== 'textarea'
+        && n.attributes.every(a => a.value === null || !PH_EXTRACT.test(a.value))) {
+        staticTags.set(n, { open, role: attrs.get('role') ?? null, tabindex: attrs.get('tabindex') ?? null });
+    }
     if (n.void) return open;
     let inner: string;
     if (s.html !== null) inner = s.html;
@@ -374,7 +393,7 @@ function attribute(s: ElementState, a: TreeAttribute, values: readonly unknown[]
         s.attributes.set(a.name, a.value === null ? null : decodeEntities(a.value, true));
         return;
     }
-    const whole = a.value.match(new RegExp(`^${PH_EXTRACT.source}$`));
+    const whole = a.value.match(WHOLE_BINDING);
     if (!whole) {
         // Static and bound parts in one value: the client concatenates them into one string.
         const joined = a.value.split(PH_REGEX).map((seg) => {
@@ -394,7 +413,10 @@ function binding(s: ElementState, key: string, value: unknown): void {
     if (key.startsWith('::')) { property(s, key.slice(2).split('.')[0], twoWayAccessor(value)?.get() ?? read(value)); return; }
     if (key === ':show') { if (!read(value)) s.style.push('display: none;'); return; }
     if (key.startsWith(':class.')) { if (read(value)) s.classes.push(key.slice(7)); return; }
-    if (key.startsWith(':style.')) { s.style.push(`${key.slice(7)}: ${String(read(value) ?? '')};`); return; }
+    if (key.startsWith(':style.')) {
+        addStyle(s, key.slice(7), String(read(value) ?? ''));
+        return;
+    }
     if (key.startsWith(':')) { property(s, key.endsWith('.once') ? key.slice(1, -5) : key.slice(1), read(value)); return; }
     plainAttribute(s, key, read(value));
 }
@@ -407,7 +429,7 @@ function read(value: unknown): unknown {
 /** `setProp`: a plain attribute. */
 function plainAttribute(s: ElementState, key: string, value: unknown): void {
     if (key === 'class' && typeof value === 'string') { s.attributes.set('class', value); return; }
-    if (key === 'style' && typeof value === 'object' && value !== null) { s.style.push(styleObject(value)); return; }
+    if (key === 'style' && typeof value === 'object' && value !== null) { addStyleObject(s, value); return; }
     if (typeof value === 'boolean') { if (value) s.attributes.set(key, ''); else s.attributes.delete(key); return; }
     if (/^on/i.test(key)) { s.attributes.delete(key); return; }
     if (value == null || value === false) { s.attributes.delete(key); return; }
@@ -447,7 +469,13 @@ function property(s: ElementState, prop: string, value: unknown): void {
     // parses it: written as it is, not escaped. It is the same sink in the browser.
     if (lower === 'innerhtml') { s.html = textOf(value); s.text = null; return; }
     if (UNREFLECTED.has(lower)) return;
-    if (camel === 'style') { if (value != null) s.style.push(typeof value === 'object' ? styleObject(value) : String(value)); return; }
+    if (camel === 'style') {
+        if (value != null) {
+            if (typeof value === 'object') addStyleObject(s, value);
+            else s.style.push(String(value));
+        }
+        return;
+    }
     if (camel === 'group' && s.tag === 'input') { s.group = value; return; }
     if (camel === 'value' && s.tag === 'textarea') { s.text = textOf(value); return; }
     if (camel === 'value' && s.tag === 'select') { s.selectValue = value == null ? null : String(value); return; }
@@ -475,9 +503,14 @@ function joinStyle(pieces: ReadonlyArray<string | null | undefined>): string {
     return pieces.map((p) => (p ?? '').trim()).filter(Boolean).map((p) => (p.endsWith(';') ? p : `${p};`)).join(' ');
 }
 
-/** A style object as the client writes it (`styleDeclarations`): one declaration per key. */
-function styleObject(value: object): string {
-    return styleDeclarations(value).map(([name, v]) => `${name}: ${v};`).join(' ');
+/** setProperty(name, '') removes a declaration. Writing "height: ;" instead leaves
+ * an invalid style attribute on a server-rendered element even after hydration. */
+function addStyle(s: ElementState, name: string, value: string): void {
+    if (value !== '') s.style.push(`${name}: ${value};`);
+}
+
+function addStyleObject(s: ElementState, value: object): void {
+    for (const [name, v] of styleDeclarations(value)) addStyle(s, name, v);
 }
 
 /** `interpolationText`: null, undefined and false are no text. */

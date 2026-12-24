@@ -132,7 +132,11 @@ export function compileNewMode(
     // context: compileSFC writes them into the module after the script's types are erased.
     const templateHoists = { lines: ctx.moduleHoists, count: 0 };
     // A `const MAX = 10` the template reads is written once, with no effect (#110).
-    ctx.literalConsts = literalConstNames(descriptor.script?.content ?? '');
+    // Many templates never ask about a script binding. Parse only on the first lookup.
+    let literals: Set<string> | undefined;
+    ctx.literalConsts = {
+        has: name => (literals ??= literalConstNames(descriptor.script?.content ?? '')).has(name),
+    };
     // An interpolation of a primitive prop or signal is text, and joins its block's group (#1275).
     ctx.textNames = textNames(analysis.props, analysis.signals);
     // What those read at mount with the props at their defaults, written into the markup (#1275).

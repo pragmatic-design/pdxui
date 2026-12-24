@@ -82,9 +82,10 @@ export function fakeTransport<T extends Record<string, unknown>>(
         });
     }
 
-    async function read(request: DataRequest): Promise<DataResponse<T>> {
+    async function read(request: DataRequest, signal?: AbortSignal): Promise<DataResponse<T>> {
         log('read', { page: request.page, pageSize: request.pageSize, sort: request.sort, filter: request.filter }, { request });
         await delay();
+        signal?.throwIfAborted();
         maybeError('read');
         return inner.read(request);
     }

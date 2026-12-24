@@ -11,12 +11,16 @@
 //   - Replay is sequential FIFO (preserves causal ordering)
 
 import type { HttpMiddleware, HttpRequest, HttpResponse, HttpHandler } from './types';
-import { OfflineError } from './types';
+import { AbortError, OfflineError } from './types';
 import { dispatchGlobalError } from '../component/global-error';
 
 // ─── Types ─────────────────────────────────────────────────────────
 
 export interface OfflineMiddlewareOptions {
+    /** End this queue's subscription and cancel replay on logout or disposal. Persisted entries remain in dbName. */
+    signal?: AbortSignal;
+    /** Report older writes as expired without sending them. No expiry by default. */
+    maxAgeMs?: number;
     /** Max queued requests (default: 50). Oldest discarded when exceeded. */
     maxQueueSize?: number;
     /** Persist queue to IndexedDB across page reloads (default: false). */
@@ -55,20 +59,14 @@ const MUTATION_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
  * the time they are sent. `onReplay` is where you find out.
  */
 export function offlineMiddleware(options: OfflineMiddlewareOptions = {}): HttpMiddleware {
-    const maxSize = options.maxQueueSize ?? 50;
+    const maxSize = Math.max(1, Math.trunc(options.maxQueueSize ?? 50) || 1);
     const persist = options.persist ?? false;
     const dbName = options.dbName ?? 'pdx-offline';
 
+    const owner = options.signal;
     const queue: QueueEntry[] = [];
-    let replaying = false;
-    /**
-     * The drain in progress, so a request that arrives mid-drain can wait for it.
-     *
-     * `replaying` alone only says THAT one is running; a new mutation needs something to await, or
-     * it goes out while older writes are still queued behind it.
-     */
+    let pendingWrites: Promise<void> = Promise.resolve();
     let draining: Promise<void> | null = null;
-    let handler: HttpHandler | null = null; // captured from first call
     let listenerAttached = false;
 
     // Deep-clone a request for safe queueing (no shared references)
@@ -83,168 +81,158 @@ export function offlineMiddleware(options: OfflineMiddlewareOptions = {}): HttpM
         };
     }
 
-    // Enqueue a request
-    function enqueue(request: HttpRequest): void {
-        // Cap queue size — drop oldest
-        while (queue.length >= maxSize) queue.shift();
-        queue.push({ request: cloneRequest(request), timestamp: Date.now() });
-        options.onQueued?.(request, queue.length);
-
-        if (persist) persistQueue();
-    }
-
-    /**
-     * Replay all queued requests sequentially.
-     *
-     * Returns the drain rather than starting a second one when one is already running, so every
-     * caller — the `online` handler, the restore path, and a mutation that must not overtake the
-     * queue — awaits the same work.
-     */
-    function replayQueue(next: HttpHandler): Promise<void> {
-        if (replaying) return draining ?? Promise.resolve();
-        if (queue.length === 0) return Promise.resolve();
-        replaying = true;
-
-        draining = (async () => {
+    // Only keep entries in memory if persistence is disabled or unavailable.
+    // Append in a single transaction: replacing a snapshot loses other tabs' writes.
+    async function enqueue(request: HttpRequest, entry: QueueEntry): Promise<void> {
+        if (owner?.aborted) return;
+        if (persist && 'indexedDB' in globalThis) {
+            let size: number | undefined;
             try {
-                while (queue.length > 0) {
-                    // Check we're still online before each request
-                    if (typeof navigator !== 'undefined' && !navigator.onLine) break;
-
-                    const entry = queue.shift()!;
-                    let result: HttpResponse | Error;
-                    try {
-                        result = await next(entry.request);
-                    } catch (err) {
-                        result = err instanceof Error ? err : new Error(String(err));
-                    }
-                    // An observer failure is neither a failed request nor a reason to stop the drain.
-                    try {
-                        options.onReplay?.(entry.request, result);
-                    } catch (error) {
-                        dispatchGlobalError(error, { source: 'async' });
-                    }
-                }
-
-                if (persist) persistQueue(); // clear persisted queue
-            } finally {
-                replaying = false;
-                draining = null;
+                size = await append(dbName, entry, maxSize);
+            } catch (error) {
+                dispatchGlobalError(error, { source: 'async' });
             }
-        })();
-
-        return draining;
+            if (owner?.aborted) return;
+            if (size !== undefined) {
+                options.onQueued?.(request, size);
+                return;
+            }
+        }
+        while (queue.length >= maxSize) queue.shift();
+        queue.push(entry);
+        options.onQueued?.(request, queue.length);
     }
 
-    // Attach online listener (once)
-    function attachListener(next: HttpHandler): void {
-        if (listenerAttached || typeof window === 'undefined') return;
-        listenerAttached = true;
-
-        window.addEventListener('online', () => {
-            replayQueue(next);
-        });
-    }
-
-    // IndexedDB persistence (simple key-value via one object store)
-    async function persistQueue(): Promise<void> {
-        if (typeof indexedDB === 'undefined') return;
+    async function send(next: HttpHandler, { request, timestamp }: QueueEntry): Promise<HttpResponse | Error> {
+        if (options.maxAgeMs !== undefined && Date.now() - timestamp >= options.maxAgeMs) {
+            return new Error('Offline request expired');
+        }
         try {
-            const db = await openDb(dbName);
-            const tx = db.transaction('queue', 'readwrite');
-            const store = tx.objectStore('queue');
-            await promisify(store.clear());
-            for (let i = 0; i < queue.length; i++) {
-                store.put({ id: i, ...queue[i] });
-            }
-            db.close();
-        } catch {
-            // IndexedDB failure is non-critical — queue stays in memory
+            return await next(owner ? { ...request, signal: owner } : request);
+        } catch (err) {
+            return err instanceof Error ? err : new Error(String(err));
         }
     }
 
-    async function restoreQueue(): Promise<void> {
-        if (typeof indexedDB === 'undefined') return;
+    function report(request: HttpRequest, result: HttpResponse | Error): void {
+        if (owner?.aborted) return;
         try {
-            const db = await openDb(dbName);
-            const tx = db.transaction('queue', 'readonly');
-            const store = tx.objectStore('queue');
-            const all = await promisify<QueueEntry[]>(store.getAll());
-            for (const entry of all) {
-                if (entry.request && entry.timestamp) {
-                    queue.push({ request: entry.request, timestamp: entry.timestamp });
-                }
-            }
-            db.close();
-        } catch {
-            // Non-critical
+            options.onReplay?.(request, result);
+        } catch (error) {
+            dispatchGlobalError(error, { source: 'async' });
         }
     }
 
-    // Read the persisted queue back NOW, not on the first request: the entries have to be in the
-    // queue before anything decides what to do with a new one, or a mutation made straight after a
-    // reload jumps ahead of the ones the user made before it.
-    const restored: Promise<void> = persist ? restoreQueue() : Promise.resolve();
-    let initialDrain: Promise<void> | undefined;
+    const online = () => typeof navigator === 'undefined' || navigator.onLine;
 
-    // The middleware
-    const middleware: HttpMiddleware = async (request, next) => {
-        // Capture handler for replay
-        if (!handler) handler = next;
-        attachListener(next);
+    async function drainStorage(next: HttpHandler): Promise<void> {
+        const db = await openDb(dbName);
+        try {
+            // Read only once we own the lock. A tab may have drained the whole
+            // queue while we waited. Never hold an IDB transaction across fetch.
+            const entries = await promisify<(QueueEntry & { id: number })[]>(
+                db.transaction('queue').objectStore('queue').getAll(),
+            );
+            for (const entry of entries) {
+                if (owner?.aborted || !online()) break;
+                const { id, request } = entry;
+                const result = await send(next, entry);
+                const tx = db.transaction('queue', 'readwrite');
+                tx.objectStore('queue').delete(id);
+                await committed(tx);
+                report(request, result);
+            }
+        } finally {
+            db.close();
+        }
+    }
 
-        // A queue read back from IndexedDB is not a queue that was sent.
-        //
-        // Restoring is not enough: the replay runs only from the `online` EVENT, which a page that
-        // loads already-online never sees. Without this drain, mutations persisted while offline
-        // sit in IndexedDB through the reload, through the next request the app makes, and go out
-        // only when the device happens to drop and come back. `persist: true` promises
-        // that the queue survives a reload; surviving and never being sent is not surviving.
-        //
-        // The drain is AWAITED, and that is the point rather than an oversight: the restored entries
-        // are older than the request in hand, and FIFO across a reload is only a guarantee if the
-        // new request waits. It costs the first request after a reload the backlog it inherited, and
-        // only when there is one — `replayQueue` also stops the moment the device is offline again.
+    async function drain(next: HttpHandler): Promise<void> {
+        if (persist && 'indexedDB' in globalThis) {
+            await pendingWrites;
+            try {
+                const locks = typeof navigator !== 'undefined' && navigator.locks;
+                if (locks) await locks.request('pdx-offline:' + dbName, () => drainStorage(next));
+                else await drainStorage(next);
+            } catch (error) {
+                // Storage may be disabled by browser policy. A best-effort
+                // restore must not report a failed online save in that case.
+                if (!(error instanceof DOMException && error.name === 'SecurityError')) {
+                    dispatchGlobalError(error, { source: 'async' });
+                }
+            }
+        }
+        while (queue.length && !owner?.aborted && online()) {
+            const entry = queue.shift()!;
+            report(entry.request, await send(next, entry));
+        }
+    }
+
+    function replayQueue(next: HttpHandler): Promise<void> {
+        return draining ??= Promise.resolve().then(() => drain(next)).finally(() => { draining = null; });
+    }
+
+    // Restore once on startup, then only after an offline write or reconnect.
+    let restore = persist;
+    return async (request, next) => {
+        if (owner?.aborted) throw new AbortError(request.url);
+        if (!listenerAttached && typeof window !== 'undefined') {
+            listenerAttached = true;
+            const resume = () => { restore = false; void replayQueue(next); };
+            window.addEventListener('online', resume);
+            owner?.addEventListener('abort', () => {
+                window.removeEventListener('online', resume);
+                queue.length = 0;
+            }, { once: true });
+        }
+
+        // Even a read on an already-online page must resume a persisted backlog.
+        const mutation = MUTATION_METHODS.has(request.method);
+        if (online() && (restore || (mutation && queue.length))) {
+            restore = false;
+            await replayQueue(next);
+        } else if (draining && (persist || mutation)) {
+            await draining;
+        }
+        if (owner?.aborted) throw new AbortError(request.url);
+        if (!mutation || online()) return next(request);
+
+        const entry = { request: cloneRequest(request), timestamp: Date.now() };
+        // Register the write before an online event can race its IDB commit.
         if (persist) {
-            initialDrain ??= restored.then(() => {
-                if (queue.length > 0 && (typeof navigator === 'undefined' || navigator.onLine)) {
-                    return replayQueue(next);
-                }
-            });
-            await initialDrain;
+            restore = true;
+            const write = pendingWrites.then(() => enqueue(request, entry));
+            pendingWrites = write.catch(error => { dispatchGlobalError(error, { source: 'async' }); });
+            await write;
+        } else {
+            await enqueue(request, entry);
         }
-
-        // GET/HEAD/OPTIONS pass through — cache layer handles offline reads
-        if (!MUTATION_METHODS.has(request.method)) {
-            return next(request);
-        }
-
-        // Check if online
-        const isOnline = typeof navigator === 'undefined' || navigator.onLine;
-        if (isOnline) {
-            // A mutation issued WHILE THE QUEUE IS DRAINING must not overtake it.
-            //
-            // The device reconnects, the `online` handler starts replaying three queued writes, the
-            // user saves a fourth — sent straight out, the fourth could reach the server first. Two writes to the same record in the wrong order leave the wrong value,
-            // which is the exact failure FIFO exists to prevent.
-            //
-            // Of the three ways out, this is the one that keeps the caller's semantics: the promise
-            // still settles with this request's own result, at the call site, instead of arriving
-            // in `onReplay` or being rejected with an `OfflineError` the device does not deserve.
-            // It costs latency on one call, and only while a backlog is in front of it — the same
-            // trade, for the same reason, as the restored-queue drain above.
-            //
-            // A non-empty queue with no drain running counts too: the entries are still older.
-            if (replaying || queue.length > 0) await replayQueue(next);
-            return next(request);
-        }
-
-        // Offline: queue the mutation
-        enqueue(request);
+        if (owner?.aborted) throw new AbortError(request.url);
         throw new OfflineError(request);
     };
+}
 
-    return middleware;
+function committed(tx: IDBTransaction): Promise<void> {
+    return new Promise((resolve, reject) => {
+        tx.oncomplete = () => resolve();
+        tx.onabort = () => reject(tx.error);
+    });
+}
+
+async function append(name: string, entry: QueueEntry, maxSize: number): Promise<number> {
+    const db = await openDb(name);
+    try {
+        const tx = db.transaction('queue', 'readwrite');
+        const store = tx.objectStore('queue');
+        const keys = await promisify(store.getAllKeys());
+        const id = Number(keys.at(-1) ?? -1) + 1;
+        store.add({ id, ...entry });
+        for (let i = 0; i <= keys.length - maxSize; i++) store.delete(keys[i]);
+        await committed(tx);
+        return Math.min(maxSize, keys.length + 1);
+    } finally {
+        db.close();
+    }
 }
 
 // ─── IndexedDB helpers ─────────────────────────────────────────────

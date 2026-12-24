@@ -24,27 +24,40 @@ const clickActions = new WeakMap<Element, (e: MouseEvent) => void>();
 const doubleClickActions = new WeakMap<Element, (e: MouseEvent) => void>();
 
 /** Record a data row: a click on it is `pdx-row-click`, and it can be dragged when the grid reorders. */
+/** Only an unchanged row may keep its editor, closures and live controls. */
+export function keepEditor(el: Element, rows: RowRecord['rows'], index: number, field: string): boolean {
+    const record = rowRecords.get(el);
+    if (!record || record.index !== index || record.row !== rows[index]) return false;
+    const editor = el.querySelector('.pdx-dg-cell-editing');
+    if (!editor || editor.getAttribute('data-field') !== field) return false;
+    record.rows = rows;
+    return true;
+}
+
 export function recordRow(el: Element, record: RowRecord): void {
     rowRecords.set(el, record);
 }
 
 /** A new snapshot can contain the very same object with edited fields. Compare
  * against the rendered text, and keep the delegated click and drag data current. */
-export function retainRow(el: Element, rows: RowRecord['rows'], index: number, idField: string, cols: AnyColumn[]): boolean {
+export function retainRow(el: Element, rows: RowRecord['rows'], index: number, idField: string, cols: readonly Pick<AnyColumn, 'field'>[]): boolean {
     const record = rowRecords.get(el);
     const row = rows[index];
     if (!record || record.index !== index || record.id !== row[idField] || (record.id == null && record.row !== row)) return false;
     // Selection controls, if present, precede the data cells.
     let cell = el.lastElementChild;
     for (let i = cols.length - 1; i >= 0; i--) {
-        const node = cell?.firstChild?.firstChild;
-        if (!cell || !node || node.nodeType !== Node.TEXT_NODE) return false;
+        const span = cell?.firstElementChild;
+        const node = span?.firstChild;
+        if (!cell || !span || !node || node.nodeType !== Node.TEXT_NODE || node.nextSibling
+            || span.className !== 'pdx-dg-td-text' || span.nextSibling || span.previousSibling
+            || cell.getAttribute('data-field') !== cols[i].field) return false;
         const value = getFieldValue(row, cols[i].field);
         const text = value == null ? '' : String(value);
         if (node.nodeValue !== text) {
             node.nodeValue = text;
             // A title from the previous hover described the old, clipped value.
-            node.parentElement?.removeAttribute('title');
+            span.removeAttribute('title');
         }
         cell = cell.previousElementSibling;
     }

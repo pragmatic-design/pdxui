@@ -17,6 +17,7 @@
  *     there is a SLACK cap: too much headroom fails too, and the fix is to lower the ceiling.
  */
 import { test, expect } from './fixture';
+import { initialFiles } from './initial-links';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
@@ -893,7 +894,10 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // routes within theirs): pdx-rich-text's video frame (#1872) — the 16:9 frame, the player filling it,
 // its remove button and the popover's provider line, in rich-text.css, which the first paint waits for.
 // The player itself, the URL forms and the popover are chunks no route loads before it paints.
-const BUDGET_KB = { entry: 38.7, js: 584.9, css: 78.2, blocking: 94.7 };
+// This measures the deployed app, including its hash-only shared chunks and single
+// layer order. Consumer builds use framework/tests/entry-cost.test.ts. Static
+// text/select schemas and text inline editors bring the JS total to 565.9 KiB.
+const BUDGET_KB = { entry: 38.7, js: 568.5, css: 77.0, blocking: 94.7 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
@@ -903,9 +907,19 @@ const SLACK_KB = 4;
  * Read off the HTML rather than guessed: a resource added to the head by a build change is a
  * resource this notices, which a hard-coded pair of filenames would not.
  */
+test('a direct visit preloads its own page without paying for the dashboard', () => {
+    const html = readFileSync(resolve(DIST, '..', 'index.html'), 'utf8');
+    const dashboard = (file: string) => /^dashboard-.*\.js$/.test(file);
+    expect(initialFiles(html, '/').filter(dashboard)).toHaveLength(1);
+    const tickets = initialFiles(html, '/tickets');
+    expect(tickets.some(file => /^tickets-.*\.js$/.test(file))).toBe(true);
+    expect(tickets.filter(dashboard)).toEqual([]);
+    expect(initialFiles(html, '/login').filter(dashboard)).toEqual([]);
+});
+
 function blockingKb(): number {
     const html = readFileSync(resolve(DIST, '..', 'index.html'), 'utf8');
-    const refs = [...html.matchAll(/(?:src|href)="\/assets\/([^"]+)"/g)].map((m) => m[1]);
+    const refs = initialFiles(html, '/');
     expect(refs.length, 'index.html references nothing in assets/ — this budget measures nothing')
         .toBeGreaterThan(1);
     const bytes = refs.reduce((sum, f) => sum + gzipSync(readFileSync(join(DIST, f))).length, 0);
@@ -1041,7 +1055,10 @@ test('the entry does not carry a route the visitor has not asked for', () => {
 const LIST_ROUTES = ['/customers', '/sites', '/employees', '/employees/:id/contracts', '/assets', '/services', '/tickets'];
 /** The modules only an overlay of a list page needs. */
 const FORM_CHUNKS = ['pdx-auto-form', 'pdx-edit-drawer', 'pdx-date-picker'];
-const chunkOf = (name: string) => new RegExp(`^${name}-[\\w-]{8}\\.js$`);
+// A registration is observable even when Rollup folds it into another chunk or emits just a hash.
+function registers(file: string, tag: string): boolean {
+    return file.endsWith('.js') && readFileSync(join(DIST, file), 'utf8').includes('("' + tag + '",{');
+}
 
 /** A route's chunk and the files Vite's preload map lists beside it, read off the entry's route table. */
 function routeClosure(path: string): string[] {
@@ -1061,7 +1078,7 @@ test('the forms a list page opens on a click are not in what the route loads bef
     // The control: the forms are in the build, so a closure without them means something.
     const all = readdirSync(DIST);
     for (const name of FORM_CHUNKS) {
-        expect(all.some((f) => chunkOf(name).test(f)), `${name} has no chunk of its own — the check below proves nothing`)
+        expect(all.some((f) => registers(f, name)), `${name} has no registration — the check below proves nothing`)
             .toBe(true);
     }
     const found: string[] = [];
@@ -1070,7 +1087,7 @@ test('the forms a list page opens on a click are not in what the route loads bef
         const gz = closure.reduce((sum, f) => sum + gzipSync(readFileSync(join(DIST, f))).length, 0);
         console.log(`[bundle] route ${path}: ${closure.length} files, ${(gz / 1024).toFixed(1)} KB gzipped`);
         for (const name of FORM_CHUNKS) {
-            if (closure.some((f) => chunkOf(name).test(f))) found.push(`${path} loads ${name}`);
+            if (closure.some((f) => registers(f, name))) found.push(`${path} loads ${name}`);
         }
     }
     expect(found, 'put the page\'s overlays inside one `@defer (idle)`, as tickets.pdx does').toEqual([]);
@@ -1084,7 +1101,7 @@ test('the stylesheets a first paint waits for carry no text field the landing ro
     // imports that class's sheet, `inputs.css`, with the shell, and it was in every route's blocking
     // stylesheets: 5.4 KB gzip of rules for fields no first screen draws.
     const html = readFileSync(resolve(DIST, '..', 'index.html'), 'utf8');
-    const sheets = [...html.matchAll(/href="\/assets\/([^"]+\.css)"/g)].map((m) => m[1]);
+    const sheets = initialFiles(html, '/').filter(f => f.endsWith('.css'));
     expect(sheets.length, 'index.html links no stylesheet: nothing is being measured').toBeGreaterThan(0);
     const carrying = sheets.filter((f) => readFileSync(join(DIST, f), 'utf8').includes(INPUTS_RULE));
     expect(carrying, 'the text fields\' rules are in a stylesheet the first paint waits for').toEqual([]);
@@ -1140,6 +1157,60 @@ function entryStylesheet(): string {
     if (!m) throw new Error('index.html links no stylesheet — nothing to measure');
     return m[1];
 }
+
+test('a nested page also pays for its parent outlet', () => {
+    const child = new Set(routeChain('/tickets/:id(number)/billing'));
+    const parent = routeClosure('/tickets/:id(number)');
+    expect(parent.filter(file => !child.has(file))).toEqual([]);
+});
+
+// Only pages with an outlet remain mounted above their children. A common URL
+// prefix by itself (for instance /customers and /customers/import) is not enough.
+function routeChain(path: string): string[] {
+    const parents = ['/employees/:id', '/tickets/:id(number)'].filter(parent => path.startsWith(parent + '/'));
+    return [...new Set([...parents, path].flatMap(routeClosure))];
+}
+
+test('the six nested routes fit the full-route ceiling with shared chunks counted once', () => {
+    const nested = routePaths().filter(path => {
+        const leaf = new Set(routeClosure(path));
+        return routeChain(path).some(file => !leaf.has(file));
+    });
+    expect(nested).toHaveLength(6);
+    for (const path of nested) {
+        const bytes = (files: string[]) => [...new Set([entryChunk(), entryStylesheet(), ...files])]
+            .reduce((sum, file) => sum + gzipSync(readFileSync(join(DIST, file))).length, 0);
+        const chain = bytes(routeChain(path));
+        console.log(`[bundle] ${path} leaf ${bytes(routeClosure(path))} B, chain ${chain} B gzip`);
+        expect(chain / 1024, path).toBeLessThanOrEqual(ROUTE_BUDGET_KB.heaviest);
+    }
+});
+
+test('the full static graph of every route includes the document and counts shared assets once', () => {
+    const html = gzipSync(readFileSync(resolve(DIST, '..', 'index.html'))).length;
+    const sizes = new Map<string, number>();
+    function bytes(file: string) {
+        if (!sizes.has(file)) sizes.set(file, gzipSync(readFileSync(join(DIST, file))).length);
+        return sizes.get(file)!;
+    }
+    const routes = routePaths().map(path => ({
+        path, files: new Set([entryChunk(), entryStylesheet(), ...routeChain(path)]),
+    }));
+    expect(routes.length).toBeGreaterThanOrEqual(30);
+    const common = [...routes[0].files].filter(file => routes.every(route => route.files.has(file)));
+    const shared = common.reduce((sum, file) => sum + bytes(file), 0);
+    expect(shared).toBeGreaterThan(0);
+    for (const { path, files } of routes) {
+        let js = 0, css = 0;
+        for (const file of files) {
+            if (file.endsWith('.css')) css += bytes(file);
+            else js += bytes(file);
+        }
+        console.log('[graph]', path, { html, js, css, shared, requests: files.size + 1 });
+        expect(js + css, path).toBeLessThanOrEqual(ROUTE_BUDGET_KB.heaviest * 1024);
+        expect(html + js + css, path).toBeLessThanOrEqual(257000);
+    }
+});
 
 function routeCostsKb(): { path: string; kb: number }[] {
     return routePaths().map((path) => {

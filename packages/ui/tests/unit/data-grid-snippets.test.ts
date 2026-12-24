@@ -205,8 +205,7 @@ describe('pdx-data-grid: filterPopover(column, apply, clear) (#673)', () => {
         source.setFilter = (f: unknown[]) => { calls.push(f); setFilter(f); };
         const anchor = document.createElement('button');
         document.body.appendChild(anchor);
-        (el.openFilterPopover as (field: string, a: HTMLElement) => void)('name', anchor);
-        await tick(20);
+        await (el.openFilterPopover as (field: string, a: HTMLElement) => Promise<void>)('name', anchor);
         return { el, calls };
     }
 

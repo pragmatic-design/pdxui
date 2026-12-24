@@ -56,7 +56,7 @@
       @open-change="if ($event.detail.value) return; list.closeCreate()"
       data-test="create-dialog">
       <pdx-auto-form
-        :schema="schema"
+        :schema="createSchema"
         :submit-label="$t('customers.create')"
         @pdx-submit="onCreate"
         data-test="create-form"></pdx-auto-form>
@@ -64,7 +64,7 @@
 
     <pdx-edit-drawer
       :open="editing !== null"
-      :schema="schema"
+      :schema="editSchema"
       :value="editing"
       :title="editing ? $t('customers.edit') : ''"
       :save-label="$t('customers.save')"
@@ -154,7 +154,11 @@ const columns = $derived([
                        onClick: (row) => list.openRecord(row as Customer) }]) },
 ]);
 
-const schema = $derived({
+// Editing can add retired categories to the drawer. It must leave the creation form alone.
+const createSchema = $derived(customerSchema(null));
+function customerSchema(record: Customer | null) {
+  const active = categoryOptions('customers');
+  return {
     fields: [
         { name: 'name', label: $t('customers.columns.name'), type: 'text', required: true },
         { name: 'sector', label: $t('customers.columns.sector'), type: 'text' },
@@ -169,13 +173,14 @@ const schema = $derived({
         // The active categories for customers, plus any the record carries that has been deactivated.
         { name: 'categories', type: 'select', multiple: true, label: $t('customers.columns.categories'),
           options: [
-            ...categoryOptions('customers'),
-            ...(editing?.categories ?? [])
-              .filter(code => !categoryOptions('customers').some(o => o.value === code))
+            ...active,
+            ...(record?.categories ?? [])
+              .filter(code => !active.some(o => o.value === code))
               .map(code => ({ value: code, label: categoryLabel(code) })),
           ] },
     ],
-});
+  };
+}
 
 const bulkActions = $derived([
     { key: 'archive', label: $t('customers.bulk.archive'), icon: 'trash', tone: 'danger' },
@@ -198,6 +203,7 @@ const list = createListActions({
 const selectedIds = $derived(list.selectedIds());
 const createOpen = $derived(list.createOpen());
 const editing = $derived(list.editing());
+const editSchema = $derived(customerSchema(editing));
 const confirmClose = $derived(list.confirmClose());
 
 const total = $derived(source.total());

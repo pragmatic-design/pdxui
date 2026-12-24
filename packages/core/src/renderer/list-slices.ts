@@ -71,7 +71,7 @@ function afterNextPaint(): Promise<void> {
  *
  * `onDone` runs when every row exists. Errors follow the same route as the synchronous rows.
  */
-export function appendInSlices<R extends { nodes: Node[] }>(
+export function appendInSlices<R extends { nodes: Node[]; dispose?: (() => void) | null }>(
     rows: R[],
     from: number,
     to: number,
@@ -93,9 +93,14 @@ export function appendInSlices<R extends { nodes: Node[] }>(
         const parent = endMarker.parentNode;
         if (parent && waiting.length > 0) placePartNodes(parent, waiting.splice(0), endMarker);
     };
-    // Stopped early — a newer reconciliation, the teardown — the rows made so far are placed at once:
-    // `rows` holds them, and what reconciles next expects every one of them between the markers.
-    controller.signal.addEventListener('abort', place, { once: true });
+    // Only the first slice is mounted. A cancelled tail must not run connectedCallback
+    // just to be torn down again. Reconcile from the prefix that reached the DOM.
+    let placed = false;
+    controller.signal.addEventListener('abort', () => {
+        if (placed) return;
+        waiting.length = 0;
+        for (const row of rows.splice(from)) row.dispose?.();
+    }, { once: true });
     // The first slice was this task's, and the frame after it paints those rows: the rest starts
     // after that frame. A slice queued at once runs ahead of that frame's rendering, and the
     // interaction that wrote the list waits for it (measured: INP 184-208 ms against 88-112).
@@ -109,7 +114,12 @@ export function appendInSlices<R extends { nodes: Node[] }>(
                 for (const n of row.nodes) waiting.push(n);
             }
         });
-    }, { signal: controller.signal, sliceMs: LIST_SLICE_MS })).then(() => { place(); onDone(); }).catch((error: unknown) => {
+    }, { signal: controller.signal, sliceMs: LIST_SLICE_MS })).then(() => {
+        if (controller.signal.aborted) return;
+        place();
+        placed = true;
+        onDone();
+    }).catch((error: unknown) => {
         // Stopped on purpose: a newer reconciliation or the teardown owns the list now.
         if (controller.signal.aborted) return;
         controller.abort();

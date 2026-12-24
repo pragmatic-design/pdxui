@@ -45,6 +45,24 @@ async function open(page: Page, path: string): Promise<void> {
     await expect(page.locator('app-app .app-bar')).toBeVisible();
 }
 
+for (const mode of ['saveData', '2g', 'never']) {
+    test(mode + ' suppresses speculative requests but allows explicit navigation', async ({ page }) => {
+        await page.addInitScript(mode => Object.defineProperty(navigator, 'connection', {
+            configurable: true, value: { saveData: mode === 'saveData', effectiveType: mode === '2g' ? '2g' : '4g' },
+        }), mode);
+        const chunks = watchChunks(page);
+        await open(page, '/');
+        const link = page.locator('[data-test="to-customers"]');
+        if (mode === 'never') await link.evaluate(el => el.setAttribute('prefetch', 'never'));
+        await link.hover();
+        await page.waitForLoadState('networkidle');
+        expect(has(chunks, 'customers')).toBe(false);
+        await link.click();
+        await expect(page.locator('.app main [data-test="customers"]')).toBeVisible();
+        expect(has(chunks, 'customers')).toBe(true);
+    });
+}
+
 test.describe('hovering a link to a split route', () => {
     test('fetches its chunk before the click', async ({ page }) => {
         const chunks = watchChunks(page);

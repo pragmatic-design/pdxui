@@ -54,11 +54,6 @@
       "types": "./dist/icon/lucide-icons.d.ts",
       "import": "./dist/icon/lucide-icons.js"
     },
-    "./form-template": {
-      "development": "./src/form-template/pdx-form-template.pdx",
-      "types": "./dist/form-template/pdx-form-template.d.ts",
-      "import": "./dist/form-template/pdx-form-template.js"
-    },
     "./accordion": {
       "development": "./src/accordion/pdx-accordion.pdx",
       "types": "./dist/accordion/pdx-accordion.d.ts",
@@ -208,11 +203,6 @@
       "development": "./src/bulk-actions/pdx-bulk-actions.pdx",
       "types": "./dist/bulk-actions/pdx-bulk-actions.d.ts",
       "import": "./dist/bulk-actions/pdx-bulk-actions.js"
-    },
-    "./edit-drawer": {
-      "development": "./src/edit-drawer/pdx-edit-drawer.pdx",
-      "types": "./dist/edit-drawer/pdx-edit-drawer.d.ts",
-      "import": "./dist/edit-drawer/pdx-edit-drawer.js"
     },
     "./entity-grid": {
       "development": "./src/entity-grid/pdx-entity-grid.pdx",
@@ -464,11 +454,6 @@
       "types": "./dist/number-input/pdx-number-input.d.ts",
       "import": "./dist/number-input/pdx-number-input.js"
     },
-    "./inline-edit": {
-      "development": "./src/inline-edit/pdx-inline-edit.pdx",
-      "types": "./dist/inline-edit/pdx-inline-edit.d.ts",
-      "import": "./dist/inline-edit/pdx-inline-edit.js"
-    },
     "./infinite-scroll": {
       "development": "./src/infinite-scroll/pdx-infinite-scroll.pdx",
       "types": "./dist/infinite-scroll/pdx-infinite-scroll.d.ts",
@@ -639,11 +624,6 @@
       "types": "./dist/relation-picker/pdx-relation-picker.d.ts",
       "import": "./dist/relation-picker/pdx-relation-picker.js"
     },
-    "./auto-form": {
-      "development": "./src/auto-form/pdx-auto-form.pdx",
-      "types": "./dist/auto-form/pdx-auto-form.d.ts",
-      "import": "./dist/auto-form/pdx-auto-form.js"
-    },
     "./pagination": {
       "development": "./src/pagination/pdx-pagination.pdx",
       "types": "./dist/pagination/pdx-pagination.d.ts",
@@ -769,10 +749,51 @@
       "types": "./dist/image-editor/pdx-image-editor.d.ts",
       "import": "./dist/image-editor/pdx-image-editor.js"
     },
+    "./form-template/basic": {
+      "development": "./src/form-template/pdx-form-template.pdx",
+      "types": "./dist/form-template/pdx-form-template.d.ts",
+      "import": "./dist/form-template/pdx-form-template.js"
+    },
+    "./form-template": {
+      "development": "./src/form-template/full.ts",
+      "types": "./dist/form-template/pdx-form-template.d.ts",
+      "import": "./dist/form-template/full.js"
+    },
+    "./auto-form/basic": {
+      "development": "./src/auto-form/pdx-auto-form.pdx",
+      "types": "./dist/auto-form/pdx-auto-form.d.ts",
+      "import": "./dist/auto-form/pdx-auto-form.js"
+    },
+    "./auto-form": {
+      "development": "./src/auto-form/full.ts",
+      "types": "./dist/auto-form/pdx-auto-form.d.ts",
+      "import": "./dist/auto-form/full.js"
+    },
+    "./edit-drawer/basic": {
+      "development": "./src/edit-drawer/pdx-edit-drawer.pdx",
+      "types": "./dist/edit-drawer/pdx-edit-drawer.d.ts",
+      "import": "./dist/edit-drawer/pdx-edit-drawer.js"
+    },
+    "./edit-drawer": {
+      "development": "./src/edit-drawer/full.ts",
+      "types": "./dist/edit-drawer/pdx-edit-drawer.d.ts",
+      "import": "./dist/edit-drawer/full.js"
+    },
+    "./inline-edit/basic": {
+      "development": "./src/inline-edit/pdx-inline-edit.pdx",
+      "types": "./dist/inline-edit/pdx-inline-edit.d.ts",
+      "import": "./dist/inline-edit/pdx-inline-edit.js"
+    },
+    "./inline-edit": {
+      "development": "./src/inline-edit/full.ts",
+      "types": "./dist/inline-edit/pdx-inline-edit.d.ts",
+      "import": "./dist/inline-edit/full.js"
+    },
     "./package.json": "./package.json"
   },
   "sideEffects": [
     "dist/index.js",
+    "dist/**/full.js",
     "dist/**/pdx-*.js",
     "dist/**/*.pdx.js",
     "dist/banner/banner-icons.js",
@@ -787,6 +808,8 @@
     "dist/toast/toast-icons.js",
     "dist/shared/i18n.js",
     "src/index.ts",
+    "src/**/full.ts",
+    "src/form-template/other-controls.ts",
     "src/**/pdx-*.ts",
     "src/banner/banner-icons.ts",
     "src/**/*-strings.ts",

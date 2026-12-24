@@ -18,7 +18,7 @@ import '../../src/command/pdx-command.pdx';
 import '../../src/empty-state/pdx-empty-state.pdx';
 import '../../src/list/pdx-list.pdx';
 import '../../src/search-input/pdx-search-input.pdx';
-import '../../src/edit-drawer/pdx-edit-drawer.pdx';
+import '../../src/edit-drawer/full';
 import '../../src/field-group/pdx-field-group.pdx';
 import '../../src/data-grid/pdx-data-grid.pdx';
 import '../../src/infinite-scroll/pdx-infinite-scroll.pdx';
@@ -27,7 +27,7 @@ import '../../src/badge/pdx-badge.pdx';
 import '../../src/select/pdx-select.pdx';
 import '../../src/tag-input/pdx-tag-input.pdx';
 import '../../src/file-upload/pdx-file-upload.pdx';
-import '../../src/inline-edit/pdx-inline-edit.pdx';
+import '../../src/inline-edit/full';
 import '../../src/field-list/pdx-field-list.pdx';
 
 interface Case {

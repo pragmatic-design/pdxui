@@ -324,6 +324,13 @@ describe('$t — the CLDR plural table', () => {
         expect(say('ga', 20, CL)).toBe('OTHER');
     });
 
+    it.each([
+        ['ru', 1.5], ['pl', 0.3], ['sl', 2], ['cy', 6], ['pt-PT', 0], ['de', 1.0001],
+    ] as const)('uses the regional and fractional categories of %s for %s', (loc, n) => {
+        const clauses = 'zero {zero} one {one} two {two} few {few} many {many} other {other}';
+        expect(say(loc, n, clauses)).toBe(new Intl.PluralRules(loc, { maximumFractionDigits: 20 }).select(n));
+    });
+
     it('uses the base language of a regional tag', () => {
         expect(say('pt-BR', 0, TWO_WAY), 'pt-BR must follow pt, not the fallback rule').toBe('ONE');
         expect(say('en-GB', 1, TWO_WAY)).toBe('ONE');

@@ -54,6 +54,7 @@ export function timelineWindow(o: TimelineWindowOptions): TimelineWindow {
     const colsV = createVirtualizer({
         count: o.columns,
         estimateSize: () => o.metrics().column,
+        uniformEstimate: true,
         getScrollElement: o.grid,
         horizontal: true,
         overscan: 2,

@@ -60,7 +60,9 @@ describe('pdx new project', () => {
         expect(html).not.toMatch(/<html[^>]*pdx-theme=/);
         // App.pdx declares <app-root> (#136): loaded and never placed, it rendered nothing.
         expect(html).toContain('<app-root></app-root>');
-        expect(readFileSync(join(sandbox, 'shop', 'src', 'App.pdx'), 'utf-8')).toContain("@tag 'app-root';");
+        const app = readFileSync(join(sandbox, 'shop', 'src', 'App.pdx'), 'utf-8');
+        expect(app).toContain("@tag 'app-root';");
+        expect(app).toContain(':scope { display: block; }');
         expect(html).toContain("import './src/App.pdx';");
         // The tokens' light-dark() needs a scheme on <html> to resolve.
         expect(html).toMatch(/<html[^>]*pdx-scheme="light"/);

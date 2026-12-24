@@ -145,6 +145,22 @@ export function staticBlock(build: (frag: DocumentFragment, doc: Document) => vo
 }
 
 /**
+ * Compiler helper for a row with one native element at its root.
+ * The builder runs once, on first use. Each call returns an independent clone.
+ */
+export function __rowBlock(build: (frag: DocumentFragment, doc: Document) => void): () => Element {
+    let source: Element | undefined;
+    return () => {
+        if (!source) {
+            const content = document.createElement('template').content;
+            build(content, content.ownerDocument);
+            source = content.firstElementChild!;
+        }
+        return source.cloneNode(true) as Element;
+    };
+}
+
+/**
  * A block's static markup written as HTML (#369): the builder `staticBlock` runs. Far shorter than
  * one DOM call per node, and the compiler emits it only for a block the HTML parser keeps exactly as
  * its own tree. Parsed once, in the inert document `staticBlock` builds in.

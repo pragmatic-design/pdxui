@@ -101,12 +101,19 @@ function renameSymbol(ctx: RenameEditContext): WorkspaceEdit | null {
     };
 
     // Cross-file: a @prop/@event is consumed as an attribute on this component's tag.
-    const isProp = ctx.analysis.props.some(p => p.name === ctx.word);
+    const prop = ctx.analysis.props.find(p => p.name === ctx.word);
     const isEvent = ctx.analysis.events.some(e => e.name === ctx.word);
-    if (isProp || isEvent) {
+    if (prop || isEvent) {
         const tag = ctx.analysis.customTag ?? tagFromUri(ctx.uri);
         const akind = isEvent ? 'event' : 'prop';
         for (const file of ctx.files) {
+            if (prop?.model) {
+                const event = kebabName(ctx.word) + '-change';
+                const newText = kebabName(ctx.newName) + '-change';
+                for (const range of findAttributeOccurrences(file.content, tag, event, 'event')) {
+                    (changes[file.uri] ??= []).push({ range, newText });
+                }
+            }
             const attrs = findAttributeOccurrences(file.content, tag, ctx.word, akind);
             if (attrs.length === 0) continue;
             (changes[file.uri] ??= []).push(...attrs.map(range => ({

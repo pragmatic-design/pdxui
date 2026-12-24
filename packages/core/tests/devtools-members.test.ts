@@ -29,6 +29,18 @@ const g = globalThis as unknown as { __bodyRuns: number };
 afterEach(() => { document.body.innerHTML = ''; g.__bodyRuns = 0; setDevtoolsRouteSource(() => null); });
 
 describe('delta()', () => {
+    it('marks a sampled outline even when a change beyond the sample gives an empty diff', () => {
+        document.body.innerHTML = '<main data-pdx-route><ul>' + Array.from({ length: 500 }, (_, i) =>
+            '<li data-pdx-item><button>Row ' + i + '</button></li>').join('') + '</ul></main>';
+        devtoolsApi.page();
+        expect(devtoolsApi.outline()).toContain(' more ');
+        const list = document.querySelector('ul')!;
+        list.append(list.children[498]);
+        expect(devtoolsApi.delta()).toMatchObject({ sampled: true });
+        list.querySelector('button')!.disabled = true;
+        expect(devtoolsApi.delta()).toMatchObject({ sampled: true });
+    });
+
     it('reports order changes even between repeated lines', () => {
         document.body.innerHTML = '<main data-pdx-route><ul><li id="a">A</li><li id="b">B</li><li id="c">A</li></ul></main>';
         devtoolsApi.page();

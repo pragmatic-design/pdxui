@@ -12,7 +12,7 @@ import { initI18n, setLocale, currency } from '@pdxui/core';
 import { renderCellNode } from '../../src/data-grid/grid-cell';
 import '../../src/statistic/pdx-statistic.pdx';
 import '../../src/chart/pdx-chart.pdx';
-import '../../src/inline-edit/pdx-inline-edit.pdx';
+import '../../src/inline-edit/full';
 import '../../src/data-grid/pdx-data-grid.pdx';
 import '../../src/number-input/pdx-number-input.pdx';
 

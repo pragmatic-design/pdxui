@@ -353,7 +353,8 @@ $effect(() => {
 
   // Post-mount changes of orientation/panes re-initialize the panes
   // instead of staying inert after the first build.
-  requestAnimationFrame(() => initPanes());
+  const frame = requestAnimationFrame(() => initPanes());
+  return () => cancelAnimationFrame(frame);
 });
 
 /** The pane sizes now, in percent of the space the gutters leave. */

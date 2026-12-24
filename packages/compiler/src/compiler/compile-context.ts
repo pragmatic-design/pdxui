@@ -43,7 +43,7 @@ export interface CompileContext {
     readonly rowKeys: string[];
 
     /** The script's top-level `const`s whose value is literals only: constant in the template (#110). */
-    literalConsts: Set<string>;
+    literalConsts: Pick<Set<string>, 'has'>;
 
     /** The names the script declares as text — a primitive prop or signal (#1275; codegen-text-bindings). */
     textNames: Set<string>;

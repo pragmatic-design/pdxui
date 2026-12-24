@@ -103,6 +103,15 @@ export default defineConfig(({ command, isPreview }) => (command === 'build' || 
     // MPA: no SPA fallback. Every HTML file is served from its own path — which is what
     // makes the generated scenario pages reachable.
     appType: 'mpa',
+    // The server exposes the repository to keep previews same-origin. Only these
+    // documents are entry points for the builder's dependency scan.
+    optimizeDeps: {
+        entries: [
+            'packages/builder/index.html',
+            'packages/builder/preview/composition.html',
+            'packages/ui/tests/scenarios/generated/*.html',
+        ],
+    },
     plugins: [serveBuilderAtRoot(), themeSavePlugin(repoRoot), pdx({ devtools: false })],
     resolve: { alias: aliases },
     server: {
@@ -124,7 +133,19 @@ export default defineConfig(({ command, isPreview }) => (command === 'build' || 
             // stylesheet, and the theme list comes from /__pdx/themes on demand. The only
             // thing that wants the file loaded is picking the saved theme in COMPONENT mode,
             // which costs one manual refresh.
-            ignored: ['**/packages/design/src/themes/custom/**'],
+            // The dev root also contains other apps' builds, saved browser
+            // traces, local worktrees and the package store. Watching them
+            // blocked the first preview with over 100,000 fs.watch calls.
+            ignored: [
+                '**/packages/design/src/themes/custom/**',
+                '**/.internals/**',
+                '**/.claude/worktrees/**',
+                '**/.pnpm-store/**',
+                '**/test-results-kept/**',
+                '**/packages/*/dist/**',
+                '**/packages/*/dist-ssg/**',
+                '**/packages/showcase/scenarios/dist/**',
+            ],
         },
     },
 });

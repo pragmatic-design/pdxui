@@ -2,6 +2,7 @@
 // Semantic wrapper over resource() for common CRUD patterns.
 // Inspired by TanStack Query, but signal-native.
 
+import { dispatchGlobalError } from '../component/global-error';
 import { resource } from './resource';
 import { onDispose, currentScope, isScopeSuspended, onScopeSuspension } from './signal';
 import { getDefaultCache, requestInFlight } from './cache';
@@ -11,6 +12,40 @@ import { DEV } from '../utils/env';
 import { devRetarget } from '../debug/devtools-registry';
 
 // ─── Types ─────────────────────────────────────────────────────────
+
+// Each document/window owns a single native listener per trigger. A source
+// can have readers with different enabled, scope and refetch policies.
+function sharedTrigger(type: string) {
+    type Group = { readers: Set<() => void>; notify: () => void };
+    const targets = new WeakMap<EventTarget, Group>();
+    return (target: EventTarget, refresh: () => void) => {
+        let group = targets.get(target);
+        if (!group) {
+            const readers = new Set<() => void>();
+            const notify = () => {
+                for (const run of [...readers]) {
+                    if (!readers.has(run)) continue;
+                    try { run(); }
+                    catch (error) { dispatchGlobalError(error, { source: 'async' }); }
+                }
+            };
+            group = { readers, notify };
+            targets.set(target, group);
+            target.addEventListener(type, notify);
+        }
+        const { readers, notify } = group;
+        readers.add(refresh);
+        return () => {
+            if (readers.delete(refresh) && !readers.size) {
+                target.removeEventListener(type, notify);
+                targets.delete(target);
+            }
+        };
+    };
+}
+
+const onVisibility = /* @__PURE__ */ sharedTrigger('visibilitychange');
+const onOnline = /* @__PURE__ */ sharedTrigger('online');
 
 export interface UseQueryOptions<T> {
     /** Cache key or reactive key function. */
@@ -116,25 +151,17 @@ export function useQuery<T>(
     const scope = currentScope();
     const refreshUnlessPending = (): void => {
         if (isScopeSuspended(scope)) return;
+        // A disabled query must not evict another reader's fresh data.
+        if ((typeof opts.enabled === 'function' ? opts.enabled() : opts.enabled) === false) return;
         if (requestInFlight(cache, res.key)) return;
         void res.refetch();
     };
 
-    // Auto-refetch on focus
-    let focusHandler: (() => void) | null = null;
-    if (opts.refetchOnFocus !== false && typeof document !== 'undefined') {
-        focusHandler = () => {
-            if (document.visibilityState === 'visible') refreshUnlessPending();
-        };
-        document.addEventListener('visibilitychange', focusHandler);
-    }
-
-    // Auto-refetch on reconnect
-    let onlineHandler: (() => void) | null = null;
-    if (opts.refetchOnReconnect !== false && typeof window !== 'undefined') {
-        onlineHandler = refreshUnlessPending;
-        window.addEventListener('online', onlineHandler);
-    }
+    const stopFocus = opts.refetchOnFocus !== false && typeof document !== 'undefined'
+        ? onVisibility(document, () => { if (document.visibilityState === 'visible') refreshUnlessPending(); })
+        : undefined;
+    const stopOnline = opts.refetchOnReconnect !== false && typeof window !== 'undefined'
+        ? onOnline(window, refreshUnlessPending) : undefined;
 
     // Polling interval. A tick skips while a request is in flight, like the other triggers, and a
     // HIDDEN TAB is not polled, whatever `refetchOnFocus` says: with the focus refetch on (the
@@ -169,14 +196,8 @@ export function useQuery<T>(
     // unaffected and still has to be disposed by hand.
     const dispose = (): void => {
         res.dispose();
-        if (focusHandler) {
-            document.removeEventListener('visibilitychange', focusHandler);
-            focusHandler = null;
-        }
-        if (onlineHandler) {
-            window.removeEventListener('online', onlineHandler);
-            onlineHandler = null;
-        }
+        stopFocus?.();
+        stopOnline?.();
         stopPolling();
         removeSuspension?.();
         removeSuspension = null;

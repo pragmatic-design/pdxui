@@ -15,6 +15,7 @@
  * to do with the screen.
  */
 import { test, expect, type Page } from './fixture';
+import { dynamicAsset } from './dynamic-asset';
 import { ticketSeed } from '../src/data/seed';
 import { demo } from './demo';
 
@@ -240,7 +241,7 @@ test('New pressed before the create modal has arrived opens it when it does', as
     let release!: () => void;
     const held = new Promise<void>((r) => { release = r; });
     let asked = false;
-    await page.route(/\/assets\/create-dialog-[^/]+\.js$/, async (route) => {
+    await page.route(dynamicAsset('src/tickets/create-dialog.pdx'), async (route) => {
         asked = true;
         await held;
         await route.fallback();

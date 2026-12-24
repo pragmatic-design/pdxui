@@ -130,6 +130,30 @@ describe('the signals that a navigation is about to happen', () => {
 });
 
 describe('what the route says', () => {
+    it('follows a new destination after the previous chunk was queued', async () => {
+        const el = link({ to: '/dest' });
+        el.dispatchEvent(new Event('pointerenter'));
+        await idle();
+        el.setAttribute('to', '/eagerly');
+        await idle();
+        expect(loaded).toEqual(['/dest', '/eagerly']);
+    });
+
+    it('honours a local opt-out set after connection', async () => {
+        const el = link({ to: '/dest' });
+        el.setAttribute('prefetch', 'never');
+        el.dispatchEvent(new Event('focusin'));
+        await idle();
+        expect(loaded).toEqual([]);
+    });
+
+    it('observes an eager route when the local opt-out is removed', async () => {
+        const el = link({ to: '/eagerly', prefetch: 'never' });
+        el.removeAttribute('prefetch');
+        await idle();
+        expect(loaded).toEqual(['/eagerly']);
+    });
+
     it("`prefetch: 'eager'` fetches as soon as a link to it is on the page", async () => {
         link({ to: '/eagerly' });
         await idle();

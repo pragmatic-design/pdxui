@@ -7,7 +7,7 @@ parent: api
 
 # Router API
 
-Creating the router, navigation, the current route with its params, query and loader data, guards, the outlet, links and prefetching, and the outlet rendered on the server. 37 exports, from `@pdxui/router` and `@pdxui/router/hydrate` and `@pdxui/router/server`.
+Creating the router, navigation, the current route with its params, query and loader data, guards, the outlet, links and prefetching, and the outlet rendered on the server. 39 exports, from `@pdxui/router` and `@pdxui/router/hydrate` and `@pdxui/router/server`.
 
 Part of the [API reference](/docs/api), generated from the source by `packages/site/scripts/gen-api.mjs`.
 
@@ -287,6 +287,30 @@ import { PdxRouterOutlet } from '@pdxui/router';
 
 PdxRouterOutlet
 ```
+
+## `policyFor`
+
+```ts
+import { policyFor } from '@pdxui/router';
+
+function policyFor(url: string): PrefetchPolicy
+```
+
+What the route says, normalised; `hover` when it says nothing.
+
+## `prefetchAllowed`
+
+```ts
+import { prefetchAllowed } from '@pdxui/router';
+
+function prefetchAllowed(): boolean
+```
+
+Is prefetching worth someone's money right now?
+
+`saveData` is the visitor asking not to spend it, and a 2G connection is one where a speculative
+download competes with the page they are actually reading. Both are read defensively: the
+Network Information API is not in every browser, and the absence of it is not a slow connection.
 
 ## `prefetchRoute`
 

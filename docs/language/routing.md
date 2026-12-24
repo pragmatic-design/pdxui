@@ -246,7 +246,8 @@ the loader too, once every guard of the route has allowed it; the result is kept
 under the route's pattern, its own params and its query in a canonical order, and a navigation with
 the same key takes it instead of calling the loader. The prefetched call gets the same context, with
 a signal of its own: the navigation that takes it aborts it when superseded, and a call that expires
-unused is aborted as it is dropped.
+unused is aborted even if no further navigation follows. A late reply cannot
+enter the cache after expiry, including when a background tab delays the timer.
 
 **The identity of a loader call.** Everything a loader receives decides its result, so a call is
 identified by all of it, `LoaderKey ::= routePattern "|" canonicalParams "|" canonicalQuery`:

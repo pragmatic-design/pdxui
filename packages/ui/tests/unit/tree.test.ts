@@ -215,6 +215,24 @@ describe('checkboxes, which is why a tree is not a list', () => {
 });
 
 describe('lazy branches — the shape the library already has', () => {
+    it.each(['replace', 'detach'])('ignores a stale expansion after %s', async mode => {
+        let resolve!: (nodes: unknown[]) => void;
+        const el = await mount({
+            nodes: [{ id: 'p', label: 'parent-A', isBranch: true }],
+            loadChildren: () => new Promise(r => { resolve = r; }),
+        });
+        const expand = vi.fn();
+        el.addEventListener('pdx-expand', expand);
+        byLabel(el, 'parent-A').click();
+        if (mode === 'replace') Object.assign(el, { nodes: [{ id: 'p', label: 'parent-B', isBranch: true }] });
+        else el.remove();
+        await new Promise(requestAnimationFrame);
+        resolve([{ id: 'c', label: 'child-A' }]);
+        await new Promise(requestAnimationFrame);
+        expect(expand).not.toHaveBeenCalled();
+        expect(el.textContent).not.toContain('child-A');
+    });
+
     it('asks loadChildren once, and renders what it returns', async () => {
         const loadChildren = vi.fn(async () => [{ id: 'late', label: 'loaded.pdx' }]);
         document.body.innerHTML = '';
@@ -365,4 +383,22 @@ describe('the fields are the application\'s, not ours', () => {
         expect(byLabel(el, 'Alpha')).toBeTruthy();
         expect(byLabel(el, 'Beta')).toBeTruthy();
     });
+});
+
+it('keeps loaded branches through immutable renames but drops removed branches', async () => {
+    const loadChildren = vi.fn(async () => [{ id: 'leaf', label: 'lazy leaf' }]);
+    const nodes = [{ id: 'a', label: 'Folder', isBranch: true }];
+    const el = await mount({ nodes, loadChildren });
+    byLabel(el, 'Folder').click();
+    await vi.waitFor(() => expect(el.textContent).toContain('lazy leaf'));
+    Object.assign(el, { nodes: nodes.map(n => ({ ...n, label: 'Renamed' })) });
+    await vi.waitFor(() => expect(el.textContent).toContain('Renamed'));
+    expect(el.textContent).toContain('lazy leaf');
+    expect(loadChildren).toHaveBeenCalledOnce();
+    Object.assign(el, { nodes: [] });
+    await vi.waitFor(() => expect(el.textContent).not.toContain('Renamed'));
+    Object.assign(el, { nodes });
+    await vi.waitFor(() => expect(el.textContent).toContain('Folder'));
+    byLabel(el, 'Folder').click();
+    await vi.waitFor(() => expect(loadChildren).toHaveBeenCalledTimes(2));
 });

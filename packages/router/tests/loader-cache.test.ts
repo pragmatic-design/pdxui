@@ -187,6 +187,17 @@ describe('a prefetched result', () => {
         expect(signals[0].aborted).toBe(true);
     });
 
+    it('does not send a question mark inside the fragment to a speculative loader', async () => {
+        const queries: LoaderContext['query'][] = [];
+        createRouter([
+            { path: '/', component: page('home') },
+            { path: '/list', component: page('list'), loader: async ({ query }) => queries.push(query) },
+        ]);
+        prefetchRoute('/list#details?preview=1');
+        await settle();
+        expect(queries).toEqual([{}]);
+    });
+
     it('parses repeated query names in order, even names shared with Object', () => {
         expect(parseLoaderQuery('?constructor=a&constructor=b&id=0')).toEqual({ constructor: ['a', 'b'], id: '0' });
     });

@@ -48,7 +48,7 @@ as with full snapshots — before any other member or any other agent work.
 | `shell()` | the outline of everything outside the route's `main`, once per session |
 | `page()` | the **page card**, JSON: route and params, title, the route's visible components with their state (a list: total, shown, sort, filter; a source: the async vocabulary), forms (fields, required, invalid, valid), live messages, errors, the actions available now, the routes the page leads to |
 | `outline({ maxItems })` | the **outline** of `main`: the accessibility tree, with the compression rules below, each actionable node carrying a stable selector |
-| `delta()` | what changed in the card and the outline since the last call |
+| `delta()` | changes to the card and outline since the last call. With `sampled: true`, either outline summarised repeated rows. An empty diff can miss a reorder outside the sample. Check the target control directly for disabled state before acting |
 | `actions()`, `run(component, name, input)` | the `@action`s on the page, `enabled()`, `pending()`, `error()`, input schema; and running one |
 | `sources()`, `forms()` | every async source in the vocabulary; every form's fields, values, errors |
 

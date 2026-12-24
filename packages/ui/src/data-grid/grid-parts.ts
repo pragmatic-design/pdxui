@@ -1,16 +1,14 @@
 // The parts of pdx-data-grid a gesture opens, each a chunk of its own (#1975).
-//
-// The grid's chunk carried every panel a click opens, and a route that shows a grid waited for all of
-// them before its first paint. Each part is now loaded the first time it is asked for, and fetched at
-// the first idle moment after the grid is built (`prefetchGridParts`), so the click that needs it
-// finds the module there and makes no request.
 
 import type { GridContext, AnyColumn } from './grid-context';
 import { canFilter } from './grid-context';
+import { prefetchModule, prefetchTags, type LazyTag } from '../shared/lazy-tags';
+import { filterInputTag, hasFilterList } from '../shared/filter-fields';
+import { colToFieldInfo } from './grid-filter-fields';
+import { isEditableColumn } from './grid-edit';
 import type * as ExportModule from './grid-export';
 import type * as ColumnMenuModule from './grid-column-menu';
 import type * as FilterPopoverModule from './grid-filter-popover';
-import { prefetchModule } from '../shared/lazy-tags';
 
 /** A chunk loaded once: its load, shared by the prefetch and the gesture, and the module once it is in. */
 export interface GridPart<T> {
@@ -40,14 +38,71 @@ export const columnMenuPart = gridPart<typeof ColumnMenuModule>(() => import('./
 /** A column's filter popover, and the shared popover it opens (`shared/filter-popover.ts`). */
 export const filterPopoverPart = gridPart<typeof FilterPopoverModule>(() => import('./grid-filter-popover'));
 
-/** Fetch, once the page is idle, the parts this grid's chrome can open. */
-export function prefetchGridParts(gc: GridContext): void {
-    // The export and the column chooser are buttons of the toolbar.
-    if (gc.hasToolbar()) {
-        prefetchModule(exportPart.load);
-        prefetchModule(columnMenuPart.load);
-    }
-    // The popover opens from a header's funnel, a toolbar chip or «Add filter».
+/** Prepare only panels reachable through this grid's toolbar or header (#1975). */
+export function prefetchGridParts(gc: GridContext, host: HTMLElement): void {
+    const toolbar = gc.hasToolbar();
     const columns = (gc.grid?.columns.peek() ?? []) as AnyColumn[];
-    if (gc.hasToolbar() || columns.some(canFilter)) prefetchModule(filterPopoverPart.load);
+    const prepare = (part: GridPart<unknown>) => {
+        if (!part.loaded) prefetchModule(() => host.isConnected ? part.load() : Promise.resolve());
+    };
+    if (toolbar) {
+        prepare(columnMenuPart);
+        prepare(exportPart);
+    }
+    const mode = gc.editMode();
+    const filterMode = gc.filterMode();
+    const tags = new Set<LazyTag>();
+    let popover = false;
+    for (const col of columns) {
+        if (canFilter(col) && col.type !== 'boolean' && filterMode !== 'row') {
+            popover = true;
+            if (filterMode !== 'none' && !hasFilterList(colToFieldInfo(col))) {
+                tags.add('pdx-select');
+                tags.add(filterInputTag(col.type));
+            }
+        }
+        if (mode !== 'none' && isEditableColumn(col)) {
+            if (mode === 'dialog') {
+                tags.add('pdx-dialog');
+                tags.add('pdx-form-field');
+            }
+            if (col.type !== 'boolean') {
+                tags.add(col.type === 'enum' && col.def.filterOptions ? 'pdx-select' : filterInputTag(col.type));
+            }
+        }
+    }
+    if (popover) prepare(filterPopoverPart);
+    if (tags.size) prefetchTags([...tags], host);
+}
+
+// One gesture owns the pending panel until it opens or is cancelled.
+const pending = new WeakMap<GridContext, () => void>();
+
+export function cancelPanel(gc: GridContext): void {
+    pending.get(gc)?.();
+}
+
+export async function openPanel<T>(gc: GridContext, anchor: HTMLElement, part: GridPart<T>, open: (mod: T, current: () => boolean) => void | Promise<void>): Promise<void> {
+    cancelPanel(gc);
+    const doc = anchor.ownerDocument;
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') cancel(); };
+    const cancel = () => {
+        doc.removeEventListener('keydown', escape, true);
+        pending.delete(gc);
+    };
+    const current = () => pending.get(gc) === cancel && anchor.isConnected;
+    pending.set(gc, cancel);
+    doc.addEventListener('keydown', escape, true);
+    try {
+        const mod = await part.load();
+        if (current()) await open(mod, current);
+    } catch (error) {
+        if (current()) loadError(anchor, error);
+    } finally {
+        if (pending.get(gc) === cancel) cancel();
+    }
+}
+
+export function loadError(anchor: HTMLElement, error: unknown): void {
+    anchor.dispatchEvent(new CustomEvent('pdx-load-error', { bubbles: true, composed: true, detail: { error } }));
 }

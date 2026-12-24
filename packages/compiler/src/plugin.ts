@@ -7,6 +7,8 @@ import { dirname, resolve, normalize, relative, isAbsolute, basename } from 'pat
 import { parseSFC } from './parser/sfc';
 import { parseTemplate, templateStartInFile } from './parser/template';
 import type { SourceLoc } from './parser/template';
+import { shareStylesheetLoads } from './preload-styles';
+import { basicFormTags } from './compiler/form-imports';
 import { compileSFC, deriveTag } from './compiler/codegen';
 import { DEFAULT_TAG_PREFIX } from './compiler/tag-prefix';
 import { withParseCache } from './compiler/parse-ts';
@@ -44,7 +46,7 @@ import type { SourceMapJSON } from './compiler/sourcemap';
 import { PluginRunner } from './plugin-system';
 import type { CompilerPlugin } from './plugin-system';
 import { landingPreloadScript, scriptHash } from './landing-preload';
-import { discoverPragmaticAliases, scanForStores, scanForRoutes, scanRouteFile, isScannedFile, injectStoreImports, injectComponentImports, routePreloadFiles, preloadedFiles, preloadTags, pageTags, isRouterSeam, injectAfterHeadOpen, shortPath, type BundleChunk } from './plugin-utils';
+import { discoverPragmaticAliases, scanForStores, scanForRoutes, scanRouteFile, isScannedFile, injectStoreImports, injectComponentImports, routePreloadFiles, insertRouteHints, preloadedFiles, preloadTags, pageTags, isRouterSeam, injectAfterHeadOpen, shortPath, type BundleChunk } from './plugin-utils';
 import { generateRouteTable, routerSeamModule, devRouteTableModule, buildSpecifier, devSpecifier, ROUTE_TABLE_ID } from './route-table';
 import { generateLoaderModule, LOADER_MODULE_PREFIX } from './loader-module';
 import { writeRouteTypes, ROUTE_TYPES_FILE } from './route-types';
@@ -146,9 +148,11 @@ export interface PdxPluginOptions {
      * emit nothing. Only the named route's chunk and its STATIC imports are announced — preloading
      * every route is the barrel defect one layer up, where the first screen pays for the whole app.
      *
+     * With 'matched' the inline route script chooses every hint from the current URL.
+     * Generated pages already have per-page links. Their fallback keeps the default.
      * Build only: in dev there are no chunks.
      */
-    preloadRoutes?: string[];
+    preloadRoutes?: string[] | 'matched';
 
     /**
      * Print the design-review findings too (the `design` category of the diagnostics catalog, such
@@ -345,6 +349,14 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
 
             // Build mode treeshake: handled per-module via transform() return value
             // (moduleSideEffects: true) — no global treeshake override needed.
+
+            // Modern clients preload modules natively. Keep Vite's dependency
+            // discovery and CSS preloads, and respect explicit app configuration.
+            const build = userConfig.build;
+            if (isBuild && target === 'baseline-2026' && !build?.lib && !build?.ssr &&
+                build?.modulePreload === undefined && build?.polyfillModulePreload === undefined) {
+                result.build = { modulePreload: { polyfill: false } };
+            }
 
             // The target, for core (#156): under baseline-2026 the design CSS reads the behaviour
             // tokens through style queries, and setTheme stops mirroring them as attributes.
@@ -554,7 +566,8 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
             // what those chunks import. `ctx.bundle` exists only in a build, which is also the only
             // place the file names exist.
             if (!isDevMode && ctx?.bundle && preloadRoutes.length > 0) {
-                const landing = routePreloadFiles(ctx.bundle, scannedRoutes, preloadRoutes);
+                const paths = preloadRoutes === 'matched' ? (hydrate ? ['/'] : []) : preloadRoutes;
+                const landing = routePreloadFiles(ctx.bundle, scannedRoutes, paths);
                 const named = preloadedFiles(html, viteBase);
                 const tags = preloadTags(landing, viteBase, named);
                 // In the head, before the entry's own script: the browser starts them together
@@ -564,14 +577,17 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
                 // generated page, which names its route's files itself (`routePreloads` below).
                 const script = hydrate ? '' : landingPreloadScript(ctx.bundle, scannedRoutes, new Set([...named, ...landing]), viteBase);
                 if (script && !html.includes(script)) {
-                    // At the end of the head, after the entry's script: the browser has asked for the
+                    // With static landing hints, at the end of the head after the entry's script: the browser has asked for the
                     // entry before the route's files queue up beside it. Measured on the showcase, slow
                     // 4G, cold: /tickets 2240 → 2064 ms on HTTP/2 and 3452 → 3368 on HTTP/1.1, /customers
                     // 2116 → 1932 and 3020 → 2904; `/` unchanged on HTTP/2, +20 ms on HTTP/1.1 for the
                     // ~10 KB of table the page carries.
                     // A function, not a string: in a replacement string `$'` is the text after the match,
                     // and the script's regex holds `')$')` — the page's rest went inside the script.
-                    html = html.replace('</head>', () => `<script>${script}</script>\n</head>`);
+                    const tag = `<script>${script}</script>`;
+                    html = preloadRoutes === 'matched'
+                        ? insertRouteHints(html, tag)
+                        : html.replace('</head>', () => tag + '\n</head>');
                     viteLogger?.info(`[pdx] the landing route's preload is an inline script; a CSP allows it with script-src ${scriptHash(script)}`);
                 }
                 // A generated page is its own route's first screen (#160): `pdx build --ssg` swaps these
@@ -604,6 +620,10 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
         },
 
         transform(code: string, id: string, transformOptions?: { ssr?: boolean }) {
+            if (id === '\0vite/preload-helper.js' && !transformOptions?.ssr) {
+                const patched = shareStylesheetLoads(code);
+                return patched ? { code: patched, map: null } : null;
+            }
             if (!extensions.some(ext => id.endsWith(ext))) return null;
             // Vite loads the module for the server (#160): compiled to render to a string.
             const ssr = transformOptions?.ssr === true;
@@ -670,6 +690,7 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
                     internalFileOf: (tag) => componentResolver.internalFileOf(tag),
                     eventHeardAbove: (event, tag) => componentResolver.eventHeardAbove(event, tag),
                     importPathOf: (tag) => componentResolver.resolve(tag)?.importPath ?? null,
+                    basicFormPathOf: (tag) => componentResolver.resolve(tag)?.basicFormPath ?? null,
                     classSheets: componentResolver.classSheets ?? undefined,
                 });
                 let output = result.code;
@@ -689,7 +710,7 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
 
                 // Auto-import: detect <pdx-*> tags and inject component imports
                 // Pass resolved template for <template src="..."> external templates
-                output = injectComponentImports(output, id, code, componentResolver, result.resolvedTemplate, shiftMap, result.internalTags, result.lazyTags);
+                output = injectComponentImports(output, id, code, componentResolver, result.resolvedTemplate, shiftMap, result.internalTags, result.lazyTags, result.basicForms);
 
                 // Tag collision detection: two .pdx files must not derive the same CE tag
                 // Match: the tag the module defines with either registration helper. Groups: [1]=the tag
@@ -868,6 +889,7 @@ export interface CompileResult {
     internalTags?: string[];
     /** The tags `@lazy` names (#1778): the component loads them itself, so auto-import adds none. */
     lazyTags?: string[];
+    basicForms?: ReadonlySet<string>;
 }
 
 /**
@@ -1002,6 +1024,7 @@ export interface CompileOptions {
      * `import()` and the payload is postponed too.
      */
     importPathOf?: (tag: string) => string | null;
+    basicFormPathOf?: (tag: string) => string | null;
     /** The layout a `@page` renders in when it declares none; `@layout 'none'` opts out. */
     defaultLayout?: string;
     /**
@@ -1257,9 +1280,13 @@ function compileModule(
     // discovered while GENERATING, and without this PDX_REWRITE_FALLBACK would reach a console and
     // nothing else.
     const beforeCodegen = allWarnings.length;
+    const basicForms = options?.basicFormPathOf ? basicFormTags(templateContent, scriptContent) : undefined;
+    const importPathOf = basicForms && options?.importPathOf
+        ? (tag: string) => (basicForms.has(tag) && options.basicFormPathOf?.(tag)) || options.importPathOf!(tag)
+        : options?.importPathOf;
     let code = compileSFC(
         descriptor, ast, filename, runner,
-        { production: options?.production, warnings: allWarnings, propsOf: options?.propsOf, attributesOf: options?.attributesOf, importPathOf: options?.importPathOf, mapOrigins: true,
+        { production: options?.production, warnings: allWarnings, propsOf: options?.propsOf, attributesOf: options?.attributesOf, importPathOf, mapOrigins: true,
           sourceFile: options?.sourceFile, staticMarkup: options?.staticMarkup, target: options?.target, tagPrefix: options?.prefix,
           ssr: options?.ssr,
           hydrate: options?.hydrate,
@@ -1301,7 +1328,7 @@ function compileModule(
     // Each finding points to where its code is explained.
     for (const w of warnings) w.url ??= diagnosticUrl(w.code);
 
-    return { code, map, warnings, resolvedTemplate: descriptor.template?.content, ...(internalTags.length ? { internalTags } : {}), ...(lazyTags.length ? { lazyTags } : {}) };
+    return { code, map, warnings, ...(basicForms ? { basicForms } : {}), resolvedTemplate: descriptor.template?.content, ...(internalTags.length ? { internalTags } : {}), ...(lazyTags.length ? { lazyTags } : {}) };
 }
 
 /** Count newlines in source from `start` to `end` position. */

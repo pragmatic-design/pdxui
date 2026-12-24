@@ -16,7 +16,7 @@
 // is one `import()` away. The `@i18n` rune's `mode: 'static'` path is not the shape used here: it
 // is a `/* @vite-ignore */` dynamic import, which produces no chunk at all in a production build.
 
-import { initI18n, loadTranslations, setLocale, getLocale, setLocaleStrings, setValidationLocale, $t, signal } from '@pdxui/core';
+import { initI18n, loadTranslations, setLocale, getLocale, setLibraryLocale, setValidationLocale, $t, signal } from '@pdxui/core';
 import en from './locales/en.json';
 import { EAGER, sectionsFor } from './locales/sections';
 
@@ -89,10 +89,22 @@ let _italian: Promise<typeof import('./locales/it').default> | null = null;
  * round-trip, which is the price of not painting a screen in the wrong language.
  */
 export const localeReady = signal(false);
+/** A rejected module URL may stay rejected for the lifetime of the document. */
+export function localeFailed(): void {
+    if (typeof document === 'undefined') return;
+    document.getElementById('pdx-splash')?.remove();
+    document.body.removeAttribute('aria-busy');
+    const dialog = document.querySelector<HTMLDialogElement>('#load-failed');
+    if (dialog && !dialog.open) {
+        dialog.querySelector('button')!.onclick = () => location.reload();
+        dialog.showModal();
+    }
+}
+let request = 0;
 
 /** Fetched once: a second switch back to Italian re-uses the promise, not the request. */
 function italian() {
-    _italian ??= import('./locales/it').then((m) => m.default);
+    _italian ??= import('./locales/it').then((m) => m.default).finally(() => { _italian = null; });
     return _italian;
 }
 
@@ -111,17 +123,15 @@ export function setupI18n(): Promise<void> {
  * warning in the docs, so the switcher calls it and so does the setup above.
  */
 export async function applyComponentStrings(locale: string): Promise<void> {
+    const ticket = ++request;
     if (locale.startsWith('it')) {
-        // English is what the components registered themselves, so there is nothing to override —
-        // and clearing would be wrong: it would also drop anything else the app had set.
-        //
-        // Both registries move on the same promise: `$t`'s and the library's. The strings reach
-        // what is already on screen by themselves, so the switcher does not wait — but
-        // it is awaitable, and `<html data-locale-loaded>` below is what says the wait is over.
-        const { app, components } = await italian();
+        const strings = await italian().catch(() => null);
+        if (ticket !== request) return;
+        if (!strings) { localeFailed(); return; }
+        const { app, components } = strings;
         loadTranslations('it', app as Parameters<typeof loadTranslations>[1]);
-        setLocaleStrings(components);
-    }
+        setLibraryLocale(components);
+    } else setLibraryLocale(null);
     // The THIRD registry: the core's validators carry a key (`validation.required`) and an English
     // fallback, and resolve through whatever `setValidationLocale` was given — given nothing,
     // «This field is required» stands under the fields of an Italian form. The app's
@@ -205,7 +215,7 @@ export async function ensureSections(path: string): Promise<void> {
                 // so a section that lands after a component is on screen reaches it.
                 loadTranslations('en', m.default);
                 loaded.set((names) => (names.includes(name) ? names : [...names, name]));
-            });
+            }).finally(() => pending.delete(name));
             pending.set(name, p);
         }
         return p;

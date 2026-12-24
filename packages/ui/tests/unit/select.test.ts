@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { cleanup, mount, tick } from './helpers';
 import '../../src/select/pdx-select.pdx';
 
@@ -9,6 +9,31 @@ function setOptions(el: HTMLElement, options: unknown[]) {
 
 describe('pdx-select', () => {
     beforeEach(cleanup);
+
+    it('can read the selected record as soon as local options are replaced', async () => {
+        const el = await mount<HTMLElement & { options: unknown[]; value: number; selectedItem: unknown }>('pdx-select');
+        el.value = 2;
+        await tick();
+        const original = { value: 2, label: 'Two' };
+        const revised = { value: 2, label: 'Due' };
+        el.options = [original];
+        expect(el.selectedItem).toBe(original);
+        el.options = [revised];
+        expect(el.selectedItem).toBe(revised);
+        el.options = [];
+        expect(el.selectedItem).toBeNull();
+    });
+
+    it('a closed list draws its local options after the mount, not inside it', async () => {
+        // A local array is read at once: built with the select, its rows made one with eight
+        // options mount 2.7× slower than main's, whose rows arrived once its source had loaded.
+        const el = document.createElement('pdx-select') as HTMLElement & { options: unknown[] };
+        el.options = ['Red', 'Green', 'Blue'];
+        document.body.appendChild(el);
+        expect(el.querySelector('[role="combobox"]'), 'the select did not mount in the same task').toBeTruthy();
+        expect(el.querySelectorAll('[role="option"]')).toHaveLength(0);
+        await vi.waitFor(() => expect(el.querySelectorAll('[role="option"]')).toHaveLength(3));
+    });
 
     // ─── Rendering ──────────────────���───────────────
 

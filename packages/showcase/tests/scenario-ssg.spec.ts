@@ -111,6 +111,28 @@ test('a page that hydrates later waits, and the first click on it takes it over 
     expect(errors).toEqual([]);
 });
 
+test('the first edit survives hydration beside a row loop with an implicit tbody', async ({ page }) => {
+    const errors = await watch(page);
+    await page.goto(`${site.url}/about`);
+    await expect(page.locator('pdx-router-outlet')).not.toHaveAttribute('data-pdx-ssg');
+    const about = page.locator('app-about');
+    await expect(about).toHaveAttribute('data-pdx-ssr', /\d+/);
+    const input = page.getByRole('textbox', { name: 'Draft' });
+    await input.evaluate((el: HTMLInputElement) => {
+        el.focus();
+        el.value = 'edit';
+        el.setSelectionRange(1, 3);
+        el.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    });
+    await expect(about).not.toHaveAttribute('data-pdx-ssr');
+    await expect(input).toHaveValue('edit');
+    await expect(input).toBeFocused();
+    expect(await input.evaluate((el: HTMLInputElement) => [el.selectionStart, el.selectionEnd])).toEqual([1, 3]);
+    await expect(about.locator('table > tbody > tr')).toHaveText(['Ada', 'Grace']);
+    expect(await removed(page)).toEqual([]);
+    expect(errors).toEqual([]);
+});
+
 test('a page entered directly is taken over too', async ({ page }) => {
     const errors = await watch(page);
     await page.goto(`${site.url}/about`);

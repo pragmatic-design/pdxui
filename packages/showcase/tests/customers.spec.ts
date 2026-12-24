@@ -4,6 +4,8 @@
 // making the second one a copy of the first. So these are deliberately the same assertions as
 // `crud-roundtrip.spec.ts`, pointed at customers: if the pattern repeats, the only thing that had
 // to be written is what a customer IS.
+import { readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { test, expect, type Page } from './fixture';
 import { demo } from './demo';
 
@@ -260,3 +262,38 @@ test('a section with nothing yet INVITES, with its own words and its own action'
     await expect(empty, 'the invitation is still there with a row beside it').toHaveCount(0);
 });
 
+
+// Static route budgets cannot see the @defer graph. Count actual resource
+// requests, valued at the build's gzip size even when preview serves raw JS.
+test('customers stays inside its byte budget through idle preparation and first edit', async ({ page }) => {
+    await page.addInitScript(() => performance.setResourceTimingBufferSize(2000));
+    await openList(page);
+    const snapshot = async () => {
+        const files = await page.evaluate(() => performance.getEntriesByType('resource')
+            .map(entry => new URL(entry.name))
+            .filter(url => url.origin === location.origin && /^\/assets\/[\w.-]+\.(js|css)$/.test(url.pathname))
+            .map(url => url.pathname));
+        const total = (ext: string) => files.filter(file => file.endsWith(ext)).reduce((sum, file) =>
+            sum + gzipSync(readFileSync(new URL('../dist' + file, import.meta.url))).length, 0);
+        return { requests: files.length, js: total('.js'), css: total('.css') };
+    };
+    const list = await snapshot();
+    await expect(page.locator('[data-test="create-form"] input[name="name"]')).toBeAttached();
+    await expect(page.locator('[data-test="record-drawer"]')).toBeAttached();
+    const prepared = await snapshot();
+    await rows(page).first().click();
+    const field = drawer(page).locator('input[name="name"]');
+    await expect(field).toHaveValue('Northwind Traders');
+    // The drawer initially focuses its panel. The first edit moves focus to the field.
+    await expect(drawer(page)).toBeFocused();
+    await field.fill('Northwind draft');
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue('Northwind draft');
+    const editing = await snapshot();
+    console.log('[customers gzip bytes]', { list, prepared, editing });
+    expect(prepared.js).toBeGreaterThan(0);
+    expect(prepared.css).toBeGreaterThan(0);
+    expect(list.js + list.css).toBeLessThanOrEqual(prepared.js + prepared.css);
+    expect(editing, 'the first edit must reuse the prepared scripts and styles').toEqual(prepared);
+    expect(editing.js + editing.css).toBeLessThanOrEqual(247000);
+});

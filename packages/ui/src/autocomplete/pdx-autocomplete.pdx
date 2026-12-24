@@ -46,7 +46,7 @@
                screen reader counts the rendered ones (A3, #287). -->
           <div class="pdx-autocomplete-option" :class="{ active: activeIndex === idx }"
             role="option" data-part="option"
-            :aria-setsize="String(matches.length)"
+            :aria-setsize="String(matches.total)"
             :aria-posinset="String(idx + 1)"
             :id="uid + '-sug-' + idx"
             :data-suggestion-index="idx"
@@ -108,7 +108,7 @@
 // pdx-autocomplete — Text input with suggestions.
 // Value is FREE TEXT. Supports local array, DataSource, debounce, forceSelection, highlight.
 import { GLYPH_CLOSE } from '../shared/glyph-data';
-import { highlightParts, textMatches } from '../shared/text-match';
+import { highlightParts, prepareTextMatch } from '../shared/text-match';
 import { isDataSource, inject, untracked, generatedId, usePopover, overlayStack, effect, onDestroy } from '@pdxui/core';
 import type { DataSource } from '@pdxui/core';
 import { DataSourceContext } from '../data-source/data-source-context';
@@ -211,7 +211,8 @@ let debounceTimer: any = null;
 let blurTimer: any = null;
 // Tracks which query was last sent to the DS for remote search. When DS data arrives, we verify it
 // matches the current query. Read and written by handlers only.
-let remoteQuery = '';
+let dismissed = false;
+let remoteQuery: string | null = null;
 let pendingRemote = $signal(false);
 
 // ── Popover + overlay stack ──
@@ -310,33 +311,39 @@ $effect(() => {
   }
 });
 
-/** Every suggestion that matches the query, before `maxItems` cuts the list. */
-function readMatches(): NormalisedOption[] {
-  const q = query.toLowerCase().trim();
-  const min = minLength as number;
-  if (!q || q.length < min) return [];
-  // Not named `list`, the part's name: a read of it by name would bind a ref at every mount.
+/** Count all matches for aria-setsize, retaining only the visible options. */
+function readMatches() {
+  const q = query.trim();
+  const items: NormalisedOption[] = [];
+  let total = 0;
+  if (!q || q.length < minLength) return { items, total };
   const all = allItems;
-  // Remote mode: DS already filtered server-side
-  // But don't show stale results while debounce/loading is in flight
+  const cap = Math.trunc(maxItems);
   if (remote && externalDS) {
-    if (pendingRemote) return [];
-    return all;
+    if (pendingRemote) return { items, total };
+    return { items: all.slice(0, cap), total: all.length };
   }
-  // Default: client-side filter
-  // with the highlight's folding (#1680): "cafe" keeps "Café" in the list, and marks it.
-  return all.filter(i => textMatches(i.label, q));
+  const match = prepareTextMatch(q);
+  for (const item of all) {
+    if (!match(item.label)) continue;
+    if (total < cap || cap < 0) items.push(item);
+    total++;
+  }
+  // Preserve the previous slice semantics for negative limits.
+  return { items: cap < 0 ? items.slice(0, cap) : items, total };
 }
 const matches = $derived(readMatches());
-const filteredItems = $derived(matches.slice(0, maxItems as number));
+const filteredItems = $derived(matches.items);
 
 // ── Actions ──
 function openPopup() {
   if (disabled || readonly) return;
+  dismissed = false;
   popupOpen = true;
   activeIndex = -1;
 }
 function closePopup() {
+  dismissed = true;
   popupOpen = false;
   activeIndex = -1;
 }
@@ -353,7 +360,43 @@ function selectSuggestion(it: NormalisedOption) {
   closePopup();
 }
 
+function cancelRemote() {
+  if (debounceTimer !== null) clearTimeout(debounceTimer);
+  debounceTimer = null;
+  pendingRemote = false;
+  remoteQuery = null;
+}
+
+function scheduleRemote(ds: DataSource<any>, val: string) {
+  cancelRemote();
+  pendingRemote = true;
+  debounceTimer = setTimeout(() => {
+    debounceTimer = null;
+    if (externalDS !== ds || !remote || query !== val) return;
+    if (val.length >= (minLength as number)) {
+      remoteQuery = val;
+      ds.setFilter([{ field: (labelField as string) || 'label', operator: 'contains', value: val }]);
+    } else {
+      pendingRemote = false;
+      ds.setFilter([]);
+      closePopup();
+    }
+  }, debounce as number);
+}
+
+// A replacement source owns a new query. Never use a timer created for its predecessor.
+$effect(() => {
+  const ds = externalDS;
+  const server = remote;
+  untracked(() => {
+    const active = pendingRemote || remoteQuery !== null;
+    cancelRemote();
+    if (server && ds && active && focused && query) scheduleRemote(ds, query);
+  });
+});
+
 function onInput(e: Event) {
+  dismissed = false;
   const val = (e.target as HTMLInputElement).value;
   query = val;
   activeIndex = -1;
@@ -366,25 +409,10 @@ function onInput(e: Event) {
 
   // Remote mode: debounced server-side filter
   if (remote && externalDS) {
-    pendingRemote = true;
-    if (debounceTimer) clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => {
-      const ds = externalDS!;
-      const lf = (labelField as string) || 'label';
-      if (val.length >= min) {
-        remoteQuery = val;
-        ds.setFilter([{ field: lf, operator: 'contains', value: val }]);
-      } else {
-        pendingRemote = false;
-        ds.setFilter([]);
-        closePopup();
-      }
-    }, debounce as number);
+    scheduleRemote(externalDS, val);
     return;
   }
 
-  // Default: client-side filter, immediate. A query long enough opens the list even when
-  // nothing matches, so it can say "No results" rather than stay closed and silent.
   if (val.length >= min) openPopup();
   else closePopup();
 }
@@ -393,7 +421,7 @@ function onInput(e: Event) {
 $effect(() => {
   if (!remote || !externalDS) return;
   const shownItems = filteredItems;
-  if (shownItems.length > 0 && focused && query.length >= (minLength as number)) {
+  if (!dismissed && shownItems.length > 0 && focused && query.length >= (minLength as number)) {
     // pdx-ignore PDX_EFFECT_STATE: results arriving open the popup, an event and not a value; the keys, the input and the methods also write popupOpen
     popupOpen = true;
   }
@@ -406,12 +434,13 @@ $effect(() => {
 $effect(() => {
   void suggestions;
   untracked(() => {
-    if (externalDS || popupOpen || !focused) return;
+    if (dismissed || externalDS || popupOpen || !focused) return;
     if (query.trim().length >= (minLength as number) && filteredItems.length > 0) openPopup();
   });
 });
 
 function onFocus() {
+  dismissed = false;
   focused = true;
   const q = query.trim();
   const min = minLength as number;
@@ -463,6 +492,7 @@ function onKeydown(e: KeyboardEvent) {
       break;
     }
     case 'Escape':
+      dismissed = true;
       if (popupOpen) { e.preventDefault(); e.stopPropagation(); closePopup(); }
       break;
   }
@@ -478,6 +508,7 @@ function moveActive(delta: number) {
 }
 
 function clear() {
+  cancelRemote();
   query = '';
   commit('', '', null);
   pdxClear();
@@ -517,6 +548,7 @@ queueMicrotask(() => {
   if (!wrapEl || !dropdownEl) return;
 
   popover = usePopover({
+    matchWidth: true,
     trigger: 'manual',
     placement: 'bottom-start',
     // No offset: the gap comes from `--pdx-float-offset`, and a literal 4 here would
@@ -538,7 +570,6 @@ queueMicrotask(() => {
     const isOpen = popupOpen;
     if (!popover) return;
     if (isOpen) {
-      dropdownEl.style.width = wrapEl.offsetWidth + 'px';
       popover.open();
       overlayId = uid;
       const zIndex = overlayStack.push(overlayId);

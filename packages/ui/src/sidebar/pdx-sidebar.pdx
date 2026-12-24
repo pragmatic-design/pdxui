@@ -86,7 +86,7 @@ function widen(): void {
   open = wideOpen;
 }
 
-// Its width a frame after each change, and the collapse handed to the nav menus inside it. A drawer
+// Its width immediately, and the collapse handed to the nav menus inside it. A drawer
 // is always its full width: closed, it is off the page instead.
 $effect(() => {
   const isOpen = open as boolean;
@@ -94,17 +94,19 @@ $effect(() => {
   const full = width as number;
   const rail = collapsedWidth as number;
   const isDrawer = narrow as boolean;
-  requestAnimationFrame(() => {
-    const currentWidth = isOpen || isDrawer ? full : (isMini ? rail : 0);
-    el.style.width = currentWidth + 'px';
-    el.style.minWidth = currentWidth + 'px';
+  if (!el.isConnected) return;
+  const currentWidth = isOpen || isDrawer ? full : (isMini ? rail : 0);
+  el.style.width = currentWidth + 'px';
+  el.style.minWidth = currentWidth + 'px';
 
+  const frame = requestAnimationFrame(() => {
     // Propagate collapsed to inner pdx-nav-menu
     el.querySelectorAll('pdx-nav-menu').forEach((nm) => {
       const menu = nm as HTMLElement & { collapsed?: boolean };
       if (menu.collapsed !== undefined) menu.collapsed = !isOpen && isMini && !isDrawer;
     });
   });
+  return () => cancelAnimationFrame(frame);
 });
 
 /**

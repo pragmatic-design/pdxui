@@ -42,7 +42,6 @@ const JUSTIFY: Record<string, string> = {
   between: 'space-between', around: 'space-around', evenly: 'space-evenly',
 };
 
-let built = false;
 
 // Its layout a frame after each change, as the TypeScript version wrote it.
 $effect(() => {
@@ -54,25 +53,8 @@ $effect(() => {
 
   const gutterCss = SPACING[space] || space || '0px';
 
-  if (!built) {
-    built = true;
-    requestAnimationFrame(() => {
-      // The host carries no class (#290): col.css tells a registered row from CSS-only
-      // markup with `pdx-row:defined`.
-      el.style.display = 'flex';
-      el.style.flexWrap = wraps ? 'wrap' : 'nowrap';
-      el.style.gap = gutterCss;
-      // Provide context to pdx-col children
-      el.style.setProperty('--pdx-row-cols', String(count));
-      el.style.setProperty('--pdx-row-gutter', gutterCss);
-
-      if (alignTo) el.style.alignItems = ALIGN[alignTo] || alignTo;
-      if (justifyTo) el.style.justifyContent = JUSTIFY[justifyTo] || justifyTo;
-    });
-    return;
-  }
-
-  requestAnimationFrame(() => {
+  const frame = requestAnimationFrame(() => {
+    el.style.display = 'flex';
     el.style.flexWrap = wraps ? 'wrap' : 'nowrap';
     el.style.gap = gutterCss;
     el.style.setProperty('--pdx-row-cols', String(count));
@@ -80,5 +62,6 @@ $effect(() => {
     el.style.alignItems = alignTo ? (ALIGN[alignTo] || alignTo) : '';
     el.style.justifyContent = justifyTo ? (JUSTIFY[justifyTo] || justifyTo) : '';
   });
+  return () => cancelAnimationFrame(frame);
 });
 </script>

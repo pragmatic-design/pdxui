@@ -41,7 +41,7 @@ export function virtualOptions(node: ForNode, getters: boolean, empty: string | 
  * the dev server — which does not hoist — works. The hoister asks the same question `callSignals`
  * does, through `ctx.nonSignalNames`.
  */
-export function extractLoopInvariants(bodyCode: string, loopVar: string, ctx: CompileContext): string[] {
+export function extractLoopInvariants(bodyCode: string, loopVar: string, ctx: CompileContext): Set<string> {
     // Names used as event handlers: eventHandler(ctx.NAME, …), safeHandler(ctx.NAME, …) or
     // safeHandler(batchHandler(ctx.NAME), …). Capture the bare-ref form which is the dangerous one
     // (gets invoked when hoisted).
@@ -56,36 +56,27 @@ export function extractLoopInvariants(bodyCode: string, loopVar: string, ctx: Co
     const refRe = /bindRef\([^,]+,\s*ctx\.([\w$]+)/g;
     while ((hm = refRe.exec(bodyCode)) !== null) handlerNames.add(hm[1]);
 
+    // A nested loop already owns its computed. Replacing the read in its initializer
+    // would make it read itself. Collect these names once for the whole body.
+    const nested = /__li\d*_([\w$]+)/g;
+    while ((hm = nested.exec(bodyCode)) !== null) handlerNames.add(hm[1]);
+
     const reads = new Set<string>();
-    const pattern = /ctx\.(\w+)(?:\(\))?/g;
+    const pattern = /ctx\.([\w$]+)/g;
     let m: RegExpExecArray | null;
     while ((m = pattern.exec(bodyCode)) !== null) {
         const name = m[1];
-        if (name === loopVar || name === 'emit' || name === 'track') continue;
-        if (name === 'el') continue;             // DOM node, not a signal
-        if (handlerNames.has(name)) continue;    // event handler — never hoist/invoke
-        if (ctx.nonSignalNames?.has(name)) continue; // a const/let/function/form — not reactive
-        // Already hoisted by a NESTED each(): the inner loop body emitted
-        // `const __li<n>_NAME = computed(() => ctx.NAME())` and rewrote its reads to it.
-        // Re-hoisting at this (outer) level would replace that inner declaration's own
-        // `ctx.NAME()` initializer with the shadowing name → a self-referential computed → TDZ at
-        // render. Leave it to the inner loop (its computed still reads ctx.NAME() reactively). The
-        // digits are the generator's counter: every line it writes lands in ONE block, so a second
-        // loop in the same block cannot reuse the plain name.
-        if (new RegExp(`__li\\d*_${name}\\b`).test(bodyCode)) continue;
-        reads.add(name);
+        if (name === loopVar || name === 'emit' || name === 'track' || name === 'el') continue;
+        if (ctx.nonSignalNames?.has(name)) continue;
+        // A call with arguments is a function. A member such as .set or .peek needs
+        // the signal itself. Either use disqualifies even an earlier read of the name.
+        const end = pattern.lastIndex;
+        if (bodyCode[end] === '.' || (bodyCode[end] === '(' && bodyCode[end + 1] !== ')')) {
+            handlerNames.add(name);
+            reads.delete(name);
+        } else if (!handlerNames.has(name)) reads.add(name);
     }
-
-    // Drop any name that appears in a call position other than the signal-read form
-    // (i.e. ctx.NAME( with args) — those are functions, not reactive reads.
-    // And any name used through a member of the signal object — `ctx.NAME.set(…)`, `.update(…)`,
-    // `.peek()`: a $signal the loop WRITES is not an invariant. Hoisted, its write would become
-    // `__li_NAME().set(…)`, i.e. `.set` on the value (`true.set(false)`), production only.
-    return [...reads].filter(name => {
-        const callRe = new RegExp(`ctx\\.${name}\\((?!\\))`);
-        const memberRe = new RegExp(`ctx\\.${name}\\.`);
-        return !callRe.test(bodyCode) && !memberRe.test(bodyCode);
-    });
+    return reads;
 }
 
 /**

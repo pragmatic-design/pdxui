@@ -6,7 +6,7 @@
 // aria-sort, not only a click handler on a div; the grid has a name, aria-rowcount and
 // aria-rowindex; a checked row has aria-selected; the filter inputs, the column chooser's checkboxes
 // and the group rows have names; an empty grid does not show "1–0 of 0" and an active page 1.
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { cleanup, tick } from './helpers';
 import { createDataSource } from '@pdxui/core';
 import '../../src/data-grid/pdx-data-grid.pdx';
@@ -272,8 +272,7 @@ describe('named controls', () => {
         const colBtn = bar.querySelector('[aria-label="Columns"]') as HTMLButtonElement;
         expect(colBtn.getAttribute('aria-expanded')).toBe('false');
         colBtn.click();
-        await tick();
-        expect(colBtn.getAttribute('aria-expanded')).toBe('true');
+        await vi.waitFor(() => expect(colBtn.getAttribute('aria-expanded')).toBe('true'));
         const names = [...document.querySelectorAll('.pdx-dg-col-menu input[type="checkbox"]')].map(c => c.getAttribute('aria-label'));
         expect(names).toEqual(['Name', 'City']);
         document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));

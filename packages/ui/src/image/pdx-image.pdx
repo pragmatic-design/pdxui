@@ -88,7 +88,8 @@ let wrapperEl: HTMLDivElement | null = null;
 let observer: IntersectionObserver | null = null;
 let objectUrl: string | null = null;
 let loaded = false;
-let errored = false;
+let fallbackEl: HTMLElement | null = null;
+let pending: AbortController | null = null;
 
 /** `pdx-icon` the first time an image fails and its fallback icon shows: a use that draws none never pays for the icon set. */
 function loadIcon(): void {
@@ -104,7 +105,7 @@ function revokeObjectUrl(): void {
 
 function showFallback(): void {
   if (!wrapperEl) return;
-  errored = true;
+  loaded = false;
   isLoading = false;
   isBroken = true;
 
@@ -126,6 +127,7 @@ function showFallback(): void {
     fbImg.src = fallbackSrc;
     fbImg.alt = untracked(() => alt) as string;
     fbImg.style.objectFit = untracked(() => fit) as string;
+    fallbackEl = fbImg;
     wrapperEl.appendChild(fbImg);
     return;
   }
@@ -139,6 +141,7 @@ function showFallback(): void {
   iconEl.setAttribute('name', untracked(() => fallbackIcon) as string);
   iconEl.setAttribute('size', '32');
   fbDiv.appendChild(iconEl);
+  fallbackEl = fbDiv;
   wrapperEl.appendChild(fbDiv);
 }
 
@@ -159,40 +162,45 @@ function onImageError(): void {
   pdxError({});
 }
 
-function loadAuthImage(url: string): void {
+async function loadAuthImage(url: string): Promise<void> {
   const fetchFnProp = untracked(() => fetchFn) as unknown as ((u: string) => Promise<Blob>) | null;
   const authProviderProp = untracked(() => authProvider) as unknown as (() => Record<string, string>) | null;
-
-  const doFetch = fetchFnProp
-    ? fetchFnProp(url)
-    : fetch(url, { headers: authProviderProp ? authProviderProp() : {} }).then(r => {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.blob();
-    });
-
-  doFetch.then(blob => {
-    if (!alive) return;
-    revokeObjectUrl();
-    objectUrl = URL.createObjectURL(blob);
-    if (imgEl) {
-      imgEl.src = objectUrl;
-      // onload handler will do the rest
+  const request = new AbortController();
+  pending = request;
+  try {
+    let blob: Blob;
+    if (fetchFnProp) {
+      blob = await fetchFnProp(url);
+    } else {
+      const response = await fetch(url, { headers: authProviderProp?.() ?? {}, signal: request.signal });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      blob = await response.blob();
     }
-  }).catch(() => {
-    if (!alive) return;
-    showFallback();
-    pdxError({});
-  });
+    // A custom fetch need not support abort. Its result still belongs to this request only.
+    if (request.signal.aborted || !imgEl) return;
+    objectUrl = URL.createObjectURL(blob);
+    imgEl.src = objectUrl;
+  } catch {
+    if (!request.signal.aborted) onImageError();
+  } finally {
+    if (pending === request) pending = null;
+  }
 }
 
-function loadImage(): void {
-  const auth = untracked(() => authSrc) as string;
-  const fetchFnProp = untracked(() => fetchFn);
-  const url = untracked(() => src) as string;
-
-  if (fetchFnProp || auth) {
-    loadAuthImage(auth || url);
-  } else if (url && imgEl) {
+function loadImage(url: string): void {
+  if (!alive || !imgEl) return;
+  pending?.abort();
+  revokeObjectUrl();
+  fallbackEl?.remove();
+  fallbackEl = null;
+  imgEl.style.display = '';
+  loaded = false;
+  isBroken = false;
+  isLoading = !!url;
+  if (!url || authSrc || fetchFn) {
+    imgEl.removeAttribute('src');
+    if (url) void loadAuthImage(url);
+  } else {
     imgEl.src = url;
   }
 }
@@ -200,7 +208,7 @@ function loadImage(): void {
 function setupLazy(): void {
   observer = new IntersectionObserver((entries) => {
     if (entries[0].isIntersecting) {
-      loadImage();
+      loadImage(authSrc || src);
       observer?.disconnect();
       observer = null;
     }
@@ -356,14 +364,20 @@ onNextFrame(() => {
   if (lazy) {
     setupLazy();
   } else {
-    loadImage();
+    loadImage(authSrc || src);
   }
   built = true;
 });
 
-// Update on prop changes: what the update writes, and nothing it does not.
+// Only source changes start a request. Before the first intersection the observer
+// owns the load and reads the latest source when the image comes into range.
 $effect(() => {
-  const url = src as string;
+  const url = authSrc || src;
+  if (built && !observer) untracked(() => loadImage(url));
+});
+
+// Update presentation without restarting the current request.
+$effect(() => {
   const altText = alt as string;
   const w = width as string;
   const h = height as string;
@@ -374,7 +388,7 @@ $effect(() => {
   const asLightbox = lightbox as boolean;
   const captionText = caption as string;
   if (!built) return;
-  requestAnimationFrame(() => {
+  const frame = requestAnimationFrame(() => {
     if (!alive) return;
     if (imgEl) {
       imgEl.alt = altText;
@@ -395,19 +409,16 @@ $effect(() => {
     // Update caption
     const capEl = el.querySelector('.pdx-img-caption');
     if (capEl) capEl.textContent = captionText;
-
-    // Reload if src changed
-    if (!errored && url && imgEl && imgEl.src !== url && !objectUrl) {
-      loaded = false;
-      isLoading = true;
-      loadImage();
-    }
   });
+  return () => cancelAnimationFrame(frame);
 });
 
 // Cleanup on destroy: the observer, the object URL, and a lightbox left open.
 onDestroy(() => {
   alive = false;
+  pending?.abort();
+  imgEl?.removeEventListener('load', onImageLoad);
+  imgEl?.removeEventListener('error', onImageError);
   if (observer) { observer.disconnect(); observer = null; }
   revokeObjectUrl();
   lightboxClose?.();

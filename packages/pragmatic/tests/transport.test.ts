@@ -60,6 +60,20 @@ function request(over: Partial<DataRequest> = {}): DataRequest {
 }
 
 describe('a read is the query string the generated handler binds', () => {
+    it('passes cancellation to the client and stops reading further pages', async () => {
+        const signals: (AbortSignal | undefined)[] = [];
+        const http = createHttpClient({ baseUrl: BASE, onRequest: req => { signals.push(req.signal); } });
+        const source = createDataSource({
+            autoLoad: false, pageSize: 0,
+            transport: pragmaticTransport({ ...OPTIONS, client: http, allPageSize: 1 }),
+        });
+        const read = source.refresh();
+        source.dispose();
+        await read;
+        expect(signals).toHaveLength(1);
+        expect(signals[0]?.aborted).toBe(true);
+    });
+
     it('pages with page and pageSize, and reads items and totalCount', async () => {
         const t = pragmaticTransport<Order>({ ...OPTIONS, client: client() });
         const res = await t.read(request({ page: 2, pageSize: 2 }));

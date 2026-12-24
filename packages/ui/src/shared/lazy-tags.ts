@@ -62,9 +62,8 @@ const scheduled = new Set<() => void>();
 const loading = new Set<Promise<void>>();
 
 /** Load `tags` once the browser is idle: what a component will need before its user asks. */
-export function prefetchTags(tags: readonly LazyTag[]): void {
-    // A failed load is passed on unhandled, as the bare `loadTag()` did.
-    whenIdle(() => { for (const tag of tags) void loadTag(tag); });
+export function prefetchTags(tags: readonly LazyTag[], host?: HTMLElement): void {
+    prefetchModule(() => host && !host.isConnected ? Promise.resolve() : Promise.allSettled(tags.map(loadTag)));
 }
 
 /**
@@ -74,12 +73,16 @@ export function prefetchTags(tags: readonly LazyTag[]): void {
  */
 export function prefetchModule(load: () => Promise<unknown>): void {
     whenIdle(() => {
-        const done: Promise<void> = load().then(() => undefined).finally(() => loading.delete(done));
+        // Speculation has no active caller. The gesture retries through the same loader
+        // and reports failure there, so a failed idle request needs no global error.
+        const done = Promise.allSettled([load()]).then(() => { loading.delete(done); });
         loading.add(done);
     });
 }
 
 function whenIdle(work: () => void): void {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (conn?.saveData || conn?.effectiveType?.endsWith('2g')) return;
     const run = () => {
         if (!scheduled.delete(run)) return;
         work();

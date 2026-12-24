@@ -279,7 +279,8 @@ function onNavSelect(e) {
 
 /** Hover and focus fetch the route's chunk ahead of the click, as `<pdx-link>` does. */
 function onNavPrefetch(e) {
-    prefetchRoute(e.target.closest?.('a.pdx-nav-item[href]')?.getAttribute('href'));
+    const link = e.target.closest?.('a.pdx-nav-item[href]');
+    if (link && !link.closest('[prefetch="never"]')) prefetchRoute(link.getAttribute('href'));
 }
 
 // ── Favourites and recents: `src/shell/favourites.ts`, `src/shell/recents.ts` ──

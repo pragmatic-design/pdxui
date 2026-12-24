@@ -10,6 +10,7 @@
 // three, in that order.
 import { test, expect, type Page } from './fixture';
 import { demo } from './demo';
+import { dynamicAsset } from './dynamic-asset';
 
 const tile = (page: Page, key: string) => page.locator(`[data-test="kpi-${key}"]`);
 const value = (page: Page, key: string) => page.locator(`[data-test="kpi-${key}"] [data-test="kpi-value"]`);
@@ -76,13 +77,15 @@ test('the charts are not in the first payload: fetched when scrolled into view',
     const top = await page.locator('[data-test="charts"]').evaluate((el) => el.getBoundingClientRect().top);
     expect(top, 'the charts are within reach of the trigger: this row would measure nothing').toBeGreaterThan(360 + 100);
     await expect(page.locator('[data-test="chart-status"]'), 'the chart was built before its trigger').toHaveCount(0);
-    expect(scripts.filter((s) => s.includes('chart')),
+    // The chart's chunk by the build's manifest: a shared chunk is named by its hash alone.
+    const chart = dynamicAsset('../ui/src/chart/pdx-chart.pdx').split('/').pop()!;
+    expect(scripts.filter((s) => s === chart),
         'the chart is in the landing payload — @defer postponed only the render').toEqual([]);
 
     await page.locator('[data-test="charts"]').scrollIntoViewIfNeeded();
     await expect(page.locator('[data-test="chart-status"]')).toBeVisible();
     await expect(page.locator('[data-test="chart-priority"]')).toBeVisible();
-    await expect.poll(() => scripts.filter((s) => s.includes('chart')).length,
+    await expect.poll(() => scripts.filter((s) => s === chart).length,
         { message: `no chart chunk was fetched on scroll (${scripts.join(', ')})` }).toBeGreaterThan(0);
 });
 

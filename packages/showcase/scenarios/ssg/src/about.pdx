@@ -1,6 +1,12 @@
 <template>
   <h1 data-test="title">About us</h1>
   <button data-test="about-count" @click="visits++">{{ visits }}</button>
+  <input aria-label="Draft" ::value="draft">
+  <table>
+    @for (people as person; track person.id) {
+      <tr><td>{{ person.name }}</td></tr>
+    }
+  </table>
 </template>
 
 <script>
@@ -8,4 +14,6 @@
 @layout 'shell';
 @hydrate timer(600000);
 let visits = $signal(0);
+let draft = $signal('');
+const people = [{ id: 1, name: 'Ada' }, { id: 2, name: 'Grace' }];
 </script>

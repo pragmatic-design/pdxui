@@ -22,9 +22,9 @@
 //     @snippet item(item, index, isLast) { <a :href="item.href">{{ item.label }}</a> }
 //   </pdx-breadcrumb>
 //
-// The crumbs are built by the script a frame after a change, as the TypeScript version built them.
+// Build before the first paint so the trail reserves its own height.
 // A crumb is `crumb` in the script: `item` is the snippet, and a part's name.
-import { sanitizeUrl, routeTrail } from '@pdxui/core';
+import { effect, onMount, sanitizeUrl, routeTrail, untracked } from '@pdxui/core';
 import { uiString, uiAttr } from '../shared/i18n';
 import './breadcrumb-strings';
 import type { BreadcrumbItem } from './breadcrumb-types';
@@ -79,11 +79,13 @@ function crumbs(): BreadcrumbItem[] {
   }));
 }
 
-$effect(() => {
-  const trail = crumbs();
-  const limit = maxItems as number;
-  const frame = requestAnimationFrame(() => buildBreadcrumb(trail, separator.peek(), limit));
-  return () => cancelAnimationFrame(frame);
+// Mount runs after adoption of the server template, still before first paint.
+onMount(() => {
+  return effect(() => {
+    const trail = crumbs();
+    const limit = maxItems as number;
+    untracked(() => buildBreadcrumb(trail, separator.peek(), limit));
+  });
 });
 
 $effect(() => {

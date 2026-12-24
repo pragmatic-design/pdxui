@@ -87,3 +87,19 @@ export function highlightParts(text: string, query: string | readonly string[], 
 export function textMatches(text: string, query: string | readonly string[], options: MatchOptions = {}): boolean {
     return matchRanges(text, query, { ...options, matchAll: false }).length > 0;
 }
+
+/** Prepare one search term per query. Only displayed labels need full highlight ranges. */
+export function prepareTextMatch(query: string, locale?: string): (label: string) => boolean {
+    const term = query.trim().normalize('NFC');
+    const n = term.length;
+    const compare = collatorFor(locale, true).compare;
+    return label => {
+        if (!n) return false;
+        const text = label.normalize('NFC');
+        if (text.includes(term)) return true;
+        for (let i = 0; i + n <= text.length; i++) {
+            if (compare(text.slice(i, i + n), term) === 0) return true;
+        }
+        return false;
+    };
+}

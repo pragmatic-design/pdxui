@@ -10,6 +10,7 @@
  * modules each chunk carries, so the claim is about modules and not about file names.
  */
 import { test, expect } from './fixture';
+import { initialFiles } from './initial-links';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
@@ -31,7 +32,7 @@ const isIcon = (source: string, name?: string): boolean =>
 /** The chunks `index.html` names — the entry and the landing route's preloads. */
 const firstPaint = (): string[] => {
     const html = readFileSync(resolve(DIST, 'index.html'), 'utf-8');
-    return [...html.matchAll(/(?:src|href)="\/assets\/([^"]+\.js)"/g)].map((m) => m[1]);
+    return initialFiles(html, '/').filter(file => file.endsWith('.js'));
 };
 
 test('no chunk carries the whole icon set', () => {

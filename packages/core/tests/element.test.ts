@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { signal } from '../src/reactivity/signal';
+import { eachRow } from '../src/renderer/each';
+import { collectDisposers, signal } from '../src/reactivity/signal';
 import { html } from '../src/renderer/template';
 import { PdxElement } from '../src/component/element';
 import { define } from '../src/component/define';
@@ -34,6 +35,31 @@ function createTestCounter() {
 describe('PdxElement', () => {
     beforeEach(() => {
         document.body.innerHTML = '';
+    });
+
+    it('keeps mounted components when their keyed row moves and disposes them on removal', () => {
+        const { tag } = createTestCounter();
+        const keys = signal([1, 2, 3]);
+        const [fragment, dispose] = collectDisposers(() => eachRow(() => keys(), key => key, key => {
+            const row = document.createElement('section');
+            if (key() === 3) row.append(document.createElement(tag));
+            return row;
+        }));
+        document.body.append(fragment);
+        const host = document.querySelector(tag)!;
+        const button = host.querySelector('button')!;
+        button.click();
+        keys.set([3, 1, 2]);
+        expect(document.querySelector('section')!.firstChild).toBe(host);
+        expect(host.querySelector('button')).toBe(button);
+        keys.set([1, 2, 3]);
+        expect(host.querySelector('button')).toBe(button);
+        expect(host.querySelector('.value')!.textContent).toBe('1');
+        keys.set([1, 2]);
+        expect(host.isConnected).toBe(false);
+        document.body.append(host);
+        expect(host.querySelector('button')).not.toBe(button);
+        dispose();
     });
 
     it('renders body() content on connect (Light DOM)', () => {

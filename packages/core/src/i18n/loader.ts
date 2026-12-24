@@ -29,7 +29,7 @@ export interface I18nLoader {
 
 // ─── Loaded Tracking ────────────────────────────────────────────────
 
-const loadedLocales = new Set<string>();
+let loadedLocales = new Set<string>();
 
 /** Check if a locale's translations have been loaded. */
 export function isLocaleLoaded(loc: string): boolean {
@@ -38,7 +38,8 @@ export function isLocaleLoaded(loc: string): boolean {
 
 /** Clear loaded tracking (for testing). */
 export function clearLoadedLocales(): void {
-    loadedLocales.clear();
+    // Existing loaders notice the new registry lazily, without keeping them alive here.
+    loadedLocales = new Set<string>();
 }
 
 // ─── Public API ────────────────────────────────────────────────────
@@ -53,13 +54,19 @@ export function clearLoadedLocales(): void {
  * // Manual: await loader.load('it');
  */
 export function createI18nLoader(config: LoaderConfig): I18nLoader {
-    const loadFn = createLoadFunction(config);
+    // Each loader owns one catalogue. A locale loaded by another source says
+    // nothing about this one. Explicit loads refresh a settled non-route source.
+    let cache = catalogue(config);
+    function current() {
+        if (cache.registry !== loadedLocales) cache = catalogue(config);
+        return cache;
+    }
 
     // Auto-load on locale change
     const dispose: Dispose = effect(() => {
         const loc = locale();  // reactive dependency
-        if (!loadedLocales.has(loc)) {
-            loadFn(loc).catch((err) => {
+        if (config.mode === 'route' || !current().loaded.has(loc)) {
+            current().load(loc).catch((err) => {
                 console.warn(`[i18n] Failed to load translations for "${loc}":`, err);
             });
         }
@@ -67,7 +74,7 @@ export function createI18nLoader(config: LoaderConfig): I18nLoader {
 
     return {
         async load(loc: string): Promise<void> {
-            await loadFn(loc);
+            await current().load(loc);
         },
         dispose,
     };
@@ -75,7 +82,28 @@ export function createI18nLoader(config: LoaderConfig): I18nLoader {
 
 // ─── Internal ──────────────────────────────────────────────────────
 
-function createLoadFunction(config: LoaderConfig): (loc: string) => Promise<void> {
+function catalogue(config: LoaderConfig) {
+    const registry = loadedLocales;
+    const loaded = new Set<string>();
+    const pending = new Map<string, Promise<void>>();
+    const fetchLocale = createLoadFunction(config, loaded, registry);
+    function load(loc: string): Promise<void> {
+        if (config.mode === 'route') return fetchLocale(loc);
+        const active = pending.get(loc);
+        if (active) return active;
+        const task = fetchLocale(loc);
+        pending.set(loc, task);
+        task.then(() => {
+            pending.delete(loc);
+            loaded.add(loc);
+            registry.add(loc);
+        }, () => pending.delete(loc));
+        return task;
+    }
+    return { registry, loaded, load };
+}
+
+function createLoadFunction(config: LoaderConfig, loaded: Set<string>, registry: Set<string>): (loc: string) => Promise<void> {
     switch (config.mode) {
         case 'static':
             return async (loc: string) => {
@@ -83,8 +111,7 @@ function createLoadFunction(config: LoaderConfig): (loc: string) => Promise<void
                 // Dynamic import — bundler resolves at build time
                 const mod = await import(/* @vite-ignore */ `${path}/${loc}.json`);
                 const messages = mod.default ?? mod;
-                loadTranslations(loc, messages);
-                loadedLocales.add(loc);
+                if (registry === loadedLocales) loadTranslations(loc, messages);
             };
 
         case 'fetch':
@@ -94,58 +121,53 @@ function createLoadFunction(config: LoaderConfig): (loc: string) => Promise<void
                 const res = await fetch(url);
                 if (!res.ok) throw new Error(`HTTP ${res.status} loading ${url}`);
                 const messages = await res.json();
-                loadTranslations(loc, messages);
-                loadedLocales.add(loc);
+                if (registry === loadedLocales) loadTranslations(loc, messages);
             };
 
         case 'custom':
             return async (loc: string) => {
                 if (!config.fetcher) throw new Error('[i18n] Custom mode requires fetcher function');
                 const messages = await config.fetcher(loc);
-                loadTranslations(loc, messages);
-                loadedLocales.add(loc);
+                if (registry === loadedLocales) loadTranslations(loc, messages);
             };
 
-        case 'route':
-            // Route-based lazy: loads translations per route-group
-            // Keys loaded are MERGED (not replaced) so shared keys stay available
-            return async (loc: string) => {
-                const routePath = typeof location !== 'undefined' ? location.pathname : '/';
-                const routeGroup = routePath.split('/').filter(Boolean)[0] || 'common';
-                const cacheKey = `${loc}:${routeGroup}`;
-                if (loadedLocales.has(cacheKey)) return;
-
-                const base = config.basePath ?? '/api/i18n';
-                const url = config.resolve
-                    ? config.resolve(loc, routeGroup)
-                    : `${base}/${loc}/${routeGroup}.json`;
-
+        case 'route': {
+            const base = config.basePath ?? '/api/i18n';
+            const requests = new Map<string, Promise<void>>();
+            async function read(loc: string, url: string, key: string): Promise<void> {
                 try {
                     const res = await fetch(url);
-                    // A route group may have no dedicated bundle, which is the NORMAL case — most
-                    // routes do not. A non-ok response falls through like a network error does: a
-                    // `return` here would leave before the common bundle below is fetched, and a
-                    // route without its own translations would get none, not even the shared ones.
                     if (res.ok) {
                         const messages = await res.json();
-                        loadTranslations(loc, messages); // Merges with existing
-                        loadedLocales.add(cacheKey);
+                        if (registry !== loadedLocales) return;
+                        loadTranslations(loc, messages);
+                        loaded.add(key);
+                        registry.add(loc);
                     }
                 } catch {
-                    // Silently fail — route-specific translations are optional
+                    // Optional route bundles may be absent or offline. Retry on the next visit.
                 }
-                // Also ensure base locale is loaded
-                if (!loadedLocales.has(loc)) {
-                    const baseUrl = `${base}/${loc}/common.json`;
-                    try {
-                        const res = await fetch(baseUrl);
-                        if (res.ok) {
-                            const messages = await res.json();
-                            loadTranslations(loc, messages);
-                        }
-                    } catch { /* optional */ }
-                    loadedLocales.add(loc);
+            }
+            function bundle(loc: string, url: string): Promise<void> {
+                const key = loc + '\0' + url;
+                if (loaded.has(key)) return Promise.resolve();
+                let result = requests.get(key);
+                if (!result) {
+                    result = read(loc, url, key).finally(() => requests.delete(key));
+                    requests.set(key, result);
                 }
+                return result;
+            }
+            return async (loc: string) => {
+                const path = typeof location !== 'undefined' ? location.pathname : '/';
+                const group = path.split('/').find(Boolean) ?? 'common';
+                const common = base + '/' + loc + '/common.json';
+                const url = config.resolve?.(loc, group) ?? base + '/' + loc + '/' + group + '.json';
+                await bundle(loc, common);
+                if (registry !== loadedLocales) return;
+                if (url !== common) await bundle(loc, url);
+                if (loaded.has(loc + '\0' + url)) registry.add(loc + ':' + group);
             };
+        }
     }
 }

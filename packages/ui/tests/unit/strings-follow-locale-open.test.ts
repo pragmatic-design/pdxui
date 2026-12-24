@@ -16,13 +16,13 @@ import { openFilterPopoverFor, closeFilterPopover, createEmptyState } from '../.
 import type { FilterFieldInfo } from '../../src/shared/filter-fields';
 import { dialog } from '../../src/dialog/dialog-service';
 import '../../src/filter-builder/pdx-filter-builder.pdx';
-import '../../src/inline-edit/pdx-inline-edit.pdx';
+import '../../src/inline-edit/full';
 import '../../src/wizard/pdx-wizard.pdx';
 import '../../src/overlay/pdx-overlay-outlet.pdx';
 import '../../src/json-editor/pdx-json-editor.pdx';
 import '../../src/button/pdx-button.pdx';
 import '../../src/field-list/pdx-field-list.pdx';
-import '../../src/form-template/pdx-form-template.pdx';
+import '../../src/form-template/full';
 import '../../src/tree-select/pdx-tree-select.pdx';
 
 let english = new Set<string>();

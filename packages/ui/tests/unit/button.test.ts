@@ -5,6 +5,25 @@ import '../../src/button/pdx-button.pdx';
 describe('pdx-button', () => {
     beforeEach(cleanup);
 
+    it('sets size and full on the native button before its first frame and on every change', async () => {
+        const host = Object.assign(document.createElement('pdx-button'), { size: 'sm', full: true });
+        document.body.appendChild(host);
+        await Promise.resolve();
+        const button = host.querySelector('button')!;
+        expect(button.getAttribute('size')).toBe('sm');
+        expect(button.getAttribute('full')).toBe('');
+        host.size = 'lg';
+        host.size = 'md';
+        host.full = false;
+        await Promise.resolve();
+        expect(button.hasAttribute('size')).toBe(false);
+        expect(button.hasAttribute('full')).toBe(false);
+        host.remove();
+        await tick(40);
+        expect(button.hasAttribute('size')).toBe(false);
+        expect(button.hasAttribute('full')).toBe(false);
+    });
+
     it('puts no variant class on its inner button: the host carries the variant (#512)', async () => {
         const plain = await mount('pdx-button');
         const danger = await mount('pdx-button', { variant: 'danger' });

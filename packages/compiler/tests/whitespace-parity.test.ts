@@ -97,6 +97,23 @@ describe('whitespace inside a table is not emitted', () => {
         expect(code).not.toContain('__d.createTextNode(" ")');
     });
 
+    it.each([{}, { production: true }, { production: true, ssr: true }, { production: true, hydrate: true }])(
+        'keeps the row loop and its markers in the same section when the parser inserts tbody (%j)', options => {
+            const render = (body: string) => compile(
+                '<template><table><thead><tr><th>ID</th></tr></thead>' + body + '</table></template>\n' +
+                '<script>\nlet rows = $signal([]);\n</script>\n', 'rows.pdx', [], undefined, options,
+            ).code;
+            const loop = '@for (rows as r; track r.id) {\n <tr><td>{{ r.id }}</td></tr> }';
+            const empty = ' @empty { <tr><td>None</td></tr> }';
+            for (const body of [loop, loop + empty]) {
+                expect(render(body)).toEqual(render('<tbody>' + body + '</tbody>'));
+            }
+            const sections = '@for (rows as r; track r.id) { <tbody><tr><td>{{ r.id }}</td></tr></tbody> }';
+            expect(render(sections)).not.toContain('<tbody><tbody>');
+            expect(render(sections)).not.toContain('</thead><tbody>');
+        },
+    );
+
     it('the control: a <p> with spaced <b>s keeps the space between them, not at its edges (#907)', () => {
         expect(renderTree('<p> <b>a</b> <b>b</b> </p>')).toBe('p[b["a"]," ",b["b"]]');
     });

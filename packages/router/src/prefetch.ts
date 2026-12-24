@@ -171,12 +171,10 @@ export function prefetchRoute(url: string | null | undefined): boolean {
     if (!prefetchAllowed()) return false;
 
     // The data first: it does not depend on whether the chunk is already in.
-    const policy = policyFor(url);
-    if (policy === 'hover' || policy === 'viewport') void prefetchData(url);
-
     const route = routeFor(url);
-    if (!route || route.prefetch === 'never') return false;
-    if (started.has(route.path)) return false;
+    if (route?.prefetch === 'never') return false;
+    if (route?.prefetch !== 'eager') void prefetchData(url);
+    if (!route || started.has(route.path)) return false;
 
     // No loader means nothing to fetch, and that is the normal case twice over: in dev the page
     // modules are already imported, and a route with `preload: true` was deliberately kept in the
@@ -199,7 +197,7 @@ export function prefetchRoute(url: string | null | undefined): boolean {
 async function prefetchData(url: string): Promise<boolean> {
     const cut = url.search(/[?#]/);
     const path = cut >= 0 ? url.slice(0, cut) : url;
-    const search = url.indexOf('?') >= 0 ? url.slice(url.indexOf('?')) : '';
+    const search = url[cut] === '?' ? url.slice(cut) : '';
     const match = config.matcher.match(path);
     if (!match?.route.loader || match.route.redirect) return false;
     const chain = config.matcher.chain(match.route);

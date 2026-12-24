@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { onGlobalError, dispatchGlobalError, safeHandler, eventHandler, clearGlobalErrorHandlers } from '../src/component/global-error';
+import { onGlobalError, dispatchGlobalError, clearGlobalErrorHandlers } from '../src/component/global-error';
+import { safeHandler, eventHandler } from '../src/component/event-handler';
 import { signal, effect } from '../src/reactivity/signal';
 import { waitUntil } from './wait-until';
 

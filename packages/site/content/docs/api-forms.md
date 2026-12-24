@@ -7,7 +7,7 @@ parent: api
 
 # Forms API
 
-Forms, fields, field arrays, validators, schemas and form-associated custom elements. 48 exports, from `@pdxui/core`.
+Forms, fields, field arrays, validators, schemas and form-associated custom elements. 49 exports, from `@pdxui/core`.
 
 Part of the [API reference](/docs/api), generated from the source by `packages/site/scripts/gen-api.mjs`.
 
@@ -192,6 +192,16 @@ function formFieldNames(form: Form<Record<string, unknown>>): string[]
 ```
 
 The names of a form's fields as they are now, rows a field list added included.
+
+## `formFieldValidators`
+
+```ts
+import { formFieldValidators } from '@pdxui/core';
+
+function formFieldValidators(field: FormFieldSchema): Validator<unknown>[]
+```
+
+Build the synchronous rules of a schema field, including rows added after mount.
 
 ## `getFieldsByPrefix`
 

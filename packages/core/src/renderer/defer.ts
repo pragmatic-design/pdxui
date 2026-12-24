@@ -6,7 +6,7 @@ import type { OwnerScope } from '../reactivity/signal';
 import { pausableTimeout } from '../reactivity/scope-timer';
 import { placePartNode } from './part-nodes';
 import { DEV } from '../utils/env';
-import { trackUrgentLoad, queuePrefetch } from './load-queue';
+import { trackUrgentLoad, queuePrefetch, cancelPrefetch } from './load-queue';
 import type { DeferCode } from './defer-code';
 import { isDeferring, deferredBlock } from './deferred-block';
 import { blockDocument } from '../utils/block-document';
@@ -119,7 +119,14 @@ export function followDefer(
     function load(): Promise<unknown> {
         if (!loadFn) return Promise.resolve(undefined);
         if (code) return code;
-        const pending = loadFn();
+        // A loader can reject before returning its promise (e.g. resolving
+        // a version). Route both failures through the same error branch.
+        let pending: Promise<unknown>;
+        try {
+            pending = loadFn();
+        } catch (error) {
+            return Promise.reject(error);
+        }
         code = pending;
         pending.catch(() => { if (code === pending) code = null; });
         return pending;
@@ -164,13 +171,15 @@ export function followDefer(
     }
 
     /** `@error`'s retry: the code is loaded again, and the body rendered when it arrives. */
-    function retry() {
+    function retry(error: Error) {
+        if (loadError.peek() !== error) return;
         loadError.set(null);
         state.set('placeholder');
         doLoad();
     }
 
     function cleanupTriggers() {
+        cancelPrefetch(prefetchKey);
         for (const c of cleanups) c();
         cleanups = [];
         if (sentinel?.parentNode) sentinel.parentNode.removeChild(sentinel);
@@ -238,7 +247,7 @@ export function followDefer(
                 return renderFn(loadedModule.peek());
             case 'error': {
                 const err = loadError.peek();
-                return err ? options.error?.(err, retry) : null;
+                return err ? options.error?.(err, () => retry(err)) : null;
             }
         }
         return null;

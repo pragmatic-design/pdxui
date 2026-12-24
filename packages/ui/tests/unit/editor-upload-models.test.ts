@@ -14,7 +14,7 @@ import '../../src/rich-text/pdx-rich-text.pdx';
 import '../../src/json-editor/pdx-json-editor.pdx';
 import '../../src/input/pdx-input.pdx';
 import '../../src/file-upload/pdx-file-upload.pdx';
-import '../../src/inline-edit/pdx-inline-edit.pdx';
+import '../../src/inline-edit/full';
 
 const TAGS = ['pdx-rich-text', 'pdx-json-editor', 'pdx-file-upload', 'pdx-inline-edit'];
 const ALPHA = ['pdx-change', 'change', 'pdx-input'];

@@ -109,6 +109,35 @@ const checked = new Set<string>();
 const isSelected = (id: string): boolean => ((selected.peek() as string[] | null) ?? []).includes(id);
 /** The ids of the lazy branches on their way. */
 const loadingIds = new Set<string>();
+let generation = 0;
+function invalidateBranches(retain?: TreeNode[]) {
+  generation++;
+  loadingIds.clear();
+  // A new array invalidates pending requests. Settled children belong to
+  // their stable branch id while the loader and field mapping stay the same.
+  if (loaded.size) {
+    const keep = new Set<string>();
+    function visit(list: TreeNode[]) {
+      for (const node of list) {
+        const id = idOf(node);
+        const own = node[childrenField as string];
+        if (Array.isArray(own)) visit(own);
+        else if (node.isBranch === true && loaded.has(id) && !keep.has(id)) {
+          keep.add(id);
+          visit(loaded.get(id)!);
+        }
+      }
+    }
+    if (retain) visit(retain);
+    for (const id of loaded.keys()) {
+      if (keep.has(id)) continue;
+      expanded.delete(id);
+      loaded.delete(id);
+    }
+  }
+  byId = null;
+  states = null;
+}
 const loaded = new Map<string, TreeNode[]>();
 let typeahead = '';
 let typeaheadTimer: ReturnType<typeof setTimeout> | null = null;
@@ -235,7 +264,9 @@ async function toggle(n: TreeNode): Promise<void> {
     return;
   }
 
+  const before = generation;
   if (isLazy(n) && !loaded.has(id) && !(await loadBranch(n))) return;
+  if (before !== generation) return;
 
   expanded.add(id);
   pdxExpand({ id, expanded: true });
@@ -252,13 +283,17 @@ async function loadBranch(n: TreeNode): Promise<boolean> {
   const id = idOf(n);
   const loader = loadChildren as ((t: TreeNode) => Promise<TreeNode[]>) | null;
   if (!loader || loadingIds.has(id)) return false;
+  const before = generation;
   loadingIds.add(id);
   markBusy(id, true);
   try {
-    loaded.set(id, await loader(n));
+    const children = await loader(n);
+    if (before !== generation) return false;
+    loaded.set(id, children);
   } catch (error) {
     // The branch stays askable: one that swallowed its failure is one nobody can
     // retry, and the app never hears about it either.
+    if (before !== generation) return false;
     loadingIds.delete(id);
     pdxLoadError({ id, error });
     markBusy(id, false);
@@ -292,6 +327,7 @@ function collapse(id: string): void {
  * and `pdx-load-error` says why.
  */
 async function reload(id?: string): Promise<void> {
+  const before = generation;
   const ids = id === undefined ? [...loaded.keys()] : [id];
   for (const each of ids) {
     const n = findNode(each);
@@ -303,7 +339,9 @@ async function reload(id?: string): Promise<void> {
     if (isLazy(n)) {
       const had = loaded.get(each);
       loaded.delete(each);
-      if (!(await loadBranch(n))) {
+      const refreshed = await loadBranch(n);
+      if (before !== generation) return;
+      if (!refreshed) {
         if (had) loaded.set(each, had);
         continue;
       }
@@ -659,14 +697,33 @@ function onKeyDown(e: KeyboardEvent): void {
 
 // The props the rows are drawn from, read here and nowhere else in a tracked scope; the rows are
 // built a frame later, as the TypeScript version's track built them.
+let previousLoader: unknown;
+let previousId: unknown;
+let previousChildren: unknown;
 $effect(() => {
   const list = nodes as TreeNode[];
+  const loader = loadChildren;
+  const key = idField;
+  const children = childrenField;
+  invalidateBranches(loader === previousLoader && key === previousId && children === previousChildren ? list : undefined);
+  previousLoader = loader;
+  previousId = key;
+  previousChildren = children;
+});
+
+$effect(() => {
+  const list = nodes as TreeNode[];
+  void loadChildren;
+  void idField;
+  void childrenField;
+  const before = generation;
   void selectionMode;
   void checkable;
   void label;
   off = !!disabled;
 
   requestAnimationFrame(() => {
+    if (before !== generation) return;
     rootEl = host.querySelector('.pdx-tree');
     // Busy while a branch loads, which its row shows: no veil over the whole tree (#1498).
     rootEl?.setAttribute('data-pdx-busy', 'own');
@@ -701,6 +758,7 @@ $effect(() => {
 });
 
 onDestroy(() => {
+  invalidateBranches();
   rootEl?.removeEventListener('keydown', onKeyDown);
   rootEl?.removeEventListener('click', onClick);
   if (typeaheadTimer) clearTimeout(typeaheadTimer);

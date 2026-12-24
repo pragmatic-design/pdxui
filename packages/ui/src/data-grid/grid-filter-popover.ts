@@ -20,11 +20,12 @@ export function closeFilterPopover(): void {
     closeSharedPopover();
 }
 
-export function openFilterPopover(
+export async function openFilterPopover(
     gc: GridContext,
     col: AnyColumn,
     anchorEl: HTMLElement,
-): void {
+    current: () => boolean = () => true,
+): Promise<void> {
     if (col.type === 'boolean') return;
 
     const fieldInfo = colToFieldInfo(col);
@@ -61,17 +62,15 @@ export function openFilterPopover(
     // searchable checklist. (Blanks) maps null → FILTER_BLANK sentinel.
     const src = gc.grid?.source as { distinctValues?: (f: string) => Promise<unknown[]> } | undefined;
     if (col.def.filterSet && src?.distinctValues) {
-        src.distinctValues(col.field).then(vals => {
-            fieldInfo.options = vals.map(v => v == null
-                ? { label: t('filter.blanks'), value: FILTER_BLANK }
-                : { label: String(v), value: v });
-            openFilterPopoverFor(fieldInfo, state, anchorEl, callbacks, { opener });
-        });
-        return;
+        const vals = await src.distinctValues(col.field);
+        if (!current()) return;
+        fieldInfo.options = vals.map(v => v == null
+            ? { label: t('filter.blanks'), value: FILTER_BLANK }
+            : { label: String(v), value: v });
     }
 
     // Delegate to shared filter popover
-    openFilterPopoverFor(fieldInfo, state, anchorEl, callbacks, { opener });
+    return openFilterPopoverFor(fieldInfo, state, anchorEl, callbacks, { opener, current });
 }
 
 /** A column's header filter button, as the header is now. */

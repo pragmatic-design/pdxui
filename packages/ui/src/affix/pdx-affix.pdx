@@ -84,9 +84,12 @@ $effect(() => {
   const targetSelector = target as string;
 
   let affixRaf = 0;
+  let previous: Partial<CSSStyleDeclaration> | null = null;
   const setup = requestAnimationFrame(() => {
     // Host must be block-level: a custom element defaults to display:inline,
     // but position:sticky/fixed require a block box to reserve space and honor top/bottom.
+    const { position, top: oldTop, bottom: oldBottom, zIndex, display } = host.style;
+    previous = { position, top: oldTop, bottom: oldBottom, zIndex, display };
     if (!host.style.display) host.style.display = 'block';
 
     // Inside a scroll container: CSS sticky sticks, and an observer rooted at the target
@@ -123,7 +126,7 @@ $effect(() => {
         shouldAffix = rect.top <= top;
       }
 
-      if (shouldAffix && !isAffixed) {
+      if (shouldAffix && !placeholder) {
         if (!placeholder) {
           placeholder = document.createElement('div');
           placeholder.style.width = host.offsetWidth + 'px';
@@ -152,6 +155,7 @@ $effect(() => {
     };
 
     window.addEventListener('scroll', scrollHandler, { passive: true });
+    measureAffix();
   });
 
   return () => {
@@ -161,6 +165,7 @@ $effect(() => {
       window.removeEventListener('scroll', scrollHandler);
       scrollHandler = null;
     }
+    if (previous) Object.assign(host.style, previous);
     if (placeholder) { placeholder.remove(); placeholder = null; }
     if (observer) { observer.disconnect(); observer = null; }
     if (sentinel) { sentinel.remove(); sentinel = null; }

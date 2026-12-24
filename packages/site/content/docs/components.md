@@ -152,7 +152,7 @@ Every component host carries `data-pdx-root`, so the scope ends where a child be
   style a child through its parts (`[data-part]`), its states (`:state()`) and its tokens.
 - Content **you write inside a child's tag** stays yours: the compiler marks it (`data-pdx-…-in`), so
   your rules still reach it after the child projects it into its own subtree.
-- The host itself is `:scope`: `:scope { display: block; }`.
+- Use `:scope { display: block; }` for a host that wraps a page or a table. Custom elements start as inline boxes. A block host gives the page a single layout box and keeps its height measurable. Leave inline components such as badges inline.
 - A rule weighs what `[data-pdx-a1b2c3] .title` weighed, so it beats a global `.title` as before.
 - **`@keyframes` names are not scoped**, and cannot be: a keyframe name is not a selector. Two components
   that both define `@keyframes fade` will collide, so prefix them.

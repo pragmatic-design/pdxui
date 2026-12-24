@@ -8,7 +8,7 @@ import { renderExpandCell, renderDetailRow } from './grid-detail';
 import { renderCellNode, renderActions } from './grid-cell';
 import { t } from './grid-i18n';
 import { startCellEdit, createDefaultEditor, startRowEdit, commitRowEdit, cancelRowEdit, deleteRow, openEditDialog, appendCellEditor, commitOnPointerOutside } from './grid-edit';
-import { recordRow, retainRow, onActivate, onDoubleActivate } from './grid-delegate';
+import { recordRow, retainRow, keepEditor, onActivate, onDoubleActivate } from './grid-delegate';
 import { decorateTreeCell, applyTreeRowAria } from './grid-tree';
 
 export function renderRows(
@@ -19,12 +19,14 @@ export function renderRows(
     /** If true, don't clear the container (used by grouping to append after group header). */
     append = false,
     reuse = false,
+    preserveEditor = false,
 ): void {
     // Reconcile plain data changes only. A detail, a tree or an editor can
     // change the row structure independently of the row object.
     const retain = reuse && !append && !gc.isExpandable() && !gc.tree && gc.editMode() === 'none';
-    let cursor = retain ? container.firstElementChild : null;
-    if (!append && !retain) container.innerHTML = '';
+    const editor = preserveEditor && !append && !gc.editingCell?.pinned ? gc.editingCell : null;
+    let cursor = retain || editor ? container.firstElementChild : null;
+    if (!append && !retain && !editor) container.innerHTML = '';
     const visibleCols = cols.filter(c => c.visible);
     const idFieldName = gc.getIdField();
 
@@ -33,7 +35,8 @@ export function renderRows(
         const old = cursor;
         if (old) {
             cursor = old.nextElementSibling;
-            if (retainRow(old, rows, i, idFieldName, visibleCols)) continue;
+            if (editor && editor.rowId === row[idFieldName] && keepEditor(old, rows, i, editor.field)) continue;
+            if (retain && retainRow(old, rows, i, idFieldName, visibleCols)) continue;
         }
         const rowId = row[idFieldName];
         const rowEl = renderRow(gc, rows, i, rowId, visibleCols);

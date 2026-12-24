@@ -123,12 +123,21 @@ function mountForm(): void {
   target.appendChild(ft);
 }
 
+let session = 0;
 // (Re)build the form whenever the drawer opens or the entity changes.
 $effect(() => {
   const isOpen = open as boolean;
   void value;
   void schema;
-  if (isOpen) requestAnimationFrame(() => mountForm());
+  session++;
+  if (!isOpen) return;
+  const frame = requestAnimationFrame(() => mountForm());
+  return () => {
+    session++;
+    cancelAnimationFrame(frame);
+    formInstance?.dispose();
+    formInstance = null;
+  };
 });
 
 const isEdit = (): boolean => !!value;
@@ -137,12 +146,17 @@ function resolvedTitle(): string {
 }
 
 async function save(): Promise<void> {
-  if (!formInstance) return;
-  if (!(await formInstance.validate())) {
+  const editing = formInstance;
+  if (!editing || !open || busy) return;
+  const attempt = ++session;
+  const entity = value;
+  const valid = await editing.validate();
+  if (attempt !== session || !host.isConnected || !open || busy || editing !== formInstance || entity !== value) return;
+  if (!valid) {
     focusFirstError();
     return;
   }
-  pdxSave({ values: formInstance.getValues(), mode: isEdit() ? 'edit' : 'create' });
+  pdxSave({ values: editing.getValues(), mode: isEdit() ? 'edit' : 'create' });
 }
 
 /** A failed save puts focus on the first invalid field, so a keyboard or screen-reader user
@@ -158,7 +172,7 @@ function focusFirstError(): void {
     target.focus();
   });
 }
-function cancel(): void { pdxCancel(); }
+function cancel(): void { session++; pdxCancel(); }
 
 /**
  * The inner drawer trying to close itself — Escape, the ✕, the backdrop, a swipe.

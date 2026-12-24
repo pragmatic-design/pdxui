@@ -194,11 +194,64 @@ handler on each submit and never calls it.
 while a submit runs, it sends nothing and returns the running one's promise, so whatever awaits it —
 a «saved» message, a test — runs after the save, not before.
 
+**Autosave writes drafts.** A field can still be invalid or awaiting validation when
+`onFieldSave` runs. Use submit when the server needs a validated form. In
+`immediate` mode, edits in the same task coalesce and the callback runs on the
+next timer task. In `onChange` mode the configured debounce applies. Resetting one
+field cancels its pending edits and checks. It cannot retract a request already sent.
+
 **An autosave keeps one save per field in flight.** With a `saveMode` other than `onSubmit`, a
 callback given to `onFieldSave` that returns its save's promise lets the form hold the next save of
 that field until the one in flight settles; then it sends the field's newest value, once. Two writes
 of one field never race, so the older can no longer land last. A callback that returns nothing is
 called on every debounce, as before.
+
+### Retry an autosave
+
+Send the latest draft through the same field on retry. Returning the promise from
+the callback keeps retries and edits in one queue. This example saves a single profile.
+Create a new form when switching records and dispose the old one. Aborting a request
+cannot undo a write already accepted by the server.
+
+```pdx
+<template>
+  <label>Name <input :value="profile.name.value()" @input="edit($event)" /></label>
+  <output>{{ status }}</output>
+  @if (status === 'Failed') { <button type="button" @click="retry">Retry</button> }
+</template>
+<script>
+import { createForm, onDestroy } from '@pdxui/core';
+const profile = createForm({ initialValues: { name: '' }, saveMode: 'immediate' });
+const lifetime = new AbortController();
+let status = $signal('Ready');
+
+function edit(event: Event) {
+  profile.name.onChange((event.target as HTMLInputElement).value);
+}
+function retry() {
+  profile.name.onChange(profile.name.value());
+}
+profile.onFieldSave(async () => {
+  const name = profile.name.value();
+  if (!name.trim()) { status = 'Required'; return; }
+  status = 'Saving';
+  try {
+    const reply = await fetch('/api/profile/name', {
+      method: 'PUT', body: name, signal: lifetime.signal
+    });
+    if (!lifetime.signal.aborted && name === profile.name.value()) {
+      status = reply.ok ? 'Saved' : 'Failed';
+    }
+  } catch {
+    if (!lifetime.signal.aborted && name === profile.name.value()) status = 'Failed';
+  }
+});
+onDestroy(() => { lifetime.abort(); profile.dispose(); });
+</script>
+```
+
+This input edits a live draft. Use `@change` instead of `@input` to wait for the
+native commit, for example when a keyboard composes a word in several steps.
 
 **The server's field errors land on their fields.** When the submit function rejects with
 validation problem details (RFC 9457) — an `errors` member keyed by field path, as ASP.NET Core and
@@ -381,7 +434,7 @@ The moment of saving is configurable, globally or per field:
 
 - `onSubmit` (default) — save on submit.
 - `onChange` / `onBlur` — save as the user edits or when they leave the field.
-- `immediate` — sync right away.
+- `immediate` — save the latest draft on the next timer task.
 
 They go in the options block after the fields, as `save`; per field, `fields` takes a `save` and a
 `saveDebounce` in milliseconds (500 by default) — `fields` written on one line. `warnUnsaved` asks

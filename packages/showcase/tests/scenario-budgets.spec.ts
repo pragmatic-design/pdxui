@@ -175,11 +175,16 @@ import { scenarioDist } from './scenarios-build';
  * A browser view with no props, models, typed slots or variant axes uses the same class and render
  * path without the property accessors. Measured locally, hello 6.1, benchmark 10.3, dashboard 18.1.
  * Keep the margin for small differences between runners. The mixed CRUD app still needs accessors.
+ *
+ * crud js 48.3 → 48.7 (48.5 on CI, from 48.0): the form, the data source and the router this app
+ * carries gained their fixes. A form moves a row's cross-field, server and parse errors with it and
+ * tracks a save by the field's signal; a transport's read takes an AbortSignal; an unused loader
+ * prefetch expires. The 0.5 KB is not broken down by module.
  */
 const BUDGET_KB: Record<string, { js: number; css: number }> = {
     hello: { js: 6.3, css: 0 },
     benchmark: { js: 10.5, css: 0 },
-    crud: { js: 48.3, css: 8.2 },
+    crud: { js: 48.7, css: 8.2 },
     dashboard: { js: 18.3, css: 10.6 },
 };
 /**

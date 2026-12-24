@@ -138,6 +138,21 @@ export function computeExports(currentExports, manifestModules, exists = () => t
     if (!out[LOCALES_SUBPATH]) out[LOCALES_SUBPATH] = distConditions(LOCALES_SOURCE);
     if (!out[LOCALE_SUBPATH]) out[LOCALE_SUBPATH] = distConditions(LOCALE_SOURCE);
 
+    // Each schema entry has a compiler-only subset and an unrestricted public entry.
+    // Keep the public declaration attached to its component. Older resolvers index
+    // targets in order and must still see the public entry last.
+    for (const name of ['form-template', 'auto-form', 'edit-drawer', 'inline-edit']) {
+        const key = './' + name;
+        const component = './src/' + name + '/pdx-' + name + '.pdx';
+        const full = './src/' + name + '/full.ts';
+        if (!out[key] || !exists(full) || !manifestPaths.has(normalizeModulePath(component))) continue;
+        const basic = distConditions(component);
+        delete out[key];
+        delete out[key + '/basic'];
+        out[key + '/basic'] = basic;
+        out[key] = { ...distConditions(full), types: basic.types };
+    }
+
     // Expose the manifest so tooling (e.g. the pdx compiler's component auto-resolver) can
     // `require.resolve('@pdxui/ui/package.json')` from a consuming app to read these exports.
     out['./package.json'] = './package.json';

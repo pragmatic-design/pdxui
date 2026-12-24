@@ -222,14 +222,27 @@ const SCHEME_KEY = 'pdx-scheme';
 // declared on <html>, then the OS preference.
 let _themeState: { theme: Signal<string>; scheme: Signal<string> } | null = null;
 
+// Storage can throw even on property access in a sandboxed document.
+function stored(key: string): string | null {
+    try { return localStorage.getItem(key); }
+    catch { return null; }
+}
+
+function persist(key: string, value?: string): void {
+    try {
+        if (value === undefined) localStorage.removeItem(key);
+        else localStorage.setItem(key, value);
+    } catch { return; } // The in-memory choice still applies.
+}
+
 function themeState(): { theme: Signal<string>; scheme: Signal<string> } {
     if (_themeState) return _themeState;
     let theme = 'neutral';
     let scheme = 'light';
     if (isBrowser) {
-        theme = localStorage.getItem(THEME_KEY) ?? document.documentElement.getAttribute('pdx-theme') ?? 'neutral';
+        theme = stored(THEME_KEY) ?? document.documentElement.getAttribute('pdx-theme') ?? 'neutral';
         const authored = document.documentElement.getAttribute('pdx-scheme');
-        scheme = localStorage.getItem(SCHEME_KEY)
+        scheme = stored(SCHEME_KEY)
             ?? (authored === 'light' || authored === 'dark' ? authored : detectSystemScheme());
     }
     return (_themeState = { theme: signal(theme), scheme: signal(scheme) });
@@ -240,11 +253,12 @@ function detectSystemScheme(): string {
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
+// Module-level lazy readers. Restoring the document theme alone needs neither signal.
 /** Current brand theme name (e.g. 'neutral', 'material', 'fluent'). */
-export const currentTheme: ReadonlySignal<string> = computed(() => themeState().theme());
+export const currentTheme: ReadonlySignal<string> = /* @__PURE__ */ computed(() => themeState().theme());
 
 /** Current color scheme ('light' or 'dark'). */
-export const currentScheme: ReadonlySignal<string> = computed(() => themeState().scheme());
+export const currentScheme: ReadonlySignal<string> = /* @__PURE__ */ computed(() => themeState().scheme());
 
 // The app's browser target, defined by the pdx() plugin (#156). Read with `typeof`: an app without the
 // plugin — the CDN bundle, a hand-written page — defines nothing and gets the baseline-2024 behaviour.
@@ -270,7 +284,7 @@ export function setTheme(name: string): void {
     themeState().theme.set(name);
     if (isBrowser) {
         document.documentElement.setAttribute('pdx-theme', name);
-        localStorage.setItem(THEME_KEY, name);
+        persist(THEME_KEY, name);
         // Sync behavior attributes from theme CSS tokens → HTML attributes
         // CSS selectors like [pdx-input-style="filled"] need these attrs
         if (behaviourAttrsNeeded()) requestAnimationFrame(() => syncBehaviorAttrs());
@@ -335,11 +349,11 @@ export function setScheme(scheme: 'light' | 'dark' | 'system'): void {
     }
     if (scheme !== 'system') {
         applyScheme(scheme);
-        if (isBrowser) localStorage.setItem(SCHEME_KEY, scheme);
+        if (isBrowser) persist(SCHEME_KEY, scheme);
         return;
     }
     if (!isBrowser) { applyScheme(detectSystemScheme()); return; }
-    localStorage.removeItem(SCHEME_KEY);
+    persist(SCHEME_KEY);
     const query = window.matchMedia('(prefers-color-scheme: dark)');
     const apply = () => applyScheme(query.matches ? 'dark' : 'light');
     query.addEventListener('change', apply);
@@ -378,8 +392,8 @@ export function toggleDarkMode(): void {
  */
 export function restoreTheme(): void {
     if (!isBrowser) return;
-    const storedTheme = localStorage.getItem(THEME_KEY);
-    const storedScheme = localStorage.getItem(SCHEME_KEY);
+    const storedTheme = stored(THEME_KEY);
+    const storedScheme = stored(SCHEME_KEY);
     const authored = document.documentElement.getAttribute('pdx-scheme');
 
     if (storedTheme) {

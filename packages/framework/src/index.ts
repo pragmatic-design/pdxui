@@ -1,9 +1,8 @@
 // @pdxui/framework — meta-package that re-exports all runtime APIs.
 // One install: npm i @pdxui/framework
-// This root exports the API and registers no component (#1565): a signal from it costs what core's
-// costs (tests/entry-cost.test.ts). An app built with the pdx() plugin gets each component it uses
-// imported by the compiler; an app built without it registers every component with one import in its
-// entry, `import '@pdxui/framework/ui'`.
+// This entry registers the router outlet and link. Use @pdxui/framework/core for signals
+// alone. The pdx() plugin imports UI components used by templates. Importing
+// @pdxui/framework/ui registers the full catalogue.
 
 // What an app relies on without calling anything (#1246): the stored theme restored, the start-up
 // splash taken down. The pdx() plugin imports these into an app's entry when it has them; the root

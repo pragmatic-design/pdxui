@@ -42,6 +42,21 @@ const parse = (code: string): void => {
 };
 
 describe('a signal read that does not depend on the row', () => {
+    it('keeps dollar signs inside names distinct from a shorter signal in the same row', () => {
+        const source = `<script>
+            let rows = $signal([]);
+            let price = $signal(1);
+            let price$unit = $signal(2);
+        </script>
+        <template>@for (rows as row; track row.id) { <p>{{ price }} {{ price$unit }}</p> }</template>`;
+        for (const production of [false, true]) {
+            const { code } = compile(source, 'probe.pdx', undefined, undefined, { production });
+            parse(code);
+            expect(code).toContain('ctx.price$unit');
+            expect(code).not.toContain('()$unit');
+        }
+    });
+
     it('is hoisted into one computed', () => {
         const code = build(LOOP);
         // The name carries the generator's counter, which is what keeps a nested loop's hoist from

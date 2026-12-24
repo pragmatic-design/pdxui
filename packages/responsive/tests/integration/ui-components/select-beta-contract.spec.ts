@@ -193,6 +193,40 @@ test.describe('A-rules', () => {
         await expect(box).not.toHaveAttribute('aria-invalid', 'true');
     });
 
+    test('the scrollbar reaches the last of 100,000 options without mounting the intervening rows', async ({ page }) => {
+        await mount(page, '<pdx-select label="Long"></pdx-select>');
+        const select = page.locator('#f pdx-select');
+        await select.evaluate(el => {
+            (el as HTMLElement & { options: string[] }).options = Array.from({ length: 100_000 }, (_, i) => String(i));
+        });
+        await select.locator('[data-part="root"]').click();
+        const list = select.getByRole('listbox');
+        await expect(list.getByRole('option').first()).toBeVisible();
+        await list.evaluate(el => { el.scrollTop = el.scrollHeight; });
+        await expect(list.locator('[aria-posinset="100000"]')).toBeInViewport();
+        expect(await list.getByRole('option').count()).toBeLessThan(30);
+        await list.evaluate(el => { el.scrollTop = 0; });
+        await expect(list.locator('[aria-posinset="1"]')).toBeInViewport();
+    });
+
+    test('End and Home keep the active option in the virtual window and the accessibility tree', async ({ page }) => {
+        const many = Array.from({ length: 2000 }, (_, i) => ({ value: `v${i}`, label: `Option ${i + 1}` }));
+        await mount(page, '<pdx-select label="Many"></pdx-select>', many);
+        const box = page.getByRole('combobox', { name: 'Many' });
+        await box.click();
+        const list = page.locator('#f pdx-select [role="listbox"]');
+        await expect(list.getByRole('option').first()).toBeVisible();
+        for (const [key, pos] of [['End', 2000], ['Home', 1], ['ArrowUp', 2000]] as const) {
+            await page.keyboard.press(key);
+            const option = list.locator(`[aria-posinset="${pos}"]`);
+            await expect(option).toBeInViewport();
+            await expect(box).toHaveAttribute('aria-activedescendant', (await option.getAttribute('id'))!);
+            await expect(option).toHaveText(`Option ${pos}`);
+        }
+        await page.keyboard.press('Enter');
+        await expect(box).toContainText('Option 2000');
+    });
+
     test('A3 — a virtualized list of 2000 options gives each rendered option its position among the 2000', async ({ page }) => {
         const many = Array.from({ length: 2000 }, (_, i) => ({ value: `v${i}`, label: `Option ${i + 1}` }));
         await mount(page, '<pdx-select label="Many"></pdx-select>', many);

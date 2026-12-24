@@ -359,7 +359,9 @@ export function assembleModule(
         const opts = [e.bubbles ? 'bubbles: true' : '', e.cancelable ? 'cancelable: true' : ''].filter(Boolean);
         return opts.length > 0 ? `{ ${opts.join(', ')} }` : '{}';
     };
-    if (events.length > 0) code += `  events: { ${events.map(e => `${jsQuote(e.name)}: ${eventSpec(e)}`).join(', ')} },\n`;
+    // Without options the emitter already has the right defaults. Keep the entire
+    // map for mixed declarations, including when a built library runs in a dev app.
+    if (events.length && (!production || events.some(e => e.bubbles || e.cancelable))) code += `  events: { ${events.map(e => `${jsQuote(e.name)}: ${eventSpec(e)}`).join(', ')} },\n`;
     // The descriptor's `states` (#132): the host attaches its internals for them.
     if (states.length > 0) code += `  states: [${states.map(s => jsQuote(s)).join(', ')}],\n`;
     // The descriptor's `host` (#133): core's bindHost applies it with the render's context.

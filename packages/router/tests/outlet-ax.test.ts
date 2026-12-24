@@ -6,7 +6,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 
 // Register routes BEFORE the outlet connects (autoInitRouter reads these on connect).
 (globalThis as Record<string, unknown>).__pdx_routes = [
-    { path: '/', tag: 'pdx-axpage' },
+    { path: '/', tag: 'pdx-axpage', title: 'Overview' },
     { path: '/two', tag: 'pdx-axpage' },
 ];
 
@@ -35,12 +35,14 @@ describe('router R1 — AX', () => {
     });
 
     it('announces the navigation via an aria-live region', async () => {
+        document.title = 'Previous page';
         navigate('/');
         await tick();
         await Promise.resolve(); // flush the announce microtask
         const live = document.querySelector('[aria-live]');
         expect(live).toBeTruthy();
         expect((live as HTMLElement).textContent).toBeTruthy();
+        expect(live?.textContent).toBe('Overview');
     });
 
     it('renders a 404 with role="alert" and focuses it', async () => {

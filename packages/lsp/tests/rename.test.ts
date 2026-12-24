@@ -44,6 +44,20 @@ function symbolRename(word: string, newName: string) {
     });
 }
 
+it('renames a model’s derived event in every consumer, preserving modifiers and unrelated tags', () => {
+    const source = counter.replace('@prop', '@model');
+    const { descriptor, analysis } = analyzeDocument(source, 'counter.pdx');
+    const content = '<template><app-counter ::label="msg" @label-change.once="accept"/><app-other @label-change="keep"/></template>';
+    const consumers = [APP_URI, 'file:///other.pdx'].map(uri => ({ uri, content }));
+    const edit = getRenameEdits({ word: 'label', newName: 'userName', source, descriptor, analysis,
+        uri: COUNTER_URI, files: consumers });
+    for (const { uri } of consumers) {
+        const doc = TextDocument.create(uri, 'pdx', 1, content);
+        expect(TextDocument.applyEdits(doc, edit!.changes![uri])).toBe(
+            '<template><app-counter ::userName="msg" @user-name-change.once="accept"/><app-other @label-change="keep"/></template>');
+    }
+});
+
 describe('prepareRename', () => {
     it('allows a local symbol, returning the range under the cursor', () => {
         expect(prepareRename({ word: 'count', source: counter, descriptor: counterDoc.descriptor, analysis: counterDoc.analysis, wordRange: dummyRange }))

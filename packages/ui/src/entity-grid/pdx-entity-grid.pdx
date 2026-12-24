@@ -70,7 +70,7 @@ import { dataErrorSlot } from '../shared/data-error-slot';
 // (e.g. @pdxui/ui/entity-grid), not only via the @pdxui/ui barrel.
 import '../data-grid/pdx-data-grid.pdx';
 import '../bulk-actions/pdx-bulk-actions.pdx';
-import '../edit-drawer/pdx-edit-drawer.pdx';
+import '../edit-drawer/full';
 import '../alert-dialog/pdx-alert-dialog.pdx';
 import '../icon/pdx-icon.pdx';
 // The icons it draws whatever its data, on the page with it rather than loaded a frame late (#47).
@@ -128,6 +128,7 @@ import './entity-grid-icons';
 // is a signal the effect resets and the handlers write, not a value derived from `data`.
 let rows = $signal<Row[]>([]);
 let drawerOpen = $signal(false);
+$effect(() => { if (readonly) drawerOpen = false; });
 let editing = $signal<Row | null>(null);
 let selectedIds = $signal<unknown[]>([]);
 let pendingDelete = $signal<PendingDelete | null>(null);
@@ -261,6 +262,7 @@ function confirmTitle(): string {
 }
 
 function onSave(e: CustomEvent): void {
+  if (readonly || !drawerOpen) return;
   const { values, mode } = e.detail as { values: Row; mode: 'edit' | 'create' };
   if (mode === 'edit') {
     const id = idOf(editing.peek());

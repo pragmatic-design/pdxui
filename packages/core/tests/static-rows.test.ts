@@ -2,9 +2,9 @@
 // item, with no item signal; nothing in it can update, so a kept key whose item is replaced is a row
 // built again. What `eachStatic` does, against `eachRow`'s reactive rows as the control.
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { eachStatic, eachRow } from '../src/renderer/helpers';
-import { signal, collectDisposers, effect } from '../src/reactivity/signal';
+import { signal, collectDisposers, effect, onDispose } from '../src/reactivity/signal';
 
 /** A list in a <ul>, each row an <li> whose text is written once from its item. */
 function mount<T>(initial: T[], key: (item: T, i: number) => unknown, kind: 'static' | 'reactive' = 'static') {
@@ -24,6 +24,74 @@ function mount<T>(initial: T[], key: (item: T, i: number) => unknown, kind: 'sta
 }
 
 describe('a static row', () => {
+    it('releases effects registered before a row renderer throws', () => {
+        const value = signal(0);
+        const seen: number[] = [];
+        expect(() => collectDisposers(() => eachStatic(() => ['x'], k => k, () => {
+            effect(() => { seen.push(value()); });
+            throw new Error('row setup');
+        }))).toThrow('row setup');
+        value.set(1);
+        expect(seen).toEqual([0]);
+    });
+
+    it('runs every surviving row cleanup when one fails during unmount', () => {
+        const order: string[] = [];
+        const [frag, dispose] = collectDisposers(() => eachStatic(() => ['a', 'b', 'c'], k => k, item => {
+            onDispose(() => {
+                order.push(item());
+                if (item() === 'b') throw new Error('row cleanup');
+            });
+            return document.createTextNode(item());
+        }));
+        document.createElement('div').appendChild(frag);
+        expect(dispose).toThrow('row cleanup');
+        dispose();
+        expect(order).toEqual(['a', 'b', 'c']);
+    });
+
+    it('rolls back earlier detached rows when a later row fails to build', () => {
+        const cleaned: string[] = [];
+        expect(() => collectDisposers(() => eachStatic(() => ['x', 'y'], k => k, item => {
+            if (item() === 'y') throw new Error('row setup');
+            onDispose(() => { cleaned.push(item()); });
+            return document.createTextNode(item());
+        }))).toThrow('row setup');
+        expect(cleaned).toEqual(['x']);
+    });
+
+    it('finishes clearing the list when one cleanup fails', () => {
+        const order: string[] = [];
+        const items = signal(['a', 'b', 'c']);
+        const [frag, dispose] = collectDisposers(() => eachStatic(items, k => k, item => {
+            onDispose(() => {
+                order.push(item());
+                if (item() === 'b') throw new Error('row cleanup');
+            });
+            return document.createTextNode(item());
+        }));
+        const host = document.createElement('div');
+        host.appendChild(frag);
+        const report = vi.spyOn(console, 'error');
+        try {
+            items.set([]);
+            expect(report).toHaveBeenCalledWith(expect.stringContaining('Unhandled effect error'), expect.objectContaining({ message: 'row cleanup' }));
+        } finally { report.mockRestore(); }
+        expect(order).toEqual(['a', 'b', 'c']);
+        expect(host.textContent).toBe('');
+        items.set(['d']);
+        expect(host.textContent).toBe('d');
+        dispose();
+        expect(order).toEqual(['a', 'b', 'c', 'd']);
+    });
+
+    it('passes the build position to a manual static renderer', () => {
+        const [frag, dispose] = collectDisposers(() => eachStatic(() => ['a', 'b'], k => k,
+            (item, index) => document.createTextNode(index() + item())));
+        expect(frag.textContent).toBe('0a1b');
+        dispose();
+    });
+
     it('is built once, from its item', () => {
         const list = mount(['a', 'b', 'c'], (k) => k);
         expect(list.texts()).toEqual(['a', 'b', 'c']);

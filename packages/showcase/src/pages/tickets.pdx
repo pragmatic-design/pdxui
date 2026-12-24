@@ -119,13 +119,13 @@
     }
 
     <!-- The one field worth editing in place: no drawer, no form, no save button. -->
-    <!-- Shown once a row is current, and its inline editor brings a colour picker, a rating and a
-         switch with it: loaded after the list, as the overlays below are (#407). -->
-    @defer (idle) {
+    <!-- The subject always uses the native text editor. -->
+    @defer (when (current !== null); prefetch when (prepareEditors)) {
     @show (current !== null) {
       <div class="detail" data-test="detail">
         <span class="pdx-txt-small pdx-ink-muted">{{ $t('tickets.subjectOf', { reference: currentReference }) }}</span>
         <pdx-inline-edit
+          type="text"
           :value="currentSubject"
           :label="$t('tickets.columns.subject')"
           @value-change="onInlineSubject"
@@ -134,22 +134,30 @@
     }
     }
 
-    <!-- WHAT AN ACTION OPENS, LOADED AFTER THE LIST (#407). The create modal, the record drawer and
-         the drawer's question are needed only once a row is opened or "New" is pressed, but their
-         modules — the auto form, its date picker, file upload, relation pickers and the records
-         they pick from — are most of this route's graph, and the route mounts only once its whole
-         static graph has arrived: on slow 4G the list painted at 3.9 s, three seconds after the app
-         was ready, with the access request measured as not the cause. Deferred to the first idle
-         moment, they load beside the painted list; each reads the page's state when it renders, so
-         one opened before they arrive opens when they do. -->
-    @defer (idle) {
+    <!-- Prepare the code at idle where affordable. Mount only the requested editor. -->
+    @defer (when (createOpen); prefetch when (prepareEditors)) {
     <!-- CREATE IN A MODAL: `src/tickets/create-dialog.pdx`. The page owns
-         whether it is open and what a create does; the modal says what was filled in. -->
+         the form and the save. The modal supplies the selected asset. -->
     <app-create-dialog
       :open="createOpen"
-      :schema="schema"
-      @create="e => list.create(e.detail)"
-      @close="list.closeCreate()"></app-create-dialog>
+      @create="e => submitCreate(e.detail.assetId)"
+      @close="list.closeCreate()">
+      <pdx-auto-form
+        :ref="createFormEl"
+        :schema="schema"
+        :show-actions="false"
+        data-test="create-form"></pdx-auto-form>
+    </app-create-dialog>
+    } @loading {
+      @if (createOpen) { <span role="status">{{ $t('tickets.new') }}&hellip;</span> }
+    } @error (err, retry) {
+      @if (createOpen) {
+        <div role="alert"><button type="button" @click="retry()">{{ $t('tickets.retryCreate') }}</button>
+          <button type="button" @click="reloadTickets()">{{ $t('tickets.reload') }}</button></div>
+      }
+    }
+
+    @defer (when (editing !== null); prefetch when (prepareEditors)) {
 
     <!-- THE RECORD, FROM THE ROW. A drawer, opened by the row's own control, and it does not move
          the URL: a record read here is a record the Back button cannot lose.
@@ -207,6 +215,7 @@
 @scroll 'preserve';
 
 import { createDataSource, actions, rowMenu, toCsv, saveBlob, badge } from '@pdxui/core';
+import { prefetchAllowed } from '@pdxui/router';
 import type { SortDescriptor } from '@pdxui/core';
 import { categoryLabel, categoryTones, categoryOptions } from '../data/categories';
 import { ticketTransport, refuseNextDelete, bulkUpdateTickets, refuseOneOfNextBulk, AGENTS } from '../data/tickets';
@@ -426,6 +435,14 @@ let bulkBefore = $signal([]);
 const answer = createAnswer(toast);
 /** The drawer element. A `:ref` binds into a SIGNAL — a plain let stays null (board.pdx:62). */
 let drawerEl = $signal(null);
+let createFormEl = $signal(null);
+async function submitCreate(assetId) {
+  const form = createFormEl;
+  if (!form || !(await form.validate()) || form !== createFormEl || !createOpen) return;
+  await list.create({ ...form.getValues(), assetId });
+}
+
+const prepareEditors = typeof navigator !== 'undefined' && prefetchAllowed();
 const list = createListActions({
   source, transport: ticketTransport, answer,
   grid: () => gridEl,
@@ -434,6 +451,15 @@ const list = createListActions({
 const selectedIds = $derived(list.selectedIds());
 const selectedCount = $derived(selectedIds.length);
 const createOpen = $derived(list.createOpen());
+function reloadTickets() { location.reload(); }
+$effect(() => {
+  if (!createOpen) return;
+  const cancel = (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && !customElements.get('app-create-dialog')) list.closeCreate();
+  };
+  document.addEventListener('keydown', cancel);
+  return () => document.removeEventListener('keydown', cancel);
+});
 const editing = $derived(list.editing());
 const confirmClose = $derived(list.confirmClose());
 

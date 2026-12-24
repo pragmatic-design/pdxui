@@ -171,6 +171,7 @@ export function followVirtual<T>(call: VirtualCall<T>, nodes: VirtualNodes, adop
     const virt = createVirtualizer({
         count: () => list().length,
         estimateSize: () => estimate ?? DEFAULT_ESTIMATE,
+        uniformEstimate: true,
         getScrollElement: () => container(),
         overscan: options.overscan ?? 3,
     });

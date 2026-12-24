@@ -14,6 +14,8 @@
 // wave one says they did something. A preload that names the wrong file passes the first and not
 // the second.
 import { test, expect, type Page } from './fixture';
+import { dynamicAsset } from './dynamic-asset';
+import { routeHints } from './initial-links';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
@@ -23,7 +25,8 @@ const html = () => readFileSync(resolve(DIST, 'index.html'), 'utf-8');
 
 /** The `href`s of every modulepreload in the built page, in order. */
 const preloads = (): string[] =>
-    [...html().matchAll(/<link[^>]+rel="modulepreload"[^>]+href="([^"]+)"/g)].map((m) => m[1]);
+    [...html().matchAll(/<link[^>]+rel="modulepreload"[^>]+href="([^"]+)"/g)].map((m) => m[1])
+        .concat(routeHints(html(), '/').filter(link => link.rel === 'modulepreload').map(link => link.href));
 
 /**
  * When each JavaScript request went out and when it finished, on ONE clock.
@@ -371,20 +374,33 @@ test('the landing route\'s stylesheets start with the entry, not after it', asyn
     }
 });
 
-test('a cold load of a route that is not the landing one fetches in two waves, not three', async ({ page }) => {
+test('a cold Ticket route prepares its drawer only after the mount, within two initial waves', async ({ page }) => {
+    const drawer = dynamicAsset('../ui/src/edit-drawer/pdx-edit-drawer.pdx').split('/').pop()!;
+    const { waves, files, after } = await jsWaves(page, '/tickets', 'app-tickets');
+    expect(files.some(f => /^tickets-/.test(f))).toBe(true);
+    expect(waves).toBeLessThanOrEqual(2);
+    expect(files).not.toContain(drawer);
+    expect(after).toContain(drawer);
+});
+
+test('a cold load with Save-Data fetches in two waves and delays the drawer until use', async ({ page }) => {
     // The first thing a link someone was sent lands on. The shell holds the outlet for the route's
     // strings, and the outlet is what imports the route: the strings, THEN the chunk, would be a
     // wave of its own — 3 on this counter. The chunk starts alongside the strings.
-    // Counted up to the page's mount, as the first screen is: what the page defers until it is idle —
-    // the create modal and the record drawer (#449) — is asked for after, on purpose.
+    // With Save-Data the drawer waits for a row click even after idle.
+    await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }));
     const { waves, files, after } = await jsWaves(page, '/tickets', 'app-tickets');
     expect(files.some((f) => /^tickets-/.test(f)), 'the tickets chunk was not fetched — nothing is being measured')
         .toBe(true);
     expect(waves, `a cold /tickets costs ${waves} round-trips: ${files.join(', ')} (after the mount: ${after.join(', ')})`)
         .toBeLessThanOrEqual(2);
-    // The control that the mark splits anything: the deferred overlays come after it.
-    expect(after.some((f) => /^pdx-edit-drawer-/.test(f)),
-        `the record drawer was not loaded after the page mounted: ${after.join(', ')}`).toBe(true);
+    const drawer = dynamicAsset('../ui/src/edit-drawer/pdx-edit-drawer.pdx').split('/').pop()!;
+    expect([...files, ...after].filter((f) => f === drawer)).toEqual([]);
+    const loaded = page.waitForResponse((response) =>
+        response.url().split('/').pop() === drawer && response.ok());
+    await page.locator('[data-test="grid"] .pdx-dg-body .pdx-dg-row').first().getByRole('button', { name: /open/i }).click();
+    await loaded;
+    await expect(page.getByRole('dialog', { name: 'Edit' })).toBeVisible();
 });
 
 test('the built page\'s landing preload script is whole JavaScript (#1975)', async ({ page }) => {

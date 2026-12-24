@@ -224,15 +224,20 @@ export function useSortable<T = unknown>(
     let startX = 0;
     let startY = 0;
     let activated = false;
-    let rects: DOMRect[] = [];
-    // The last shift applied per child: writing identical transform/transition on every
-    // move causes useless style recalcs on long lists.
-    const lastShift = new Map<HTMLElement, number>();
+    const vertical = axis === 'vertical';
+    let originalOpacity = '';
+    let local: ReturnType<typeof measure> | null = null;
+    let foreign: ReturnType<typeof measure> | null = null;
+    let lastX = 0;
+    let lastY = 0;
+    type Shifts = Map<HTMLElement, { transform: string; transition: string }>;
+    const lastShift: Shifts = new Map();
+    const keyboardShift: Shifts = new Map();
     /** A sibling list in the same group that the pointer is currently over, and where in it. */
     let hoverContainer: HTMLElement | null = null;
     let hoverIndex = -1;
     /** What we shifted in THAT list, so it can be put back exactly. */
-    const foreignShift = new Map<HTMLElement, number>();
+    const foreignShift: Shifts = new Map();
     /** The list currently wearing `data-pdx-drop`, so exactly one ever does. */
     let marked: HTMLElement | null = null;
 
@@ -244,33 +249,86 @@ export function useSortable<T = unknown>(
         return Array.from(container.children) as HTMLElement[];
     }
 
-    function snapshotRects(): void {
-        rects = getChildren().map(c => c.getBoundingClientRect());
+    function origin(target: HTMLElement): number {
+        const rect = target.getBoundingClientRect();
+        return vertical ? rect.top - target.scrollTop : rect.left - target.scrollLeft;
     }
 
-    function computeInsertIndex(clientX: number, clientY: number): number {
-        for (let i = 0; i < rects.length; i++) {
-            const r = rects[i];
-            const mid = axis === 'vertical'
-                ? r.top + r.height / 2
-                : r.left + r.width / 2;
-            const pointer = axis === 'vertical' ? clientY : clientX;
-            if (pointer < mid) return i;
+    // One geometry snapshot per column visit. A scroller can move all midpoints
+    // together without changing their order or requiring another read per card.
+    function measure(target: HTMLElement, rows: HTMLElement[]) {
+        const start = origin(target);
+        let ordered = true;
+        let previous = -Infinity;
+        const rects = rows.map(row => {
+            const rect = row.getBoundingClientRect();
+            const mid = middle(rect);
+            if (!(mid >= previous)) ordered = false;
+            previous = mid;
+            return rect;
+        });
+        return { target, rows, rects, ordered, start, offset: 0 };
+    }
+
+    function middle(r: DOMRect): number {
+        return vertical ? r.top + r.height / 2 : r.left + r.width / 2;
+    }
+
+    function insertion(layout: ReturnType<typeof measure>, x: number, y: number): number {
+        const { rects, offset, ordered } = layout;
+        const point = (vertical ? y : x) + offset;
+        if (!ordered) {
+            for (let i = 0; i < rects.length; i++) if (point < middle(rects[i])) return i;
+            return rects.length;
         }
-        return rects.length;
+        let lo = 0;
+        let hi = rects.length;
+        while (lo < hi) {
+            const at = (lo + hi) >>> 1;
+            if (point < middle(rects[at])) hi = at;
+            else lo = at + 1;
+        }
+        return lo;
     }
 
-    // ─── The keyboard ─────────────────────────────────────────────
-    //
-    // A list a mouse can reorder is a list a keyboard can reorder too.
-    //
-    // The keys are `useDrag`'s, so somebody who learned one knows the other. What differs is the
-    // unit and the words: the arrows move by ITEM, and what is announced is the POSITION, because
-    // "position 3 of 5" is what a reorder means to somebody who cannot see it.
+    function shiftRow(changes: Shifts, row: HTMLElement, distance: number): void {
+        const style = row.style;
+        let saved = changes.get(row);
+        if (!saved) {
+            if (!distance) return;
+            saved = { transform: style.transform, transition: style.transition };
+            changes.set(row, saved);
+            if (changes !== keyboardShift) style.transition = animate ? `transform ${animDuration}ms ease` : '';
+        }
+        style.transform = distance ? `translate${vertical ? 'Y' : 'X'}(${distance}px)` : saved.transform;
+    }
+
+    function restore(changes: Shifts): void {
+        for (const [row, saved] of changes) {
+            if (changes !== keyboardShift) row.style.transition = saved.transition;
+            if (row.style.transform !== saved.transform) row.style.transform = saved.transform;
+        }
+        changes.clear();
+    }
+
+    // The insertion boundary crosses just these cards. Crossing the active
+    // item itself costs no write, since it is absent from the gap.
+    function moveGap(changes: Shifts, rows: HTMLElement[], active: number, from: number, to: number, size: number): void {
+        const end = Math.max(from, to);
+        for (let i = Math.min(from, to); i < end; i++) {
+            if (i === active || !rows[i]) continue;
+            const distance = i < active ? (i >= to ? size : 0) : (i < to ? -size : 0);
+            shiftRow(changes, rows[i], distance);
+        }
+    }
+
     const a11y = options.a11y === false ? null : (options.a11y ?? {});
     const messages: SortableA11yMessages = { ...DEFAULT_SORTABLE_MESSAGES, ...a11y?.messages };
     const preview = a11y?.preview ?? 'transform';
     /** Where the lifted item currently sits, or -1. Kept apart from the pointer's `_activeIndex`. */
+    // An index can name a different item by the time the gesture ends.
+    let liftedItem: T | undefined;
+    let pointerItem: T | undefined;
     let liftedFrom = -1;
     let liftedAt = -1;
     /** The lifted NODE. Followed rather than looked up: in `reorder` mode its index changes. */
@@ -295,29 +353,15 @@ export function useSortable<T = unknown>(
     }
 
     /** Move the lifted item to `to` visually, by shifting what it passes. */
-    function previewLift(to: number): void {
-        const children = getChildren();
-        const lifted = children[liftedFrom];
-        if (!lifted) return;
-        const size = axis === 'vertical'
-            ? lifted.getBoundingClientRect().height
-            : lifted.getBoundingClientRect().width;
-        for (let i = 0; i < children.length; i++) {
-            const child = children[i];
-            if (i === liftedFrom) continue;
-            let shift = 0;
-            if (to > liftedFrom && i > liftedFrom && i <= to) shift = -size;
-            else if (to < liftedFrom && i >= to && i < liftedFrom) shift = size;
-            child.style.transform = shift !== 0
-                ? `translate${axis === 'vertical' ? 'Y' : 'X'}(${shift}px)`
-                : '';
-        }
-        lifted.style.transform = to !== liftedFrom
-            ? `translate${axis === 'vertical' ? 'Y' : 'X'}(${(to - liftedFrom) * size}px)`
-            : '';
+    function previewLift(children: HTMLElement[], to: number): void {
+        if (!liftedEl) return;
+        const rect = liftedEl.getBoundingClientRect();
+        const size = vertical ? rect.height : rect.width;
+        const boundary = (index: number) => index > liftedFrom ? index + 1 : index;
+        moveGap(keyboardShift, children, liftedFrom, boundary(liftedAt), boundary(to), size);
+        shiftRow(keyboardShift, liftedEl, (to - liftedFrom) * size);
     }
 
-    /** Move the node itself, the way `reorder` previews a lift. */
     function moveNode(from: number, to: number): void {
         const children = getChildren();
         const node = children[from];
@@ -334,6 +378,7 @@ export function useSortable<T = unknown>(
 
     /** Begin a keyboard lift at `index`. */
     function beginLift(index: number): void {
+        liftedItem = options.items()[index];
         liftedFrom = index;
         liftedAt = index;
         liftedEl = getChildren()[index] ?? null;
@@ -341,10 +386,10 @@ export function useSortable<T = unknown>(
     }
 
     /** Carry the lifted item to `to`, the way this consumer asked to see it. */
-    function moveLift(to: number): void {
+    function moveLift(children: HTMLElement[], to: number): void {
         if (preview === 'reorder') moveNode(liftedAt, to);
+        else previewLift(children, to);
         liftedAt = to;
-        if (preview !== 'reorder') previewLift(to);
     }
 
     /**
@@ -358,25 +403,23 @@ export function useSortable<T = unknown>(
     function endLift(): void {
         if (liftedFrom < 0) return;
         if (preview === 'reorder') {
-            if (liftedAt !== liftedFrom) moveNode(liftedAt, liftedFrom);
+            if (liftedEl?.isConnected && liftedAt !== liftedFrom) moveNode(liftedAt, liftedFrom);
         } else {
-            for (const child of getChildren()) {
-                child.style.transform = '';
-                child.style.transition = '';
-            }
+            restore(keyboardShift);
         }
         if (a11y?.liftedClass && liftedEl) liftedEl.classList.remove(a11y.liftedClass);
         liftedEl = null;
+        liftedItem = undefined;
         liftedFrom = -1;
         liftedAt = -1;
     }
 
     function onKeydown(e: KeyboardEvent): void {
-        if (!a11y || !container || isDisabled()) return;
+        if (!a11y || !container || dragEl || isDisabled()) return;
         // The list was re-rendered under a lift - the consumer applied something, or the items
         // changed - so the indices this was holding describe nodes that are gone. Dropped rather
         // than acted on: `reorder` would otherwise move the wrong row back.
-        if (liftedEl && !liftedEl.isConnected) { liftedEl = null; liftedFrom = -1; liftedAt = -1; }
+        if (liftedEl && !liftedEl.isConnected) endLift();
 
         const children = getChildren();
         const from = children.findIndex(c => c === e.target || c.contains(e.target as Node));
@@ -397,9 +440,11 @@ export function useSortable<T = unknown>(
             }
             const start = liftedFrom;
             const end = liftedAt;
-            say('dropped', end);
+            const items = options.items();
+            const valid = start < items.length && end < items.length && Object.is(liftedItem, items[start]);
+            say(valid ? 'dropped' : 'cancelled', end);
             endLift();
-            if (start !== end) options.onReorder(start, end);
+            if (valid && start !== end) options.onReorder(start, end);
             return;
         }
 
@@ -426,7 +471,7 @@ export function useSortable<T = unknown>(
             ? Math.min(liftedAt + 1, children.length - 1)
             : Math.max(liftedAt - 1, 0);
         if (next === liftedAt) return;
-        moveLift(next);
+        moveLift(children, next);
         say('moved', next);
     }
 
@@ -460,12 +505,9 @@ export function useSortable<T = unknown>(
 
     /** Put back whatever we moved in a sibling list. */
     function clearForeignShifts(): void {
-        for (const [el] of foreignShift) {
-            el.style.transform = '';
-            el.style.transition = '';
-        }
-        foreignShift.clear();
+        restore(foreignShift);
         markAfterLast(hoverContainer, null);
+        foreign = null;
     }
 
     /**
@@ -487,8 +529,6 @@ export function useSortable<T = unknown>(
     }
 
     /** The sibling list's items and their rects, un-shifted, read once when the pointer entered it. */
-    let foreignChildren: HTMLElement[] = [];
-    let foreignRects: DOMRect[] = [];
     let foreignSize = 0;
 
     /**
@@ -504,12 +544,12 @@ export function useSortable<T = unknown>(
         const entry = options.group ? _groups.get(options.group)?.containers.get(target) : undefined;
         if (!entry || !dragEl) return;
 
-        if (target !== hoverContainer) {
+        if (target !== hoverContainer || !foreign) {
             clearForeignShifts();
-            foreignChildren = (entry.itemSelector
+            const foreignChildren = (entry.itemSelector
                 ? Array.from(target.querySelectorAll(entry.itemSelector))
                 : Array.from(target.children)) as HTMLElement[];
-            foreignRects = foreignChildren.map(c => c.getBoundingClientRect());
+            foreign = measure(target, foreignChildren);
             foreignSize = axis === 'vertical'
                 ? dragEl.getBoundingClientRect().height
                 : dragEl.getBoundingClientRect().width;
@@ -517,40 +557,25 @@ export function useSortable<T = unknown>(
             hoverIndex = -1;
         }
 
-        let index = foreignChildren.length;
-        for (let i = 0; i < foreignRects.length; i++) {
-            const r = foreignRects[i];
-            const mid = axis === 'vertical' ? r.top + r.height / 2 : r.left + r.width / 2;
-            if ((axis === 'vertical' ? y : x) < mid) { index = i; break; }
-        }
+        const { rows: foreignChildren, rects: foreignRects } = foreign;
+        const index = insertion(foreign, x, y);
         if (index === hoverIndex) return;
 
-        for (let i = 0; i < foreignChildren.length; i++) {
-            const child = foreignChildren[i];
-            const shift = i >= index ? foreignSize : 0;
-            if ((foreignShift.get(child) ?? 0) === shift) continue;
-            if (shift === 0) foreignShift.delete(child);
-            else foreignShift.set(child, shift);
-            child.style.transform = shift !== 0 ? `translate${axis === 'vertical' ? 'Y' : 'X'}(${shift}px)` : '';
-            child.style.transition = animate ? `transform ${animDuration}ms ease` : '';
-        }
+        // Only the cards between the old and new insertion points change sides.
+        const previous = hoverIndex < 0 ? foreignChildren.length : hoverIndex;
+        moveGap(foreignShift, foreignChildren, foreignChildren.length, previous, index, foreignSize);
         hoverIndex = index;
         // At the end nothing has moved: the line says where the item lands.
         if (axis === 'vertical' && index === foreignChildren.length) {
             const last = foreignRects[foreignRects.length - 1];
-            markAfterLast(target, last ? last.bottom - target.getBoundingClientRect().top : 0);
+            markAfterLast(target, last ? last.bottom - foreign.start : 0);
         } else {
             markAfterLast(target, null);
         }
     }
 
-    /**
-     * Whichever list the release would land in: the sibling under the pointer when there is a
-     * group, our own otherwise. Null once the pointer is outside every list, which is what makes
-     * the mark disappear rather than follow the pointer off the board.
-     */
+    /** A standalone list loses its mark when the pointer leaves its bounds. */
     function dropTargetAt(x: number, y: number): HTMLElement | null {
-        if (options.group) return containerAt(x, y);
         if (!container) return null;
         const r = container.getBoundingClientRect();
         return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom ? container : null;
@@ -566,17 +591,12 @@ export function useSortable<T = unknown>(
 
     /** Undo our own list's gap — used when the pointer leaves it for a sibling. */
     function clearLocalShifts(): void {
-        for (const child of getChildren()) {
-            if (child === dragEl) continue;
-            child.style.transform = '';
-            child.style.transition = '';
-        }
-        lastShift.clear();
+        restore(lastShift);
     }
 
     function onPointerDown(e: PointerEvent): void {
-        if (!container || isDisabled()) return;
-        const children = getChildren();
+        if (!container || dragEl || isDisabled()) return;
+        let children = getChildren();
 
         // Find which child was clicked
         const target = e.target as HTMLElement;
@@ -592,6 +612,13 @@ export function useSortable<T = unknown>(
             if (!handleEl || !handleEl.contains(target)) return;
         }
 
+        // A valid pointer gesture takes over from the keyboard. In reorder
+        // preview the rollback also changes the index of the pressed row.
+        if (liftedEl) {
+            say('cancelled', liftedAt);
+            endLift();
+            children = getChildren();
+        }
         e.preventDefault();
         pointerId = e.pointerId;
         startX = e.clientX;
@@ -600,10 +627,11 @@ export function useSortable<T = unknown>(
         activated = false;
 
         const idx = children.indexOf(childEl);
+        pointerItem = options.items()[idx];
         _activeIndex.set(idx);
 
-        lastShift.clear();
-        snapshotRects();
+        local = measure(container, children);
+        document.addEventListener('scroll', refreshPosition, true);
         document.addEventListener('pointermove', onPointerMove);
         document.addEventListener('pointerup', onPointerUp);
         document.addEventListener('pointercancel', onPointerCancel);
@@ -615,7 +643,9 @@ export function useSortable<T = unknown>(
     }
 
     function onPointerMove(e: PointerEvent): void {
-        if (e.pointerId !== pointerId || !dragEl) return;
+        if (e.pointerId !== pointerId || !dragEl || !local) return;
+        lastX = e.clientX;
+        lastY = e.clientY;
 
         const dx = e.clientX - startX;
         const dy = e.clientY - startY;
@@ -649,27 +679,39 @@ export function useSortable<T = unknown>(
             document.body.appendChild(ghostEl);
 
             // Hide original (keep space with visibility)
+            originalOpacity = dragEl.style.opacity;
             dragEl.style.opacity = '0.3';
         }
 
-        // Move ghost
-        if (ghostEl) {
-            const rect = rects[_activeIndex.peek()];
-            if (rect) {
-                ghostEl.style.left = `${rect.left + dx}px`;
-                ghostEl.style.top = `${rect.top + dy}px`;
-            }
-        }
+        // Hit-test before writing the ghost. Moving a fixed clone by its
+        // transform keeps pointer movement out of the layout pass.
+        updateGap(lastX, lastY);
+        if (ghostEl) ghostEl.style.transform = `translate(${dx}px,${dy}px)`;
+    }
 
-        if (highlight) markDropTarget(dropTargetAt(e.clientX, e.clientY));
+    function refreshPosition(): void {
+        if (!local) return;
+        // A disappearing destination cancels the transfer. Reinterpreting it
+        // as a local drop could reorder the source while the pointer is away.
+        if (hoverContainer && (!hoverContainer.isConnected || !options.group ||
+            !_groups.get(options.group)?.containers.has(hoverContainer))) return;
+        local.offset = local.start - origin(local.target);
+        if (foreign) foreign.offset = foreign.start - origin(foreign.target);
+        if (activated) updateGap(lastX, lastY);
+    }
+
+    function updateGap(x: number, y: number): void {
+        if (!local || !dragEl) return;
+        const { rects, rows: children } = local;
+        const under = options.group ? containerAt(x, y) : null;
+        if (highlight) markDropTarget(options.group ? under : dropTargetAt(x, y));
 
         // Over a SIBLING list in the same group? Then the space opens there and not here.
         if (options.group) {
-            const under = containerAt(e.clientX, e.clientY);
             if (under && under !== container) {
                 clearLocalShifts();
                 _overIndex.set(-1);
-                openForeignGap(under, e.clientX, e.clientY);
+                openForeignGap(under, x, y);
                 return;
             }
             if (hoverContainer) {
@@ -680,11 +722,13 @@ export function useSortable<T = unknown>(
         }
 
         // Compute insertion index
-        const newOverIndex = computeInsertIndex(e.clientX, e.clientY);
+        const previous = _overIndex.peek();
+        const newOverIndex = insertion(local, x, y);
+        if (newOverIndex === previous) return;
         _overIndex.set(newOverIndex);
+        if (gapMode === false) return;
 
         // Visual gap: shift children to make room
-        const children = getChildren();
         const active = _activeIndex.peek();
 
         // `gap: 'preview'` — the dragged row goes INTO the space rather than staying in its old
@@ -699,56 +743,30 @@ export function useSortable<T = unknown>(
         if (gapMode === 'preview' && dragEl && rects[active]) {
             const over = newOverIndex;
             let offset = 0;
-            if (over > active && rects[over - 1]) offset = rects[over - 1].bottom - rects[active].height - rects[active].top;
-            else if (over < active && rects[over]) offset = rects[over].top - rects[active].top;
-            if (lastShift.get(dragEl) !== offset) {
-                lastShift.set(dragEl, offset);
-                dragEl.style.transform = offset !== 0
-                    ? `translate${axis === 'vertical' ? 'Y' : 'X'}(${offset}px)`
-                    : '';
-                dragEl.style.transition = animate ? `transform ${animDuration}ms ease` : '';
-            }
+            if (over > active && rects[over - 1]) offset = vertical
+                ? rects[over - 1].bottom - rects[active].bottom
+                : rects[over - 1].right - rects[active].right;
+            else if (over < active && rects[over]) offset = vertical
+                ? rects[over].top - rects[active].top
+                : rects[over].left - rects[active].left;
+            shiftRow(lastShift, dragEl, offset);
         }
 
-        if (gapMode === false) return;
-        for (let i = 0; i < children.length; i++) {
-            if (i === active) continue;
-            const child = children[i];
-            let shift = 0;
-            if (newOverIndex <= active) {
-                // Dragging up/left: items between overIndex and activeIndex shift down/right
-                if (i >= newOverIndex && i < active) {
-                    shift = axis === 'vertical' ? rects[active].height : rects[active].width;
-                }
-            } else {
-                // Dragging down/right: items between activeIndex and overIndex shift up/left
-                if (i > active && i < newOverIndex) {
-                    shift = -(axis === 'vertical' ? rects[active].height : rects[active].width);
-                }
-            }
-            if (lastShift.get(child) === shift) continue; // unchanged: no style recalc
-            lastShift.set(child, shift);
-            child.style.transform = shift !== 0
-                ? `translate${axis === 'vertical' ? 'Y' : 'X'}(${shift}px)`
-                : '';
-            child.style.transition = animate ? `transform ${animDuration}ms ease` : '';
-        }
+        const size = vertical ? rects[active].height : rects[active].width;
+        moveGap(lastShift, children, active, previous < 0 ? active : previous, newOverIndex, size);
     }
 
-    /** The shared teardown at the end of a gesture (a drop or a cancel). */
     function teardownGesture(): void {
+        document.removeEventListener('scroll', refreshPosition, true);
         document.removeEventListener('pointermove', onPointerMove);
         document.removeEventListener('pointerup', onPointerUp);
         document.removeEventListener('pointercancel', onPointerCancel);
         document.removeEventListener('touchmove', preventScroll);
 
         if (ghostEl) { ghostEl.remove(); ghostEl = null; }
-        if (dragEl) { dragEl.style.opacity = ''; }
-        for (const child of getChildren()) {
-            child.style.transform = '';
-            child.style.transition = '';
-        }
-        lastShift.clear();
+        if (dragEl && activated) dragEl.style.opacity = originalOpacity;
+        clearLocalShifts();
+        local = null;
         clearForeignShifts();
         // A cancel ends here too, and the next drag must read the sibling's rects afresh.
         hoverContainer = null;
@@ -762,6 +780,7 @@ export function useSortable<T = unknown>(
         });
 
         dragEl = null;
+        pointerItem = undefined;
         pointerId = -1;
         activated = false;
     }
@@ -776,6 +795,12 @@ export function useSortable<T = unknown>(
     function onPointerUp(e: PointerEvent): void {
         if (e.pointerId !== pointerId) return;
 
+        // A scroll or pointer move need not deliver its own event before release.
+        if (activated) {
+            lastX = e.clientX;
+            lastY = e.clientY;
+            refreshPosition();
+        }
         const fromIndex = _activeIndex.peek();
         const toIndex = _overIndex.peek();
         const wasActivated = activated;
@@ -783,9 +808,12 @@ export function useSortable<T = unknown>(
         // list it came from.
         const landedIn = hoverContainer;
         const landedAt = hoverIndex;
-        const moved = wasActivated && fromIndex !== -1 ? options.items()[fromIndex] : undefined;
+        const moved = pointerItem;
+        const items = options.items();
+        const valid = fromIndex >= 0 && fromIndex < items.length && Object.is(items[fromIndex], moved);
 
         teardownGesture();
+        if (!valid) return;
         hoverContainer = null;
         hoverIndex = -1;
 
@@ -795,7 +823,8 @@ export function useSortable<T = unknown>(
             // The receiver first: it is handed the item, and the source's `onRemove` is what
             // makes the item disappear from here. The other order asks the receiver to insert
             // something the caller has already deleted.
-            entry?.onReceive?.(moved, fromIndex, landedAt);
+            if (!entry?.onReceive || !landedIn.isConnected || landedAt < 0 || landedAt > entry.items().length) return;
+            entry.onReceive(moved, fromIndex, landedAt);
             options.onRemove?.(moved as T, fromIndex);
             return;
         }
@@ -850,6 +879,7 @@ export function useSortable<T = unknown>(
         overIndex: _overIndex as ReadonlySignal<number>,
         isDragging: _isDragging as ReadonlySignal<boolean>,
         dispose: () => {
+            endLift();
             cleanupEffect?.();
             teardownGesture();
         },

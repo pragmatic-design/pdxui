@@ -22,6 +22,8 @@ export interface PopoverOptions {
     placement?: PopoverPlacement;
     /** Offset from trigger (px). Default: 8. */
     offset?: number;
+    /** Keep the panel at the trigger's layout width while open. */
+    matchWidth?: boolean;
     /** Flip if no space. Default: true. */
     flip?: boolean;
     /** Dismiss on click-outside. Default: true. */
@@ -142,6 +144,10 @@ export function usePopover(options?: PopoverOptions): PopoverReturn {
         }
 
         const refRect = trigger.getBoundingClientRect();
+        if (options?.matchWidth) {
+            const width = trigger.offsetWidth + 'px';
+            if (content.style.width !== width) content.style.width = width;
+        }
         const floatRect = content.getBoundingClientRect();
         const offset = opts.offset ?? readFloatOffset(content);
         const pos = computePositionInline(refRect, floatRect, opts.placement, offset, opts.flip);
@@ -170,9 +176,22 @@ export function usePopover(options?: PopoverOptions): PopoverReturn {
         if (!_isOpen()) return;
         updatePosition();
 
-        const onScroll = () => updatePosition();
+        let frame = 0;
+        const schedule = () => {
+            if (frame) return;
+            frame = requestAnimationFrame(() => { frame = 0; updatePosition(); });
+        };
+        const onScroll = (event: Event) => {
+            const target = event.target;
+            if (target instanceof Element && !target.contains(trigger) && !target.contains(content)) return;
+            schedule();
+        };
         window.addEventListener('scroll', onScroll, { capture: true, passive: true });
-        window.addEventListener('resize', onScroll, { passive: true });
+        // A responsive panel can switch to a CSS-only sheet synchronously.
+        // Ordinary resizes share one frame with scrolling and size observation.
+        const onResize = options?.positioned ? updatePosition : schedule;
+        window.addEventListener('resize', onResize, { passive: true });
+        schedule();
 
         // Watch the size of the content (a filtered list shrinks or grows) AND of the trigger: a
         // trigger that grows after the panel opened — a web font arriving late, a row of chips —
@@ -183,14 +202,35 @@ export function usePopover(options?: PopoverOptions): PopoverReturn {
         const content = _contentEl();
         const trigger = _triggerEl();
         if ((content || trigger) && typeof ResizeObserver !== 'undefined') {
-            resizeObs = new ResizeObserver(() => updatePosition());
+            resizeObs = new ResizeObserver(schedule);
             if (content) resizeObs.observe(content);
             if (trigger) resizeObs.observe(trigger);
         }
 
+        // A layout shift can move an anchor without changing its size. Observe a
+        // narrow viewport around it, re-arming only after an actual displacement.
+        let movement: IntersectionObserver | undefined;
+        function follow(rect: DOMRectReadOnly) {
+            if (!trigger || !rect.width || !rect.height) return;
+            movement?.disconnect();
+            const margins = [-rect.top, rect.right - window.innerWidth, rect.bottom - window.innerHeight, -rect.left];
+            movement = new IntersectionObserver(([entry], observer) => {
+                if (!entry || observer !== movement) return;
+                const current = entry.boundingClientRect;
+                if (Math.abs(current.left - rect.left) < 0.5 && Math.abs(current.top - rect.top) < 0.5) return;
+                schedule();
+                follow(current);
+            }, { rootMargin: margins.map(x => Math.ceil(x) + 'px').join(' '), threshold: 1 });
+            movement.observe(trigger);
+        }
+        if (trigger && typeof IntersectionObserver !== 'undefined') follow(trigger.getBoundingClientRect());
+
         return () => {
+            movement?.disconnect();
+            movement = undefined;
+            if (frame) cancelAnimationFrame(frame);
             window.removeEventListener('scroll', onScroll, { capture: true });
-            window.removeEventListener('resize', onScroll);
+            window.removeEventListener('resize', onResize);
             resizeObs?.disconnect();
         };
     }));
@@ -219,7 +259,6 @@ export function usePopover(options?: PopoverOptions): PopoverReturn {
             if (i >= 0) _openPopoverTokens.splice(i, 1);
         }
         opts.onOpenChange(open);
-        if (open) requestAnimationFrame(updatePosition);
     }
 
     // ─── Trigger binding ────────────────────────────────────

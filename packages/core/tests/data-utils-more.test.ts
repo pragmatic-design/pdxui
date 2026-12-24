@@ -98,6 +98,21 @@ describe('matchesFilter — relative dates', () => {
         vi.setSystemTime(new Date(iso));
     }
 
+    it.each(['2026-03-29', '2026-10-25', '2026-03-08', '2026-11-01'])('ends today at the next local midnight on %s', day => {
+        at(day + 'T12:00:00');
+        const next = new Date();
+        next.setDate(next.getDate() + 1);
+        next.setHours(0, 0, 0, 0);
+        expect(matchesFilter({ d: new Date(+next - 1) }, f('d', 'today'))).toBe(true);
+        expect(matchesFilter({ d: next }, f('d', 'today'))).toBe(false);
+    });
+
+    it('uses the next sort key for different Date objects at the same instant', () => {
+        const rows = [3, 2, 1].map(id => ({ id, date: new Date(10) }));
+        const sorted = clientSort(rows, [{ field: 'date', dir: 'asc' }, { field: 'id', dir: 'asc' }]);
+        expect(sorted.map(r => r.id)).toEqual([1, 2, 3]);
+    });
+
     it('today and yesterday', () => {
         at('2026-06-15T12:00:00');
         expect(matchesFilter({ d: '2026-06-15' }, f('d', 'today'))).toBe(true);
@@ -201,6 +216,24 @@ describe('clientSort', () => {
         const rows = [{ a: 1, b: 'z' }, { a: 1, b: 'a' }, { a: 0, b: 'm' }];
         const out = clientSort(rows, [{ field: 'a', dir: 'asc' }, { field: 'b', dir: 'asc' }]);
         expect(out.map(r => r.b)).toEqual(['m', 'a', 'z']);
+    });
+
+    it('uses the next key for missing values and keeps them last in either direction', () => {
+        const rows = [{ id: 3, v: null }, { id: 2, v: undefined }, { id: 1, v: null }, { id: 4, v: 0 }];
+        for (const dir of ['asc', 'desc'] as const) {
+            const sorted = clientSort(rows, [{ field: 'v', dir }, { field: 'id', dir: 'asc' }]);
+            expect(sorted.map(r => r.id)).toEqual([4, 1, 2, 3]);
+        }
+        expect(rows.map(r => r.id)).toEqual([3, 2, 1, 4]);
+    });
+
+    it('sorts invalid dates and NaN with missing values after valid keys', () => {
+        for (const [invalid, a, b] of [[NaN, 0, 1], [new Date(NaN), new Date(0), new Date(1)]]) {
+            const rows = [invalid, b, null, a, undefined].map((v, id) => ({ id, v }));
+            const ids = (dir: 'asc' | 'desc') => clientSort(rows, [{ field: 'v', dir }]).map(r => r.id);
+            expect(ids('asc')).toEqual([3, 1, 0, 2, 4]);
+            expect(ids('desc')).toEqual([1, 3, 0, 2, 4]);
+        }
     });
 
     it('puts nulls last, in both directions', () => {

@@ -161,7 +161,7 @@ export interface FormConfig<T extends Record<string, unknown>> {
     validateOn?: 'onChange' | 'onBlur' | 'onSubmit';
     /** Save mode: when the form auto-saves (default: 'onSubmit'). */
     saveMode?: SaveMode;
-    /** Debounce for onChange/immediate save modes (ms, default: 500). */
+    /** Debounce for onChange (ms, default: 500). Immediate coalesces edits until the next timer task. */
     saveDebounce?: number;
     /** Per-field save mode overrides. */
     fieldConfig?: { [K in keyof T]?: FieldSaveConfig };
@@ -319,6 +319,8 @@ export interface FormInternals {
     getField(path: string): FormField<unknown> | undefined;
     /** Signal that bumps when field structure changes (for reactive re-rendering). */
     readonly fieldVersion: () => number;
+    /** Validate just the fields being left in a multi-step form. */
+    validateFields?(paths: string[]): Promise<boolean>;
 }
 
 /**
@@ -438,6 +440,28 @@ export function createForm<T extends Record<string, unknown>>(
      * wiped a message the rule still stands by.
      */
     const _crossErrors = signal<Record<string, string>>({});
+    // Only the aggregate reads the entire error map. A field subscribes to its
+    // own path, so changing one message does not invalidate every editor.
+    const crossFields = new Map<string, Signal<string | undefined>>();
+    function publishCrossErrors(next: Record<string, string>): void {
+        const previous = _crossErrors.peek();
+        let changed = false;
+        batch(() => {
+            for (const name of Object.keys(previous)) {
+                if (!Object.hasOwn(next, name)) {
+                    crossFields.get(name)?.set(undefined);
+                    changed = true;
+                }
+            }
+            for (const name of Object.keys(next)) {
+                if (previous[name] !== next[name]) {
+                    crossFields.get(name)?.set(next[name]);
+                    changed = true;
+                }
+            }
+            if (changed) _crossErrors.set(next);
+        });
+    }
 
     /**
      * Run the form-level rule and store what it says. Returns the messages, for the callers that
@@ -453,7 +477,7 @@ export function createForm<T extends Record<string, unknown>>(
         for (const [path, message] of Object.entries(produced)) {
             if (typeof message === 'string' && message !== '') next[path] = message;
         }
-        _crossErrors.set(next);
+        publishCrossErrors(next);
         return next;
     }
 
@@ -465,7 +489,7 @@ export function createForm<T extends Record<string, unknown>>(
      * itself.
      */
     function effectiveError(name: string): string | undefined {
-        return _parseErrors()[name] ?? fieldErrors[name]?.() ?? _crossErrors()[name] ?? _serverErrors()[name];
+        return _parseErrors()[name] ?? fieldErrors[name]?.() ?? crossFields.get(name)?.() ?? _serverErrors()[name];
     }
 
     /**
@@ -480,7 +504,7 @@ export function createForm<T extends Record<string, unknown>>(
      * or a validate reads the values, so they read what was typed. A write with nothing pending is a
      * no-op, so all of them run.
      */
-    const pendingWrites = new Map<() => void, () => void>();
+    const pendingWrites = new Map<() => void, { name: string; cancel: () => void }>();
     let record = 0;
     let validation = 0;
     let edits = 0;
@@ -538,8 +562,24 @@ export function createForm<T extends Record<string, unknown>>(
     // Save debounce timers (for onChange/immediate save modes)
     const saveTimers: Record<string, ReturnType<typeof setTimeout>> = {};
     // The fields with a save in flight, and those with one waiting for it (beta spec, F7).
-    const savesInFlight = new Set<string>();
-    const savesWaiting = new Set<string>();
+    // A row can move while a save is in flight. Its value signal is its stable identity.
+    const savesInFlight = new Set<Signal<unknown>>();
+    const savesWaiting = new Set<Signal<unknown>>();
+    const renameField = new Map<string, (path: string) => void>();
+
+    function moveIssue<V>(store: Signal<Record<string, V>>, from: string, to?: string): void {
+        const current = store.peek();
+        if (!Object.hasOwn(current, from)) return;
+        const { [from]: issue, ...next } = current;
+        if (to) next[to] = issue;
+        store.set(next);
+    }
+    function moveIssues(from: string, to?: string): void {
+        moveIssue(_crossErrors, from, to);
+        moveIssue(_serverErrors, from, to);
+        moveIssue(_parseErrors, from, to);
+        moveIssue(_asyncFailures, from, to);
+    }
 
     // Build fields from flattened initial values
     function buildField(name: string, initial: unknown): void {
@@ -549,8 +589,10 @@ export function createForm<T extends Record<string, unknown>>(
         const _touched = signal(false);
         const _dirty = signal(false);
 
+        if (name.includes('.')) renameField.set(name, path => { name = path; });
         fieldValues[name] = _value;
         fieldErrors[name] = _error;
+        if (config.validate) crossFields.set(name, signal<string | undefined>(_crossErrors.peek()[name]));
         fieldWarnings[name] = _warning;
         fieldTouched[name] = _touched;
         fieldDirty[name] = _dirty;
@@ -575,6 +617,14 @@ export function createForm<T extends Record<string, unknown>>(
         }
 
         fieldRunWarnings[name] = runWarnings;
+
+        function cancelCheck(): void {
+            fieldChecks.delete(name);
+            if (asyncTimers[name] !== undefined) {
+                clearTimeout(asyncTimers[name]);
+                delete asyncTimers[name];
+            }
+        }
 
         function scheduleAsyncValidation(value: unknown): void {
             const asyncValidator = config.asyncValidators?.[name];
@@ -632,13 +682,13 @@ export function createForm<T extends Record<string, unknown>>(
          */
         function fireSave(): void {
             delete saveTimers[name];
-            if (savesInFlight.has(name)) { savesWaiting.add(name); return; }
+            if (savesInFlight.has(_value)) { savesWaiting.add(_value); return; }
             const result = _onFieldSave?.(name, _value.peek());
             if (!result || typeof (result as Promise<unknown>).then !== 'function') return;
-            savesInFlight.add(name);
+            savesInFlight.add(_value);
             const settled = (): void => {
-                savesInFlight.delete(name);
-                if (savesWaiting.delete(name)) fireSave();
+                savesInFlight.delete(_value);
+                if (savesWaiting.delete(_value)) fireSave();
             };
             (result as Promise<unknown>).then(settled, settled);
         }
@@ -655,7 +705,7 @@ export function createForm<T extends Record<string, unknown>>(
 
             onChange(newValue: T[typeof name]): void {
                 edits++;
-                fieldChecks.delete(name);
+                cancelCheck();
                 _value.set(newValue);
                 setParseError(name, null);
                 // What the server said about the old value no longer holds for the new one.
@@ -683,13 +733,27 @@ export function createForm<T extends Record<string, unknown>>(
             },
 
             reset(): void {
+                edits++;
+                cancelCheck();
+                clearTimeout(saveTimers[name]);
+                delete saveTimers[name];
+                savesWaiting.delete(_value);
+                for (const binding of pendingWrites.values()) {
+                    if (binding.name === name) binding.cancel();
+                }
                 batch(() => {
+                    if (_asyncFailures.peek()[name]) recordAsyncAnswer(name, undefined, false);
+                    if (name in _serverErrors.peek()) {
+                        const { [name]: _cleared, ...rest } = _serverErrors.peek();
+                        _serverErrors.set(rest);
+                    }
                     _value.set(flatSnapshot[name]);
                     _error.set(undefined);
                     _warning.set(undefined);
                     _touched.set(false);
                     _dirty.set(false);
                     setParseError(name, null);
+                    if (Object.keys(_crossErrors.peek()).length) runFormValidate();
                 });
             },
         };
@@ -703,7 +767,7 @@ export function createForm<T extends Record<string, unknown>>(
             invalid: () => name in _parseErrors() || (_touched() && effectiveError(name) !== undefined),
             get required() { return field.required; },
             parseError: (message) => setParseError(name, message),
-            hold: (flush, cancel) => { pendingWrites.set(flush, cancel); return () => { pendingWrites.delete(flush); }; },
+            hold: (flush, cancel) => { pendingWrites.set(flush, { name, cancel }); return () => { pendingWrites.delete(flush); }; },
         };
 
         fieldMap[name] = field;
@@ -816,14 +880,25 @@ export function createForm<T extends Record<string, unknown>>(
         return result;
     });
 
+    function touchFields(names = Object.keys(fieldTouched)): void {
+        for (const name of names) fieldTouched[name].set(true);
+    }
+
+    async function validateFields(paths?: string[]): Promise<boolean> {
+        flushPendingWrites();
+        const fields = paths?.filter(name => Object.hasOwn(fieldValues, name));
+        batch(() => touchFields(fields));
+        return validateAll(fields);
+    }
+
     // Validate all fields (including schema validation)
-    async function validateAll(): Promise<boolean> {
+    async function validateAll(paths?: string[]): Promise<boolean> {
         const attempt = ++validation;
         fieldChecks.clear();
         for (const timer of Object.values(asyncTimers)) clearTimeout(timer);
         _submitError.set(undefined);
         try {
-            return await validateAttempt(attempt);
+            return await validateAttempt(attempt, paths);
         } catch (error) {
             if (attempt !== validation) return false;
             validation++;
@@ -833,12 +908,15 @@ export function createForm<T extends Record<string, unknown>>(
         }
     }
 
-    async function validateAttempt(attempt: number): Promise<boolean> {
+    async function validateAttempt(attempt: number, paths?: string[]): Promise<boolean> {
         _state.set('validating');
-        const currentFields = Object.keys(fieldValues);
+        const currentFields = paths ?? Object.keys(fieldValues);
         // What this validation is about. The async rules answer for these values; a field that
         // moves on before they answer was not validated, and the submit must not send it.
         const validated = new Map(currentFields.map((name) => [name, fieldValues[name].peek()]));
+
+        // Reuse the snapshot for subset membership. A full pass also checks form-level keys.
+        const inScope = (name: string) => !paths || validated.has(name);
 
         // Run schema validation if provided
         if (config.schema) {
@@ -849,10 +927,10 @@ export function createForm<T extends Record<string, unknown>>(
                 for (const name of currentFields) fieldErrors[name].set(undefined);
                 // Apply schema errors (dotted paths from schema match our field keys)
                 for (const [path, msg] of Object.entries(schemaErrors)) {
-                    if (fieldErrors[path]) fieldErrors[path].set(msg);
+                    if (fieldErrors[path] && inScope(path)) fieldErrors[path].set(msg);
                 }
             });
-            const hasErrors = Object.keys(schemaErrors).length > 0;
+            const hasErrors = Object.keys(schemaErrors).some(inScope);
             if (hasErrors) {
                 _state.set('idle');
                 return false;
@@ -885,7 +963,8 @@ export function createForm<T extends Record<string, unknown>>(
         // keeps it one call instead of one per field. `validateOn: 'onSubmit'` never calls the
         // field path at all, so without this the one gate that matters would not see the rule.
         const crossErrors = runFormValidate();
-        if (hasError || Object.keys(crossErrors).length > 0 || Object.keys(_parseErrors.peek()).length > 0) {
+        if (hasError || Object.keys(crossErrors).some(inScope)
+            || Object.keys(_parseErrors.peek()).some(inScope)) {
             _state.set('idle');
             return false;
         }
@@ -1031,7 +1110,7 @@ export function createForm<T extends Record<string, unknown>>(
                 // Touch all fields so errors show; and what the server said about the last submit
                 // goes — this one is judged on its own values.
                 batch(() => {
-                    for (const name of Object.keys(fieldTouched)) fieldTouched[name].set(true);
+                    touchFields();
                     _serverErrors.set({});
                     _formError.set(undefined);
                 });
@@ -1075,7 +1154,7 @@ export function createForm<T extends Record<string, unknown>>(
             validation++;
             runningSubmit = null;
             fieldChecks.clear();
-            for (const cancel of pendingWrites.values()) cancel();
+            for (const { cancel } of pendingWrites.values()) cancel();
             for (const timer of Object.values(asyncTimers)) clearTimeout(timer);
             for (const timer of Object.values(saveTimers)) clearTimeout(timer);
             savesWaiting.clear();
@@ -1098,7 +1177,7 @@ export function createForm<T extends Record<string, unknown>>(
                 _submitted.set(false);
                 _submitError.set(undefined);
                 _parseErrors.set({});
-                _crossErrors.set({});
+                publishCrossErrors({});
                 _asyncFailures.set({});
                 _serverErrors.set({});
                 _formError.set(undefined);
@@ -1125,14 +1204,7 @@ export function createForm<T extends Record<string, unknown>>(
             });
         },
 
-        async validate(): Promise<boolean> {
-            flushPendingWrites();
-            // Touch all fields
-            batch(() => {
-                for (const name of Object.keys(fieldTouched)) fieldTouched[name].set(true);
-            });
-            return validateAll();
-        },
+        validate: () => validateFields(),
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- erases K to satisfy the interface's per-K mapped return type
         array<K extends keyof T>(name: K): FieldArray<any> {
@@ -1172,11 +1244,14 @@ export function createForm<T extends Record<string, unknown>>(
             record++;
             validation++;
             fieldChecks.clear();
-            for (const cancel of pendingWrites.values()) cancel();
+            for (const { cancel } of pendingWrites.values()) cancel();
             for (const timer of Object.values(asyncTimers)) clearTimeout(timer);
             for (const timer of Object.values(saveTimers)) clearTimeout(timer);
             // A save waiting for the one in flight is dropped: nothing starts after dispose().
             savesWaiting.clear();
+            // Unlike the field projections, valid also reads external signals through
+            // validators and translated messages, even outside a component scope.
+            (valid as ReadonlySignal<boolean> & { dispose: Dispose }).dispose();
             for (const [, arr] of fieldArrays) arr.dispose();
             for (const d of _externalDisposers) d();
         },
@@ -1260,8 +1335,14 @@ export function createForm<T extends Record<string, unknown>>(
             const prefixDot = prefix + '.';
             for (const key of Object.keys(fieldValues)) {
                 if (key === prefix || key.startsWith(prefixDot)) {
+                    savesWaiting.delete(fieldValues[key]);
+                    fieldChecks.delete(key);
+                    renameField.delete(key);
+                    delete fieldRunWarnings[key];
+                    moveIssues(key);
                     delete fieldValues[key];
                     delete fieldErrors[key];
+                    crossFields.delete(key);
                     delete fieldWarnings[key];
                     delete fieldTouched[key];
                     delete fieldDirty[key];
@@ -1292,14 +1373,30 @@ export function createForm<T extends Record<string, unknown>>(
                 // to let them fire with the wrong one.
                 if (asyncTimers[oldKey]) { clearTimeout(asyncTimers[oldKey]); delete asyncTimers[oldKey]; }
                 if (saveTimers[oldKey]) { clearTimeout(saveTimers[oldKey]); delete saveTimers[oldKey]; }
+                fieldChecks.delete(oldKey);
+                const rename = renameField.get(oldKey);
+                if (rename) {
+                    rename(newKey);
+                    renameField.set(newKey, rename);
+                    renameField.delete(oldKey);
+                }
+                fieldValidate[newKey] = fieldValidate[oldKey]; delete fieldValidate[oldKey];
+                fieldRunWarnings[newKey] = fieldRunWarnings[oldKey]; delete fieldRunWarnings[oldKey];
+                if (dynamicValidators[oldKey]) {
+                    dynamicValidators[newKey] = dynamicValidators[oldKey];
+                    delete dynamicValidators[oldKey];
+                }
                 fieldValues[newKey] = fieldValues[oldKey]; delete fieldValues[oldKey];
                 fieldErrors[newKey] = fieldErrors[oldKey]; delete fieldErrors[oldKey];
+                const cross = crossFields.get(oldKey);
+                if (cross) { crossFields.set(newKey, cross); crossFields.delete(oldKey); }
                 fieldWarnings[newKey] = fieldWarnings[oldKey]; delete fieldWarnings[oldKey];
                 fieldTouched[newKey] = fieldTouched[oldKey]; delete fieldTouched[oldKey];
                 fieldDirty[newKey] = fieldDirty[oldKey]; delete fieldDirty[oldKey];
                 fieldMap[newKey] = fieldMap[oldKey]; delete fieldMap[oldKey];
                 members[newKey] = fieldMap[newKey]; delete members[oldKey];
                 flatSnapshot[newKey] = flatSnapshot[oldKey]; delete flatSnapshot[oldKey];
+                moveIssues(oldKey, newKey);
             }
             _fieldVersion.set(v => v + 1);
         },
@@ -1310,6 +1407,7 @@ export function createForm<T extends Record<string, unknown>>(
             return Object.prototype.hasOwnProperty.call(fieldMap, path) ? fieldMap[path] : undefined;
         },
         fieldVersion: () => _fieldVersion(),
+        validateFields,
     } satisfies FormInternals;
 
     // In a component's setup, the devtools' `forms()` reads it (#298), its fields as the form lists them.

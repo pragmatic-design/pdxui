@@ -7,7 +7,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { required } from '@pdxui/core';
 import '../../src/number-input/pdx-number-input.pdx';
-import '../../src/inline-edit/pdx-inline-edit.pdx';
+import '../../src/inline-edit/full';
 
 type NumberInput = HTMLElement & { value: number | null };
 
@@ -63,6 +63,24 @@ describe('pdx-number-input writes a typed value to its model', () => {
         input.dispatchEvent(new FocusEvent('blur'));
         expect(changes).toEqual([2.5]);
         expect(el.value).toBe(2.5);
+    });
+
+    it('leaves IME candidate keys to the keyboard without stepping or committing a value', async () => {
+        const { el, input } = await mountNumber({ step: '1' });
+        const count = commits(el);
+        type(input, '12');
+        const changes = record(el, 'value-change');
+        for (const key of ['ArrowUp', 'ArrowDown', 'Enter', 'Process', 'PageUp']) {
+            const event = new KeyboardEvent('keydown', { key, isComposing: key !== 'Process', cancelable: true, bubbles: true });
+            input.dispatchEvent(event);
+            expect(event.defaultPrevented, key).toBe(false);
+        }
+        expect(changes).toEqual([]);
+        expect(count()).toBe(0);
+        expect(el.value).toBe(12);
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+        expect(el.value).toBe(13);
+        expect(count()).toBe(1);
     });
 
     it('Enter and blur after typing announce nothing more', async () => {

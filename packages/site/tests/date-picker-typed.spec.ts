@@ -23,15 +23,17 @@ test('typed dates: en-US on Enter, it-IT on Tab, an impossible date marked inval
     await expect(us).toHaveAttribute('aria-invalid', 'true');
     await expect(usHost).toHaveJSProperty('value', '2024-07-04');
     await expect(us).toHaveValue('13/45/2024');
-    const border = await usHost.locator('.pdx-date-picker-trigger').evaluate((t) => {
+    const trigger = usHost.locator('.pdx-date-picker-trigger');
+    const danger = await trigger.evaluate((t) => {
         const probe = document.createElement('span');
         probe.style.color = 'var(--pdx-color-danger)';
         t.appendChild(probe);
-        const danger = getComputedStyle(probe).color;
+        const color = getComputedStyle(probe).color;
         probe.remove();
-        return { border: getComputedStyle(t).borderTopColor, danger };
+        return color;
     });
-    expect(border.border).toBe(border.danger);
+    // The input frame transitions border-color after aria-invalid changes.
+    await expect(trigger).toHaveCSS('border-top-color', danger);
 
     // Past max (2024 only): invalid too.
     await us.fill('01/02/2025');

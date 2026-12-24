@@ -266,12 +266,12 @@ function clearRejection(): void {
 function clearDropZoneState(): void {
     if (_currentDropZone) {
         const entry = _dropZoneRegistry.get(_currentDropZone);
+        _currentDropZone = null;
         if (entry) {
             entry.isOver.set(false);
             entry.edge.set(null);
             entry.options?.onLeave?.();
         }
-        _currentDropZone = null;
     }
     clearRejection();
 }
@@ -559,6 +559,8 @@ export function useDrag(
     let baseTransform = '';
     let pointerId = -1;
     let longPressTimer: ReturnType<typeof setTimeout> | null = null;
+    let pointerTarget: HTMLElement | null = null;
+    let touchAction = '';
     let pendingDrag = false; // waiting for long-press threshold
 
     // Gesture priority: block browser scroll while dragging
@@ -602,7 +604,7 @@ export function useDrag(
     }
 
     function onPointerDown(e: PointerEvent): void {
-        if (options?.disabled?.()) return;
+        if (pointerTarget || _dragActive.peek() || options?.disabled?.()) return;
         const target = el();
         if (!target) return;
 
@@ -618,6 +620,10 @@ export function useDrag(
         // Gesture priority: prevent browser scroll during drag.
         // Set touch-action immediately at pointerdown (before first pointermove)
         // and add touchmove preventDefault as safety net.
+        pointerTarget = target;
+        touchAction = target.style.touchAction;
+        startX = e.clientX;
+        startY = e.clientY;
         target.style.touchAction = 'none';
         document.addEventListener('touchmove', preventTouchScroll, { passive: false });
 
@@ -635,6 +641,7 @@ export function useDrag(
         document.addEventListener('pointermove', onPointerMove);
         document.addEventListener('pointerup', onPointerUp);
         document.addEventListener('pointercancel', onPointerUp);
+        target.addEventListener('lostpointercapture', onPointerUp);
     }
 
     // A rAF throttle: the body of the move does a gBCR on bounds/target, a hit test on
@@ -653,7 +660,7 @@ export function useDrag(
                 if (longPressTimer) clearTimeout(longPressTimer);
                 longPressTimer = null;
                 pendingDrag = false;
-                cleanup();
+                finish();
                 return;
             }
             return; // not yet activated
@@ -731,52 +738,51 @@ export function useDrag(
         startAutoScroll(e.clientX, e.clientY);
     }
 
-    function cleanup(): void {
+    function finish(): void {
+        const target = pointerTarget;
+        const active = _isDragging.peek();
+        if (!target && !active) return;
+        pointerTarget = null;
+        pointerId = -1;
+        if (longPressTimer !== null) clearTimeout(longPressTimer);
+        longPressTimer = null;
+        pendingDrag = false;
         document.removeEventListener('pointermove', onPointerMove);
         document.removeEventListener('pointerup', onPointerUp);
         document.removeEventListener('pointercancel', onPointerUp);
         document.removeEventListener('touchmove', preventTouchScroll);
         if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
         lastMoveEvent = null;
-        // The restore ALWAYS happens here: cancelling the long press must not exit without restoring
-        // touch-action:none, or native scrolling from the element stays broken.
-        const target = el();
-        if (target) target.style.touchAction = '';
+        if (target) {
+            target.removeEventListener('lostpointercapture', onPointerUp);
+            target.style.touchAction = touchAction;
+            if (movesElement && active) target.style.transform = baseTransform;
+        }
+        if (ghostEl) { ghostEl.remove(); ghostEl = null; }
+        if (!active) return;
+        stopAutoScroll();
+        _activeDragData = null;
+        batch(() => {
+            _isDragging.set(false);
+            _velocity.set({ vx: 0, vy: 0 });
+            _dragActive.set(false);
+            clearDropZoneState();
+        });
     }
 
     function onPointerUp(e: PointerEvent): void {
         if (e.pointerId !== pointerId) return;
-
-        if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
-        pendingDrag = false;
-
-        // Drop on current zone before resetting state
-        dropOnCurrentZone(e.clientX, e.clientY);
-
-        stopAutoScroll();
-
-        batch(() => {
-            _isDragging.set(false);
-            _velocity.set({ vx: 0, vy: 0 });
-        });
-        _dragActive.set(false);
-        _activeDragData = null;
-        pointerId = -1;
-
-        // Put it back where it was, with the transform it came with.
-        if (movesElement) {
-            const moved = el();
-            if (moved) moved.style.transform = baseTransform;
+        try {
+            // A release can precede the queued move or occur outside the last hit.
+            if (e.type === 'pointerup' && _isDragging.peek()) {
+                hitTestDropZones(e.clientX, e.clientY);
+                dropOnCurrentZone(e.clientX, e.clientY);
+            }
+        } finally {
+            finish();
         }
-
-        // Remove ghost
-        if (ghostEl) { ghostEl.remove(); ghostEl = null; }
-
-        // touch-action e listener ripristinati da cleanup()
-        cleanup();
     }
 
-    // Attach pointer + keyboard listeners
     let cleanupEffect: Dispose | null = null;
     let cleanupKeyboard: Dispose | null = null;
 
@@ -792,6 +798,7 @@ export function useDrag(
             return () => {
                 target.removeEventListener('pointerdown', onPointerDown);
                 cleanupKeyboard?.();
+                finish();
             };
         });
     }
@@ -803,10 +810,7 @@ export function useDrag(
         velocity: _velocity as ReadonlySignal<{ vx: number; vy: number }>,
         dispose: () => {
             cleanupEffect?.();
-            cleanupKeyboard?.();
-            stopAutoScroll();
-            if (ghostEl) { ghostEl.remove(); ghostEl = null; }
-            cleanup();
+            finish();
         },
     };
 }

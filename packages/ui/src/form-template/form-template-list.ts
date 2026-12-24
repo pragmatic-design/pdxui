@@ -2,11 +2,10 @@
 // and defaults a new row's fields are made with (#1210).
 
 import { GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
-import { effect, FORM_INTERNALS, required, email, minLength, maxLength, min, max, integer, url, pattern, getFieldTypeTag, getComponentString, formField } from '@pdxui/core';
-import type { Form, FormFieldSchema, FormInternals, Validator, ValidatorSchema } from '@pdxui/core';
+import { collectDisposers, onDispose, untracked, effect, FORM_INTERNALS, formFieldValidators, getComponentString } from '@pdxui/core';
+import type { Form, FormFieldSchema, FormInternals } from '@pdxui/core';
 import { format, uiAttr, uiText } from '../shared/i18n';
-import { onControlValue } from '../shared/model-event';
-import { TYPE_TAG } from './form-template-controls';
+import type { createFieldElement } from './form-template-fields';
 // The DOM it builds draws with the CSS-only tier's buttons sheet, which base.css does not carry (#1564).
 import '@pdxui/design/surfaces/buttons.css';
 
@@ -18,6 +17,7 @@ export function createListElement(
     form: Form<Record<string, unknown>>,
     totalColumns: number,
     fieldPath: string,
+    makeField: typeof createFieldElement,
 ): HTMLElement {
     const internals = (form as { [FORM_INTERNALS]?: FormInternals })[FORM_INTERNALS];
     const itemFields = field.itemFields!;
@@ -47,7 +47,14 @@ export function createListElement(
     // Grid template: 1fr per field + 40px for actions button
     const gridCols = itemFields.map(() => '1fr').join(' ') + ' 40px';
 
+    let disposeRows: (() => void) | undefined;
+    onDispose(() => disposeRows?.());
     function renderList(): void {
+        disposeRows?.();
+        [, disposeRows] = collectDisposers(buildRows);
+    }
+
+    function buildRows(): void {
         wrapper.innerHTML = '';
         const count = getItemCount();
 
@@ -73,7 +80,7 @@ export function createListElement(
                 if (!internals) return;
                 const idx = getItemCount();
                 for (const f of itemFields) {
-                    const validators = buildFieldValidators(f);
+                    const validators = formFieldValidators(f);
                     internals.addField(`${fieldPath}.${idx}.${f.name}`, itemDefault[f.name] ?? getFieldDefault(f.type), validators);
                 }
                 renderList();
@@ -108,55 +115,11 @@ export function createListElement(
             for (const f of itemFields) {
                 const cell = document.createElement('div');
                 cell.className = 'pdx-field-list-cell';
-                const itemPath = `${fieldPath}.${i}.${f.name}`;
-
-                // Wrap input in pdx-form-field for error display
-                const fieldWrapper = document.createElement('pdx-form-field');
-                fieldWrapper.setAttribute('name', itemPath);
-                // No label in table rows — column header already shows it. That names the cell by
-                // sight only: the control is named "{column}, line {n}".
-                fieldWrapper.setAttribute('label', '');
+                // Use the same model binding, option loader and cleanup as a standalone
+                // control. The header labels the column, the accessible name includes the row.
+                const fieldWrapper = makeField({ ...f, label: '' }, form, totalColumns, `${fieldPath}.${i}`);
                 fieldWrapper.setAttribute('a11y-label', format(getComponentString('form-template', 'list.cell')(),
                     { label: f.label || f.name, n: i + 1 }));
-
-                const tag = TYPE_TAG[f.type || 'text'] || getFieldTypeTag(f.type || 'text') || 'pdx-input';
-                const input = document.createElement(tag);
-                input.setAttribute('name', itemPath);
-                if (f.placeholder) input.setAttribute('placeholder', f.placeholder);
-                // email/url/tel/etc. map to pdx-input → carry the native input type (same as the
-                // top-level path) so list items keep semantics/keyboard/validation, not generic text.
-                if (tag === 'pdx-input' && f.type && f.type !== 'text') input.setAttribute('type', f.type);
-
-                const boundField = formField(form, itemPath);
-                if (boundField) {
-                    const val = boundField.value();
-                    if (val !== undefined && val !== null && val !== '') {
-                        (input as HTMLElement & { value: unknown }).value = val;
-                    }
-                    // Its model's event, or the alpha one of a control that has no model yet (#125).
-                    const isText = tag === 'pdx-input' || tag === 'pdx-textarea';
-                    const evt = isText ? 'pdx-input' : 'pdx-change';
-                    onControlValue(input, evt, (e) => e.detail?.value ?? (e.target as { value?: unknown } | null)?.value, (value) => boundField.onChange(value));
-                    input.addEventListener('pdx-blur', () => boundField.onBlur());
-
-                    // Manual error wiring for list items (same reason as regular fields)
-                    effect(() => {
-                        const err = boundField.error();
-                        if (err) {
-                            fieldWrapper.setAttribute('error', err);
-                            fieldWrapper.setAttribute('show-error', '');
-                        } else {
-                            fieldWrapper.removeAttribute('error');
-                            fieldWrapper.removeAttribute('show-error');
-                        }
-                    });
-                    effect(() => {
-                        if (boundField.touched()) fieldWrapper.setAttribute('touched', '');
-                        else fieldWrapper.removeAttribute('touched');
-                    });
-                }
-
-                fieldWrapper.appendChild(input);
                 cell.appendChild(fieldWrapper);
                 row.appendChild(cell);
             }
@@ -210,15 +173,13 @@ export function createListElement(
         (first ?? wrapper.querySelector<HTMLElement>('.pdx-field-list-header button'))?.focus();
     }
 
-    renderList();
-
     // Re-render when field structure changes externally (e.g., form.reset())
     if (internals?.fieldVersion) {
         effect(() => {
             internals.fieldVersion(); // subscribe to changes
-            renderList();
+            untracked(renderList);
         });
-    }
+    } else renderList();
 
     return wrapper;
 }
@@ -227,36 +188,7 @@ function getFieldDefault(type: string): unknown {
     switch (type) {
         case 'checkbox': case 'switch': return false;
         case 'number': case 'slider': case 'rating': return 0;
+        case 'tags': return [];
         default: return '';
-    }
-}
-
-/** Build validator array from a field schema definition. */
-function buildFieldValidators(field: FormFieldSchema): Validator<unknown>[] {
-    const result: Validator<unknown>[] = [];
-    if (field.required) result.push(required() as Validator<unknown>);
-    if (field.validators) {
-        for (const v of field.validators) {
-            const built = buildSchemaValidator(v);
-            if (built) result.push(built);
-        }
-    }
-    return result;
-}
-
-function buildSchemaValidator(schema: ValidatorSchema): Validator<unknown> | null {
-    const msg = schema.message;
-    const p = schema.params ?? {};
-    switch (schema.type) {
-        case 'required': return required(msg) as Validator<unknown>;
-        case 'email': return email(msg) as Validator<unknown>;
-        case 'url': return url(msg) as Validator<unknown>;
-        case 'integer': return integer(msg) as Validator<unknown>;
-        case 'minLength': return minLength(p.min as number ?? 1, msg) as Validator<unknown>;
-        case 'maxLength': return maxLength(p.max as number ?? 100, msg) as Validator<unknown>;
-        case 'min': return min(p.min as number ?? 0, msg) as Validator<unknown>;
-        case 'max': return max(p.max as number ?? 100, msg) as Validator<unknown>;
-        case 'pattern': return pattern(new RegExp(p.pattern as string ?? ''), msg) as Validator<unknown>;
-        default: return null;
     }
 }

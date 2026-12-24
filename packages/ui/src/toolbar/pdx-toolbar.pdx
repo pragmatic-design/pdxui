@@ -47,12 +47,13 @@ import '@pdxui/design/components/toolbar.css';
 $effect(() => {
   const own = label as string;
   const upright = !!vertical;
-  requestAnimationFrame(() => {
+  const frame = requestAnimationFrame(() => {
     host.setAttribute('role', 'toolbar');
     uiAttr(host, 'aria-label', () => own || uiString('toolbar', 'label'));
     if (upright) host.setAttribute('aria-orientation', 'vertical');
     else host.removeAttribute('aria-orientation');
   });
+  return () => cancelAnimationFrame(frame);
 });
 
 // ── One tab stop ──

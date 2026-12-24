@@ -23,9 +23,10 @@ export function delayTransport<T extends Record<string, unknown>>(
     const { transport, readDelay = 800, writeDelay = 400 } = options;
 
     return {
-        async read(request: DataRequest): Promise<DataResponse<T>> {
+        async read(request: DataRequest, signal?: AbortSignal): Promise<DataResponse<T>> {
             await delay(readDelay);
-            return transport.read(request);
+            signal?.throwIfAborted();
+            return transport.read(request, signal);
         },
         create: transport.create ? async (item) => {
             await delay(writeDelay);

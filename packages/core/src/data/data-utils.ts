@@ -6,7 +6,6 @@ import type { AggregateType } from './data-grid-types';
 
 // ─── Relative date ranges (today / this month / last 7 days …) ──
 
-const DAY_MS = 86400000;
 /** Parse a date-only string ("YYYY-MM-DD") as LOCAL midnight; else delegate to Date. */
 function toTimestamp(v: unknown): number {
     if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) return new Date(v + 'T00:00:00').getTime();
@@ -15,15 +14,16 @@ function toTimestamp(v: unknown): number {
 /** [min inclusive, max exclusive) timestamp range for a relative date operator. */
 function relativeDateRange(op: string): [number, number] {
     const now = new Date();
-    const sod = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(); // start of today (local)
+    // Adjacent local midnights can be 23 or 25 hours apart.
+    const day = (offset: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset).getTime();
     switch (op) {
-        case 'today': return [sod, sod + DAY_MS];
-        case 'yesterday': return [sod - DAY_MS, sod];
-        case 'thisweek': { const dow = (now.getDay() + 6) % 7; const s = sod - dow * DAY_MS; return [s, s + 7 * DAY_MS]; } // Monday-start
+        case 'today': return [day(0), day(1)];
+        case 'yesterday': return [day(-1), day(0)];
+        case 'thisweek': { const dow = (now.getDay() + 6) % 7; return [day(-dow), day(7 - dow)]; } // Monday-start
         case 'thismonth': return [new Date(now.getFullYear(), now.getMonth(), 1).getTime(), new Date(now.getFullYear(), now.getMonth() + 1, 1).getTime()];
         case 'thisyear': return [new Date(now.getFullYear(), 0, 1).getTime(), new Date(now.getFullYear() + 1, 0, 1).getTime()];
-        case 'last7days': return [sod - 6 * DAY_MS, sod + DAY_MS]; // ultimi 7 giorni, oggi incluso
-        case 'last30days': return [sod - 29 * DAY_MS, sod + DAY_MS];
+        case 'last7days': return [day(-6), day(1)]; // ultimi 7 giorni, oggi incluso
+        case 'last30days': return [day(-29), day(1)];
         default: return [-Infinity, Infinity];
     }
 }
@@ -108,17 +108,42 @@ export function clientSort<T extends Record<string, unknown>>(
     sort: SortDescriptor[],
 ): T[] {
     if (sort.length === 0) return items;
-    return items.slice().sort((a, b) => {
-        for (const s of sort) {
-            const av = a[s.field];
-            const bv = b[s.field];
-            if (av === bv) continue;
-            if (av == null) return 1;
-            if (bv == null) return -1;
-            const cmp = av < bv ? -1 : 1;
-            return s.dir === 'desc' ? -cmp : cmp;
+    return sortRows(items.slice(), sort);
+}
+
+// A missing value ties with another missing value, leaving the next descriptor
+// to break the tie. Comparing timestamps also avoids coercing dates twice.
+function sortKey(value: unknown): unknown {
+    if (typeof value === 'object' && value instanceof Date) value = value.getTime();
+    return value === undefined || Number.isNaN(value) ? null : value;
+}
+
+/** Sort an owned array. The transport can reuse the result of filtering. */
+export function sortRows<T extends Record<string, unknown>>(items: T[], sort: SortDescriptor[]): T[] {
+    const { field, dir } = sort[0];
+    return items.sort((a, b) => {
+        let x = a[field], y = b[field], direction = dir;
+        for (let i = 1; ; i++) {
+            if (x !== y) {
+                if (typeof x === 'number' && typeof y === 'number') {
+                    // NaN falls through to the missing-value rule below.
+                    const delta = x - y;
+                    if (delta) return direction === 'desc' ? -delta : delta;
+                }
+                const left = sortKey(x), right = sortKey(y);
+                if (left !== right) {
+                    if (left == null) return 1;
+                    if (right == null) return -1;
+                    const cmp = left < right ? -1 : 1;
+                    return direction === 'desc' ? -cmp : cmp;
+                }
+            }
+            if (i === sort.length) return 0;
+            const next = sort[i];
+            x = a[next.field];
+            y = b[next.field];
+            direction = next.dir;
         }
-        return 0;
     });
 }
 
@@ -196,15 +221,21 @@ export function aggregateColumn(values: unknown[], spec: AggregateSpec): unknown
     if (typeof spec === 'function') return spec(values);
     const name = spec === 'average' ? 'avg' : spec;
     if (name === 'count') return values.length;
-    const nums = values
-        .filter(v => v != null)
-        .map(v => Number(v))
-        .filter(v => !Number.isNaN(v));
+    // A spread into Math.min/max exceeds the call argument limit on large datasets.
+    let count = 0;
+    let result = name === 'min' ? Infinity : name === 'max' ? -Infinity : 0;
+    for (const raw of values) {
+        if (raw == null) continue;
+        const n = Number(raw);
+        if (Number.isNaN(n)) continue;
+        count++;
+        if (name === 'min') result = Math.min(result, n);
+        else if (name === 'max') result = Math.max(result, n);
+        else result += n;
+    }
     switch (name) {
-        case 'sum': return nums.reduce((a, b) => a + b, 0);
-        case 'avg': return nums.length > 0 ? nums.reduce((a, b) => a + b, 0) / nums.length : 0;
-        case 'min': return nums.length > 0 ? Math.min(...nums) : 0;
-        case 'max': return nums.length > 0 ? Math.max(...nums) : 0;
+        case 'sum': case 'min': case 'max': return count ? result : 0;
+        case 'avg': return count ? result / count : 0;
         default: return undefined;
     }
 }

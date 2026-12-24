@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Calendar language and keyboard focus</title>
+    <script type="module">
+        import { initI18n, setLocale } from '@pdxui/core';
+        import '@pdxui/design/base';
+        import '@pdxui/ui/date-picker';
+        import '@pdxui/ui/calendar';
+        import '@pdxui/ui/drawer';
+
+        initI18n({ locales: ['en', 'it'], default: 'en', detect: false });
+        document.addEventListener('switch-language', () => setLocale('it'));
+        document.documentElement.setAttribute('data-pdx-ready', '');
+    </script>
+</head>
+<body>
+    <pdx-date-picker id="picker" value="2026-03-15"></pdx-date-picker>
+    <pdx-calendar id="calendar" value="2026-03-15"></pdx-calendar>
+    <pdx-drawer label="Booking"><pdx-date-picker value="2026-03-15"></pdx-date-picker></pdx-drawer>
+    <button type="button">Outside</button>
+</body>
+</html>

@@ -42,6 +42,9 @@ function literalProse(template: string): string[] {
     const text = template
         .replace(/\{\{[\s\S]*?\}\}/g, '\u0000')   // an interpolation is not a literal
         .replace(/<[^>]*>/g, '\u0000')            // tags, with their attributes
+        // A deferred block can have two parenthesized triggers. Consume only
+        // its header so the prose in the body still reaches the guard.
+        .replace(/@defer\s*\((?:[^(){}]|\([^(){}]*\))*\)\s*\{/g, '\u0000')
         // A block directive is code between the tags, not text: `@for (rows as row; track row.id) {`
         // reads as two words to a regex and is read by nobody.
         //
@@ -65,6 +68,12 @@ function literalProse(template: string): string[] {
 const READABLE_ATTRS = /\s(?:aria-label|placeholder|title|label|alt)="([^"{}$]*[A-Za-z]{2,}\s+[A-Za-z]{2,}[^"{}$]*)"/g;
 
 describe('what the guard reads as code, not prose', () => {
+    it('checks the body of a deferred block with a conditional prefetch', () => {
+        const directive = '@defer (when (open); prefetch when (prepareEditors)) {';
+        expect(literalProse(directive + ' <app-editor></app-editor> }')).toEqual([]);
+        expect(literalProse(directive + ' Open this editor }')).toEqual(['Open this editor']);
+    });
+
     it('`@snippet name(params) {` is a directive, and a sentence written after it is still prose (#651)', () => {
         expect(literalProse('<pdx-nav-menu>@snippet item(item, level) { <b>{{ item.label }}</b> }</pdx-nav-menu>')).toEqual([]);
         expect(literalProse('<pdx-nav-menu>@snippet itemActions(item) { Pin this entry }</pdx-nav-menu>')).toEqual(['Pin this entry']);

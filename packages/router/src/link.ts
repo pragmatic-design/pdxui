@@ -21,10 +21,9 @@ import { prefetchRoute, policyFor, whenInView } from './prefetch';
 class PdxLink extends HTMLElement {
     #dispose: (() => void) | null = null;
     #unwatch: (() => void) | null = null;
-    #prefetchDone = false;
     #params: Record<string, string | number> | undefined;
 
-    static get observedAttributes() { return ['to', 'params', 'active-class', 'exact']; }
+    static get observedAttributes() { return ['to', 'params', 'active-class', 'exact', 'prefetch']; }
 
     /**
      * `to` as a PROPERTY, reflected to the attribute.
@@ -104,12 +103,7 @@ class PdxLink extends HTMLElement {
         // No `prefetch="hover"` attribute is needed: the ROUTE's `prefetch` option decides, and
         // the attribute is kept as a local override — `prefetch="never"` on a link the page draws
         // a hundred times, or one nobody is expected to follow.
-        if (this.getAttribute('prefetch') !== 'never') {
-            this.addEventListener('pointerenter', this.#onPrefetchSignal);
-            this.addEventListener('focusin', this.#onPrefetchSignal);
-            this.addEventListener('pointerdown', this.#onPrefetchSignal);
-            this.#applyPrefetchPolicy();
-        }
+        this.#applyPrefetchPolicy();
 
         // Active class tracking. The effect follows the PATH; `attributeChangedCallback` follows
         // `to`, because a template binding writes it after the element is connected and on a deep
@@ -122,11 +116,16 @@ class PdxLink extends HTMLElement {
         }
     }
 
+    #listenForIntent(enabled: boolean): void {
+        for (const type of ['pointerenter', 'focusin', 'pointerdown']) {
+            if (enabled) this.addEventListener(type, this.#onPrefetchSignal);
+            else this.removeEventListener(type, this.#onPrefetchSignal);
+        }
+    }
+
     disconnectedCallback() {
         this.removeEventListener('click', this.#onClick);
-        this.removeEventListener('pointerenter', this.#onPrefetchSignal);
-        this.removeEventListener('focusin', this.#onPrefetchSignal);
-        this.removeEventListener('pointerdown', this.#onPrefetchSignal);
+        this.#listenForIntent(false);
         this.#unwatch?.();
         this.#unwatch = null;
         this.#dispose?.();
@@ -144,7 +143,10 @@ class PdxLink extends HTMLElement {
     #applyPrefetchPolicy(): void {
         this.#unwatch?.();
         this.#unwatch = null;
-        if (!this.isConnected || this.#prefetchDone || this.getAttribute('prefetch') === 'never') return;
+        if (!this.isConnected) return;
+        const enabled = this.getAttribute('prefetch') !== 'never';
+        this.#listenForIntent(enabled);
+        if (!enabled) return;
         const policy = policyFor(sanitizeUrl(this.#target()) ?? '');
         if (policy === 'eager') this.#onPrefetchSignal();
         // The anchor, not this element: the host is `display: contents`, has no box, and an
@@ -184,6 +186,7 @@ class PdxLink extends HTMLElement {
             this.#retarget();
         }
         if (name === 'to') this.#retarget();
+        if (name === 'prefetch') this.#applyPrefetchPolicy();
     }
 
     /** The target changed — `to` or its params: the href, the active state and the prefetch follow. */
@@ -218,12 +221,9 @@ class PdxLink extends HTMLElement {
      * module cache makes the load on the click a no-op.
      */
     #onPrefetchSignal = () => {
-        if (this.#prefetchDone) return;
-        const safe = sanitizeUrl(this.#target());
-        if (!safe) return;
-        // Only mark it done once something was actually started: a route whose table has not
-        // landed yet must still be prefetchable on the next hover.
-        if (prefetchRoute(safe)) this.#prefetchDone = true;
+        // Deduplicate by route and loader key in the shared caches. A link can
+        // change its target or outlive a cancelled or expired prefetch.
+        prefetchRoute(sanitizeUrl(this.#target()));
     };
 }
 
@@ -232,8 +232,9 @@ function parseParams(raw: string): Record<string, string | number> | undefined {
     try {
         const value: unknown = JSON.parse(raw);
         return value && typeof value === 'object' ? value as Record<string, string | number> : undefined;
-    } catch (err) {
-        console.warn(`[pdx-router] <pdx-link params> is not JSON: ${String(err)}`);
+    } catch {
+        // A JSON parser error can quote the supplied parameter values.
+        console.warn('[pdx-router] <pdx-link params> is not JSON');
         return undefined;
     }
 }

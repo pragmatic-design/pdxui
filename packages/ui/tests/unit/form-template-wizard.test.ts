@@ -5,7 +5,7 @@
 
 import { describe, it, expect, beforeEach } from 'vitest';
 import { cleanup, tick } from './helpers';
-import '../../src/form-template/pdx-form-template.pdx';
+import '../../src/form-template/full';
 
 const schema = {
     layout: 'wizard',

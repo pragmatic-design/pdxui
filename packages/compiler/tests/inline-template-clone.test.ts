@@ -8,10 +8,9 @@
 // walk binds the same nodes on markup it did not clone is measured with a DOM, in core's
 // `inline-walk.test.ts`; this file reads the module.
 //
-// The builder is handed to core's `staticBlock` (renderer/dom.ts), which builds the markup in a
-// <template>'s content — a document with no custom-element registry — and copies it with
-// `document.importNode`, not `cloneNode`: importNode brings the copy into the page with its
-// components upgraded. Its own test is core's `static-block.test.ts`.
+// The builders run in a <template> document. Foreign elements use importNode for
+// upgrade before binding. Native row elements can be cloned without their fragment.
+// Core's static-block.test.ts covers the copies themselves.
 
 import { describe, it, expect } from 'vitest';
 import { compile } from '../src/plugin';
@@ -38,6 +37,71 @@ const hoisted = (code: string) => {
 };
 
 describe('a block clones its static DOM', () => {
+    it.each([false, true])('clones a proven row element and reads its bindings directly (production %s)', production => {
+        const { code } = compile(ROW, 'rows.pdx', [], undefined, { production });
+        expect(code).toContain('=__rowBlock(');
+        const row = render(code).split('eachStatic(')[1];
+        expect(row).toContain('__frag.firstChild');
+        expect(row).not.toContain('__walk');
+        expect(row).not.toContain('const [');
+    });
+
+    it.each([
+        '<b>{{ r.id }}</b><i>{{ r.label }}</i>',
+        '<foreign-item :value="r"></foreign-item>',
+        '<li><slot></slot></li>',
+        '<li attach:preview="r">{{ r.label }}</li>',
+        '<li :ref="node">{{ r.label }}</li>',
+        '<li><pdx-button>{{ r.label }}</pdx-button></li>',
+        '<li>@if (r.id) { {{ r.label }} }</li>',
+    ])('keeps fragment semantics for %s', body => {
+        const { code } = compile(ROW.replace(/<tr>.*<\/tr>/, body), 'rows.pdx', [], undefined, { production: true });
+        expect(code).toContain('each');
+        expect(code).not.toContain('__rowBlock');
+    });
+
+    it('keeps new traversal locals out of the scope of a matching source name', () => {
+        const source = ROW.replace(/\br\b/g, '__el3');
+        const { code } = compile(source, 'rows.pdx', [], undefined, { production: true });
+        expect(code).toContain('eachStatic(');
+        expect(code).not.toContain('__rowBlock');
+    });
+
+    it.each(['{ a as __rowBlock }', '__rowBlock', '* as __rowBlock'])('preserves a user import of %s', binding => {
+        const source = ROW.replace('<script>', "<script>\nimport " + binding + " from './other';");
+        const { code } = compile(source, 'rows.pdx', [], undefined, { production: true, minify: true });
+        expect(code).toContain(binding);
+        expect(code).not.toContain('=__rowBlock(');
+    });
+
+    it('inlines the only target of a compact block without a traversal array', () => {
+        const source = '<template><i></i><div><b>{{ n }}</b></div></template><script>let n = $signal(1);</script>';
+        const { code } = compile(source, 'one.pdx', [], undefined, { production: true, minify: true });
+        expect(code).toContain('__frag.firstChild.nextSibling.firstChild.firstChild');
+        expect(code).not.toContain('__walk');
+    });
+
+    it('reuses bound ancestors and siblings in compact conditional blocks', () => {
+        const source = '<template>@if (n) { <p :title="n">{{ n }}</p><b>{{ n }}</b> }</template><script>let n = $signal(1);</script>';
+        const { code } = compile(source, 'short.pdx', [], undefined, { production: true, minify: true });
+        expect(code).not.toContain('__walk');
+        expect(code.match(/\.firstChild/g)).toHaveLength(3);
+        expect(code.match(/\.nextSibling/g)).toHaveLength(1);
+    });
+
+    it('does not repeat a shared path through an unbound ancestor', () => {
+        const source = '<template><p><i>{{ n }}</i></p><b>{{ n }}</b></template><script>let n = $signal(1);</script>';
+        const { code } = compile(source, 'split.pdx', [], undefined, { production: true, minify: true });
+        expect(code.match(/\.firstChild/g)).toHaveLength(4);
+        expect(code.match(/\.nextSibling/g)).toHaveLength(1);
+    });
+
+    it('uses the range walk when the row can adopt server markup', () => {
+        const { code } = compile(ROW, 'rows.pdx', [], undefined, { production: true, hydrate: true });
+        expect(code).toContain('hydrationRange');
+        expect(code).not.toContain('__rowBlock');
+    });
+
     it('a row\'s static markup is built once, outside the render, and cloned in it', () => {
         const { code } = compile(ROW, 'rows.pdx', [], undefined, { production: true });
         // The render creates no static element: every <td>, the <span> and their classes are cloned.
@@ -63,7 +127,7 @@ describe('a block clones its static DOM', () => {
         // Every module-level statement is a declaration; no builder is called outside a function.
         const top = hoisted(code).split('\n').filter((l) => l.trim() && !l.startsWith('import '));
         // staticBlock only wraps the builder; core runs it on the first render, not at import.
-        for (const line of top) expect(line, `a module-level statement that is not a declaration: ${line}`).toMatch(/^const __(blk\d+=staticBlock\(|walk\d+=)/);
+        for (const line of top) expect(line, `a module-level statement that is not a declaration: ${line}`).toMatch(/^const __(blk\d+=(?:staticBlock|__rowBlock)\(|walk\d+=)/);
     });
 
     it('a block\'s walk is a function of its own, from the root node to its dynamic nodes', () => {

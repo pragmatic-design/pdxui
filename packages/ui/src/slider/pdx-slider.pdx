@@ -56,6 +56,7 @@
 // Custom DOM (not <input type="range">) for full control over track/fill/thumb styling.
 // Uses PointerEvents for unified mouse/touch/pen. ARIA slider role.
 // `formatText`: i18n's `format`, named apart from the props.
+import { onMount, onDestroy } from '@pdxui/core';
 import { uiString, format as formatText } from '../shared/i18n';
 import './slider-strings';
 // Its host's looks are in the CSS-only tier's slider sheet, which base.css does not carry (#1564).
@@ -235,8 +236,9 @@ function updateDOM() {
 }
 
 // Pointer drag
+let pointer: number | null = null;
 function onPointerDown(e: PointerEvent) {
-  if (disabled) return;
+  if (disabled || pointer !== null) return;
   e.preventDefault();
   const target = e.target as HTMLElement;
 
@@ -266,27 +268,46 @@ function onPointerDown(e: PointerEvent) {
   }
   if (thumbToFocus) thumbToFocus.focus();
 
+  if (!el.isConnected) return;
   el.setPointerCapture(e.pointerId);
+  pointer = e.pointerId;
   el.addEventListener('pointermove', onPointerMove);
-  el.addEventListener('pointerup', onPointerUp);
+  el.addEventListener('pointerup', finishDrag);
+  el.addEventListener('pointercancel', finishDrag);
+  el.addEventListener('lostpointercapture', finishDrag);
 }
 
 function onPointerMove(e: PointerEvent) {
-  if (!draggingThumb) return;
+  if (!draggingThumb || pointer !== e.pointerId) return;
   const v = valueFromPointer(e);
   if (draggingThumb === 'single') setSingleValue(v);
   else if (draggingThumb === 'min') setRangeMin(v);
   else if (draggingThumb === 'max') setRangeMax(v);
 }
 
-function onPointerUp(e: PointerEvent) {
-  el.releasePointerCapture(e.pointerId);
+function finishDrag(e?: PointerEvent) {
+  if (pointer === null || (e && pointer !== e.pointerId)) return;
+  const id = pointer;
+  pointer = null;
   el.removeEventListener('pointermove', onPointerMove);
-  el.removeEventListener('pointerup', onPointerUp);
+  el.removeEventListener('pointerup', finishDrag);
+  el.removeEventListener('pointercancel', finishDrag);
+  el.removeEventListener('lostpointercapture', finishDrag);
+  if (el.hasPointerCapture?.(id)) el.releasePointerCapture(id);
   draggingThumb = null;
   isDragging = false;
-  pdxChangeEnd(range ? { value: [rangeMin, rangeMax] } : { value: single });
+  if (e?.type === 'pointerup') pdxChangeEnd(range ? { value: [rangeMin, rangeMax] } : { value: single });
 }
+
+onMount(() => {
+  el.addEventListener('pointerdown', onPointerDown);
+  el.addEventListener('keydown', onKeydown);
+});
+onDestroy(() => {
+  el.removeEventListener('pointerdown', onPointerDown);
+  el.removeEventListener('keydown', onKeydown);
+  finishDrag();
+});
 
 // Keyboard
 function onKeydown(e: KeyboardEvent) {
@@ -301,8 +322,8 @@ function onKeydown(e: KeyboardEvent) {
     case 'ArrowLeft': case 'ArrowDown': delta = -s; break;
     case 'PageUp': delta = bigStep; break;
     case 'PageDown': delta = -bigStep; break;
-    case 'Home': delta = (min as number) - 99999; break;
-    case 'End': delta = (max as number) + 99999; break;
+    case 'Home': delta = -Infinity; break;
+    case 'End': delta = Infinity; break;
     default: return;
   }
   e.preventDefault();
@@ -327,7 +348,6 @@ function rootClass(): string {
 }
 
 // Init + sync
-let bound = false;
 $effect(() => {
   const propVal = value as number;
   const isRange = range;
@@ -343,14 +363,8 @@ $effect(() => {
   }
   syncFormVal();
 
-  requestAnimationFrame(() => {
-    if (!bound) {
-      bound = true;
-      el.addEventListener('pointerdown', onPointerDown);
-      el.addEventListener('keydown', onKeydown);
-    }
-    updateDOM();
-  });
+  const frame = requestAnimationFrame(updateDOM);
+  return () => cancelAnimationFrame(frame);
 });
 
 /** The marks `marks` asks for: every step for "step", else each `value` or `value:label` entry. */
@@ -374,7 +388,7 @@ $effect(() => {
   const isVert = (orientation as string) === 'vertical';
   const at = parseMarks(marks as string, min as number, max as number, step as number)
     .map((m) => ({ ...m, pos: percent(m.value) + '%' }));
-  requestAnimationFrame(() => {
+  const frame = requestAnimationFrame(() => {
     const container = el.querySelector('.pdx-slider-marks');
     if (!container) return;
     const nodes: HTMLElement[] = [];
@@ -397,6 +411,7 @@ $effect(() => {
     }
     container.replaceChildren(...nodes);
   });
+  return () => cancelAnimationFrame(frame);
 });
 
 const FOCUSABLE = 'input, textarea, [tabindex]:not([tabindex="-1"]), button';

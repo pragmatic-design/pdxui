@@ -1,4 +1,5 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { createDataSource } from '@pdxui/core';
 import '../../src/autocomplete/pdx-autocomplete.pdx';
 
 function create(attrs: Record<string, string> = {}) {
@@ -13,6 +14,78 @@ async function tick() { await new Promise<void>(r => queueMicrotask(() => r()));
 describe('pdx-autocomplete', () => {
     beforeEach(() => { document.body.innerHTML = ''; });
     afterEach(() => { document.body.innerHTML = ''; });
+
+    it.each(['remove', 'local', 'replace'])('changes the remote owner before debounce: %s', async mode => {
+        vi.useFakeTimers();
+        const a = createDataSource([{ id: 1, label: 'Roma' }]);
+        const b = createDataSource([{ id: 2, label: 'Rome' }]);
+        const first = vi.spyOn(a, 'setFilter');
+        const second = vi.spyOn(b, 'setFilter');
+        const el = create();
+        try {
+            Object.assign(el, { remote: true, source: a, debounce: 80 });
+            await tick();
+            const input = el.querySelector('input') as HTMLInputElement;
+            input.focus();
+            input.value = 'Ro';
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            await vi.advanceTimersByTimeAsync(40);
+            if (mode === 'local') el.remote = false;
+            else el.source = mode === 'remove' ? null : b;
+            await vi.advanceTimersByTimeAsync(40);
+            expect(first).not.toHaveBeenCalled();
+            expect(second).not.toHaveBeenCalled();
+            await vi.advanceTimersByTimeAsync(40);
+            expect(second).toHaveBeenCalledTimes(mode === 'replace' ? 1 : 0);
+        } finally {
+            el.remove();
+            a.dispose(); b.dispose();
+            vi.useRealTimers();
+        }
+    });
+
+    it.each(['replace', 'escape'])('owns its remote query when the user asks to %s', async mode => {
+        const calls: string[] = [];
+        const replies: (() => void)[] = [];
+        const make = (name: string) => createDataSource<{ id: number; label: string }>({
+            transport: { read: async req => {
+                if (!req.filter?.length) return { data: [], total: 0 };
+                calls.push(name);
+                await new Promise<void>(resolve => { replies.push(resolve); });
+                return { data: [{ id: 1, label: name }], total: 1 };
+            } },
+        });
+        const a = make('A');
+        const b = make('B');
+        const el = create();
+        Object.assign(el, { remote: true, source: a, debounce: 0 });
+        await tick();
+        const input = el.querySelector('input') as HTMLInputElement;
+        input.focus();
+        const type = (value: string) => {
+            input.value = value;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+        };
+        type('Ro');
+        await vi.waitFor(() => expect(calls).toEqual(['A']));
+        replies[0]();
+        await vi.waitFor(() => expect(input.getAttribute('aria-expanded')).toBe('true'));
+        type('Roma');
+        await vi.waitFor(() => expect(calls).toHaveLength(2));
+        if (mode === 'replace') el.source = b;
+        else input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        replies[1]();
+        await vi.waitFor(() => expect(a.isLoading()).toBe(false));
+        if (mode === 'replace') {
+            await vi.waitFor(() => expect(calls).toEqual(['A', 'A', 'B']));
+            replies[2]();
+            await vi.waitFor(() => expect(el.querySelector('[role=option]')?.textContent).toContain('B'));
+        } else {
+            expect(input.getAttribute('aria-expanded')).toBe('false');
+        }
+        a.dispose();
+        b.dispose();
+    });
 
     it('renders input with combobox role', async () => {
         const el = create({ placeholder: 'Search...' });

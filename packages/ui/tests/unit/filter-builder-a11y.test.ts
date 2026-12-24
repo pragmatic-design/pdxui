@@ -4,7 +4,7 @@
 // the value popover (.pdx-dg-filter-popover, shared with pdx-data-grid) have a role and a name;
 // Escape closes either; after Apply focus does not fall to <body>.
 
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { cleanup, tick } from './helpers';
 import '../../src/filter-builder/pdx-filter-builder.pdx';
 import '../../src/data-grid/pdx-data-grid.pdx';
@@ -174,17 +174,21 @@ describe("the data grid's header filter popover", () => {
         grid.columns = [{ field: 'name', header: 'Name' }];
         grid.data = [{ id: 1, name: 'Ada' }];
         document.body.appendChild(grid);
-        await tick(40);
+        await vi.waitFor(() => expect(grid.querySelector('.pdx-dg-filter-icon')).toBeTruthy());
         const funnel = grid.querySelector('.pdx-dg-filter-icon') as HTMLButtonElement;
         funnel.focus();
         funnel.click();
-        await tick();
+        // The grid loads its filter panel on demand. A frame can finish before the import, and a
+        // cold import on a loaded runner took more than the default second.
+        await vi.waitFor(() => expect(valuePop()).toBeTruthy(), { timeout: 5000 });
         expect(valuePop()!.getAttribute('role')).toBe('dialog');
         expect(valuePop()!.getAttribute('aria-label')).toBe('Name');
         expect(valuePop()!.contains(document.activeElement)).toBe(true);
         key(document.activeElement!, 'Escape');
         await tick();
         expect(valuePop()).toBeNull();
-        expect(document.activeElement).toBe(funnel);
+        // The funnel in the page now: a header drawn again while the panel loaded replaces the
+        // button the click was sent to, and focus goes to the one that took its place.
+        expect(document.activeElement).toBe(grid.querySelector('.pdx-dg-filter-icon'));
     });
 });

@@ -183,14 +183,17 @@ export function pragmaticTransport<T extends Record<string, unknown>>(options: P
     const idField = options.idField ?? ('id' as keyof T & string);
     const routes = options.routes ?? {};
 
-    async function readPage(request: DataRequest): Promise<DataResponse<T>> {
+    async function readPage(request: DataRequest, signal?: AbortSignal): Promise<DataResponse<T>> {
+        signal?.throwIfAborted();
         const query = pragmaticQueryString(request, options);
-        const page = await client().get<{ items?: T[]; totalCount?: number }>(`${options.query}${options.query.includes('?') ? '&' : '?'}${query}`);
+        const page = await client().get<{ items?: T[]; totalCount?: number }>(`${options.query}${options.query.includes('?') ? '&' : '?'}${query}`, { signal });
         return { data: page.items ?? [], total: typeof page.totalCount === 'number' ? page.totalCount : -1 };
     }
 
     const transport: IDataTransport<T> = {
-        read: (request) => request.all ? readAllPages(readPage, request, options.allPageSize) : readPage(request),
+        read: (request, signal) => request.all
+            ? readAllPages(page => readPage(page, signal), request, options.allPageSize)
+            : readPage(request, signal),
     };
     const { create, update, patch, destroy } = routes;
     if (create) transport.create = (item) => client().post<T>(create, item);

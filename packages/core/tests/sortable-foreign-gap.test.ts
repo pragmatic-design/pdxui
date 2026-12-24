@@ -57,9 +57,13 @@ function recordTransforms(el: HTMLElement): string[] {
 let a: ReturnType<typeof column>;
 let b: ReturnType<typeof column>;
 const disposers: (() => void)[] = [];
+const remove = vi.fn();
+const receive = vi.fn();
 
 beforeEach(() => {
     document.body.innerHTML = '';
+    remove.mockClear();
+    receive.mockClear();
     a = column(0);
     b = column(300);
     for (const col of [a, b]) {
@@ -67,8 +71,8 @@ beforeEach(() => {
             group: 'pdxui-690',
             items: () => col.rows,
             onReorder: vi.fn(),
-            onReceive: vi.fn(),
-            onRemove: vi.fn(),
+            onReceive: receive,
+            onRemove: remove,
             a11y: false,
         });
         disposers.push(s.dispose);
@@ -82,6 +86,98 @@ afterEach(() => {
 });
 
 describe('useSortable — the gap in a sibling list', () => {
+    it('reuses the row snapshot and restores the styles of every shifted card', () => {
+        a.rows[0].style.opacity = '0.8';
+        a.rows[1].style.transform = 'scale(0.9)';
+        b.rows[3].style.transition = 'opacity 100ms';
+        pointer('pointerdown', a.rows[0], 10, 20);
+        const children = vi.spyOn(a.list, 'children', 'get');
+        for (const y of [64, 130, 1, 150]) pointer('pointermove', document, 10, y);
+        const scans = children.mock.calls.length;
+        children.mockRestore();
+        pointer('pointermove', document, 310, 61);
+        pointer('pointermove', document, 310, 155);
+        pointer('pointercancel', document, 310, 155);
+        expect(a.rows[0].style.opacity).toBe('0.8');
+        expect(a.rows[1].style.transform).toBe('scale(0.9)');
+        expect(b.rows[3].style.transition).toBe('opacity 100ms');
+        expect(scans).toBe(0);
+    });
+
+    it('keeps the first crossing on a non-monotone column', () => {
+        b.rows[0].getBoundingClientRect = () => new DOMRect(300, 120, 200, 40);
+        pointer('pointerdown', a.rows[0], 10, 20);
+        pointer('pointermove', document, 310, 115);
+        pointer('pointerup', document, 310, 115);
+        expect(receive).toHaveBeenCalledWith(a.rows[0], 0, 0);
+    });
+
+    it('uses the release coordinates even if the last move was over another slot', () => {
+        pointer('pointerdown', a.rows[0], 10, 20);
+        pointer('pointermove', document, 310, 21);
+        pointer('pointerup', document, 310, 125);
+        expect(receive).toHaveBeenCalledWith(a.rows[0], 0, 3);
+    });
+
+    it('observes scroll position even when release precedes the scroll event', () => {
+        pointer('pointerdown', a.rows[0], 10, 20);
+        pointer('pointermove', document, 310, 21);
+        b.list.scrollTop = 80;
+        pointer('pointerup', document, 310, 21);
+        expect(receive).toHaveBeenCalledWith(a.rows[0], 0, 3);
+    });
+
+    it('accounts for scrolling in the target column before release', () => {
+        pointer('pointerdown', a.rows[0], 10, 20);
+        pointer('pointermove', document, 310, 21);
+        b.list.scrollTop = 80;
+        b.list.dispatchEvent(new Event('scroll'));
+        pointer('pointerup', document, 310, 21);
+        expect(receive).toHaveBeenCalledWith(a.rows[0], 0, 3);
+    });
+
+    it('positions the preview on the horizontal axis including gaps', () => {
+        const { list, rows } = column(0, 3);
+        rows.forEach((row, i) => { row.getBoundingClientRect = () => new DOMRect(i * 90, 0, 80, 40); });
+        const sortable = useSortable(() => list, {
+            items: () => rows, axis: 'horizontal', feedback: { gap: 'preview' }, onReorder: vi.fn(),
+        });
+        disposers.push(sortable.dispose);
+        pointer('pointerdown', rows[0], 10, 20);
+        pointer('pointermove', document, 240, 20);
+        expect(rows[0].style.transform).toBe('translateX(180px)');
+    });
+
+    it.each(['removed', 'inserted', 'valid'])('only transfers from a current source to a live receiver (%s)', mode => {
+        pointer('pointerdown', a.rows[0], 10, 20);
+        pointer('pointermove', document, 310, 61);
+        if (mode === 'removed') {
+            disposers.pop()!();
+            b.list.remove();
+        } else if (mode === 'inserted') {
+            const row = document.createElement('div');
+            a.rows.unshift(row);
+            a.list.prepend(row);
+        }
+        pointer('pointerup', document, 310, 61);
+        expect(remove).toHaveBeenCalledTimes(mode === 'valid' ? 1 : 0);
+        expect(receive).toHaveBeenCalledTimes(mode === 'valid' ? 1 : 0);
+        if (mode === 'valid') expect(receive).toHaveBeenCalledWith(a.rows[0], 0, 2);
+    });
+
+    it('leaves untouched source cards alone, including on cancel', () => {
+        a.rows[3].style.transform = 'scale(0.9)';
+        const untouched = recordTransforms(a.rows[3]);
+        const second = recordTransforms(a.rows[1]);
+        pointer('pointerdown', a.rows[0], 10, 20);
+        pointer('pointermove', document, 10, 75);
+        for (const y of [61, 62, 63]) pointer('pointermove', document, 310, y);
+        pointer('pointercancel', document, 310, 63);
+        expect(untouched).toEqual([]);
+        expect(a.rows[3].style.transform).toBe('scale(0.9)');
+        expect(second).toEqual([`translateY(-${ROW_H}px)`, '']);
+    });
+
     it('moving slowly inside one slot writes the shifted card once, and never back to none', () => {
         const third = recordTransforms(b.rows[2]);
         pointer('pointerdown', a.rows[0], 10, 20);

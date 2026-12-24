@@ -10,15 +10,16 @@ pnpm add -D @pdxui/cli
 
 | Import | Contents | An app that takes one export from it ships |
 |--------|----------|------|
-| `@pdxui/framework` | The API of core, ui and the router; **no component registered** | ~13 KB gzip for a `signal` |
-| `@pdxui/framework/core` | Core's API | ~2 KB for a `signal` |
-| `@pdxui/framework/router` | The router, with `<pdx-router-outlet>` and `<pdx-link>` | ~12 KB for `navigate` |
-| `@pdxui/framework/ui` | Every component registered | ~440 KB, paid only without the compiler |
+| `@pdxui/framework` | Runtime APIs and the router's outlet and link | ~20 KiB gzip for a `signal` |
+| `@pdxui/framework/core` | Core's API | ~2 KiB for a `signal` |
+| `@pdxui/framework/router` | The router, with `<pdx-router-outlet>` and `<pdx-link>` | ~19 KiB for `navigate` |
+| `@pdxui/framework/ui` | Every component registered | ~452 KiB for the full catalogue |
 | `@pdxui/framework/css` | Everything the design system styles — every component and all 13 themes — for a page that does not know which components it will render | CSS, not counted here |
 
-An app built with the `pdx()` plugin needs nothing more: the compiler imports each component its
-templates use. An app built **without** the plugin registers every component with one import in its
-entry:
+For signals without routing, import `signal` from `@pdxui/framework/core`. The root includes
+router registration in production. The `pdx()` plugin imports each UI component used by a
+template. Without the plugin, import individual component entries or register the entire
+catalogue at the application entry point.
 
 ```ts
 import '@pdxui/framework/ui';

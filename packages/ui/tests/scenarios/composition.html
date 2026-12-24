@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Text composition and late hydration</title>
+    <script type="module">
+        import { component, effect, html, signal } from '@pdxui/core';
+        import { renderToString } from '@pdxui/core/server';
+        import { installHydration } from '@pdxui/core/hydrate';
+        import '@pdxui/ui/number-input';
+
+        const committed = signal('');
+        const render = () => html`<input ::value.lazy=${committed}>`;
+        installHydration();
+        component('early-text', { render });
+        document.querySelector('main').innerHTML = renderToString(() => html`<early-text></early-text>`)
+            .replaceAll('early-text', 'late-text');
+        document.addEventListener('hydrate-text', () => component('late-text', { render }), { once: true });
+        let work = 0;
+        effect(() => {
+            const value = committed();
+            if (value) {
+                document.querySelector('#work').textContent = String(++work);
+                if (location.search === '?actions') {
+                    const post = action => fetch('/actions/' + action, { method: 'POST', body: value });
+                    void post('validate');
+                    if (value.trim()) {
+                        void post('search');
+                        void post('save');
+                    }
+                }
+            }
+            document.querySelector('#confirmed').textContent = value;
+        });
+        let commits = 0;
+        document.querySelector('pdx-number-input').addEventListener('change', () => {
+            document.querySelector('#commits').textContent = String(++commits);
+        });
+        document.documentElement.setAttribute('data-pdx-ready', '');
+    </script>
+</head>
+<body>
+    <main></main><output id="work">0</output><output id="confirmed"></output>
+    <pdx-number-input locale="it-IT" precision="2" step="0.01"></pdx-number-input>
+    <output id="commits">0</output>
+</body>
+</html>

@@ -38,41 +38,19 @@
 //
 // The fields are built by form-template-fields.ts, in a frame after each schema or form, into the
 // content box; their containers' parts are on those elements (#1284).
-import { effect, createFormFromSchema, evaluateVisibility, formField, formFieldNames, generatedId } from '@pdxui/core';
+import type { FormInternals } from '@pdxui/core';
+import { collectDisposers, FORM_INTERNALS, effect, createFormFromSchema, evaluateVisibility, formField, formFieldNames, generatedId } from '@pdxui/core';
 import type { Form, FormSchema, FormFieldSchema, FormSectionSchema } from '@pdxui/core';
 import { createFieldElement } from './form-template-fields';
 import './form-template-strings';
-// Self-contained: a schema can render ANY field control, so register the full form graph here (the
-// structural wrappers + every control getFieldTypeTag() can return). Makes @pdxui/ui/form-template
-// — and everything composing it (edit-drawer, entity-grid, auto-form) — work outside the barrel.
+// The shared implementation includes text and select. Public entries add the
+// remaining controls before registering this component (full.ts).
 import '../form/pdx-form.pdx';
 import '../form-field/pdx-form-field.pdx';
 import '../form-actions/pdx-form-actions.pdx';
-import '../field-group/pdx-field-group.pdx';
-import '../field-list/pdx-field-list.pdx';
+// Nested groups and lists use native wrappers and form.css, not the standalone editors.
 import '../input/pdx-input.pdx';
-import '../textarea/pdx-textarea.pdx';
-import '../password-input/pdx-password-input.pdx';
-import '../search-input/pdx-search-input.pdx';
-import '../masked-input/pdx-masked-input.pdx';
-import '../number-input/pdx-number-input.pdx';
-import '../date-picker/pdx-date-picker.pdx';
 import '../select/pdx-select.pdx';
-import '../autocomplete/pdx-autocomplete.pdx';
-import '../checkbox/pdx-checkbox.pdx';
-import '../checkbox-group/pdx-checkbox-group.pdx';
-import '../radio/pdx-radio.pdx';
-import '../radio-group/pdx-radio-group.pdx';
-import '../switch-toggle/pdx-switch.pdx';
-import '../toggle/pdx-toggle.pdx';
-import '../segmented/pdx-segmented.pdx';
-import '../slider/pdx-slider.pdx';
-import '../rating/pdx-rating.pdx';
-import '../color-picker/pdx-color-picker.pdx';
-import '../file-upload/pdx-file-upload.pdx';
-import '../tag-input/pdx-tag-input.pdx';
-import '../otp-input/pdx-otp-input.pdx';
-import '../wizard/pdx-wizard.pdx';
 // This component's styles live in form.css — written where the
 // container is rather than where the component is. Imported explicitly so they travel anyway.
 import '@pdxui/design/components/form.css';
@@ -113,7 +91,7 @@ $effect(() => {
   const provided = form as Form<Record<string, unknown>> | null;
   const s = schema as FormSchema | null;
   const created = provided ? null : (s ? createFormFromSchema(s) : null);
-  currentForm = provided ?? created;
+  currentForm = s ? provided ?? created : null;
   // Cleanup (on re-run and on destroy): ONLY the form we created is disposed.
   return () => { created?.dispose(); };
 });
@@ -123,7 +101,8 @@ function isFieldVisible(field: FormFieldSchema): boolean {
   if (!field.visibleWhen) return true;
   const f = currentForm;
   if (!f) return true;
-  return evaluateVisibility(field.visibleWhen, f.getValues());
+  const path = field.visibleWhen.field;
+  return evaluateVisibility(field.visibleWhen, { [path]: formField(f, path)?.value() });
 }
 
 // Get layout style — supports per-section override
@@ -212,21 +191,22 @@ async function stepValid(index: number): Promise<boolean> {
   const f = currentForm;
   if (!group || !f) return true;
   const paths = stepLeafPaths(group.fields, f);
-  // Touch step fields so their errors become visible.
-  for (const p of paths) formField(f, p)?.onBlur();
-  // Await validation so ASYNC validators resolve before we read errors — reading
-  // field.error() synchronously right after onBlur would miss them.
+  const internals = (f as { [FORM_INTERNALS]?: FormInternals })[FORM_INTERNALS];
+  if (internals?.validateFields) return internals.validateFields(paths);
   await f.validate();
   return !paths.some(p => !!formField(f, p)?.error());
 }
 
 // Move the wizard to `target`, through the gate: forward only once the current step is valid.
 // False when it did not move — an error on the step, or a step the wizard cannot reach.
+let navigation = 0;
 async function moveTo(target: number): Promise<boolean> {
   const w = wizardEl;
   if (!w) return false;
+  const attempt = ++navigation;
   const from = w.value;
   if (target > from && !(await stepValid(from))) return false;
+  if (navigation !== attempt || w !== wizardEl || w.value !== from) return false;
   allowed = target;
   const moved = w.goTo(target);
   allowed = -1;
@@ -239,7 +219,8 @@ async function moveTo(target: number): Promise<boolean> {
  */
 function onBeforeChange(e: Event): void {
   const { value, previous } = (e as CustomEvent<{ value: number; previous: number }>).detail;
-  if (value <= previous || value === allowed) return;
+  if (value <= previous) { navigation++; return; }
+  if (value === allowed) return;
   e.preventDefault();
   void moveTo(value);
 }
@@ -247,7 +228,8 @@ function onBeforeChange(e: Event): void {
 /** The last step's button: its step validated, the form submits as a form does. */
 async function onComplete(): Promise<void> {
   const w = wizardEl;
-  if (!w || !(await stepValid(w.value))) return;
+  const attempt = ++navigation;
+  if (!w || !(await stepValid(w.value)) || attempt !== navigation || w !== wizardEl) return;
   el.querySelector('form')?.requestSubmit();
 }
 
@@ -272,23 +254,29 @@ function goTo(n: number) {
 }
 
 // ─── Imperative rendering ────────────────────────────────
-const disposeVisibility: (() => void)[] = [];
+
 
 $effect(() => {
   const s = schema as FormSchema | null;
   const f = currentForm;
-  if (!s || !f) return;
+  let release: (() => void) | undefined;
+  const frame = requestAnimationFrame(() => {
+    [, release] = collectDisposers(renderFields);
+  });
+  return () => {
+    navigation++;
+    wizardEl = null;
+    cancelAnimationFrame(frame);
+    release?.();
+  };
 
-  // Cleanup previous visibility effects
-  for (const d of disposeVisibility) d();
-  disposeVisibility.length = 0;
-
-  requestAnimationFrame(() => {
+  function renderFields() {
     const container = el.querySelector('.pdx-form-template-content');
     if (!container) return;
 
     // Clear previous content
     container.innerHTML = '';
+    if (!s || !f) return;
 
     const groups = getFieldsBySection();
 
@@ -379,17 +367,16 @@ $effect(() => {
 
         // Reactive visibility
         if (field.visibleWhen) {
-          const dispose = effect(() => {
+          effect(() => {
             const visible = isFieldVisible(field);
             fieldWrapper.hidden = !visible;
             fieldWrapper.style.display = visible ? '' : 'none';
           });
-          disposeVisibility.push(dispose);
         }
       }
     }
 
-  });
+  }
 });
 
 // The inner pdx-form's submit stays on it (#138): the template dispatches it again from its

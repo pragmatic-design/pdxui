@@ -174,6 +174,13 @@ async function reachableNamespaces(page: Page): Promise<Set<string>> {
     await expect(page.locator('[data-test="create-dialog"] .pdx-dialog-panel')).toBeVisible();
     for (const tag of await tagsRendered(page)) tags.add(tag.replace(/^pdx-/, ''));
 
+    // A row's editor is now mounted only after its Open command.
+    await page.goto('/tickets');
+    await page.locator('[data-test="grid"] [role="row"]').filter({ has: page.locator('[role="gridcell"]') })
+        .first().getByRole('button', { name: /open/i }).click();
+    await expect(page.getByRole('dialog', { name: 'Edit' })).toBeVisible();
+    for (const tag of await tagsRendered(page)) tags.add(tag.replace(/^pdx-/, ''));
+
     return new Set([...tags].filter(tag => !OWN.has(tag)).map(tag => NAMESPACE_OF[tag] ?? tag));
 }
 

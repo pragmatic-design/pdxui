@@ -7,7 +7,21 @@ import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { collectRuns, runsTitle, jfbInvocations, jfbCommands, SUB_MS_BENCHMARKS, SUB_MS_COUNT } from './runs.mjs';
-import { finishComparison } from './run.mjs';
+import { finishComparison, checkCsp } from './run.mjs';
+
+test('the keyed app ships no inline styles under the benchmark CSP', () => {
+    const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
+    assert.doesNotMatch(html, /<style\b|\sstyle\s*=/i);
+});
+
+test('the CSP check requires a PDX run and rejects a reported failure even on exit zero', () => {
+    const pass = 'checking keyed/pdx\n';
+    assert.doesNotThrow(() => checkCsp({ status: 0, stdout: pass }));
+    for (const stdout of ['', 'checking keyed/vue', pass + 'Error in isKeyed', pass + 'CSP test failed for pdx']) {
+        assert.throws(() => checkCsp({ status: 0, stdout }));
+    }
+    assert.throws(() => checkCsp({ status: 1, stdout: pass }));
+});
 
 test('a failed local selection check still leaves the JFB report and fails the command', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'jfb-report-'));

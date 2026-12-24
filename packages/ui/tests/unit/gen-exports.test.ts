@@ -15,6 +15,17 @@ import { computeExports } from '../../scripts/gen-exports.mjs';
 const mod = (path: string, tagName: string) => ({ path, declarations: [{ tagName }] });
 
 describe('gen-exports adds what the manifest has and the exports map does not', () => {
+    it('keeps form declarations and both registrations stable across regeneration', () => {
+        const manifest = [mod('src/auto-form/pdx-auto-form.pdx', 'pdx-auto-form')];
+        const first = computeExports({}, manifest).exports;
+        const second = computeExports(first, manifest);
+        expect(second.collisions).toEqual([]);
+        expect(second.exports).toEqual(first);
+        expect(first['./auto-form'].development).toBe('./src/auto-form/full.ts');
+        expect(first['./auto-form'].types).toBe('./dist/auto-form/pdx-auto-form.d.ts');
+        expect(first['./auto-form/basic'].import).toBe('./dist/auto-form/pdx-auto-form.js');
+    });
+
     it('adds an entry for a component no export points at', () => {
         const { exports, added } = computeExports(
             { './button': { development: './src/button/pdx-button.ts' } },
