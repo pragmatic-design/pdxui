@@ -11,16 +11,7 @@
 // This file measures the choice — which chunks, and which deliberately not. The effect on the
 // browser is `packages/showcase/tests/first-paint-waves.spec.ts`, which counts the waves.
 import { describe, it, expect } from 'vitest';
-import { routePreloadFiles, insertRouteHints, preloadedFiles, preloadTags, pageTags, type BundleChunk, type ScannedRoute } from '../src/plugin-utils';
-
-it('puts matched hints after metadata and before the first active stylesheet', () => {
-    const prefix = '<head><meta charset="utf-8"><!-- <link rel=stylesheet> -->'
-        + '<script>const text = "<link rel=stylesheet>"</script><link rel=preload as=style>';
-    const tail = '<link href="entry.css" rel="StyleSheet"></head>';
-    const hints = "<script>const pattern = '$&'</script>";
-    expect(insertRouteHints(prefix + tail, hints)).toBe(prefix + hints + '\n' + tail);
-    expect(insertRouteHints(prefix + '</head>', hints)).toBe(prefix + hints + '\n</head>');
-});
+import { routePreloadFiles, preloadedFiles, preloadTags, pageTags, type BundleChunk, type ScannedRoute } from '../src/plugin-utils';
 
 const route = (path: string, file: string): ScannedRoute => ({ path, file, tag: `pdx-${path.slice(1) || 'home'}` });
 

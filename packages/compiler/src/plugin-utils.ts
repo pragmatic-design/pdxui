@@ -426,16 +426,6 @@ export function preloadTags(files: string[], base: string, named = new Set<strin
         : `<link rel="modulepreload" crossorigin href="${prefix}${f}">`).join('\n');
 }
 
-/** A classic inline script waits for all preceding stylesheets, even ones still downloading. */
-export function insertRouteHints(html: string, script: string): string {
-    for (const { start, attrs } of headLinks(html)) {
-        if (attrs.get('rel')?.toLowerCase().split(/\s+/).includes('stylesheet')) {
-            return html.slice(0, start) + script + '\n' + html.slice(start);
-        }
-    }
-    return html.replace('</head>', () => script + '\n</head>');
-}
-
 /** Files already hinted by the app or Vite. A fetch preload is not a module or style hint. */
 export function preloadedFiles(html: string, base: string): Set<string> {
     const prefix = base.endsWith('/') ? base : base + '/';

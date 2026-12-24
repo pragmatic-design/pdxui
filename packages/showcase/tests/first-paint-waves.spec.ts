@@ -348,13 +348,18 @@ test('a cold first screen fetches its JavaScript in two waves, not three', async
         .toBeLessThanOrEqual(2);
 });
 
-test('the landing route\'s stylesheets start with the entry, not after it', async ({ page }) => {
+test('the landing route\'s stylesheets do not wait for the entry', async ({ page }) => {
     // Vite's dynamic-import helper waits for a chunk's CSS before the import resolves, so the first
     // page cannot mount until its stylesheets are in. Found only once the entry has run, they start a
     // round trip after it — and on slow 4G the first page was ready only when they arrived
-    // (`first-paint.spec.ts`). Announced in the HTML, they start beside the entry.
+    // (`first-paint.spec.ts`). Announced by the HTML's own script, they start when the page's
+    // stylesheet is in, which is what holds that script; beside it they took its bandwidth and the
+    // first paint came later (the numbers are at the script's place in the compiler's plugin).
+    // So the entry is held four times as long as the rest: a stylesheet that starts before it
+    // arrives was not found by running it.
     await page.route(/\.(js|css)(\?|$)/, async (route) => {
-        await new Promise((r) => setTimeout(r, LATENCY_MS));
+        const entry = /\/index-[^/]+\.js(\?|$)/.test(route.request().url());
+        await new Promise((r) => setTimeout(r, entry ? LATENCY_MS * 4 : LATENCY_MS));
         await route.fallback();
     });
     await page.goto('/', { waitUntil: 'networkidle' });

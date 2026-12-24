@@ -46,7 +46,7 @@ import type { SourceMapJSON } from './compiler/sourcemap';
 import { PluginRunner } from './plugin-system';
 import type { CompilerPlugin } from './plugin-system';
 import { landingPreloadScript, scriptHash } from './landing-preload';
-import { discoverPragmaticAliases, scanForStores, scanForRoutes, scanRouteFile, isScannedFile, injectStoreImports, injectComponentImports, routePreloadFiles, insertRouteHints, preloadedFiles, preloadTags, pageTags, isRouterSeam, injectAfterHeadOpen, shortPath, type BundleChunk } from './plugin-utils';
+import { discoverPragmaticAliases, scanForStores, scanForRoutes, scanRouteFile, isScannedFile, injectStoreImports, injectComponentImports, routePreloadFiles, preloadedFiles, preloadTags, pageTags, isRouterSeam, injectAfterHeadOpen, shortPath, type BundleChunk } from './plugin-utils';
 import { generateRouteTable, routerSeamModule, devRouteTableModule, buildSpecifier, devSpecifier, ROUTE_TABLE_ID } from './route-table';
 import { generateLoaderModule, LOADER_MODULE_PREFIX } from './loader-module';
 import { writeRouteTypes, ROUTE_TYPES_FILE } from './route-types';
@@ -577,17 +577,20 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
                 // generated page, which names its route's files itself (`routePreloads` below).
                 const script = hydrate ? '' : landingPreloadScript(ctx.bundle, scannedRoutes, new Set([...named, ...landing]), viteBase);
                 if (script && !html.includes(script)) {
-                    // With static landing hints, at the end of the head after the entry's script: the browser has asked for the
+                    // At the end of the head, after the entry's script: the browser has asked for the
                     // entry before the route's files queue up beside it. Measured on the showcase, slow
                     // 4G, cold: /tickets 2240 → 2064 ms on HTTP/2 and 3452 → 3368 on HTTP/1.1, /customers
                     // 2116 → 1932 and 3020 → 2904; `/` unchanged on HTTP/2, +20 ms on HTTP/1.1 for the
                     // ~10 KB of table the page carries.
+                    // And after the page's stylesheet, which holds a classic inline script until it is
+                    // in. Before it the route's files shared its bandwidth and the first paint, which
+                    // waits for it, came later: 828 ms against 484 on `/` over HTTP/1.1, and 740 to
+                    // 1500 ms against 470 to 500 over HTTP/2 on the four routes `first-paint-http2.spec.ts`
+                    // times, whose LCP was 1956, 1400 and 1848 ms here against 2084, 1644 and 1944 there
+                    // (`/`: 1040 against 980). Over HTTP/1.1 the LCP is 64 to 104 ms later for it.
                     // A function, not a string: in a replacement string `$'` is the text after the match,
                     // and the script's regex holds `')$')` — the page's rest went inside the script.
-                    const tag = `<script>${script}</script>`;
-                    html = preloadRoutes === 'matched'
-                        ? insertRouteHints(html, tag)
-                        : html.replace('</head>', () => tag + '\n</head>');
+                    html = html.replace('</head>', () => `<script>${script}</script>\n</head>`);
                     viteLogger?.info(`[pdx] the landing route's preload is an inline script; a CSP allows it with script-src ${scriptHash(script)}`);
                 }
                 // A generated page is its own route's first screen (#160): `pdx build --ssg` swaps these
