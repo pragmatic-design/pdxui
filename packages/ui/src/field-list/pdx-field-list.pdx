@@ -315,7 +315,7 @@ $effect(() => {
   const isDialogOpen = dialogOpen;
   const editIdx = editingIndex;
 
-  requestAnimationFrame(() => {
+  const frame = requestAnimationFrame(() => {
     el.innerHTML = '';
 
     const wrapper = document.createElement('div');
@@ -483,6 +483,7 @@ $effect(() => {
 
     el.appendChild(wrapper);
   });
+  return () => cancelAnimationFrame(frame);
 });
 
 /** The list's add button, labelled `label`. */

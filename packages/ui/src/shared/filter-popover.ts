@@ -9,7 +9,7 @@ import { onPressOutside } from './press-outside';
 import { createLazy, loadTag, type LazyControl, type LazyTag } from './lazy-tags';
 import { onControlValue } from './model-event';
 // The field's description and its operators, which a filter row reads too.
-import { getOpLabel, getFieldOperators, type FilterFieldInfo, type OperatorOption } from './filter-fields';
+import { filterInputTag, hasFilterList, getOpLabel, getFieldOperators, type FilterFieldInfo, type OperatorOption } from './filter-fields';
 // The DOM it builds draws with the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
 import '@pdxui/design/surfaces/inputs.css';
 
@@ -45,6 +45,8 @@ export interface FilterPopoverOptions {
     /** Where focus returns on Escape, and after Apply/Clear when the caller did not move it. Default:
      *  the anchor when it is an element, else what had focus at open. */
     opener?: FilterPopoverOpener;
+    /** The grid can cancel a pending opening while a control is loading. */
+    current?: () => boolean;
 }
 
 /** The first control a keyboard user can reach inside `root`. */
@@ -130,15 +132,9 @@ function buildConditionRow(
 
     // Factory for a value input of the right kind for this column type.
     const mkInput = (placeholder: () => string): LazyControl => {
-        let el: LazyControl;
-        if (colType === 'number' || colType === 'currency') {
-            el = createLazy<LazyControl>('pdx-number-input');
-            el.controls = 'none';
-        } else if (colType === 'date') {
-            el = createLazy<LazyControl>('pdx-date-picker');
-        } else {
-            el = createLazy<LazyControl>('pdx-input');
-        }
+        const tag = filterInputTag(colType);
+        const el = createLazy<LazyControl>(tag);
+        if (tag === 'pdx-number-input') el.controls = 'none';
         el.size = 'sm';
         uiAttr(el, 'placeholder', placeholder);
         el.style.flex = '1';
@@ -237,7 +233,7 @@ export function buildFilterPopoverContent(
     // Enum/lookup filter — checkbox list (static options), searchable select (server-side optionsSource),
     // or set/excel checklist. buildEnumContent routes between them; it must run whenever ANY of these is
     // configured, not only for static `options` (otherwise an optionsSource-only field falls back to a text box).
-    if ((field.options && field.options.length > 0) || field.optionsSource || field.setFilter) {
+    if (hasFilterList(field)) {
         buildEnumContent(container, field, state, callbacks);
         return;
     }
@@ -510,9 +506,6 @@ export function closeFilterPopover(): void {
     if (_detach) { _detach(); _detach = null; }
 }
 
-/** The controls a condition is edited with, loaded on first use (lazy-tags.ts). */
-const CONTROLS: readonly LazyTag[] = ['pdx-select', 'pdx-input', 'pdx-number-input', 'pdx-date-picker'];
-
 /**
  * Open a filter popover anchored to an element.
  *
@@ -520,13 +513,13 @@ const CONTROLS: readonly LazyTag[] = ['pdx-select', 'pdx-input', 'pdx-number-inp
  * measured width, and controls that have not been upgraded yet measure nothing: opened before
  * them, it would sit tens of pixels off the funnel and grow under the pointer.
  */
-export function openFilterPopoverFor(
+export async function openFilterPopoverFor(
     field: FilterFieldInfo,
     state: FilterConditionState,
     anchorEl: HTMLElement | { getBoundingClientRect: () => DOMRect },
     callbacks: FilterPopoverCallbacks,
     options: FilterPopoverOptions = {},
-): void {
+): Promise<void> {
     closeFilterPopover();
     const opening = _opening;
 
@@ -560,11 +553,23 @@ export function openFilterPopoverFor(
         window.removeEventListener('scroll', onScroll, true);
     };
 
-    const missing = CONTROLS.filter((tag) => !customElements.get(tag));
-    if (missing.length === 0) { show(popover, field, state, anchorEl, callbacks, options); return; }
-    void Promise.all(missing.map(loadTag)).then(() => {
-        if (opening === _opening) show(popover, field, state, anchorEl, callbacks, options);
-    });
+    const controls: LazyTag[] = hasFilterList(field) ? [] : ['pdx-select', filterInputTag(field.type)];
+    const missing = controls.filter((tag) => !customElements.get(tag));
+    if (missing.length) {
+        try {
+            await Promise.all(missing.map(loadTag));
+        } catch (error) {
+            if (opening !== _opening) return;
+            closeFilterPopover();
+            if (anchorEl instanceof HTMLElement && (options.current?.() ?? true)) {
+                anchorEl.dispatchEvent(new CustomEvent('pdx-load-error', { bubbles: true, composed: true, detail: { error } }));
+            }
+            return;
+        }
+    }
+    if (opening !== _opening) return;
+    if (options.current && !options.current()) { closeFilterPopover(); return; }
+    show(popover, field, state, anchorEl, callbacks, options);
 }
 
 /** Build the popover's content, put it in the page and place it under its anchor. */

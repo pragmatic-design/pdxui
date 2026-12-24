@@ -51,8 +51,11 @@ for (const [key, target] of Object.entries(pkg.exports)) {
     const dev = typeof target === 'string' ? target : target.development;
     if (dev?.endsWith('.pdx')) {
         const path = dev.replace(/^\.\//, '');
+        // A schema component's `/basic` entry is the compiler's subset: the tag is credited to the
+        // public entry beside it, which is what a page without the compiler loads.
+        const full = key.endsWith('/basic') && pkg.exports[key.slice(0, -'/basic'.length)] ? key.slice(0, -'/basic'.length) : key;
         for (const d of cem.modules.find((m) => m.path === path)?.declarations ?? []) {
-            if (d.tagName && !owner.has(d.tagName)) owner.set(d.tagName, { subpath: key, file: join(UI, path) });
+            if (d.tagName && !owner.has(d.tagName)) owner.set(d.tagName, { subpath: full, file: join(UI, path) });
         }
         continue;
     }

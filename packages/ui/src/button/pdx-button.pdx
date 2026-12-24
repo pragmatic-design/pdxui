@@ -3,7 +3,7 @@
        icon-only button would be read "button". `pdx-button`, the root's class for every variant, keeps
        it under the design system's reset of a host's bare element rules; the variant is the host's
        attribute. -->
-  <button data-part="root" class="pdx-button" data-pdx-busy="own" :type="type" :disabled="isDisabled()" :aria-busy="isBusy() ? 'true' : null" :aria-label="ariaLabel || null" :aria-labelledby="ariaLabelledby || null" @click="onClick($event)"><slot></slot>@if (label) {<span data-part="label">{{ label }}</span>}</button>
+  <button data-part="root" class="pdx-button" data-pdx-busy="own" :type="type" :size="size === 'md' ? null : size" :full="full ? '' : null" :disabled="isDisabled()" :aria-busy="isBusy() ? 'true' : null" :aria-label="ariaLabel || null" :aria-labelledby="ariaLabelledby || null" @click="onClick($event)"><slot></slot>@if (label) {<span data-part="label">{{ label }}</span>}</button>
 </template>
 
 <script>
@@ -113,22 +113,6 @@ function onClick(e) {
   }
   runAction();
 }
-
-// A size other than md and `full` are the inner button's attributes too, which the native button styles
-// key by: written a frame after they change, as the TypeScript version wrote them, so a mount does not
-// pay for two bindings no first paint needs.
-$effect(() => {
-  const s = size;
-  const f = full;
-  requestAnimationFrame(() => {
-    const btn = el.querySelector('button');
-    if (!btn) return;
-    if (s !== 'md') btn.setAttribute('size', s);
-    else btn.removeAttribute('size');
-    if (f) btn.setAttribute('full', '');
-    else btn.removeAttribute('full');
-  });
-});
 
 // An icon-only button with no name renders fine and is announced "button": nothing else would say so.
 // Once, after the first frame, when the slot is projected. In development only: a production bundle

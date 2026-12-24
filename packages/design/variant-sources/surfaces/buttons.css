@@ -129,6 +129,9 @@
     :scope > :is(button, a, [role="button"])[data-part="root"] {
         background: transparent;
         color: var(--pdx-color-muted);
+        /* A transparent button takes its new surface immediately on a scheme switch.
+           Fading the old text colour across it briefly loses contrast. */
+        transition-property: background, border-color, box-shadow;
 
         &:hover { background: var(--pdx-color-inset); color: var(--pdx-color-text); }
         &:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); }

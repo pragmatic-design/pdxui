@@ -12,7 +12,7 @@ import '../../src/dropdown-menu/pdx-dropdown-menu.pdx';
 import '../../src/menu/pdx-menu.pdx';
 import '../../src/context-menu/pdx-context-menu.pdx';
 import '../../src/menubar/pdx-menubar.pdx';
-import '../../src/inline-edit/pdx-inline-edit.pdx';
+import '../../src/inline-edit/full';
 
 type Host = HTMLElement & Record<string, (...args: unknown[]) => void>;
 

@@ -71,7 +71,7 @@ const DONE: Row[] = [
     },
     {
         tag: 'pdx-auto-form', models: [], states: [], parts: ['root', 'actions', 'reset', 'submit'],
-        events: ['pdx-submit'],
+        events: ['pdx-submit', 'pdx-submit-error'],
     },
     // Its wizard layout is a pdx-wizard (A6), not a stepper of its own.
     {

@@ -84,12 +84,13 @@ $effect(() => {
   void columnWidth;
   const gapVal = gap as string;
   // The host carries no class (#290): masonry.css draws the columns on the tag.
-  requestAnimationFrame(() => {
+  const frame = requestAnimationFrame(() => {
     // Gap as row-gap via CSS variable
     el.style.setProperty('--pdx-masonry-gap', gapVal);
     // One read of `columns` per update, so a value that warns warns once.
     syncObserver(updateColumns());
   });
+  return () => cancelAnimationFrame(frame);
 });
 
 // Disconnected on destroy, or it stays active forever.

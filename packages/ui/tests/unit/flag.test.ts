@@ -17,7 +17,7 @@ function spyLoads(...regions: string[]) {
         const real = FLAG_LOADERS[r];
         return vi.spyOn(FLAG_LOADERS, r).mockImplementation(() => { const p = real(); loads.push(p); return p; });
     });
-    return { spies, settled: async () => { await Promise.all(loads); await tick(); } };
+    return { spies, settled: async () => { await vi.dynamicImportSettled(); await Promise.all(loads); await tick(); } };
 }
 
 function flag(attrs: Record<string, string>): HTMLElement {

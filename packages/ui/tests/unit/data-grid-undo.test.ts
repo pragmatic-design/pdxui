@@ -68,6 +68,26 @@ const dirty = (el: HTMLElement) =>
 
 beforeEach(cleanup);
 
+it('keeps the active editor and draft across a server patch on another record', async () => {
+    const { el, source } = await mountGrid('cell', true);
+    cell(el, 1, 'name').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    const editor = () => el.querySelector<HTMLInputElement>('.pdx-dg-cell-editing input');
+    await vi.waitFor(() => expect(editor()).toBeTruthy());
+    const input = editor()!;
+    input.value = 'draft';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.setSelectionRange(1, 3);
+    source.applyServerChange({ type: 'updated', item: { ...ROWS[1], name: 'new' } });
+    await vi.waitFor(() => expect(text(el, 2, 'name')).toBe('new'));
+    expect(editor()).toBe(input);
+    expect(input.value).toBe('draft');
+    expect(input.selectionStart).toBe(1);
+    expect(input.selectionEnd).toBe(3);
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await vi.waitFor(() => expect(text(el, 1, 'name')).toBe('Alice'));
+    expect(text(el, 2, 'name')).toBe('new');
+});
+
 describe('undo and redo in batch mode', () => {
     it('Ctrl+Z twice takes back two of three edits, Ctrl+Y applies one again', async () => {
         const { el } = await mountGrid('batch');

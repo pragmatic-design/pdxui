@@ -48,7 +48,7 @@
  * @capability sortable - A column declared `sortable` sorts on its header; the header carries `aria-sort`.
  * @capability filterable - The rows filter, with `filterable`: by column, in a row, a popover or the toolbar (`filter-mode`).
  * @capability selectable - Rows are checked, one or many, with `selection="single"` or `"multiple"`.
- * @capability editable - Cells or rows are edited in place or in a dialog, with `editable` and `edit-mode`.
+ * @capability editable - Edit cells and rows with `editable` and `edit-mode` on a non-virtual grid. Use an external editor with `virtual-scroll`.
  */
 // pdx-data-grid — Enterprise data grid component.
 // Architecture: shell component that delegates to focused sub-modules.
@@ -104,8 +104,7 @@ import iconInbox from '../icon/pragmatic/inbox';
 import '../button/pdx-button.pdx';
 // The editors, the filter controls and the edit dialog are created only when someone edits or
 // filters: they load then (shared/lazy-tags.ts), or when the browser is idle in a grid that can.
-import { prefetchTags } from '../shared/lazy-tags';
-import { prefetchGridParts, columnMenuPart, filterPopoverPart } from './grid-parts';
+import { prefetchGridParts, openPanel, cancelPanel, columnMenuPart, filterPopoverPart } from './grid-parts';
 import '../pagination/pdx-pagination.pdx';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
@@ -246,6 +245,7 @@ function warnTreeAndGroupBy(el: Element): void {
 /** Fill the parent's height (flex) instead of growing with content. The page no longer
  *  scrolls — only the grid body scrolls (virtualized). Pair with virtual-scroll for large sets. */
 @prop fillHeight: boolean = false;
+/** Edit body cells on a non-virtual grid. With virtual-scroll, open a separate form on row click. */
 @prop editable: boolean = false;
 @prop editMode: string = 'cell';
 /** The grid's accessible name (its aria-label). */
@@ -522,6 +522,7 @@ function retryLoad(): void {
   void gc.grid?.source.refresh();
 }
 let gridEffect: Dispose | null = null;
+let warnedVirtualEdit = false;
 let virtualState: (VirtualScrollState & { updateRows(): void }) | null = null;
 let cachedDS: DataSource<Record<string, unknown>> | null = null;
 let cachedIdField = '';
@@ -1012,6 +1013,10 @@ function buildGrid(): void {
   virtualState = null;
   // In cards the rows are drawn plainly: a card's height varies, and the virtualizer needs one.
   if (virtualScroll && !cardsNow) {
+    if (DEV && editable && !warnedVirtualEdit) {
+      warnedVirtualEdit = true;
+      console.warn('[pdx-data-grid] editable cannot open inline editors on recycled rows. Remove virtual-scroll or open a separate form on row click.');
+    }
     const g = gc.grid;
     virtualState = setupVirtualScroll(
       gc, bodyEl,
@@ -1091,13 +1096,14 @@ function buildGrid(): void {
   let lastCols: AnyColumn[] = [];
   // The frame scheduled for the runs since the last one drew, with what the latest run read.
   let pendingFrame: {
-    leastWidthsOnly: boolean; body: boolean; reuse: boolean; newRows: Record<string, unknown>[]; newCols: AnyColumn[];
+    leastWidthsOnly: boolean; body: boolean; reuse: boolean; preserveEditor: boolean; newRows: Record<string, unknown>[]; newCols: AnyColumn[];
     newGroups: unknown; newLoading: boolean; newError: Error | null;
   } | null = null;
   joinPendingFrame = () => {
     if (!pendingFrame) return false;
     pendingFrame.body = true;
     pendingFrame.reuse = false;
+    pendingFrame.preserveEditor = false;
     pendingFrame.leastWidthsOnly = false;
     return true;
   };
@@ -1144,6 +1150,9 @@ function buildGrid(): void {
     const bodyChanged = lastBodyReads === null || !leastWidthsOnly && (!sameBodyColumns(lastCols, newCols)
       || bodyReads.length !== lastBodyReads.length || !bodyReads.every((v, i) => Object.is(v, lastBodyReads![i])));
     // Only plain text has no per-row closures, computed styles or snippet ownership.
+    const preserveEditor = !!gc.editingCell && !gc.isExpandable() && !gc.tree && !newGroups?.length
+      && lastBodyReads !== null && !lastBodyReads[3]
+      && sameBodyColumns(lastCols, newCols) && strings === lastBodyReads[0] && locale === lastBodyReads[1];
     const rowsOnly = !cell && !rowClass && !editable && !gc.isExpandable()
       && newCols.every(c => c.type === 'text' && !c.def.cell && !c.def.format && !c.def.compute && !c.def.cellClass && !c.def.command)
       && g.source === cachedDS && !gc.tree && !newGroups?.length && lastBodyReads !== null
@@ -1160,6 +1169,7 @@ function buildGrid(): void {
       leastWidthsOnly: leastWidthsOnly && (prev?.leastWidthsOnly ?? true),
       body: bodyChanged || !!prev?.body,
       reuse: rowsOnly && (prev?.reuse ?? true),
+      preserveEditor: preserveEditor && (prev?.preserveEditor ?? true),
       newRows, newCols, newGroups, newLoading, newError,
     };
     if (prev) return;
@@ -1200,7 +1210,7 @@ function buildGrid(): void {
           bodyEl!.innerHTML = '';
           renderGroupedRows(gc, bodyEl!, newGroups as any, newCols, renderRows);
         } else {
-          renderRows(gc, bodyEl!, newRows, newCols, false, frame.reuse);
+          renderRows(gc, bodyEl!, newRows, newCols, false, frame.reuse, frame.preserveEditor);
         }
       } else {
         if (frame.reuse) virtualState.updateRows();
@@ -1367,13 +1377,7 @@ $effect(() => {
       host.appendChild(rootEl);
     }
     buildGrid();
-    // A grid that edits or filters will create its editors: have them before the
-    // first double-click or filter asks, without holding up the first screen.
-    if (editable || resolveFilterMode() !== 'none') {
-      prefetchTags(['pdx-input', 'pdx-number-input', 'pdx-select', 'pdx-date-picker', 'pdx-form-field', 'pdx-dialog']);
-    }
-    // And the parts its chrome opens on a click, chunks of their own (#1975).
-    prefetchGridParts(gc);
+    prefetchGridParts(gc, host);
     if (!isReady) {
       isReady = true;
       resolveReady();
@@ -1394,25 +1398,25 @@ function grid() { return gc.grid; }
 function whenReady(): Promise<void> { return ready; }
 /**
  * Open the column menu anchored to this element. Resolves once it is open: the menu is a chunk the
- * grid fetches when the page is idle, and a call before that waits for it.
+ * grid fetches on demand, and a call before that waits for it.
  */
 function openColumnMenu(anchorEl: HTMLElement): Promise<void> {
-  return columnMenuPart.load().then(m => m.openColumnMenu(gc, anchorEl));
+  return openPanel(gc, anchorEl, columnMenuPart, m => m.openColumnMenu(gc, anchorEl));
 }
 /** Close the column menu, if one is open. */
-function closeColumnMenu() { columnMenuPart.loaded?.closeColumnMenu(); }
+function closeColumnMenu() { cancelPanel(gc); columnMenuPart.loaded?.closeColumnMenu(); }
 /**
  * Open the filter popover of a column, by field, anchored to this element. An unknown field opens
- * nothing. Resolves once it is open: the popover is a chunk the grid fetches when the page is idle,
+ * nothing. Resolves once it is open: the popover is a chunk the grid fetches on demand,
  * and a call before that waits for it.
  */
 function openFilterPopover(field: string, anchorEl: HTMLElement): Promise<void> {
   const col = gc.grid?.columns.peek().find((c: any) => c.field === field);
   if (!col) return Promise.resolve();
-  return filterPopoverPart.load().then(m => m.openFilterPopover(gc, col, anchorEl));
+  return openPanel(gc, anchorEl, filterPopoverPart, (m, current) => m.openFilterPopover(gc, col, anchorEl, current));
 }
 /** Close the filter popover, if one is open. */
-function closeFilterPopover() { filterPopoverPart.loaded?.closeFilterPopover(); }
+function closeFilterPopover() { cancelPanel(gc); filterPopoverPart.loaded?.closeFilterPopover(); }
 /** Open the add-a-filter popover anchored to this element. */
 function openAddFilter(anchorEl: HTMLElement) { openAddFilterPopover(gc, anchorEl); }
 /** Drop every filter: the ones set in the popovers and the ones on the source. */
@@ -1464,6 +1468,7 @@ function undo() { return undoGrid(gc); }
 function redo() { return redoGrid(gc); }
 
 onDestroy(() => {
+  cancelPanel(gc);
   cardsObserver?.disconnect();
   stopModality();
   stopSourceSelection();

@@ -11,6 +11,7 @@
 // the first asserts what is NOT loaded before a later one loads it.
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { settlePrefetches } from '../../src/shared/lazy-tags';
 import { cleanup, tick } from './helpers';
 import '../../src/data-grid/pdx-data-grid.pdx';
 
@@ -18,7 +19,7 @@ const EDITORS = ['pdx-input', 'pdx-number-input', 'pdx-select', 'pdx-date-picker
 const COLUMNS = [{ field: 'name', header: 'Name' }, { field: 'age', header: 'Age', type: 'number' }];
 const ROWS = [{ id: 1, name: 'Ada', age: 36 }, { id: 2, name: 'Grace', age: 41 }];
 
-type Grid = HTMLElement & { columns: unknown; data: unknown; editable: boolean; filterable: boolean; whenReady(): Promise<void> };
+type Grid = HTMLElement & { columns: unknown; data: unknown; editable: boolean; editMode: string; filterable: boolean; whenReady(): Promise<void> };
 
 async function mount(props: Partial<Grid>): Promise<Grid> {
     const el = document.createElement('pdx-data-grid') as Grid;
@@ -41,8 +42,17 @@ describe('pdx-data-grid and its editors', () => {
         expect(defined(), 'editors loaded by a grid that cannot use them').toEqual([]);
     });
 
-    it('an editable grid loads them when idle, before any edit', async () => {
+    it('cell editing prepares only the controls its columns can use', async () => {
         await mount({ editable: true });
+        await settlePrefetches();
+        expect(defined()).toEqual(['pdx-input', 'pdx-number-input']);
+    }, 10_000);
+
+    it('a dialog grid with every editor type loads them when idle', async () => {
+        await mount({ editable: true, editMode: 'dialog', columns: [...COLUMNS,
+            { field: 'since', type: 'date' },
+            { field: 'role', type: 'enum', filterOptions: [{ label: 'Admin', value: 'admin' }] },
+        ] });
         await vi.waitFor(() => expect(defined()).toEqual(EDITORS), { timeout: 5000 });
     });
 

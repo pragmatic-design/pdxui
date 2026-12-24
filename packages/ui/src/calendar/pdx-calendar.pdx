@@ -538,8 +538,13 @@ $effect(() => {
   const isInline = inline as boolean;
 
   drawsQueued++;
-  requestAnimationFrame(() => {
+  let pending = true;
+  const frame = requestAnimationFrame(() => {
+    pending = false;
     drawsQueued--;
+    // A locale or layout change replaces the focused day. Check at draw time so
+    // a user who has already tabbed out keeps focus in the new control.
+    const hadDayFocus = el.matches(':focus-within') && !!el.querySelector('[data-iso]:focus');
     el.innerHTML = '';
     cellMap.clear();
 
@@ -565,7 +570,12 @@ $effect(() => {
     // After building, apply current selection styles
     updateCellStyles();
     if (focusPending && viewReady) focusPending = !focusActiveCell();
+    else if (hadDayFocus) focusActiveCell();
   });
+  return () => {
+    if (pending) drawsQueued--;
+    cancelAnimationFrame(frame);
+  };
 });
 
 // Style effect: update CSS classes without DOM recreation

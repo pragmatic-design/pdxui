@@ -1526,8 +1526,16 @@
               "type": {
                 "text": "CustomEvent"
               },
-              "description": "Save passed validation: the values (stored in the `source` when there is one).",
+              "description": "Validated values after a successful sync, or immediately when no source is set.",
               "detail": "{ values: Record<string, unknown>; valid: true }"
+            },
+            {
+              "name": "pdx-submit-error",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "A missing record or failed save. The form stays available for correction and retry.",
+              "detail": "{ error: unknown }"
             }
           ],
           "attributes": [
@@ -9648,7 +9656,7 @@
             {
               "kind": "field",
               "name": "editable",
-              "description": "Enables inline cell editing.",
+              "description": "Edit body cells on a non-virtual grid. With virtual-scroll, open a separate form on row click.",
               "type": {
                 "text": "boolean"
               },
@@ -9824,7 +9832,7 @@
                   }
                 }
               ],
-              "description": "Open the column menu anchored to this element. Resolves once it is open: the menu is a chunk the\ngrid fetches when the page is idle, and a call before that waits for it."
+              "description": "Open the column menu anchored to this element. Resolves once it is open: the menu is a chunk the\ngrid fetches on demand, and a call before that waits for it."
             },
             {
               "kind": "method",
@@ -9849,7 +9857,7 @@
                   }
                 }
               ],
-              "description": "Open the filter popover of a column, by field, anchored to this element. An unknown field opens\nnothing. Resolves once it is open: the popover is a chunk the grid fetches when the page is idle,\nand a call before that waits for it."
+              "description": "Open the filter popover of a column, by field, anchored to this element. An unknown field opens\nnothing. Resolves once it is open: the popover is a chunk the grid fetches on demand,\nand a call before that waits for it."
             },
             {
               "kind": "method",
@@ -10472,7 +10480,7 @@
             {
               "name": "editable",
               "fieldName": "editable",
-              "description": "Enables inline cell editing.",
+              "description": "Edit body cells on a non-virtual grid. With virtual-scroll, open a separate form on row click.",
               "type": {
                 "text": "boolean"
               },
@@ -10819,7 +10827,7 @@
             },
             {
               "name": "editable",
-              "description": "Cells or rows are edited in place or in a dialog, with `editable` and `edit-mode`."
+              "description": "Edit cells and rows with `editable` and `edit-mode` on a non-virtual grid. Use an external editor with `virtual-scroll`."
             }
           ]
         }

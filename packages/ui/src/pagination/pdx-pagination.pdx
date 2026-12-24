@@ -461,13 +461,14 @@ $effect(() => {
   if (!_built) {
     _built = true;
     shownPage = wanted || 1;
-    requestAnimationFrame(rebuild);
-    return;
+    const initial = requestAnimationFrame(rebuild);
+    return () => cancelAnimationFrame(initial);
   }
 
   shownPage = wanted || 1;
   // Checked again in the frame: a click rebuilds at once, after its reflection ran this.
   if (buildInputs() === _builtFrom) return;
-  requestAnimationFrame(() => { if (buildInputs() !== _builtFrom) rebuild(); });
+  const frame = requestAnimationFrame(() => { if (buildInputs() !== _builtFrom) rebuild(); });
+  return () => cancelAnimationFrame(frame);
 });
 </script>

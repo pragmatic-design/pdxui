@@ -107,7 +107,11 @@
       :aria-label="(label as string) || uiString('select', 'listbox')"
       :aria-multiselectable="multiple ? 'true' : null"
       @mousedown="onListMousedown"
-      :style="useVirtual ? 'height:' + Math.min(virtualTotalSize, 240) + 'px' : ''">
+      @scroll="onListScroll"
+      :style="{ height: useVirtual ? '240px' : '' }">
+      @if (useVirtual && popupOpen) {
+        <div aria-hidden="true" :style="{ height: displayItems.length * itemHeight + 'px' }"></div>
+      }
       @if (displayItems.length === 0) {
         <div class="pdx-select-empty">{{ uiString('select', 'noResults') }}</div>
       } @else {
@@ -194,8 +198,9 @@
 // `multiple` enables multi-select with chip tags.
 // Consumes DataSource or plain arrays. Virtual scroll auto-activates for >100 items.
 import { GLYPH_CLOSE } from '../shared/glyph-data';
-import { createDataSource, isDataSource, inject, generatedId, usePopover, overlayStack, createVirtualizer, effect, onNextFrame, onDestroy } from '@pdxui/core';
+import { isDataSource, inject, generatedId, usePopover, overlayStack, effect, onNextFrame, onDestroy } from '@pdxui/core';
 import type { DataSource, PopoverPlacement } from '@pdxui/core';
+import { fixedWindow } from '../shared/fixed-window';
 import { DataSourceContext } from '../data-source/data-source-context';
 import { uiString, format } from '../shared/i18n';
 import './select-strings';
@@ -336,65 +341,32 @@ let userTyped = $signal(false);
 // ── The DataSource the options come from ──
 let searchDebounceTimer: any = null;
 
-/**
- * The DataSource the options come from, and whether it is the app's. Priority: source prop >
- * Context Protocol > options (array or DS). Derived from those, where the TypeScript version
- * kept two signals in step with an effect: an array of options gets a source of its own,
- * built again when the array, or the fields it is read by, change.
- */
-function resolveSource(): { ds: DataSource<Record<string, unknown>>; external: boolean } {
+// Source prop, then the nearest provider, then a DataSource passed as options.
+// A local array needs neither a transport nor an asynchronous first read.
+function resolveSource(): DataSource<Record<string, unknown>> | null {
   const src = source as unknown;
-  const opts = options as unknown;
-  const lf = labelField as string || 'label';
-  const vf = valueField as string || 'value';
-
-  // source prop takes priority — accepts DataSource or ref to <pdx-data-source>
-  if (src) {
-    let ds: DataSource<Record<string, unknown>> | null = null;
-    if (isDataSource(src)) {
-      ds = src as DataSource<Record<string, unknown>>;
-    } else if (src instanceof HTMLElement && typeof (src as any).source === 'function') {
-      ds = (src as any).source();
-    }
-    if (ds) return { ds, external: true };
+  if (isDataSource(src)) return src;
+  if (src instanceof HTMLElement && 'source' in src && typeof src.source === 'function') {
+    const ds = src.source();
+    if (isDataSource(ds)) return ds;
   }
-
-  // Fallback: Context Protocol from ancestor <pdx-data-source>
   const injected = inject(DataSourceContext, host, null);
-  if (injected && isDataSource(injected)) {
-    return { ds: injected as DataSource<Record<string, unknown>>, external: true };
-  }
-
-  if (isDataSource(opts)) return { ds: opts as DataSource<Record<string, unknown>>, external: true };
-  const arr = Array.isArray(opts) ? opts : [];
-  return {
-    ds: createDataSource({
-      data: normaliseOptions(arr, lf, vf) as any[],
-      pageSize: 0,
-      idField: 'value',
-      autoLoad: true,
-    }),
-    external: false,
-  };
+  if (isDataSource(injected)) return injected;
+  const opts = options as unknown;
+  return isDataSource(opts) ? opts : null;
 }
-const resolved = $derived(resolveSource());
-const dsRef = $derived(resolved.ds);
-const isExternalDS = $derived(resolved.external);
+const dsRef = $derived(resolveSource());
 
-// Filtered items (from DS or internal)
 function readFilteredItems(): NormalisedOption[] {
   const ds = dsRef;
-  if (!ds) return [];
-  if (isExternalDS) {
-    const lf = labelField as string || 'label';
-    const vf = valueField as string || 'value';
-    return ds.data().map(entry => ({
-      label: String(entry[lf] ?? ''),
-      value: entry[vf] ?? entry,
-      _raw: entry,
-    }));
-  }
-  return ds.data() as unknown as NormalisedOption[];
+  const lf = labelField || 'label';
+  const vf = valueField || 'value';
+  if (!ds) return normaliseOptions(Array.isArray(options) ? options : [], lf, vf);
+  return ds.data().map(entry => ({
+    label: String(entry[lf] ?? ''),
+    value: entry[vf] ?? entry,
+    _raw: entry,
+  }));
 }
 const filteredItems = $derived(readFilteredItems());
 
@@ -473,19 +445,10 @@ function reflectValue(): void {
 
 /** What a form submits (#135): the values when multiple, else the first, or an empty entry. */
 function formEntry(): unknown {
-  const sel = Array.from(selectedValues);
-  if (multiple) return sel;
-  return sel.length > 0 ? sel[0] : '';
-}
-
-function readSelectedLabel(): string {
   const sel = selectedValues;
-  if (sel.size === 0) return '';
-  const val = sel.values().next().value;
-  const found = flatItems.find(i => i.value === val);
-  return found?.label ?? String(val);
+  if (multiple) return Array.from(sel);
+  return sel.size ? sel.values().next().value : '';
 }
-const selectedLabel = $derived(readSelectedLabel());
 
 function readSelectedItems(): NormalisedOption[] {
   const sel = selectedValues;
@@ -508,6 +471,7 @@ function readChosenItem(): NormalisedOption | null {
   return flatItems.find(i => i.value === val) ?? null;
 }
 const chosenItem = $derived(readChosenItem());
+const selectedLabel = $derived(chosenItem?.label ?? (selectedValues.size ? String(selectedValues.values().next().value) : ''));
 
 function isItemSelected(val: unknown): boolean {
   return selectedValues.has(val);
@@ -589,17 +553,17 @@ function typeAhead(char: string): void {
 // ── Open/close ──
 let popover: ReturnType<typeof usePopover> | null = null;
 let overlayId = '';
-let virtualizerDispose: (() => void) | null = null;
 
 function openPopup() {
   if (disabled || readonly || popupOpen) return;
+  firstVisible = 0;
   popupOpen = true;
   query = '';
   userTyped = false;
   activeIndex = -1;
   // Lazy load: if external DataSource has no data yet, trigger refresh
   const ds = dsRef;
-  if (ds && isExternalDS && ds.data().length === 0 && !ds.isLoading()) {
+  if (ds && ds.data().length === 0 && !ds.isLoading()) {
     ds.refresh();
   }
   openChange({ value: true });
@@ -612,7 +576,7 @@ function closePopup() {
   // the query is emptied: read after, it was always empty and the filter stayed on the source.
   const searched = query.peek() !== '';
   query = '';
-  if (isExternalDS && dsRef && searched) {
+  if (dsRef && searched) {
     // A remote search still waiting for its debounce would put the filter back.
     if (searchDebounceTimer) { clearTimeout(searchDebounceTimer); searchDebounceTimer = null; }
     dsRef!.setFilter([]);
@@ -663,7 +627,7 @@ function onSearchInput(e: Event) {
   activeIndex = -1;
   pdxSearch({ query: val });
 
-  if (isExternalDS && dsRef) {
+  if (dsRef) {
     const lf = labelField as string || 'label';
     const ds = dsRef!;
 
@@ -701,7 +665,7 @@ function onSearchFocus(e: Event) {
 // Client-side filter for array mode
 function readDisplayItems(): NormalisedOption[] {
   const q = query.toLowerCase();
-  if (!q || isExternalDS) return flatItems;
+  if (!q || dsRef) return flatItems;
   return flatItems.filter(i => i.label.toLowerCase().includes(q));
 }
 const displayItems = $derived(readDisplayItems());
@@ -778,10 +742,10 @@ function onTriggerKeydown(e: KeyboardEvent) {
       }
       break;
     case 'Home':
-      if (popupOpen) { e.preventDefault(); activeIndex = 0; }
+      if (popupOpen) { e.preventDefault(); activeIndex = displayItems.length ? 0 : -1; scrollActiveIntoView(); }
       break;
     case 'End':
-      if (popupOpen) { e.preventDefault(); activeIndex = displayItems.length - 1; }
+      if (popupOpen) { e.preventDefault(); activeIndex = displayItems.length - 1; scrollActiveIntoView(); }
       break;
     case 'Backspace':
       if (multiple && searchable && query === '') {
@@ -810,6 +774,21 @@ function moveActive(delta: number) {
 
 function scrollActiveIntoView() {
   const idx = activeIndex;
+  if (idx < 0) return;
+  if (useVirtual) {
+    // The target may be outside the mounted window. Move the viewport first,
+    // including on the keystroke that opens the popup.
+    queueMicrotask(() => {
+      if (!popupOpen || activeIndex !== idx) return;
+      const list = host.querySelector<HTMLElement>('.pdx-select-list');
+      if (!list) return;
+      const top = idx * itemHeight;
+      if (top < list.scrollTop) list.scrollTop = top;
+      else if (top + itemHeight > list.scrollTop + list.clientHeight) list.scrollTop = top + itemHeight - list.clientHeight;
+      firstVisible = Math.floor(list.scrollTop / itemHeight);
+    });
+    return;
+  }
   const el = host.querySelector(`[data-option-index="${idx}"]`) as HTMLElement;
   el?.scrollIntoView({ block: 'nearest' });
 }
@@ -836,6 +815,7 @@ queueMicrotask(() => {
   if (!triggerEl || !dropdownEl) return;
 
   popover = usePopover({
+    matchWidth: true,
     trigger: 'manual',
     placement: 'bottom-start' as PopoverPlacement,
     // No offset: the gap comes from `--pdx-float-offset`, not a literal 4 beside
@@ -857,9 +837,13 @@ queueMicrotask(() => {
     const isOpen = popupOpen;
     if (!popover) return;
     if (isOpen) {
-      // Match dropdown width to trigger
-      dropdownEl.style.width = triggerEl.offsetWidth + 'px';
       popover.open();
+      // Measure once when opening. Touch targets and large fonts can make the
+      // option taller than the desktop estimate.
+      if (useVirtual.peek()) {
+        const option = dropdownEl.querySelector<HTMLElement>('[data-option-index]');
+        itemHeight = option?.offsetHeight || ITEM_HEIGHT;
+      }
       overlayId = uid;
       const zIndex = overlayStack.push(overlayId);
       dropdownEl.style.zIndex = String(zIndex);
@@ -890,46 +874,12 @@ const ITEM_HEIGHT = 36; // estimated option height
 
 const useVirtual = $derived(displayItems.length > VIRTUAL_THRESHOLD);
 
-let virtualItems = $signal<{ index: number; offsetStart: number; size: number }[]>([]);
-let virtualTotalSize = $signal(0);
+let firstVisible = $signal(0);
+let itemHeight = $signal(ITEM_HEIGHT);
 
-$effect(() => {
-  virtualizerDispose?.();
-  virtualizerDispose = null;
-
-  if (!useVirtual || !popupOpen) {
-    // pdx-ignore PDX_EFFECT_STATE: the window of a virtualizer this effect creates and disposes, copied out of it; none while closed
-    virtualItems = [];
-    // pdx-ignore PDX_EFFECT_STATE: as `virtualItems`, the virtualizer's total height
-    virtualTotalSize = 0;
-    return;
-  }
-
-  const listEl = host.querySelector('.pdx-select-list') as HTMLElement;
-  if (!listEl) return;
-
-  const virt = createVirtualizer({
-    count: () => displayItems.length,
-    estimateSize: () => ITEM_HEIGHT,
-    overscan: 5,
-    getScrollElement: () => listEl,
-  });
-
-  const disposeItems = effect(() => {
-    virtualItems = virt.items();
-    virtualTotalSize = virt.totalSize();
-  });
-
-  virtualizerDispose = () => {
-    disposeItems();
-    virt.dispose();
-  };
-
-  return () => {
-    virtualizerDispose?.();
-    virtualizerDispose = null;
-  };
-});
+function onListScroll(e: Event) {
+  if (useVirtual) firstVisible = Math.floor((e.target as HTMLElement).scrollTop / itemHeight);
+}
 
 /**
  * The list's rows, the three modes the TypeScript version drew in three templates: the virtual
@@ -939,10 +889,17 @@ $effect(() => {
 function readRows(): ListRow[] {
   const entries = displayItems;
   if (useVirtual) {
-    return virtualItems.filter(vi => !!entries[vi.index]).map(vi => ({
-      key: 'o:' + vi.index, opt: entries[vi.index], idx: vi.index,
-      style: 'position:absolute;top:0;left:0;right:0;height:' + vi.size + 'px;transform:translateY(' + vi.offsetStart + 'px)',
-    }));
+    if (!popupOpen) return [];
+    const size = itemHeight;
+    // The viewport is at most 240px. Include one partial row at the top.
+    const [start, end] = fixedWindow(entries.length, size, firstVisible * size, 240 + size);
+    const visible: ListRow[] = [];
+    for (let idx = start; idx < end; idx++) {
+      visible.push({ key: 'o:' + idx, opt: entries[idx], idx,
+        style: 'position:absolute;top:0;left:0;right:0;height:' + size + 'px;transform:translateY(' + idx * size + 'px)',
+      });
+    }
+    return visible;
   }
   const grouped = groupedItems;
   if (grouped) {

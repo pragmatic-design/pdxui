@@ -6,7 +6,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mount, tick, cleanup, uniqueTag } from './helpers';
 import '../../src/cascader/pdx-cascader.pdx';
 import '../../src/tree-select/pdx-tree-select.pdx';
-import '../../src/inline-edit/pdx-inline-edit.pdx';
+import '../../src/inline-edit/full';
 import '../../src/chart/pdx-sparkline.pdx';
 
 void uniqueTag; // helper importato per uniformità

@@ -8,6 +8,7 @@ import { cleanup, tick } from './helpers';
 
 // Mock the canvas engine — we only care that the chart pulls rows from the source.
 const updateCalls: unknown[] = [];
+const frame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
 vi.mock('../../src/chart/core/engine', () => ({
     ChartEngine: class {
         update(cfg: unknown) { updateCalls.push(cfg); }
@@ -19,6 +20,44 @@ import '../../src/chart/pdx-chart.pdx';
 
 describe('pdx-chart binds to a DataSource `data` signal', () => {
     beforeEach(() => { cleanup(); updateCalls.length = 0; });
+
+    it('coalesces a burst of writes and draws only the last snapshot', async () => {
+        const el = Object.assign(document.createElement('pdx-chart'), { xField: 'x', yField: 'y', data: [{ x: 'A', y: 0 }] });
+        document.body.append(el);
+        await frame();
+        updateCalls.length = 0;
+        for (let i = 1; i <= 100; i++) el.data = [{ x: 'A', y: i }];
+        await frame();
+        expect(updateCalls).toHaveLength(1);
+        expect(updateCalls[0]).toMatchObject({ data: [{ x: 'A', y: 100 }] });
+    });
+
+    it('uses the same source for the plot and accessible table across refresh and removal', async () => {
+        const rows = [{ x: 'Q', y: 7 }];
+        let refresh: (() => void) | undefined;
+        const stop = vi.fn();
+        const source = { rows, subscribe(fn: () => void) { refresh = fn; return stop; } };
+        const el = Object.assign(document.createElement('pdx-chart'), {
+            xField: 'x', yField: 'y', data: [{ x: 'fallback', y: 0 }],
+            source: source as typeof source | null,
+        });
+        document.body.append(el);
+        await frame();
+        expect(updateCalls.at(-1)).toMatchObject({ data: rows });
+        expect(el.querySelector('tbody')?.textContent).toContain('Q');
+        rows.push({ x: 'Z', y: 8 });
+        refresh!();
+        await frame();
+        expect(el.querySelectorAll('tbody tr')).toHaveLength(2);
+        expect(el.getAttribute('aria-label')).toContain('2');
+        el.source = null;
+        await frame();
+        expect(stop).toHaveBeenCalledOnce();
+        refresh!(); // A notification already queued by the previous source.
+        await frame();
+        expect(updateCalls.at(-1)).toMatchObject({ data: el.data });
+        expect(el.querySelector('tbody')?.textContent).toContain('fallback');
+    });
 
     it('reads source.data (the DataSource signal), feeding rows into the engine', async () => {
         const rows = [{ x: 'A', y: 1 }, { x: 'B', y: 2 }];

@@ -266,6 +266,29 @@ $effect(() => {
   if (engine) untracked(() => renderTable(buildConfig()));
 });
 
+// A source takes precedence over inline data. A legacy subscription may mutate
+// the same array in place: each notification is still a new snapshot for the
+// plot, its accessible table and the number of points in the figure label.
+let snapshot = $signal<{ rows: unknown[] } | null>(null);
+$effect(() => {
+  const src = source as RowSource | unknown[] | null;
+  if (!src) { snapshot = null; return; }
+  const refresh = () => {
+    const rows = rowsOf(src);
+    snapshot = { rows: Array.isArray(rows) ? rows : [] };
+  };
+  refresh();
+  if (!Array.isArray(src) && typeof src.data !== 'function' && typeof src.subscribe === 'function') {
+    let active = true;
+    const stop = src.subscribe(() => { if (active) refresh(); });
+    return () => { active = false; stop?.(); };
+  }
+});
+
+function currentRows(): unknown[] {
+  return snapshot?.rows ?? (Array.isArray(data) ? data as unknown[] : []);
+}
+
 /**
  * The figure's name: its title, its type and its number of points, or for a gauge its
  * reading. The data itself is in the table that describes it (renderTable, above).
@@ -278,13 +301,13 @@ function figureLabel(): string {
         value: value as number, min: min as number, max: max as number,
         format: (format as string) || undefined, locale: resolveLocale(host, locale as string),
       } })
-    : figureName({ title: (title as string) || '', type: kind, points: Array.isArray(data) ? (data as unknown[]).length : 0, gauge: null });
+    : figureName({ title: (title as string) || '', type: kind, points: currentRows().length, gauge: null });
 }
 
 /** The engine's config, from the props (chart-config.ts): the page's locale, not the browser's. */
 function buildConfig(): ChartConfig {
   return chartConfig({
-    type: type as string, data: data as unknown[], xField: xField as string, yField: yField as string,
+    type: type as string, data: currentRows(), xField: xField as string, yField: yField as string,
     seriesNames: seriesNames as string, seriesConfig: seriesConfig as string,
     gauge: () => ({ title: title as string, min: min as number, max: max as number, value: value as number, format: format as string }),
     sankey: () => ({ sourceField: sourceField as string, targetField: targetField as string, valueField: valueField as string }),
@@ -344,52 +367,26 @@ const showError = dataErrorSlot({
 
 $effect(() => {
   const failed = errorNow;
-  requestAnimationFrame(() => {
+  const frame = requestAnimationFrame(() => {
     if (!alive) return;
     // The body's display is inline (the template's flex column), so it is set here, not with `hidden`.
     const body = q('.pdx-chart-body');
     if (body) body.style.display = failed ? 'none' : 'flex';
     showError(failed);
   });
-});
-
-// DataSource integration: a DataSource `.data` signal, legacy `.rows` (fn or array), `.subscribe`,
-// and a plain static array (rowsOf, chart-config.ts).
-$effect(() => {
-  const src = source as RowSource | unknown[] | null;
-  if (!src) return;
-
-  const readRows = (): unknown[] => rowsOf(src);
-
-  const apply = (rows: unknown[]) => {
-    if (!engine) return;
-    const config = buildConfig();
-    config.data = Array.isArray(rows) ? (rows as Record<string, unknown>[]) : [];
-    engine.update(config);
-  };
-
-  // Read rows NOW — for a DataSource/signal this both fetches the current value AND
-  // subscribes the effect, so future data changes re-run and repaint the chart.
-  const rows = readRows();
-  if (engine) apply(rows);
-  else requestAnimationFrame(() => apply(readRows()));
-
-  // Legacy imperative transport with no reactive signal.
-  if (!Array.isArray(src) && typeof src.data !== 'function' && typeof src.subscribe === 'function') {
-    return src.subscribe(() => apply(readRows()));
-  }
+  return () => cancelAnimationFrame(frame);
 });
 
 // Main reactive effect: rebuild chart on any prop change
 $effect(() => {
   // Read all props to create subscriptions. The app's locale too (#1524): an app's `setLocale` draws
   // the chart's numbers again.
-  void [type, data, xField, yField, seriesNames, title, smooth, stacked, tooltip, legend, height,
+  void [type, currentRows(), xField, yField, seriesNames, title, smooth, stacked, tooltip, legend, height,
     xAxisName, yAxisName, yAxisRightName, legendPosition, xFormat, yFormat, yRightFormat, locale,
     appLocale(), currency, seriesConfig, zoom, selectable, min, max, value, format, sourceField, targetField, valueField, rangesField, orientation, independentScales,
     childrenField, depth, drillPath];
 
-  requestAnimationFrame(() => {
+  const frame = requestAnimationFrame(() => {
     if (!alive) return;
     if (!canvasHost) {
       canvasHost = host.querySelector('.pdx-chart-canvas');
@@ -437,6 +434,7 @@ $effect(() => {
     renderTable(config);
     if (focusIndex() > (stops?.rows.length ?? 0) - 1) clearFocus();
   });
+  return () => cancelAnimationFrame(frame);
 });
 
 /** The legend's asked position. */

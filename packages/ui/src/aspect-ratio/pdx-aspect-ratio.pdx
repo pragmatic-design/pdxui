@@ -18,8 +18,9 @@ import '@pdxui/design/components/aspect-ratio.css';
 // written a frame later, as the TypeScript version wrote it.
 $effect(() => {
   const value = ratio as string;
-  requestAnimationFrame(() => {
+  const frame = requestAnimationFrame(() => {
     el.style.aspectRatio = value;
   });
+  return () => cancelAnimationFrame(frame);
 });
 </script>

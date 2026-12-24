@@ -132,8 +132,11 @@ function uiTagMap(): Map<string, string> {
         const dev = typeof target === 'string' ? target : target.development;
         if (dev?.endsWith('.pdx')) {
             const path = dev.replace(/^\.\//, '');
+            // A schema component's `/basic` entry is the subset the compiler imports. A scenario page
+            // has no compiler to add the other controls, so it loads the public entry beside it.
+            const full = key.endsWith('/basic') && pkg.exports[key.slice(0, -'/basic'.length)] ? key.slice(0, -'/basic'.length) : key;
             for (const d of cem.modules.find((m) => m.path === path)?.declarations ?? []) {
-                if (d.tagName && !map.has(d.tagName)) map.set(d.tagName, key.slice(2));
+                if (d.tagName && !map.has(d.tagName)) map.set(d.tagName, full.slice(2));
             }
             continue;
         }

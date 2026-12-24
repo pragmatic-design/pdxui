@@ -29,6 +29,16 @@ export interface FilterFieldInfo {
     setFilter?: boolean;
 }
 
+/** The checkbox list uses native inputs. A condition needs an operator and one typed value. */
+export function hasFilterList(field: FilterFieldInfo): boolean {
+    return !!(field.options?.length || field.optionsSource || field.setFilter);
+}
+
+export function filterInputTag(type: string) {
+    return type === 'date' ? 'pdx-date-picker'
+        : type === 'number' || type === 'currency' ? 'pdx-number-input' : 'pdx-input';
+}
+
 export interface OperatorOption {
     value: FilterOperator;
     label: string;

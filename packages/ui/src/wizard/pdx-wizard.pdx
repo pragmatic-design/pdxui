@@ -24,7 +24,7 @@
 // [data-wizard-step] children, and builds the stepper and the footer around them. Supports
 // linear/free navigation, vertical/horizontal, a validation guard and i18n (its footer's strings are
 // registered by wizard-strings.ts, the others are with the library's, in shared/i18n.ts).
-import { focusGroup, generatedId, untracked, onDestroy } from '@pdxui/core';
+import { focusGroup, generatedId, untracked, onNextFrame, onDestroy } from '@pdxui/core';
 import type { Dispose } from '@pdxui/core';
 import { watchStepLabels, refreshStepMeta, applyStepLabels, stepName, type StepMeta } from './wizard-step-labels';
 import { uiString, format, uiAttr, uiText } from '../shared/i18n';
@@ -370,7 +370,7 @@ function updateNav(current: number): void {
 // A frame after setup, once: the slotted panels are there to be found. Not in an effect, which would
 // run again when a prop it read changed: its cleanup would dispose the keyboard focusGroup, and it would
 // not be made again — after a parent set the step, the arrow keys would do nothing.
-requestAnimationFrame(() => {
+onNextFrame(() => {
   const propValue = untracked(() => value);
   steps = discoverSteps();
   if (steps.length === 0) return;
@@ -458,7 +458,7 @@ onDestroy(() => {
 $effect(() => {
   const current = step;
   if (steps.length > 0) {
-    requestAnimationFrame(() => {
+    const frame = requestAnimationFrame(() => {
       updateStepper(current);
       updatePanels(current);
       updateNav(current);
@@ -468,6 +468,7 @@ $effect(() => {
           { current: current + 1, total: steps.length, label: steps[current].label });
       }
     });
+    return () => cancelAnimationFrame(frame);
   }
 });
 

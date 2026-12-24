@@ -37,7 +37,7 @@
 // Its DOM is built by the script, a frame after mount, as the TypeScript version built it
 // (date-picker-dom.ts builds its pieces).
 import { GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
-import { untracked, usePopover, getComponentString, generatedId, onNextFrame, onDestroy } from '@pdxui/core';
+import { untracked, usePopover, overlayStack, getComponentString, generatedId, onNextFrame, onDestroy } from '@pdxui/core';
 import type { PopoverReturn } from '@pdxui/core';
 import { formatWithCalendar, today, parseISO, getMonthNames, getFiscalQuarter, getFiscalYear, dateFormatOptions } from '@pdxui/core';
 import type { CalendarSystem } from '@pdxui/core';
@@ -529,7 +529,11 @@ function togglePopover(): void {
 // The popover is born in the build's frame (outside the setup's ownership scope),
 // so usePopover's auto-dispose does not cover it: without this teardown the
 // document listeners would survive the unmount.
-onDestroy(() => { popover?.dispose(); popover = null; });
+onDestroy(() => {
+  if (isOpen && panelEl) overlayStack.pop(panelEl.id);
+  popover?.dispose();
+  popover = null;
+});
 
 let triggerEl: HTMLElement | null = null;
 /** The element with the combobox role: the trigger, or the editable input. */
@@ -777,7 +781,9 @@ function build(): void {
     trigger: 'manual',
     placement: 'bottom-start',
     dismissOnOutside: true,
-    dismissOnEscape: true,
+    // The overlay stack owns Escape so one key cannot dismiss both the date
+    // picker and its containing drawer, regardless of listener order.
+    dismissOnEscape: false,
     container: el,
     // Below the sheet breakpoint the stylesheet owns the panel (a bottom sheet); the
     // popover positions it only above.
@@ -793,11 +799,13 @@ function build(): void {
       if (comboEl) comboEl.setAttribute('aria-expanded', String(nowOpen));
       isOpen = nowOpen;
       if (nowOpen) {
+        panel.style.zIndex = String(overlayStack.push(panel.id));
+        overlayStack.onDismiss(panel.id, closePopover);
         focusIntoPanel();
         openChange({ value: true });
-      }
-      if (focusWasInside) comboEl?.focus();
-      if (!nowOpen) {
+      } else {
+        overlayStack.pop(panel.id);
+        if (focusWasInside) comboEl?.focus();
         // Discard an INCOMPLETE range on dismiss (start picked, no end): otherwise the
         // dangling start lingers as a selection that was never committed as a value
         // ("the pre-order is left dangling outside"). Reverts to the committed rangeStart prop.
@@ -813,13 +821,16 @@ function build(): void {
 // Reactive structural props: post-mount changes of
 // locale/min/max/mode/etc. are re-applied to the calendar through attributes.
 $effect(() => {
-  void locale; void calendar; void min; void max;
+  // The calendar receives an explicit locale, including when it comes from the app.
+  // Subscribe here, before the untracked frame that copies the structural props.
+  localeNow(); void calendar; void min; void max;
   void mode; void numberOfMonths; void fiscalStartMonth;
   void firstDay; void weekNumbers; void fixedWeeks;
   if (!built) return;
-  requestAnimationFrame(() => {
+  const frame = requestAnimationFrame(() => {
     if (calendarEl) initCalendarStructuralProps(calendarEl, untracked(calendarSetup));
   });
+  return () => cancelAnimationFrame(frame);
 });
 
 // Update effect: sync only selection state to existing DOM (no structural props that cause rebuild)

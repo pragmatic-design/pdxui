@@ -10,6 +10,20 @@ function setOptions(el: HTMLElement, options: unknown[]) {
 describe('pdx-select', () => {
     beforeEach(cleanup);
 
+    it('can read the selected record as soon as local options are replaced', async () => {
+        const el = await mount<HTMLElement & { options: unknown[]; value: number; selectedItem: unknown }>('pdx-select');
+        el.value = 2;
+        await tick();
+        const original = { value: 2, label: 'Two' };
+        const revised = { value: 2, label: 'Due' };
+        el.options = [original];
+        expect(el.selectedItem).toBe(original);
+        el.options = [revised];
+        expect(el.selectedItem).toBe(revised);
+        el.options = [];
+        expect(el.selectedItem).toBeNull();
+    });
+
     // ─── Rendering ──────────────────���───────────────
 
     it('renders trigger with placeholder', async () => {

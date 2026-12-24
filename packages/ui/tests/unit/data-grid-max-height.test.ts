@@ -16,9 +16,9 @@ import '../../src/data-grid/pdx-data-grid.pdx';
 const ROWS = Array.from({ length: 20 }, (_, i) => ({ id: i + 1, name: `Row ${i + 1}` }));
 const COLUMNS = [{ field: 'id', header: 'Id' }, { field: 'name', header: 'Name' }];
 
-type Grid = HTMLElement & { columns: unknown; data: unknown; maxHeight: number; rowHeight: number; virtualScroll: boolean };
+type Grid = HTMLElement & { columns: unknown; data: unknown; maxHeight: number; rowHeight: number; virtualScroll: boolean; editable: boolean };
 
-async function mountGrid(props: Partial<Pick<Grid, 'maxHeight' | 'rowHeight' | 'virtualScroll'>> = {}): Promise<Grid> {
+async function mountGrid(props: Partial<Pick<Grid, 'maxHeight' | 'rowHeight' | 'virtualScroll' | 'editable'>> = {}): Promise<Grid> {
     const el = document.createElement('pdx-data-grid') as Grid;
     el.columns = COLUMNS;
     el.data = ROWS.map(r => ({ ...r }));
@@ -37,6 +37,13 @@ const gridWarnings = (): string[] =>
 describe('pdx-data-grid maxHeight without virtualScroll', () => {
     beforeEach(() => { cleanup(); warn = vi.spyOn(console, 'warn').mockImplementation(() => {}); });
     afterEach(() => { warn.mockRestore(); });
+
+    it('reports the unsupported inline editor on recycled rows once per grid', async () => {
+        const grid = await mountGrid({ virtualScroll: true, editable: true });
+        grid.maxHeight = 250;
+        await tick(30);
+        expect(gridWarnings().filter(w => w.includes('editable') && w.includes('virtual-scroll'))).toHaveLength(1);
+    });
 
     it('caps the scroll element of a plain grid', async () => {
         const el = await mountGrid({ maxHeight: 200 });

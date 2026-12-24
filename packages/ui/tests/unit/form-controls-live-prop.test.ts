@@ -32,7 +32,7 @@ import '../../src/segmented/pdx-segmented.pdx';
 import '../../src/tag-input/pdx-tag-input.pdx';
 import '../../src/toggle/pdx-toggle.pdx';
 import '../../src/button-group/pdx-button-group.pdx';
-import '../../src/inline-edit/pdx-inline-edit.pdx';
+import '../../src/inline-edit/full';
 import '../../src/json-editor/pdx-json-editor.pdx';
 import '../../src/calendar/pdx-calendar.pdx';
 import '../../src/autocomplete/pdx-autocomplete.pdx';

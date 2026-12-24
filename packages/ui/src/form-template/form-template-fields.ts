@@ -2,7 +2,7 @@
 // field is form-template-list.ts's. Module-level, beside the component (#1210): its .pdx renders the
 // form and calls createFieldElement once per field.
 
-import { effect, getFieldTypeTag, formField } from '@pdxui/core';
+import { effect, onDispose, getFieldTypeTag, formField } from '@pdxui/core';
 import type { Form, FormFieldSchema } from '@pdxui/core';
 import { onControlValue } from '../shared/model-event';
 import { TYPE_TAG, CHECKED_TYPES } from './form-template-controls';
@@ -19,14 +19,14 @@ const FULL_WIDTH_TYPES = new Set(['textarea', 'switch', 'checkbox', 'file', 'tag
 export function createFieldElement(field: FormFieldSchema, form: Form<Record<string, unknown>>, totalColumns = 12, pathPrefix = ''): HTMLElement {
     const fieldPath = pathPrefix ? `${pathPrefix}.${field.name}` : field.name;
 
-    // ─── Nested group: render <pdx-field-group> with child fields
+    // ─── Nested group: a fieldset or section with child fields
     if (field.type === 'group' && field.fields) {
         return createGroupElement(field, form, totalColumns, fieldPath);
     }
 
-    // ─── Array list: render <pdx-field-list> with add/remove
+    // ─── Array list: native rows with add/remove
     if (field.type === 'list' && field.itemFields) {
-        return createListElement(field, form, totalColumns, fieldPath);
+        return createListElement(field, form, totalColumns, fieldPath, createFieldElement);
     }
 
     // ─── Regular field
@@ -102,13 +102,29 @@ export function createFieldElement(field: FormFieldSchema, form: Form<Record<str
             control.setAttribute('searchable', '');
             const loader = field.optionsSource;
             const toOpts = (items: { label: string; value: unknown }[]) => items.map(o => ({ label: o.label, value: o.value }));
-            loader('').then(items => setOptions(toOpts(items)));
-            let t: ReturnType<typeof setTimeout> | null = null;
+            let version = 0;
+            let timer: ReturnType<typeof setTimeout> | undefined;
+            async function load(query: string, request: number) {
+                try {
+                    const options = await loader(query);
+                    if (request === version) setOptions(toOpts(options));
+                } catch (error) {
+                    if (request === version) control.dispatchEvent(new CustomEvent('pdx-load-error', { bubbles: true, detail: { error } }));
+                }
+            }
+            void load('', version);
             const onQuery = (e: Event) => {
                 const q = (e as CustomEvent).detail?.query ?? (e as CustomEvent).detail?.value ?? '';
-                if (t) clearTimeout(t);
-                t = setTimeout(() => loader(q).then(items => setOptions(toOpts(items))), 200);
+                const request = ++version;
+                clearTimeout(timer);
+                timer = setTimeout(() => { void load(q, request); }, 200);
             };
+            onDispose(() => {
+                version++;
+                clearTimeout(timer);
+                control.removeEventListener('pdx-search', onQuery);
+                control.removeEventListener('query-change', onQuery);
+            });
             control.addEventListener('pdx-search', onQuery); // pdx-select
             control.addEventListener('query-change', onQuery);  // pdx-autocomplete (#481)
         }
@@ -132,15 +148,13 @@ export function createFieldElement(field: FormFieldSchema, form: Form<Record<str
     if (boundField) {
         const isChecked = CHECKED_TYPES.has(field.type);
 
-        // Set initial value
-        const val = boundField.value();
-        if (isChecked) {
-            if (val) control.setAttribute('checked', '');
-        } else if (isMulti) {
-            controlProps.value = Array.isArray(val) ? val : (val != null && val !== '' ? [val] : []);
-        } else if (val !== undefined && val !== null && val !== '') {
-            controlProps.value = val;
-        }
+        effect(() => {
+            const val = boundField.value();
+            const key = isChecked ? 'checked' : 'value';
+            const value = isChecked ? !!val : isMulti && !Array.isArray(val)
+                ? (val != null && val !== '' ? [val] : []) : val ?? '';
+            if (!Object.is(controlProps[key], value)) controlProps[key] = value;
+        });
 
         // Listen for changes from control → form: the control's model event, whose detail is the
         // value (#125), or, for a control with no model yet, its alpha event — text inputs fire

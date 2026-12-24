@@ -6,6 +6,7 @@ import type { GridContext, AnyColumn } from './grid-context';
 import { collectDisposers } from '@pdxui/core';
 import { renderRow } from './grid-body';
 import { retainRow } from './grid-delegate';
+import { fixedWindow } from '../shared/fixed-window';
 
 export interface VirtualScrollState {
     update: () => void;
@@ -21,7 +22,6 @@ export function setupVirtualScroll(
     getCols: () => AnyColumn[],
     fill = false,
 ): VirtualScrollState & { updateRows(): void } {
-    const overscan = 5;
     // A row is a touch target: CSS gives .pdx-dg-row min-block-size: var(--pdx-target-min), which
     // is 44px under a coarse pointer. Rows are placed here by number, so they use the same one, or a
     // 44px row would sit under the next one placed 42px further down.
@@ -91,8 +91,7 @@ export function setupVirtualScroll(
         // Calculate visible range (use maxHeight as fallback before layout)
         const scrollTop = bodyEl.scrollTop;
         const viewHeight = bodyEl.clientHeight || maxHeight;
-        const startIdx = Math.max(0, Math.floor(scrollTop / rowHeight) - overscan);
-        const endIdx = Math.min(totalRows, Math.ceil((scrollTop + viewHeight) / rowHeight) + overscan);
+        const [startIdx, endIdx] = fixedWindow(totalRows, rowHeight, scrollTop, viewHeight);
 
         // Skip if range hasn't changed
         if (startIdx === lastStart && endIdx === lastEnd) return;

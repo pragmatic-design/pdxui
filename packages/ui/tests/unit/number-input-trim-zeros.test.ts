@@ -4,7 +4,7 @@
 // emitted, are unchanged.
 import { describe, it, expect, beforeEach } from 'vitest';
 import '../../src/number-input/pdx-number-input.pdx';
-import '../../src/inline-edit/pdx-inline-edit.pdx';
+import '../../src/inline-edit/full';
 
 type NumberInput = HTMLElement & { value: number | null };
 

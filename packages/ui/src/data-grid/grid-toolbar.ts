@@ -11,7 +11,7 @@ import { operatorLabel } from '../shared/filter-strings';
 import { filterValueLabel } from './grid-filter-label';
 import { i18nMark, applyChromeStrings } from './grid-chrome-strings';
 import { openGridMenu } from './grid-menu';
-import { exportPart, columnMenuPart, filterPopoverPart } from './grid-parts';
+import { openPanel, loadError, exportPart, columnMenuPart, filterPopoverPart } from './grid-parts';
 import { buildGroupButton, buildGroupChips } from './grid-group-menu';
 import { buildHistoryButtons, updateHistoryButtons } from './grid-history';
 // The DOM it builds draws with the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
@@ -20,9 +20,9 @@ import '@pdxui/design/surfaces/inputs.css';
 /** How long the quick search waits after the last keystroke before it asks. */
 const SEARCH_PAUSE_MS = 300;
 
-/** A column's filter popover, a chunk the grid fetches once it is idle (grid-parts.ts, #1975). */
+/** A column's filter popover, a chunk fetched on demand (grid-parts.ts, #1975). */
 function openFilterPopover(gc: GridContext, col: AnyColumn, anchor: HTMLElement): void {
-    void filterPopoverPart.load().then(m => m.openFilterPopover(gc, col, anchor));
+    void openPanel(gc, anchor, filterPopoverPart, (m, current) => m.openFilterPopover(gc, col, anchor, current));
 }
 
 /** Close the popover, if one is open: none is before its chunk has arrived. */
@@ -169,7 +169,7 @@ export function buildToolbar(gc: GridContext): HTMLElement {
     if (groupBtn) bar.appendChild(groupBtn);
 
     // Export — the request every line-of-business grid receives. A MENU: CSV or Excel, the same
-    // rows either way. The writing is `grid-export.ts`, a chunk the grid fetches once it is idle.
+    // rows either way. The writing is `grid-export.ts`, a chunk the grid fetches on demand.
     const exportBtn = document.createElement('button');
     exportBtn.type = 'button';
     exportBtn.className = 'pdx-dg-toolbar-btn';
@@ -181,8 +181,8 @@ export function buildToolbar(gc: GridContext): HTMLElement {
     exportBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         openGridMenu(exportBtn, [
-            { label: t('toolbar.exportCsv'), select: () => { void exportPart.load().then(m => m.exportRows(gc, 'csv')); } },
-            { label: t('toolbar.exportXlsx'), select: () => { void exportPart.load().then(m => m.exportRows(gc, 'xlsx')); } },
+            { label: t('toolbar.exportCsv'), select: () => { void exportPart.load().then(m => m.exportRows(gc, 'csv')).catch(error => loadError(exportBtn, error)); } },
+            { label: t('toolbar.exportXlsx'), select: () => { void exportPart.load().then(m => m.exportRows(gc, 'xlsx')).catch(error => loadError(exportBtn, error)); } },
         ], {
             label: t('toolbar.exportMenu'),
             menuClass: 'pdx-dg-col-menu',
@@ -204,7 +204,7 @@ export function buildToolbar(gc: GridContext): HTMLElement {
     colBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>';
     colBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        void columnMenuPart.load().then(m => m.openColumnMenu(gc, colBtn));
+        void openPanel(gc, colBtn, columnMenuPart, m => m.openColumnMenu(gc, colBtn));
     });
     bar.appendChild(colBtn);
 

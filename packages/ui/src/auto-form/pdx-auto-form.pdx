@@ -14,7 +14,7 @@
 // Wraps pdx-form-template with DataSource integration for load/save.
 //
 // Its elements are built by the script a frame after mount, as the TypeScript version built them.
-import { isDataSource, createFormFromSchema, toFormFields, onNextFrame } from '@pdxui/core';
+import { isDataSource, createFormFromSchema, toFormFields, onDestroy } from '@pdxui/core';
 import type { DataSource, FormSchema, Form, FieldDefinition } from '@pdxui/core';
 import { uiString } from '../shared/i18n';
 import './auto-form-strings';
@@ -41,8 +41,10 @@ import '../form-template/pdx-form-template.pdx'; // rendered by this component, 
 /** Reset button label. Empty: the auto-form.reset component string, «Reset». */
 @prop resetLabel: string = '';
 // Declared (#138): it stays on the host, which the parent listens on.
-/** Save passed validation: the values (stored in the `source` when there is one). */
+/** Validated values after a successful sync, or immediately when no source is set. */
 @event 'pdx-submit': { values: Record<string, unknown>; valid: true };
+/** A missing record or failed save. The form stays available for correction and retry. */
+@event 'pdx-submit-error': { error: unknown };
 // Its states are its form's, on the pdx-form the generated template holds (#293).
 // Every element is built by the script.
 @part(external) root, actions, reset, submit;
@@ -50,7 +52,11 @@ import '../form-template/pdx-form-template.pdx'; // rendered by this component, 
 
 @expose form, getValues, reset, validate;
 
-let _built = false;
+let session = 0;
+onDestroy(() => {
+  session++;
+  currentForm?.dispose();
+});
 let _formEl: HTMLElement | null = null;
 let _submitBtn: HTMLElement | null = null;
 let _resetBtn: HTMLElement | null = null;
@@ -62,7 +68,7 @@ const form = $derived(currentForm);
 
 /** The form values now, undefined while the form is not built. */
 function getValues() { return currentForm?.getValues(); }
-function reset(values?: Record<string, unknown>) { currentForm?.reset(values); }
+function reset(values?: Record<string, unknown>) { session++; currentForm?.reset(values); }
 function validate() { return currentForm?.validate(); }
 
 /** The prop when set, else the component string — which a locale can reach. */
@@ -104,11 +110,13 @@ function buildForm(): void {
   if (!_formEl) return;
   _formEl.innerHTML = '';
 
+  currentForm?.dispose();
+  currentForm = null;
+  _submitBtn = _resetBtn = null;
   const resolved = resolveSchema();
   if (!resolved) return;
 
   // Create form
-  currentForm?.dispose();
   const made = createFormFromSchema(resolved);
   currentForm = made;
 
@@ -144,7 +152,7 @@ function buildForm(): void {
     _resetBtn = resetBtn;
     resetBtn.addEventListener('click', () => {
       const loaded = loadRecord();
-      currentForm?.reset(loaded ?? undefined);
+      reset(loaded ?? undefined);
     });
 
     const submitBtn = document.createElement('pdx-button');
@@ -152,30 +160,42 @@ function buildForm(): void {
     submitBtn.setAttribute('variant', 'primary');
     submitBtn.setAttribute('label', submitText());
     _submitBtn = submitBtn;
+    const src = source;
+    const id = recordId as string;
+    let saving = false;
+    let pendingCreate: Record<string, unknown> | undefined;
     submitBtn.addEventListener('click', async () => {
-      const editing = currentForm;
-      if (!editing) return;
-      const isValid = await editing.validate();
-      if (!isValid) return;
-
-      const values = editing.getValues();
-      const src = source;
-
-      if (src && isDataSource(src)) {
-        const ds = src as DataSource<Record<string, unknown>>;
-        const id = recordId as string;
-        if (id) {
-          const existing = findRecord(ds, id);
-          if (existing) {
+      const attempt = session;
+      const active = () => attempt === session && host.isConnected && currentForm === made
+        && src === source && id === recordId && submitBtn === _submitBtn;
+      if (saving || !active()) return;
+      saving = true;
+      try {
+        if (!(await made.validate()) || !active()) return;
+        const values = made.getValues();
+        if (src && isDataSource(src)) {
+          const ds = src as DataSource<Record<string, unknown>>;
+          if (id) {
+            const existing = findRecord(ds, id);
+            if (!existing) throw new Error('Record no longer available');
             ds.update({ ...existing, ...values });
+          } else if (pendingCreate && ds.changes().added.includes(pendingCreate)) {
+            ds.update({ ...pendingCreate, ...values });
+          } else {
+            ds.add(values);
+            pendingCreate = ds.changes().added.at(-1);
           }
-        } else {
-          ds.add(values);
+          await ds.sync();
+          const error = ds.error();
+          if (error) throw error;
+          pendingCreate = undefined;
         }
-        ds.sync();
+        if (active()) pdxSubmit({ values, valid: true });
+      } catch (error) {
+        if (active()) pdxSubmitError({ error });
+      } finally {
+        saving = false;
       }
-
-      pdxSubmit({ values, valid: true });
     });
 
     bar.appendChild(resetBtn);
@@ -193,19 +213,16 @@ $effect(() => {
   void columns;
   void showActions;
 
-  if (!_built) {
-    _built = true;
-    // onNextFrame: a setup a move destroyed does not build again.
-    onNextFrame(() => {
+  session++;
+  const frame = requestAnimationFrame(() => {
+    if (!_formEl) {
       _formEl = document.createElement('div');
       _formEl.className = 'pdx-auto-form';
       _formEl.dataset.part = 'root';
       host.appendChild(_formEl);
-      buildForm();
-    });
-    return;
-  }
-
-  requestAnimationFrame(() => buildForm());
+    }
+    buildForm();
+  });
+  return () => cancelAnimationFrame(frame);
 });
 </script>

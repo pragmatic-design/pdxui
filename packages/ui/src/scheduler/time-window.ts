@@ -37,6 +37,7 @@ export function slotWindow(o: SlotWindowOptions): SlotWindow {
     const v = createVirtualizer({
         count: o.count,
         estimateSize: () => o.slotHeight(),
+        uniformEstimate: true,
         getScrollElement: o.grid,
         overscan: 4,
     });
