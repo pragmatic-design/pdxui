@@ -46,6 +46,30 @@ describe('a DataSource asks for every row with all: true', () => {
 });
 
 describe('arrayTransport', () => {
+    it('copies just the requested page and keeps sorted and unpaged responses independent', async () => {
+        const copies: number[] = [];
+        class Counted extends Array<Row> {
+            override slice(start?: number, end?: number): Row[] {
+                const out = super.slice(start, end);
+                copies.push(out.length);
+                return out;
+            }
+        }
+        const t = arrayTransport<Row>({ data: new Counted(...ROWS) });
+        copies.length = 0;
+        const request: DataRequest = { page: 2, pageSize: 2, filter: [], sort: [] };
+        const page = await t.read(request);
+        expect(page.data.map(r => r.id)).toEqual([3, 4]);
+        expect(copies).toEqual([2]);
+        copies.length = 0;
+        const sorted = await t.read({ ...request, sort: [{ field: 'id', dir: 'desc' }] });
+        expect(sorted.data.map(r => r.id)).toEqual([5, 4]);
+        expect(copies).toEqual([7, 2]);
+        const all = await t.read({ ...request, all: true });
+        all.data.pop();
+        expect((await t.read({ ...request, pageSize: 0 })).data).toEqual(ROWS);
+    });
+
     it('does not page a request for all: true, whatever its pageSize', async () => {
         const res = await arrayTransport<Row>({ data: ROWS }).read({ page: 2, pageSize: 3, all: true, sort: [], filter: [] });
         expect(res.data).toHaveLength(7);

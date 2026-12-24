@@ -9,7 +9,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { signal, computed } from '../src/reactivity/signal';
 import { html } from '../src/renderer/template';
 import { component } from '../src/component/component';
-import { onGlobalError, clearGlobalErrorHandlers, safeHandler, type ErrorContext } from '../src/component/global-error';
+import { onGlobalError, clearGlobalErrorHandlers, type ErrorContext } from '../src/component/global-error';
+import { safeHandler } from '../src/component/event-handler';
 
 let tagId = 0;
 const uniqueTag = () => `error-file-${tagId++}`;

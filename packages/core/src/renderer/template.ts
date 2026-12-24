@@ -774,7 +774,16 @@ export function bindTwoWay(el: Element, descriptor: string, value: TemplateValue
         // The class is looked up by tag. An element whose class is not defined yet has no model to look
         // up: the listener is added when it is (a component loaded later would otherwise bind one way).
         if (customElements.get(tag)) listen();
-        else void customElements.whenDefined(tag).then(listen);
+        else {
+            const scope = currentScope();
+            let disposed = false;
+            onDispose(() => { disposed = true; });
+            void customElements.whenDefined(tag).then(() => {
+                if (disposed) return;
+                if (scope) runInScope(scope, listen);
+                else listen();
+            });
+        }
         return;
     }
 

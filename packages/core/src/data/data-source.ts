@@ -100,6 +100,8 @@ interface TrackedItem<T> {
     item: T;
     type: ChangeType;
     original?: T;
+    /** Identity of the unsaved history step while its server baseline changes. */
+    step?: TrackedItem<T>;
 }
 
 export interface DataSource<T> {
@@ -439,7 +441,7 @@ export function createDataSource<T extends Record<string, unknown>>(
         if (request.pageSize <= 0) request.all = true;
 
         try {
-            const response: DataResponse<T> = await transport.read(request);
+            const response: DataResponse<T> = await transport.read(request, local.signal);
             if (local.signal.aborted || abortController !== local) return;
             _distinctCache.clear(); // the dataset changed: the distinct values must be recomputed
             batch(() => {
@@ -628,7 +630,16 @@ export function createDataSource<T extends Record<string, unknown>>(
         exitAppendMode(); _group.set(group); _page.set(1); debouncedLoad();
     }
 
-    async function refresh(): Promise<void> { await load(); }
+    async function refresh(): Promise<void> {
+        // A setter just queued the same query. Its timer or microtask must
+        // not supersede the read the caller is about to await.
+        loadQueued = false;
+        if (debounceTimer) {
+            clearTimeout(debounceTimer);
+            debounceTimer = null;
+        }
+        await load();
+    }
 
     // ─── Infinite scroll ──────────────────────────
 
@@ -770,10 +781,25 @@ export function createDataSource<T extends Record<string, unknown>>(
 
     const _history: History | null = options.history === true ? createHistory()
         : options.history ? options.history : null;
+    // A server push changes the PATCH baseline, but doesn't save a local edit.
+    // Keep an immutable snapshot for sync and the same step for undo/redo.
+    function rebase(entry: TrackedItem<T>, original: T | undefined): TrackedItem<T> {
+        if (entry.original === original) return entry;
+        return { ...entry, original, step: _history ? entry.step ?? entry : undefined };
+    }
     const _trackedAccess: TrackedAccess<TrackedItem<T>, T> = {
-        get: (id) => _tracked.peek().get(id),
+        get(id) {
+            const entry = _tracked.peek().get(id);
+            return entry?.step ?? entry;
+        },
         put(id, entry) {
             const next = new Map(_tracked.peek());
+            if (entry?.type === 'updated') {
+                const rows = _isAppendMode.peek() ? _accumulated.peek() : _data.peek();
+                // A page miss is not a deletion. Keep the edit's PATCH baseline off page.
+                const current = rows.find(row => row[idField] === id);
+                if (current) entry = rebase(entry, current);
+            }
             if (entry) next.set(id, entry);
             else next.delete(id);
             _tracked.set(next);
@@ -899,7 +925,7 @@ export function createDataSource<T extends Record<string, unknown>>(
                 _tracked.set(prev => {
                     const next = new Map(prev);
                     const entry = next.get(id);
-                    if (entry) next.set(id, { ...entry, original: change.type === 'deleted' ? undefined : change.item });
+                    if (entry) next.set(id, rebase(entry, change.type === 'deleted' ? undefined : change.item));
                     return next;
                 });
             }
@@ -914,19 +940,27 @@ export function createDataSource<T extends Record<string, unknown>>(
     // re-send the same added rows → duplicate records on the server. While one is in
     // flight, later calls just flag a re-run, executed once the current one settles so
     // changes made during the flight are not lost.
-    let _syncing = false;
+    let _syncing: Promise<void> | undefined;
     let _syncQueued = false;
 
-    async function sync(): Promise<void> {
-        if (_syncing) { _syncQueued = true; return; }
-        _syncing = true;
+    function sync(): Promise<void> {
+        if (_syncing) { _syncQueued = true; return _syncing; }
+        // Publish the shared completion before calling the transport. Even a reentrant
+        // caller waits for the queued writes instead of acknowledging them immediately.
+        let start!: (work: Promise<void>) => void;
+        _syncing = new Promise<void>(resolve => { start = resolve; });
+        start(drainSync());
+        return _syncing;
+    }
+
+    async function drainSync(): Promise<void> {
         try {
             do {
                 _syncQueued = false;
                 await runSyncOnce();
             } while (_syncQueued);
         } finally {
-            _syncing = false;
+            _syncing = undefined;
         }
     }
 

@@ -5,6 +5,14 @@ import { describe, it, expect } from 'vitest';
 import { aggregateColumn, clientGroup } from '../src/data/data-utils';
 
 describe('aggregateColumn', () => {
+    it('can take the extreme of a column larger than the engine argument limit', () => {
+        const rows = new Array(300_000).fill(1);
+        rows[0] = -3;
+        rows[rows.length - 1] = '7';
+        expect(aggregateColumn(rows, 'max')).toBe(7);
+        expect(aggregateColumn(rows, 'min')).toBe(-3);
+    });
+
     const nums = [1, 2, 3];
 
     it('sum', () => expect(aggregateColumn(nums, 'sum')).toBe(6));

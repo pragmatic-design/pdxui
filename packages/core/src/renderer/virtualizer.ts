@@ -28,6 +28,8 @@ export interface VirtualizerOptions {
      * the sizes and the offsets after them are computed again.
      */
     estimateSize: (index: number) => number;
+    /** All unmeasured items share estimateSize(0). May still depend on reactive settings. */
+    uniformEstimate?: boolean;
     /** Number of extra items to render above/below the visible area. Default: 3. */
     overscan?: number;
     /** Horizontal mode (default: false = vertical). */
@@ -74,6 +76,7 @@ export function createVirtualizer(options: VirtualizerOptions): VirtualizerRetur
     const {
         count,
         estimateSize,
+        uniformEstimate,
         overscan = 3,
         horizontal = false,
         getScrollElement,
@@ -99,22 +102,10 @@ export function createVirtualizer(options: VirtualizerOptions): VirtualizerRetur
     // total does not read these offsets: it is kept apart, below (#913).
     const prefix: number[] = [0];
     let validTo = 0;
-    let cachedCount = -1;
 
     /** Item `index` changed size: every offset after it is unknown. */
     function invalidateFrom(index: number): void {
         if (index < validTo) validTo = index;
-    }
-
-    /** The item count, with the offsets dropped when it changed: they were summed for other items. */
-    function syncCount(): number {
-        const n = count();
-        if (n !== cachedCount) {
-            cachedCount = n;
-            prefix.length = n + 1;
-            validTo = 0;
-        }
-        return n;
     }
 
     /** Extend the known offsets to prefix[k]. */
@@ -125,10 +116,11 @@ export function createVirtualizer(options: VirtualizerOptions): VirtualizerRetur
 
     // ── Cumulative offset calculation ──
     function getCumulativeOffset(index: number): number {
-        const n = syncCount();
+        const n = totalsFor;
         if (index <= 0) return 0;
         // Beyond the last item: the total, as before (shouldn't normally hit).
         const k = Math.min(index, n);
+        if (uniformEstimate && !measuredSizes.size) return k * (estimateSize(0) + gap);
         extendTo(k);
         return prefix[k];
     }
@@ -141,19 +133,9 @@ export function createVirtualizer(options: VirtualizerOptions): VirtualizerRetur
     let estimatedSum = 0;
     let measuredDelta = 0;
 
-    function syncTotals(n: number): void {
-        if (totalsFor === n) return;
-        totalsFor = n;
-        estimatedSum = 0;
-        for (let i = 0; i < n; i++) estimatedSum += estimateSize(i);
-        measuredDelta = 0;
-        for (const [i, size] of measuredSizes) if (i < n) measuredDelta += size - estimateSize(i);
-    }
-
     function getTotalSize(): number {
-        const n = syncCount();
+        const n = totalsFor;
         if (n === 0) return 0;
-        syncTotals(n);
         // No trailing gap after the last item.
         return estimatedSum + measuredDelta + n * gap - gap;
     }
@@ -162,7 +144,10 @@ export function createVirtualizer(options: VirtualizerOptions): VirtualizerRetur
     // Over the known offsets, extended first until they pass the scroll position: the item it falls
     // in is then among them, and nothing after it is summed.
     function findStartIndex(scrollOffset: number, total: number): number {
-        syncCount();
+        if (uniformEstimate && !measuredSizes.size && total) {
+            const stride = estimateSize(0) + gap;
+            if (stride > 0) return Math.max(0, Math.min(total, Math.floor((scrollOffset + gap) / stride)));
+        }
         while (validTo < total && prefix[validTo] <= scrollOffset) extendTo(validTo + 1);
         let lo = 0;
         let hi = Math.min(total, validTo) - 1;
@@ -199,6 +184,7 @@ export function createVirtualizer(options: VirtualizerOptions): VirtualizerRetur
     // per count, as the sum always has.
     const _estimates = computed(() => {
         const n = count();
+        if (uniformEstimate && n) return { n, sum: n * estimateSize(0) };
         let sum = 0;
         for (let i = 0; i < n; i++) sum += estimateSize(i);
         return { n, sum };
@@ -209,7 +195,7 @@ export function createVirtualizer(options: VirtualizerOptions): VirtualizerRetur
         const est = _estimates();
         if (est === adopted) return;
         adopted = est;
-        syncCount();
+        if (est.n < totalsFor) prefix.length = Math.min(prefix.length, est.n + 1);
         totalsFor = est.n;
         estimatedSum = est.sum;
         measuredDelta = 0;
@@ -314,6 +300,7 @@ export function createVirtualizer(options: VirtualizerOptions): VirtualizerRetur
     }
 
     function targetOf(index: number, align: 'start' | 'center' | 'end' | undefined): number {
+        adoptEstimates();
         const itemOffset = getCumulativeOffset(index);
         const itemSize = getItemSize(index);
         const vpSize = _viewportSize.peek();
@@ -366,7 +353,8 @@ export function createVirtualizer(options: VirtualizerOptions): VirtualizerRetur
             return;
         }
         const scrollEl = getScrollElement();
-        const above = scrollEl !== null && index < findStartIndex(getScrollPos(scrollEl), count());
+        adoptEstimates();
+        const above = scrollEl !== null && index < findStartIndex(getScrollPos(scrollEl), totalsFor);
         if (index < totalsFor) measuredDelta += size - prev;
         measuredSizes.set(index, size);
         invalidateFrom(index); // the offsets after this item are stale
@@ -418,7 +406,11 @@ export function createVirtualizer(options: VirtualizerOptions): VirtualizerRetur
         totalSize: _totalSize,
         scrollTo,
         measureElement,
-        itemRect: (index) => ({ start: getCumulativeOffset(index), size: getItemSize(index) }),
+        itemRect: (index) => {
+            adoptEstimates();
+            _measureVersion();
+            return { start: getCumulativeOffset(index), size: getItemSize(index) };
+        },
         dispose: () => {
             if (isBrowser) _disposeEffect?.();
             scrollCleanup?.();

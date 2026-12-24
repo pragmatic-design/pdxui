@@ -2,7 +2,7 @@
 // Usage: createDataSource([...]) or createDataSource({ data: [...] })
 
 import type { IDataTransport, DataRequest, DataResponse, ChangeSet } from './transport';
-import { matchesFilters, clientSort, clientGroup } from './data-utils';
+import { matchesFilters, sortRows, clientGroup } from './data-utils';
 import type { GroupResult } from './data-utils';
 
 export interface ArrayTransportOptions<T> {
@@ -20,8 +20,8 @@ let _autoId = 0;
  *
  * It works on a COPY of the array it is given, so the caller's data is never mutated behind its
  * back. Use it when the whole dataset is already in the browser — a picker's options, a settings
- * table — and note the ceiling: everything is O(n) per operation, so a few thousand rows is the
- * point where a server-side transport earns its keep.
+ * table. An unsorted page without filters copies just that page. Sorting and filtering still
+ * work on the whole dataset before the page is taken.
  */
 export function arrayTransport<T extends Record<string, unknown>>(
     options: ArrayTransportOptions<T>,
@@ -31,28 +31,23 @@ export function arrayTransport<T extends Record<string, unknown>>(
     let _items = options.data.slice();
 
     async function read(request: DataRequest): Promise<DataResponse<T>> {
-        // 1. Filter — only when filter descriptors are present.
-        // (Previously checked matchesFilters.length, the function arity, which is
-        //  always 2 → filter ran even with no descriptors.)
-        let result = request.filter && request.filter.length > 0
+        // Filtering creates an owned array. Otherwise copy only what we return,
+        // unless sorting needs a private copy of the complete dataset first.
+        let result = request.filter?.length
             ? _items.filter(item => matchesFilters(item, request.filter))
-            : _items.slice();
-
+            : _items;
         const total = result.length;
+        const page = !request.all && request.pageSize > 0;
+        if (result === _items && (!page || request.sort.length)) result = _items.slice();
+        if (request.sort.length) sortRows(result, request.sort);
 
-        // 2. Sort
-        if (request.sort.length > 0) {
-            result = clientSort(result, request.sort);
-        }
-
-        // 3. Group (if requested)
+        // Groups cover the entire result, even when returning one page.
         let groups: GroupResult<T>[] | undefined;
         if (request.group && request.group.length > 0) {
             groups = clientGroup(result, request.group);
         }
 
-        // 4. Page: not for `all: true`, nor for the pageSize 0 of a source that does not page
-        if (!request.all && request.pageSize > 0) {
+        if (page) {
             const start = (request.page - 1) * request.pageSize;
             result = result.slice(start, start + request.pageSize);
         }

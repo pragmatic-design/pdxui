@@ -15,4 +15,5 @@
 
 export { renderToString, renderToStringWithReport, registerServerElement, type ServerRender, type SkippedComponent } from './render-string';
 export { serverElement, type ServerElement } from './mode';
+export type { ServerI18n } from '../i18n/translate';
 export type { ServerHead } from './render-string';

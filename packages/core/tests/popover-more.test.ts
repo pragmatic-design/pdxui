@@ -31,6 +31,59 @@ afterEach(() => {
     document.body.innerHTML = '';
 });
 
+it('does not position after a disposal hands the content to another owner', async () => {
+    const pop = usePopover();
+    pop.setTrigger(trigger);
+    pop.setContent(content);
+    pop.open();
+    pop.close();
+    pop.open();
+    pop.dispose();
+    content.style.left = '123px';
+    const measure = vi.spyOn(trigger, 'getBoundingClientRect');
+    await new Promise(requestAnimationFrame);
+    expect(measure).not.toHaveBeenCalled();
+    expect(content.style.left).toBe('123px');
+});
+
+it('ignores unrelated scrolls and batches related events in one frame', async () => {
+    const pop = usePopover();
+    pop.setTrigger(trigger);
+    pop.setContent(content);
+    pop.open();
+    await new Promise(requestAnimationFrame);
+    const measure = vi.spyOn(trigger, 'getBoundingClientRect');
+    const other = document.body.appendChild(document.createElement('div'));
+    for (let i = 0; i < 20; i++) other.dispatchEvent(new Event('scroll'));
+    await new Promise(requestAnimationFrame);
+    expect(measure).not.toHaveBeenCalled();
+    for (let i = 0; i < 20; i++) document.body.dispatchEvent(new Event('scroll'));
+    await new Promise(requestAnimationFrame);
+    pop.dispose();
+    expect(measure).toHaveBeenCalledTimes(1);
+});
+
+it('coalesces window scroll and resize and applies the final rectangle before the next paint', async () => {
+    const pop = usePopover({ placement: 'bottom-start' });
+    pop.setTrigger(trigger);
+    pop.setContent(content);
+    pop.open();
+    await new Promise(requestAnimationFrame);
+    const measure = vi.spyOn(trigger, 'getBoundingClientRect');
+    const before = content.style.top;
+    try {
+        stubRect(content);
+        for (let i = 0; i < 20; i++) {
+            measure.mockReturnValue(new DOMRect(10, i + 10, 100, 20));
+            window.dispatchEvent(new Event('resize'));
+            window.dispatchEvent(new Event('scroll'));
+        }
+        await new Promise(requestAnimationFrame);
+        expect(measure).toHaveBeenCalledTimes(1);
+        expect(content.style.top).not.toBe(before);
+    } finally { pop.dispose(); }
+});
+
 const pointerdownOn = (el: EventTarget) =>
     el.dispatchEvent(new Event('pointerdown', { bubbles: true }));
 

@@ -12,6 +12,56 @@ function createScrollContainer(height = 200): HTMLElement {
 }
 
 describe('createVirtualizer', () => {
+    it('handles uniform estimates without walking a 100k prefix on append, seek or resize', () => {
+        const height = signal(24);
+        const count = signal(100000);
+        let calls = 0;
+        const v = createVirtualizer({
+            count, uniformEstimate: true, gap: 1,
+            estimateSize: () => { calls++; return height(); },
+            getScrollElement: () => null,
+        });
+        expect(v.totalSize()).toBe(2499999);
+        count.set(100001);
+        expect(v.totalSize()).toBe(2500024);
+        expect(v.itemRect(100000)).toEqual({ start: 2500000, size: 24 });
+        height.set(31);
+        expect(v.itemRect(100000).start).toBe(3200000);
+        expect(calls).toBeLessThan(12);
+        count.set(3);
+        const row = document.body.appendChild(document.createElement('div'));
+        row.dataset.virtualIndex = '1';
+        Object.defineProperty(row, 'offsetHeight', { value: 50 });
+        v.measureElement(row);
+        expect(v.totalSize()).toBe(114);
+        expect(v.itemRect(2).start).toBe(83);
+        height.set(20);
+        expect(v.totalSize()).toBe(92);
+        expect(v.itemRect(2).start).toBe(72);
+        v.dispose();
+        row.remove();
+    });
+
+    it('does not assume an unmarked estimate is independent of count or index', () => {
+        const count = signal(2);
+        const v = createVirtualizer({ count, estimateSize: i => count() + i, getScrollElement: () => null });
+        expect(v.totalSize()).toBe(5);
+        count.set(3);
+        expect(v.totalSize()).toBe(12);
+        expect(v.itemRect(2).start).toBe(7);
+        v.dispose();
+    });
+
+    it('reads the new prefix and size together before totalSize or items is read', () => {
+        const height = signal(24);
+        const v = createVirtualizer({ count: () => 10, estimateSize: height, getScrollElement: () => null });
+        expect(v.itemRect(5)).toEqual({ start: 120, size: 24 });
+        height.set(32);
+        expect(v.itemRect(5)).toEqual({ start: 160, size: 32 });
+        expect(v.totalSize()).toBe(320);
+        v.dispose();
+    });
+
     it('computes visible items for fixed-size list', () => {
         const scrollEl = createScrollContainer(200);
         const _count = signal(100);

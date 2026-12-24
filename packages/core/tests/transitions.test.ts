@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { signal } from '../src/reactivity/signal';
 import { html } from '../src/renderer/template';
 import { when } from '../src/renderer/helpers';
@@ -6,6 +6,35 @@ import { enter, exit, injectTransitionCSS } from '../src/renderer/transitions';
 
 describe('transitions', () => {
     beforeEach(() => { document.body.innerHTML = ''; });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('keeps the node for the last CSS transition, even after the first ends', async () => {
+        const el = document.body.appendChild(document.createElement('div'));
+        let finish!: () => void;
+        const slow = new Promise<void>(resolve => { finish = resolve; });
+        vi.stubGlobal('CSSTransition', class {});
+        Object.defineProperty(el, 'getAnimations', { value: () => [
+            { transitionProperty: 'opacity', finished: Promise.resolve() },
+            { transitionProperty: 'transform', finished: slow },
+        ] });
+        const done = exit(el, 'multi');
+        el.dispatchEvent(new Event('transitionend'));
+        await Promise.resolve();
+        expect(el.isConnected).toBe(true);
+        finish();
+        await done;
+        expect(el.isConnected).toBe(false);
+    });
+
+    it('finishes without the fallback timeout if no motion was created', async () => {
+        const el = document.body.appendChild(document.createElement('div'));
+        vi.stubGlobal('CSSTransition', class {});
+        Object.defineProperty(el, 'getAnimations', { value: () => [] });
+        const done = exit(el, 'none');
+        await Promise.resolve();
+        expect(el.isConnected).toBe(false);
+        await done;
+    });
 
     describe('enter()', () => {
         it('adds pdx-{name} and pdx-enter-from classes initially', () => {
@@ -114,4 +143,22 @@ describe('transitions', () => {
             expect(el.classList.contains('pdx-enter-active')).toBe(true);
         });
     });
+});
+
+it('bounds exit on a row with an unrelated long CSS animation', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('CSSTransition', class {});
+    try {
+        const el = document.body.appendChild(document.createElement('div'));
+        const spin = { animationName: 'spin', finished: new Promise(() => {}), effect: { getComputedTiming: () => ({ endTime: 20000 }) } };
+        Object.defineProperty(el, 'getAnimations', { value: () => [spin] });
+        const done = exit(el, 'fade');
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(el.isConnected).toBe(false);
+        await done;
+        expect(vi.getTimerCount()).toBe(0);
+    } finally {
+        vi.useRealTimers();
+        vi.unstubAllGlobals();
+    }
 });

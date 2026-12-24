@@ -49,6 +49,26 @@ const summary = (ds: { changes: () => { added: Row[]; updated: Row[]; removed: R
 describe('an edit made while a sync is in flight', () => {
     // Not about history, found by it: two quick undos in a grid that saves each edit. A grid in cell
     // mode syncs on every commit, so Tab-Tab through two cells is the same race.
+    it('a caller queued behind an existing sync waits for its own transport', async () => {
+        const transport = transportOf();
+        let release!: () => void;
+        const held = new Promise<void>(resolve => { release = resolve; });
+        transport.update.mockImplementationOnce(async row => { await held; return row; });
+        const ds = await loaded(false, transport);
+        ds.patch(1, { name: 'first' });
+        const first = ds.sync();
+        ds.patch(2, { name: 'second' });
+        const acknowledged = vi.fn();
+        const second = ds.sync().then(acknowledged);
+        await Promise.resolve();
+        const early = acknowledged.mock.calls.length;
+        release();
+        await Promise.all([first, second]);
+        expect(early).toBe(0);
+        expect(acknowledged).toHaveBeenCalledOnce();
+        expect(transport.rows[1].name).toBe('second');
+    });
+
     it('is kept and sent by the next sync, not dropped by the one in flight', async () => {
         const transport = transportOf();
         const ds = await loaded(false, transport);
@@ -106,6 +126,39 @@ describe('a data source with `history`', () => {
         expect(ds.history).toBe(shared);
         ds.patch(1, { name: 'A1' });
         expect(shared.canUndo()).toBe(true);
+    });
+
+    it('undoing unsaved edits after a server push reveals the current server row', async () => {
+        const ds = await loaded();
+        ds.patch(1, { name: 'first' });
+        ds.patch(1, { name: 'second' });
+        for (const name of ['server-1', 'server-2']) {
+            expect(ds.applyServerChange({ type: 'updated', item: { id: 1, name } })).toBe('shadowed');
+        }
+        ds.history!.undo();
+        expect(ds.getById(1)?.name).toBe('first');
+        ds.history!.undo();
+        expect(ds.getById(1)?.name).toBe('server-2');
+        expect(ds.hasChanges()).toBe(false);
+        ds.history!.redo();
+        expect(ds.getById(1)?.name).toBe('first');
+        ds.history!.redo();
+        expect(ds.getById(1)?.name).toBe('second');
+        ds.cancelChanges();
+        expect(ds.getById(1)?.name).toBe('server-2');
+    });
+
+    it('redo after a push computes a patch against the new server value', async () => {
+        const transport = transportOf();
+        const patch = vi.fn(async (_id: unknown, _changes: Partial<Row>) => {});
+        const ds = await loaded(true, Object.assign(transport, { patch }));
+        ds.patch(1, { name: 'Alpha' });
+        ds.history!.undo();
+        ds.applyServerChange({ type: 'updated', item: { id: 1, name: 'first' } });
+        ds.history!.redo();
+        await ds.sync();
+        expect(patch).toHaveBeenCalledWith(1, { name: 'Alpha' });
+        expect(transport.update).not.toHaveBeenCalled();
     });
 
     it('records three edits, and the change set matches each step back and forth', async () => {
@@ -184,4 +237,19 @@ describe('a data source with `history`', () => {
         ds.cancelChanges();
         expect(ds.history!.canUndo()).toBe(false);
     });
+});
+
+it('redo off page keeps the original row for a PATCH-only transport', async () => {
+    const patch = vi.fn(async (id: unknown, changes: Partial<Row>) => ({ ...ROWS.find(r => r.id === id)!, ...changes }));
+    const ds = createDataSource<Row>({ transport: { read: transportOf().read, patch }, pageSize: 1, history: true });
+    await ds.refresh();
+    ds.patch(1, { name: 'Updated' });
+    ds.setPage(2);
+    await ds.refresh();
+    expect(names(ds)).toEqual(['Bravo']);
+    ds.history!.undo();
+    ds.history!.redo();
+    await ds.sync();
+    expect(patch).toHaveBeenCalledWith(1, { name: 'Updated' });
+    ds.dispose();
 });

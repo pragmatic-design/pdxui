@@ -478,13 +478,13 @@ function registerComponent<P extends PropMap, E extends EventMap, M extends Mode
                     if (DEV && declaredEvents && !declaredEvents.has(event)) {
                         console.warn(`[pdx] <${tag}> emitted '${event}', which its descriptor does not declare in \`events\` (declared: ${[...declaredEvents].join(', ') || 'none'}).`);
                     }
-                    if (options.events && !Object.hasOwn(options.events, event)) {
+                    if (!options.events || !Object.hasOwn(options.events, event)) {
                         return this.emit(event, detail, emitOptions);
                     }
                     // The declaration is the default and the call's options win: an event declared
                     // `event({ bubbles: true })` bubbles, one declared `event({ cancelable: true })` can be
                     // refused, unless the call says otherwise (#138, #1035).
-                    return this.emit(event, detail, { ...options.events?.[event], ...emitOptions });
+                    return this.emit(event, detail, { ...options.events[event], ...emitOptions });
                 },
                 track: (fn: () => void | (() => void), options?: EffectOptions) => this.track(fn, options),
                 frame: (fn: () => void) => this.frame(fn),

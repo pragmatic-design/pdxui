@@ -2,7 +2,7 @@
 // Uses LIS (Longest Increasing Subsequence) to minimize DOM mutations.
 // Supports FLIP move animations via TransitionOptions.move.
 
-import { effect, collectDisposers, onDispose, signal, untracked } from '../reactivity/signal';
+import { effect, collectDisposers, drainOwned, onDispose, signal, untracked } from '../reactivity/signal';
 import type { Signal } from '../utils/types';
 import { listAnimation, type ListAnimation } from './list-animation';
 import { moveListNode, placePartNode, placePartNodes } from './part-nodes';
@@ -215,10 +215,17 @@ export function followList<T>(
         // Each row already owns its key. A same-order update needs no separate key array.
         // Pending slices always reconcile from the rows actually built so far.
         let keys: unknown[] | undefined = n > 0 && n === mapped.length && !pending ? undefined : new Array(n);
+        // Record replacements during the mandatory key scan. Never publish a
+        // partial patch: a later key change sends the whole list to reconcile.
+        let changed: number[] | undefined;
         for (let i = 0; i < n; i++) {
-            const key = keyFn(list[i], i);
+            const item = list[i];
+            const key = keyFn(item, i);
             if (!keys) {
-                if (key === mapped[i].key) continue;
+                if (key === mapped[i].key) {
+                    if (item !== mapped[i].item && renderer.mode === 'getters') (changed ??= []).push(i);
+                    continue;
+                }
                 keys = new Array(n);
                 for (let j = 0; j < i; j++) keys[j] = mapped[j].key;
             }
@@ -230,11 +237,12 @@ export function followList<T>(
                 // Same keys, same positions: only the objects may have been replaced. Move each
                 // reused row's getter to its new object; its bindings re-run, its DOM stays. A value
                 // row is updated in its cell; a static row cannot update: it is built again in its place.
-                for (let i = 0; i < n; i++) {
+                if (!changed) return;
+                for (const i of changed) {
                     const m = mapped[i];
-                    if (m.item === list[i]) continue;
-                    if (statics) { if (!statics.update(m, list[i])) mapped[i] = statics.rebuild(m, list[i], i); }
-                    else { m.item = list[i]; m.row?.item.setRaw(list[i]); }
+                    const item = list[i];
+                    if (statics) { if (!statics.update(m, item)) mapped[i] = statics.rebuild(m, item, i); }
+                    else { m.item = item; m.row?.item.setRaw(item); }
                 }
             } else {
                 // Keys are identical → the item DOM is reused and its bindings only update
@@ -271,9 +279,8 @@ export function followList<T>(
     onDispose(() => {
         pending?.abort();
         pending = null;
-        for (const m of mapped) m.dispose?.();
-        mapped = [];
-        empty?.dispose();
+        try { drainOwned(mapped, releaseRow); }
+        finally { empty?.dispose(); }
     });
 }
 
@@ -305,7 +312,9 @@ export function createRow<T>(renderer: RowRenderer<T>, key: unknown, item: T, i:
     } else {
         [node, dispose] = collectDisposers(() => renderer.render(item, i));
     }
-    const nodes = node instanceof DocumentFragment ? Array.from(node.childNodes) : [node];
+    // Snapshot the siblings before insertion empties the fragment. Reading childNodes
+    // would create a live NodeList and its iterator for every row.
+    const nodes = node instanceof DocumentFragment ? nodesBetween(node.firstChild) : [node];
     // Data repetition, marked for `__PDX_DEVTOOLS__.outline()` (#271): a row's elements are items
     // of a list, which the outline may summarise — controls that merely share a role are not.
     // Development only: a production row carries no marker.
@@ -322,8 +331,8 @@ export function createRow<T>(renderer: RowRenderer<T>, key: unknown, item: T, i:
     return { key, item, nodes, dispose: dispose ?? null, row, cell };
 }
 
-/** `first`, `last`, and the siblings between them: a block row's nodes as they are now. */
-function nodesBetween(first: Node, last: Node): Node[] {
+/** Siblings from `first` through `last` inclusive, or the rest of the fragment. */
+function nodesBetween(first: Node | null, last?: Node): Node[] {
     const out: Node[] = [];
     for (let n: Node | null = first; n; n = n.nextSibling) {
         out.push(n);
@@ -348,6 +357,13 @@ function clearBetween(parent: Node, startMarker: Comment, endMarker: Comment): v
     range.setStartAfter(startMarker);
     range.setEndBefore(endMarker);
     range.deleteContents();
+}
+
+function releaseRow<T>(row: MappedItem<T>): void { row.dispose?.(); }
+
+function clearRows<T>(rows: MappedItem<T>[], parent: Node, start: Comment, end: Comment): void {
+    try { drainOwned(rows, releaseRow); }
+    finally { clearBetween(parent, start, end); }
 }
 
 /** Hands the rows past the first slice of a large append to the slicer (#242). */
@@ -392,8 +408,7 @@ function reconcile<T>(
     // Fast path: CLEAR (#118). Every row goes, so every scope is disposed and the nodes are removed in
     // one operation — not one by one. Not with an exit transition: each row then leaves on its own.
     if (newLen === 0 && oldLen > 0 && !transitions?.exit && startMarker.parentNode === parent) {
-        for (const m of oldMapped) m.dispose?.();
-        clearBetween(parent, startMarker, endMarker);
+        clearRows(oldMapped, parent, startMarker, endMarker);
         if (DEV && trackingOn) trackReconcile({ listId: `list-${reconcileCounter++}`, oldCount: oldLen, newCount: 0, reused: 0, added: 0, removed: oldLen, moved: 0, lisLength: 0, durationMs: Math.round((performance.now() - reconcileStart) * 100) / 100 });
         return [];
     }
@@ -418,10 +433,17 @@ function reconcile<T>(
                 && newLen - oldLen > LIST_SLICE_THRESHOLD;
             const firstEnd = sliced ? oldLen + LIST_FIRST_SLICE : newLen;
             const added: Node[] = [];
-            for (let i = oldLen; i < firstEnd; i++) {
-                const row = createRow(renderer, newKeys[i], newItems[i], i);
-                result.push(row);
-                for (const n of row.nodes) added.push(n);
+            try {
+                for (let i = oldLen; i < firstEnd; i++) {
+                    const row = createRow(renderer, newKeys[i], newItems[i], i);
+                    result.push(row);
+                    for (const n of row.nodes) added.push(n);
+                }
+            } catch (error) {
+                // Nothing in the suffix has reached the DOM or the owning list yet.
+                try { drainOwned(result, releaseRow, oldLen); }
+                catch (cleanup) { throw new AggregateError([error, cleanup], 'Row setup and cleanup failed', { cause: cleanup }); }
+                throw error;
             }
             placePartNodes(parent, added, endMarker);
             if (firstEnd < newLen) slice!(result, firstEnd, newLen, (i) => createRow(renderer, newKeys[i], newItems[i], i));
@@ -453,8 +475,7 @@ function reconcile<T>(
         let shared = false;
         for (let i = 0; i < newLen; i++) { if (oldMap.has(newKeys[i])) { shared = true; break; } }
         if (!shared) {
-            for (const m of oldMapped) m.dispose?.();
-            clearBetween(parent, startMarker, endMarker);
+            clearRows(oldMapped, parent, startMarker, endMarker);
             return reconcile(newItems, newKeys, renderer, [], startMarker, endMarker, transitions, slice);
         }
     }

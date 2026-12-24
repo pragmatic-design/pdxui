@@ -200,17 +200,7 @@ export function createFormFromSchema(schema: FormSchema): Form<Record<string, un
             // Regular field
             initialValues[path] = field.default ?? getTypeDefault(field.type);
 
-            // Build validators
-            const fieldValidators: Validator<unknown>[] = [];
-            if (field.required) {
-                fieldValidators.push(required() as Validator<unknown>);
-            }
-            if (field.validators) {
-                for (const v of field.validators) {
-                    const validator = buildValidator(v);
-                    if (validator) fieldValidators.push(validator);
-                }
-            }
+            const fieldValidators = formFieldValidators(field);
             if (fieldValidators.length > 0) {
                 validators[path] = fieldValidators;
             }
@@ -361,6 +351,17 @@ function safePattern(source: string, msg?: string): Validator<unknown> {
         if (typeof value === 'string' && value.length > cap) return undefined;
         return inner(value);
     };
+}
+
+/** Build the synchronous rules of a schema field, including rows added after mount. */
+export function formFieldValidators(field: FormFieldSchema): Validator<unknown>[] {
+    const rules: Validator<unknown>[] = [];
+    if (field.required) rules.push(required() as Validator<unknown>);
+    for (const spec of field.validators ?? []) {
+        const rule = buildValidator(spec);
+        if (rule) rules.push(rule);
+    }
+    return rules;
 }
 
 function buildValidator(schema: ValidatorSchema): Validator<unknown> | null {

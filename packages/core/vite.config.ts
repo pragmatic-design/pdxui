@@ -37,6 +37,17 @@ export default defineConfig({
                 // `sideEffects` and nothing else needs to be.
                 'boot-theme': 'src/boot/theme.ts',
                 'boot-splash': 'src/boot/splash.ts',
+                // A static shell needs element registration and a DOM clone. Give
+                // bindings, delegation and component setup separate entry points so
+                // importing a search page later does not pull them into the shell.
+                // Internal build boundaries only, tested on a consumer's split build.
+                'renderer-dom': 'src/renderer/dom.ts',
+                'renderer-template': 'src/renderer/template.ts',
+                'renderer-delegate': 'src/renderer/delegate.ts',
+                'renderer-bound-attribute': 'src/renderer/bound-attribute.ts',
+                'component-host': 'src/component/host.ts',
+                'component-component': 'src/component/component.ts',
+                'component-element': 'src/component/element.ts',
                 // eachVirtual, the runtime of `@for … @virtual`, in a file of its own (#1802). Left to
                 // Rollup it shared a chunk with hydration and render-snippet, which the barrel imports
                 // statically, and an app's bundler never splits a module: a component that reaches it

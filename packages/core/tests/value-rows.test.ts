@@ -30,6 +30,41 @@ function mount(initial: Row[], extra?: (li: HTMLLIElement, item: () => Row) => v
 const rows = (...labels: string[]) => labels.map((label, i) => ({ id: i + 1, label }));
 
 describe('a value row given a new item for its key', () => {
+    it.each([[], [30], [0, 10, 20, 30], [2, 3, 5, 6, 33, 39], Array.from({ length: 40 }, (_, i) => i)].map(changes => ({ changes })))(
+        'reads stable positions once and only replays changed rows ($changes)', ({ changes }) => {
+            const initial = rows(...Array.from({ length: 40 }, (_, i) => String(i)));
+            const updates: number[] = [];
+            const list = mount(initial, (_, item) => { effect(() => { updates.push(item().id); }); });
+            updates.length = 0;
+            const next = initial.slice();
+            const reads = new Array<number>(initial.length).fill(0);
+            for (const i of changes) next[i] = { ...next[i], label: 'new' + i };
+            const before = list.nodes();
+            list.items.set(new Proxy(next, {
+                get(target, key, receiver) {
+                    if (typeof key === 'string' && /^\d+$/.test(key)) reads[Number(key)]++;
+                    return Reflect.get(target, key, receiver);
+                },
+            }));
+            expect(updates).toEqual(changes.map(i => initial[i].id));
+            expect(list.texts()).toEqual(next.map(r => r.label));
+            list.nodes().forEach((node, i) => expect(node).toBe(before[i]));
+            expect(reads).toEqual(initial.map((_, i) => changes.includes(i) ? 2 : 1));
+            list.dispose();
+        },
+    );
+
+    it('does not apply pending same-position patches to the wrong node when a later key moves', () => {
+        const original = rows('x', 'y', 'z');
+        const list = mount(original);
+        const before = list.nodes();
+        list.items.set([{ ...original[0], label: 'new' }, original[2], original[1]]);
+        expect(list.texts()).toEqual(['new', 'z', 'y']);
+        expect(list.nodes()[0]).toBe(before[0]);
+        expect(list.nodes()[1]).toBe(before[2]);
+        list.dispose();
+    });
+
     it('keeps its node and shows the new item: same keys, same positions', () => {
         const list = mount(rows('a', 'b', 'c'));
         const before = list.nodes();

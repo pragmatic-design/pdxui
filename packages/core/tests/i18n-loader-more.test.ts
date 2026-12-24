@@ -8,7 +8,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createI18nLoader, isLocaleLoaded, clearLoadedLocales } from '../src/i18n/loader';
 import { getTranslation, clearTranslations } from '../src/i18n/translate';
-import { resetI18n } from '../src/i18n/locale';
+import { resetI18n, initI18n, setLocale } from '../src/i18n/locale';
 
 /** A fetch that answers a fixed body, and records what it was asked for. */
 function stubFetch(handler: (url: string) => { ok: boolean; status?: number; body?: unknown }) {
@@ -246,4 +246,93 @@ describe('auto-loading on a locale change', () => {
 
         expect(fetcher.mock.calls.length).toBe(before);
     });
+});
+
+it('each catalogue can contribute to the active locale and only concurrent manual calls coalesce', async () => {
+    const first = createI18nLoader({ mode: 'custom', fetcher: async () => ({ a: 'A' }) });
+    await Promise.resolve();
+    const fetcher = vi.fn(async () => ({ b: 'B' }));
+    const second = createI18nLoader({ mode: 'custom', fetcher });
+    try {
+        expect(fetcher).toHaveBeenCalledOnce();
+        await Promise.all([second.load('fr'), second.load('fr')]);
+        expect(fetcher).toHaveBeenCalledTimes(2);
+        await second.load('fr');
+        expect(fetcher).toHaveBeenCalledTimes(3);
+    } finally { first.dispose(); second.dispose(); }
+});
+
+it('a concurrent route group shares its own request and the common catalogue', async () => {
+    history.replaceState(null, '', '/shop');
+    const calls = stubFetch(() => ({ ok: true, body: {} }));
+    const loader = createI18nLoader({ mode: 'route' });
+    try {
+        await Promise.all([loader.load('fr'), loader.load('fr')]);
+        expect(calls.filter(url => url.includes('/fr/')).sort())
+            .toEqual(['/api/i18n/fr/common.json', '/api/i18n/fr/shop.json']);
+    } finally { loader.dispose(); }
+});
+
+it('applies a shared route URL to each requested locale and retries failed bundles', async () => {
+    history.replaceState(null, '', '/shop');
+    let ready = false;
+    stubFetch(url => ({ ok: ready, body: url === '/shared' ? { title: 'Shop' } : {} }));
+    const loader = createI18nLoader({ mode: 'route', resolve: () => '/shared' });
+    try {
+        await loader.load('en');
+        expect(isLocaleLoaded('en')).toBe(false);
+        ready = true;
+        await Promise.all([loader.load('en'), loader.load('it')]);
+        expect(getTranslation('title', 'en')).toBe('Shop');
+        expect(getTranslation('title', 'it')).toBe('Shop');
+        expect(isLocaleLoaded('it:shop')).toBe(true);
+    } finally { loader.dispose(); }
+});
+
+it('clearing the registry invalidates settled route bundles of existing loaders', async () => {
+    const calls = stubFetch(() => ({ ok: true, body: { message: 'Hello' } }));
+    const loader = createI18nLoader({ mode: 'route', resolve: loc => '/extra/' + loc });
+    try {
+        await loader.load('it');
+        await loader.load('it');
+        clearLoadedLocales();
+        await loader.load('it');
+        expect(calls.filter(url => url === '/extra/it')).toHaveLength(2);
+        expect(isLocaleLoaded('it')).toBe(true);
+    } finally { loader.dispose(); }
+});
+
+it('an existing automatic loader asks for a visited locale again after clear', async () => {
+    const fetcher = vi.fn(async (_loc: string) => ({}));
+    initI18n({ locales: ['en', 'it'], default: 'en' });
+    setLocale('en');
+    const loader = createI18nLoader({ mode: 'custom', fetcher });
+    try {
+        await loader.load('en');
+        setLocale('it');
+        await loader.load('it');
+        clearLoadedLocales();
+        setLocale('en');
+        await Promise.resolve();
+        expect(fetcher.mock.calls.filter(([locale]) => locale === 'en')).toHaveLength(2);
+    } finally { loader.dispose(); }
+});
+
+it('ignores a stale translation that arrives after clear and a fresh load', async () => {
+    let finish!: (messages: { title: string }) => void;
+    const pending = new Promise<{ title: string }>(resolve => { finish = resolve; });
+    let fresh = false;
+    const loader = createI18nLoader({
+        mode: 'custom',
+        fetcher: async loc => loc === 'it' && !fresh ? pending : { title: 'Recent' },
+    });
+    try {
+        const old = loader.load('it');
+        clearLoadedLocales();
+        fresh = true;
+        await loader.load('it');
+        finish({ title: 'Stale' });
+        await old;
+        expect(getTranslation('title', 'it')).toBe('Recent');
+    } finally { loader.dispose(); }
 });

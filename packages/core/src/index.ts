@@ -106,7 +106,7 @@ export { setValidationLocale, clearValidationLocale, resolveValidationMessage, v
 export type { ValidationMessage, ValidationResult } from './form/validation-i18n';
 
 // Form Schema (JSON → Form factory)
-export { createFormFromSchema, evaluateVisibility } from './form/form-schema';
+export { createFormFromSchema, evaluateVisibility, formFieldValidators } from './form/form-schema';
 export type { FormSchema, FormFieldSchema, FormSectionSchema, FormFieldType, FieldOptionsLoader, VisibilityCondition, ValidatorSchema, AsyncValidatorSchema } from './form/form-schema';
 
 // Form-Associated Custom Elements (ElementInternals mixin)
@@ -143,7 +143,7 @@ export { attach, autofocus, trapFocus, clickOutside } from './renderer/attach';
 export type { Attachment } from './renderer/attach';
 export { repeat } from './renderer/list';
 export { repeatWithSlot } from './renderer/slot-repeat';
-export { setProp, bindGesture, insert, remove, text, marker, staticBlock, staticMarkup, __staticHTML } from './renderer/dom';
+export { setProp, bindGesture, insert, remove, text, marker, staticBlock, __rowBlock, staticMarkup, __staticHTML } from './renderer/dom';
 // What a .pdx compiled to hydrate calls (#160): a block takes over the server's markup it is handed.
 export { hydrationRange, skipNode, checkNode, partText, adoptedRange, placePart, projectedNode, releaseProjected, offerPart } from './hydrate/compiled';
 export { delegate } from './renderer/delegate';
@@ -213,7 +213,8 @@ export { context, provide, inject, clearProviders, installContextProtocol } from
 export type { Context, ContextValue } from './component/context';
 
 // Global Error Interceptor
-export { onGlobalError, dispatchGlobalError, safeHandler, eventHandler, clearGlobalErrorHandlers } from './component/global-error';
+export { onGlobalError, dispatchGlobalError, clearGlobalErrorHandlers } from './component/global-error';
+export { safeHandler, eventHandler } from './component/event-handler';
 export type { ErrorSource, ErrorContext, GlobalErrorHandler } from './component/global-error';
 
 // Composable Lifecycle

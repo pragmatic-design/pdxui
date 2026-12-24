@@ -109,8 +109,27 @@ export function removeWithTransition(
 
 // ─── Internal ──────────────────────────────────────────────────────
 
-/** Wait for CSS transitionend (with fallback timeout). */
+/** CSS creates a separate transition for each property. Wait for all finite
+ * effects on this element, including cancellation, without waiting on children. */
 function onTransitionEnd(el: HTMLElement, timeout = 1000): Promise<void> {
+    // Some DOMs implement Element.getAnimations without CSS transitions.
+    // In those DOMs an empty result cannot tell us whether CSS is still active.
+    if (typeof CSSTransition !== 'undefined' && typeof el.getAnimations === 'function') {
+        const motion = el.getAnimations().filter(a =>
+            ('transitionProperty' in a || 'animationName' in a) && a.playState !== 'paused'
+            && a.effect?.getComputedTiming().endTime !== Infinity);
+        if (!motion.length) return Promise.resolve();
+        // A long-running decoration, or an animation paused after this
+        // snapshot, must not keep an exiting node alive indefinitely.
+        return new Promise<void>(resolve => {
+            const timer = setTimeout(resolve, timeout);
+            void Promise.allSettled(motion.map(a => a.finished)).then(() => {
+                clearTimeout(timer);
+                resolve();
+            });
+        });
+    }
+    // Older DOM implementations expose only events.
     return new Promise(resolve => {
         const done = () => {
             clearTimeout(timer);

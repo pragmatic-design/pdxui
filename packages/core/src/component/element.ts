@@ -9,6 +9,7 @@ import { registerComponent, unregisterComponent, emitDevTools } from '../debug/i
 import { trackInstance, untrackInstance } from './define';
 import type { SlotProjection } from './slots';
 import { componentLabel, componentFile } from './global-error';
+import { inMovingRow } from '../renderer/part-nodes';
 import { errorBox } from '../renderer/dev-error-box';
 import { devInstanceId, devUnmountId, devRecordError } from '../debug/devtools-api';
 import { DEV } from '../utils/env';
@@ -384,7 +385,7 @@ export abstract class PdxElement extends HTMLElementBase {
     disconnectedCallback(): void {
         // Taken out to be put straight back (moveMounted): nothing ends, and the connect that follows
         // finds the element still mounted, so it does nothing either.
-        if (this._moving) return;
+        if (this._moving || inMovingRow(this)) return;
         // Freeze mode: skip cleanup, just notify onHide — for the kept-alive element itself, and for a
         // component inside one, which the same move disconnected (#268). The kept-alive page is still
         // its ancestor: the move keeps the subtree whole, inside the fragment.

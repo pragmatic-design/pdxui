@@ -1,9 +1,23 @@
 // core's staticBlock: a compiled block's static markup, built once and copied per render (#109).
 
 import { describe, it, expect, vi } from 'vitest';
-import { staticBlock, staticMarkup } from '../src/renderer/dom';
+import { __rowBlock, staticBlock, staticMarkup } from '../src/renderer/dom';
 
 describe('staticBlock', () => {
+    it('lazily clones just the element of a single-root row', () => {
+        const build = vi.fn(staticMarkup('<li><span><!----></span></li>'));
+        const row = __rowBlock(build);
+        expect(build).not.toHaveBeenCalled();
+        const first = row();
+        first.textContent = 'one';
+        const second = row();
+        expect(build).toHaveBeenCalledOnce();
+        expect(second.nodeName).toBe('LI');
+        expect(second.parentNode).toBeNull();
+        expect(second.firstChild?.firstChild?.nodeType).toBe(3);
+        expect(second.textContent).toBe('');
+    });
+
     it('builds nothing until the first copy is asked for (#93), then builds once', () => {
         let builds = 0;
         const block = staticBlock((frag, d) => {

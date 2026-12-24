@@ -48,6 +48,32 @@ async function announced(): Promise<string> {
 beforeEach(() => { document.body.innerHTML = ''; });
 
 describe('useSortable, from the keyboard', () => {
+    it('restores shifted rows and leaves unrelated inline styles intact on dispose', () => {
+        const { el, rows } = list();
+        const s = useSortable(() => el, { items: () => rows, onReorder: () => {} });
+        rows[0].style.transform = 'rotate(1deg)';
+        rows[3].style.transform = 'scale(0.9)';
+        press(rows[0], ' ');
+        press(rows[0], 'ArrowDown');
+        s.dispose();
+        expect(rows[0].style.transform).toBe('rotate(1deg)');
+        expect(rows[3].style.transform).toBe('scale(0.9)');
+    });
+
+    it('does not move the replacement of the lifted item', () => {
+        const { el, rows } = list();
+        const items = [1, 2, 3, 4];
+        const moves: number[] = [];
+        const s = useSortable(() => el, { items: () => items, onReorder: from => moves.push(items[from]) });
+        press(rows[0], ' ');
+        press(rows[0], 'ArrowDown');
+        items.unshift(0);
+        el.prepend(document.createElement('li'));
+        press(rows[0], ' ');
+        s.dispose();
+        expect(moves).toEqual([]);
+    });
+
     it('Space lifts, an arrow moves, Space drops, and the indices are the ones that moved', () => {
         const { el, rows } = list();
         const moves: [number, number][] = [];
@@ -398,4 +424,20 @@ describe('useSortable, teardown', () => {
         expect(moves).toEqual([[0, 1]]);
         s.dispose();
     });
+});
+
+it('hands a keyboard lift to a pointer and restores the original order first', () => {
+    const { el, rows } = list();
+    const s = useSortable(() => el, {
+        items: () => rows, onReorder: () => {},
+        a11y: { preview: 'reorder', liftedClass: 'lifted' },
+    });
+    press(rows[0], ' ');
+    press(rows[0], 'ArrowDown');
+    rows[1].dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 3 }));
+    expect(s.activeIndex()).toBe(1);
+    expect(el.querySelector('.lifted')).toBeNull();
+    expect(el.firstElementChild).toBe(rows[0]);
+    document.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: 3 }));
+    s.dispose();
 });

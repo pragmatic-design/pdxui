@@ -28,12 +28,12 @@ import { ROWS, DEFERRED_MODULE, lazyImport, settle, measured, definePlainElement
 let seq = 0;
 
 /** The component compiled as a production build compiles it, defined, and mounted in the document. */
-function mount(row: Row): HTMLElement {
+function mount(row: Row, production = true): HTMLElement {
     const name = `parity${++seq}`;
     const src = `<template>${row.template}</template>\n<script>\n${row.script ?? ''}\n</script>\n`;
     // The one component a row may load lazily resolves to a specifier naming this mount.
     const importPathOf = (tag: string) => (tag === 'pdx-deferred-probe' ? `${DEFERRED_MODULE}?for=${name}` : null);
-    const { code } = compile(src, `${name}.pdx`, [], undefined, { production: true, importPathOf });
+    const { code } = compile(src, `${name}.pdx`, [], undefined, { production, importPathOf });
     // The module's one core import becomes a destructure of the core module this test runs on, and a
     // dynamic import becomes the recorder above.
     const body = code
@@ -65,6 +65,47 @@ async function render(row: Row): Promise<{ html: string; read: unknown }> {
 }
 
 beforeAll(() => definePlainElements());
+
+it.each([false, true])('preserves row identity, SVG paths and the current item in handlers (production=%s)', async production => {
+    const host = mount({
+        name: 'row', expected: '',
+        script: "let items = $signal([{ id: 1, label: 'a' }, { id: 2, label: 'b' }]); let picked = $signal(''); function change() { items = [items[1], { id: 1, label: 'new' }]; }",
+        template: '<button @click="change">Change</button><svg>@for (items as row; track row.id) { <g :data-id="row.id" @click="picked = row.label"><text>{{ row.label }}</text></g> }</svg><output>{{ picked }}</output>',
+    }, production);
+    try {
+        await settle();
+        const first = host.querySelector('g')!;
+        expect(first.namespaceURI).toBe('http://www.w3.org/2000/svg');
+        expect(first.getAttribute('data-id')).toBe('1');
+        host.querySelector('button')!.click();
+        await settle();
+        expect(host.querySelectorAll('g')[1]).toBe(first);
+        expect(first.textContent).toBe('new');
+        first.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        await settle();
+        expect(host.querySelector('output')!.textContent).toBe('new');
+    } finally { host.remove(); }
+});
+
+it.each([false, true])('updates and remounts a view without props (production=%s)', async production => {
+    const host = mount({
+        name: 'view', expected: '<button>0</button>',
+        script: 'let count = $signal(0);',
+        template: '<button @click="count++">{{ count }}</button>',
+    }, production);
+    try {
+        for (let i = 0; i < 2; i++) {
+            await settle();
+            expect(host.textContent).toBe('0');
+            host.querySelector('button')!.click();
+            await settle();
+            expect(host.textContent).toBe('1');
+            host.remove();
+            await settle();
+            if (!i) document.body.append(host);
+        }
+    } finally { host.remove(); }
+});
 
 
 /**

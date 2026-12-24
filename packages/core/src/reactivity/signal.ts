@@ -304,22 +304,33 @@ export function collectDisposers<T>(fn: () => T): [T, Dispose] {
     try {
         return [fn(), disposerOf(scope)];
     } catch (error) {
-        try { disposerOf(scope)(); }
-        catch (cleanup) { throw new AggregateError([error, cleanup], 'Scope setup and cleanup failed', { cause: cleanup }); }
-        throw error;
+        return failScope(scope, error);
     } finally {
         currentOwner = prev;
     }
 }
 
+function failScope(scope: OwnerScope, error: unknown): never {
+    try { disposerOf(scope)(); }
+    catch (cleanup) { throw new AggregateError([error, cleanup], 'Scope setup and cleanup failed', { cause: cleanup }); }
+    throw error;
+}
+
 /** Run every cleanup exactly once, then surface failures to the owner. */
 export function drainCleanups(callbacks: Dispose[]): void {
+    drainOwned(callbacks, invokeCleanup);
+}
+
+function invokeCleanup(callback: Dispose): void { callback(); }
+
+/** Drain a scope or a list suffix in registration order, without copying its callbacks. */
+export function drainOwned<T>(callbacks: T[], release: (entry: T) => void, from = 0): void {
     let failures: unknown[] | undefined;
-    for (let i = 0; i < callbacks.length; i++) {
-        try { callbacks[i](); }
+    for (let i = from; i < callbacks.length; i++) {
+        try { release(callbacks[i]); }
         catch (error) { (failures ??= []).push(error); }
     }
-    callbacks.length = 0;
+    callbacks.length = from;
     if (failures) throw failures.length === 1 ? failures[0] : new AggregateError(failures, 'Cleanup failures');
 }
 
@@ -356,6 +367,8 @@ export function collectIfAny<T>(fn: () => T): [T, Dispose | undefined] {
     let result: T;
     try {
         result = fn();
+    } catch (error) {
+        return failScope(scope, error);
     } finally {
         currentOwner = prev;
     }
@@ -1119,10 +1132,10 @@ function flush(): void {
     while (pendingLen > 0) {
         if (++iterations > MAX_FLUSH_ITERATIONS) {
             telemetry?.trackCycleDetection();
-            console.error(
-                `[pdx] Infinite reactive loop detected (${MAX_FLUSH_ITERATIONS} flush cycles). ` +
-                'This usually means an effect writes to a signal it reads. Breaking cycle.'
-            );
+            console.error(DEV
+                ? `[pdx] Infinite reactive loop detected (${MAX_FLUSH_ITERATIONS} flush cycles). ` +
+                    'This usually means an effect writes to a signal it reads. Breaking cycle.'
+                : `[pdx] Infinite reactive loop stopped after ${MAX_FLUSH_ITERATIONS} flush cycles.`);
             // The dropped effects lose their «definite» flag with their place in the queue.
             for (let i = 0; i < pendingLen; i++) (pendingArr[i] as Flagged).__pdx_definite = false;
             pendingLen = 0;

@@ -16,7 +16,7 @@
 // bundle.
 
 import { collectIfAny, collectRowRuns, untracked } from '../reactivity/signal';
-import { createRow, rowIndex, type MappedItem, type RowCell, type RowRenderer } from './list';
+import { createRow, type MappedItem, type RowCell, type RowRenderer } from './list';
 import { placePartNodes } from './part-nodes';
 
 /** The renderer of a list of static and value rows: getter rows, built, updated and built again as above. */
@@ -26,7 +26,9 @@ export function staticRowRenderer<T>(render: (item: () => T, index: () => number
         render,
         static: {
             build: (item, i) => {
-                const index = rowIndex(i);
+                // The compiler excludes reads of a moving index. A hand-written
+                // eachStatic still gets its original position, without a setter.
+                const index = () => i;
                 const cell: RowCell<T> = { item, runs: null };
                 const get = () => cell.item;
                 const [node, dispose] = collectIfAny(() => untracked(() => {

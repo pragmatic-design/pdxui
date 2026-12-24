@@ -5,7 +5,7 @@
 //
 // Each property path gets its own fine-grained signal for targeted updates.
 
-import { signal } from './signal';
+import { _getCurrentEffect, batch, observedSignal, signal } from './signal';
 import type { Signal } from '../utils/types';
 
 // ─── Types ─────────────────────────────────────────────────────────
@@ -99,6 +99,11 @@ function createProxy<T extends object>(target: T): T {
 
     const signals = new Map<string | symbol, Signal<unknown>>();
     signalMap.set(target, signals);
+    // Collection keys are independent of property names (including 'size').
+    // Sweep inactive keys periodically so a long-lived store does not keep every
+    // object ever looked up. Untracked reads are never inserted.
+    let keys: Map<unknown, ReturnType<typeof observedSignal<number>>> | undefined;
+    let sweepAt = 64;
 
     const proxy = new Proxy(target, {
         get(obj, prop, receiver) {
@@ -117,36 +122,36 @@ function createProxy<T extends object>(target: T): T {
                     const result = (value as (...a: unknown[]) => unknown).apply(obj, args);
                     const newLen = obj.length;
                     // Notify length if changed
-                    if (prevLen !== newLen) bumpSignal(signals, 'length', newLen);
-                    // Notify affected indices based on method semantics
-                    notifyArrayMutation(signals, obj, prop, prevLen, args);
-                    // Version bump for iteration tracking (subscribers of the whole array)
-                    bumpSignal(signals, STORE_BRAND, ++storeVersion);
-                    return result;
+                    batch(() => {
+                        if (prevLen !== newLen) bumpSignal(signals, 'length', newLen);
+                        notifyArrayMutation(signals, obj, prop, prevLen, args);
+                        bumpSignal(signals, STORE_BRAND, ++storeVersion);
+                    });
+                    return result === obj ? receiver : result;
                 };
             }
 
-            // Intercept Map mutating methods
-            if (obj instanceof Map && typeof prop === 'string' && MAP_MUTATING.has(prop)) {
+            if (typeof prop === 'string' && ((obj instanceof Map && MAP_MUTATING.has(prop))
+                || (obj instanceof Set && SET_MUTATING.has(prop)))) {
                 return (...args: unknown[]) => {
+                    const size = obj.size;
+                    const replaces = obj instanceof Map && prop === 'set' && !Object.is(obj.get(args[0]), args[1]);
                     const result = (value as (...a: unknown[]) => unknown).apply(obj, args);
-                    bumpSignal(signals, 'size', obj.size);
-                    // Notify the specific key for Map.set/delete
-                    if ((prop === 'set' || prop === 'delete') && args[0] !== undefined) {
-                        bumpSignal(signals, String(args[0]), prop === 'delete' ? undefined : args[1]);
+                    if (size !== obj.size || replaces) {
+                        batch(() => {
+                            if (prop === 'clear') {
+                                keys?.forEach(entry => entry.signal.set(++storeVersion));
+                                keys?.clear();
+                            } else {
+                                const entry = keys?.get(args[0]);
+                                if (entry?.observed()) entry.signal.set(++storeVersion);
+                                else keys?.delete(args[0]);
+                            }
+                            if (size !== obj.size) bumpSignal(signals, 'size', obj.size);
+                            bumpSignal(signals, STORE_BRAND, ++storeVersion);
+                        });
                     }
-                    bumpSignal(signals, STORE_BRAND, ++storeVersion);
-                    return result;
-                };
-            }
-
-            // Intercept Set mutating methods
-            if (obj instanceof Set && typeof prop === 'string' && SET_MUTATING.has(prop)) {
-                return (...args: unknown[]) => {
-                    const result = (value as (...a: unknown[]) => unknown).apply(obj, args);
-                    bumpSignal(signals, 'size', obj.size);
-                    bumpSignal(signals, STORE_BRAND, ++storeVersion);
-                    return result;
+                    return result === obj ? receiver : result;
                 };
             }
 
@@ -156,6 +161,23 @@ function createProxy<T extends object>(target: T): T {
             // "incompatible receiver". Track iteration via STORE_BRAND so reads
             // re-run after mutations bump the version.
             if ((obj instanceof Map || obj instanceof Set) && typeof value === 'function') {
+                if (prop === 'has' || prop === 'get') {
+                    return (key: unknown) => {
+                        if (!_getCurrentEffect()) return value.call(obj, key);
+                        const known = keys?.get(key);
+                        const entry = known ?? observedSignal(0);
+                        entry.signal();
+                        if (!known && entry.observed()) {
+                            keys ??= new Map();
+                            if (keys.size >= sweepAt) {
+                                keys.forEach((v, k) => { if (!v.observed()) keys!.delete(k); });
+                                sweepAt = Math.max(64, keys.size * 2);
+                            }
+                            keys.set(key, entry);
+                        }
+                        return value.call(obj, key);
+                    };
+                }
                 getOrCreateSignal(signals, STORE_BRAND, storeVersion);
                 return (value as (...a: unknown[]) => unknown).bind(obj);
             }
@@ -181,14 +203,15 @@ function createProxy<T extends object>(target: T): T {
                 const prevLen = obj.length;
                 const result = Reflect.set(obj, prop, newValue, receiver);
                 const newLen = obj.length;
-                if (newLen < prevLen) {
-                    for (let i = newLen; i < prevLen; i++) bumpSignal(signals, String(i), undefined);
-                }
-                if (newLen !== prevLen) {
+                if (newLen !== prevLen) batch(() => {
+                    // Truncating a sparse array must not walk its (possibly billions of) holes.
+                    if (newLen < prevLen) for (const key of signals.keys()) {
+                        if (typeof key === 'string' && +key >= newLen && +key < prevLen && String(+key) === key)
+                            bumpSignal(signals, key, undefined);
+                    }
                     bumpSignal(signals, 'length', newLen);
-                    getOrCreateSignal(signals, STORE_BRAND, storeVersion);
                     bumpSignal(signals, STORE_BRAND, ++storeVersion);
-                }
+                });
                 return result;
             }
 
@@ -210,17 +233,24 @@ function createProxy<T extends object>(target: T): T {
             // effect enumerating keys (Object.keys / for…in / ownKeys trap) must
             // re-run. Per-property bumpSignal can't cover that — bump the shared
             // STORE_BRAND signal that ownKeys tracks (mirrors array iteration).
-            const isNewKey = !(prop in (obj as object));
+            const isNewKey = !Object.hasOwn(obj, prop);
+            const length = Array.isArray(obj) ? obj.length : undefined;
 
             const oldValue = Reflect.get(obj, prop, receiver);
             const result = Reflect.set(obj, prop, newValue, receiver);
 
-            if (!Object.is(oldValue, newValue)) {
-                bumpSignal(signals, prop, newValue);
-            }
+            if (!result) return false;
             if (isNewKey) {
-                getOrCreateSignal(signals, STORE_BRAND, storeVersion);
-                bumpSignal(signals, STORE_BRAND, ++storeVersion);
+                batch(() => {
+                    bumpSignal(signals, prop, newValue);
+                    // Setting an array index can grow length without invoking its set trap.
+                    if (length !== undefined && Array.isArray(obj) && obj.length !== length) {
+                        bumpSignal(signals, 'length', obj.length);
+                    }
+                    bumpSignal(signals, STORE_BRAND, ++storeVersion);
+                });
+            } else if (!Object.is(oldValue, newValue)) {
+                bumpSignal(signals, prop, newValue);
             }
 
             return result;
@@ -234,13 +264,12 @@ function createProxy<T extends object>(target: T): T {
         },
 
         deleteProperty(obj, prop) {
-            const existed = prop in (obj as object);
+            const existed = Object.hasOwn(obj, prop);
             const result = Reflect.deleteProperty(obj, prop);
-            bumpSignal(signals, prop, undefined);
-            if (existed) {
-                getOrCreateSignal(signals, STORE_BRAND, storeVersion);
+            if (result && existed) batch(() => {
+                bumpSignal(signals, prop, undefined);
                 bumpSignal(signals, STORE_BRAND, ++storeVersion);
-            }
+            });
             return result;
         },
     });
@@ -309,7 +338,9 @@ function notifyArrayMutation(
             for (let i = 0; i < prevLen; i++) bumpSignal(signals, String(i), arr[i]);
             break;
         case 'splice': {
-            const start = (args[0] as number) ?? 0;
+            // The native call already coerced the argument. Avoid coercing user objects twice.
+            const offset = typeof args[0] === 'number' ? Math.trunc(args[0]) || 0 : 0;
+            const start = offset < 0 ? Math.max(0, prevLen + offset) : offset;
             const end = Math.max(arr.length, prevLen);
             for (let i = start; i < end; i++) bumpSignal(signals, String(i), arr[i]);
             break;

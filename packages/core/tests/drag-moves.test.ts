@@ -12,7 +12,7 @@
 // ghost is a second element that follows the pointer, and moving the original too would be a double.
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import { useDrag } from '../src/component/drag';
+import { useDrag, useDropZone } from '../src/component/drag';
 
 /** One animation frame: the pointermove is throttled to it. */
 const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
@@ -36,6 +36,36 @@ beforeEach(() => {
 });
 
 describe('useDrag moves what it drags', () => {
+    it.each(['cancel', 'dispose', 'early', 'outside'] as const)('ends a pointer gesture cleanly on %s', async mode => {
+        const target = document.body.appendChild(document.createElement('div'));
+        target.getBoundingClientRect = () => new DOMRect(200, 0, 100, 100);
+        let drops = 0;
+        const zone = useDropZone(() => target, { onDrop: () => { drops++; } });
+        const drag = useDrag(() => el);
+        el.style.touchAction = 'pan-y';
+        el.style.transform = 'scale(1.1)';
+        try {
+            press(el, 10, 10);
+            moveTo(250, 40);
+            if (mode !== 'early') {
+                await frame();
+                expect(zone.isOver()).toBe(true);
+            }
+            if (mode === 'cancel') document.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 1 }));
+            else if (mode === 'dispose') drag.dispose();
+            else release(mode === 'early' ? 250 : 400, 40);
+            await frame();
+            expect(drops).toBe(mode === 'early' ? 1 : 0);
+            expect(drag.isDragging()).toBe(false);
+            expect(zone.isOver()).toBe(false);
+            expect(el.style.transform).toBe('scale(1.1)');
+            expect(el.style.touchAction).toBe('pan-y');
+        } finally {
+            drag.dispose();
+            zone.dispose();
+        }
+    });
+
     it('the element follows the pointer', async () => {
         const drag = useDrag(() => el);
         expect(el.style.transform, 'the fixture already had a transform').toBe('');

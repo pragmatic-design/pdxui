@@ -541,3 +541,41 @@ describe('FORM_INTERNALS — the timers of removed fields', () => {
         vi.useRealTimers();
     });
 });
+
+it('moves cross-field errors with a surviving row and clears them when the rule changes', async () => {
+    let path = 'items.1.product';
+    const form = createForm({
+        initialValues: { items: [{ product: 'A' }, { product: 'B' }] },
+        validate: () => path ? { [path]: 'Invalid pair' } : {},
+    });
+    const internals = (form as unknown as { [FORM_INTERNALS]: FormInternals })[FORM_INTERNALS];
+    await form.validate();
+    const field = internals.getField(path)!;
+    expect(field.error()).toBe('Invalid pair');
+    internals.removeFields('items.0');
+    internals.renameFields('items.1', 'items.0');
+    expect(internals.getField('items.0.product')).toBe(field);
+    expect(form.errors()).toEqual({ 'items.0.product': 'Invalid pair' });
+    path = '';
+    expect(await form.validate()).toBe(true);
+    expect(field.error()).toBeUndefined();
+    path = 'items.0.product';
+    await form.validate();
+    expect(field.error()).toBe('Invalid pair');
+    internals.removeFields('items.0');
+    expect(form.errors()).toEqual({});
+    form.dispose();
+});
+
+it('sends the new path for edits on a surviving field-list row', async () => {
+    const saved: string[] = [];
+    const form = createForm({ initialValues: { items: [{ product: 'A' }, { product: 'B' }] }, saveMode: 'immediate' });
+    const internal = (form as unknown as { [FORM_INTERNALS]: FormInternals })[FORM_INTERNALS];
+    internal.removeFields('items.0');
+    internal.renameFields('items.1', 'items.0');
+    const sent = new Promise<void>(resolve => form.onFieldSave(name => { saved.push(name); resolve(); }));
+    internal.getField('items.0.product')!.onChange('C');
+    await sent;
+    expect(saved).toEqual(['items.0.product']);
+    form.dispose();
+});

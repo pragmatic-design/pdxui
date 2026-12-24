@@ -43,6 +43,19 @@ describe('focusTrap: stacked traps', () => {
 
     afterEach(() => { document.body.innerHTML = ''; });
 
+    it('returns to the exposed dialog when its original button was replaced', () => {
+        const panel = document.getElementById('dialog-panel')!;
+        const release = focusTrap(panel);
+        const first = panel.querySelector('button')!;
+        first.focus();
+        const close = focusTrap(document.getElementById('confirm-panel')!);
+        first.replaceWith(first.cloneNode(true));
+        close();
+        const inside = panel.contains(document.activeElement);
+        release();
+        expect(inside).toBe(true);
+    });
+
     it('control: one trap hides the siblings of every ancestor, not its own ancestors', () => {
         const dispose = focusTrap(document.getElementById('dialog-panel')!);
         expect(hiddenAncestors(document.getElementById('dialog-panel')!)).toEqual([]);

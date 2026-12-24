@@ -7,12 +7,28 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { html } from '../src/renderer/template';
 import { defer } from '../src/renderer/defer';
-import { signal } from '../src/reactivity/signal';
-import { resetLoadQueue } from '../src/renderer/load-queue';
+import { collectDisposers, signal } from '../src/reactivity/signal';
+import { resetLoadQueue, trackUrgentLoad } from '../src/renderer/load-queue';
 
 /** Long enough for the prefetch queue's idle step and the load's microtasks. */
 const settle = () => new Promise((r) => setTimeout(r, 20));
 const frame = () => new Promise((r) => requestAnimationFrame(() => r(undefined)));
+
+it('drops only the disposed block from a prefetch waiting behind an urgent load', async () => {
+    let finish!: () => void;
+    const pending = trackUrgentLoad(new Promise<void>(resolve => { finish = resolve; }));
+    const a = fakeLoad(1);
+    const b = fakeLoad(2);
+    const [, stopA] = collectDisposers(() => mountDefer({ when: () => false, prefetch: 'immediate' }, a.load));
+    const [, stopB] = collectDisposers(() => mountDefer({ when: () => false, prefetch: 'immediate' }, b.load));
+    await frame();
+    stopA();
+    finish();
+    await pending;
+    await vi.waitFor(() => expect(b.calls()).toBe(1));
+    expect(a.calls()).toBe(0);
+    stopB();
+});
 
 /** A fake load: each call answers with the next outcome (an Error rejects), and is counted. */
 function fakeLoad(...outcomes: (unknown | Error)[]): { load: () => Promise<unknown>; calls: () => number } {
@@ -113,6 +129,27 @@ describe('@defer (when (expr))', () => {
 });
 
 describe('@error (err, retry)', () => {
+    it('reports a synchronous loader failure and accepts one retry from that error', async () => {
+        let retry!: () => void;
+        let calls = 0;
+        const { box } = mountDefer({
+            trigger: 'immediate',
+            error: (e, again) => { retry = again; return document.createTextNode(e.message); },
+        }, () => {
+            if (++calls === 1) throw new Error('version unavailable');
+            return Promise.resolve('module');
+        });
+        await frame();
+        await settle();
+        expect(box.textContent).toBe('version unavailable');
+        retry();
+        await settle();
+        expect(box.querySelector('.body')).not.toBeNull();
+        retry();
+        await settle();
+        expect(calls).toBe(2);
+    });
+
     it('gives the branch the load error, and retry loads the code again', async () => {
         const fake = fakeLoad(new Error('chunk failed'), 'module');
         let retry: (() => void) | undefined;

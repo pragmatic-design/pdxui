@@ -56,6 +56,25 @@ afterEach(() => {
 });
 
 describe('useQuery: refetchInterval', () => {
+    it('does not evict fresh data for a disabled reader on reconnect, focus or polling', async () => {
+        const key = nextKey();
+        const calls = tickCounter();
+        const config = { key, staleTime: 60_000 };
+        const first = useQuery(calls.fetcher, config);
+        await vi.advanceTimersByTimeAsync(0);
+        first.dispose();
+        const paused = useQuery(calls.fetcher, { ...config, enabled: () => false, refetchInterval: PERIOD });
+        window.dispatchEvent(new Event('online'));
+        document.dispatchEvent(new Event('visibilitychange'));
+        await vi.advanceTimersByTimeAsync(PERIOD);
+        const next = useQuery(calls.fetcher, config);
+        await vi.advanceTimersByTimeAsync(0);
+        expect(calls.count).toBe(1);
+        expect(next.data()).toBe(1);
+        paused.dispose();
+        next.dispose();
+    });
+
     it('fires once per period, and the query refetches each time', async () => {
         const f = tickCounter();
         const q = useQuery(f.fetcher, opts(nextKey(), { refetchInterval: PERIOD }));
@@ -279,3 +298,28 @@ describe('useQuery: refetchInterval', () => {
 function setVisibility(value: 'visible' | 'hidden'): void {
     Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => value });
 }
+
+it('shares browser subscriptions across 100 readers and releases the last one', async () => {
+    const watch = vi.spyOn(window, 'addEventListener');
+    const unwatch = vi.spyOn(window, 'removeEventListener');
+    const visibility = vi.spyOn(document, 'addEventListener');
+    const hide = vi.spyOn(document, 'removeEventListener');
+    const key = nextKey();
+    const shared = countingFetcher();
+    const readers = Array.from({ length: 100 }, () => useQuery(shared.fetcher, { key }));
+    try {
+        expect(watch.mock.calls.filter(([name]) => name === 'online')).toHaveLength(1);
+        expect(visibility.mock.calls.filter(([name]) => name === 'visibilitychange')).toHaveLength(1);
+        window.dispatchEvent(new Event('online'));
+        expect(shared.count).toBe(1);
+        readers[0].dispose();
+        expect(unwatch.mock.calls.filter(([name]) => name === 'online')).toHaveLength(0);
+    } finally {
+        readers.forEach(q => q.dispose());
+        shared.settleAll();
+        const online = unwatch.mock.calls.filter(([name]) => name === 'online').length;
+        const hidden = hide.mock.calls.filter(([name]) => name === 'visibilitychange').length;
+        watch.mockRestore(); unwatch.mockRestore(); visibility.mockRestore(); hide.mockRestore();
+        expect([online, hidden]).toEqual([1, 1]);
+    }
+});

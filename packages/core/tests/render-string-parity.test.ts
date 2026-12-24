@@ -21,6 +21,17 @@ describe('html`` to a string matches the client', () => {
         parity(() => html`<section class="a"><h1>Title</h1><br><img alt="x"><!-- note --><x-y /></section>`);
     });
 
+    it('reuses a literal opening tag across renders without sharing text, bound attributes or selection', () => {
+        const view = (value: string) => html`<section title="a &amp; b"><p data-id=${value}>${value}</p><textarea>${value}</textarea></section>`;
+        for (const v of ['A', 'B', '<&', 'A']) {
+            const markup = parity(() => view(v));
+            expect(markup).toContain('title="a &amp; b"');
+            // The client sets the value property. Only the server serialises selected.
+            const select = renderToString(() => html`<select :value=${v}><option>A</option><option>B</option></select>`);
+            expect(select).toBe(`<select><option${v === 'A' ? ' selected' : ''}>A</option><option${v === 'B' ? ' selected' : ''}>B</option></select>`);
+        }
+    });
+
     it('SVG keeps the camelCase the parser puts back', () => {
         parity(() => html`<svg viewBox="0 0 10 10"><linearGradient id="g"></linearGradient><path d=${'M0 0L10 10'}/></svg>`);
     });
@@ -79,6 +90,21 @@ describe('html`` to a string matches the client', () => {
         ];
         expect(state(server)).toEqual(state(client));
         expect(state(server)).toEqual(['note', 'Ada', true]);
+    });
+
+    it('does not serialize empty style bindings as invalid CSS during hydration', () => {
+        for (const height of ['', null, undefined]) {
+            const markup = renderToString(() => html`<div :style.height=${() => height}></div>`);
+            expect(markup).toBe('<div></div>');
+        }
+        expect(renderToString(() => html`<div :style.width=${0} :style.height=${''}></div>`))
+            .toBe('<div style="width: 0;"></div>');
+    });
+
+    it('omits empty declarations in style objects without losing other styles', () => {
+        expect(renderToString(() => html`<div :style=${{ height: '' }}></div>`)).toBe('<div></div>');
+        expect(renderToString(() => html`<div style=${{ height: '', marginLeft: '5px' }}></div>`))
+            .toBe('<div style="margin-left: 5px;"></div>');
     });
 
     it(':class.x, :style.x and :show', () => {

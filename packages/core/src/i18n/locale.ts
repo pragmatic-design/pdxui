@@ -27,10 +27,25 @@ const STORAGE_KEY = 'pdx-locale';
 let supportedLocales: string[] = [];
 let defaultLocale = 'en';
 let persistMode: I18nConfig['persist'] = false;
-const _locale = signal('en', { name: 'i18n.locale' });
+let _locale = signal('en', { name: 'i18n.locale' });
 
 /** Reactive locale signal — read in $t()/$n()/$d() for auto-update. */
-export const locale: ReadonlySignal<string> = computed(() => _locale());
+export let locale: ReadonlySignal<string> = computed(_locale);
+
+// The renderer is synchronous. Swap the signal itself so a request never
+// notifies observers of the application or of a surrounding server render.
+export function withRenderLocale<T>(loc: string, render: () => T): T {
+    const outer = _locale;
+    const reader = locale;
+    _locale = signal(loc);
+    locale = computed(_locale);
+    try {
+        return render();
+    } finally {
+        locale = reader;
+        _locale = outer;
+    }
+}
 
 // ─── Public API ────────────────────────────────────────────────────
 

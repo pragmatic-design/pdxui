@@ -75,8 +75,8 @@ export interface ChangeSet<T> {
 // ─── Transport Interface ──────────────────────────────────────
 
 export interface IDataTransport<T> {
-    /** Read data with pagination, sort, filter. */
-    read(request: DataRequest): Promise<DataResponse<T>>;
+    /** Read a page. A DataSource aborts its signal on replacement or disposal. Forward it to fetch. */
+    read(request: DataRequest, signal?: AbortSignal): Promise<DataResponse<T>>;
     /** Create a new item. Returns the created item (with server-generated fields). */
     create?(item: Partial<T>): Promise<T>;
     /** Update an item (full replacement). Returns the updated item. */
@@ -192,14 +192,16 @@ export function restTransport<T extends Record<string, unknown>>(options: RestTr
         return body;
     }
 
-    async function read(request: DataRequest): Promise<DataResponse<T>> {
-        return request.all ? readAllPages(readPage, request, options.allPageSize) : readPage(request);
+    async function read(request: DataRequest, signal?: AbortSignal): Promise<DataResponse<T>> {
+        return request.all ? readAllPages(page => readPage(page, signal), request, options.allPageSize) : readPage(request, signal);
     }
 
-    async function readPage(request: DataRequest): Promise<DataResponse<T>> {
+    async function readPage(request: DataRequest, signal?: AbortSignal): Promise<DataResponse<T>> {
+        signal?.throwIfAborted();
         const params = paramMap(request);
         const url = buildUrl(options.baseUrl, params);
         const res = await fetchFn(url, {
+            signal,
             headers: { 'Accept': 'application/json', ...resolveHeaders(options.headers) },
         });
         return parseDefault(await bodyOf(res, url));

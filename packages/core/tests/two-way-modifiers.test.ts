@@ -4,7 +4,19 @@
 
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { html, bindTwoWay } from '../src/renderer/template';
-import { signal } from '../src/reactivity/signal';
+import { collectDisposers, signal } from '../src/reactivity/signal';
+
+it('does not install a listener after the owner of an explicit property has gone', async () => {
+    const tag = 'app-late-explicit-binding';
+    const el = document.createElement(tag);
+    const value = signal('old');
+    const [, dispose] = collectDisposers(() => bindTwoWay(el, 'value', value));
+    dispose();
+    customElements.define(tag, class extends HTMLElement { static models = new Set(['value']); });
+    await customElements.whenDefined(tag);
+    el.dispatchEvent(new CustomEvent('value-change', { detail: { value: 'stale' } }));
+    expect(value()).toBe('old');
+});
 
 const mounted: Element[] = [];
 afterEach(() => { for (const el of mounted.splice(0)) el.remove(); vi.useRealTimers(); });

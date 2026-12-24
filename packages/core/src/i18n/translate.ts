@@ -2,20 +2,18 @@
 // Reads locale signal internally → auto-reactive in templates.
 // Fallback chain: current locale → default locale → key as-is.
 
-import { locale } from './locale';
+import { locale, withRenderLocale } from './locale';
 import { formatNumber } from './format';
 import { signal } from '../reactivity/signal';
 
 // ─── Types ─────────────────────────────────────────────────────────
 
 type Messages = Record<string, string>;
-type PluralCategory = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other';
-type PluralRule = (n: number) => PluralCategory;
 
 // ─── Translation Store ─────────────────────────────────────────────
 
 /** Flat messages keyed by locale: Map<locale, Map<dotKey, string>> */
-const translations = new Map<string, Messages>();
+let translations = new Map<string, Messages>();
 let fallbackLocale = 'en';
 
 /**
@@ -30,7 +28,33 @@ let fallbackLocale = 'en';
  * version would invalidate every reader on every load, which is a correct render reached by
  * redrawing the application each time a locale file lands.
  */
-const versions = new Map<string, ReturnType<typeof signal<number>>>();
+let versions = new Map<string, ReturnType<typeof signal<number>>>();
+
+/** Preloaded dictionaries for one synchronous server render, keyed by locale. */
+export interface ServerI18n {
+    locale: string;
+    messages: Readonly<Record<string, Record<string, unknown>>>;
+    fallbackLocale?: string;
+}
+
+export function withRenderMessages<T>(options: ServerI18n, render: () => T): T {
+    const outer = translations;
+    const observers = versions;
+    const fallback = fallbackLocale;
+    translations = new Map();
+    versions = new Map();
+    try {
+        fallbackLocale = options.fallbackLocale ?? 'en';
+        for (const [loc, messages] of Object.entries(options.messages)) {
+            translations.set(loc, flattenMessages(messages));
+        }
+        return withRenderLocale(options.locale, render);
+    } finally {
+        translations = outer;
+        versions = observers;
+        fallbackLocale = fallback;
+    }
+}
 
 function versionOf(loc: string): ReturnType<typeof signal<number>> {
     let v = versions.get(loc);
@@ -175,12 +199,11 @@ function processICU(message: string, params: Record<string, unknown>, loc: strin
 
         const rulesStr = message.slice(rulesStart, rulesEnd);
         const n = Number(params[varName] ?? 0);
-        const category = getPluralCategory(loc, n);
         const rules = parsePluralRules(rulesStr);
 
         // Try exact match first (=0, =1, =2), then category, then 'other'
         // `#` is the number written in the locale's format, as `$n` writes it: "1,234 rows".
-        const branch = rules.get(`=${n}`) ?? rules.get(category) ?? rules.get('other') ?? '';
+        const branch = rules.get(`=${n}`) ?? rules.get(getPluralCategory(loc, n)) ?? rules.get('other') ?? '';
         result += branch.includes('#') ? branch.replace(/#/g, formatNumber(n)) : branch;
 
         i = rulesEnd + 1;
@@ -213,93 +236,24 @@ function parsePluralRules(rulesStr: string): Map<string, string> {
 
 // ─── CLDR Plural Rules ─────────────────────────────────────────────
 
-/** Plural rules for ~30 languages per CLDR. */
-const pluralRules: Record<string, PluralRule> = {
-    // Germanic/Romance: one vs other
-    en: (n) => n === 1 ? 'one' : 'other',
-    de: (n) => n === 1 ? 'one' : 'other',
-    it: (n) => n === 1 ? 'one' : 'other',
-    es: (n) => n === 1 ? 'one' : 'other',
-    fr: (n) => n >= 0 && n < 2 ? 'one' : 'other',
-    pt: (n) => n >= 0 && n < 2 ? 'one' : 'other',
-    nl: (n) => n === 1 ? 'one' : 'other',
-    sv: (n) => n === 1 ? 'one' : 'other',
-    da: (n) => n === 1 ? 'one' : 'other',
-    no: (n) => n === 1 ? 'one' : 'other',
-    fi: (n) => n === 1 ? 'one' : 'other',
-    el: (n) => n === 1 ? 'one' : 'other',
-    hu: (n) => n === 1 ? 'one' : 'other',
-    tr: (n) => n === 1 ? 'one' : 'other',
-    // Hindi: `i = 0 or n = 1` — 0 and 1 (and the fractions below 1) are one
-    hi: (n) => n <= 1 ? 'one' : 'other',
-    ko: () => 'other',
-    ja: () => 'other',
-    zh: () => 'other',
-    vi: () => 'other',
-    th: () => 'other',
-    id: () => 'other',
-    ms: () => 'other',
+// Keep only the last formatter. A server may render many different locales,
+// while a page normally formats a long series of messages in a single one.
+let plurals: Intl.PluralRules | undefined;
+let pluralLocale: string | undefined;
 
-    // Slavic: one/few/many/other
-    pl: (n) => {
-        const mod10 = n % 10, mod100 = n % 100;
-        if (n === 1) return 'one';
-        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'few';
-        return 'many';
-    },
-    ru: (n) => {
-        const mod10 = n % 10, mod100 = n % 100;
-        if (mod10 === 1 && mod100 !== 11) return 'one';
-        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'few';
-        return 'many';
-    },
-    uk: (n) => {
-        const mod10 = n % 10, mod100 = n % 100;
-        if (mod10 === 1 && mod100 !== 11) return 'one';
-        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'few';
-        return 'many';
-    },
-    cs: (n) => {
-        if (n === 1) return 'one';
-        if (n >= 2 && n <= 4) return 'few';
-        return 'other';
-    },
-    hr: (n) => {
-        const mod10 = n % 10, mod100 = n % 100;
-        if (mod10 === 1 && mod100 !== 11) return 'one';
-        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'few';
-        return 'other';
-    },
-
-    // Arabic: zero/one/two/few/many/other
-    ar: (n) => {
-        if (n === 0) return 'zero';
-        if (n === 1) return 'one';
-        if (n === 2) return 'two';
-        const mod100 = n % 100;
-        if (mod100 >= 3 && mod100 <= 10) return 'few';
-        if (mod100 >= 11 && mod100 <= 99) return 'many';
-        return 'other';
-    },
-
-    // Hebrew: one/two/other — 2 is the dual (CLDR 42 dropped the old `many` for 20, 30 …)
-    he: (n) => n === 1 ? 'one' : n === 2 ? 'two' : 'other',
-
-    // Celtic: one/two/few/many/other
-    ga: (n) => {
-        if (n === 1) return 'one';
-        if (n === 2) return 'two';
-        if (n >= 3 && n <= 6) return 'few';
-        if (n >= 7 && n <= 10) return 'many';
-        return 'other';
-    },
-};
-
-/** Get CLDR plural category for a locale and number. */
-function getPluralCategory(loc: string, n: number): PluralCategory {
-    const base = loc.split('-')[0];
-    const rule = pluralRules[base];
-    return rule ? rule(Math.abs(n)) : (n === 1 ? 'one' : 'other');
+function getPluralCategory(loc: string, n: number): string {
+    if (!plurals || pluralLocale !== loc) {
+        try {
+            // Prefer English over the host's default for an unsupported language.
+            // Avoid rounding a fractional count to an integer before selecting.
+            plurals = new Intl.PluralRules([loc, 'en'], { maximumFractionDigits: 20 });
+            pluralLocale = loc;
+        } catch (error) {
+            if (!(error instanceof RangeError)) throw error;
+            return Math.abs(n) === 1 ? 'one' : 'other';
+        }
+    }
+    return plurals.select(n);
 }
 
 // ─── Helpers ────────────────────────────────────────────────────────

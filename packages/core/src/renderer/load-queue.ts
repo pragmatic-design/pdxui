@@ -94,6 +94,11 @@ export function takePrefetch(key: string): Promise<unknown> | undefined {
     return trackUrgentLoad(start(key, load));
 }
 
+/** Drop a single unstarted request without disturbing other owners. */
+export function cancelPrefetch(key: string): void {
+    queued.delete(key);
+}
+
 /**
  * Drop every queued prefetch except `except`'s. What is running finishes. Returns the keys dropped,
  * so their owner can forget them and queue them again later.

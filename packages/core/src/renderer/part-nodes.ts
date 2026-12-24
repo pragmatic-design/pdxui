@@ -58,30 +58,42 @@ export function placePartNode(parent: Node, node: Node, before: Node | null): vo
     parent.insertBefore(node, before);
 }
 
+// A retained keyed row can contain mounted components at any depth. Only a
+// disconnect during the synchronous DOM operation needs to check ancestry.
+// Save the outer row too: custom element reactions can reorder another list.
+let movingRow: Node | null = null;
+export function inMovingRow(node: Node): boolean {
+    return !!movingRow?.contains(node);
+}
+
 /** Only keyed reorders need the focus and selection path. A newly placed part
  * never pays for a move. The list reads its active element once per reorder. */
 export function moveListNode(parent: Node, node: Node, before: Node | null, active: Element | null): void {
-    if (!active || !node.contains(active)) {
-        placePartNode(parent, node, before);
-        return;
-    }
     if (routedBlocks !== 0 && before !== null) parent = blockRouter!(parent, [node], before);
     if (watching !== 0) watched.get(parent)?.add(node);
+    if (active && !node.contains(active)) active = null;
     // Even an atomic move can collapse a selection in a focused text input.
-    const root = active.getRootNode() as Document | ShadowRoot;
-    const input = active.localName === 'input' || active.localName === 'textarea'
+    const root = active?.getRootNode() as Document | ShadowRoot | undefined;
+    const input = active?.localName === 'input' || active?.localName === 'textarea'
         ? active as HTMLInputElement | HTMLTextAreaElement : null;
     const start = input?.selectionStart;
     const end = input?.selectionEnd;
     const direction = input?.selectionDirection;
-    if (node.parentNode === parent && 'moveBefore' in parent && typeof parent.moveBefore === 'function') {
-        parent.moveBefore(node, before);
-    } else {
-        parent.insertBefore(node, before);
-        if ('focus' in active && typeof active.focus === 'function'
-            && (!root.activeElement || root.activeElement === node.ownerDocument?.body)) {
-            active.focus({ preventScroll: true });
+    const previous = movingRow;
+    movingRow = node.parentNode === parent ? node : null;
+    try {
+        if (active && movingRow && 'moveBefore' in parent && typeof parent.moveBefore === 'function') {
+            parent.moveBefore(node, before);
+        } else {
+            parent.insertBefore(node, before);
         }
+    } finally {
+        movingRow = previous;
+    }
+    if (!active || !root) return;
+    if ('focus' in active && typeof active.focus === 'function'
+        && (!root.activeElement || root.activeElement === node.ownerDocument?.body)) {
+        active.focus({ preventScroll: true });
     }
     if (input && start != null && end != null && root.activeElement === input) {
         input.setSelectionRange(start, end, direction ?? undefined);

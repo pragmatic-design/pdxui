@@ -105,8 +105,20 @@ export function focusTrap(container: HTMLElement, options?: FocusTrapOptions): D
             activeTraps.splice(index, 1);
             exposeTopTrap();
         }
-        if (restoreFocus && previouslyFocused && typeof previouslyFocused.focus === 'function') {
-            previouslyFocused.focus();
+        if (!restoreFocus) return;
+        // Releasing an obscured trap must not steal focus from the top one.
+        if (index >= 0 && index < activeTraps.length) return;
+        const parent = index >= 0 ? activeTraps.at(-1)?.container : undefined;
+        if (previouslyFocused?.isConnected && (!parent || parent.contains(previouslyFocused))) {
+            previouslyFocused.focus?.();
+        }
+        // The original invoker may have been replaced, disabled or hidden.
+        if (parent && !parent.contains(document.activeElement)) {
+            for (const control of getFocusableElements(parent)) {
+                control.focus();
+                if (parent.contains(document.activeElement)) return;
+            }
+            parent.focus();
         }
     }
 

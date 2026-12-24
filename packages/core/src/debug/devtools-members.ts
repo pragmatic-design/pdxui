@@ -18,6 +18,8 @@ export interface DevtoolsDelta {
     /** The outline's lines added, removed and changed; the whole outline with `full`. */
     outline: DevtoolsOutlineDelta | string;
     /** There was no card and outline to compare with, or the route changed: `card` and `outline` are whole. */
+    /** At least one outline summarises rows. An empty diff cannot prove that every row is unchanged. */
+    sampled?: true;
     full?: true;
     /** A navigation since the last look. */
     route?: true;
@@ -162,9 +164,11 @@ export function createDevtoolsMembers(input: DevtoolsMembersInput) {
         const navigated = (base.card !== undefined || base.outline !== undefined) && base.path !== path;
         const previous = base;
         base = { card, outline: lines, path };
-        if (navigated) return { card, outline: text, full: true, route: true };
-        if (!previous.card || !previous.outline) return { card, outline: text, full: true };
-        return { card: diffCard(previous.card, card), outline: diffOutline(previous.outline, lines) };
+        const sampled = (line: string) => /^\s*- … \d+ more /.test(line);
+        const coverage = lines.some(sampled) || previous.outline?.some(sampled) ? { sampled: true as const } : {};
+        if (navigated) return { ...coverage, card, outline: text, full: true, route: true };
+        if (!previous.card || !previous.outline) return { ...coverage, card, outline: text, full: true };
+        return { ...coverage, card: diffCard(previous.card, card), outline: diffOutline(previous.outline, lines) };
     }
 
     function actions(): DevtoolsAction[] {
