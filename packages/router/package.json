@@ -52,6 +52,7 @@
     }
   },
   "sideEffects": [
+      "src/index.ts",
       "src/outlet.ts",
       "src/link.ts",
       "src/server.ts",

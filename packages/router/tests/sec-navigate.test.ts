@@ -3,7 +3,7 @@
 //
 // These pass with the fixes in runtime.ts/link.ts and would fail if they were removed.
 
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createRouter, navigate, currentPath } from '../src/runtime';
 
 beforeEach(() => {
@@ -76,6 +76,18 @@ describe('navigate() param replacement — boundary safety', () => {
 });
 
 describe('pdx-link — malformed params attribute does not throw', () => {
+    it('does not log the contents of malformed params', async () => {
+        await import('../src/link');
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        try {
+            document.createElement('pdx-link').setAttribute('params', 'private-input');
+            expect(warn).toHaveBeenCalledOnce();
+            expect(warn.mock.calls.flat().join(' ')).not.toContain('private-input');
+        } finally {
+            warn.mockRestore();
+        }
+    });
+
     it('JSON.parse failure on params is swallowed in the click handler', async () => {
         // link.ts registers the custom element on import (side-effect).
         await import('../src/link');

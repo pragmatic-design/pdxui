@@ -21,12 +21,10 @@ export function ownParamNames(pattern: string): string[] {
  * of it.
  */
 export function canonicalQuery(search: string): string {
-    const raw = search.split('#')[0].replace(/^\?/, '');
-    if (raw === '') return '';
-    const pairs = [...new URLSearchParams(raw)];
-    // A stable sort: the values of a repeated key stay in the order the URL gave them.
-    pairs.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
-    return pairs.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join('&');
+    if (!search) return '';
+    const pairs = new URLSearchParams(search.split('#', 1)[0]);
+    pairs.sort(); // stable by key, including repeated values
+    return [...pairs].map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join('&');
 }
 
 /** The identity of a loader call: `pattern | own params, keys sorted | canonical query`. */
@@ -37,10 +35,9 @@ export function loaderIdentity(pattern: string, params: Record<string, string>, 
 
 /** The query a loader receives (#505): each key once, a repeated key as an array in URL order. */
 export function parseLoaderQuery(search: string): Record<string, string | string[]> {
-    const raw = search.split('#')[0].replace(/^\?/, '');
     const out: Record<string, string | string[]> = Object.create(null);
-    if (raw === '') return out;
-    for (const [k, v] of new URLSearchParams(raw)) {
+    if (!search) return out;
+    for (const [k, v] of new URLSearchParams(search.split('#', 1)[0])) {
         const held = out[k];
         if (Array.isArray(held)) held.push(v);
         else out[k] = held === undefined ? v : [held, v];
@@ -53,6 +50,33 @@ export interface PrefetchedCall { promise: Promise<unknown>; at: number; control
 
 const prefetched = new Map<string, PrefetchedCall>();
 const MAX_HELD = 200;
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+function release(key: string): void {
+    if (prefetched.delete(key) && !prefetched.size) {
+        clearTimeout(timer);
+        timer = undefined;
+    }
+}
+
+function expire(): void {
+    // Insertion order is start order. One alarm for the oldest remaining
+    // entry bounds the hold even if the visitor never navigates again.
+    const now = Date.now();
+    for (const [id, entry] of prefetched) {
+        const left = entry.at + PREFETCH_TTL_MS - now;
+        if (left >= 0) {
+            timer ??= setTimeout(() => {
+                timer = undefined;
+                expire();
+            }, left + 1);
+            break;
+        }
+        release(id);
+        entry.controller.abort();
+    }
+}
+
 let generation = 0;
 export function prefetchGeneration(): number { return generation; }
 
@@ -74,12 +98,6 @@ function fresh(entry: PrefetchedCall): boolean {
  * (#148), where a navigation within the loader's `staleTime` finds it after this hold has expired.
  */
 export function prefetchLoaderCall(key: string, loader: (signal: AbortSignal) => unknown, keep?: (result: unknown) => void, valid?: () => boolean): boolean {
-    // Insertion order is start order. Drop the expired prefix even for single-use URLs.
-    for (const [id, entry] of prefetched) {
-        if (Date.now() - entry.at <= PREFETCH_TTL_MS) break;
-        prefetched.delete(id);
-        entry.controller.abort();
-    }
     const held = prefetched.get(key);
     if (held && fresh(held)) return false;
     if (held) {
@@ -96,12 +114,14 @@ export function prefetchLoaderCall(key: string, loader: (signal: AbortSignal) =>
     const controller = new AbortController();
     const entry: PrefetchedCall = { promise: Promise.resolve().then(() => loader(controller.signal)), at: Date.now(), controller };
     prefetched.set(key, entry);
+    expire();
     entry.promise.then((result) => {
         if (prefetched.get(key) !== entry || controller.signal.aborted) return;
+        if (!fresh(entry)) return expire();
         keep?.(result);
         entry.valid = valid;
     }, () => {
-        if (prefetched.get(key) === entry) prefetched.delete(key);
+        if (prefetched.get(key) === entry) release(key);
     });
     return true;
 }
@@ -113,7 +133,7 @@ export function prefetchLoaderCall(key: string, loader: (signal: AbortSignal) =>
  */
 export function takePrefetchedLoaderCall(key: string): PrefetchedCall | undefined {
     const entry = prefetched.get(key);
-    prefetched.delete(key);
+    release(key);
     if (!entry) return undefined;
     if (fresh(entry)) return entry;
     entry.controller.abort();
@@ -125,4 +145,6 @@ export function resetLoaderPrefetch(): void {
     generation++;
     for (const entry of prefetched.values()) entry.controller.abort();
     prefetched.clear();
+    clearTimeout(timer);
+    timer = undefined;
 }

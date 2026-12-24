@@ -47,11 +47,7 @@ let _warnedNoChecker = false;
 function warnMissingGuardChecker(guard: string): void {
     if (_warnedNoChecker) return;
     _warnedNoChecker = true;
-    console.warn(
-        `[pdx-router] Route guard "${guard}" was denied because no guard checker is registered. ` +
-        `Mount <pdx-router-outlet>, which registers one, or call registerGuardChecker() yourself. ` +
-        `A declared guard that cannot be evaluated is denied, never allowed.`,
-    );
+    console.warn(`[pdx-router] Guard "${guard}" denied. Mount <pdx-router-outlet> or call registerGuardChecker().`);
 }
 
 /** Register a guard checker. Called with the guard name from @guard declarations. */

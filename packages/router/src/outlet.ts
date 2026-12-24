@@ -15,7 +15,7 @@
 // Opt-in: @page '/path' { keepAlive } -> freeze/resume pattern
 
 import { registeredRoutes, type RegisteredRoute } from './registered-routes';
-import { effect, enter, injectTransitionCSS, signal,provide, announce, registerComponentStrings, getComponentString, splashReady, isSplashUp, DEV } from '@pdxui/core';
+import { $t, effect, enter, injectTransitionCSS, signal,provide, announce, registerComponentStrings, getComponentString, splashReady, isSplashUp, DEV } from '@pdxui/core';
 import { RouteParams } from './route-types';
 import { createRouter, navigate, currentRoute, currentNavError, currentNavErrorDepth, currentPath, registerGuardChecker, onBeforeNavigate, pageModule, toRouteConfig, retryNavigation, navigationInFlight, activeGuardChecker } from './active';
 import type { RouteConfig, ResolvedRoute, NavigationHop } from './active';
@@ -224,8 +224,8 @@ class PdxRouterOutlet extends HTMLElement {
     #activeElement: HTMLElement | null = null;
     /** The «Loading...» of a lazy page whose chunk is in flight, while it stands in for the page. */
     #placeholder: HTMLElement | null = null;
-    /** The navigation's focus is owed to the page the placeholder stands in for. */
-    #focusOnArrival = false;
+    /** Wait for the real page before announcing it or moving focus at the root. */
+    #pendingArrival = false;
     /** Keep-alive frozen pages of THIS outlet: path → { fragment, element, timeout }. */
     readonly #frozenPages = new Map<string, {
         fragment: DocumentFragment;
@@ -586,15 +586,19 @@ class PdxRouterOutlet extends HTMLElement {
         // (#1957): it moves the focus and announces its page, not this one.
         if (gen !== this.#navGen) return;
 
-        // A11y: move focus to the new page and announce the navigation so
-        // keyboard/screen-reader users aren't stranded on the previous focus (WCAG 2.4.3).
-        //
-        // Once per navigation, from the root: a nested level would move the focus a second time,
-        // landing it on the child rather than on the page the user navigated to, and announce the
-        // same title twice.
-        if (this.#depth > 0) return;
-        this.#focusActive();
-        announce(document.title || route.config.path);
+        // Move focus only once, from the root. The deepest matched page owns the
+        // announcement, even if its module arrives after the parent has mounted.
+        if (this.#depth === 0) this.#focusActive();
+        else this.#pendingArrival = !!this.#placeholder;
+        if (!this.#pendingArrival && gen === this.#navGen) this.#announce(route);
+    }
+
+    #announce(route: ResolvedRoute): void {
+        if (!this.isConnected || route.chain?.length > this.#depth + 1) return;
+        // Prefer this navigation's metadata when the route has a static title.
+        const { titleKey, title } = route.config;
+        const translated = titleKey && $t(titleKey);
+        announce((translated !== titleKey && translated) || title || document.title || route.config.path);
     }
 
     /**
@@ -618,12 +622,14 @@ class PdxRouterOutlet extends HTMLElement {
 
     /** Make the active page programmatically focusable and move focus to it. */
     #focusActive(): void {
+        // A newer immediate page also cancels focus owed to an earlier lazy page.
+        this.#pendingArrival = false;
         const el = this.#activeElement;
         if (!el || typeof el.focus !== 'function') return;
         // A lazy page still in flight: its placeholder is not the page. Focusing it would draw the
         // browser's focus ring round «Loading...» and lose the focus to <body> when the page
         // replaces it; the page takes it when it arrives instead.
-        if (el === this.#placeholder) { this.#focusOnArrival = true; return; }
+        if (el === this.#placeholder) { this.#pendingArrival = true; return; }
         // The root outlet shows a page — or its refusal: either way the app has its first screen.
         firstPageShown();
         if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
@@ -731,12 +737,14 @@ class PdxRouterOutlet extends HTMLElement {
      * page the visitor was sent to.
      */
     #connectActive(element: HTMLElement, route: ResolvedRoute, placeholder?: HTMLElement): boolean {
+        // The parent connects its own outlet synchronously. A later attribute write
+        // would mount both pages with empty params and overwrite the child's title.
         this.#activeElement = element;
+        this.#applyParams(element, route.params);
+        if (this.#activeElement !== element) return false;
         if (placeholder) placeholder.replaceWith(element);
         else this.#getPageContainer().appendChild(element);
-        if (this.#activeElement !== element) return false;
-        this.#applyParams(element, route.params);
-        return true;
+        return this.#activeElement === element;
     }
 
     async #activate(route: ResolvedRoute): Promise<void> {
@@ -765,7 +773,7 @@ class PdxRouterOutlet extends HTMLElement {
             this.#getPageContainer().appendChild(placeholder);
             this.#activeElement = placeholder;
             this.#placeholder = placeholder;
-            this.#focusOnArrival = false;
+            this.#pendingArrival = false;
 
             // A superseded import must leave the new page and its placeholder alone.
             const stale = () => {
@@ -797,10 +805,11 @@ class PdxRouterOutlet extends HTMLElement {
                 if (!this.#connectActive(element, route, placeholder)) return;
                 // The focus the navigation owed this page — unless the reader has put it somewhere
                 // since, which is theirs to keep.
-                if (this.#focusOnArrival) {
-                    this.#focusOnArrival = false;
+                if (this.#pendingArrival) {
+                    this.#pendingArrival = false;
                     const active = document.activeElement;
-                    if (!active || active === document.body) this.#focusActive();
+                    if (this.#depth === 0 && (!active || active === document.body)) this.#focusActive();
+                    if (gen === this.#navGen) this.#announce(route);
                 }
                 firstPageShown();
                 if (enterAnim) await enter(element, enterAnim);

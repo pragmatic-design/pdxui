@@ -2,7 +2,7 @@
 //
 // Registering a custom element is a side effect, so no bundler can drop a component an entry registers:
 // `@pdxui/framework/ui` registers every one and costs the whole library, which is what it is for. The
-// framework's root registers none (#1565): it re-exported `@pdxui/ui`'s root, the barrel, and an app
+// framework's root skips the UI catalogue (#1565): it re-exported `@pdxui/ui`'s root, the barrel, and an app
 // that took `signal` from it downloaded every component. The README says so; this holds the numbers, as
 // `packages/showcase/tests/bundle-budget.spec.ts` holds the showcase's: a ceiling that may only go
 // down, and a slack beyond which it must be lowered.
@@ -32,26 +32,35 @@ function frameworkAliases(): { find: RegExp; replacement: string }[] {
         }));
 }
 
+it.each(['development', 'production'] as const)('the root registers both router elements in %s, core alone registers neither', async mode => {
+    const signal = (name: string) => initialKb("import {signal} from '" + name + "'; globalThis.val = signal(1)", mode);
+    const root = await signal('@pdxui/framework');
+    const core = await signal('@pdxui/framework/core');
+    for (const tag of ['pdx-router-outlet', 'pdx-link']) {
+        expect(root.text).toContain('customElements.define("' + tag + '"');
+        expect(core.text).not.toContain('customElements.define("' + tag + '"');
+    }
+}, 120_000);
+
 /**
  * The gzipped KB a browser fetches before running a module whose whole source is `code`, and the
  * gzipped KB of the stylesheets the build emits for it (`cssKb`): a consumer with no dynamic import has
  * only stylesheets its first paint waits for.
  */
-async function initialKb(code: string): Promise<{ kb: number; cssKb: number; modules: string[]; text: string; deferred: string }> {
+async function initialKb(code: string, mode: 'development' | 'production' = 'production', lazyPage?: string): Promise<{ kb: number; cssKb: number; modules: string[]; text: string; deferred: string }> {
     const CONSUMER = '\0consumer';
     const result = await build({
         configFile: false,
         root: FRAMEWORK,
         logLevel: 'silent',
-        mode: 'production',
-        // Vite reads `development|production` from NODE_ENV, which is `test` here: named outright,
-        // so the packages resolve to `dist/` as they do in an app's build.
-        resolve: { alias: frameworkAliases(), conditions: ['module', 'browser', 'production'] },
-        define: { 'process.env.NODE_ENV': '"production"' },
+        mode,
+        // NODE_ENV is test here. Select the development or installed production entry explicitly.
+        resolve: { alias: frameworkAliases(), conditions: ['module', 'browser', mode] },
+        define: { 'process.env.NODE_ENV': JSON.stringify(mode) },
         plugins: [{
             name: 'consumer',
-            resolveId: (id) => (id === CONSUMER ? id : null),
-            load: (id) => (id === CONSUMER ? code : null),
+            resolveId: (id) => id === CONSUMER || (lazyPage && id === 'virtual:lazy-page') ? id : null,
+            load: (id) => id === CONSUMER ? code : id === 'virtual:lazy-page' ? lazyPage : null,
         }],
         build: {
             write: false,
@@ -83,6 +92,27 @@ async function initialKb(code: string): Promise<{ kb: number; cssKb: number; mod
         .reduce((sum, a) => sum + gzipSync(a.source, { level: 9 }).length, 0);
     return { kb: Math.round((bytes / 1024) * 10) / 10, cssKb: Math.round((cssBytes / 1024) * 10) / 10, modules, text, deferred };
 }
+
+it('a compiled static page leaves the search bindings and reconciliation on the lazy page', async () => {
+    const options = { production: true, prefix: 'app' };
+    const panel = compile('<template><p>Ready</p></template>', 'panel.pdx', [], undefined, options);
+    const search = compile(`<template>
+        <input ::value="q" />
+        @for (filtered as row; track row.id) { <button @click="picked = row.id">{{ row.label }}</button> }
+        @empty { <p>None</p> }
+        <strong>{{ picked }}</strong>
+    </template><script>
+        const rows = Array.from({ length: 500 }, (_, id) => ({ id, label: "Row " + id }));
+        let q = $signal("");
+        let picked = $signal(-1);
+        const filtered = $derived(rows.filter(x => x.label.includes(q)));
+    </script>`, 'search.pdx', [], undefined, options);
+    const result = await initialKb(panel.code + "\nglobalThis.go = () => import('virtual:lazy-page');", 'production', search.code);
+    expect(result.text).toContain('app-panel');
+    expect(result.text).not.toContain('app-search');
+    expect(result.deferred).toContain('app-search');
+    expect(result.kb).toBeLessThanOrEqual(8);
+}, 120_000);
 
 /**
  * Each consumer, and its ceiling in KB gzip. Measured 2026-11-18 on the built packages; each ceiling
@@ -199,7 +229,7 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // pdx-icon (#1552), pdx-mention reading its markup back (#1555). 336.8 (measured here: 336.6, from
     // 352.3; +0.2 for the figure CI reads above this machine): the barrel no longer puts the whole icon
     // set on the page, an icon loads by name when it is drawn (#1566). 12.9 (measured here: 12.7, from
-    // 336.6; +0.2 for CI): the root registers no component (#1565). What is left is the router's root,
+    // 336.6; +0.2 for CI): the root omits the UI catalogue (#1565). What is left is the router's root,
     // which registers <pdx-router-outlet> and <pdx-link> (`/router` below, 11.9 of the 12.7), and the
     // boot modules. 20.1 (measured here: 19.9, from 12.7; +0.2 for CI): the router's root registers
     // <pdx-router-outlet> as it said it did (#1994). The outlet's `define` was in a hashed chunk of the
@@ -597,7 +627,9 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // in the entry.
     // 454.3 → 452.0 (451.7 on two rebuilt measurements): attribute-only hosts skip event wiring,
     // production descriptors omit manifest-only data and list moves stay out of leaf components.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 452.0 },
+    // Load the list of flag imports on first use (449.1 KiB on a rebuilt dist).
+    // Empty event maps cost no bytes in production. Rebuilt UI measures 447.5 KiB.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 448.5 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
@@ -618,7 +650,8 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // and never reached a chip with.
     // 42.8 → 36.5 (lowered; 36.3 in CI): the two carry their own English strings, not the table of
     // every component's (#1975).
-    { name: 'pdx-select + pdx-list', code: "import '@pdxui/ui/select'; import '@pdxui/ui/list';", ceiling: 36.5 },
+    // 36.5 → 31.2 (30.9 measured): local options no longer pull in the DataSource implementation.
+    { name: 'pdx-select + pdx-list', code: "import '@pdxui/ui/select'; import '@pdxui/ui/list';", ceiling: 31.2 },
 ];
 /**
  * The CSS ceilings of the two pages below, in KB gzip (#1564). Measured here: 10.3 and 19.1, from 20.9
@@ -694,7 +727,7 @@ describe('what each public entry costs an app', () => {
         expect(ui - core).toBeGreaterThan(button);
     }, 240_000);
 
-    // #1565: the root exports the API and registers nothing; `/ui` is the explicit import that registers
+    // #1565: the root registers router elements only. `/ui` is the explicit import that registers
     // every component. Read off the bundle a browser fetches: a component registers through a call whose
     // first argument is its tag and whose second is its descriptor, `w("pdx-button",{` once minified.
     // A tag's name alone is not a registration: core's form registry lists the form controls' tags as
@@ -702,7 +735,7 @@ describe('what each public entry costs an app', () => {
     const TAGS = (JSON.parse(readFileSync(join(FRAMEWORK, '..', 'ui', 'custom-elements.json'), 'utf8')) as { modules: { declarations?: { tagName?: string }[] }[] })
         .modules.flatMap((m) => (m.declarations ?? []).map((d) => d.tagName).filter((t): t is string => !!t));
     const registered = (text: string, tags: string[] = TAGS) => tags.filter((tag) => new RegExp(`\\(\\s*["'\`]${tag}["'\`]\\s*,\\s*\\{`).test(text));
-    it('the root registers no component, and /ui registers every one', async () => {
+    it('the root registers no UI component, and /ui registers every one', async () => {
         expect(TAGS.length, 'ui\'s manifest lists no tag').toBeGreaterThan(100);
         await measure('@pdxui/framework/ui');
         const all = registered(texts.get('@pdxui/framework/ui')!);
@@ -731,6 +764,41 @@ describe('what each public entry costs an app', () => {
         expect(INTERNAL_TAGS.filter(t => !all.includes(t)), '/ui initial registration').toEqual([panel]);
         expect(registered(deferredUI, [panel]), '/ui lazy registration').toEqual([panel]);
     }, 240_000);
+
+    it.each(['auto-form', 'edit-drawer', 'form-template', 'inline-edit'])(
+        'the compiled %s subset omits optional controls while the public entry remains self-contained', async name => {
+            const basic = await initialKb("import '@pdxui/ui/" + name + "/basic';");
+            const full = await initialKb("import '@pdxui/ui/" + name + "';");
+            const subset = registered(basic.text);
+            const all = registered(full.text);
+            expect(subset).toContain('pdx-' + name);
+            expect(all).toContain('pdx-' + name);
+            for (const tag of ['pdx-rating', 'pdx-color-picker', 'pdx-number-input']) {
+                expect(subset).not.toContain(tag);
+                expect(all).toContain(tag);
+            }
+            if (name !== 'inline-edit') {
+                expect(subset).toEqual(expect.arrayContaining(['pdx-input', 'pdx-select', 'pdx-form-template']));
+                expect(all).toEqual(expect.arrayContaining(['pdx-wizard', 'pdx-file-upload']));
+            }
+            expect(basic.kb).toBeLessThan(full.kb);
+            expect(basic.cssKb).toBeLessThan(full.cssKb);
+            console.log('[schema entry KiB]', name, { js: basic.kb, css: basic.cssKb, fullJs: full.kb, fullCss: full.cssKb });
+        }, 120_000,
+    );
+
+    it('the schema form registers its controls without the standalone list and group editors', async () => {
+        const { text } = await initialKb("import '@pdxui/ui/form-template';");
+        const tags = registered(text);
+        for (const tag of ['pdx-form-template', 'pdx-form-field', 'pdx-file-upload', 'pdx-select', 'pdx-wizard']) {
+            expect(tags).toContain(tag);
+        }
+        expect(tags).not.toContain('pdx-field-list');
+        expect(tags).not.toContain('pdx-field-group');
+        for (const tag of ['pdx-search-input', 'pdx-masked-input', 'pdx-checkbox-group', 'pdx-toggle', 'pdx-otp-input']) {
+            expect(tags).not.toContain(tag);
+        }
+    }, 120_000);
 
     // #1540: the server renderer decodes every named character reference with core's copy of the
     // compiler's table, 2,231 names. It is server-only: no client entry carries it. `ApplyFunction` is

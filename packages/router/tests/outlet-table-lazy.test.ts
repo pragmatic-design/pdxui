@@ -8,16 +8,25 @@ import { describe, it, expect, beforeAll, vi } from 'vitest';
 
 customElements.define('pdx-tl-home', class extends HTMLElement {});
 
+let release!: () => void;
+const pending = new Promise<void>(resolve => { release = resolve; });
 const load = vi.fn(async () => {
-    if (!customElements.get('pdx-tl-page')) customElements.define('pdx-tl-page', class extends HTMLElement {});
+    await pending;
+    if (!customElements.get('pdx-tl-page')) customElements.define('pdx-tl-page', class extends HTMLElement {
+        connectedCallback() { document.title = 'Loaded page'; }
+    });
 });
+
+let finish!: () => void;
+const slow = new Promise<void>(resolve => { finish = resolve; });
 
 (globalThis as Record<string, unknown>).__pdx_route_table = {
     routes: [
-        { path: '/', tag: 'pdx-tl-home' },
+        { path: '/', tag: 'pdx-tl-home', title: 'Home' },
+        { path: '/slow', tag: 'pdx-tl-slow', lazy: true },
         { path: '/lazy', tag: 'pdx-tl-page', lazy: true },
     ],
-    pageModules: { '/lazy': load },
+    pageModules: { '/lazy': load, '/slow': () => slow },
 };
 
 import { navigate } from '../src/runtime';
@@ -28,10 +37,17 @@ describe('a lazy route of the table, without a file', () => {
         history.replaceState(null, '', '/');
         document.body.appendChild(document.createElement('pdx-router-outlet'));
         await new Promise((r) => setTimeout(r, 0));
+        document.title = 'Previous page';
         navigate('/lazy');
+        await vi.waitFor(() => expect(document.querySelector('.pdx-route-loading')).not.toBeNull());
+        release();
         await vi.waitFor(() => {
             expect(document.querySelector('pdx-router-outlet pdx-tl-page')).not.toBeNull();
         });
+    });
+
+    it('announces the title after mounting the page, once the placeholder is gone', () => {
+        expect(document.querySelector('[aria-live]')?.textContent).toBe('Loaded page');
     });
 
     it('is loaded through its page module', () => {
@@ -42,5 +58,14 @@ describe('a lazy route of the table, without a file', () => {
         const page = document.querySelector('pdx-router-outlet pdx-tl-page');
         expect(page, 'the page element').not.toBeNull();
         expect(document.querySelector('pdx-router-outlet .pdx-route-loading'), 'the placeholder stayed').toBeNull();
+    });
+
+    it('announces an immediate page that supersedes a pending one', async () => {
+        navigate('/slow');
+        await vi.waitFor(() => expect(document.querySelector('.pdx-route-loading')).not.toBeNull());
+        navigate('/');
+        await vi.waitFor(() => expect(document.querySelector('pdx-tl-home')).not.toBeNull());
+        finish();
+        await vi.waitFor(() => expect(document.querySelector('[aria-live]')?.textContent).toBe('Home'));
     });
 });

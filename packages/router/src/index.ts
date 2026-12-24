@@ -62,4 +62,4 @@ export { PdxLink } from './link';
 
 // Start a route's chunk before anything renders it: an app that holds its outlet (for the route's
 // strings, say) starts the chunk alongside, rather than after.
-export { prefetchRoute } from './prefetch';
+export { prefetchRoute, prefetchAllowed, policyFor } from './prefetch';
