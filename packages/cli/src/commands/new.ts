@@ -150,6 +150,7 @@ function scaffoldProject(name: string, baseDir: string, vars: Record<string, str
 </script>
 
 <style scoped>
+  :scope { display: block; }
   .app { max-width: 800px; margin: 0 auto; padding: var(--pdx-space-xl); font-family: var(--pdx-font-sans); }
   h1 { color: var(--pdx-color-primary-ink); }
 </style>`);

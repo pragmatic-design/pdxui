@@ -145,12 +145,12 @@ export function pragmaticAutocomplete(options: PragmaticAutocompleteOptions): Pr
     if (!route) throw new TypeError('pragmaticAutocomplete: give `entities` and `property`, or the `route`');
     const client = () => options.client ?? getDefaultClient();
 
-    async function search(text: string): Promise<SelectOption[]> {
+    async function search(text: string, signal?: AbortSignal): Promise<SelectOption[]> {
         const qs = new URLSearchParams();
         if (text) qs.set('search', text);
         if (options.limit !== undefined) qs.set('limit', String(options.limit));
         const query = qs.toString();
-        const items = await client().get<AutocompleteItem[]>(query ? `${route}${route!.includes('?') ? '&' : '?'}${query}` : route!);
+        const items = await client().get<AutocompleteItem[]>(query ? `${route}${route!.includes('?') ? '&' : '?'}${query}` : route!, { signal });
         return (Array.isArray(items) ? items : []).map((item) => ({ label: item.value, value: item.id }));
     }
 
@@ -159,9 +159,9 @@ export function pragmaticAutocomplete(options: PragmaticAutocompleteOptions): Pr
         source: createDataSource<SelectOption>({
             transport: {
                 // An empty box asks nothing: the component closes its list below its `minLength`.
-                async read(request) {
+                async read(request, signal) {
                     const text = searchText(request.filter);
-                    const data = text ? await search(text) : [];
+                    const data = text ? await search(text, signal) : [];
                     return { data, total: data.length };
                 },
             },

@@ -66,6 +66,17 @@ describe('pragmaticAttachments', () => {
 });
 
 describe('pragmaticAutocomplete', () => {
+    it('cancels the query when its source is disposed', async () => {
+        const signals: (AbortSignal | undefined)[] = [];
+        const http = createHttpClient({ baseUrl: BASE, onRequest: req => { signals.push(req.signal); } });
+        const ac = pragmaticAutocomplete({ entities: 'customers', property: 'name', client: http });
+        ac.source.setFilter([{ field: 'label', operator: 'contains', value: 'hop' }]);
+        await Promise.resolve();
+        ac.source.dispose();
+        expect(signals).toHaveLength(1);
+        expect(signals[0]?.aborted).toBe(true);
+    });
+
     it('sends search and limit to the property\'s route and maps { id, value } to options', async () => {
         const ac = pragmaticAutocomplete({ entities: 'customers', property: 'name', limit: 2, client: client() });
         await ac.remote.fetch({ search: 'ad' });
