@@ -87,6 +87,11 @@ export const ATTR_TO_PROP: Record<string, string> = {
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
+function startsWithTableRow(body: TemplateNode[]): boolean {
+    const first = body.find(n => n.type !== 'html' || n.content.trim() !== '');
+    return first?.type === 'html' && /^\s*<tr(?=[\s>])/i.test(first.content);
+}
+
 /**
  * Elements whose whitespace-only text CSS ignores: between table-internal boxes it generates no box
  * (CSS 2.1 §17.2.1, anonymous table objects). A cell, `<td>` or `<th>`, is not one: its text is content.
@@ -167,6 +172,13 @@ export function generateScriptSnippets(snippets: readonly ScriptSnippet[], impor
 
 // ─── Generator ────────────────────────────────────────────────────
 
+function conflictsWithRowCode(names: Iterable<string> | null | undefined): boolean {
+    if (names) {
+        for (const name of names) if (name === '__rowBlock' || /^__el\d+$/.test(name)) return true;
+    }
+    return false;
+}
+
 class InlineGen {
     /** The render's statements: the dynamic work. The static markup is in `tree`. */
     private lines: string[] = [];
@@ -194,6 +206,8 @@ class InlineGen {
     private preservesText(): boolean { return this.preserveStack.at(-1) ?? false; }
     /** Whether `sole`, the node a block is alone, draws between markers (`place`'s `block`). */
     private soleBlock = true;
+    /** A ref or attachment can inspect the tree during binding, before insertion. */
+    private exposesParent = false;
     /**
      * Whether this generator's top level is a component's children: a block's body, the block placed
      * among them. A block placed there is handed to core's `slotted`, which projects it as one unit (#1957).
@@ -319,7 +333,16 @@ class InlineGen {
                 case 'html': this.html(node.content, htmlOriginOf(this.ctx, node), node.raw === true); break;
                 case 'interpolation': this.interp(node); break;
                 case 'if': this.ifN(node); break;
-                case 'for': this.forN(node); break;
+                case 'for': {
+                    // Otherwise HTML parsing inserts a tbody after the opening marker. Hydration
+                    // then cannot adopt the range and discards edits made before the first render.
+                    const section = !node.virtual && this.tree.openElement()?.tag.toLowerCase() === 'table'
+                        && startsWithTableRow(node.body) && (!node.emptyBody?.length || startsWithTableRow(node.emptyBody));
+                    if (section) this.html('<tbody>');
+                    this.forN(node);
+                    if (section) this.html('</tbody>');
+                    break;
+                }
                 case 'switch': this.switchN(node); break;
                 case 'require': this.requireN(node); break;
                 case 'show': this.showN(node); break;
@@ -1025,6 +1048,7 @@ class InlineGen {
         if (this.ctx.ssr) return;
         // core's bindRef, the template path's own: it sets the ref and resets it to null when the
         // rendering scope is disposed (#262).
+        this.exposesParent = true;
         this.imports.add('bindRef');
         this.out(`bindRef(${el},${prefixCtx(expr, this.ctx)});`);
     }
@@ -1032,6 +1056,7 @@ class InlineGen {
     /** A part the template renders more than once (#988): core's bindParts adds the element to its array. */
     private partsBind(el: string, name: string): void {
         if (this.ctx.ssr) return;
+        this.exposesParent = true;
         this.imports.add('bindParts');
         this.out(`bindParts(${el},${prefixCtx(name, this.ctx)});`);
     }
@@ -1043,6 +1068,7 @@ class InlineGen {
      */
     private attachBind(el: string, name: string, expr: string, preRewritten: boolean): void {
         if (this.ctx.ssr) return;
+        this.exposesParent = true;
         this.imports.add('attach');
         const fn = prefixCtx(name, this.ctx);
         if (!expr && !preRewritten) { this.out(`attach(${el},${fn});`); return; }
@@ -1095,7 +1121,7 @@ class InlineGen {
     /** A block's body — its render, cloning its own static markup — and the tags it creates. */
     /** `opaque`: a @portal's body, whose events do not reach the component — never delegated (#113). */
     /** `host`: the block's body is a component's children, as the block is (a snippet's or a portal's is not). */
-    private block(nodes: TemplateNode[], opaque = false, host = this.hostChild()): { code: string; tags: Set<string> } {
+    private block(nodes: TemplateNode[], opaque = false, host = this.hostChild(), row = false): { code: string; tags: Set<string> } {
         // A block inside an <svg> builds SVG elements too.
         // A block placed in a table-internal element — a @for row in <tbody> — is table-internal too.
         // A block among a component's children: what its body places at its top level is too (#1957).
@@ -1117,7 +1143,12 @@ class InlineGen {
         this.idx = g.idx;
         for (const t of g.tags) this.tags.add(t);
         if (this.ctx.ssr) return { code: `${lines.join('')}return ${g.tree.serverLiteral(this.imports)};`, tags: g.tags };
-        return { code: `${g.tree.prologue(this.hoists, this.imports, this.ctx.staticMarkup, this.ctx.hydrate, this.ctx.tagPrefix).join('')}${lines.join('')}return ${this.blockResult()};`, tags: g.tags };
+        // Keep the fragment walk if traversal locals would shadow a binding or
+        // importing the row helper would redeclare a user import.
+        const direct = row && !host && !g.exposesParent && !this.ctx.hydrate &&
+            !conflictsWithRowCode(this.ctx.scopeVars) && !conflictsWithRowCode(this.ctx.importedNames);
+        const prologue = g.tree.prologue(this.hoists, this.imports, this.ctx, direct);
+        return { code: `${prologue.join('')}${lines.join('')}return ${this.blockResult()};`, tags: g.tags };
     }
 
     /** `lines` with this block's group resolved (#1275): named and run, or given back to a lone binding. */
@@ -1235,7 +1266,9 @@ class InlineGen {
         this.imports.add(helper);
         const items = callSignals(prefixCtx(node.items, this.ctx), this.ctx);
         const keyArg = trackKeyArg(node, this.ctx);
-        const generate = () => this.sub(node.body);
+        // Only a row whose bindings are local to its static tree can return a bare
+        // element. Blocks and transitions may need sibling markers or a live range.
+        const generate = () => this.block(node.body, false, this.hostChild(), isStatic).code;
         let body = this.rowBody(() => withLoopScope(node, rows, this.ctx, () => withRowKey(node, this.ctx,
             constantItem ? () => withRowValue(node.item.trim(), this.ctx, generate) : generate)));
         const params = node.index ? `${node.item},${node.index}` : node.item;
@@ -1257,21 +1290,15 @@ class InlineGen {
         if (this.ctx.production) {
             const executable = maskNonCode(body);
             const invariants = extractLoopInvariants(executable, node.item, this.ctx);
-            if (invariants.length > 0) {
-                this.imports.add('computed');
-                for (const name of invariants) {
-                    // Match: `ctx.NAME` passed by reference — not followed by a word char, `(` or
-                    // `.` (a member of the signal object is never a read of its value) — and not the
-                    // signal a two-way binding writes (`bindTwoWay(el, 'value', ctx.NAME)`): that one
-                    // needs the signal itself, and its value made the binding one-way in a build.
-                    const byReference = new RegExp(`(?<!bindTwoWay\\(\\w+, '[^']*', )ctx\\.${name}(?!\\w|\\(|\\.)`, 'g');
-                    const read = new RegExp(`ctx\\.${name}\\(\\)`, 'g');
-                    if (!read.test(body) && !byReference.test(body)) continue; // only a two-way target
-                    const alias = this.hoist(name);
-                    const mask = maskNonCode(body);
-                    const replace = (match: string, offset: number) => mask[offset] === 'c' ? `${alias}()` : match;
-                    body = body.replace(new RegExp(read.source + '|' + byReference.source, 'g'), replace);
-                }
+            if (invariants.size) {
+                // All replacements see the same offsets in the original mask. A two-way
+                // target is the signal itself. Match whole names, including a literal $.
+                const read = /(?<!bindTwoWay\(\w+, '[^']*', )ctx\.([\w$]+)(?:\(\)|(?![\w$(.]))/g;
+                body = body.replace(read, (match, name: string, offset: number) => {
+                    if (executable[offset] !== 'c' || !invariants.has(name)) return match;
+                    this.imports.add('computed');
+                    return `${this.hoist(name)}()`;
+                });
             }
         }
         if (node.emptyBody) {
@@ -1499,7 +1526,7 @@ class InlineGen {
         const sole = this.sole !== undefined;
         const ret = sole ? (this.sole ?? 'document.createDocumentFragment()')
             : this.ctx.ssr ? this.tree.serverLiteral(this.imports) : this.blockResult();
-        const prologue = this.ctx.ssr || sole ? [] : this.tree.prologue(this.hoists, this.imports, this.ctx.staticMarkup, this.ctx.hydrate, this.ctx.tagPrefix);
+        const prologue = this.ctx.ssr || sole ? [] : this.tree.prologue(this.hoists, this.imports, this.ctx);
         // One keyed selector per signal a @for compares its key with (#117), owned by the render.
         const selectors = [...this.ctx.selectors].map(n => `const ${selectorName(n)}=selector(()=>ctx.${n}());`);
         if (selectors.length > 0) this.imports.add('selector');

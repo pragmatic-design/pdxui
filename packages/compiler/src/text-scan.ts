@@ -202,7 +202,7 @@ export function openingTagTexts(markup: string): string[] {
  * Link attributes in the document head, scanned in place. Skipping a comment or raw text
  * must not join fragments into a new tag or let a literal </head> end the scan.
  */
-export function* headLinks(html: string): Generator<Map<string, string>> {
+export function* headLinks(html: string): Generator<{ start: number; attrs: Map<string, string> }> {
     let at = 0;
     let raw = '';
     let templates = 0;
@@ -253,7 +253,7 @@ export function* headLinks(html: string): Generator<Map<string, string>> {
         }
         if (at === html.length) return;
         at++;
-        if (attrs) yield attrs;
+        if (attrs) yield { start: open, attrs };
         if (name === 'template') templates = Math.max(0, templates + (closing ? -1 : 1));
         raw = !closing && (name === 'script' || name === 'style' || name === 'title' || name === 'noscript') ? name : '';
     }

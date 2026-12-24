@@ -426,11 +426,21 @@ export function preloadTags(files: string[], base: string, named = new Set<strin
         : `<link rel="modulepreload" crossorigin href="${prefix}${f}">`).join('\n');
 }
 
+/** A classic inline script waits for all preceding stylesheets, even ones still downloading. */
+export function insertRouteHints(html: string, script: string): string {
+    for (const { start, attrs } of headLinks(html)) {
+        if (attrs.get('rel')?.toLowerCase().split(/\s+/).includes('stylesheet')) {
+            return html.slice(0, start) + script + '\n' + html.slice(start);
+        }
+    }
+    return html.replace('</head>', () => script + '\n</head>');
+}
+
 /** Files already hinted by the app or Vite. A fetch preload is not a module or style hint. */
 export function preloadedFiles(html: string, base: string): Set<string> {
     const prefix = base.endsWith('/') ? base : base + '/';
     const named = new Set<string>();
-    for (const attrs of headLinks(html)) {
+    for (const { attrs } of headLinks(html)) {
         const href = attrs.get('href');
         if (!href?.startsWith(prefix)) continue;
         const rel = attrs.get('rel')?.toLowerCase().split(/\s+/);
@@ -663,6 +673,7 @@ export function injectComponentImports(
     importedInternal: readonly string[] = [],
     /** The tags `@lazy` names (#1778): the component loads each itself, in the browser. */
     lazyTags: readonly string[] = [],
+    basicForms?: ReadonlySet<string>,
 ): string {
     // Use resolved template if available (for <template src="..."> external files),
     // otherwise extract from original source
@@ -714,7 +725,7 @@ export function injectComponentImports(
     const sheetImports = sheets ? classSheetImportLines(classSheetUse(templateContent, scriptContent, sheets), compiledCode) : [];
 
     const imports = [
-        ...(resolver.size === 0 || usedTags.size === 0 ? [] : tagImportLines(resolver, usedTags, outsideDefer, scriptContent, compiledCode, currentFile)),
+        ...(resolver.size === 0 || usedTags.size === 0 ? [] : tagImportLines(resolver, usedTags, outsideDefer, scriptContent, compiledCode, currentFile, basicForms)),
         ...sheetImports,
         ...localeLines,
     ];
@@ -753,6 +764,7 @@ function tagImportLines(
     scriptContent: string,
     compiledCode: string,
     currentFile: string,
+    basicForms?: ReadonlySet<string>,
 ): string[] {
     // PDX_UNRESOLVED_COMPONENT: a pdx-* or app-* tag the resolver does not know
     // almost always means a missing export in packages/ui/package.json, or a component
@@ -779,7 +791,7 @@ function tagImportLines(
     // Resolve imports for used tags, then for the icons the markup names (#47): one module each,
     // handed to the icon map's `defineIcons` (#1264).
     return [
-        ...resolver.resolveImports(Array.from(usedTags), compiledCode, currentFile),
+        ...resolver.resolveImports(Array.from(usedTags), compiledCode, currentFile, basicForms),
         ...iconImportLines(outsideDefer, resolver, scriptContent),
     ];
 }

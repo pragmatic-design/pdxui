@@ -19,6 +19,7 @@
 import { blockHtml, htmlLiteral, type MarkupNode } from './static-markup-html';
 import { serverTemplate } from './server-template';
 import { jsString } from './js-literal';
+import type { CompileContext } from './compile-context';
 
 /** One node of a block's static markup: what the walk needs, and what the HTML form needs. */
 interface StaticNode extends MarkupNode {
@@ -85,6 +86,17 @@ function hoistOnce(hoists: TemplateHoists, name: string, code: string): string {
     declared.set(code, name);
     hoists.lines.push(`const ${name}=${code};`);
     return name;
+}
+
+// The root must remain the row throughout binding and insertion. Custom
+// elements, slots and customized built-ins keep their upgrade and projection path.
+function nativeRow(node: StaticNode): boolean {
+    if (node.kind === 'element') {
+        const tag = node.tag?.toLowerCase();
+        if (!tag || tag.includes('-') || tag === 'slot' || tag === 'template' ||
+            node.attrs?.some(([name]) => name.toLowerCase() === 'is')) return false;
+    }
+    return node.kids.every(nativeRow);
 }
 
 /** The static markup of one block, as the generator walks it. */
@@ -236,7 +248,8 @@ export class StaticTree {
      * The lines that start the block's render — a copy of the static markup, and the walk to the
      * nodes it binds — after declaring the builder and the walk in `hoists`.
      */
-    prologue(hoists: TemplateHoists, imports: Set<string>, asHtml: boolean, hydrate = false, tagPrefix = 'pdx'): string[] {
+    prologue(hoists: TemplateHoists, imports: Set<string>, ctx: CompileContext, row = false): string[] {
+        const { staticMarkup: asHtml, hydrate, tagPrefix, minify } = ctx;
         this.trimEdges(this.root);
         // Cloned, unless the block holds an element that is not PDX's: imported then, so it is upgraded
         // before the bindings set its properties (#1296).
@@ -249,18 +262,44 @@ export class StaticTree {
         const n = hoists.count++;
         // core's staticBlock: built on first use in an inert document, imported per render. The
         // builder is the markup as HTML where the parser keeps it exactly, DOM calls otherwise.
-        imports.add('staticBlock');
+        const root = this.root.kids[0];
+        const single = row && !hydrate && !imported && this.root.kids.length === 1 &&
+            root.kind === 'element' && nativeRow(root);
+        const builder = single ? '__rowBlock' : 'staticBlock';
+        imports.add(builder);
         const html = asHtml ? blockHtml(this.root) : null;
         if (html !== null) imports.add('staticMarkup');
         const blk = hoistOnce(hoists, `__blk${n}`, html !== null
-            ? `staticBlock(staticMarkup(${htmlLiteral(html)})${imported})`
-            : `staticBlock((__frag,__d)=>{${this.mk.join('')}}${imported})`);
+            ? `${builder}(staticMarkup(${htmlLiteral(html)})${imported})`
+            : `${builder}((__frag,__d)=>{${this.mk.join('')}}${imported})`);
         if (!hydrate) {
             const lines = [`const __frag=${blk}();`];
-            if (this.targets.length > 0) {
-                const walk = hoistOnce(hoists, `__walk${n}`, this.walk());
-                lines.push(`const [${this.targets.join(',')}]=${walk}(__frag);`);
+            if (single) {
+                // Reach every bound node before any binding can mutate the tree.
+                if (root.target) lines.push(`const ${root.v}=__frag;`);
+                this.paths(root, '__frag', (node, from) => {
+                    lines.push(`const ${node.v}=${from};`);
+                    return node.v;
+                });
+                return lines;
             }
+            if (!this.targets.length) return lines;
+            // Small blocks can name the bound nodes directly. Reuse an already
+            // reached node on the way down or across. If an unbound node is
+            // needed twice, the shared walk gives it a local name instead.
+            if (minify && this.targets.length <= 4) {
+                let branched = false;
+                this.paths(this.root, '__frag', (node, from, previous) => {
+                    if (previous && !previous.target) branched = true;
+                    if (!node.target) return from;
+                    lines.push(`const ${node.v}=${from};`);
+                    return node.v;
+                });
+                if (!branched) return lines;
+                lines.length = 1;
+            }
+            const walk = hoistOnce(hoists, `__walk${n}`, this.walk());
+            lines.push(`const [${this.targets.join(',')}]=${walk}(__frag);`);
             return lines;
         }
         // Hydrating (#160): the block takes over the range it is handed instead of cloning, when it is
@@ -359,14 +398,8 @@ export class StaticTree {
         return `(r)=>{${decls.join('')}return [${this.targets.join(',')}];}`;
     }
 
-    /**
-     * `(r)=>{…; return [targets]}`: from the block's root to every node the render binds. Its locals are
-     * named by position (`n0`, `n1`…), not after the render's variables, so two blocks whose nodes sit at
-     * the same paths write the same walk, and the module declares it once (`hoistOnce`, #1207).
-     */
-    private walk(): string {
-        const decls: string[] = [];
-        const local = new Map<string, string>();
+    /** Share path calculation between the reusable walk and the inline row declarations. */
+    private paths(root: StaticNode, start: string, declare: (node: StaticNode, from: string, previous: StaticNode | undefined) => string): void {
         const reaches = (n: StaticNode): boolean => n.target || n.kids.some(reaches);
         const visit = (n: StaticNode, expr: string): void => {
             let prev: string | null = null;
@@ -376,15 +409,25 @@ export class StaticTree {
                 const from = prev === null
                     ? `${expr}.firstChild${'.nextSibling'.repeat(i)}`
                     : `${prev}${'.nextSibling'.repeat(i - prevAt)}`;
-                const name = `n${local.size}`;
-                local.set(kid.v, name);
-                decls.push(`const ${name}=${from};`);
+                const name = declare(kid, from, n.kids[prevAt]);
                 prev = name;
                 prevAt = i;
                 visit(kid, name);
             });
         };
-        visit(this.root, 'r');
+        visit(root, start);
+    }
+
+    /** Positional names let blocks with identical paths share their walk (#1207). */
+    private walk(): string {
+        const decls: string[] = [];
+        const local = new Map<string, string>();
+        this.paths(this.root, 'r', (kid, from) => {
+            const name = `n${local.size}`;
+            local.set(kid.v, name);
+            decls.push(`const ${name}=${from};`);
+            return name;
+        });
         return `(r)=>{${decls.join('')}return [${this.targets.map((t) => local.get(t)).join(',')}];}`;
     }
 }

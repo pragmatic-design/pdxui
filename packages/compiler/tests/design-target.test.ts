@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { pdx } from '../src/plugin';
 
 type Transform = (code: string, id: string) => { code: string } | undefined;
-type Config = (c: object, env: { command: string }) => { define?: Record<string, string> } | undefined;
+type Config = (c: object, env: { command: string }) => { define?: Record<string, string>; build?: { modulePreload?: unknown } } | undefined;
 
 const RULE = '[pdx-card-style="elevated"] .pdx-surface-card { border: none; }';
 const DESIGN_CSS = join(__dirname, '../../design/src/surfaces/base.css').replace(/\\/g, '/');
@@ -21,6 +21,18 @@ describe("pdx()'s design-target plugin", () => {
         const { main, design } = plugins();
         expect(main.enforce).toBe('pre');
         expect(design.enforce).toBeUndefined();
+    });
+
+    it('uses native modulepreload only on the modern client target and preserves Vite overrides', () => {
+        const { main } = plugins();
+        const build = { command: 'build' };
+        expect(main.config({}, build)?.build?.modulePreload).toEqual({ polyfill: false });
+        expect(plugins('baseline-2024').main.config({}, build)?.build?.modulePreload).toBeUndefined();
+        expect(main.config({}, { command: 'serve' })?.build?.modulePreload).toBeUndefined();
+        for (const options of [{ lib: {} }, { ssr: true }, { modulePreload: false }, { modulePreload: true },
+            { modulePreload: { polyfill: true } }, { polyfillModulePreload: true }]) {
+            expect(main.config({ build: options }, build)?.build?.modulePreload).toBeUndefined();
+        }
     });
 
     it('rewrites a design stylesheet into style queries under the default target', () => {

@@ -13,7 +13,9 @@ import { isConstantBinding } from '../src/compiler/codegen-constant-bindings';
 
 it('checks only referenced constants and respects shadowing and the current track key', () => {
     const ctx = createCompileContext();
-    for (let i = 0; i < 500; i++) ctx.literalConsts.add('limit' + i);
+    const names = new Set<string>();
+    for (let i = 0; i < 500; i++) names.add('limit' + i);
+    ctx.literalConsts = names;
     const has = ctx.scopeVars.has.bind(ctx.scopeVars);
     let lookups = 0;
     ctx.scopeVars.has = name => { lookups++; return has(name); };
