@@ -148,6 +148,15 @@ function checkKeyed(webdriver, env, browserArgs) {
     }
 }
 
+// At this revision isCSPCompliant accepts positional names, and its catch
+// prints "Error in isKeyed" even for a CSP error without setting an exit code.
+export function checkCsp({ status, stdout }) {
+    if (status !== 0 || !/^checking keyed\/pdx\r?$/m.test(stdout ?? '')
+        || /^(?:CSP test failed|Error in isKeyed|ERROR:)/m.test(stdout)) {
+        throw new Error('the PDX implementation did not pass isCSPCompliant: the run is not valid');
+    }
+}
+
 function clone(dir) {
     const head = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: dir, encoding: 'utf8' });
     if (head.status === 0 && head.stdout.trim() === JFB_COMMIT) return;
@@ -284,6 +293,13 @@ async function main() {
     await withBenchmarkServer(jfb, options.port, async () => {
         step('checking that the PDX implementation is keyed');
         checkKeyed(webdriver, env, browserArgs);
+        step('checking the PDX implementation against the benchmark CSP');
+        const csp = spawnSync(process.execPath, ['dist/isCSPCompliant.js', 'keyed/pdx', ...browserArgs], {
+            cwd: webdriver, encoding: 'utf8', env: cloneEnv(env),
+        });
+        process.stdout.write(csp.stdout ?? '');
+        process.stderr.write(csp.stderr ?? '');
+        checkCsp(csp);
         // Each completed run's medians on disk as it completes, beside the clone (#374).
         const saveDir = join(jfb, 'pdx-runs', new Date().toISOString().replace(/[:.]/g, '-'));
         const { runs, failures } = collectRuns({
