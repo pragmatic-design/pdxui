@@ -48,7 +48,7 @@ const TEACHING: [string, string][] = [
 const REPORTING = [
     'Unhandled',                        // core — component/global-error.ts
     'setup failed',                     // core — component/component.ts
-    'Infinite reactive loop detected',   // core — reactivity/signal.ts
+    'Infinite reactive loop stopped',    // core — reactivity/signal.ts; the build's wording, the advice is DEV's
     'Loader failed for',                 // router — runtime.ts
 ];
 

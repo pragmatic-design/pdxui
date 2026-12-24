@@ -11,6 +11,7 @@
  * impression.
  */
 import { test, expect, type Page } from './fixture';
+import { dynamicAsset } from './dynamic-asset';
 
 /** Sign in through the form, as a person does — the same steps as `auth.spec.ts`. */
 async function signIn(page: Page, username: string): Promise<void> {
@@ -158,13 +159,15 @@ test('@defer keeps the chart out of the route payload, and fetches it when the t
     await openTicket(page);
     await expect(page.locator('[data-test="chart"]'), 'the chart was built before its trigger').toHaveCount(0);
     await expect(page.locator('[data-test="chart-placeholder"]')).toHaveCount(1);
-    expect(scripts.filter(s => s.includes('chart')),
+    // The chart's chunk by the build's manifest: a shared chunk is named by its hash alone.
+    const chart = dynamicAsset('../ui/src/chart/pdx-chart.pdx').split('/').pop()!;
+    expect(scripts.filter(s => s === chart),
         'the chart is in the route payload — @defer postponed only the render').toEqual([]);
 
     await page.locator('[data-test="tab-history"]').click();
     await expect(page.locator('[data-test="chart"]'), 'the trigger fired and nothing was built').toBeVisible();
 
-    await expect.poll(() => scripts.filter(s => s.includes('chart')).length,
+    await expect.poll(() => scripts.filter(s => s === chart).length,
         { message: `no chart chunk was fetched when the tab was opened (${scripts.join(', ')})` })
         .toBeGreaterThan(0);
 });

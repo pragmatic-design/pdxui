@@ -186,6 +186,8 @@ describe("the data grid's header filter popover", () => {
         key(document.activeElement!, 'Escape');
         await tick();
         expect(valuePop()).toBeNull();
-        expect(document.activeElement).toBe(funnel);
+        // The funnel in the page now: a header drawn again while the panel loaded replaces the
+        // button the click was sent to, and focus goes to the one that took its place.
+        expect(document.activeElement).toBe(grid.querySelector('.pdx-dg-filter-icon'));
     });
 });
