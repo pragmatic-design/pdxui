@@ -83,7 +83,7 @@ function start(): void {
     }));
     // Global Escape handler — notifies only the topmost overlay
     document.addEventListener('keydown', (e: KeyboardEvent) => {
-        if (e.key !== 'Escape') return;
+        if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
         const stack = _stack.peek();
         if (stack.length === 0) return;
 
@@ -341,7 +341,7 @@ export interface BottomSheetOptions {
     detents?: number[];
     /** Initial detent index. Default: 0. */
     initialDetent?: number;
-    /** Called on dismiss (swipe below first detent). */
+    /** Called after a swipe closes the sheet. Disposing it first cancels the callback. */
     onDismiss?: () => void;
 }
 
@@ -392,37 +392,46 @@ export function createBottomSheet(
     // Swipe gesture for detents — PointerEvents for unified touch/mouse/pen
     let startY = 0;
     let startHeight = 0;
-    let dragging = false;
+    let pointer: number | undefined;
+    let exit: ReturnType<typeof setTimeout> | undefined;
 
     function onPointerDown(e: PointerEvent): void {
+        if (pointer !== undefined || exit !== undefined || e.button !== 0) return;
+        pointer = e.pointerId;
         startY = e.clientY;
         startHeight = el.offsetHeight;
-        dragging = true;
         el.style.transition = 'none';
         handleArea.setPointerCapture(e.pointerId);
         handleArea.style.cursor = 'grabbing';
     }
 
     function onPointerMove(e: PointerEvent): void {
-        if (!dragging) return;
+        if (e.pointerId !== pointer) return;
         const dy = startY - e.clientY;
         const newHeight = Math.max(0, startHeight + dy);
         el.style.height = `${newHeight}px`;
     }
 
     function onPointerUp(e: PointerEvent): void {
-        if (!dragging) return;
-        dragging = false;
-        handleArea.releasePointerCapture(e.pointerId);
+        if (e.pointerId !== pointer) return;
+        pointer = undefined;
+        if (handleArea.hasPointerCapture(e.pointerId)) handleArea.releasePointerCapture(e.pointerId);
         handleArea.style.cursor = 'grab';
         el.style.transition = 'height 300ms ease-out';
+        if (e.type !== 'pointerup') {
+            el.style.height = `${detents[_detent.peek()] * vh()}px`;
+            return;
+        }
         const currentH = el.offsetHeight;
         const currentFrac = currentH / vh();
 
         // Dismiss if below first detent * 0.5
         if (currentFrac < detents[0] * 0.5) {
             el.style.height = '0px';
-            setTimeout(() => { el.remove(); options?.onDismiss?.(); }, 300);
+            exit = setTimeout(() => {
+                dispose();
+                options?.onDismiss?.();
+            }, 300);
             return;
         }
 
@@ -439,11 +448,23 @@ export function createBottomSheet(
     handleArea.addEventListener('pointerdown', onPointerDown);
     handleArea.addEventListener('pointermove', onPointerMove);
     handleArea.addEventListener('pointerup', onPointerUp);
+    handleArea.addEventListener('pointercancel', onPointerUp);
+    handleArea.addEventListener('lostpointercapture', onPointerUp);
+
+    function dispose(): void {
+        if (exit !== undefined) clearTimeout(exit);
+        handleArea.removeEventListener('pointerdown', onPointerDown);
+        handleArea.removeEventListener('pointermove', onPointerMove);
+        handleArea.removeEventListener('pointerup', onPointerUp);
+        handleArea.removeEventListener('pointercancel', onPointerUp);
+        handleArea.removeEventListener('lostpointercapture', onPointerUp);
+        el.remove();
+    }
 
     return {
         el,
         detent: _detent as ReadonlySignal<number>,
-        dispose: () => { el.remove(); },
+        dispose,
     };
 }
 

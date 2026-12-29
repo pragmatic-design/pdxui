@@ -116,6 +116,23 @@ describe('the query signal and the two ways to write it', () => {
         expect(location.search).toBe('?page=2');
     });
 
+    it('can push a committed filter once while draft changes still replace', async () => {
+        await onPage();
+        history.replaceState({ from: 'search' }, '', '/q?page=1#items');
+        const entries = history.length;
+        setQueryParam('filter', 'in stock', 'push');
+        setQueryParam('filter', 'in stock', 'push');
+        expect(history.length).toBe(entries + 1);
+        expect(currentQuery()).toEqual({ page: '1', filter: 'in stock' });
+        expect(location.hash).toBe('#items');
+        expect(history.state).toMatchObject({ from: 'search' });
+        setQueryParam('page', '2');
+        expect(history.length).toBe(entries + 1);
+        setQuery({ sort: 'name' }, 'push');
+        expect(history.length).toBe(entries + 2);
+        expect(currentQuery()).toEqual({ sort: 'name' });
+    });
+
     it('null removes the key from both', async () => {
         await onPage();
         setQueryParam('page', null);

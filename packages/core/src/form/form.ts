@@ -508,7 +508,7 @@ export function createForm<T extends Record<string, unknown>>(
     let record = 0;
     let validation = 0;
     let edits = 0;
-    const fieldChecks = new Map<string, symbol>();
+    const fieldChecks = new Map<string, AbortController>();
     function flushPendingWrites(): void {
         for (const flush of [...pendingWrites.keys()]) flush();
     }
@@ -558,6 +558,46 @@ export function createForm<T extends Record<string, unknown>>(
 
     // Async validation timers
     const asyncTimers: Record<string, ReturnType<typeof setTimeout>> = {};
+
+    function cancelCheck(name: string): void {
+        if (asyncTimers[name] !== undefined) {
+            clearTimeout(asyncTimers[name]);
+            delete asyncTimers[name];
+        }
+        const check = fieldChecks.get(name);
+        if (check) {
+            fieldChecks.delete(name);
+            check.abort();
+        }
+    }
+
+    function cancelChecks(paths?: string[]): void {
+        if (paths) {
+            for (const name of paths) cancelCheck(name);
+            return;
+        }
+        for (const name of Object.keys(asyncTimers)) cancelCheck(name);
+        for (const name of fieldChecks.keys()) cancelCheck(name);
+    }
+
+    // Only a request that actually starts needs a controller. A validator can ignore its
+    // signal, so a response still has to belong to the current field before it may publish.
+    async function checkValue(name: string, value: unknown, rule: AsyncValidator) {
+        const check = new AbortController();
+        fieldChecks.set(name, check);
+        try {
+            const message = await rule(value, check.signal);
+            if (check.signal.aborted || !fieldValues[name] || !Object.is(fieldValues[name].peek(), value)) return false;
+            fieldErrors[name].set(resolveValidationMessage(message));
+            recordAsyncAnswer(name, value, !!message);
+            return !message;
+        } catch (error) {
+            if (check.signal.aborted) return false;
+            throw error;
+        } finally {
+            if (fieldChecks.get(name) === check) fieldChecks.delete(name);
+        }
+    }
 
     // Save debounce timers (for onChange/immediate save modes)
     const saveTimers: Record<string, ReturnType<typeof setTimeout>> = {};
@@ -618,31 +658,16 @@ export function createForm<T extends Record<string, unknown>>(
 
         fieldRunWarnings[name] = runWarnings;
 
-        function cancelCheck(): void {
-            fieldChecks.delete(name);
-            if (asyncTimers[name] !== undefined) {
-                clearTimeout(asyncTimers[name]);
-                delete asyncTimers[name];
-            }
-        }
-
         function scheduleAsyncValidation(value: unknown): void {
             const asyncValidator = config.asyncValidators?.[name];
             if (!asyncValidator) return;
 
-            if (asyncTimers[name]) clearTimeout(asyncTimers[name]);
-
-            const check = Symbol();
-            fieldChecks.set(name, check);
+            cancelCheck(name);
             asyncTimers[name] = setTimeout(async () => {
                 delete asyncTimers[name];
                 try {
-                    const err = await asyncValidator(value as T[typeof name]);
-                    if (fieldChecks.get(name) !== check || !Object.is(_value.peek(), value)) return;
-                    _error.set(resolveValidationMessage(err));
-                    recordAsyncAnswer(name, value, !!err);
+                    await checkValue(name, value, asyncValidator as AsyncValidator);
                 } catch (error) {
-                    if (fieldChecks.get(name) !== check) return;
                     _submitError.setRaw(error);
                     _state.set('error');
                 }
@@ -705,7 +730,7 @@ export function createForm<T extends Record<string, unknown>>(
 
             onChange(newValue: T[typeof name]): void {
                 edits++;
-                cancelCheck();
+                cancelCheck(name);
                 _value.set(newValue);
                 setParseError(name, null);
                 // What the server said about the old value no longer holds for the new one.
@@ -734,7 +759,7 @@ export function createForm<T extends Record<string, unknown>>(
 
             reset(): void {
                 edits++;
-                cancelCheck();
+                cancelCheck(name);
                 clearTimeout(saveTimers[name]);
                 delete saveTimers[name];
                 savesWaiting.delete(_value);
@@ -894,14 +919,14 @@ export function createForm<T extends Record<string, unknown>>(
     // Validate all fields (including schema validation)
     async function validateAll(paths?: string[]): Promise<boolean> {
         const attempt = ++validation;
-        fieldChecks.clear();
-        for (const timer of Object.values(asyncTimers)) clearTimeout(timer);
+        cancelChecks(paths);
         _submitError.set(undefined);
         try {
             return await validateAttempt(attempt, paths);
         } catch (error) {
             if (attempt !== validation) return false;
             validation++;
+            cancelChecks(paths);
             _submitError.setRaw(error);
             _state.set('error');
             throw error;
@@ -969,31 +994,12 @@ export function createForm<T extends Record<string, unknown>>(
             return false;
         }
 
-        // Run async validators — with a stale guard: if the value changes during
-        // the await, the error that refers to the old value is not applied.
-        const asyncPromises: Promise<void>[] = [];
+        const checks: Promise<boolean>[] = [];
         for (const name of currentFields) {
-            const asyncValidator = (config.asyncValidators as Record<string, (v: unknown) => Promise<string | undefined>>)?.[name];
-            if (!asyncValidator) continue;
-            const valueAtStart = fieldValues[name].peek();
-            const check = Symbol();
-            fieldChecks.set(name, check);
-            asyncPromises.push(
-                asyncValidator(valueAtStart).then((err: string | undefined) => {
-                    // The stale-guard — an answer about a value the field has since left is never
-                    // written. The answer is written even when it is "no error": otherwise an
-                    // async rule that stops failing would leave its old message behind.
-                    if (attempt === validation && fieldChecks.get(name) === check &&
-                        fieldValues[name] && Object.is(fieldValues[name].peek(), valueAtStart)) {
-                        fieldErrors[name].set(err);
-                        recordAsyncAnswer(name, valueAtStart, !!err);
-                        if (err) hasError = true;
-                    }
-                })
-            );
+            const rule = config.asyncValidators?.[name];
+            if (rule) checks.push(checkValue(name, fieldValues[name].peek(), rule as AsyncValidator));
         }
-
-        if (asyncPromises.length > 0) await Promise.all(asyncPromises);
+        if (checks.length && (await Promise.all(checks)).includes(false)) hasError = true;
         if (attempt !== validation) return false;
 
         // A value edited during the wait was validated by nothing: the answer about the old value
@@ -1153,9 +1159,8 @@ export function createForm<T extends Record<string, unknown>>(
             record++;
             validation++;
             runningSubmit = null;
-            fieldChecks.clear();
+            cancelChecks();
             for (const { cancel } of pendingWrites.values()) cancel();
-            for (const timer of Object.values(asyncTimers)) clearTimeout(timer);
             for (const timer of Object.values(saveTimers)) clearTimeout(timer);
             savesWaiting.clear();
             if (newValues) {
@@ -1196,7 +1201,7 @@ export function createForm<T extends Record<string, unknown>>(
                 for (const [key, val] of Object.entries(flat)) {
                     if (fieldValues[key]) {
                         edits++;
-                        fieldChecks.delete(key);
+                        cancelCheck(key);
                         fieldValues[key].set(val);
                         fieldDirty[key].set(!Object.is(val, flatSnapshot[key]));
                     }
@@ -1243,9 +1248,8 @@ export function createForm<T extends Record<string, unknown>>(
         dispose(): void {
             record++;
             validation++;
-            fieldChecks.clear();
+            cancelChecks();
             for (const { cancel } of pendingWrites.values()) cancel();
-            for (const timer of Object.values(asyncTimers)) clearTimeout(timer);
             for (const timer of Object.values(saveTimers)) clearTimeout(timer);
             // A save waiting for the one in flight is dropped: nothing starts after dispose().
             savesWaiting.clear();
@@ -1336,7 +1340,7 @@ export function createForm<T extends Record<string, unknown>>(
             for (const key of Object.keys(fieldValues)) {
                 if (key === prefix || key.startsWith(prefixDot)) {
                     savesWaiting.delete(fieldValues[key]);
-                    fieldChecks.delete(key);
+                    cancelCheck(key);
                     renameField.delete(key);
                     delete fieldRunWarnings[key];
                     moveIssues(key);
@@ -1353,7 +1357,6 @@ export function createForm<T extends Record<string, unknown>>(
                     delete fieldValidate[key];
                     // The pending timers of the removed field: without the clear, an armed
                     // saveTimer would save a phantom field after the removal.
-                    if (asyncTimers[key]) { clearTimeout(asyncTimers[key]); delete asyncTimers[key]; }
                     if (saveTimers[key]) { clearTimeout(saveTimers[key]); delete saveTimers[key]; }
                 }
             }
@@ -1371,9 +1374,8 @@ export function createForm<T extends Record<string, unknown>>(
             for (const [oldKey, newKey] of entries) {
                 // The timers stay anchored to the old name: better to cancel them than
                 // to let them fire with the wrong one.
-                if (asyncTimers[oldKey]) { clearTimeout(asyncTimers[oldKey]); delete asyncTimers[oldKey]; }
                 if (saveTimers[oldKey]) { clearTimeout(saveTimers[oldKey]); delete saveTimers[oldKey]; }
-                fieldChecks.delete(oldKey);
+                cancelCheck(oldKey);
                 const rename = renameField.get(oldKey);
                 if (rename) {
                     rename(newKey);

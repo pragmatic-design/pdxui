@@ -8,7 +8,7 @@
 // self-service endpoint that answers them, and no token refresh (#1711, "Left out").
 
 import { effect, setPermissions } from '@pdxui/core';
-import type { AuthStore, ReadonlySignal } from '@pdxui/core';
+import type { AuthStore, PermissionScope, ReadonlySignal } from '@pdxui/core';
 import { pragmaticPermissions } from './permissions.js';
 
 /** The user a Pragmatic token describes. */
@@ -33,9 +33,12 @@ export interface PragmaticAuth {
     decodeUser(claims: Record<string, unknown>): PragmaticUser;
     /**
      * Keep core's permission checker on the store's user: its permissions, by the backend's wildcard
-     * rule, whenever the user changes, and none once signed out. Returns the function that stops it.
+     * rule, until expiry or sign-out. Pass a local scope for server rendering. Returns a stop function.
      */
-    syncPermissions(store: { readonly user: ReadonlySignal<PragmaticUser | null> }): () => void;
+    syncPermissions(store: {
+        readonly user: ReadonlySignal<PragmaticUser | null>;
+        readonly isAuthenticated?: ReadonlySignal<boolean>;
+    }, scope?: PermissionScope): () => void;
 }
 
 /** A claim as the list of its values: absent → none, one → one. */
@@ -69,10 +72,12 @@ export function pragmaticAuth(): PragmaticAuth {
                 claims,
             };
         },
-        syncPermissions(store) {
+        syncPermissions(store, scope) {
             return effect(() => {
-                const user = store.user();
-                setPermissions(pragmaticPermissions(user?.permissions ?? []));
+                const user = store.isAuthenticated?.() === false ? null : store.user();
+                const grants = pragmaticPermissions(user?.permissions ?? []);
+                if (scope) scope.setPermissions(grants);
+                else setPermissions(grants);
             });
         },
     };

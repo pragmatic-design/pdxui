@@ -47,6 +47,8 @@ describe('gregorianToJD / jdToGregorian', () => {
 describe('getDaysInMonth', () => {
     it('returns correct days for each month', () => {
         expect(getDaysInMonth(2024, 1)).toBe(31);
+        // Kiritimati skipped the final day of 1994. Gregorian month lengths are zone-independent.
+        expect(getDaysInMonth(1994, 12)).toBe(31);
         expect(getDaysInMonth(2024, 2)).toBe(29); // leap
         expect(getDaysInMonth(2023, 2)).toBe(28); // non-leap
         expect(getDaysInMonth(2024, 4)).toBe(30);

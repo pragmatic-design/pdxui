@@ -20,6 +20,7 @@ export default defineConfig({
                 // Its own entry, importing nothing of core: installed before core is evaluated.
                 'server-dom': 'src/server/dom-entry.ts',
                 hydrate: 'src/hydrate/index.ts',
+                motion: 'src/renderer/motion.ts',
                 // A sub-path whose barrel exports what the root does not runs its own barrel (#1015):
                 // pointed at the root bundle, its extra names typechecked and were undefined once built.
                 // Their state is the root's: the modules they share are one shared chunk.
@@ -82,6 +83,9 @@ export default defineConfig({
                 // click: in the barrel's own file, every app that drew a pdx-data-grid carried them.
                 // One entry each: `xlsx` reads `csv`'s paths, and without its own entry `csv` went
                 // into a file the barrel shares.
+                // A directory can use createHierarchy before its dashboard is loaded.
+                // Keep the dashboard's comparisons out of the directory's initial JS.
+                'data-metric': 'src/data/metric.ts',
                 csv: 'src/data/csv.ts',
                 xlsx: 'src/data/xlsx.ts',
             },

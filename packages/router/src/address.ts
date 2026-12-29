@@ -1,7 +1,7 @@
 // The address bar: what the router writes to it, when, and what it refuses to write.
 
 import { sanitizeUrl } from '@pdxui/core';
-import { isBrowser, _query, _search, _state } from './state';
+import { isBrowser, parseQueryString, _query, _search, _state } from './state';
 
 // The URL is written only once the before-hooks accept. Written first, a hook that refused would
 // keep the screen and move the URL — and a reload would open the screen it had refused, past the
@@ -116,11 +116,11 @@ export function setQueryNavigation(navigate: QueryNavigation | null): void {
     navigateQuery = navigate;
 }
 
-function replaceQuery(sp: URLSearchParams): void {
+function writeQuery(sp: URLSearchParams, mode: 'push' | 'replace'): void {
     const url = new URL(location.href);
     url.search = sp.toString();
     const commit = (target: string) => {
-        writeUrl('replace', history.state, target);
+        writeUrl(mode, history.state, target);
         markShown();
         publishQuery(parseQueryString());
         _search.set(location.search);
@@ -133,25 +133,20 @@ function replaceQuery(sp: URLSearchParams): void {
     }
 }
 
-/** Set the entire query string reactively. Updates URL + signal. */
-export function setQuery(params: Record<string, string>): void {
+/** Replace all query keys. Use push for a committed search the user can return to with Back. */
+export function setQuery(params: Record<string, string>, mode: 'replace' | 'push' = 'replace'): void {
     if (!isBrowser) return;
     const sp = new URLSearchParams(params);
-    replaceQuery(sp);
+    writeQuery(sp, mode);
 }
 
-/** Set or remove a single query param. Pass null to remove. */
-export function setQueryParam(key: string, value: string | null): void {
+/** Set or remove a single query param. Pass null to remove. Choose push to add a history entry. */
+export function setQueryParam(key: string, value: string | null, mode: 'replace' | 'push' = 'replace'): void {
     if (!isBrowser) return;
     const sp = new URLSearchParams(location.search);
     if (value === null) sp.delete(key);
     else sp.set(key, value);
-    replaceQuery(sp);
+    writeQuery(sp, mode);
 }
 
-export function parseQueryString(): Record<string, string> {
-    if (!isBrowser) return {};
-    const result: Record<string, string> = {};
-    new URLSearchParams(location.search).forEach((v, k) => { result[k] = v; });
-    return result;
-}
+export { parseQueryString } from './state';

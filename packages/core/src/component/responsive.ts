@@ -1,7 +1,8 @@
 // Responsive binding — signal that updates based on viewport breakpoints.
 // Uses matchMedia listeners for efficient viewport tracking.
 
-import { signal, computed } from '../reactivity/signal';
+import { computed } from '../reactivity/signal';
+import { useMediaQuery } from '../browser/media-query';
 import type { ReadonlySignal } from '../utils/types';
 
 /** Breakpoint keys matching PDX design tokens. */
@@ -37,7 +38,7 @@ export function responsive<T>(map: BreakpointMap<T>, base?: T): ReadonlySignal<T
     // Filter and sort entries: largest breakpoint first
     const entries = bpOrder
         .filter(bp => bp in map)
-        .map(bp => ({ bp, query: defaultQueries[bp], value: map[bp] as T }));
+        .map(bp => ({ bp, matches: useMediaQuery(defaultQueries[bp]), value: map[bp] as T }));
 
     if (entries.length === 0) {
         throw new Error('responsive() requires at least one breakpoint');
@@ -46,25 +47,12 @@ export function responsive<T>(map: BreakpointMap<T>, base?: T): ReadonlySignal<T
     // Fallback: explicit base, or the smallest breakpoint's value
     const fallback = base ?? entries[entries.length - 1].value;
 
-    // Resolve: return value of largest matching breakpoint
-    function resolve(): T {
-        if (typeof window === 'undefined' || !window.matchMedia) return fallback;
-        for (const { query, value } of entries) {
-            if (window.matchMedia(query).matches) return value;
+    // Each query is shared. Only read down to the first match, so an active
+    // desktop layout need not react to changes in the smaller breakpoints.
+    return computed(() => {
+        for (const { matches, value } of entries) {
+            if (matches()) return value;
         }
         return fallback;
-    }
-
-    const inner = signal<T>(resolve());
-
-    // Listen for viewport changes
-    if (typeof window !== 'undefined' && window.matchMedia) {
-        for (const { query } of entries) {
-            const mql = window.matchMedia(query);
-            mql.addEventListener('change', () => inner.set(resolve()));
-        }
-    }
-
-    // Return as ReadonlySignal via computed (hides .set())
-    return computed(() => inner());
+    });
 }

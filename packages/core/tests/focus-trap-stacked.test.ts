@@ -123,6 +123,19 @@ describe('focusTrap: stacked traps', () => {
         disposeDialog();
     });
 
+    it('returns to an outer control when the invoker vanished and focus is still in the exiting child', () => {
+        const panel = document.getElementById('dialog-panel')!;
+        panel.insertAdjacentHTML('afterbegin', '<div id="nested"><button>Close</button></div>');
+        const outer = focusTrap(panel);
+        const opener = document.getElementById('title')!;
+        opener.focus();
+        const inner = focusTrap(document.getElementById('nested')!);
+        opener.remove();
+        inner();
+        expect(document.activeElement?.textContent).toBe('Save');
+        outer();
+    });
+
     it('disposing the same trap twice changes nothing the second time', () => {
         const before = ariaState();
         const disposeDialog = focusTrap(document.getElementById('dialog-panel')!);

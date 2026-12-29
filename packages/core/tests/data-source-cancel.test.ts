@@ -2,6 +2,36 @@ import { describe, expect, it, vi } from 'vitest';
 import { createDataSource, delayTransport, restTransport } from '../src/index';
 
 describe('read cancellation', () => {
+    it.each([0, 100])('a new filter invalidates a settled response before its continuation (%i ms)', async debounceMs => {
+        vi.useFakeTimers();
+        try {
+            const signals: AbortSignal[] = [];
+            let finish!: () => void;
+            const next = new Promise<void>(resolve => { finish = resolve; });
+            const source = createDataSource({
+                autoLoad: false, debounceMs,
+                transport: { async read(_request, signal) {
+                    if (signal) signals.push(signal);
+                    if (signals.length === 2) await next;
+                    return { data: [{ id: signals.length }], total: 1 };
+                } },
+            });
+            const previous = source.refresh();
+            source.setFilter([{ field: 'id', operator: 'eq', value: 2 }]);
+            await previous;
+            expect(source.data()).toEqual([]);
+            expect(signals[0].aborted).toBe(true);
+            expect(source.isLoading()).toBe(true);
+            finish();
+            await vi.runAllTimersAsync();
+            expect(source.data()).toEqual([{ id: 2 }]);
+            expect(source.isLoading()).toBe(false);
+            source.dispose();
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
     it.each([0, 100])('an explicit refresh consumes the pending setter read with %i ms debounce', async debounceMs => {
         vi.useFakeTimers();
         try {

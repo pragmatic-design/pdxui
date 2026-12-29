@@ -13,6 +13,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import * as ts from 'typescript';
 
 const UI = join(__dirname, '../../ui/src');
 const ROUTER = join(__dirname, '../../router/src');
@@ -160,12 +161,35 @@ function stripComments(src: string): string {
  */
 const REGISTRY = /[\\/]grid-i18n\.ts$|[\\/]locales[\\/](?!index\.ts$)[^\\/]+\.ts$/;
 
+// Component registries can share a module with rendering code. Only an actual
+// string value in registerComponentStrings(tag, { ... }) is a translatable default.
+function registeredValues(text: string): Set<number> {
+    const offsets = new Set<number>();
+    if (!text.includes('registerComponentStrings')) return offsets;
+    const source = ts.createSourceFile('strings.ts', text, ts.ScriptTarget.Latest);
+    for (const statement of source.statements) {
+        if (!ts.isExpressionStatement(statement)) continue;
+        const call = statement.expression;
+        if (!ts.isCallExpression(call) || !ts.isIdentifier(call.expression)
+            || call.expression.text !== 'registerComponentStrings') continue;
+        const values = call.arguments[1];
+        if (!values || !ts.isObjectLiteralExpression(values)) continue;
+        for (const field of values.properties) {
+            if (ts.isPropertyAssignment(field) && ts.isStringLiteral(field.initializer)) {
+                offsets.add(field.initializer.getStart(source));
+            }
+        }
+    }
+    return offsets;
+}
+
 function findLiterals(root: string, label: string): Hit[] {
     const hits: Hit[] = [];
     for (const file of sources(root)) {
         if (REGISTRY.test(file)) continue;
         const text = stripComments(readFileSync(file, 'utf-8'));
         const rel = `${label}/${file.slice(root.length + 1).replace(/\\/g, '/')}`;
+        let defaults: Set<number> | undefined;
         for (const { name, re } of PATTERNS) {
             for (const m of text.matchAll(re)) {
                 // HTML entities are markup, not words: `&nbsp;` alone must not read as prose.
@@ -174,6 +198,7 @@ function findLiterals(root: string, label: string): Hit[] {
                 // Prose is at least two words, or one capitalised word of substance.
                 if (!/[A-Za-z]{2,}/.test(value)) continue;
                 if ((ALLOWED[rel] ?? []).includes(value)) continue;
+                if ((defaults ??= registeredValues(text)).has(m.index)) continue;
                 hits.push({ file: rel, pattern: name, value });
             }
         }
@@ -191,6 +216,14 @@ describe('user-visible strings come from the locale registry', () => {
         expect(skipped.filter((f) => !f.startsWith('locales/'))).toEqual(['data-grid/grid-i18n.ts']);
         expect(skipped.filter((f) => f.startsWith('locales/'))).toContain('locales/it.ts');
         expect(skipped).not.toContain('locales/index.ts');
+    });
+
+    it('scans code beside a registry even when the words match its defaults', () => {
+        const sample = "registerComponentStrings('grid', { empty: '(Blanks)' }); label.textContent = '(Blanks)';";
+        const matches = [...sample.matchAll(PATTERNS.find(p => p.name === 'parenthesised literal')!.re)];
+        expect(matches).toHaveLength(2);
+        const defaults = registeredValues(sample);
+        expect(matches.map(m => defaults.has(m.index))).toEqual([true, false]);
     });
 
     it('the pattern set actually matches something (verified against a known literal)', () => {

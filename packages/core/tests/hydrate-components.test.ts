@@ -9,6 +9,7 @@
 // render renders afresh, keeping the children its parent gave it.
 
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
+import { repeat } from '../src/renderer/list';
 import { html } from '../src/renderer/template';
 import { renderToString } from '../src/server/render-string';
 import { hydrateChildren } from '../src/hydrate/adopt';
@@ -84,6 +85,26 @@ function adoptedAll(p: HTMLElement, written: Element[]): void {
 }
 
 describe('hydrating a component', () => {
+    it('updates already mounted client lists outside the parent adoption walk', () => {
+        component('hy-client-list', {
+            props: { rows: prop<string[]>([]) },
+            render: c => html`<section>${repeat(() => c.rows(), item => item, item => html`<b>${item}</b>`)}</section>`,
+        });
+        const rows = signal(['one', 'two']);
+        const p = page('<hy-client-list></hy-client-list>');
+        const original = p.querySelector('section');
+        expect(original).toBeTruthy();
+        const child = p.querySelector('hy-client-list')!;
+        // A compiled parent binds a property on the already upgraded host.
+        hydrateChildren(page(), () => {
+            Object.assign(child, { rows: rows() });
+            return html``;
+        });
+        expect(p.querySelector('section')).toBe(original);
+        expect(original!.textContent).toBe('onetwo');
+        Object.assign(child, { rows: ['two', 'three'] });
+        expect(original!.textContent).toBe('twothree');
+    });
     it('its render, props, setup and host binding take over the build\'s markup', () => {
         const label = signal('Hi');
         const { page: p, written } = hydrated(() => html`<hy-card :label=${() => label()} count="3"></hy-card>`);

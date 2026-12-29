@@ -18,7 +18,7 @@ export interface OptionsSource {
     reload(): Promise<SelectOption[]>;
     /** Currently cached options (empty array until first load resolves). */
     peek(): SelectOption[];
-    /** Reactive loading flag (true while a fetch is in flight). */
+    /** Reactive loading flag (true while the current fetch is in flight). */
     readonly loading: ReadonlySignal<boolean>;
 }
 
@@ -42,30 +42,35 @@ export function createOptionsSource(
     let inflight: Promise<SelectOption[]> | null = null;
     let loaded = false;
 
-    async function run(): Promise<SelectOption[]> {
+    function run(): Promise<SelectOption[]> {
+        // Keep the first call synchronous, but handle a throw as a rejection
+        // after the caller has installed the promise in inflight.
+        const request = (async () => loader())();
+        inflight = request;
         _loading.set(true);
-        try {
-            const result = await loader();
-            _options.set(result);
-            loaded = true;
-            return result;
-        } finally {
-            _loading.set(false);
+        function finish() {
+            if (inflight !== request) return;
             inflight = null;
+            _loading.set(false);
         }
+        request.then(result => {
+            if (inflight !== request) return;
+            loaded = true;
+            _options.set(result);
+            finish();
+        }, finish);
+        return request;
     }
 
     return {
         load() {
             if (useCache && loaded) return Promise.resolve(_options.peek());
             if (inflight) return inflight;
-            inflight = run();
-            return inflight;
+            return run();
         },
         reload() {
             loaded = false;
-            inflight = run();
-            return inflight;
+            return run();
         },
         peek: () => _options.peek(),
         // computed: the consumer must not be able to write the flag

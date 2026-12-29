@@ -3,7 +3,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { offlineMiddleware } from '../src/http/offline';
 import { retryMiddleware } from '../src/http/middleware';
-import { OfflineError, type HttpRequest, type HttpResponse } from '../src/http/types';
+import { AbortError, OfflineError, type HttpRequest, type HttpResponse } from '../src/http/types';
 import { onGlobalError } from '../src/component/global-error';
 
 function setOnline(value: boolean): void {
@@ -75,7 +75,7 @@ describe('offlineMiddleware', () => {
         }
     });
 
-    it('two owners replay the durable FIFO only once, acknowledging each write before the next', async () => {
+    it.each(['normal', 'cancelled', 'accepted'] as const)('two owners drain a durable FIFO in order after a %s replay', async scenario => {
         const rows = new Map([1, 2].map(id => [id, { id, request: req('POST', String(id)), timestamp: id }]));
         function request(result: unknown) {
             const op = { result, onsuccess: () => {} };
@@ -100,6 +100,19 @@ describe('offlineMiddleware', () => {
             }, close: () => {},
         }) });
         try {
+            if (scenario !== 'normal') {
+                const session = new AbortController();
+                const onReplay = vi.fn();
+                const first = offlineMiddleware({ persist: true, signal: session.signal, onReplay });
+                const interrupted = vi.fn(async (r: HttpRequest) => {
+                    session.abort();
+                    if (scenario === 'cancelled') throw new AbortError(r.url);
+                    return okResponse(r);
+                });
+                await expect(first(req('GET'), interrupted)).rejects.toBeInstanceOf(AbortError);
+                expect(interrupted).toHaveBeenCalledOnce();
+                expect(onReplay).not.toHaveBeenCalled();
+            }
             const owners = [offlineMiddleware({ persist: true }), offlineMiddleware({ persist: true })];
             const writes: [string, number][] = [];
             const next = (r: HttpRequest) => {
@@ -107,7 +120,7 @@ describe('offlineMiddleware', () => {
                 return okResponse(r);
             };
             await Promise.all(owners.map(mw => mw(req('GET'), next)));
-            expect(writes).toEqual([['1', 2], ['2', 1]]);
+            expect(writes).toEqual(scenario === 'accepted' ? [['2', 1]] : [['1', 2], ['2', 1]]);
             expect(rows.size).toBe(0);
         } finally {
             vi.unstubAllGlobals();

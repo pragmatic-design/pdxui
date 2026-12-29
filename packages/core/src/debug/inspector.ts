@@ -5,6 +5,7 @@
 //   Level 2 (TRACE)  — development default: full trace, timing, reconciliation, dependency graph
 
 import type { PdxElement } from '../component/element';
+import { dataProperty, devSerialise, sensitive } from './snapshot';
 import { DEV } from '../utils/env';
 import { setTelemetryHooks, type TelemetryHooks } from './telemetry-hooks';
 
@@ -356,8 +357,9 @@ export function unregisterComponent(el: PdxElement): void {
 export function notifyTrace(signalName: string, oldValue: unknown, newValue: unknown): void {
     if (_level < 2 || !tracing) return;
     currentTriggerSignal = signalName;
-    currentTriggerOldValue = oldValue;
-    currentTriggerNewValue = newValue;
+    const hidden = sensitive(signalName);
+    currentTriggerOldValue = hidden ? '***' : devSerialise(oldValue);
+    currentTriggerNewValue = hidden ? '***' : devSerialise(newValue);
 }
 
 export function effectRunTrace(effectName: string): void {
@@ -453,7 +455,12 @@ export function connectDevTools(hook: DevToolsHook): () => void {
  */
 export function emitDevTools(event: string, payload: unknown): void {
     if (devtoolsHooks.size === 0) return;
-    for (const hook of devtoolsHooks) hook.emit(event, payload);
+    const safe = devSerialise(payload);
+    if (event === 'signal:change' && safe && typeof safe === 'object' && 'name' in safe &&
+        typeof safe.name === 'string' && sensitive(safe.name)) {
+        Object.assign(safe, { oldValue: '***', newValue: '***' });
+    }
+    for (const hook of devtoolsHooks) hook.emit(event, safe);
 }
 
 // ─── Data Collection ──────────────────────────────────────────────
@@ -463,7 +470,7 @@ function collectSignals(): SignalInfo[] {
     for (const [id, ref] of signalRegistry) {
         const rec = ref.deref();
         if (!rec) { signalRegistry.delete(id); continue; }
-        result.push({ name: rec.name, value: rec.read(), subscriberCount: rec.subscriberCount() });
+        result.push({ name: rec.name, value: sensitive(rec.name) ? '***' : devSerialise(rec.read()), subscriberCount: rec.subscriberCount() });
     }
     return result;
 }
@@ -485,11 +492,16 @@ function collectEffects(): EffectInfo[] {
 function collectStores(): StoreInfo[] {
     const result: StoreInfo[] = [];
     for (const [id, instance] of storeRegistry) {
-        const snapshot: Record<string, unknown> = {};
+        const snapshot: Record<string, unknown> = Object.create(null);
         if (instance && typeof instance === 'object') {
-            for (const [key, value] of Object.entries(instance as Record<string, unknown>)) {
-                if (typeof value !== 'function') snapshot[key] = value;
-                else if ('peek' in value) snapshot[key] = (value as { peek: () => unknown }).peek();
+            for (const key of Object.keys(instance).slice(0, 50)) {
+                if (sensitive(key)) { snapshot[key] = '***'; continue; }
+                const value = dataProperty(instance, key);
+                if (typeof value !== 'function') snapshot[key] = devSerialise(value);
+                else if (nodeInternals.has(value)) {
+                    const peek = dataProperty(value, 'peek');
+                    if (typeof peek === 'function') snapshot[key] = devSerialise(peek());
+                }
             }
         }
         result.push({ id, snapshot });
@@ -511,7 +523,7 @@ function buildComponentTree(root?: Element): ComponentInfo[] {
                 children: buildComponentTree(child),
             };
             for (const attr of Array.from(child.attributes)) {
-                info.props[attr.name] = attr.value;
+                info.props[attr.name] = sensitive(attr.name) ? '***' : attr.value;
             }
             result.push(info);
         } else {

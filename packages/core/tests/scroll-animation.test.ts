@@ -172,6 +172,14 @@ describe('useScrollAnimation — teardown', () => {
         expect(observers[0].disconnected).toBe(true);
     });
 
+    it('ignores a queued entry after disposal', () => {
+        const a = useScrollAnimation(() => el);
+        a.dispose();
+        intersect(true);
+        expect(a.isInView()).toBe(false);
+        expect(el.classList.contains('pdx-in-view')).toBe(false);
+    });
+
     it('can be disposed twice', () => {
         const a = useScrollAnimation(() => el);
         a.dispose();

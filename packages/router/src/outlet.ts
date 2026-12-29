@@ -15,7 +15,7 @@
 // Opt-in: @page '/path' { keepAlive } -> freeze/resume pattern
 
 import { registeredRoutes, type RegisteredRoute } from './registered-routes';
-import { $t, effect, enter, injectTransitionCSS, signal,provide, announce, registerComponentStrings, getComponentString, splashReady, isSplashUp, DEV } from '@pdxui/core';
+import { $t, effect, enter, injectTransitionCSS, screen, signal, provide, announce, registerComponentStrings, getComponentString, splashReady, isSplashUp, DEV } from '@pdxui/core';
 import { RouteParams } from './route-types';
 import { createRouter, navigate, currentRoute, currentNavError, currentNavErrorDepth, currentPath, registerGuardChecker, onBeforeNavigate, pageModule, toRouteConfig, retryNavigation, navigationInFlight, activeGuardChecker } from './active';
 import type { RouteConfig, ResolvedRoute, NavigationHop } from './active';
@@ -43,20 +43,9 @@ const routerString = (key: string): string => getComponentString('router', key)(
 // @page { transition: 'fade' } → enter: 'fade-in', exit: 'fade-out'
 // @page { transition: 'slide-left' } → enter: 'slide-left', exit: 'slide-left' (same class, different from/to)
 
-const TRANSITION_PRESETS: Record<string, { enter: string; exit: string }> = {
-    'fade':        { enter: 'fade-in',     exit: 'fade-out' },
-    'slide-left':  { enter: 'slide-left',  exit: 'slide-left' },
-    'slide-right': { enter: 'slide-right', exit: 'slide-right' },
-    'slide-up':    { enter: 'slide-up',    exit: 'slide-up' },
-    'slide-down':  { enter: 'slide-down',  exit: 'slide-down' },
-    'scale':       { enter: 'scale-in',    exit: 'scale-out' },
-    'collapse':    { enter: 'collapse',    exit: 'collapse' },
-};
-
-function resolveTransition(name?: string): { enter?: string; exit?: string } {
-    if (!name || name === 'none') return {};
-    const preset = TRANSITION_PRESETS[name];
-    return preset ?? { enter: name, exit: name };
+function resolveTransition(name: string | undefined, phase: 'in' | 'out') {
+    if (!name || name === 'none' || screen.prefersReducedMotion.peek()) return;
+    return name === 'fade' || name === 'scale' ? name + '-' + phase : name;
 }
 
 // ─── Layout Nesting ─────────────────────────────────────────────────
@@ -572,7 +561,7 @@ class PdxRouterOutlet extends HTMLElement {
             this.#layoutStack.push(...server.layouts);
             this.#activeElement = server.page;
             this.#applyParams(server.page, route.params);
-        } else if (hasTransition && 'startViewTransition' in document) {
+        } else if (hasTransition && hasTransition !== 'none' && 'startViewTransition' in document && !screen.prefersReducedMotion.peek()) {
             this.#withViewTransition(() => {
                 if (prevRoute) this.#deactivateImmediate(prevRoute.config.path, destroyPrev);
                 this.#activateImmediate(route);
@@ -639,7 +628,9 @@ class PdxRouterOutlet extends HTMLElement {
         // it. A browser without the option ignores it and draws the ring. The type is
         // widened here because TypeScript's `lib.dom` does not list the option yet.
         const options: FocusOptions & { focusVisible?: boolean } = { preventScroll: true, focusVisible: false };
-        el.focus(options);
+        // A modal opened while the page was entering can now own focus. Its
+        // trap has hidden the outlet, so focusing it would strand keyboard users.
+        if (!el.closest('[aria-hidden="true"]')) el.focus(options);
     }
 
     /**
@@ -672,7 +663,7 @@ class PdxRouterOutlet extends HTMLElement {
     async #deactivate(path: string, destroy = false): Promise<void> {
         const element = this.#activeElement;
         if (!element) return;
-        const { exit } = resolveTransition(routeConfigMap.get(path)?.transition);
+        const exit = resolveTransition(routeConfigMap.get(path)?.transition, 'out');
         if (exit) await animateExit(element, exit);
         if (element === this.#activeElement) this.#deactivateImmediate(path, destroy);
     }
@@ -750,7 +741,7 @@ class PdxRouterOutlet extends HTMLElement {
     async #activate(route: ResolvedRoute): Promise<void> {
         const path = route.config.path;
         const config = routeConfigMap.get(path);
-        const { enter: enterAnim } = resolveTransition(config?.transition);
+        const enterAnim = resolveTransition(config?.transition, 'in');
 
         // A frozen page is already loaded, even for an originally lazy route.
         const tableLoad = pageModule(path);
@@ -821,6 +812,13 @@ class PdxRouterOutlet extends HTMLElement {
                 placeholder.textContent = routerString('loadFailed').replace('{message}', String(err.message));
                 placeholder.classList.add('pdx-route-error');
                 placeholder.hidden = false;
+                // This is the arrival, not a transient loading indicator. Keep
+                // focus if the reader moved elsewhere while the import ran.
+                this.#placeholder = null;
+                if (this.#pendingArrival) {
+                    this.#pendingArrival = false;
+                    if (this.#depth === 0 && document.activeElement === document.body) this.#focusActive();
+                }
                 console.error(`[pdx-router] Lazy load failed for ${path}:`, err);
                 firstPageShown();
             });
@@ -844,29 +842,47 @@ class PdxRouterOutlet extends HTMLElement {
 
     // ─── Swipe Navigation ─────────────────────────────────────────
 
-    /** Enable swipe-left to go back in browser history. */
+    /** Navigate back on an unclaimed right swipe. */
     #setupSwipeNavigation(): void {
         let startX = 0;
         let startY = 0;
         let startTime = 0;
+        let pointer: number | null = null;
+        const doc = this.ownerDocument;
+        const releases = ['pointerup', 'pointercancel', 'lostpointercapture'] as const;
+        const cancel = () => {
+            pointer = null;
+            for (const type of releases) doc.removeEventListener(type, outside, true);
+            doc.defaultView?.removeEventListener('blur', cancel);
+        };
+        // Release in capture even if a nested control stops propagation. Only
+        // decide about navigation after that control can claim the pointerup.
+        const released = new WeakSet<PointerEvent>();
+        const outside = (e: PointerEvent) => {
+            if (pointer !== e.pointerId) return;
+            if (e.type === 'pointerup') released.add(e);
+            cancel();
+        };
 
         const onDown = (e: PointerEvent) => {
+            // A mouse or pen drag selects content. Touches inside a grid belong
+            // to the grid even before the first move (selection or horizontal pan).
+            if (e.pointerType !== 'touch' || e.defaultPrevented || pointer !== null
+                || (e.target as Element).closest('[role=grid],[role=treegrid]')) return;
+            pointer = e.pointerId;
+            for (const type of releases) doc.addEventListener(type, outside, true);
+            doc.defaultView?.addEventListener('blur', cancel);
             startX = e.clientX; startY = e.clientY; startTime = Date.now();
         };
         const onUp = (e: PointerEvent) => {
-            if (Date.now() - startTime > 300) return;
+            if (!released.delete(e) || e.defaultPrevented || Date.now() - startTime > 300) return;
             const dx = e.clientX - startX;
-            const dy = e.clientY - startY;
-            if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 80) {
-                if (dx > 0 && history.length > 1) {
-                    // Swipe right → navigate back
-                    history.back();
-                }
-            }
+            if (dx > 80 && dx > Math.abs(e.clientY - startY) && history.length > 1) history.back();
         };
         this.addEventListener('pointerdown', onDown);
         this.addEventListener('pointerup', onUp);
         this.#swipeDispose = () => {
+            cancel();
             this.removeEventListener('pointerdown', onDown);
             this.removeEventListener('pointerup', onUp);
         };

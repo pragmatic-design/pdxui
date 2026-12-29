@@ -15,6 +15,12 @@ export type { ComputedOptions, EffectOptions } from './reactivity/signal';
 export { selector } from './reactivity/selector';
 export type { Selector } from './reactivity/selector';
 
+// Streamed replies
+export { createAssistant } from './reactivity/assistant';
+export { assistantStream } from './reactivity/assistant-stream';
+export type { AssistantRequest, AssistantStreamOptions } from './reactivity/assistant-stream';
+export type { Assistant, AssistantProvider } from './reactivity/assistant';
+
 // Deep Reactive Store
 export { store, shallowStore } from './reactivity/store';
 
@@ -76,13 +82,20 @@ export type { Cache, CacheEntry, CacheConfig, CacheSetOptions, InvalidationMatch
 // HTTP Client
 export { createHttpClient, getDefaultClient, setDefaultClient, configureClient } from './http/client';
 export type { HttpClient, HttpClientConfig, HttpRequest, HttpResponse, HttpMiddleware, HttpHandler, RequestOptions } from './http/types';
+export { createChunkTransfer, readByteRange } from './http/chunk-transfer';
+export type { ChunkTransfer, TransferRange } from './http/chunk-transfer';
 export { uploadFile, downloadFile, saveBlob } from './http/upload';
 export type { UploadOptions, DownloadOptions, TransferHandle, DownloadHandle, TransferStatus } from './http/upload';
 export { HttpError, AbortError, HttpTimeoutError, OfflineError } from './http/types';
 
 // HTTP Middleware (tree-shakeable)
 export { authMiddleware, retryMiddleware, timeoutMiddleware, logMiddleware, csrfMiddleware } from './http/middleware';
+export { createOutbox } from './http/outbox';
+export type { Outbox, OutboxOptions, WriteReceipt } from './http/outbox';
 export { offlineMiddleware } from './http/offline';
+export type { OfflineMiddleware, OfflineMiddlewareOptions, OfflineQueueItem } from './http/offline';
+export { createRevisionFeed } from './http/revision-feed';
+export type { RevisionFeed } from './http/revision-feed';
 
 // Responsive Value
 export { responsiveCSS, responsiveValue } from './reactivity/responsive-value';
@@ -90,6 +103,9 @@ export type { ResponsiveValueOptions } from './reactivity/responsive-value';
 
 // Forms
 export { createForm, formField, formFieldNames, FORM_INTERNALS } from './form/form';
+export { createDraftSaver } from './form/draft-saver';
+export type { DraftSaver } from './form/draft-saver';
+export { formIssues, validateFormGroup } from './form/validation-group';
 export { guardUnsavedWork } from './form/confirm-leave';
 export type { Form, FormMembers, FormField, FormFields, FormFieldName, FormValuesPatch, FormConfig, SaveMode, FieldSaveConfig, FormInternals } from './form/form';
 export { flattenValues, unflattenValues, getNestedValue, setNestedValue, getFieldsByPrefix } from './form/form-path';
@@ -173,6 +189,8 @@ export { flipAnimate, recordPositions, listAnimation } from './renderer/list-ani
 export type { ListAnimation } from './renderer/list-animation';
 
 // Keyframe Animations
+export { animateContent, animateSequence, motion, applyParallax, parallax } from './renderer/motion';
+export type { Motion, MotionClip, MotionSequence, ParallaxOptions } from './renderer/motion';
 export { keyframes, playKeyframes } from './renderer/keyframes';
 export type { AnimationConfig } from './renderer/keyframes';
 
@@ -237,8 +255,15 @@ export { slotProjection } from './component/slots';
 export type { SlotProjection } from './component/slots';
 export { slotted } from './component/slot-blocks';
 
+// Guided workflows
+export { createTour } from './component/tour';
+export type { Tour } from './component/tour';
+export { createSpotlight } from './component/spotlight';
+export type { Spotlight, SpotlightOptions } from './component/spotlight';
+
 // Permissions
-export { setPermissions, hasPermission, requirePermission } from './component/permissions';
+export { createPermissions, setPermissions, hasPermission, requirePermission } from './component/permissions';
+export type { PermissionScope } from './component/permissions';
 
 // Popover headless (foundation for tooltip, dropdown, combobox, menu, datepicker)
 export { usePopover } from './component/popover';
@@ -298,8 +323,12 @@ export { useSortable } from './component/sortable';
 export type { SortableOptions, SortableReturn, SortableFeedbackOptions, SortableA11yOptions, SortableA11yMessages } from './component/sortable';
 
 // Clipboard (signal-based copy/paste/cut)
-export { useClipboard } from './component/clipboard';
+export { useClipboard, writeClipboard } from './component/clipboard';
 export type { ClipboardOptions, ClipboardReturn } from './component/clipboard';
+
+// Sharing a public link
+export { canonicalShareUrl, shareHref, shareContent } from './component/share';
+export type { ShareContent, ShareLinkChannel, ShareAction, ShareChannel, ShareResult } from './component/share';
 
 // Resize Handle (drag to resize panels/columns)
 export { useResizeHandle } from './component/resize-handle';
@@ -318,6 +347,8 @@ export type { DialogQueue, DialogData, DialogInstance, DialogType } from './comp
 // DataSource CRUD (pluggable transport, server sort/filter/page, change tracking)
 export { createDataSource, isDataSource } from './data/data-source';
 export type { DataSource, DataSourceOptions, ChangeType, FormBridge } from './data/data-source';
+export { createQueryReport } from './data/query-report';
+export type { QueryReport, QueryReportRow } from './data/query-report';
 export { createHistory } from './data/history';
 export type { History, HistoryEntry, HistoryOptions } from './data/history';
 // CSV export — the rows a user filtered to, as a file they can open.
@@ -325,9 +356,23 @@ export { toCsv, csvCell } from './data/csv';
 export type { CsvColumn } from './data/csv';
 export { toXlsx } from './data/xlsx';
 export type { XlsxColumn } from './data/xlsx';
+export { scheduleTasks } from './data/task-schedule';
+export type { ScheduleTask, ScheduledTask, TaskLink } from './data/task-schedule';
+export { createTaskPlan } from './data/task-plan';
+export type { TaskPlan, TaskPlanOptions } from './data/task-plan';
+export { pivotTable } from './data/pivot';
+export { createPivotUpdater, pivotMatrix } from './data/pivot-matrix';
+export { pivotView } from './data/pivot-view';
+export type { PivotState, PivotRequest, PivotRange, PivotSlice, PivotView, PivotViewOptions } from './data/pivot-view';
+export type { PivotLayout, PivotMeasure, PivotBand, PivotMatrix } from './data/pivot-matrix';
+export type { PivotOptions, PivotResult } from './data/pivot';
+export { histogram, pareto } from './data/distributions';
+export type { HistogramBin, ParetoRow } from './data/distributions';
+export { createLookupSource } from './data/lookup-source';
+export type { LookupProvider, LookupSource } from './data/lookup-source';
 export { createOptionsSource, mapOptions } from './data/options-source';
 export type { OptionsSource, SelectOption } from './data/options-source';
-export { createAuthStore } from './auth/auth-store';
+export { createAuthStore, refreshAuthSession } from './auth/auth-store';
 export type { AuthStore, AuthStoreOptions, AuthTokens } from './auth/auth-store';
 export { restTransport } from './data/transport';
 export { readAllPages } from './data/read-all-pages';
@@ -338,8 +383,12 @@ export type { DelayTransportOptions } from './data/delay-transport';
 export type { IDataTransport, DataRequest, DataResponse, SortDescriptor, FilterDescriptor, CompositeFilter, FilterOperator, ChangeSet, ParameterMap, RestTransportOptions } from './data/transport';
 export { fakeTransport } from './data/fake-transport';
 export type { FakeTransportOptions, FakeOperation } from './data/fake-transport';
-export { matchesFilters, clientSort, clientGroup, computeDiff, aggregateColumn } from './data/data-utils';
+export { matchesFilters, withSearchFilter, nextSort, clientSort, clientGroup, computeDiff, aggregateColumn } from './data/data-utils';
 export type { GroupDescriptor, AggregateDescriptor, GroupResult, AggregateSpec } from './data/data-utils';
+export { compareMetric } from './data/metric';
+export type { MetricInput, MetricComparison } from './data/metric';
+export { createHierarchy } from './data/hierarchy';
+export type { Hierarchy, HierarchyOptions, HierarchyNode } from './data/hierarchy';
 export { flattenTree } from './data/tree-rows';
 export type { TreeShape, TreeView, TreeRow } from './data/tree-rows';
 
@@ -447,7 +496,17 @@ export { viewport, screen, adaptive } from './component/viewport';
 export type { ViewportSignals } from './component/viewport';
 
 // Browser Composables
+export { createCaptcha } from './browser/captcha';
+export type { Captcha, CaptchaContext, CaptchaProvider, CaptchaState } from './browser/captcha';
+export { createCodeReader } from './browser/code-reader';
+export type { CodeDetector, CodeFallback, CodeReader, CodeScanError, CodeScanOptions, ScannedCode } from './browser/code-reader';
+export { createDictation } from './browser/dictation';
+export type { Dictation, DictationOptions, DictationProvider, DictationRequest } from './browser/dictation';
+export { createAudioCue } from './browser/audio-cue';
+export type { AudioCue } from './browser/audio-cue';
 export { useStorage } from './browser/storage';
+export { createLocalRecord } from './browser/local-record';
+export type { LocalRecord, LocalRecordFailure } from './browser/local-record';
 export { useOnline } from './browser/online';
 // Inactivity — when the USER left, which is not when the token expires.
 export { useIdle } from './browser/idle';
@@ -466,6 +525,8 @@ export type { ScrollState, ScrollRestoration } from './browser/scroll';
 export { createGlobalStore, getStore, clearStores, disposeStore, __pdx_store_hot } from './reactivity/global-store';
 export type { GlobalStoreOptions, StoreLifecycle } from './reactivity/global-store';
 
+export { matchesPrimaryShortcut, runCommandShortcut } from './component/shortcut';
+
 // Gestures (touch + mouse + pen)
 export { onSwipe, onLongpress, onPinch } from './component/gestures';
 export type { SwipeDirection, SwipeConfig, LongpressConfig, PinchEvent } from './component/gestures';
@@ -477,8 +538,8 @@ export type { Transformable, TransformableOptions, TransformableA11yOptions, Tra
 export { sanitizeUrl, sanitizeMediaUrl, sanitizeBoundUrl } from './security/sanitize-url';
 
 // i18n — Internationalization
-export { $t, formatMessage, $n, $d, $r, getLocale, setLocale, getSupportedLocales, initI18n, loadTranslations, createI18nLoader, validateIcu, defineFormats, numberFormatOptions, dateFormatOptions } from './i18n/index';
-export type { I18nConfig, LoaderConfig, I18nLoader, PdxMessages, PdxMessageKey, NamedFormats } from './i18n/index';
+export { $t, formatMessage, createFormatter, dateInputFormat, numberInputFormat, $n, $d, $r, getLocale, setLocale, getSupportedLocales, initI18n, loadTranslations, createI18nLoader, validateIcu, defineFormats, numberFormatOptions, dateFormatOptions } from './i18n/index';
+export type { LocaleFormatter, DateInputFormat, NumberInputFormat, I18nConfig, LoaderConfig, I18nLoader, PdxMessages, PdxMessageKey, NamedFormats } from './i18n/index';
 
 // Calendar Engine (pure math, zero DOM)
 export {

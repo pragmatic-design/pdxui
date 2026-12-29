@@ -13,11 +13,12 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
+import { pdxDeclaration } from '../../ui/scripts/gen-pdx-dts.mjs';
 
 const REPO = join(__dirname, '..', '..', '..');
 const DOCS = join(REPO, 'packages', 'site', 'content', 'docs');
 
-interface DocImport { doc: string; specifier: string; names: string[] }
+interface DocImport { doc: string; specifier: string; names: string[]; typeOnly: boolean }
 
 /** `import { a, b as c } from '@pdxui/x'` in any fenced block of any doc page. */
 function docImports(): DocImport[] {
@@ -25,11 +26,14 @@ function docImports(): DocImport[] {
     for (const f of readdirSync(DOCS).filter(n => n.endsWith('.md'))) {
         const txt = readFileSync(join(DOCS, f), 'utf8');
         for (const m of txt.matchAll(/import\s*(?:type\s*)?\{([^}]*)\}\s*from\s*['"](@pdxui\/[^'"]+)['"]/g)) {
-            const names = m[1]
-                .split(',')
-                .map(s => s.trim().replace(/^type\s+/, '').split(/\s+as\s+/)[0].trim())
-                .filter(s => /^[A-Za-z_$][\w$]*$/.test(s));
-            if (names.length) out.push({ doc: f, specifier: m[2], names });
+            const parts = m[1].split(',').map(s => s.trim());
+            const allTypes = /^import\s+type\b/.test(m[0]);
+            for (const typeOnly of [false, true]) {
+                const names = parts.filter(s => (allTypes || /^type\s/.test(s)) === typeOnly)
+                    .map(s => s.replace(/^type\s+/, '').split(/\s+as\s+/)[0].trim())
+                    .filter(s => /^[A-Za-z_$][\w$]*$/.test(s));
+                if (names.length) out.push({ doc: f, specifier: m[2], names, typeOnly });
+            }
         }
     }
     return out;
@@ -75,27 +79,32 @@ function sourceOf(specifier: string): string | null {
 }
 
 /** Every name a module exports, following one level of `export … from './x'` re-exports. */
-function exportsOf(file: string, seen = new Set<string>()): Set<string> {
+function exportsOf(file: string, typeOnly: boolean, seen = new Set<string>()): Set<string> {
     const names = new Set<string>();
     if (seen.has(file) || !existsSync(file)) return names;
     seen.add(file);
-    const src = readFileSync(file, 'utf8');
+    const component = file.endsWith('.pdx');
+    const src = component ? pdxDeclaration(file) : readFileSync(file, 'utf8');
 
     for (const m of src.matchAll(/export\s+(?:type\s+)?\{([^}]*)\}(?:\s*from\s*['"]([^'"]+)['"])?/g)) {
+        if (!typeOnly && /^export\s+type\b/.test(m[0])) continue;
         for (const raw of m[1].split(',')) {
+            if (!typeOnly && /^\s*type\s/.test(raw)) continue;
             const n = raw.trim().replace(/^type\s+/, '');
             const alias = n.split(/\s+as\s+/).pop()!.trim();
             if (/^[A-Za-z_$][\w$]*$/.test(alias)) names.add(alias);
         }
     }
     for (const m of src.matchAll(/export\s+(?:declare\s+)?(?:async\s+)?(?:function|const|let|var|class|interface|type|enum)\s+([A-Za-z_$][\w$]*)/g)) {
+        if (!typeOnly && /^export\s+(?:declare\s+)?(?:interface|type)\b/.test(m[0])) continue;
         names.add(m[1]);
     }
-    // `export * from './x'` — follow it, or the barrel looks empty.
-    for (const m of src.matchAll(/export\s+\*\s+from\s*['"](\.[^'"]+)['"]/g)) {
-        const target = resolve(dirname(file), m[1]);
+    // A type-only star cannot supply a value import.
+    for (const m of src.matchAll(/export\s+(type\s+)?\*\s+from\s*['"](\.[^'"]+)['"]/g)) {
+        if (m[1] && !typeOnly) continue;
+        const target = resolve(dirname(file), m[2]);
         for (const cand of [`${target}.ts`, join(target, 'index.ts')]) {
-            if (existsSync(cand)) for (const n of exportsOf(cand, seen)) names.add(n);
+            if (existsSync(cand)) for (const n of exportsOf(cand, typeOnly, seen)) names.add(n);
         }
     }
     return names;
@@ -109,11 +118,24 @@ describe('documentation imports resolve', () => {
         expect(imports.length).toBeGreaterThan(5);
     });
 
-    for (const { doc, specifier, names } of imports) {
+    it('checks .pdx type imports against the public declaration, without treating them as values', () => {
+        const editor = sourceOf('@pdxui/ui/video-editor')!;
+        expect(exportsOf(editor, true)).toContain('VideoExporter');
+        expect(exportsOf(editor, false)).not.toContain('VideoExporter');
+        expect(exportsOf(editor, true)).not.toContain('editorStrings');
+    });
+
+    it('follows a type-only star only for type imports', () => {
+        const model = sourceOf('@pdxui/ui/knowledge-graph/model')!;
+        expect(exportsOf(model, true)).toContain('KnowledgeLink');
+        expect(exportsOf(model, false)).not.toContain('KnowledgeLink');
+    });
+
+    for (const { doc, specifier, names, typeOnly } of imports) {
         it(`${doc}: ${specifier} exports ${names.join(', ')}`, () => {
             const file = sourceOf(specifier);
             expect(file, `${specifier} is not in that package's "exports" map`).not.toBeNull();
-            const exported = exportsOf(file!);
+            const exported = exportsOf(file!, typeOnly);
             expect(exported.size, `read no exports from ${file}`).toBeGreaterThan(0);
             const missing = names.filter(n => !exported.has(n));
             expect(missing, `${doc} imports ${missing.join(', ')} from ${specifier}, which does not export them`)

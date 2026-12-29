@@ -66,6 +66,12 @@ async function bundle(code: string, plugins: Plugin[] = []): Promise<string> {
     return output.output.map((o) => (o.type === 'chunk' ? o.code : '')).join('\n');
 }
 
+it('the query entry shares address helpers without registering an element', async () => {
+    const code = await bundle("import { currentQuery, setQueryParam } from '@pdxui/router/query'; globalThis.search = [currentQuery, setQueryParam];");
+    expect(code).toContain('URLSearchParams');
+    expect(code).not.toContain('customElements.define');
+});
+
 describe('a bare import of an element module keeps the element', () => {
     it('@pdxui/router/outlet defines pdx-router-outlet', async () => {
         const code = await bundle(`import '@pdxui/router/outlet';`);

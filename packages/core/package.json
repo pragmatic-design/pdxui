@@ -25,6 +25,12 @@
       "import": "./dist/reactivity.es.js",
       "require": "./dist/reactivity.cjs"
     },
+    "./motion": {
+      "development": "./src/renderer/motion.ts",
+      "types": "./dist/renderer/motion.d.ts",
+      "import": "./dist/motion.es.js",
+      "require": "./dist/motion.cjs"
+    },
     "./renderer": {
 "development": "./src/renderer/index.ts",
       "types": "./dist/renderer/index.d.ts",

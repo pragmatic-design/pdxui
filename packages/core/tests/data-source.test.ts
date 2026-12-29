@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { signal } from '../src/reactivity/signal';
 import { createDataSource } from '../src/data/data-source';
 import { arrayTransport } from '../src/data/array-transport';
 import { matchesFilters, clientSort, clientGroup, computeDiff } from '../src/data/data-utils';
@@ -499,6 +500,42 @@ describe('DataSource Selection', () => {
     });
 
     // ── selectAll (cross-page) ────────────────────
+
+    it.each(['filter', 'fields', 'params', 'selection', 'clear', 'dispose', 'new request', 'page'])(
+        'selectAll only publishes ids for a current request after %s', async change => {
+            const tenant = signal(1);
+            const pending: ((data: { id: number }[]) => void)[] = [];
+            const ds = createDataSource<{ id: number }>({
+                transport: {
+                    ...mockTransport<{ id: number }>([]),
+                    read: req => req.all
+                        ? new Promise(resolve => pending.push(data => resolve({ data, total: data.length })))
+                        : Promise.resolve({ data: [], total: 0 }),
+                },
+                reactiveParams: () => ({ tenant: tenant() }),
+                selection: { mode: 'multiple' },
+            });
+            ds.setSearch('Ada', ['name']);
+            const first = ds.selectAll();
+            if (change === 'filter') ds.setFilter([{ field: 'id', operator: 'gt', value: 10 }]);
+            if (change === 'fields') ds.setSearch('Ada', ['email']);
+            if (change === 'params') tenant.set(2);
+            if (change === 'selection') ds.select(9);
+            if (change === 'clear') ds.deselectAll();
+            if (change === 'dispose') ds.dispose();
+            if (change === 'page') ds.setPage(2);
+            const second = change === 'new request' ? ds.selectAll() : null;
+            pending[0]([{ id: 1 }]);
+            await first;
+            expect([...ds.selected()]).toEqual(change === 'selection' ? [9] : change === 'page' ? [1] : []);
+            if (second) {
+                pending[1]([{ id: 2 }]);
+                await second;
+                expect([...ds.selected()]).toEqual([2]);
+            }
+            ds.dispose();
+        },
+    );
 
     it('selectAll selects all items matching current filter', async () => {
         const ds = createDataSource({

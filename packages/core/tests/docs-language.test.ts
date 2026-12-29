@@ -15,7 +15,7 @@
 // an empty glob would satisfy `toEqual([])` silently, and so would a regex that matches nothing.
 
 import { describe, it, expect } from 'vitest';
-import { execFileSync } from 'node:child_process';
+import { worktreeFiles } from '../../../tools/lang/italian-scan.mjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -29,21 +29,18 @@ const REPO = join(__dirname, '..', '..', '..');
 const ITALIAN = /(?<![A-Za-z])(perch[eé]|cos[ìi] che|gi[àa] |senza |questo |questa |quello |quella |sono |della |dello |degli |nella |nello |viene |vengono |hanno |essere |anche |ogni |tutti i|tutte le)/i;
 
 /**
- * Markdown the repository publishes, which is every tracked page: agent instructions and
- * `.internals/` are not tracked (public-tree.test.ts keeps it so).
+ * Include new pages before staging. Git ignores local notes and agent instructions.
  */
-function publishedMarkdown(): string[] {
-    return execFileSync('git', ['ls-files', '*.md'], { cwd: REPO, encoding: 'utf-8' })
-        .split('\n').map(s => s.trim()).filter(Boolean);
-}
-
-const files = publishedMarkdown();
+const working = worktreeFiles();
+const files = working.filter(f => f.endsWith('.md'));
 /**
  * Whether `text` has Italian prose: a line the detector matches, a line declaring the `it` locale of an
- * i18n demo (`it: { … }`) excepted — data, as the showcase and source checks below already read it. The
+ * i18n demo (dictionary or single translated field) excepted — data, as the showcase and source checks below already read it. The
  * skill references carry a demo section's code since #1604, the i18n demo's locales with it.
  */
-const hasItalian = (text: string): boolean => text.split('\n').some(l => !/\bit:\s*\{/.test(l) && ITALIAN.test(l));
+const isLocaleData = (line: string): boolean =>
+    /\bit:\s*\{/.test(line) || /^\s*it:\s*(?:'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")\s*,?\s*$/.test(line);
+const hasItalian = (text: string): boolean => text.split('\n').some(l => !isLocaleData(l) && ITALIAN.test(l));
 const italian = files.filter(f => hasItalian(readFileSync(join(REPO, f), 'utf-8')));
 
 describe('the repository publishes in English', () => {
@@ -78,6 +75,15 @@ describe('the repository publishes in English', () => {
             .toBe(false);
     });
 
+    it('recognises a standalone localized field value while checking neighbouring copy', () => {
+        const value = "  it: 'Questo è l\\'esempio della pagina.',";
+        expect(hasItalian(value)).toBe(false);
+        expect(hasItalian('  it: "Questo esempio",')).toBe(false);
+        expect(hasItalian(value + ' // Questo esempio')).toBe(true);
+        expect(hasItalian('  en: "Questo esempio",')).toBe(true);
+        expect(hasItalian('// it: "Questo esempio",')).toBe(true);
+    });
+
     it('the file check passes the it locale of an i18n demo, and only that line', () => {
         const locale = "const translations = { it: { 'validation.min': 'Deve essere almeno {min}' } };";
         expect(hasItalian(`# Form\n\n\`\`\`js\n${locale}\n\`\`\``)).toBe(false);
@@ -90,16 +96,16 @@ describe('the repository publishes in English', () => {
  * their script comments ship in the Source blocks. The detector adds the articles and prepositions a
  * short demo sentence is made of — "Apri il filtro della colonna", "i valori distinti dai dati" —
  * which the markdown detector can do without. A line declaring the `it` locale of an i18n demo
- * (`it: { … }`) is data, not prose.
+ * (dictionary or single translated field) is data, not prose.
  */
 const ITALIAN_PAGE = new RegExp(ITALIAN.source.replace(/\)$/, '|il |dei |dai |mentre |è )'), 'i');
 const SHOWCASE = join(REPO, 'packages', 'compiler', 'demo', 'showcase-new', 'pages');
-const showcasePages = execFileSync('git', ['ls-files', '*.pdx'], { cwd: SHOWCASE, encoding: 'utf-8' })
-    .split('\n').map(s => s.trim()).filter(Boolean);
+const prefix = 'packages/compiler/demo/showcase-new/pages/';
+const showcasePages = working.filter(f => f.startsWith(prefix) && f.endsWith('.pdx')).map(f => f.slice(prefix.length));
 
 function italianLines(file: string): string[] {
     return readFileSync(join(SHOWCASE, file), 'utf-8').split('\n')
-        .filter(l => !/\bit:\s*\{/.test(l) && ITALIAN_PAGE.test(l))
+        .filter(l => !isLocaleData(l) && ITALIAN_PAGE.test(l))
         .map(l => `${file}: ${l.trim().slice(0, 100)}`);
 }
 
@@ -116,7 +122,7 @@ describe('the showcase pages publish in English', () => {
         expect(ITALIAN_PAGE.test('Apri il filtro della colonna Category.')).toBe(true);
         expect(ITALIAN_PAGE.test('Open the Category column filter.')).toBe(false);
         const locale = "it: { 'validation.required': '{field} è obbligatorio' },";
-        expect(ITALIAN_PAGE.test(locale) && !/\bit:\s*\{/.test(locale)).toBe(false);
+        expect(ITALIAN_PAGE.test(locale) && !isLocaleData(locale)).toBe(false);
     });
 });
 
@@ -131,17 +137,16 @@ describe('the showcase pages publish in English', () => {
  * already committed reports a defect after it is too late to be the author's.
  */
 const SOURCE_EXT = /\.(ts|pdx|mjs|css)$/;
-const sourceFiles = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'packages'], { cwd: REPO, encoding: 'utf-8' })
-    .split('\n').map(s => s.trim())
+const sourceFiles = working.filter(f => f.startsWith('packages/'))
     .filter(f => SOURCE_EXT.test(f) && !f.includes('/__snapshots__/') && !f.includes('/generated/')
         && f !== 'packages/core/tests/docs-language.test.ts' && !ITALIAN_LOCALE.test(f));
 
-/** Lines with Italian prose, per file: the page detector, `it: { … }` locale lines excepted. */
+/** Lines with Italian prose, per file: the page detector, locale data excepted. */
 function italianSourceLines(): Map<string, number> {
     const out = new Map<string, number>();
     for (const f of sourceFiles) {
         const n = readFileSync(join(REPO, f), 'utf-8').split('\n')
-            .filter(l => !/\bit:\s*\{/.test(l) && ITALIAN_PAGE.test(l)).length;
+            .filter(l => !isLocaleData(l) && ITALIAN_PAGE.test(l)).length;
         if (n) out.set(f, n);
     }
     return out;

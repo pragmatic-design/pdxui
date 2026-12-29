@@ -82,6 +82,11 @@ export interface FilterField {
     label: string;
     type: FieldType;
     operators: FilterOperator[];
+    /** Offer the distinct values of this field from the bound data source. */
+    setFilter?: boolean;
+    /** Named display format and currency. Filter descriptors always retain the original value. */
+    format?: string;
+    currency?: string;
     options?: { label: string; value: unknown }[];
     multiple?: boolean;
     searchable?: boolean;
@@ -193,6 +198,9 @@ export function toFilterFields(fields: FieldDefinition[]): FilterField[] {
             label: f.label ?? humanizeField(f.field),
             type: (f.type ?? 'text') as FieldType,
             operators: f.filterOperators ?? opsForType(f.type),
+            setFilter: f.filterSet,
+            format: f.format,
+            currency: f.currency,
             options: f.options,
             multiple: f.multiple,
             searchable: f.searchable,

@@ -1,7 +1,7 @@
 // auth-store: reactive expiry, Bearer allowlist, UTF-8 decoding.
 
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { createAuthStore } from '../src/auth/auth-store';
+import { createAuthStore, refreshAuthSession } from '../src/auth/auth-store';
 
 /** A fake JWT (header.payload.signature) with an arbitrary payload, base64url. */
 function fakeJwt(claims: Record<string, unknown>): string {
@@ -14,6 +14,32 @@ function fakeJwt(claims: Record<string, unknown>): string {
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe('isAuthenticated is reactive to expiry', () => {
+    it('expires a long session even beyond the largest browser timer delay', () => {
+        vi.useFakeTimers();
+        const store = createAuthStore();
+        const month = 30 * 24 * 60 * 60 * 1000;
+        store.setTokens({ access: fakeJwt({ sub: 'long', exp: (Date.now() + month) / 1000 }) });
+        expect(store.isAuthenticated()).toBe(true);
+        vi.advanceTimersByTime(month - 1000);
+        expect(store.isAuthenticated()).toBe(true);
+        vi.advanceTimersByTime(1100);
+        expect(store.isAuthenticated()).toBe(false);
+    });
+
+    it('does not keep a timer alive after sign out or an earlier expiry after renewal', () => {
+        vi.useFakeTimers();
+        const store = createAuthStore();
+        for (const seconds of [2, 20]) {
+            store.setTokens({ access: fakeJwt({ sub: 'same', exp: Date.now() / 1000 + seconds }) });
+        }
+        vi.advanceTimersByTime(3000);
+        expect(store.isAuthenticated()).toBe(true);
+        expect(vi.getTimerCount()).toBe(1);
+        store.clear();
+        expect(vi.getTimerCount()).toBe(0);
+        expect(store.isAuthenticated()).toBe(false);
+    });
+
     it('changes when only the token expiration changes', () => {
         vi.useFakeTimers();
         const store = createAuthStore({ decodeUser: c => c.sub });
@@ -144,5 +170,57 @@ describe('getRefreshToken — the refresh token the store holds', () => {
     it('is read back from storage by a new store', () => {
         createAuthStore({ storageKey: 'auth-43' }).setTokens({ access: fakeJwt({ sub: 'u1' }), refresh: 'r1' });
         expect(createAuthStore({ storageKey: 'auth-43' }).getRefreshToken()).toBe('r1');
+    });
+});
+
+describe('refreshAuthSession', () => {
+    it('shares an exchange between competing callers and keeps a non-rotating refresh token', async () => {
+        const store = createAuthStore();
+        const access = fakeJwt({ sub: 'renewed' });
+        const exchange = vi.fn(async () => ({ access }));
+        expect(await refreshAuthSession(store, exchange)).toBe(false);
+        store.setTokens({ access: fakeJwt({ sub: 'first' }), refresh: 'r' });
+        const calls = Array.from({ length: 10 }, () => refreshAuthSession(store, exchange));
+        expect(new Set(calls).size).toBe(1);
+        expect(await Promise.all(calls)).toEqual(Array(10).fill(true));
+        expect(exchange).toHaveBeenCalledTimes(1);
+        expect(store.getToken()).toBe(access);
+        expect(store.getRefreshToken()).toBe('r');
+    });
+
+    it('ignores a late result even for a new session with identical credentials', async () => {
+        const store = createAuthStore();
+        const tokens = { access: fakeJwt({ sub: 'same' }), refresh: 'r' };
+        store.setTokens(tokens);
+        let release!: () => void;
+        const wait = new Promise<void>(resolve => { release = resolve; });
+        const pending = refreshAuthSession(store, async () => {
+            await wait;
+            return { access: fakeJwt({ sub: 'old' }) };
+        });
+        await Promise.resolve();
+        store.clear();
+        store.setTokens(tokens);
+        const replacement = refreshAuthSession(store, async () => { await wait; return null; });
+        release();
+        expect(await pending).toBe(false);
+        expect(await replacement).toBe(false);
+        expect(store.getToken()).toBeNull();
+    });
+
+    it('keeps the session after a transport failure and retries independently of a second store', async () => {
+        const a = createAuthStore();
+        const b = createAuthStore();
+        const token = { access: fakeJwt({ sub: 'first' }), refresh: 'r' };
+        a.setTokens(token);
+        b.setTokens(token);
+        const first = refreshAuthSession(a, async () => { throw Error('offline'); });
+        const second = refreshAuthSession(b, async () => null);
+        await expect(first).rejects.toThrow('offline');
+        expect(await second).toBe(false);
+        expect(a.getRefreshToken()).toBe('r');
+        expect(b.getRefreshToken()).toBeNull();
+        expect(await refreshAuthSession(a, async () => ({ ...token, refresh: 'rotated' }))).toBe(true);
+        expect(a.getRefreshToken()).toBe('rotated');
     });
 });

@@ -1,6 +1,7 @@
 // Coverage (network): uploadFile (XHR) + downloadFile (fetch/stream) with mocks.
 
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import { effect } from '../src/reactivity/signal';
 import { uploadFile, downloadFile } from '../src/http/upload';
 import { AbortError, HttpError, HttpTimeoutError } from '../src/http/types';
 
@@ -108,10 +109,56 @@ describe('uploadFile', () => {
 });
 
 describe('downloadFile', () => {
+    it('leaves the downloading state when the request is aborted', async () => {
+        vi.stubGlobal('fetch', vi.fn((_url, init: RequestInit) => new Promise((_resolve, reject) => {
+            init.signal!.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
+        })));
+        const h = downloadFile('/api/file');
+        h.abort();
+        await expect(h.result).rejects.toMatchObject({ name: 'AbortError' });
+        expect(h.status()).toBe('error');
+    });
+
+    it('aborting from the progress callback wins over a buffered final chunk', async () => {
+        const body = new ReadableStream<Uint8Array>({
+            start(c) { c.enqueue(new Uint8Array(20)); c.close(); },
+        });
+        vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, headers: new Headers(), body })));
+        const h = downloadFile('/api/file');
+        const dispose = effect(() => { if (h.loaded()) h.abort(); });
+        try {
+            await expect(h.result).rejects.toMatchObject({ name: 'AbortError' });
+            expect(h.status()).toBe('error');
+            expect(body.locked).toBe(false);
+        } finally {
+            dispose();
+        }
+    });
+
+    it('counts decoded bytes without comparing them to a compressed Content-Length', async () => {
+        let step = 0;
+        const body = new ReadableStream<Uint8Array>({
+            start(c) { c.enqueue(new Uint8Array(20)); c.close(); },
+        });
+        vi.stubGlobal('fetch', vi.fn(async () => ({
+            ok: true, headers: new Headers({ 'Content-Length': '8', 'Content-Encoding': 'gzip' }), body,
+        })));
+        const h = downloadFile('/api/file');
+        const unsubscribe = effect(() => { step = Math.max(step, h.progress()); });
+        const blob = await h.result;
+        unsubscribe();
+        expect.soft(step).toBeLessThanOrEqual(100);
+        expect.soft(h.total()).toBe(0);
+        expect(h.loaded()).toBe(20);
+        expect(blob.size).toBe(20);
+        expect(body.locked).toBe(false);
+    });
+
     it('streams chunks and resolves with a Blob', async () => {
         let read = false;
         const body = {
             getReader: () => ({
+                releaseLock() {},
                 read: async () => read ? { done: true, value: undefined } : (read = true, { done: false, value: new Uint8Array([1, 2, 3]) }),
             }),
         };
@@ -139,6 +186,7 @@ describe('downloadFile', () => {
         const h = downloadFile('/api/file');
         await expect(h.result).resolves.toBeInstanceOf(Blob);
         expect(h.status()).toBe('done');
+        expect(h.loaded()).toBe(5);
     });
 
     it('rejects on non-ok response', async () => {

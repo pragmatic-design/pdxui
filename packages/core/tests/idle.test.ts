@@ -183,6 +183,43 @@ describe('useIdle', () => {
         idle.dispose();
     });
 
+    it('uses the time of cross-tab activity, ignoring removals, stale and invalid writes', () => {
+        const idle = useIdle({ after: 10_000 });
+        const start = Date.now();
+        const send = (newValue: string | null) => window.dispatchEvent(new StorageEvent('storage', {
+            key: 'pdx:idle', newValue, storageArea: localStorage,
+        }));
+        try {
+            vi.advanceTimersByTime(8_000);
+            for (const value of [null, 'bad', String(start - 1), String(Date.now() + 60_000)]) send(value);
+            expect(idle.resetCount).toBe(0);
+            send(String(start + 2_000));
+            expect(idle.msRemaining()).toBe(4_000);
+            send(String(start + 2_000));
+            expect(idle.resetCount).toBe(1);
+            vi.advanceTimersByTime(4_000);
+            expect(idle.isIdle()).toBe(true);
+        } finally {
+            idle.dispose();
+        }
+    });
+
+    it('a delayed event does not extend an already elapsed timeout', () => {
+        const onIdle = vi.fn();
+        const idle = useIdle({ after: 10_000, onIdle });
+        const start = Date.now();
+        try {
+            vi.setSystemTime(start + 60_000);
+            window.dispatchEvent(new StorageEvent('storage', {
+                key: 'pdx:idle', newValue: String(start + 5_000), storageArea: localStorage,
+            }));
+            expect(idle.isIdle()).toBe(true);
+            expect(onIdle).toHaveBeenCalledOnce();
+        } finally {
+            idle.dispose();
+        }
+    });
+
     it('dispose() removes every listener it added — counted, not trusted', () => {
         const added = new Map<string, number>();
         const addDoc = document.addEventListener.bind(document);

@@ -108,6 +108,11 @@ describe('the headers pdxui.com declares', () => {
         expect(directive('style-src')).toContain('https://fonts.googleapis.com');
         expect(directive('font-src')).toContain('https://fonts.gstatic.com');
         expect(directive('script-src')).toContain('https://static.cloudflareinsights.com');
+        expect(directive('media-src').split(/\s+/)).toEqual(['media-src', "'self'", 'blob:']);
+        expect(directive('img-src').split(/\s+/)).toContain('https://tile.openstreetmap.org');
+        expect(directive('frame-src').split(/\s+/)).toContain('https://www.google.com/maps/embed/');
+        expect(directive('script-src').split(/\s+/)).toContain('https://www.youtube.com/iframe_api');
+        expect(directive('script-src').split(/\s+/)).toContain('https://www.youtube.com/s/player/');
         expect(directive('connect-src')).toContain('https://cloudflareinsights.com');
         expect(csp, 'a wildcard source lets in any host').not.toMatch(/(^|\s)(\*|https:)(\s|;|$)/);
     });
@@ -127,7 +132,7 @@ describe('the headers pdxui.com declares', () => {
         expect(imgSrc, 'img-src refuses blob: images, which pdx-flag and pdx-image draw').toMatch(/(^|\s)blob:(\s|$)/);
     });
 
-    it('lets the rich text frame the video players of its allow-list, and no other host', () => {
+    it('allows only local frames, the rich text video players and Maps embeds', () => {
         // pdx-rich-text embeds YouTube and Vimeo videos in an iframe it builds from its allow-list
         // (#1872). With no frame-src the policy falls back to default-src 'self', and the rich text's
         // demo showed an empty frame with nothing on the page to say why.
@@ -136,7 +141,7 @@ describe('the headers pdxui.com declares', () => {
         const providers = readFileSync(join(__dirname, '..', '..', 'ui', 'src', 'rich-text', 'extensions', 'embed-providers.ts'), 'utf8');
         const players = [...providers.matchAll(/player: \(id\) => `(https:\/\/[^/]+)\//g)].map(m => m[1]);
         expect(players, 'the allow-list no longer names its players this way: this case should follow it').toEqual(['https://www.youtube-nocookie.com', 'https://player.vimeo.com']);
-        expect(frameSrc.split(/\s+/).slice(1).sort()).toEqual(["'self'", ...players].sort());
+        expect(frameSrc.split(/\s+/).slice(1).sort()).toEqual(["'self'", ...players, 'https://www.google.com/maps/embed/'].sort());
     });
 
     it('and the site installs the Cloudflare Web Analytics beacon the policy allows', () => {

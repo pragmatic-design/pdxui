@@ -27,6 +27,16 @@ beforeEach(() => {
 });
 
 describe('useSortable', () => {
+    it.each([[0, 60, 1], [2, 90, 1]])('targets the whole adjacent item from %s at %s', (from, y, to) => {
+        const onReorder = vi.fn();
+        const s = useSortable(() => container, { items: () => [0, 1, 2], onReorder, dropTarget: 'item' });
+        children[from].dispatchEvent(ptr('pointerdown', { y: from * 50 + 25 }));
+        document.dispatchEvent(ptr('pointermove', { y }));
+        document.dispatchEvent(ptr('pointerup', { y }));
+        expect(onReorder).toHaveBeenCalledWith(from, to);
+        s.dispose();
+    });
+
     it('reorders an item dragged downward', () => {
         const onReorder = vi.fn();
         const s = useSortable(() => container, { items: () => [0, 1, 2], onReorder, threshold: 5 });

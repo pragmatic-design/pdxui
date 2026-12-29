@@ -76,7 +76,7 @@ let _browserListenersInstalled = false;
 
 /**
  * Register a global error handler. Called for any error not caught by
- * a local @try/@catch or <pdx-error-boundary>.
+ * a local @try/@catch or `<pdx-error-boundary>`.
  *
  * Return `true` from the handler to suppress the default console.error.
  * Multiple handlers are called in registration order; if any returns true,

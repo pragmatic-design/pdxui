@@ -3,7 +3,9 @@
 // Signal-based: components react to viewport changes.
 
 import { signal, computed } from '../reactivity/signal';
-import type { ReadonlySignal, Signal } from '../utils/types';
+import type { ReadonlySignal } from '../utils/types';
+import { observeContainer } from './observe-container';
+import { viewportSize } from './viewport-size';
 
 const isBrowser = typeof window !== 'undefined';
 
@@ -29,23 +31,6 @@ export interface AdaptiveReturn {
     isDesktop: ReadonlySignal<boolean>;
     /** Current width in px (reactive). */
     width: ReadonlySignal<number>;
-}
-
-// ─── Global viewport signal (singleton) ───────────────────────
-
-// Created on the first viewport-based `useAdaptive()`, with its `resize` listener (#1246): an app that
-// never asks adds none. The width is read then, as a setup at load would have read it at that moment.
-let _viewportWidth: Signal<number> | null = null;
-
-function viewportWidth(): Signal<number> {
-    if (_viewportWidth) return _viewportWidth;
-    const width = signal(isBrowser ? window.innerWidth : 1024);
-    if (isBrowser) {
-        window.addEventListener('resize', () => {
-            width.set(window.innerWidth);
-        }, { passive: true });
-    }
-    return (_viewportWidth = width);
 }
 
 // ─── useAdaptive ──────────────────────────────────────────────
@@ -81,25 +66,8 @@ export function useAdaptive(options?: AdaptiveOptions): AdaptiveReturn {
         const _containerWidth = signal(0);
 
         if (isBrowser) {
-            const ro = new ResizeObserver(entries => {
-                for (const entry of entries) {
-                    _containerWidth.set(entry.contentRect.width);
-                }
-            });
-
-            // Observe when container becomes available
-            let observed = false;
-            const check = () => {
-                const el = options.container!();
-                if (el && !observed) {
-                    ro.observe(el);
-                    _containerWidth.set(el.clientWidth);
-                    observed = true;
-                }
-            };
-            check();
-            // Re-check on next frame in case container isn't mounted yet
-            if (!observed) requestAnimationFrame(check);
+            observeContainer(options.container, width => _containerWidth.set(width),
+                el => ({ width: el.clientWidth, height: 0 }), 'frame');
         }
 
         return {
@@ -111,12 +79,12 @@ export function useAdaptive(options?: AdaptiveOptions): AdaptiveReturn {
     }
 
     // Viewport-based (default)
-    const width = viewportWidth();
+    const { width } = viewportSize();
     return {
         mode: computed(() => width() < breakpoint ? 'mobile' : 'desktop'),
         isMobile: computed(() => width() < breakpoint),
         isDesktop: computed(() => width() >= breakpoint),
-        width: width as ReadonlySignal<number>,
+        width,
     };
 }
 

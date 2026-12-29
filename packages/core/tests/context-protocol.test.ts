@@ -138,4 +138,89 @@ describe('the Web Components context protocol', () => {
         child.dispatchEvent(protocolRequest(Size, (v) => { seen.push(v); }, true));
         expect(seen).toEqual(['md']);
     });
+
+    it('withdrawal and replacement end only the subscriptions to that registration', () => {
+        const { parent, child } = tree();
+        const first = signal(1);
+        const next = signal(2);
+        const key = context<typeof first>('counter');
+        const other = context<typeof first>('other');
+        const withdraw = provide(key, first, parent);
+        const releaseOther = provide(other, first, parent);
+        const seen: unknown[] = [];
+        const independent: unknown[] = [];
+        child.dispatchEvent(protocolRequest(key, v => seen.push(v), true));
+        child.dispatchEvent(protocolRequest(other, v => independent.push(v), true));
+        const release = provide(key, next, parent);
+        child.dispatchEvent(protocolRequest(key, v => seen.push(v), true));
+        withdraw();
+        first.set(3);
+        next.set(4);
+        release();
+        next.set(5);
+        expect(seen).toEqual([1, 2, 4]);
+        expect(independent).toEqual([1, 3]);
+        releaseOther();
+    });
+
+    it('drops global signal subscriptions on replacement and registry reset', () => {
+        const { child } = tree();
+        const first = signal('old');
+        const second = signal('current');
+        const key = context<typeof first>('session');
+        const seen: unknown[] = [];
+        provide(key, first);
+        child.dispatchEvent(protocolRequest(key, v => seen.push(v), true));
+        provide(key, second);
+        child.dispatchEvent(protocolRequest(key, v => seen.push(v), true));
+        first.set('late');
+        clearProviders();
+        second.set('after reset');
+        expect(seen).toEqual(['old', 'current']);
+    });
+
+    it('shares one destruction hook across concurrent subscriptions and removes it on release', () => {
+        const { parent, child } = tree();
+        const hooks: (() => void)[] = [];
+        Object.assign(parent, { _destroyCallbacks: hooks });
+        const value = signal('a');
+        const key = context<typeof value>('ticket');
+        const release = provide(key, value, parent);
+        let answers = 0;
+        for (let i = 0; i < 50; i++) {
+            child.dispatchEvent(protocolRequest(key, () => { answers++; }, true));
+        }
+        expect(hooks).toHaveLength(1);
+        hooks[0]();
+        value.set('b');
+        expect(answers).toBe(50);
+        release();
+        expect(hooks).toHaveLength(0);
+    });
+
+    it('a long-lived host retains no destroy callbacks for departed subscribers', () => {
+        const { parent, child } = tree();
+        const callbacks: (() => void)[] = [];
+        Object.assign(parent, { _destroyCallbacks: callbacks });
+        const counter = signal(1);
+        const key = context<typeof counter>('counter');
+        const release = provide(key, counter, parent);
+        const before = callbacks.length;
+        for (let i = 0; i < 50; i++) {
+            child.dispatchEvent(protocolRequest(key, (_, unsubscribe) => unsubscribe?.(), true));
+        }
+        expect(callbacks).toHaveLength(before);
+        release();
+    });
+
+    it('a provider withdrawn during the initial response cannot emit again', () => {
+        const { parent, child } = tree();
+        const value = signal('initial');
+        const key = context<typeof value>('ticket');
+        const release = provide(key, value, parent);
+        const seen: unknown[] = [];
+        child.dispatchEvent(protocolRequest(key, v => { seen.push(v); release(); }, true));
+        value.set('late');
+        expect(seen).toEqual(['initial']);
+    });
 });

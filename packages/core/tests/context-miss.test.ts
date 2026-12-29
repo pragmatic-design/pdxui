@@ -34,6 +34,15 @@ describe('a context lookup that finds nothing', () => {
         expect(requests).toHaveLength(1);
     });
 
+    it('rechecks the new ancestry when the consumer moves before the next microtask', () => {
+        const { el } = child();
+        const { parent } = child();
+        provide(Theme, 'dark', parent);
+        expect(inject(Theme, el, 'light')).toBe('light');
+        parent.appendChild(el);
+        expect(inject(Theme, el, 'light')).toBe('dark');
+    });
+
     it('a provide forgets it at once: the provider is found in the same task', () => {
         const { parent, el } = child();
         expect(inject(Theme, el, undefined)).toBeUndefined();

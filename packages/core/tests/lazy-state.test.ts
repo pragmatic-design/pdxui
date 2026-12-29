@@ -55,6 +55,17 @@ afterEach(() => {
 });
 
 describe('viewport and screen', () => {
+    it('shares one resize listener with adaptive layouts without subscribing to scroll for width', async () => {
+        const { types } = await listenersAdded(window, ['resize', 'scroll'], async () => {
+            const adaptive = await fresh(load.adaptive);
+            const { viewport } = await load.viewport();
+            const layout = adaptive.useAdaptive();
+            expect(viewport.width()).toBe(layout.width());
+            expect(viewport.height()).toBe(window.innerHeight);
+        });
+        expect(types).toEqual(['resize']);
+    });
+
     it('loading installs no listener; the first read is the size then; a resize notifies', async () => {
         const { types, module } = await listenersAdded(window, ['resize', 'scroll'], () => fresh(load.viewport));
         expect(types).toEqual([]);

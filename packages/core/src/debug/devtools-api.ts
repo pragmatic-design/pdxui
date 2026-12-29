@@ -15,45 +15,11 @@ import { DEV } from '../utils/env';
 import { __pdx_debug, connectDevTools } from './inspector';
 import { outlineOf, overlaysOutside, type OutlineOptions } from './outline';
 import { pageCard, routeRoot, type PageCard } from './page-card';
-import { setupOwners, devForgetOwned, devNameOwned } from './devtools-registry';
+import { setupOwners, devForgetOwned, devNameOwned, devOwnedEntries } from './devtools-registry';
 import { createDevtoolsMembers, type DevtoolsLoaderSource } from './devtools-members';
 
-// ─── Serialisation ────────────────────────────────────────────────
-
-const MAX_DEPTH = 4;
-const MAX_ITEMS = 50;
-
-/**
- * A value as JSON can carry it: depth 4, arrays cut at 50 with a `…n more` marker, a function as
- * `[function name]`, a DOM node as `<tag#id>`. A cycle ends at the depth bound like anything else.
- */
-export function devSerialise(value: unknown, depth = 0): unknown {
-    if (value === null || typeof value === 'boolean' || typeof value === 'string') return value;
-    if (typeof value === 'number') return Number.isFinite(value) ? value : String(value);
-    if (value === undefined) return null;
-    if (typeof value === 'bigint' || typeof value === 'symbol') return String(value);
-    if (typeof value === 'function') return `[function ${value.name || 'anonymous'}]`;
-    if (typeof Node !== 'undefined' && value instanceof Node) return nodeLabel(value);
-    if (value instanceof Date) return value.toISOString();
-    if (value instanceof Error) return { name: value.name, message: value.message };
-    if (depth >= MAX_DEPTH) return Array.isArray(value) ? '[Array]' : '[Object]';
-    if (Array.isArray(value) || value instanceof Set) {
-        const items = Array.from(value as Iterable<unknown>);
-        const out = items.slice(0, MAX_ITEMS).map((v) => devSerialise(v, depth + 1));
-        if (items.length > MAX_ITEMS) out.push(`…${items.length - MAX_ITEMS} more`);
-        return out;
-    }
-    const entries = value instanceof Map ? Array.from(value.entries()) : Object.entries(value as object);
-    const out: Record<string, unknown> = {};
-    for (const [k, v] of entries.slice(0, MAX_ITEMS)) out[String(k)] = devSerialise(v, depth + 1);
-    if (entries.length > MAX_ITEMS) out['…'] = `${entries.length - MAX_ITEMS} more`;
-    return out;
-}
-
-function nodeLabel(node: Node): string {
-    if (!(node instanceof Element)) return `<${node.nodeName.toLowerCase()}>`;
-    return `<${node.localName}${node.id ? `#${node.id}` : ''}>`;
-}
+import { dataProperty, devSerialise, sensitive } from './snapshot';
+export { devSerialise } from './snapshot';
 
 // ─── Instances: ids, props, setup state ──────────────────────────
 
@@ -134,14 +100,15 @@ function read(node: Readable): unknown {
     }
 }
 
-function readAll(map: Map<string, Readable>): Record<string, unknown> {
-    const out: Record<string, unknown> = {};
-    for (const [k, v] of map) out[k] = read(v);
+function readAll(map: Map<string, Readable>, mask = false): Record<string, unknown> {
+    const out: Record<string, unknown> = Object.create(null);
+    for (const [k, v] of map) out[k] = mask || sensitive(k) ? '***' : read(v);
     return out;
 }
 
 function fileOf(el: Element): string | undefined {
-    const file = (el.constructor as { file?: unknown }).file;
+    const ctor = dataProperty(Object.getPrototypeOf(el), 'constructor');
+    const file = typeof ctor === 'function' ? dataProperty(ctor, 'file') : undefined;
     return typeof file === 'string' ? file : undefined;
 }
 
@@ -176,17 +143,30 @@ function resolveTarget(target: number | Element | string): Element | null {
     return target ?? null;
 }
 
+function maskValues(el: Element): boolean {
+    return sensitive(el.localName) || el.getAttribute('type') === 'password';
+}
+
+/** The live tree polls props, never setup state, computed values or geometry. */
+function props(target: number | Element | string): Record<string, unknown> | null {
+    const el = resolveTarget(target);
+    if (!el || !instanceIds.has(el)) return null;
+    const rec = instanceRecords.get(el);
+    return rec ? readAll(rec.props, maskValues(el)) : {};
+}
+
 function inspect(target: number | Element | string): DevtoolsInspection | null {
     const el = resolveTarget(target);
     if (!el) return null;
     const id = instanceIds.get(el);
     if (id === undefined) return null;
     const rec = instanceRecords.get(el);
+    const mask = maskValues(el);
     const out: DevtoolsInspection = {
         id, tag: el.localName,
-        props: rec ? readAll(rec.props) : {},
-        state: rec ? readAll(rec.state) : {},
-        deriveds: rec ? readAll(rec.deriveds) : {},
+        props: rec ? readAll(rec.props, mask) : {},
+        state: rec ? readAll(rec.state, mask) : {},
+        deriveds: rec ? readAll(rec.deriveds, mask) : {},
     };
     const file = fileOf(el);
     if (file) out.file = file;
@@ -227,6 +207,13 @@ export function devRecordError(error: unknown, source: DevtoolsErrorSource, tag?
 export interface DevtoolsRoute { path: string; params: Record<string, string>; query: Record<string, string>; matched: string | null }
 export interface DevtoolsNavigation { time: number; from: string; to: string; matched: string | null; error: string | null }
 
+function maskUrl(path: string): string {
+    return path.replace(/([?&#])([^?&#=]+)=([^&#]*)/g, (pair, delimiter, key) => {
+        const name = new URLSearchParams(key + '=').keys().next().value;
+        return name && sensitive(name) ? delimiter + key + '=***' : pair;
+    });
+}
+
 const MAX_NAVIGATIONS = 20;
 const navigationLog: DevtoolsNavigation[] = [];
 let routeSource: (() => DevtoolsRoute | null) | null = null;
@@ -240,7 +227,7 @@ export function setDevtoolsRouteSource(source: () => DevtoolsRoute | null): void
 export function recordDevtoolsNavigation(entry: Omit<DevtoolsNavigation, 'time'>): void {
     if (!DEV) return;
     if (navigationLog.length >= MAX_NAVIGATIONS) navigationLog.shift();
-    navigationLog.push({ time: Date.now(), ...entry });
+    navigationLog.push({ time: Date.now(), ...entry, from: maskUrl(entry.from), to: maskUrl(entry.to) });
 }
 
 // ─── Map ──────────────────────────────────────────────────────────
@@ -372,8 +359,33 @@ export const devtoolsApi = {
     map: (): DevtoolsMapRoute[] => (mapSource ? devSerialise(mapSource()) as DevtoolsMapRoute[] : []),
     /** PDX components on the page, nested as they are: `[{ id, tag, file, children }]`. */
     tree: (): DevtoolsTreeNode[] => (typeof document === 'undefined' ? [] : treeUnder(document.body)),
+    props,
     /** One instance — by id, element or CSS selector — with its props, state and deriveds. */
     inspect,
+    /** Explicit capture only. Polling the tree never measures the layout. */
+    details(target: number | Element | string) {
+        const el = resolveTarget(target);
+        if (!el) return null;
+        const info = inspect(el);
+        if (!info) return null;
+        const { x, y, width, height } = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        const rec = instanceRecords.get(el);
+        const graph = rec ? [...rec.state, ...rec.deriveds].map(([name, node]) => ({
+            name, deps: __pdx_debug.deps(node), subscribers: __pdx_debug.subscribers(node),
+        })) : [];
+        return {
+            ...info,
+            layout: { x, y, width, height, direction: style.direction, display: style.display,
+                boxSizing: style.boxSizing, position: style.position, writingMode: style.writingMode,
+                margin: style.margin, border: style.borderWidth, padding: style.padding,
+                clientWidth: el.clientWidth, clientHeight: el.clientHeight,
+                overflowStyleX: style.overflowX, overflowStyleY: style.overflowY,
+                overflowX: Math.max(0, el.scrollWidth - el.clientWidth), overflowY: Math.max(0, el.scrollHeight - el.clientHeight) },
+            graph,
+            members: devOwnedEntries(el).map(({ kind, name }) => ({ kind, name })),
+        };
+    },
     /** The last 50 errors the runtime saw. */
     errors: (): DevtoolsError[] => errorLog.map((e) => ({ ...e })),
     /** The current route, or null with no router. */

@@ -2,7 +2,7 @@
 // Pure queue primitive — no rendering. Consumed by <pdx-toast-container> in Tier 1.
 // Used by: all user feedback flows (save, error, info, warning).
 
-import { signal, computed } from '../reactivity/signal';
+import { signal, computed, batch } from '../reactivity/signal';
 import type { ReadonlySignal } from '../utils/types';
 
 // ─── Types ─────────────────────────────────────────────────────
@@ -69,7 +69,7 @@ export interface ToastQueue {
     waiting: ReadonlySignal<number>;
     /** Queue position setting. */
     position: ToastPosition;
-    /** Add a toast. Returns its ID. */
+    /** Add a toast. Reusing an explicit ID replaces that notification in place. */
     add(data: ToastData): string;
     /** Convenience: add with type preset. */
     success(message: string, opts?: Partial<ToastData>): string;
@@ -114,117 +114,102 @@ export function createToastQueue(options?: ToastQueueOptions): ToastQueue {
     const _waiting = signal<Toast[]>([]);
     const _count = computed(() => _items().length);
     const _waitingCount = computed(() => _waiting().length);
-    const _timers = new Map<string, ReturnType<typeof setTimeout>>();
-    const _startTimes = new Map<string, number>(); // when the current timer started
-    const _remaining = new Map<string, number>();   // remaining ms when paused
-
-    function startTimer(id: string, duration: number): void {
-        if (duration <= 0) return;
-        _timers.set(id, setTimeout(() => dismiss(id), duration));
-        _startTimes.set(id, Date.now());
-        _remaining.set(id, duration);
+    interface Entry {
+        toast: Toast;
+        remaining: number;
+        started: number;
+        paused: boolean;
+        timer?: ReturnType<typeof setTimeout>;
     }
+    const entries = new Map<string, Entry>();
 
-    /** Move waiting toasts into the free places, oldest first, each starting its own timer. */
-    function promote(): void {
-        const free = maxVisible - _items.peek().length;
-        const waiting = _waiting.peek();
-        if (free <= 0 || waiting.length === 0) return;
-        const shown = waiting.slice(0, free);
-        _waiting.set(waiting.slice(free));
-        _items.set([..._items.peek(), ...shown]);
-        for (const t of shown) startTimer(t.id, t.duration);
+    function start(entry: Entry, ms: number): void {
+        clearTimeout(entry.timer);
+        entry.remaining = ms;
+        entry.started = Date.now();
+        entry.timer = !entry.paused && entry.toast.duration > 0
+            ? setTimeout(() => dismiss(entry.toast.id), ms) : undefined;
     }
 
     function add(data: ToastData): string {
-        const id = data.id ?? `toast-${_nextId++}`;
-        const duration = data.duration ?? defaultDuration;
+        return enqueue(data).toast.id;
+    }
 
+    function enqueue(data: ToastData): Entry {
+        let id = data.id;
+        if (id === undefined) {
+            do { id = `toast-${_nextId++}`; } while (entries.has(id));
+        }
+        const duration = data.duration ?? defaultDuration;
         const toast: Toast = {
-            id,
-            title: data.title,
-            message: data.message,
+            ...data, id, duration,
             type: data.type ?? 'info',
             variant: data.variant ?? 'filled',
-            icon: data.icon,
             size: data.size ?? 'default',
             dismissible: data.dismissible ?? true,
-            duration,
-            action: data.action,
-            meta: data.meta,
             createdAt: Date.now(),
         };
-
-        if (_items.peek().length < maxVisible) {
+        const old = entries.get(id);
+        const entry: Entry = { toast, remaining: duration, started: 0, paused: old?.paused ?? false };
+        entries.set(id, entry);
+        if (old) {
+            clearTimeout(old.timer);
+            const list = _items.peek().includes(old.toast) ? _items : _waiting;
+            if (list === _items) start(entry, duration);
+            list.set(list.peek().map(item => item === old.toast ? toast : item));
+        } else if (_items.peek().length < maxVisible) {
+            start(entry, duration);
             _items.set([..._items.peek(), toast]);
-            startTimer(id, duration);
         } else {
             _waiting.set([..._waiting.peek(), toast]);
         }
-
         options?.onAdd?.(toast);
-        return id;
+        return entry;
     }
 
     function dismiss(id: string): void {
-        const timer = _timers.get(id);
-        if (timer) { clearTimeout(timer); _timers.delete(id); }
-        _startTimes.delete(id);
-        _remaining.delete(id);
-
-        const waiting = _waiting.peek();
-        const queued = waiting.find(t => t.id === id);
-        if (queued) {
-            _waiting.set(waiting.filter(t => t.id !== id));
-            options?.onDismiss?.(queued);
-            return;
-        }
-
+        const entry = entries.get(id);
+        if (!entry) return;
+        entries.delete(id);
+        clearTimeout(entry.timer);
         const current = _items.peek();
-        const toast = current.find(t => t.id === id);
-        if (!toast) return;
-
-        _items.set(current.filter(t => t.id !== id));
-        options?.onDismiss?.(toast);
-        promote();
+        const waiting = _waiting.peek();
+        if (current.includes(entry.toast)) {
+            const next = current.filter(item => item !== entry.toast);
+            if (waiting.length) {
+                const first = waiting[0];
+                start(entries.get(first.id)!, first.duration);
+                next.push(first);
+            }
+            batch(() => {
+                if (waiting.length) _waiting.set(waiting.slice(1));
+                _items.set(next);
+            });
+        } else {
+            _waiting.set(waiting.filter(item => item !== entry.toast));
+        }
+        options?.onDismiss?.(entry.toast);
     }
 
     function clear(): void {
-        for (const timer of _timers.values()) clearTimeout(timer);
-        _timers.clear();
-        _startTimes.clear();
-        _remaining.clear();
+        for (const entry of entries.values()) clearTimeout(entry.timer);
+        entries.clear();
         const all = [..._items.peek(), ..._waiting.peek()];
-        _items.set([]);
-        _waiting.set([]);
+        batch(() => {
+            _items.set([]);
+            _waiting.set([]);
+        });
         for (const t of all) options?.onDismiss?.(t);
     }
 
     function update(id: string, data: Partial<Pick<ToastData, 'message' | 'type' | 'duration'>>): void {
-        // A waiting toast takes the new values and starts its timer only when it is shown.
-        if (_waiting.peek().some(t => t.id === id)) {
-            _waiting.set(_waiting.peek().map(t => (t.id === id ? { ...t, ...data } : t)));
-            return;
-        }
-        _items.set(prev => prev.map(t => {
-            if (t.id !== id) return t;
-            const updated = { ...t, ...data };
-            // Reset auto-dismiss timer + tracking if duration changed
-            if (data.duration !== undefined) {
-                const timer = _timers.get(id);
-                if (timer) clearTimeout(timer);
-                if (data.duration > 0) {
-                    _timers.set(id, setTimeout(() => dismiss(id), data.duration));
-                    _startTimes.set(id, Date.now());
-                    _remaining.set(id, data.duration);
-                } else {
-                    _timers.delete(id);
-                    _startTimes.delete(id);
-                    _remaining.delete(id);
-                }
-            }
-            return updated;
-        }));
+        const entry = entries.get(id);
+        if (!entry) return;
+        const before = entry.toast;
+        const list = _items.peek().includes(before) ? _items : _waiting;
+        entry.toast = { ...before, ...data, id };
+        if (list === _items && data.duration !== undefined) start(entry, data.duration);
+        list.set(list.peek().map(item => item === before ? entry.toast : item));
     }
 
     function withType(type: ToastType) {
@@ -237,16 +222,20 @@ export function createToastQueue(options?: ToastQueueOptions): ToastQueue {
         messages: { loading: string; success: string | ((data: T) => string); error: string | ((err: unknown) => string) },
         opts?: Partial<ToastData>,
     ): Promise<T> {
-        const id = add({ ...opts, message: messages.loading, type: 'info', duration: 0 });
+        // onAdd and either formatter can synchronously replace this ID.
+        const owner = enqueue({ ...opts, message: messages.loading, type: 'info', duration: 0 });
+        const id = owner.toast.id;
         return p.then(
             (data) => {
+                if (entries.get(id) !== owner) return data;
                 const msg = typeof messages.success === 'function' ? messages.success(data) : messages.success;
-                update(id, { message: msg, type: 'success', duration: opts?.duration ?? defaultDuration });
+                if (entries.get(id) === owner) update(id, { message: msg, type: 'success', duration: opts?.duration ?? defaultDuration });
                 return data;
             },
             (err) => {
+                if (entries.get(id) !== owner) throw err;
                 const msg = typeof messages.error === 'function' ? messages.error(err) : messages.error;
-                update(id, { message: msg, type: 'error', duration: opts?.duration ?? defaultDuration });
+                if (entries.get(id) === owner) update(id, { message: msg, type: 'error', duration: opts?.duration ?? defaultDuration });
                 throw err;
             },
         );
@@ -254,29 +243,18 @@ export function createToastQueue(options?: ToastQueueOptions): ToastQueue {
 
     /** Pause auto-dismiss timer for a toast (e.g., on hover). */
     function pause(id: string): void {
-        const timer = _timers.get(id);
-        if (timer) {
-            clearTimeout(timer);
-            _timers.delete(id);
-            // Calculate remaining time based on when the timer started
-            const startTime = _startTimes.get(id);
-            const prevRemaining = _remaining.get(id);
-            if (startTime && prevRemaining) {
-                const elapsed = Date.now() - startTime;
-                _remaining.set(id, Math.max(0, prevRemaining - elapsed));
-            }
-        }
+        const entry = entries.get(id);
+        if (!entry || entry.paused || !_items.peek().includes(entry.toast)) return;
+        entry.paused = true;
+        clearTimeout(entry.timer);
+        entry.remaining = Math.max(0, entry.remaining - (Date.now() - entry.started));
     }
 
-    /** Resume auto-dismiss timer for a toast from where it was paused. */
     function resume(id: string, remainingMs?: number): void {
-        const items = _items.peek();
-        const toast = items.find(t => t.id === id);
-        if (!toast || toast.duration <= 0) return;
-        const ms = remainingMs ?? _remaining.get(id) ?? toast.duration;
-        _startTimes.set(id, Date.now());
-        _remaining.set(id, ms);
-        _timers.set(id, setTimeout(() => dismiss(id), ms));
+        const entry = entries.get(id);
+        if (!entry || (!entry.paused && remainingMs === undefined) || !_items.peek().includes(entry.toast)) return;
+        entry.paused = false;
+        start(entry, remainingMs ?? entry.remaining);
     }
 
     return {

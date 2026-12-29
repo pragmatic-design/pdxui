@@ -38,3 +38,14 @@ describe('the skill on registering components', () => {
         expect(project, 'the imperative case is not named').toContain("from '@pdxui/ui/toast'");
     });
 });
+
+describe('the skill on shipping a theme picker', () => {
+    for (const name of ['pdxui', 'pdxui-theme']) {
+        it(`${name} names the all-themes entry independently of the component styles`, () => {
+            const page = readFileSync(join(__dirname, '../../../marketplace/plugins/pdxui/skills', name, 'SKILL.md'), 'utf-8').replace(/\r\n/g, '\n');
+            expect(page).toContain('@pdxui/design/base');
+            // A single theme such as /themes/neutral is not a recipe for a picker.
+            expect(page.match(/@pdxui\/design\/themes(?=[`'"])/g), 'mention the standalone themes entry').toBeTruthy();
+        });
+    }
+});

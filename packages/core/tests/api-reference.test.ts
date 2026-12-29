@@ -32,6 +32,27 @@ describe('API reference', () => {
         expect(core.size).toBeGreaterThan(300);
     });
 
+    it('prints examples as code and never mounts a component from the API prose', () => {
+        const pages = renderPages() as Map<string, string>;
+        const docs = [...pages.values(), render()];
+        for (const markdown of docs) {
+            const prose = markdown.replace(/^```[^\n]*\n[\s\S]*?^```\s*$/gm, '').replace(/`[^`\n]*`/g, '');
+            expect(prose.match(/<\/?pdx-[a-z][^>]*>/g)).toBeNull();
+            expect(prose.match(/^@example\b/gm)).toBeNull();
+        }
+        const adaptive = pages.get('api-components.md')!.split('## `useAdaptive`')[1].split('\n## ')[0];
+        expect(adaptive).toMatch(/```[^\n]*\nconst adaptive = useAdaptive[^]*?<pdx-popover>\.\.\.<\/pdx-popover>[^]*?\n```/);
+    });
+
+    it('shows both histogram overloads and preserves the key constraint of pareto', () => {
+        const pages = renderPages() as Map<string, string>;
+        const data = pages.get('api-data.md')!;
+        expect(data).toContain('function histogram(values: Iterable<number | null | undefined>, boundaries: readonly number[])');
+        expect(data).toContain('function histogram<T>(values: Iterable<T>, boundaries: readonly number[], measure: (row: T)');
+        expect(data).not.toContain('boundaries: readonly number[], measure?:');
+        expect(data).toContain('function pareto<T, K extends string | number>(');
+    });
+
     it('names the sub-path a symbol actually lives behind', () => {
         // The defect this page exists to prevent: `mount` is not in the barrel.
         expect(core.get('mount')?.specifier).toBe('@pdxui/core/testing');

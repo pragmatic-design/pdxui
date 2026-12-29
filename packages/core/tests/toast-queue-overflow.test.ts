@@ -61,3 +61,71 @@ describe('toast queue overflow (#1703)', () => {
         expect(q.items()[0]).toMatchObject({ message: 'done', type: 'success' });
     });
 });
+
+describe('toast identity and lifetime', () => {
+    it('replaces an explicit id in place, including in the waiting queue', () => {
+        vi.useFakeTimers();
+        const q = createToastQueue({ maxVisible: 1 });
+        q.info('old', { id: 'a', duration: 10 });
+        q.info('pending', { id: 'b' });
+        q.error('new', { id: 'a', duration: 100 });
+        q.success('ready', { id: 'b' });
+        expect(q.waiting()).toBe(1);
+        vi.advanceTimersByTime(20);
+        expect(q.items()[0].message).toBe('new');
+        vi.advanceTimersByTime(80);
+        expect(q.items()[0].message).toBe('ready');
+        expect(q.waiting()).toBe(0);
+        q.clear();
+        expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it('does not restart a timer twice on resume or while still paused on update', () => {
+        vi.useFakeTimers();
+        const q = createToastQueue();
+        const id = q.info('one', { duration: 500 });
+        q.pause(id);
+        q.update(id, { duration: 100 });
+        vi.advanceTimersByTime(500);
+        expect(q.count()).toBe(1);
+        q.resume(id);
+        q.resume(id);
+        expect(vi.getTimerCount()).toBe(1);
+        vi.advanceTimersByTime(100);
+        expect(q.count()).toBe(0);
+    });
+
+    it('never lets an old promise settle onto a new notification with the same id', async () => {
+        const q = createToastQueue({ defaultDuration: 0 });
+        const job = q.promise(Promise.resolve(1), { loading: 'first', success: 'stale', error: 'failed' }, { id: 'work' });
+        q.dismiss('work');
+        q.info('second', { id: 'work' });
+        expect(await job).toBe(1);
+        expect(q.items()[0].message).toBe('second');
+    });
+});
+
+describe('queue ownership during application callbacks', () => {
+    it('never adopts a replacement created in onAdd as the owner of the old promise', async () => {
+        const q = createToastQueue({ defaultDuration: 0, onAdd(toast) {
+            if (toast.message === 'loading') q.info('replacement', { id: toast.id });
+        } });
+        await q.promise(Promise.resolve(1), { loading: 'loading', success: 'done', error: 'failed' }, { id: 'key' });
+        expect(q.items()[0].message).toBe('replacement');
+    });
+
+    it.each(['success', 'error'])('leaves a replacement made by the %s formatter in the waiting queue', async outcome => {
+        const q = createToastQueue({ maxVisible: 1, defaultDuration: 0 });
+        q.info('first', { id: 'first' });
+        const replace = () => {
+            q.info('replacement', { id: 'key' });
+            return 'old result';
+        };
+        const job = q.promise(outcome === 'error' ? Promise.reject(new Error('fail')) : Promise.resolve(1),
+            { loading: 'loading', success: replace, error: replace }, { id: 'key' });
+        if (outcome === 'error') await expect(job).rejects.toThrow('fail');
+        else await expect(job).resolves.toBe(1);
+        q.dismiss('first');
+        expect(q.items()[0].message).toBe('replacement');
+    });
+});

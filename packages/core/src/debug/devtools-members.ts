@@ -5,6 +5,7 @@
 // Development only, like the rest of the devtools global.
 
 import type { PageCard } from './page-card';
+import { devSerialise, sensitive } from './snapshot';
 import { routeRoot } from './page-card';
 import { selectorOf } from './outline';
 import { devOwnedEntries, type DevEntry } from './devtools-registry';
@@ -179,7 +180,7 @@ export function createDevtoolsMembers(input: DevtoolsMembersInput) {
                 const a = e.target as Action;
                 out.push({
                     component: selectorOf(el), name: e.name, enabled: a.enabled(), pending: a.pending(),
-                    error: messageOf(a.error()), schema: e.schema ?? {},
+                    error: messageOf(a.error()), schema: devSerialise(e.schema ?? {}),
                 });
             }
         }
@@ -196,7 +197,7 @@ export function createDevtoolsMembers(input: DevtoolsMembersInput) {
         if (!action.enabled()) return { state: 'error', data: null, error: 'ActionDisabledError' };
         try {
             const data = await action.execute(value);
-            return { state: 'success', data: data === undefined ? null : data, error: null };
+            return { state: 'success', data: devSerialise(data), error: null };
         } catch (err) {
             const disabled = err instanceof Error && err.name === 'ActionDisabledError';
             return { state: 'error', data: null, error: disabled ? 'ActionDisabledError' : messageOf(err) };
@@ -239,7 +240,7 @@ export function createDevtoolsMembers(input: DevtoolsMembersInput) {
                 const fields = (e.fields?.() ?? []).map(([name, field]): DevtoolsFormField => {
                     const f = field as FormField<unknown>;
                     return {
-                        name, value: isPassword(el, name) ? '***' : f.value(), required: f.required,
+                        name, value: sensitive(name) || isPassword(el, name) ? '***' : devSerialise(f.value()), required: f.required,
                         error: f.error() ?? null, touched: f.touched(), dirty: f.dirty(),
                     };
                 });

@@ -533,7 +533,8 @@ function setupKeyboardDrag(
  *
  * Uses PointerEvent for unified touch/mouse/pen support.
  * Features: axis constraint, bounds, ghost, auto-scroll, velocity,
- * keyboard a11y (Alt+Arrow), long-press activation for touch.
+ * keyboard dragging (Space to lift, arrows to move, Enter or Space to drop, Escape to cancel),
+ * and long-press activation for touch.
  */
 export function useDrag(
     el: () => HTMLElement | null,
@@ -792,7 +793,7 @@ export function useDrag(
             if (!target) return;
 
             target.addEventListener('pointerdown', onPointerDown);
-            // Keyboard a11y: Alt+Arrow to drag, Enter to drop, Escape to cancel
+            // Space lifts the item before arrow keys can move it.
             cleanupKeyboard = setupKeyboardDrag(target, _isDragging, _position, axis, options);
 
             return () => {

@@ -134,8 +134,12 @@ describe('the scanner itself', () => {
 // own.
 const RATCHET = 9;
 
+// All three checks compare the same working tree. One scan keeps the
+// ceiling, documentation and generated reference on the same inventory.
+const inventory = unreadTokens(REPO);
+
 describe('declared-and-unread tokens: a ceiling, not a zero', () => {
-    const { declared, unread, skipped } = unreadTokens(REPO);
+    const { declared, unread, skipped } = inventory;
 
     it('read the whole tree, and says so if it did not', () => {
         // The scan walks packages/ and templates/ while, in a full run, six packages are writing
@@ -217,7 +221,7 @@ describe('a file the walk listed and then lost (#666)', () => {
 });
 
 describe('every token a theming page names is read by something', () => {
-    const { unread, where } = unreadTokens(REPO);
+    const { unread, where } = inventory;
     const unreadSet = new Set<string>(unread);
     const declaredSet: Map<string, string> = where;
 
@@ -258,34 +262,12 @@ describe('every token a theming page names is read by something', () => {
 describe('THEMING.md §11 agrees with tokens.css', () => {
     const THEMING = join(REPO, 'packages', 'design', 'THEMING.md');
 
-    // Generated ONCE for the whole block. `generate()` scans the 95 CSS files of the design system to
-    // work out which tokens nothing reads; three tests calling it separately would be three full
-    // scans of the same unchanged tree, each inside the 5s default, and under a full parallel run
-    // one of them times out. Doing the work once removes the cost instead of paying for it three
-    // times.
-    //
-    // ⚠️ And the SCAN once too. `unreadTokens(REPO)` is a walk of packages/ and templates/; a test
-    // calling it inside the 5s default, next to a `beforeAll` that already pays for the same walk
-    // through `generate()`, times out under the full parallel run. One scan, in
-    // the budgeted hook, handed to `generate()` and to both assertions: which is also the "one scan,
-    // both sides" property those tests need.
+    const { unread } = inventory;
     let reference: string;
-    let unread: string[];
     beforeAll(() => {
-        ({ unread } = unreadTokens(REPO));
         reference = generate(REPO, unread);
     }, 30_000);
 
-    // 20s, not the 5s default, and the number is measured rather than picked. `generate()` scans
-    // the whole design system — 95 CSS files — to decide which tokens nothing reads. Run alone the
-    // file's tests take 3.4-4.3s; inside the full suite, competing for the machine, this one can
-    // pass 5.5s and time out, while it passes every time in isolation.
-    //
-    // This raises a BUDGET, not a bar: the assertion still fails if the committed
-    // reference and the generator disagree by one character. A timeout sized to an idle machine is
-    // a test that reports red for load, and a suite that goes red for reasons unrelated to the code
-    // is one people stop reading. (If it ever exceeds 20s, that is a real regression in the
-    // generator and should be read as one.)
     it('regenerating the reference reproduces the committed file', () => {
         // Line endings normalised on both sides: the repository stores LF, git hands a Windows
         // checkout CRLF, and a `\r` is not a difference in the reference.
@@ -346,9 +328,6 @@ describe('THEMING.md §11 agrees with tokens.css', () => {
         // `every token a theming page names is read by something` above cover the committed file;
         // this one covers the generator, so a change to it cannot reintroduce them.
         //
-        // ONE scan, handed to both sides — the block's `beforeAll`. `unreadTokens` walks packages/ and
-        // templates/, so computing it twice inside a six-package parallel run compares two different
-        // moments of the filesystem, and pays for the walk inside a 5s budget.
         const body = reference;
 
         // ⚠️ Against the ROWS, not against the whole body. `renderReference` also emits each

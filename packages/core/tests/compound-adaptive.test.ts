@@ -1,8 +1,71 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import { collectScope, signal } from '../src/reactivity/signal';
+import { useContainerSize } from '../src/component/container-size';
 import { discoverChildren } from '../src/component/compound';
 import { createSlotManager } from '../src/component/typed-slots';
 import { useAdaptive, adaptiveValue } from '../src/component/adaptive';
 import { showSkeleton } from '../src/component/auto-skeleton';
+
+describe('adaptive container ownership', () => {
+    for (const kind of ['adaptive', 'size']) {
+        it(kind + ' follows a late signal ref, replacements and removal without retaining old targets', async () => {
+            const target = signal<HTMLElement | null>(null);
+            const first = document.createElement('section');
+            const second = document.createElement('article');
+            const observe = vi.spyOn(ResizeObserver.prototype, 'observe');
+            const unobserve = vi.spyOn(ResizeObserver.prototype, 'unobserve');
+            const disconnect = vi.spyOn(ResizeObserver.prototype, 'disconnect');
+            const [size, dispose] = collectScope(() => kind === 'adaptive'
+                ? useAdaptive({ container: target }) : useContainerSize(target));
+            try {
+                target.set(first);
+                await Promise.resolve();
+                expect(observe).toHaveBeenCalledWith(first);
+                target.set(second);
+                await Promise.resolve();
+                expect(unobserve).toHaveBeenCalledWith(first);
+                expect(observe).toHaveBeenCalledWith(second);
+                target.set(null);
+                await Promise.resolve();
+                expect(unobserve).toHaveBeenCalledWith(second);
+                expect(size.width()).toBe(0);
+                dispose();
+                target.set(first);
+                await Promise.resolve();
+                expect(observe).toHaveBeenCalledTimes(2);
+                expect(disconnect).toHaveBeenCalledOnce();
+            } finally {
+                dispose();
+                if ('dispose' in size) size.dispose();
+                observe.mockRestore();
+                unobserve.mockRestore();
+                disconnect.mockRestore();
+            }
+        });
+    }
+
+    it('disconnects its observer when its owner leaves', () => {
+        const disconnect = vi.spyOn(ResizeObserver.prototype, 'disconnect');
+        try {
+            const [, dispose] = collectScope(() => useAdaptive({ container: () => document.body }));
+            dispose();
+            expect(disconnect).toHaveBeenCalledOnce();
+        } finally {
+            disconnect.mockRestore();
+        }
+    });
+
+    it('cancels the frame waiting for a container when the owner leaves', () => {
+        const cancel = vi.spyOn(window, 'cancelAnimationFrame');
+        try {
+            const [, dispose] = collectScope(() => useAdaptive({ container: () => null }));
+            dispose();
+            expect(cancel).toHaveBeenCalledOnce();
+        } finally {
+            cancel.mockRestore();
+        }
+    });
+});
 
 describe('discoverChildren', () => {
     it('finds children by selector', () => {

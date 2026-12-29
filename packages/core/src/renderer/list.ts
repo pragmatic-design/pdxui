@@ -523,8 +523,14 @@ function reconcile<T>(
     const leavingNodes: Node[] = [];
     for (const index of oldMap.values()) {
         const old = oldMapped[index];
-        if (transitions?.exit) leavingNodes.push(...old.nodes);
-        else for (const n of old.nodes) n.parentNode?.removeChild(n);
+        if (transitions?.exit) {
+            // The row is disposed now, even when in-out delays its visual exit.
+            // Undo can insert the same key before this old node leaves the DOM.
+            for (const n of old.nodes) {
+                if (n instanceof Element) n.setAttribute('inert', '');
+                leavingNodes.push(n);
+            }
+        } else for (const n of old.nodes) n.parentNode?.removeChild(n);
         old.dispose?.();
     }
     const runExits = (): Promise<unknown> => Promise.all(leavingNodes.map((n) => transitions!.animate.exit(n, transitions!.exit)));

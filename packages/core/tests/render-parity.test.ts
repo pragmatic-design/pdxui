@@ -66,6 +66,22 @@ async function render(row: Row): Promise<{ html: string; read: unknown }> {
 
 beforeAll(() => definePlainElements());
 
+it.each([false, true])('preserves component property names during SSR and mount (production=%s)', async production => {
+    const tag = production ? 'parity-production-child' : 'parity-dev-child';
+    core.component(tag, {
+        props: { readonly: core.prop(false), maxlength: core.prop(0), for: core.prop('') },
+        render: ctx => core.html`<b>${() => [ctx.readonly(), ctx.maxlength(), ctx.for()].join('/')}</b>`,
+    });
+    const row = { name: 'custom aliases', expected: '', template:
+        `<${tag} :readonly="true" :maxlength="17" :for="'email'"></${tag}>` };
+    const host = mount(row, production);
+    try {
+        await settle();
+        expect(host.textContent).toBe('true/17/email');
+        expect(serverRender(row)).toContain('true/17/email');
+    } finally { host.remove(); }
+});
+
 it.each([false, true])('preserves row identity, SVG paths and the current item in handlers (production=%s)', async production => {
     const host = mount({
         name: 'row', expected: '',

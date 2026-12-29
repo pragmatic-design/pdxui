@@ -62,6 +62,15 @@ describe('saveBlob', () => {
         } finally { w.restore(); }
     });
 
+    it('releases the URL and the anchor even if a browser refuses the download', () => {
+        vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:refused');
+        const release = vi.spyOn(URL, 'revokeObjectURL');
+        vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => { throw new Error('Denied'); });
+        expect(() => saveBlob(new Blob(['hello']), 'report.pdf')).toThrow('Denied');
+        expect(release).toHaveBeenCalledWith('blob:refused');
+        expect(document.querySelector('a[download]')).toBeNull();
+    });
+
     it('takes the anchor back out of the document', () => {
         const w = watchSave();
         try {

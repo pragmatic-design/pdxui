@@ -191,6 +191,7 @@ export function focusGroup(container: HTMLElement, options?: FocusGroupOptions):
     initTabindex();
 
     function handleKeydown(e: KeyboardEvent): void {
+        if (e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
         // Only the keys pressed on this group's items, or on its container. A key pressed in a group
         // nested inside it bubbles here too, and would move the focus a second time. With an
         // active descendant the focus stays outside the items, so every key is the group's.
@@ -233,14 +234,15 @@ export function focusGroup(container: HTMLElement, options?: FocusGroupOptions):
             }
             case 'Enter':
             case ' ': {
+                if (e.ctrlKey || e.metaKey || e.altKey) return;
                 e.preventDefault();
                 const items = getItems();
                 const active = useActiveDescendant
                     ? document.getElementById(container.getAttribute('aria-activedescendant') ?? '') as HTMLElement
                     : items.find(el => el === document.activeElement) ?? null;
-                if (active) {
+                if (active && !isItemDisabled(active)) {
                     const idx = items.indexOf(active);
-                    onSelect(active, idx);
+                    if (idx >= 0) onSelect(active, idx);
                 }
                 break;
             }

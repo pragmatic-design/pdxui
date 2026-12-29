@@ -4,8 +4,6 @@
 import { signal } from '../reactivity/signal';
 import type { ReadonlySignal } from '../utils/types';
 
-const isBrowser = typeof navigator !== 'undefined' && !!navigator.clipboard;
-
 // ─── Types ─────────────────────────────────────────────────────
 
 export interface ClipboardOptions {
@@ -30,10 +28,27 @@ export interface ClipboardReturn {
     copy(text: string, html?: string): Promise<void>;
     /** Read text from clipboard. Requires focus + permission. */
     paste(): Promise<string>;
-    /** Copy text and clear the source (cut pattern). */
+    /** Clear the source only after this copy succeeds. */
     cut(text: string, onClear: () => void): Promise<void>;
     /** Whether the Clipboard API is available. */
     isSupported: boolean;
+}
+
+/**
+ * Write plain text and, where supported, an HTML representation in one clipboard item.
+ * Rejects if access is unavailable or denied. Use useClipboard for reactive feedback.
+ */
+export async function writeClipboard(text: string, html?: string): Promise<void> {
+    const clipboard = typeof navigator !== 'undefined' && navigator.clipboard;
+    if (!clipboard) throw new Error('Clipboard unavailable');
+    if (html !== undefined && typeof ClipboardItem !== 'undefined' && clipboard.write) {
+        await clipboard.write([new ClipboardItem({
+            'text/plain': new Blob([text], { type: 'text/plain' }),
+            'text/html': new Blob([html], { type: 'text/html' }),
+        })]);
+    } else {
+        await clipboard.writeText(text);
+    }
 }
 
 // ─── useClipboard ─────────────────────────────────────────────
@@ -50,31 +65,34 @@ export function useClipboard(options?: ClipboardOptions): ClipboardReturn {
     const _copiedText = signal('');
     const _isPending = signal(false);
 
-    async function copy(text: string, html?: string): Promise<void> {
-        if (!isBrowser) return;
+    const supported = typeof navigator !== 'undefined' && !!navigator.clipboard;
+    let pending = 0;
+
+    async function write(text: string, html?: string): Promise<boolean> {
+        pending++;
         _isPending.set(true);
         try {
-            if (html !== undefined && typeof ClipboardItem !== 'undefined' && navigator.clipboard.write) {
-                await navigator.clipboard.write([new ClipboardItem({
-                    'text/plain': new Blob([text], { type: 'text/plain' }),
-                    'text/html': new Blob([html], { type: 'text/html' }),
-                })]);
-            } else {
-                await navigator.clipboard.writeText(text);
-            }
+            await writeClipboard(text, html);
             _copiedText.set(text);
             options?.onCopy?.(text);
+            return true;
         } catch (e) {
             options?.onError?.(e instanceof Error ? e : new Error(String(e)));
+            return false;
         } finally {
-            _isPending.set(false);
+            _isPending.set(--pending > 0);
         }
     }
 
+    async function copy(text: string, html?: string): Promise<void> {
+        await write(text, html);
+    }
+
     async function paste(): Promise<string> {
-        if (!isBrowser) return '';
+        pending++;
         _isPending.set(true);
         try {
+            if (!supported) throw new Error('Clipboard unavailable');
             const text = await navigator.clipboard.readText();
             options?.onPaste?.(text);
             return text;
@@ -82,13 +100,12 @@ export function useClipboard(options?: ClipboardOptions): ClipboardReturn {
             options?.onError?.(e instanceof Error ? e : new Error(String(e)));
             return '';
         } finally {
-            _isPending.set(false);
+            _isPending.set(--pending > 0);
         }
     }
 
     async function cut(text: string, onClear: () => void): Promise<void> {
-        await copy(text);
-        onClear();
+        if (await write(text)) onClear();
     }
 
     return {
@@ -97,6 +114,6 @@ export function useClipboard(options?: ClipboardOptions): ClipboardReturn {
         copy,
         paste,
         cut,
-        isSupported: isBrowser,
+        isSupported: supported,
     };
 }

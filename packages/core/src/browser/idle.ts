@@ -129,12 +129,15 @@ export function useIdle(options: IdleOptions): IdleHandle {
 
     function onStorage(e: StorageEvent): void {
         if (e.key !== CROSS_TAB_KEY || disposed || _idle.peek()) return;
-        // Another tab saw activity. Not written back: that would be two tabs answering each other.
+        // Background tabs can receive queued events much later. Only newer activity
+        // advances the clock. Never echo the change back to the sending tab.
+        const at = Number(e.newValue);
+        if (!Number.isSafeInteger(at) || at <= _last.peek() || at > Date.now()) return;
         resets++;
-        lastReset = Date.now();
-        _last.set(lastReset);
+        lastReset = at;
+        _last.set(at);
         warned = false;
-        _remaining.set(after);
+        evaluate();
     }
 
     if (isBrowser) {

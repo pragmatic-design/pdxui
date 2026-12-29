@@ -8,7 +8,14 @@ import type { ValidatorSchema, FormFieldType } from '../form/form-schema';
 /** Filter option item (label + typed value). */
 export interface FilterOptionItem { label: string; value: unknown; }
 /** Async option loader for enum/lookup filters (server-side autocomplete). */
-export type FilterOptionsLoader = (query: string) => Promise<FilterOptionItem[]>;
+export type FilterOptionsLoader = (query: string, request?: {
+    /** Aborted on superseding input and on disposal. */
+    signal: AbortSignal;
+    /** Number of matches already read for this query. */
+    offset: number;
+    /** A paged picker supplies this callback. Call it when another page is available. */
+    more?: () => void;
+}) => Promise<FilterOptionItem[]>;
 
 // ─── Column Definition (user-facing) ─────────────────────────
 
@@ -26,11 +33,11 @@ export interface ColumnDef<T = unknown> {
 
     // Sizing
     /**
-     * Fixed width in px. A `number`, `currency` or `date` column grows past it to its widest value,
+     * A pixel basis, `content` to fit the visible values, or a weight (`*`, `2*`) to divide the remaining space. A `number`, `currency` or `date` column grows past it to its widest value,
      * which is never cut; a text column cuts what does not fit with an ellipsis.
      */
-    width?: number;
-    /** Minimum width in px. Default: 50. */
+    width?: number | 'content' | '*' | `${number}*`;
+    /** Minimum width in px. Defaults depend on type and sortability. */
     minWidth?: number;
     /** Maximum width in px. Default: Infinity. */
     maxWidth?: number;
@@ -351,8 +358,10 @@ export interface ResolvedColumn<T = unknown> {
     type: ColumnType;
     /** Current width in px (signal-backed in composable). */
     width: number;
-    /** Effective min width. */
+    /** Effective minimum, including the measured content of automatic columns. */
     minWidth: number;
+    /** Minimum for manual resizing, before automatic text measurement. */
+    resizeMinWidth?: number;
     /** Effective max width. */
     maxWidth: number;
     /** Text alignment. */

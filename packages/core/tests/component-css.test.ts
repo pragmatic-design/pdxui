@@ -76,10 +76,41 @@ describe('no component stylesheet is left with nobody to carry it', () => {
      * in `@pdxui/design/components` and reachable from no module, which is dead weight for the
      * app that takes the whole set and nothing at all for the app that does not.
      */
-    it('every layered entry is imported by some component', () => {
-        const sources = uiDirs.map(sourceOf).join('\n');
-        const orphans = owned.filter(name => !sources.includes(`@pdxui/design/components/${name}.css'`));
-        expect(orphans, 'these stylesheets are reachable from no component').toEqual([]);
+    function rendersChild(parent: string, name: string) {
+        return new RegExp('<pdx-' + name + '(?=[\\s/>])').test(parent);
+    }
+
+    it('follows a bare, multiline or self-closing child and excludes longer tag names', () => {
+        for (const tag of ['<pdx-tools>', '<pdx-tools\n x>', '<pdx-tools/>']) expect(rendersChild(tag, 'tools')).toBe(true);
+        expect(rendersChild('<pdx-tools-panel a>', 'tools')).toBe(false);
+    });
+
+    it('every layered entry is imported by a component or its public feature module', () => {
+        // A public component can load its own child on demand (Kanban's toolbar).
+        // Follow a literal local import only when the parent renders that child.
+        const sources = uiDirs.flatMap(dir => {
+            const parent = sourceOf(dir);
+            const children = [...parent.matchAll(/import\(['"]\.\/([\w-]+)\.pdx['"]\)/g)]
+                .filter(([, name]) => rendersChild(parent, name))
+                .map(([, name]) => readFileSync(join(UI_SRC, dir, name + '.pdx'), 'utf8'));
+            return [parent, ...children];
+        }).join('\n');
+        // An opt-in feature such as time-picker/dial owns its sheet separately.
+        // Check the public feature path and its direct stylesheet import. For example,
+        // context-menu/radial.ts loads context-radial.css, not radial.css.
+        const ui = JSON.parse(readFileSync(join(UI_SRC, '..', 'package.json'), 'utf-8')) as {
+            exports: Record<string, string | Record<string, string>>;
+        };
+        const orphans = owned.filter(name => {
+            const sheet = `@pdxui/design/components/${name}.css'`;
+            if (sources.includes(sheet)) return false;
+            return !Object.entries(ui.exports).some(([path, entry]) => {
+                if (path.includes('*') || typeof entry === 'string' || !entry.import || !entry.development?.endsWith('.ts')) return false;
+                if (entry.development !== './src/' + path.slice(2) + '.ts' && !entry.development.endsWith('/' + name + '.ts')) return false;
+                return readFileSync(join(UI_SRC, '..', entry.development), 'utf-8').includes(`import '${sheet}`);
+            });
+        });
+        expect(orphans, 'these stylesheets are unreachable from the public UI').toEqual([]);
     });
 
     /**
@@ -98,9 +129,12 @@ describe('no component stylesheet is left with nobody to carry it', () => {
      * whose styles do not travel fails a min-height or a radius there, loudly.
      */
     it('the components with no stylesheet of their own say where theirs comes from', () => {
-        // pdx-form-field draws its warning with form.css's .pdx-field-warning, and its control's border
-        // with the rule for a field in warning: on a page holding fields and no form, neither showed (#293).
-        for (const dir of ['field-group', 'field-list', 'form-actions', 'form-field', 'form-section', 'form-template']) {
+        // A field or checkbox without a surrounding form still needs the warning style (#293).
+        for (const dir of ['form-field', 'checkbox']) {
+            expect(sourceOf(dir)).toContain("@pdxui/design/components/form-field.css'");
+        }
+        expect(readFileSync(join(DESIGN, 'src/components/form.css'), 'utf8')).toContain('@import "./form-field.css"');
+        for (const dir of ['field-group', 'field-list', 'form-actions', 'form-section', 'form-template']) {
             expect(sourceOf(dir), `pdx-${dir}'s classes are written in form.css and it does not import it`)
                 .toContain(`@pdxui/design/components/form.css'`);
         }
@@ -237,7 +271,7 @@ describe('the package can be asked for each of them', () => {
 
     // #1564: each surface is an entry, as the components are, and lands where base.css puts it.
     it('every surface has an exports sub-path, landing in the surfaces layer', () => {
-        expect(surfaces, 'no layered surface entries — run scripts/gen-layered-entries.mjs').toEqual(['base', 'buttons', 'forms', 'inputs', 'slider']);
+        expect(surfaces, 'no layered surface entries — run scripts/gen-layered-entries.mjs').toEqual(['base', 'buttons', 'choices', 'fields', 'forms', 'inputs', 'slider']);
         expect(surfaces.filter(n => !(`./surfaces/${n}` in pkg.exports)), 'these surfaces have no sub-path').toEqual([]);
         expect(surfaces.filter(n => JSON.stringify(pkg.exports[`./surfaces/${n}.css`]) !== JSON.stringify(pkg.exports[`./surfaces/${n}`])),
             'these surfaces have no .css sub-path, or one that lands elsewhere').toEqual([]);
@@ -289,6 +323,18 @@ describe('the package can be asked for each of them', () => {
             './reset.css', './tokens.css', './preferences.css', './layout.css', './typography.css',
             './media.css', './adaptive.css', './composition.css', './print.css',
         ]);
+    });
+
+    it('the aggregate import includes every component stylesheet exactly once', () => {
+        // form.css itself imports form-field.css. Count nested imports too.
+        const collected = importsOf('components/_all.css');
+        const visited = new Set<string>();
+        for (const path of collected) {
+            if (visited.has(path)) continue;
+            visited.add(path);
+            collected.push(...importsOf('components/' + path));
+        }
+        expect(collected.sort()).toEqual(owned.map(name => './' + name + '.css').sort());
     });
 
     it('native.css is every sheet of the CSS-only tier, and pragmatic-design.css still carries all of it', () => {

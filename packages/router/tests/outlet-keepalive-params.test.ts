@@ -125,14 +125,86 @@ describe('a param change on the same route', () => {
 
 describe('swipe back', () => {
     const swipe = (dx: number, dy = 0, holdMs = 0) => {
-        outlet.dispatchEvent(new PointerEvent('pointerdown', { clientX: 100, clientY: 100 }));
+        outlet.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', clientX: 100, clientY: 100 }));
         const fire = () => outlet.dispatchEvent(
-            new PointerEvent('pointerup', { clientX: 100 + dx, clientY: 100 + dy }),
+            new PointerEvent('pointerup', { pointerType: 'touch', clientX: 100 + dx, clientY: 100 + dy }),
         );
         if (holdMs) return new Promise((r) => setTimeout(() => { fire(); r(null); }, holdMs));
         fire();
         return Promise.resolve(null);
     };
+
+    it('ignores a claimed release, a cancelled pointer and a second finger', () => {
+        const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+        const send = (type: string, pointerId = 1, claimed = false) => {
+            const event = new PointerEvent(type, { pointerId, pointerType: 'touch', cancelable: true, clientX: type === 'pointerup' ? 120 : 0 });
+            if (claimed) event.preventDefault();
+            outlet.dispatchEvent(event);
+        };
+        try {
+            send('pointerdown');
+            send('pointerup', 1, true);
+            send('pointerdown');
+            send('pointerup', 2);
+            send('pointercancel');
+            send('pointerup');
+            expect(back).not.toHaveBeenCalled();
+        } finally {
+            back.mockRestore();
+        }
+    });
+
+    it('keeps mouse and pen drags, and touches in a grid, on the current page', () => {
+        const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+        const grid = document.createElement('div');
+        grid.setAttribute('role', 'grid');
+        const cell = grid.appendChild(document.createElement('button'));
+        outlet.appendChild(grid);
+        try {
+            for (const pointerType of ['mouse', 'pen', 'touch']) {
+                const target = pointerType === 'touch' ? cell : outlet;
+                target.dispatchEvent(new PointerEvent('pointerdown', { pointerType, bubbles: true, clientX: 20 }));
+                outlet.dispatchEvent(new PointerEvent('pointerup', { pointerType, clientX: 170 }));
+            }
+            expect(back).not.toHaveBeenCalled();
+        } finally {
+            grid.remove();
+            back.mockRestore();
+        }
+    });
+
+    it.each(['pointerup', 'pointercancel', 'lostpointercapture', 'blur'])(
+        'recovers from %s outside a removed swipe target', async type => {
+            const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+            try {
+                const child = outlet.appendChild(document.createElement('span'));
+                child.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 7, pointerType: 'touch' }));
+                child.remove();
+                if (type === 'blur') window.dispatchEvent(new Event('blur'));
+                else document.body.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 7, clientX: 180 }));
+                expect(back).not.toHaveBeenCalled();
+                await swipe(120);
+                expect(back).toHaveBeenCalledOnce();
+            } finally {
+                back.mockRestore();
+            }
+        });
+
+    it.each(['pointerup', 'pointercancel', 'lostpointercapture'])('a nested control stops %s without losing the next swipe', async type => {
+        const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+        const child = outlet.appendChild(document.createElement('button'));
+        try {
+            child.addEventListener(type, event => event.stopPropagation());
+            child.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 7, pointerType: 'touch' }));
+            child.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 7, clientX: 180 }));
+            expect(back).not.toHaveBeenCalled();
+            await swipe(120);
+            expect(back).toHaveBeenCalledOnce();
+        } finally {
+            child.remove();
+            back.mockRestore();
+        }
+    });
 
     it('a fast rightward swipe goes back in history', async () => {
         const back = vi.spyOn(history, 'back').mockImplementation(() => {});

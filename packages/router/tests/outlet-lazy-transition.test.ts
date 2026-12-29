@@ -120,6 +120,7 @@ describe('a lazy page', () => {
         const alert = outlet.querySelector('[role="alert"]');
         expect(alert, 'a failed import left "Loading..." on screen forever').not.toBeNull();
         expect(alert!.textContent).toContain('Failed to load page');
+        expect(alert!.getAttribute('tabindex')).toBe('-1');
         expect(err.mock.calls.some((c) => String(c[0]).includes('Lazy load failed')),
             'the failure never reached the console').toBe(true);
         err.mockRestore();

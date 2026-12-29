@@ -1,12 +1,46 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { effect } from '../src/reactivity/signal';
 import { html } from '../src/renderer/template';
-import { setPermissions, hasPermission, requirePermission } from '../src/component/permissions';
+import { renderToString } from '../src/server';
+import { createPermissions, setPermissions, hasPermission, requirePermission } from '../src/component/permissions';
 
 describe('permissions', () => {
     beforeEach(() => {
         document.body.innerHTML = '';
         setPermissions(() => false); // reset
+    });
+
+    it('isolates request permissions from global grants, including after revocation', async () => {
+        setPermissions(['write']);
+        async function preview(grants: string[], enabled: boolean) {
+            const scope = createPermissions(grants);
+            const canWrite = scope.hasPermission('write');
+            const render = () => renderToString(() => enabled && canWrite() ? 'editor' : 'reader');
+            await Promise.resolve();
+            const first = render();
+            scope.setPermissions([]);
+            return [first, render()];
+        }
+        expect(await Promise.all([preview([], true), preview(['write'], false), preview(['write'], true)]))
+            .toEqual([['reader', 'reader'], ['reader', 'reader'], ['editor', 'reader']]);
+        expect(hasPermission('write')()).toBe(true);
+    });
+
+    it('isolates overlapping request grants and revokes an existing view without changing the app', async () => {
+        setPermissions(['app']);
+        const a = createPermissions(['write']);
+        const b = createPermissions();
+        const writeA = a.hasPermission('write');
+        const writeB = b.hasPermission('write');
+        expect([writeA(), writeB()]).toEqual([true, false]);
+        await Promise.all([
+            Promise.resolve().then(() => a.setPermissions([])),
+            Promise.resolve().then(() => b.setPermissions(permission => permission === 'write')),
+        ]);
+        expect([writeA(), writeB()]).toEqual([false, true]);
+        expect(hasPermission('app')()).toBe(true);
+        expect(hasPermission('write')()).toBe(false);
+        expect(a.hasPermission('app')()).toBe(false);
     });
 
     describe('setPermissions + hasPermission', () => {

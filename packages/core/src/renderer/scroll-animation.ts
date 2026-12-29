@@ -35,6 +35,17 @@ export interface ScrollAnimationReturn {
 
 // ─── useScrollAnimation ───────────────────────────────────────
 
+// An observer may still be held by the document after disconnect(), with
+// entries already queued. Drop the whole view closure, including its target.
+function watchVisibility(target: Element, options: IntersectionObserverInit, notify: IntersectionObserverCallback | null): Dispose {
+    const observer = new IntersectionObserver(entries => notify?.(entries, observer), options);
+    observer.observe(target);
+    return () => {
+        notify = null;
+        observer.disconnect();
+    };
+}
+
 /**
  * Reveal-on-scroll: toggles a class when an element enters the viewport, and reports the
  * intersection ratio.
@@ -59,7 +70,6 @@ export function useScrollAnimation(
     const _ratio = signal(0);
     const _hasTriggered = signal(false);
 
-    let observer: IntersectionObserver | null = null;
     let cleanupEffect: Dispose | null = null;
 
     if (isBrowser) {
@@ -70,8 +80,8 @@ export function useScrollAnimation(
             // Start with out-view class
             target.classList.add(outViewClass);
 
-            observer = new IntersectionObserver(
-                (entries) => {
+            return watchVisibility(target, { threshold, rootMargin },
+                (entries, observer) => {
                     for (const entry of entries) {
                         const inView = entry.isIntersecting;
                         _isInView.set(inView);
@@ -83,7 +93,7 @@ export function useScrollAnimation(
                             target.classList.remove(outViewClass);
 
                             if (once) {
-                                observer?.unobserve(target);
+                                observer.unobserve(target);
                             }
                         } else if (!once || !_hasTriggered.peek()) {
                             target.classList.remove(inViewClass);
@@ -91,15 +101,7 @@ export function useScrollAnimation(
                         }
                     }
                 },
-                { threshold, rootMargin },
             );
-
-            observer.observe(target);
-
-            return () => {
-                observer?.disconnect();
-                observer = null;
-            };
         });
     }
 
@@ -107,10 +109,7 @@ export function useScrollAnimation(
         isInView: _isInView as ReadonlySignal<boolean>,
         ratio: _ratio as ReadonlySignal<number>,
         hasTriggered: _hasTriggered as ReadonlySignal<boolean>,
-        dispose: () => {
-            cleanupEffect?.();
-            observer?.disconnect();
-        },
+        dispose: () => cleanupEffect?.(),
     };
 }
 

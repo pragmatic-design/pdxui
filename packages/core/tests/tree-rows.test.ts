@@ -25,6 +25,24 @@ const flat: Row[] = [
 const names = (rows: { row: Row }[]) => rows.map((r) => r.row.name);
 
 describe('flattenTree (#1670)', () => {
+    it('reports the full retained tree, including collapsed and lazy parents, while projecting the window', () => {
+        const summaries: [number, unknown[]][] = [];
+        const view = {
+            idField: 'id', parentField: 'parent', expanded: new Set<number>(),
+            loadedChildren: new Map([[4, [{ id: 8, name: 'more', more: true }]]]),
+            hasChildrenField: 'more',
+            onSummary: (count: number, parents: unknown[]) => summaries.push([count, parents]),
+        };
+        expect(names(flattenTree(flat, view))).toEqual(['src', 'README']);
+        expect(summaries).toEqual([[7, [1, 4, 8]]]);
+        expect(names(flattenTree(flat, {
+            ...view, filter: [{ field: 'name', operator: 'contains', value: 'cafe' }],
+        }))).toEqual(['src', 'lib', 'cafe.ts']);
+        expect(summaries[1]).toEqual([3, [1, 4]]);
+        flattenTree<Row>([], view);
+        expect(summaries[2]).toEqual([0, []]);
+    });
+
     it('shows only the roots when nothing is expanded', () => {
         const rows = flattenTree(nested, { idField: 'id', childrenField: 'children', expanded: new Set() });
         expect(names(rows)).toEqual(['src', 'README']);

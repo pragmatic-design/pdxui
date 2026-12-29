@@ -10,7 +10,7 @@
 // Each consumer is built the way an app is: Vite's production build of a module that imports one
 // export, against the packages' built `dist/` (the `import` condition, never `development`), minified,
 // code-split. The number is what a browser fetches before the module runs: the entry chunk and its
-// static imports, gzipped. CSS is not counted.
+// static imports, gzipped. Page budgets also track emitted CSS separately.
 
 import { describe, it, expect } from 'vitest';
 import { build, type Rollup } from 'vite';
@@ -47,7 +47,7 @@ it.each(['development', 'production'] as const)('the root registers both router 
  * gzipped KB of the stylesheets the build emits for it (`cssKb`): a consumer with no dynamic import has
  * only stylesheets its first paint waits for.
  */
-async function initialKb(code: string, mode: 'development' | 'production' = 'production', lazyPage?: string): Promise<{ kb: number; cssKb: number; modules: string[]; text: string; deferred: string }> {
+async function initialKb(code: string, mode: 'development' | 'production' = 'production', lazyPage?: string): Promise<{ kb: number; allJsKb(): number; cssKb: number; initialCssKb: number; initialCss: string; css: string; modules: string[]; deferredModules: string[]; text: string; deferred: string }> {
     const CONSUMER = '\0consumer';
     const result = await build({
         configFile: false,
@@ -87,11 +87,37 @@ async function initialKb(code: string, mode: 'development' | 'production' = 'pro
     const text = [...seen].map((name) => chunks.get(name)!.code).join('\n');
     // Only chunks actually imported by the initial graph count as deferred registrations.
     const lazy = new Set([...seen].flatMap(name => chunks.get(name)!.dynamicImports));
+    const deferredModules = [...lazy].flatMap(name => Object.keys(chunks.get(name)?.modules ?? {}));
     const deferred = [...lazy].map(name => chunks.get(name)?.code).join('\n');
-    const cssBytes = output.output.filter((o): o is Rollup.OutputAsset => o.type === 'asset' && o.fileName.endsWith('.css'))
-        .reduce((sum, a) => sum + gzipSync(a.source, { level: 9 }).length, 0);
-    return { kb: Math.round((bytes / 1024) * 10) / 10, cssKb: Math.round((cssBytes / 1024) * 10) / 10, modules, text, deferred };
+    const sheets = output.output.filter((o): o is Rollup.OutputAsset => o.type === 'asset' && o.fileName.endsWith('.css'));
+    // Vite lists the CSS attached to each chunk. A lazy editor's sheet counts towards
+    // total output, but only static imports contribute to the initial download.
+    const initialSheets = new Set([...seen].flatMap(name => {
+        const chunk = chunks.get(name) as Rollup.OutputChunk & { viteMetadata?: { importedCss: Set<string> } };
+        return [...(chunk.viteMetadata?.importedCss ?? [])];
+    }));
+    let cssBytes = 0, initialBytes = 0;
+    for (const sheet of sheets) {
+        const bytes = gzipSync(sheet.source, { level: 9 }).length;
+        cssBytes += bytes;
+        if (initialSheets.has(sheet.fileName)) initialBytes += bytes;
+    }
+    const initialCssKb = Math.round(initialBytes / 1024 * 10) / 10;
+    const initialCss = sheets.filter(sheet => initialSheets.has(sheet.fileName)).map(sheet => sheet.source).join('\n');
+    const allJsKb = () => [...chunks.values()].reduce((sum, chunk) => sum + gzipSync(chunk.code, { level: 9 }).length, 0) / 1024;
+    return { allJsKb, initialCssKb, initialCss, css: sheets.map(sheet => sheet.source).join('\n'), kb: Math.round((bytes / 1024) * 10) / 10, cssKb: Math.round((cssBytes / 1024) * 10) / 10, modules, deferredModules, text, deferred };
 }
+
+it('a directory leaves KPI comparison on the lazy dashboard', async () => {
+    const result = await initialKb(
+        "import { createHierarchy } from '@pdxui/core'; globalThis.directory = createHierarchy; " +
+        "globalThis.dashboard = () => import('virtual:lazy-page');",
+        'production',
+        "export { compareMetric } from '@pdxui/core';",
+    );
+    expect(result.text).not.toContain('improvement:');
+    expect(result.deferred).toContain('improvement:');
+});
 
 it('a compiled static page leaves the search bindings and reconciliation on the lazy page', async () => {
     const options = { production: true, prefix: 'app' };
@@ -111,7 +137,7 @@ it('a compiled static page leaves the search bindings and reconciliation on the 
     expect(result.text).toContain('app-panel');
     expect(result.text).not.toContain('app-search');
     expect(result.deferred).toContain('app-search');
-    expect(result.kb).toBeLessThanOrEqual(8);
+    expectCost(result.kb, 8, 'result.kb'); // Measured 7.3 KiB.
 }, 120_000);
 
 /**
@@ -242,7 +268,8 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     { name: '@pdxui/framework/core', code: "import { signal } from '@pdxui/framework/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 19.3 (measured here: 19.1, from 13.5; +0.2 for CI): the outlet is in it (#1994), for the
     // root's reason above.
-    { name: '@pdxui/framework/router', code: "import { navigate } from '@pdxui/framework/router'; navigate('/');", ceiling: 19.3 },
+    // 19.4 KiB including release outside a removed swipe target and window blur.
+    { name: '@pdxui/framework/router', code: "import { navigate } from '@pdxui/framework/router'; navigate('/');", ceiling: 19.6 },
     // 328.5: what `/ui` is for, an app that wants every component registered (331.6 before #1207).
     // 330.1 after #1233 (+1.1), for the same core code as the root's above. 330.6 after #1237 (+0.2
     // from 330.4), for the root's reason. 331.1 after #1210's fourth atoms, for the root's reason.
@@ -629,7 +656,28 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // production descriptors omit manifest-only data and list moves stay out of leaf components.
     // Load the list of flag imports on first use (449.1 KiB on a rebuilt dist).
     // Empty event maps cost no bytes in production. Rebuilt UI measures 447.5 KiB.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 448.5 },
+    // node packages/framework/ui-cost.mjs --baseline ../old/packages
+    // Rebuild both trees with the same toolchain. 447.5 KiB above is historical.
+    // 51a0761d5 measures 459,055 B (448.3 KiB) here. Holding its registration
+    // list fixed, the following cumulative replacements add 9,713 B gzip.
+    //   Runtime, signals and lifecycle                         +1,763
+    //   Shared controls, icons, flags and number input         +2,484
+    //   Grid sizing, editing and shared filters                +1,131
+    //   Forms, validation, loading and submission              +1,035
+    //   Scheduler resources and Kanban column controls         +2,189
+    //   File, upload, document, image and text tools           +1,825
+    //   Remaining controls, navigation and sources               -714
+    // Existing registrations total 468,768 B (457.8 KiB). The 24 new ones
+    // add 123,755 B. Shared imports count with their first group.
+    //   Planning and organisation        +27,322 B = 496,090 B
+    //   Diagrams, workflows, knowledge   +26,373 B = 522,463 B
+    //   Editors, chat and whiteboard     +25,598 B = 548,061 B
+    //   Local media                      +10,923 B = 558,984 B
+    //   Sharing, codes, map, gradient,
+    //   captcha                          +18,402 B = 577,386 B
+    //   Pivot Grid                       +15,137 B = 592,523 B (578.6 KiB)
+    // Applications importing one widget pay its separate entry cost below.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 578.8 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
@@ -682,6 +730,17 @@ const CSS_FORM_PAGE = 22.5;
 /** How far under its ceiling a measurement may sit before the ceiling must come down. */
 const SLACK_KB = 2;
 
+// Keep the same two-sided ratchet on each optional entry as on complete apps.
+// PDX_ENTRY_MEASURE=1 emits the test name and metric for a reproducible cost inventory.
+function expectCost(actual: number, ceiling: number, metric: string) {
+    if (process.env.PDX_ENTRY_MEASURE === '1') {
+        console.log('[entry-measure]', expect.getState().currentTestName, metric, actual, ceiling);
+    }
+    expect(actual, metric).toBeLessThanOrEqual(ceiling);
+    // Compare the upper bound directly. 33.2 - 31.2 rounds above 2 in binary.
+    expect(ceiling, metric + ' has stale headroom').toBeLessThanOrEqual(actual + SLACK_KB);
+}
+
 describe('what each public entry costs an app', () => {
     const measured = new Map<string, number>();
     const texts = new Map<string, string>();
@@ -690,8 +749,15 @@ describe('what each public entry costs an app', () => {
         if (!measured.has(name)) {
             const consumer = CONSUMERS.find((c) => c.name === name)!;
             const { kb, modules, text, deferred } = await initialKb(consumer.code);
-            if (name === '@pdxui/framework/ui') deferredUI = deferred;
+            if (name === '@pdxui/framework/ui') {
+                deferredUI = deferred;
+                // The component supplies its own handle. The headless sheet is opt-in.
+                expect(text).not.toContain('data-pdx-bottomsheet');
+                expect(text).not.toContain('pdx:idle');
+            }
             texts.set(name, text);
+            expect(text, name).not.toContain('new Audio(');
+            expect(modules.some(m => m.endsWith('/motion.es.js')), name).toBe(false);
             // The resolver reached the built packages, not their TypeScript sources.
             expect(modules.filter((m) => /[\\/]packages[\\/][^\\/]+[\\/]src[\\/]/.test(m)), `${name} was built from src/, not dist/`).toEqual([]);
             // And the consumer survived the build: a call whose result nothing reads is dropped from a
@@ -702,6 +768,743 @@ describe('what each public entry costs an app', () => {
         }
         return measured.get(name)!;
     };
+
+    it('a signal-only app leaves the service implementations out of its entry', async () => {
+        const { text, kb } = await initialKb("import { signal } from '@pdxui/core'; globalThis.out = signal(0);");
+        console.log('[entry-cost] signal alone', kb, 'KiB gzip');
+        for (const marker of ['context-request', 'new Audio(', 'ActionDisabledError', 'data-pdx-portal', 'aria-modal=true', 'pointercancel', 'data-pdx-bottomsheet', 'pdx:idle', 'navigator.onLine', 'Invalid initial feed revision', 'pdx-offline:', 'pdx-store', 'getRefreshToken', 'proposal:', 'advance(', 'Intl.RelativeTimeFormat', 'Device is offline', 'Invalid transfer bounds', 'If-Range', 'beforeunload', 'validateFields', 'sessionStorage', 'Clipboard unavailable', 'maxVisible', 'min-width: 640px']) {
+            expect(text).not.toContain(marker);
+        }
+        expect(registered(text)).toHaveLength(0);
+    });
+
+    it.each([
+        ['context', 'context, provide, inject', 'context-request'],
+        ['commands', 'mutation, createPermissions, matchesPrimaryShortcut', 'ActionDisabledError'],
+        ['session', 'createAuthStore, refreshAuthSession', 'getRefreshToken'],
+        ['document formatting', 'createFormatter', 'Intl.RelativeTimeFormat'],
+        ['civil date input', 'dateInputFormat', 'gregory'],
+        ['numeric input', 'numberInputFormat', 'currency'],
+        ['application theme', 'setTheme, setScheme, currentTheme', 'pdx-theme'],
+        ['tour', 'createTour', 'advance('],
+        ['assistant', 'createAssistant', 'proposal:'],
+        ['local state', 'store', 'pdx-store'],
+        ['shared search', 'createCache, useQuery', 'visibilitychange'],
+        ['optimistic edits', 'mutation', 'ActionDisabledError'],
+        ['history', 'createHistory', 'canUndo'],
+        ['task scheduling', 'scheduleTasks', 'Unknown prerequisite'],
+        ['task editor', 'createTaskPlan', 'Cannot start'],
+        ['gestures', 'onSwipe, onLongpress, onPinch', 'pointercancel'],
+        ['sheet adapter', 'createBottomSheet', 'data-pdx-bottomsheet'],
+        ['network', 'useOnline', 'onLine'],
+        ['live revisions', 'createRevisionFeed', 'Invalid initial feed revision'],
+        ['chunk transfer', 'createChunkTransfer', 'Invalid transfer bounds'],
+        ['range download', 'readByteRange', 'If-Range'],
+        ['outbox', 'createOutbox', 'pdx-offline:'],
+        ['offline queue', 'offlineMiddleware', 'pdx-offline:'],
+        ['storage', 'useStorage', 'sessionStorage'],
+        ['form services', 'createDraftSaver, validateFormGroup, formIssues, guardUnsavedWork', 'beforeunload'],
+        ['single clipboard write', 'writeClipboard', 'Clipboard unavailable'],
+        ['clipboard', 'useClipboard', 'Clipboard unavailable'],
+        ['idle', 'useIdle', 'pdx:idle'],
+        ['viewport', 'viewport, responsive', 'min-width: 640px'],
+        ['focus', 'focusTrap, focusGroup', 'aria-hidden'],
+        ['notification', 'createToastQueue', 'maxVisible'],
+        ['lifecycle', 'collectDisposers, onDispose, createPortal', 'data-pdx-portal'],
+    ])('%s works without pulling in UI or audio', async (name, imports, marker) => {
+        const { kb, text } = await initialKb(`import { ${imports} } from '@pdxui/core'; globalThis.out = [${imports}];`);
+        console.log('[entry-cost]', name, kb, 'KiB gzip');
+        expect(text).toContain(marker);
+        expect(text).not.toContain('new Audio(');
+        expect(registered(text)).toHaveLength(0);
+    });
+
+    it('keeps the optional spotlight out of headless tours', async () => {
+        const tour = await initialKb("import { createTour } from '@pdxui/core'; globalThis.guide = createTour;");
+        const light = await initialKb("import { createSpotlight } from '@pdxui/core'; globalThis.light = createSpotlight;");
+        expect(tour.text).not.toContain('data-pdx-spotlight');
+        expect(light.text).toContain('data-pdx-spotlight');
+        expect(light.text).not.toContain('advance(');
+        expect(registered(light.text)).toHaveLength(0);
+        expect(light.deferredModules).toHaveLength(0);
+        expect(light.cssKb).toBe(0);
+        expectCost(light.kb, 4.2, 'light.kb'); // Measured 4.1 KiB.
+        console.log('[entry-cost] spotlight', light.kb, 'KiB JS');
+    });
+
+    it('only pays for HTTP and event parsing when an assistant requests it', async () => {
+        const local = await initialKb("import { createAssistant } from '@pdxui/core'; globalThis.tools = { createAssistant };");
+        const remote = await initialKb("import { createAssistant, assistantStream } from '@pdxui/core'; globalThis.tools = { createAssistant, assistantStream };");
+        expect(local.text).not.toContain('text/event-stream');
+        expect(remote.text).toContain('text/event-stream');
+        expect(remote.text).toContain('Incomplete assistant event stream');
+        expectCost(local.kb, 2.1, 'local.kb'); // Measured 2 KiB.
+        expectCost(remote.kb, 3.1, 'remote.kb'); // Measured 3 KiB.
+        for (const entry of [local, remote]) {
+            expect(registered(entry.text)).toHaveLength(0);
+            expect(entry.deferredModules).toHaveLength(0);
+            expect(entry.cssKb).toBe(0);
+        }
+    });
+
+    it('keeps civil dates and local numbers independently importable', async () => {
+        const dates = await initialKb("import { dateInputFormat } from '@pdxui/core'; globalThis.date = dateInputFormat;");
+        const numbers = await initialKb("import { numberInputFormat } from '@pdxui/core'; globalThis.num = numberInputFormat;");
+        expectCost(dates.kb, 3.1, 'dates.kb'); // Measured 3 KiB.
+        expectCost(numbers.kb, 3.2, 'numbers.kb'); // Measured 3.1 KiB.
+        expect(dates.text).not.toContain('Intl.NumberFormat');
+        expect(numbers.text).not.toContain('Intl.DateTimeFormat');
+        for (const entry of [dates, numbers]) {
+            expect(entry.deferredModules).toHaveLength(0);
+            expect(entry.cssKb).toBe(0);
+        }
+    });
+
+    it('omits a disabled edition but preserves a report behind a runtime flag', async () => {
+        const buildReport = (flag: string) => initialKb(
+            `globalThis.openReport = () => ${flag} && import('virtual:lazy-page')`, 'production',
+            "export const title = 'PDX report preview';",
+        );
+        const disabled = await buildReport('false');
+        const rollout = await buildReport('globalThis.preview');
+        expect(disabled.deferredModules).toHaveLength(0);
+        expect(disabled.text + disabled.deferred).not.toContain('PDX report preview');
+        expect(rollout.text).not.toContain('PDX report preview');
+        expect(rollout.deferred).toContain('PDX report preview');
+    });
+
+    it('parallax shares scroll tracking without adding code to ordinary motion', async () => {
+        const { kb, text, cssKb, deferredModules } = await initialKb("import { parallax } from '@pdxui/core/motion'; globalThis.layer = parallax;");
+        console.log('[entry-cost] parallax', kb, 'KiB gzip');
+        expect(text).toContain('ViewTimeline');
+        expect(text).toContain('prefers-reduced-motion');
+        expect(registered(text)).toHaveLength(0);
+        expect(cssKb).toBe(0);
+        expect(deferredModules).toHaveLength(0);
+        expect(kb).toBeLessThan(2);
+    });
+
+    it('a motion attachment does not register UI or pull in other application services', async () => {
+        const { kb, text, modules } = await initialKb("import { motion } from '@pdxui/core/motion'; globalThis.out = motion;");
+        console.log('[entry-cost] motion attachment', kb, 'KiB gzip');
+        expect(modules.some(m => m.endsWith('/motion.es.js'))).toBe(true);
+        expect(text).toContain('prefers-reduced-motion');
+        expect(registered(text)).toHaveLength(0);
+        expect(kb).toBeLessThan(1);
+        expect(text).not.toContain('Invalid motion timing');
+        expect(text).not.toContain('ViewTimeline');
+    });
+
+    it('a motion sequence uses native playback without loading components or a frame loop', async () => {
+        const { kb, text } = await initialKb("import { animateSequence } from '@pdxui/core/motion'; globalThis.out = animateSequence;");
+        console.log('[entry-cost] motion sequence', kb, 'KiB gzip');
+        expect(text).toContain('Invalid motion timing');
+        expect(text).not.toContain('requestAnimationFrame');
+        expect(registered(text)).toHaveLength(0);
+    });
+
+    it('keeps gesture listeners out of SVG viewing and all drawing tools out of coordinate conversion', async () => {
+        const consume = (names: string) => initialKb("import {" + names + "} from '@pdxui/ui/drawing'; globalThis.out = {" + names + "};");
+        const point = await consume('documentPoint');
+        const view = await consume('drawSvg');
+        const canvas = await consume('drawCanvas');
+        const canvasEdit = await consume('drawCanvas,attachCanvasDrag');
+        const edit = await consume('drawSvg,attachDrawingDrag');
+        const imports = (modules: string[]) => modules.filter(m => m.includes('/drawing/')).map(m => m.split('/').pop()).sort();
+        expect(imports(point.modules)).toEqual(['geometry.js']);
+        expect(imports(view.modules)).toEqual(['scene.js', 'svg.js']);
+        expect(imports(edit.modules)).toEqual(['drag.js', 'scene.js', 'svg-point.js', 'svg.js']);
+        expect(imports(canvas.modules)).toEqual(['canvas.js', 'scene.js']);
+        expect(imports(canvasEdit.modules)).toEqual(['canvas.js', 'drag.js', 'scene.js']);
+        expect(canvas.text).not.toContain('pointerdown');
+        expect(canvasEdit.text).toContain('pointerdown');
+        expect([canvas.cssKb, canvasEdit.cssKb]).toEqual([0, 0]);
+        console.log('[entry-cost] drawing canvas, interactive canvas (KiB gzip)', canvas.kb, canvasEdit.kb);
+        expectCost(canvas.kb, 2.5, 'canvas.kb'); // Measured 2.3 KiB.
+        expectCost(canvasEdit.kb, 3.3, 'canvasEdit.kb'); // Measured 3.2 KiB.
+        expect(view.text).not.toContain('pointerdown');
+        expect(edit.text).toContain('pointerdown');
+        expect([point.cssKb, view.cssKb, edit.cssKb]).toEqual([0, 0, 0]);
+        console.log('[entry-cost] drawing coordinates, SVG, interactive SVG (KiB gzip)', point.kb, view.kb, edit.kb);
+        expectCost(point.kb, 0.3, 'point.kb'); // Measured 0.2 KiB.
+        // SVG now draws orthogonal links during drag and resize. Canvas keeps its previous limits.
+        expectCost(view.kb, 1.6, 'view.kb'); // Measured 1.6 KiB.
+        expectCost(edit.kb, 2.5, 'edit.kb'); // Measured 2.5 KiB.
+    });
+
+    it('can trace knowledge links without loading a 2D or 3D renderer, styles or elements', async () => {
+        const model = await initialKb("import { createKnowledgeGraph } from '@pdxui/ui/knowledge-graph/model'; globalThis.graph = createKnowledgeGraph;");
+        const bound = await initialKb("import { createKnowledgeGraph, bindKnowledgeSources } from '@pdxui/ui/knowledge-graph/model'; globalThis.graph = [createKnowledgeGraph, bindKnowledgeSources];");
+        for (const entry of [model, bound]) {
+            const ui = entry.modules.filter(m => m.includes('/ui/dist/'));
+            expect(ui.map(m => m.split('/ui/dist/')[1]).sort()).toEqual(['knowledge-graph/model.js', 'knowledge-graph/queries.js']);
+            expect(entry.deferredModules).toHaveLength(0);
+            expect(registered(entry.text)).toEqual([]);
+            expect(entry.cssKb).toBe(0);
+        }
+        expectCost(model.kb, 4.4, 'model.kb'); // Measured 4.3 KiB.
+        expectCost(bound.kb, 4.9, 'bound.kb'); // Measured 4.8 KiB.
+    });
+
+    it('loads the knowledge map on demand without registering editors or a 3D renderer', async () => {
+        const viewer = await initialKb("import '@pdxui/ui/knowledge-graph';");
+        expect(registered(viewer.text)).toEqual(['pdx-knowledge-graph']);
+        expect(registered(viewer.deferred)).toEqual([]);
+        expect(viewer.modules.some(m => m.endsWith('/knowledge-graph/surface.js') || m.includes('/drawing/'))).toBe(false);
+        expect(viewer.deferredModules.some(m => m.endsWith('/knowledge-graph/surface.js'))).toBe(true);
+        const modules = viewer.modules.concat(viewer.deferredModules);
+        expect(modules.some(m => m.includes('/knowledge-graph-3d/') || /\/diagram\/(renderer|board|mermaid|interaction|authoring)\.js$/.test(m))).toBe(false);
+        expect(modules.some(m => m.endsWith('/diagram/component.js') || m.endsWith('/diagram/diagram-strings.js'))).toBe(false);
+        // The shared map accepts an optional projection, without loading its implementation.
+        expectCost(viewer.kb, 23.1, 'viewer.kb'); // Measured 23 KiB.
+        expectCost(viewer.cssKb, 1.6, 'viewer.cssKb'); // Measured 1.6 KiB.
+        expectCost(viewer.allJsKb(), 29.5, 'viewer.allJsKb()'); // Measured 29.316 KiB.
+    });
+
+    it('compares lines and indexes review rows independently of the diff viewer', async () => {
+        const compare = await initialKb("import { compareText } from '@pdxui/ui/diff-viewer/model'; globalThis.compare = compareText;");
+        const view = await initialKb("import { createDiffView, changedParts } from '@pdxui/ui/diff-viewer/model'; globalThis.view = [createDiffView, changedParts];");
+        for (const entry of [compare, view]) {
+            expect(registered(entry.text)).toEqual([]);
+            expect(entry.deferredModules).toHaveLength(0);
+            expect(entry.cssKb).toBe(0);
+        }
+        expect(compare.modules.some(m => m.endsWith('/diff-viewer/view.js'))).toBe(false);
+        expect(view.modules.some(m => m.endsWith('/diff-viewer/compare.js'))).toBe(false);
+        expectCost(compare.kb, 1.2, 'compare.kb'); // Measured 1.1 KiB.
+        expectCost(view.kb, 1.1, 'view.kb'); // Measured 1 KiB.
+    });
+
+    it('reviews a patch without registering editors or loading additional chunks', async () => {
+        const viewer = await initialKb("import '@pdxui/ui/diff-viewer';");
+        expect(registered(viewer.text)).toEqual(['pdx-diff-viewer']);
+        expect(viewer.deferredModules).toHaveLength(0);
+        expectCost(viewer.kb, 23.4, 'viewer.kb'); // Measured 23.3 KiB.
+        expectCost(viewer.cssKb, 1.6, 'viewer.cssKb'); // Measured 1.5 KiB.
+    });
+
+    it('keeps video decoding and trimming out of File Preview and editing out of the player', async () => {
+        const file = await initialKb("import '@pdxui/ui/file-preview';");
+        const player = await initialKb("import '@pdxui/ui/video-player';");
+        const editor = await initialKb("import '@pdxui/ui/video-editor';");
+        console.log('[entry-cost] video player and editor (JS, CSS KiB gzip)', player.kb, player.cssKb, editor.kb, editor.cssKb);
+        expect(registered(player.text)).toEqual(['pdx-video-player']);
+        expect(registered(editor.text)).toContain('pdx-video-editor');
+        expect(registered(editor.text)).toContain('pdx-video-player');
+        expect(registered(editor.text)).toContain('pdx-slider');
+        expect(file.modules.concat(file.deferredModules).some(id => /[/\\]video-(?:player|editor)[/\\]/.test(id))).toBe(false);
+        const provider = await initialKb("import { youtubePlayer } from '@pdxui/ui/video-player/providers';globalThis.adapter=youtubePlayer;");
+        expectCost(provider.kb, 1.6, 'provider.kb'); // Measured 1.4 KiB.
+        for (const local of [player, editor]) {
+            expect(local.modules.concat(local.deferredModules).some(id => id.endsWith('/video-player/providers.js'))).toBe(false);
+            expect(local.text).not.toContain('youtube.com/iframe_api');
+        }
+        // A consumer can opt into trimming on the same player. Keep both the
+        // controls and their stylesheet in a separate chunk until activated.
+        expect(player.initialCss).not.toContain('pdx-video-editor');
+        expect(player.css).toContain('pdx-video-editor');
+        expect(player.modules.some(m => m.endsWith('/video-editor/pdx-video-editor.js'))).toBe(false);
+        expect(player.deferredModules.some(m => m.endsWith('/video-editor/pdx-video-editor.js'))).toBe(true);
+        expectCost(player.initialCssKb, 1.4, 'player.initialCssKb'); // Measured 1.3 KiB.
+        // Progress keeps remote metadata alive without masking stalled seeks.
+        // 33.317 KiB including the deferred sampler. The initial cap stays fixed.
+        expectCost(player.allJsKb(), 33.4, 'player.allJsKb()'); // Measured 33.317 KiB.
+        expectCost(player.kb, 23.3, 'player.kb'); // Measured 23.2 KiB.
+        expectCost(player.cssKb, 3.9, 'player.cssKb'); // Measured 3.8 KiB.
+        // Filmstrip commands are optional. The decoder and frame sampler must stay deferred.
+        expect(editor.modules.some(id => id.endsWith('/video-editor/filmstrip.js'))).toBe(false);
+        expect(editor.deferredModules.some(id => id.endsWith('/video-editor/filmstrip.js'))).toBe(true);
+        // Transport events let one decoder preview a sequence. The range handles
+        // overlay the filmstrip while frame composition stays in the lazy chunk.
+        // The same controls can drive an existing player and display saved ranges.
+        expectCost(editor.kb, 30.2, 'editor.kb'); // Measured 30.2 KiB.
+        // The button's hit surface (hover lift and pressed scale keep the resting area) adds 0.1.
+        expectCost(editor.cssKb, 3.5, 'editor.cssKb'); // Measured 3.3 KiB, plus CI's margin.
+    });
+
+    it('keeps CAPTCHA and third-party widgets out of a regular form', async () => {
+        const form = await initialKb("import '@pdxui/ui/form';");
+        const field = await initialKb("import '@pdxui/ui/captcha';");
+        const headless = await initialKb("import { createCaptcha } from '@pdxui/core'; globalThis.out = createCaptcha();");
+        console.log('[entry-cost] captcha (JS, CSS, headless JS KiB gzip)', field.kb, field.cssKb, headless.kb);
+        expectCost(field.kb, 12.8, 'field.kb'); // Measured 12.7 KiB.
+        expectCost(field.cssKb, 0.8, 'field.cssKb'); // Measured 0.7 KiB.
+        expectCost(headless.kb, 2.3, 'headless.kb'); // Measured 2.1 KiB.
+        expect(form.modules.concat(form.deferredModules).some(id => /[/\\]captcha(?:[/\\]|\.)/.test(id))).toBe(false);
+        expect(form.css).not.toContain('pdx-captcha');
+        expect(registered(field.text)).toEqual(['pdx-captcha']);
+        expect(field.deferredModules).toHaveLength(0);
+        expect(registered(headless.text)).toEqual([]);
+        expect(headless.cssKb).toBe(0);
+        for (const entry of [field, headless]) {
+            expect(entry.text).not.toMatch(/challenges\.cloudflare\.com|recaptcha\.net|hcaptcha\.com/);
+        }
+    });
+
+    it('keeps gradients out of the color picker and shares its popup in the gradient editor', async () => {
+        const color = await initialKb("import '@pdxui/ui/color-picker';");
+        const gradient = await initialKb("import '@pdxui/ui/color-gradient';");
+        console.log('[entry-cost] color picker / gradient (JS, CSS KiB gzip)', color.kb, color.cssKb, gradient.kb, gradient.cssKb);
+        expectCost(color.kb, 22.2, 'color.kb'); // Measured 22 KiB.
+        expectCost(color.cssKb, 4.6, 'color.cssKb'); // Measured 4.5 KiB.
+        expectCost(gradient.kb, 25.7, 'gradient.kb'); // Measured 25.5 KiB.
+        expectCost(gradient.cssKb, 5.5, 'gradient.cssKb'); // Measured 5.3 KiB.
+        expect(registered(color.text)).toEqual(['pdx-color-picker']);
+        expect(color.modules.concat(color.deferredModules).some(id => id.includes('/color-gradient/'))).toBe(false);
+        expect(color.css).not.toContain('pdx-color-gradient');
+        expect(registered(gradient.text).sort()).toEqual(['pdx-color-gradient', 'pdx-color-picker']);
+        expect(gradient.deferredModules).toHaveLength(0);
+    });
+
+    it('loads tile rendering and geographic calculations only when a map is opened', async () => {
+        const map = await initialKb("import '@pdxui/ui/map';");
+        console.log('[entry-cost] map (KiB gzip) JS/total/CSS', map.kb, map.allJsKb(), map.cssKb);
+        expectCost(map.kb, 16.8, 'map.kb'); // Measured 16.6 KiB.
+        expectCost(map.allJsKb(), 19.7, 'map.allJsKb()'); // Measured 19.643 KiB.
+        expectCost(map.cssKb, 1.3, 'map.cssKb'); // Measured 1.2 KiB.
+        expect(registered(map.text)).toEqual(['pdx-map']);
+        expect(map.text).not.toContain('tile.openstreetmap.org');
+        expect(map.deferred).toContain('tile.openstreetmap.org');
+        for (const name of ['tiles', 'mercator', 'navigation']) {
+            const path = '/map/' + name + '.js';
+            expect(map.modules.some(id => id.endsWith(path)), path).toBe(false);
+            expect(map.deferredModules.some(id => id.endsWith(path)), path).toBe(true);
+        }
+    });
+
+    it('reads photos and video without the generators, a bundled decoder or a network request', async () => {
+        const scan = await initialKb("import '@pdxui/ui/code-scanner';");
+        const reader = await initialKb("import { createCodeReader } from '@pdxui/core'; globalThis.reader = createCodeReader();");
+        console.log('[entry-cost] scanner (KiB gzip) JS/CSS, standalone reader', scan.kb, scan.cssKb, reader.kb);
+        expectCost(scan.kb, 11.9, 'scan.kb'); // Measured 11.8 KiB.
+        expectCost(scan.cssKb, 0.8, 'scan.cssKb'); // Measured 0.7 KiB.
+        expectCost(reader.kb, 2.8, 'reader.kb'); // Measured 2.7 KiB.
+        expect(reader.cssKb).toBe(0);
+        expect(registered(scan.text)).toEqual(['pdx-code-scanner']);
+        expect(registered(reader.text)).toEqual([]);
+        for (const bundle of [scan, reader]) {
+            expect(bundle.deferredModules).toHaveLength(0);
+            expect(bundle.modules.some(m => m.includes('/barcode/') || m.includes('/qr-code/') || m.includes('zxing'))).toBe(false);
+            expect(bundle.text).toContain('getUserMedia');
+            expect(bundle.text).toContain('BarcodeDetector');
+            expect(bundle.text).not.toContain('fetch(');
+        }
+    });
+
+    it('renders QR symbols without the linear encoder, a scanner or a network request', async () => {
+        const qr = await initialKb("import '@pdxui/ui/qr-code';");
+        console.log('[entry-cost] QR symbols (KiB gzip) JS/CSS', qr.kb, qr.cssKb);
+        expectCost(qr.kb, 11.7, 'qr.kb'); // Measured 11.6 KiB.
+        expectCost(qr.cssKb, 0.4, 'qr.cssKb'); // Measured 0.3 KiB.
+        expect(registered(qr.text)).toEqual(['pdx-qr-code']);
+        expect(qr.deferredModules).toHaveLength(0);
+        expect(qr.modules.some(m => m.includes('/barcode/') || m.includes('/code-scanner/'))).toBe(false);
+        expect(qr.text).not.toContain('getUserMedia');
+        expect(qr.text).not.toContain('BarcodeDetector');
+        expect(qr.text).not.toContain('fetch(');
+    });
+
+    it('renders linear labels without a reader, graphics library or another component', async () => {
+        const label = await initialKb("import '@pdxui/ui/barcode';");
+        console.log('[entry-cost] linear labels (KiB gzip) JS/CSS', label.kb, label.cssKb);
+        expectCost(label.kb, 14.2, 'label.kb'); // Measured 14.1 KiB.
+        expectCost(label.cssKb, 0.4, 'label.cssKb'); // Measured 0.3 KiB.
+        expect(registered(label.text)).toEqual(['pdx-barcode']);
+        expect(label.deferredModules).toHaveLength(0);
+        expect(label.text).not.toContain('getUserMedia');
+        expect(label.text).not.toContain('BarcodeDetector');
+        expect(label.modules.some(m => m.includes('/qr-code/'))).toBe(false);
+    });
+
+    it('keeps public sharing independent of other components and link creation independent of browser actions', async () => {
+        const bar = await initialKb("import '@pdxui/ui/share';");
+        const link = await initialKb("import { shareHref } from '@pdxui/core'; globalThis.href = shareHref;");
+        const action = await initialKb("import { shareContent } from '@pdxui/core'; globalThis.send = shareContent;");
+        const profiles = await initialKb("import { socialProfiles } from '@pdxui/ui/share/profiles'; globalThis.profiles = socialProfiles;");
+        console.log('[entry-cost] sharing (KiB gzip) bar JS/CSS, link, action, profiles', bar.kb, bar.cssKb, link.kb, action.kb, profiles.kb);
+        // Includes the article slot, its sticky rail, and thirteen local social destinations.
+        expectCost(bar.kb, 16.8, 'bar.kb'); // Measured 16.8 KiB.
+        // The button's hit surface adds 0.1.
+        expectCost(bar.cssKb, 2.9, 'bar.cssKb'); // Measured 2.7 KiB, plus CI's margin.
+        expect(registered(bar.text)).toEqual(['pdx-share']);
+        expect(bar.deferredModules).toHaveLength(0);
+        expectCost(link.kb, 2.2, 'link.kb'); // Measured 2.2 KiB.
+        expectCost(action.kb, 2, 'action.kb'); // Measured 2 KiB.
+        expectCost(profiles.kb, 2, 'profiles.kb'); // Measured 1.8 KiB.
+        for (const helper of [link, action, profiles]) {
+            expect(registered(helper.text)).toEqual([]);
+            expect(helper.cssKb).toBe(0);
+            expect(helper.deferredModules).toHaveLength(0);
+        }
+        expect(link.text).not.toContain('clipboard');
+        expect(action.text).not.toContain('facebook.com');
+    });
+
+    it('keeps speech optional in Chat and dictation independent of any element or stylesheet', async () => {
+        const button = await initialKb("import '@pdxui/ui/speech-button';");
+        expect(registered(button.text)).toEqual(['pdx-speech-button']);
+        expect(button.deferredModules).toHaveLength(0);
+        expectCost(button.kb, 11.5, 'button.kb'); // Measured 11.4 KiB.
+        expectCost(button.cssKb, 0.7, 'button.cssKb'); // Measured 0.6 KiB.
+        const voice = await initialKb("import { createDictation } from '@pdxui/core'; globalThis.createDictation = createDictation;");
+        expect(registered(voice.text)).toEqual([]);
+        expect(voice.deferredModules).toHaveLength(0);
+        expectCost(voice.kb, 2.3, 'voice.kb'); // Measured 2.2 KiB.
+        expect(voice.cssKb).toBe(0);
+    });
+
+    it('keeps chat history independent of the assistant and the session independent of the element', async () => {
+        const chat = await initialKb("import '@pdxui/ui/chat';");
+        expect(registered(chat.text)).toEqual(['pdx-chat']);
+        expect(chat.modules.some(path => path.endsWith('/chat/session.js'))).toBe(false);
+        expect(chat.modules.some(path => path.includes('/speech-button/'))).toBe(false);
+        expect(chat.deferredModules).toHaveLength(0);
+        // A source's first completed load is the history, so a new conversation's first reply is announced.
+        expectCost(chat.kb, 22.8, 'chat.kb'); // Measured 22.6 KiB, plus CI's margin.
+        expectCost(chat.cssKb, 1.3, 'chat.cssKb'); // Measured 1.3 KiB.
+        const session = await initialKb("import { createChat } from '@pdxui/ui/chat/session'; globalThis.createChat = createChat;");
+        expect(registered(session.text)).toEqual([]);
+        expect(session.modules.some(path => path.endsWith('/chat/pdx-chat.js'))).toBe(false);
+        expectCost(session.kb, 3.2, 'session.kb'); // Measured 3.1 KiB.
+        expect(session.cssKb).toBe(0);
+    });
+
+    it('edits a block document without the element, CSS or command UI', async () => {
+        const doc = await initialKb("import { createBlockDocument } from '@pdxui/ui/block-editor/document'; globalThis.doc = createBlockDocument;");
+        expect(registered(doc.text)).toEqual([]);
+        expect(doc.deferredModules).toHaveLength(0);
+        expect(doc.cssKb).toBe(0);
+        expectCost(doc.kb, 4.6, 'doc.kb'); // Measured 4.5 KiB.
+    });
+
+    it('ships radial menu geometry only to apps that select it', async () => {
+        const base = "import '@pdxui/ui/context-menu';";
+        const list = await initialKb(base);
+        const radial = await initialKb(base + "import { radialMenu } from '@pdxui/ui/context-menu/radial'; globalThis.layout = radialMenu;");
+        const geometry = (path: string) => path.endsWith('/context-menu/radial.js');
+        console.log('[entry-cost] list / radial JS and CSS', list.kb, list.initialCssKb, radial.kb, radial.initialCssKb);
+        expect(registered(radial.text)).toEqual(registered(list.text));
+        expect(list.modules.concat(list.deferredModules).some(geometry)).toBe(false);
+        expect(list.css).not.toContain('data-layout');
+        expect(radial.modules.some(geometry)).toBe(true);
+        expect(radial.initialCss).toContain('data-layout');
+        expectCost(list.kb, 14.5, 'list.kb'); // Measured 14.4 KiB.
+        expectCost(list.initialCssKb, 1.3, 'list.initialCssKb'); // Measured 1.3 KiB.
+        expectCost(radial.kb, 14.9, 'radial.kb'); // Measured 14.8 KiB.
+        expectCost(radial.initialCssKb, 1.6, 'radial.initialCssKb'); // Measured 1.5 KiB.
+    });
+
+    it('keeps the block editor drag and command modules out of the initial graph', async () => {
+        const editor = await initialKb("import '@pdxui/ui/block-editor';");
+        expect(registered(editor.text)).toEqual(['pdx-block-editor']);
+        expect(registered(editor.deferred)).toEqual([]);
+        for (const name of ['drag', 'commands']) {
+            const path = '/block-editor/' + name + '.js';
+            expect(editor.modules.some(m => m.endsWith(path))).toBe(false);
+            expect(editor.deferredModules.some(m => m.endsWith(path))).toBe(true);
+        }
+        expectCost(editor.kb, 30.9, 'editor.kb'); // Measured 30.9 KiB.
+        // Keyboard editing and caret recovery stay eager. Drag and commands stay lazy (32.17 KiB total).
+        expectCost(editor.allJsKb(), 32.3, 'editor.allJsKb()'); // Measured 32.208 KiB.
+        expectCost(editor.cssKb, 1.7, 'editor.cssKb'); // Measured 1.6 KiB.
+    });
+
+    it('can edit a source document or supply a worker without registering the code editor', async () => {
+        const doc = await initialKb("import { createCodeDocument } from '@pdxui/ui/code-editor/document'; globalThis.doc = createCodeDocument;");
+        const worker = await initialKb("import { codeWorker } from '@pdxui/ui/code-editor/worker'; globalThis.analyze = codeWorker;");
+        for (const entry of [doc, worker]) {
+            expect(registered(entry.text)).toEqual([]);
+            expect(entry.deferredModules).toHaveLength(0);
+            expect(entry.cssKb).toBe(0);
+        }
+        expectCost(doc.kb, 4, 'doc.kb'); // Measured 3.8 KiB.
+        expectCost(worker.kb, 0.3, 'worker.kb'); // Measured 0.3 KiB.
+    });
+
+    it('defers the native editor and analysis and never imports the worker factory implicitly', async () => {
+        const editor = await initialKb("import '@pdxui/ui/code-editor';");
+        expect(registered(editor.text)).toEqual(['pdx-code-editor']);
+        expect(registered(editor.deferred)).toEqual([]);
+        for (const name of ['native', 'window', 'analysis', 'color', 'json-color', 'suggest']) {
+            const path = '/code-editor/' + name + '.js';
+            expect(editor.modules.some(m => m.endsWith(path))).toBe(false);
+            expect(editor.deferredModules.some(m => m.endsWith(path))).toBe(true);
+        }
+        expect(editor.modules.concat(editor.deferredModules).some(m => m.endsWith('/code-editor/worker.js'))).toBe(false);
+        // Caret positioning and SQL/Python keywords add 0.6 KiB across optional chunks.
+        expectCost(editor.kb, 21.9, 'editor.kb'); // Measured 21.9 KiB.
+        expectCost(editor.allJsKb(), 27.6, 'editor.allJsKb()'); // Measured 27.498 KiB.
+        expectCost(editor.cssKb, 1.7, 'editor.cssKb'); // Measured 1.6 KiB.
+    });
+
+    it('loads floating controls only when the dialog needs desktop gestures', async () => {
+        const dialog = await initialKb("import '@pdxui/ui/dialog';");
+        expect(registered(dialog.text)).toEqual(['pdx-dialog']);
+        expect(dialog.modules.some(m => m.endsWith('/dialog/dialog-floating.js'))).toBe(false);
+        expect(dialog.deferredModules.some(m => m.endsWith('/dialog/dialog-floating.js'))).toBe(true);
+        expectCost(dialog.kb, 13.2, 'dialog.kb'); // Measured 13.1 KiB.
+        expectCost(dialog.allJsKb(), 19.8, 'dialog.allJsKb()'); // Measured 19.633 KiB.
+        expectCost(dialog.cssKb, 2, 'dialog.cssKb'); // Measured 1.9 KiB.
+    });
+
+    it('keeps spatial rendering and gestures behind the optional scene', async () => {
+        const viewer = await initialKb("import '@pdxui/ui/knowledge-graph-3d';");
+        expect(registered(viewer.text).sort()).toEqual(['pdx-knowledge-graph', 'pdx-knowledge-graph-3d']);
+        expect(registered(viewer.deferred)).toEqual([]);
+        for (const file of ['surface', 'renderer', 'gestures', 'space']) {
+            const path = '/knowledge-graph-3d/' + file + '.js';
+            expect(viewer.modules.some(m => m.endsWith(path))).toBe(false);
+            expect(viewer.deferredModules.some(m => m.endsWith(path))).toBe(true);
+        }
+        expectCost(viewer.kb, 23.8, 'viewer.kb'); // Measured 23.8 KiB.
+        // The button's hit surface adds 0.1.
+        expectCost(viewer.cssKb, 2.2, 'viewer.cssKb'); // Measured 2.0 KiB, plus CI's margin.
+        // Optional scene with point and star markers. The initial renderer budget is unchanged.
+        expectCost(viewer.allJsKb(), 37.1, 'viewer.allJsKb()'); // Measured 37.068 KiB.
+    });
+
+    it('can author and try a workflow without importing the SVG surface or registration code', async () => {
+        const model = await initialKb("import { createWorkflowEditor, renameDiagramLink } from '@pdxui/ui/diagram/authoring'; globalThis.api = { createWorkflowEditor, renameDiagramLink };");
+        expect(model.modules.some(m => m.endsWith('/diagram/authoring.js'))).toBe(true);
+        expect(model.modules.some(m => m.includes('/drawing/') || /\/diagram\/(renderer|view|interaction|board|mermaid|resize|connect)\.js$/.test(m))).toBe(false);
+        expect(model.deferredModules).toHaveLength(0);
+        expect(registered(model.text)).toEqual([]);
+        expect(model.cssKb).toBe(0);
+        // The shared document validates route and stroke, and every viewer preserves both.
+        expectCost(model.kb, 8.4, 'model.kb'); // Measured 8.4 KiB.
+    });
+
+    it('loads diagram tools on editor mount and the practice viewer on request', async () => {
+        const editor = await initialKb("import '@pdxui/ui/workflow-editor';");
+        expect(registered(editor.text)).toEqual(['pdx-workflow-editor']);
+        expect(registered(editor.deferred)).toEqual(['pdx-workflow']);
+        expect(editor.deferredModules.some(m => m.endsWith('/workflow-editor/surface.js'))).toBe(true);
+        expect(editor.modules.some(m => /\/diagram\/(renderer|view|interaction|connect|touch|resize)\.js$/.test(m))).toBe(false);
+        expect(editor.modules.concat(editor.deferredModules).some(m => /\/diagram\/(board|pen|minimap|mermaid)\.js$/.test(m))).toBe(false);
+        // Shared cubic routing adds about 0.1 KiB to the SVG viewer and each diagram consumer.
+        // Unlink ships with the editor. The navigation chevrons ship with the lazy viewer.
+        expectCost(editor.kb, 24.8, 'editor.kb'); // Measured 24.8 KiB.
+        expectCost(editor.initialCssKb, 1.3, 'editor.initialCssKb'); // Measured 1.3 KiB.
+        expectCost(editor.cssKb, 2.5, 'editor.cssKb'); // Measured 2.5 KiB.
+        expectCost(editor.allJsKb(), 39.6, 'editor.allJsKb()'); // Measured 39.59 KiB.
+    });
+
+    it('keeps workflow validation headless and the viewer independent of diagram editing', async () => {
+        const bare = await initialKb("import { compileWorkflow, replayWorkflow } from '@pdxui/ui/diagram/workflow'; globalThis.api = [compileWorkflow, replayWorkflow];");
+        const viewer = await initialKb("import '@pdxui/ui/workflow';");
+        expectCost(bare.kb, 3, 'bare.kb'); // Measured 3 KiB.
+        expect(bare.cssKb).toBe(0);
+        expect(bare.modules.some(m => m.includes('/core/') || m.includes('/drawing/') || m.endsWith('/diagram/view.js'))).toBe(false);
+        expect(registered(viewer.text)).toEqual(['pdx-workflow']);
+        expect(viewer.modules.some(m => m.endsWith('/diagram/view.js'))).toBe(true);
+        for (const entry of [bare, viewer]) {
+            expect(entry.modules.some(m => /\/diagram\/(interaction|editor|authoring|board|pen|minimap|resize|connect|mermaid)\.js$/.test(m))).toBe(false);
+            expect(entry.deferredModules).toHaveLength(0);
+        }
+        expectCost(viewer.kb, 22.7, 'viewer.kb'); // Measured 22.6 KiB.
+        expectCost(viewer.initialCssKb, 1.3, 'viewer.initialCssKb'); // Measured 1.2 KiB.
+        console.log('[entry-cost] workflow model, viewer, styles', bare.kb, viewer.kb, viewer.initialCssKb, 'KiB gzip');
+    });
+
+    it('keeps interactive diagram tools and the whiteboard surface out of the initial viewer', async () => {
+        const viewer = await initialKb("import '@pdxui/ui/diagram';");
+        const board = await initialKb("import '@pdxui/ui/whiteboard';");
+        expect(registered(viewer.text)).toContain('pdx-diagram');
+        expect(viewer.modules.some(m => m.endsWith('/diagram/diagram-strings.js'))).toBe(true);
+        expect(registered(board.text)).toContain('pdx-whiteboard');
+        expect(viewer.modules.some(m => m.endsWith('/diagram/view.js'))).toBe(true);
+        expect(viewer.deferredModules.some(m => m.endsWith('/diagram/interaction.js'))).toBe(true);
+        expect(viewer.modules.some(m => m.endsWith('/drawing/drag.js'))).toBe(false);
+        expect(board.deferredModules.some(m => m.endsWith('/diagram/board-surface.js'))).toBe(true);
+        for (const entry of [viewer, board]) {
+            expect(entry.modules.some(m => /\/diagram\/(interaction|editor|board|pen|minimap|resize|connect)\.js$/.test(m))).toBe(false);
+            expectCost(entry.initialCssKb, 0.8, 'entry.initialCssKb'); // Measured 0.6 and 0.8 KiB.
+        }
+        expect(viewer.deferredModules.some(m => m.includes('/whiteboard/') || m.endsWith('/diagram/board.js'))).toBe(false);
+        console.log('[entry-cost] diagram and whiteboard elements', viewer.kb, board.kb, 'KiB gzip');
+        // Read-only zoom and keyboard navigation share SVG coordinates without the drag tool.
+        expectCost(viewer.kb, 15.3, 'viewer.kb'); // Measured 15.2 KiB.
+        expectCost(board.kb, 11.5, 'board.kb'); // Measured 11.3 KiB.
+    });
+
+    it('opens and saves a diagram without importing a renderer, gesture listeners or CSS', async () => {
+        const { kb, cssKb, modules, text } = await initialKb("import { readDiagram, writeDiagram, diagramGraph } from '@pdxui/ui/diagram/document'; globalThis.out = { readDiagram, writeDiagram, diagramGraph };");
+        expect(modules.some(m => m.endsWith('/diagram/document.js'))).toBe(true);
+        expect(modules.some(m => m.includes('/drawing/'))).toBe(false);
+        expect(text).not.toContain('pointerdown');
+        expect(cssKb).toBe(0);
+        console.log('[entry-cost] diagram document', kb, 'KiB gzip');
+        expectCost(kb, 2.3, 'kb'); // Measured 2.3 KiB.
+    });
+
+    it('exchanges flowchart text without shipping the editor or viewer', async () => {
+        const { kb, cssKb, modules } = await initialKb("import { readMermaidFlowchart, writeMermaidFlowchart } from '@pdxui/ui/diagram/mermaid'; globalThis.out = { readMermaidFlowchart, writeMermaidFlowchart };");
+        expect(modules.some(m => m.endsWith('/diagram/mermaid.js'))).toBe(true);
+        expect(modules.some(m => m.includes('/drawing/') || m.endsWith('/diagram/editor.js') ||
+            m.endsWith('/diagram/interaction.js') || m.endsWith('/diagram/view.js'))).toBe(false);
+        expect(cssKb).toBe(0);
+        console.log('[entry-cost] Mermaid flowcharts', kb, 'KiB gzip');
+        expectCost(kb, 4.6, 'kb'); // Measured 4.6 KiB.
+    });
+
+    it('views a diagram without pulling in the drag controller or canvas', async () => {
+        const { kb, cssKb, modules, text } = await initialKb("import { drawDiagram } from '@pdxui/ui/diagram/view'; globalThis.out = drawDiagram;");
+        expect(modules.some(m => m.endsWith('/diagram/view.js'))).toBe(true);
+        expect(modules.some(m => m.endsWith('/diagram/touch.js'))).toBe(false);
+        expect(modules.some(m => m.endsWith('/drawing/drag.js') || m.endsWith('/drawing/canvas.js'))).toBe(false);
+        expect(modules.some(m => m.endsWith('/diagram/resize.js') || m.endsWith('/diagram/interaction.js'))).toBe(false);
+        expect(text).not.toContain('pointerdown');
+        expect(cssKb).toBe(0);
+        expect(modules.some(m => m.endsWith('/diagram/mermaid.js'))).toBe(false);
+        console.log('[entry-cost] diagram viewer', kb, 'KiB gzip');
+        expectCost(kb, 4.9, 'kb'); // Measured 4.9 KiB.
+    });
+
+    it('edits a diagram headlessly without loading SVG, canvas or gesture handlers', async () => {
+        const headless = await initialKb("import { createDiagramEditor } from '@pdxui/ui/diagram/editor'; globalThis.out = createDiagramEditor;");
+        const interactive = await initialKb("import { createDiagramEditor, attachDiagramEditor } from '@pdxui/ui/diagram/editor'; globalThis.out = { createDiagramEditor, attachDiagramEditor };");
+        expect(headless.modules.some(m => m.endsWith('/diagram/editor.js'))).toBe(true);
+        expect(headless.modules.some(m => m.includes('/drawing/') || m.endsWith('/diagram/interaction.js') || m.endsWith('/diagram/view.js'))).toBe(false);
+        expect(headless.text).not.toContain('pointerdown');
+        expect(interactive.modules.some(m => m.endsWith('/diagram/interaction.js'))).toBe(true);
+        expect(interactive.modules.some(m => m.endsWith('/drawing/canvas.js'))).toBe(false);
+        expect(headless.cssKb + interactive.cssKb).toBe(0);
+        console.log('[entry-cost] diagram commands and interactive editor', headless.kb, interactive.kb, 'KiB gzip');
+        expectCost(headless.kb, 6.5, 'headless.kb'); // Measured 6.4 KiB.
+        // 12,024 → 12,063 B gzip for shared selection snapshots and undoable
+        // layer insertions. Clipboard serialisation and native events stay optional.
+        // Smooth wheel deltas add 136 B here and about 0.1 KiB with board or clipboard tools.
+        expectCost(interactive.kb, 12.2, 'interactive.kb'); // Measured 12.2 KiB.
+        for (const entry of [headless, interactive]) {
+            expect(entry.modules.some(m => m.endsWith('/diagram/authoring.js'))).toBe(false);
+            expect(entry.modules.some(m => m.endsWith('/diagram/mermaid.js'))).toBe(false);
+            expect(entry.modules.some(m => m.endsWith('/diagram/clipboard.js'))).toBe(false);
+            expect(entry.modules.some(m => m.endsWith('/diagram/touch.js'))).toBe(false);
+        }
+        expect(interactive.modules.some(m => m.endsWith('/diagram/resize.js'))).toBe(false);
+        expect(interactive.modules.some(m => m.endsWith('/diagram/connect.js'))).toBe(false);
+        const resize = await initialKb("import { createDiagramEditor, attachDiagramEditor, diagramResize } from '@pdxui/ui/diagram/editor'; globalThis.out = { createDiagramEditor, attachDiagramEditor, diagramResize };");
+        expect(resize.modules.some(m => m.endsWith('/diagram/resize.js'))).toBe(true);
+        expect(resize.modules.some(m => m.endsWith('/diagram/connect.js'))).toBe(false);
+        expect(resize.text).toContain('data-resize');
+        expect(resize.cssKb).toBe(0);
+        console.log('[entry-cost] diagram editor with resize handles', resize.kb, 'KiB gzip');
+        // Switching locale updates the four handle names without replacing the focused SVG.
+        // 13,646 → 14,578 B gzip standalone, 20,939 → 21,081 B with a PDX button.
+        // Keep the registry and labels optional for callers that only edit or drag.
+        for (const entry of [headless, interactive]) {
+            expect(entry.modules.some(m => m.endsWith('/diagram/resize-strings.js'))).toBe(false);
+        }
+        expect(resize.modules.some(m => m.endsWith('/diagram/resize-strings.js'))).toBe(true);
+        expectCost(resize.kb, 14.8, 'resize.kb'); // Measured 14.7 KiB.
+    });
+
+    it('connects diagram ports without bundling unrelated editing tools', async () => {
+        const { kb, cssKb, modules } = await initialKb("import { createDiagramEditor, attachDiagramEditor, diagramConnect } from '@pdxui/ui/diagram/editor'; globalThis.out = { createDiagramEditor, attachDiagramEditor, diagramConnect };");
+        expect(modules.some(m => m.endsWith('/diagram/connect.js'))).toBe(true);
+        for (const other of ['clipboard', 'resize', 'touch', 'mermaid']) {
+            expect(modules.some(m => m.endsWith('/diagram/' + other + '.js'))).toBe(false);
+        }
+        expect(cssKb).toBe(0);
+        console.log('[entry-cost] diagram editor with port connections', kb, 'KiB gzip');
+        expectCost(kb, 14.5, 'kb'); // 14.3 KiB with shared diagram session validation.
+    });
+
+    it('only imports pen, map and SVG rendering for boards that opt into them', async () => {
+        const load = (names: string) => initialKb("import { " + names + " } from '@pdxui/ui/diagram/board'; globalThis.out = { " + names + " };");
+        const model = await load('createWhiteboard');
+        const surface = await load('createWhiteboard, attachWhiteboard');
+        const tools = await load('createWhiteboard, attachWhiteboard, whiteboardMap, whiteboardPen');
+        expect(model.modules.some(m => m.includes('/drawing/') || m.endsWith('/diagram/renderer.js'))).toBe(false);
+        for (const name of ['pen', 'minimap']) {
+            const loaded = (m: string) => m.endsWith('/diagram/' + name + '.js');
+            expect(model.modules.some(loaded)).toBe(false);
+            expect(surface.modules.some(loaded)).toBe(false);
+            expect(tools.modules.some(loaded)).toBe(true);
+        }
+        expect(tools.modules.some(m => /\/diagram\/(connect|clipboard|resize|touch|mermaid)\.js$/.test(m))).toBe(false);
+        expect(model.cssKb + surface.cssKb + tools.cssKb).toBe(0);
+        console.log('[entry-cost] whiteboard model, surface, pen and map', model.kb, surface.kb, tools.kb, 'KiB gzip');
+        expectCost(model.kb, 7.2, 'model.kb'); // Measured 7.2 KiB.
+        expectCost(surface.kb, 14.7, 'surface.kb'); // Measured 14.7 KiB.
+        expectCost(tools.kb, 16, 'tools.kb'); // 15.8 KiB including validation before paste.
+    });
+
+    it('transfers diagram selections without requiring native clipboard gestures or resize handles', async () => {
+        const local = await initialKb("import { createDiagramEditor, copyDiagram, pasteDiagram } from '@pdxui/ui/diagram/editor'; globalThis.out = { createDiagramEditor, copyDiagram, pasteDiagram };");
+        const native = await initialKb("import { createDiagramEditor, attachDiagramEditor, diagramClipboard } from '@pdxui/ui/diagram/editor'; globalThis.out = { createDiagramEditor, attachDiagramEditor, diagramClipboard };");
+        expect(local.modules.some(m => m.endsWith('/diagram/clipboard.js'))).toBe(true);
+        expect(local.modules.some(m => m.includes('/drawing/') || m.endsWith('/diagram/interaction.js'))).toBe(false);
+        expect(local.text).not.toContain('clipboardData');
+        expect(native.text).toContain('clipboardData');
+        expect(native.modules.some(m => m.endsWith('/diagram/resize.js'))).toBe(false);
+        expect(local.cssKb + native.cssKb).toBe(0);
+        console.log('[entry-cost] diagram transfer and native editing', local.kb, native.kb, 'KiB gzip');
+        expectCost(local.kb, 7.1, 'local.kb'); // Measured 7.1 KiB.
+        expectCost(native.kb, 13, 'native.kb'); // Measured 13 KiB.
+    });
+
+    it('adds two-finger camera gestures to either surface without importing unrelated editing tools', async () => {
+        const view = await initialKb("import { drawDiagram, attachDiagramTouch } from '@pdxui/ui/diagram/view'; globalThis.out = { drawDiagram, attachDiagramTouch };");
+        const edit = await initialKb("import { createDiagramEditor, attachDiagramEditor, diagramTouch } from '@pdxui/ui/diagram/editor'; globalThis.out = { createDiagramEditor, attachDiagramEditor, diagramTouch };");
+        for (const entry of [view, edit]) {
+            expect(entry.modules.some(m => m.endsWith('/diagram/touch.js'))).toBe(true);
+            expect(entry.modules.some(m => m.endsWith('/diagram/resize.js') || m.endsWith('/diagram/clipboard.js'))).toBe(false);
+            expect(entry.text).toContain('touchstart');
+            expect(entry.cssKb).toBe(0);
+        }
+        expect(view.modules.some(m => m.endsWith('/diagram/editor.js') || m.endsWith('/drawing/drag.js'))).toBe(false);
+        console.log('[entry-cost] two-finger viewer and editor', view.kb, edit.kb, 'KiB gzip');
+        expectCost(view.kb, 5.4, 'view.kb'); // Measured 5.4 KiB.
+        expectCost(edit.kb, 12.6, 'edit.kb'); // Measured 12.6 KiB.
+    });
+
+    it('only a consumer that opts into audio imports the cue player', async () => {
+        const { kb, text } = await initialKb("import { createAudioCue } from '@pdxui/core'; globalThis.out = createAudioCue('/done.wav');");
+        console.log('[entry-cost] opt-in audio cue', kb, 'KiB gzip');
+        expect(text).toContain('new Audio(');
+    });
+
+    it('a plain form leaves its navigable error list out of the initial graph', async () => {
+        const { text, deferred, kb, initialCssKb } = await initialKb("import '@pdxui/ui/form';");
+        console.log('[entry-cost] Form', kb, 'KiB initial JS,', initialCssKb, 'KiB initial CSS');
+        expectCost(kb, 14.5, 'kb'); // Measured 14.2 KiB.
+        expectCost(initialCssKb, 1.9, 'initialCssKb'); // Measured 1.8 KiB.
+        expect(registered(text)).toContain('pdx-form');
+        expect(registered(text, ['pdx-form-summary'])).toEqual([]);
+        expect(registered(deferred, ['pdx-form-summary'])).toEqual(['pdx-form-summary']);
+    });
+
+    it('a plain Kanban keeps the optional toolbar and column editors out of its initial graph', async () => {
+        const { text, deferred, kb, initialCssKb, css, initialCss } = await initialKb("import '@pdxui/ui/kanban';");
+        const tools = ['pdx-kanban-tools', 'pdx-toolbar', 'pdx-select', 'pdx-input', 'pdx-popover'];
+        console.log('[entry-cost] Kanban', kb, 'KiB initial JS,', initialCssKb, 'KiB initial CSS');
+        expectCost(kb, 37.6, 'kb'); // Measured 37.6 KiB.
+        expectCost(initialCssKb, 3.8, 'initialCssKb'); // Measured 3.7 KiB.
+        expect(registered(text)).not.toContain('pdx-dropdown-menu');
+        expect(css).toContain('.pdx-kanban[data-reorder]');
+        expect(initialCss).not.toContain('.pdx-kanban[data-reorder]');
+        expect(css).toContain('@container kanban-bar');
+        expect(initialCss).not.toContain('@container kanban-bar');
+        expect(css).toContain('.pdx-kanban-editor');
+        expect(initialCss).not.toContain('.pdx-kanban-editor');
+        expect(registered(text)).toContain('pdx-kanban');
+        expect(registered(text, tools)).toEqual([]);
+        expect(registered(deferred, tools)).toEqual(tools);
+    });
+
+    it('a bar chart defers the specialized chart painters', async () => {
+        const { modules, deferredModules, text, deferred } = await initialKb("import '@pdxui/ui/chart';");
+        // Only a large table needs paging.
+        expect(registered(text, ['pdx-chart-records', 'pdx-pagination'])).toEqual([]);
+        expect(registered(deferred, ['pdx-chart-records'])).toEqual(['pdx-chart-records']);
+        expect(modules.some(m => m.endsWith('draw-plot.js'))).toBe(true);
+        for (const name of ['gauge', 'radar', 'bullet-draw', 'sankey-draw', 'treemap-draw', 'heatmap', 'funnel', 'special-marks']) {
+            const painter = (path: string) => path.endsWith('/' + name + '.js');
+            expect(modules.filter(painter)).toEqual([]);
+            expect(deferredModules.some(painter), name).toBe(true);
+        }
+    });
 
     it('a dropdown with SVG icons leaves the rich text editor rules out of its initial download', async () => {
         const { text } = await initialKb("import '@pdxui/ui/dropdown-menu';");
@@ -735,6 +1538,18 @@ describe('what each public entry costs an app', () => {
     const TAGS = (JSON.parse(readFileSync(join(FRAMEWORK, '..', 'ui', 'custom-elements.json'), 'utf8')) as { modules: { declarations?: { tagName?: string }[] }[] })
         .modules.flatMap((m) => (m.declarations ?? []).map((d) => d.tagName).filter((t): t is string => !!t));
     const registered = (text: string, tags: string[] = TAGS) => tags.filter((tag) => new RegExp(`\\(\\s*["'\`]${tag}["'\`]\\s*,\\s*\\{`).test(text));
+    it('production consumers ship neither the overlay nor the inspector snapshots', async () => {
+        for (const name of ['@pdxui/framework/ui', '@pdxui/framework', '@pdxui/framework/router']) {
+            await measure(name);
+            const text = texts.get(name)! + (name === '@pdxui/framework/ui' ? deferredUI : '');
+            expect(text.includes('__PDX_DEVTOOLS__'), name).toBe(false);
+            expect(text.includes('Refresh snapshot'), name).toBe(false);
+            expect(text.includes('Filter snapshot'), name).toBe(false);
+            expect(text.includes('Record events'), name).toBe(false);
+            expect(text.includes('Previous bounds'), name).toBe(false);
+            expect(text.includes('[Accessor]'), name).toBe(false);
+        }
+    }, 240_000);
     it('the root registers no UI component, and /ui registers every one', async () => {
         expect(TAGS.length, 'ui\'s manifest lists no tag').toBeGreaterThan(100);
         await measure('@pdxui/framework/ui');
@@ -754,16 +1569,170 @@ describe('what each public entry costs an app', () => {
         .filter((e) => e.isFile() && e.name.endsWith('.pdx')
             && /^@internal;/m.test(readFileSync(join(e.parentPath, e.name), 'utf8')))
         .map((e) => `pdx-${e.name.slice(0, -'.pdx'.length)}`);
+    it('loads an organization chart without the grid or Gantt editor', async () => {
+        const chart = await initialKb("import '@pdxui/ui/org-chart';");
+        console.log('[entry-cost] org-chart', chart.kb, 'KiB JS,', chart.initialCssKb, 'KiB initial CSS,', chart.cssKb, 'KiB emitted CSS');
+        expect(registered(chart.text)).toContain('pdx-org-chart');
+        // Zoom about a card within the scroll window, including virtualized directories.
+        expectCost(chart.kb, 32.0, 'chart.kb'); // Measured 31.9 KiB.
+        expectCost(chart.initialCssKb, 2.2, 'chart.initialCssKb'); // Measured 2.2 KiB.
+        expectCost(chart.cssKb, 2.5, 'chart.cssKb'); // Measured 2.5 KiB.
+        expect(registered(chart.text + chart.deferred)).not.toContain('pdx-gantt');
+        expect(registered(chart.text + chart.deferred)).not.toContain('pdx-data-grid');
+    });
+    it('loads the project editor without the grid or scheduler', async () => {
+        const gantt = await initialKb("import '@pdxui/ui/gantt';");
+        console.log('[entry-cost] gantt', gantt.kb, 'KiB JS,', gantt.initialCssKb, 'KiB initial CSS,', gantt.cssKb, 'KiB emitted CSS');
+        expect(registered(gantt.text)).toContain('pdx-gantt');
+        // Direct links and editing lag add 2115 B JS and 240 B CSS. The first pointerdown
+        // needs synchronous capture. Only the Gantt geometry and visible handles are needed.
+        // Duration and progress reuse the active drag. Bounds, keyboard and touch add
+        // 1367 B JS and 143 B CSS gzip. Neither grip imports another component.
+        // Ranked branches, pointer capture, keyboard and explicit reparenting add
+        // 2778 B JS and 144 B CSS gzip. Ordering also applies to read-only plans.
+        // The shared context menu now restores Tab order and accepts a layout hook.
+        expect(gantt.modules.some(path => path.endsWith('/context-menu/radial.js'))).toBe(false);
+        expectCost(gantt.kb, 40.2, 'gantt.kb'); // Measured 40.2 KiB.
+        expectCost(gantt.initialCssKb, 3.2, 'gantt.initialCssKb'); // Measured 3.2 KiB.
+        expectCost(gantt.cssKb, 3.5, 'gantt.cssKb'); // Measured 3.5 KiB.
+        expect(registered(gantt.text + gantt.deferred)).not.toContain('pdx-diagram');
+        expect(gantt.modules.some(id => id.includes('/diagram/'))).toBe(false);
+        expect(registered(gantt.text + gantt.deferred)).not.toContain('pdx-scheduler');
+        expect(registered(gantt.text + gantt.deferred)).not.toContain('pdx-data-grid');
+    });
+
+    it('a local select omits the lookup transport and an ID lookup needs no extra controls', async () => {
+        const code = "import '@pdxui/ui/select';";
+        const local = await initialKb(code);
+        const remote = await initialKb(code + "import { createLookupSource } from '@pdxui/core'; globalThis.lookup = createLookupSource(globalThis.provider);");
+        const guard = 'Lookup returned a different ID';
+        expect(local.text).not.toContain(guard);
+        expect(remote.text).toContain(guard);
+        expect(registered(remote.text)).toEqual(registered(local.text));
+        expect(remote.initialCss).toBe(local.initialCss);
+        // 25,125 B for the control, 25,822 B with a lookup. Keep both paths bounded.
+        expectCost(local.kb, 24.8, 'local.kb'); // Measured 24.5 KiB.
+        expectCost(remote.kb, 25.5, 'remote.kb'); // Measured 25.2 KiB.
+        expect(remote.kb - local.kb).toBeLessThanOrEqual(0.9);
+    }, 120_000);
+
+    it('loads either grid without registering the other', async () => {
+        const pivot = await initialKb("import '@pdxui/ui/pivot-grid';");
+        console.log('[entry-cost] pivot grid', pivot.kb, 'KiB JS,', pivot.initialCssKb, 'KiB initial CSS,', pivot.cssKb, 'KiB emitted CSS');
+        expect(registered(pivot.text)).not.toContain('pdx-filter-builder');
+        expect(registered(pivot.deferred)).toContain('pdx-filter-builder');
+        // Adding the typed filter editors eagerly measured 42.3 KiB JS and
+        // 7 KiB CSS. Keep their registration and styles off the initial graph.
+        // Keyboard, copy and drag took it to 34.3. Shared quick search with
+        // composition handling and external updates brings it to 34.6 (35,443 B).
+        // Column triggers, keyboard handling and cancellation of pending
+        // opens add 2 KiB. No menu or condition editor on the initial path.
+        expect(pivot.modules.some(id => /\/pivot-(menu|editor)\.js$/.test(id))).toBe(false);
+        expect(pivot.deferredModules.some(id => id.endsWith('/pivot-menu.js'))).toBe(true);
+        expect(pivot.initialCss).not.toContain('.pdx-menu-item:hover');
+        // Report-local filters and recomputed margins add 478 bytes.
+        // Paired resizing with virtual tracks and pointer cancellation.
+        // Adding a noncontiguous viewport and frozen tracks takes initial
+        // JS from 39,334 to 40,318 bytes. Grid and menu remain separate.
+        // A live detail slot, commands and track-aligned loading state add 1,142 B.
+        // The invoice editor belongs to the demo and must stay out of Pivot.
+        expect(registered(pivot.text + pivot.deferred)).not.toContain('pdx-inline-edit');
+        // Remote windows, state and measures take 2,004 B. The incremental
+        // aggregator is opt-in. The other grid keeps its existing budget.
+        expectCost(pivot.kb, 42.4, 'pivot.kb'); // Measured 41.8 KiB.
+        expectCost(pivot.initialCssKb, 1.8, 'pivot.initialCssKb'); // Measured 1.8 KiB.
+        // The menu and its lazy dependencies add emitted CSS only. Two-line
+        // captions and 24px touch targets add 37 B (19,491 to 19,528 B total).
+        // The button's hit surface adds 0.1.
+        expectCost(pivot.cssKb, 19.4, 'pivot.cssKb'); // Measured 19.2 KiB, plus CI's margin.
+        expect(registered(pivot.text)).toContain('pdx-pivot-grid');
+        expect(registered(pivot.text + pivot.deferred)).not.toContain('pdx-data-grid');
+        const grid = await initialKb("import '@pdxui/ui/data-grid';");
+        expect(registered(grid.text + grid.deferred)).not.toContain('pdx-pivot-grid');
+    }, 120_000);
+
+    it('a grid defers the buttons of editing and filtering', async () => {
+        const { text, deferred } = await initialKb("import '@pdxui/ui/data-grid';");
+        expect(registered(text)).toContain('pdx-data-grid');
+        expect(registered(text)).not.toContain('pdx-button');
+        expect(registered(deferred)).toContain('pdx-button');
+        expect(text + deferred).not.toMatch(/Invalid PDF layout|Print document did not load|pdfjs-dist|pdf\.worker/);
+    }, 120_000);
+
+    it('a filter builder defers the saved views editor', async () => {
+        const { text, deferred, css, kb, cssKb, initialCssKb } = await initialKb("import '@pdxui/ui/filter-builder';");
+        console.log('[entry-cost] filter builder', kb, 'KiB initial JS,', initialCssKb, 'KiB initial CSS,', cssKb, 'KiB emitted CSS gzip');
+        expectCost(kb, 31.4, 'kb'); // 31.2 KiB with lazy saved views.
+        expectCost(cssKb, 16.5, 'cssKb'); // Measured 15.1 KiB.
+        expect(initialCssKb).toBeGreaterThan(0);
+        expectCost(initialCssKb, 6.6, 'initialCssKb'); // Measured 6.4 KiB.
+        expect(initialCssKb).toBeLessThan(cssKb);
+        for (const tag of ['pdx-date-picker', 'pdx-number-input', 'pdx-input', 'pdx-select']) {
+            expect(registered(text)).not.toContain(tag);
+        }
+        expect(registered(text)).not.toContain('pdx-data-grid');
+        expect(registered(text)).toContain('pdx-filter-builder');
+        expect(text).not.toContain('pdx-fb-saved-form');
+        expect(deferred).toContain('pdx-fb-saved-form');
+        expect(css).toContain('.pdx-dg-filter-popover');
+        expect(css).not.toContain('.pdx-dg-header');
+    }, 120_000);
+
+    it('a standalone attachment needs no file browser, upload, editor or icon catalogue', async () => {
+        const pane = await initialKb("import '@pdxui/ui/file-preview';");
+        expect(registered(pane.text)).toEqual(['pdx-file-preview']);
+        expect(pane.deferredModules.some(m => m.includes('/pdf-viewer/'))).toBe(false);
+        expect(pane.initialCss).toContain('.pdx-file-manager-preview-content');
+        expect(pane.deferredModules.some(m => m.endsWith('/pragmatic-loaders.js'))).toBe(false);
+        console.log('[file preview KiB]', pane.kb, pane.initialCssKb);
+        // Includes bounded source previews and the PDF slot. Its viewer belongs to the consuming snippet.
+        expectCost(pane.kb, 14.5, 'pane.kb'); // Measured 14.4 KiB.
+        expectCost(pane.initialCssKb, 2.7, 'pane.initialCssKb'); // Measured 2.6 KiB.
+    }, 120_000);
+
+    it('an upload leaves the preview JS and layout until someone opens a file', async () => {
+        const upload = await initialKb("import '@pdxui/ui/file-upload';");
+        const pane = ['pdx-file-preview'];
+        expect(registered(upload.text, pane)).toEqual([]);
+        expect(registered(upload.deferred, pane)).toEqual(pane);
+        expect(upload.initialCss).not.toContain('.pdx-file-manager-preview-content');
+        expect(upload.css).toContain('.pdx-file-manager-preview-content');
+        console.log('[file upload KiB]', upload.kb, upload.initialCssKb);
+        expectCost(upload.kb, 33.3, 'upload.kb'); // Measured 33.2 KiB.
+        expectCost(upload.initialCssKb, 3.3, 'upload.initialCssKb'); // Measured 3.1 KiB.
+    }, 120_000);
+
+    it('a file manager without a preview leaves that pane out of the initial import', async () => {
+        const { text, deferred, modules, deferredModules } = await initialKb("import '@pdxui/ui/file-manager';");
+        expect(modules.some(m => m.endsWith('/file-manager-batch.js'))).toBe(false);
+        expect(deferredModules.some(m => m.endsWith('/file-manager-batch.js'))).toBe(true);
+        const pane = ['pdx-file-preview'];
+        expect(registered(text, pane)).toEqual([]);
+        expect(registered(deferred, pane)).toEqual(pane);
+    }, 120_000);
+
     it('/ui registers every internal view its components render', async () => {
         expect(INTERNAL_TAGS.length, 'no @internal view found in ui\'s sources').toBeGreaterThan(7);
         await measure('@pdxui/framework/ui');
         const all = registered(texts.get('@pdxui/framework/ui')!, INTERNAL_TAGS);
-        // A crop-only editor must not download the annotation panel. Its registration
-        // is required in a direct dynamic import and exercised by the browser scenario.
-        const panel = 'pdx-image-editor-annotate-panel';
-        expect(INTERNAL_TAGS.filter(t => !all.includes(t)), '/ui initial registration').toEqual([panel]);
-        expect(registered(deferredUI, [panel]), '/ui lazy registration').toEqual([panel]);
+        // Only explicitly optional views may be absent. Each must register
+        // through a direct dynamic import from the initial graph.
+        const optional = ['pdx-chart-records', 'pdx-form-summary', 'pdx-image-editor-annotate-panel', 'pdx-kanban-tools'];
+        expect(INTERNAL_TAGS.filter(t => !all.includes(t)).sort(), '/ui initial registration').toEqual(optional);
+        expect(registered(deferredUI, optional), '/ui lazy registration').toEqual(optional);
     }, 240_000);
+
+    it('only a time picker that requests the clock face pays for its code and stylesheet', async () => {
+        const entry = "import '@pdxui/ui/time-picker';";
+        const field = await initialKb(entry);
+        const clock = await initialKb(entry + "import { analogDial } from '@pdxui/ui/time-picker/dial'; globalThis.clock = analogDial;");
+        expect(registered(field.text)).toContain('pdx-time-picker');
+        expect(field.text).not.toContain('pdx-time-dial');
+        expect(field.css).not.toContain('.pdx-dial-face');
+        expect(clock.text).toContain('pdx-time-dial');
+        expect(clock.css).toContain('.pdx-dial-face');
+        console.log('[time picker KiB gzip]', { field: field.kb, css: field.cssKb, withClock: clock.kb, withClockCss: clock.cssKb });
+    }, 120_000);
 
     it.each(['auto-form', 'edit-drawer', 'form-template', 'inline-edit'])(
         'the compiled %s subset omits optional controls while the public entry remains self-contained', async name => {
@@ -817,15 +1786,47 @@ describe('what each public entry costs an app', () => {
     // Measured 2026-11-30: base alone 8.8 KB; the one-button page 20.9 KB before #1564, the form page
     // 24.9 KB (#1564's comparison, the same method). Each ceiling is the measurement plus 0.2 for the
     // figure CI reads above this machine.
-    const PAGES: { name: string; tags: string[]; ceiling: number }[] = [
-        { name: 'one button', tags: ['button'], ceiling: CSS_ONE_BUTTON },
-        { name: 'a form page', tags: ['button', 'input', 'select', 'checkbox', 'dialog', 'tabs'], ceiling: CSS_FORM_PAGE },
+    // Current JS measurements are 10.2, 41.1 and 75.1 KiB respectively, plus 0.2 for CI.
+    // Keep these workloads fixed as the catalogue grows. JS follows the initial import graph.
+    // CSS includes all emitted sheets, including any associated with lazy grid controls.
+    // Fit mode and width reset share the existing grid menu. CSS stays under the previous ceiling.
+    const PAGES: { name: string; tags: string[]; ceiling: number; js: number }[] = [
+        { name: 'one button', tags: ['button'], ceiling: CSS_ONE_BUTTON, js: 10.4 },
+        // 40.8 → 40.9 KiB (41,879 B) with mobile windows acquiring desktop controls on resize.
+        // The layout observer and gestures stay in the deferred module tested above.
+        // 41.1 KiB with native activation, focus and blur forwarded by Button and Checkbox refs.
+        { name: 'a form page', tags: ['button', 'input', 'select', 'checkbox', 'dialog', 'tabs'], ceiling: CSS_FORM_PAGE, js: 41.3 },
+        // Search now follows a shared source and cancels pending drafts on
+        // external changes, composition and teardown. 75.7 → 75.8 KiB (77,599 B).
+        // The unpaged source retains editable ancestors under search and the virtual
+        // window mounts offscreen keyboard targets. 77,599 → 77,935 B gzip.
+        // After trimming shared registrations, including draft preservation on refresh, 75.1 KiB.
+        { name: 'a data grid', tags: ['data-grid'], ceiling: 31.2, js: 75.3 },
     ];
     for (const page of PAGES) {
-        it(`the CSS of ${page.name}: within its ceiling, and the ceiling within ${SLACK_KB} KB of it`, async () => {
+        it(`initial JS and emitted CSS of ${page.name} stay within their ceilings and ${SLACK_KB} KB slack`, async () => {
             const code = ["import '@pdxui/design/base';", "import '@pdxui/design/themes/neutral';", ...page.tags.map((t) => `import '@pdxui/ui/${t}';`)].join('\n');
-            const { cssKb } = await initialKb(code);
-            console.log(`[entry-cost] CSS of ${page.name}: ${cssKb} KB gzip (ceiling ${page.ceiling})`);
+            const { kb, cssKb, css, initialCssKb } = await initialKb(code);
+            if (page.name !== 'one button') {
+                // Both the checkbox and the grid's editor need warnings. Neither
+                // renders a field-list dialog or a collapsible form section.
+                expect(css).toContain('.pdx-field-warning');
+                expect(css.includes('.pdx-field-list-dialog-overlay')).toBe(false);
+                // Adaptive hit targets still name the toggle in a shared :is() list.
+                expect(/\.pdx-form-section-toggle\s*\{/.test(css)).toBe(false);
+            }
+            if (page.name === 'a form page') {
+                expect(css.includes('.pdx-checkbox-wrap')).toBe(true);
+                expect(css.includes('.pdx-fieldset-description')).toBe(false);
+            }
+            if (page.name === 'a data grid') {
+                expect(css.includes('.pdx-field-label')).toBe(true);
+                expect(css.includes('.pdx-switch-wrap')).toBe(false);
+            }
+            console.log('[entry-cost] initial JS of', page.name, kb, 'KiB gzip');
+            console.log(`[entry-cost] CSS of ${page.name}: ${initialCssKb} initial, ${cssKb} KB gzip (ceiling ${page.ceiling})`);
+            expect(kb, `initial JS of ${page.name} in KiB gzip`).toBeLessThanOrEqual(page.js);
+            expect(page.js - kb).toBeLessThanOrEqual(SLACK_KB);
             // The control: the foundations alone are more than this, so a page that measured less loaded none.
             expect(cssKb, `the CSS of ${page.name} measured ${cssKb} KB: the build emitted no stylesheet`).toBeGreaterThan(5);
             expect(cssKb, `the CSS of ${page.name} costs ${cssKb} KB gzip, its ceiling is ${page.ceiling}`).toBeLessThanOrEqual(page.ceiling);
@@ -870,7 +1871,7 @@ describe('what hydration costs an app', () => {
         // Measured: 11.5 KB gzip, where the same app not hydrated weighs 8.0. Before each module registered
         // its own blocks (#1595) the entry brought every block's adoption, and the app weighed 23.3.
         const { kb } = await initialKb(hydratedApp(HELLO));
-        expect(kb).toBeLessThanOrEqual(12);
+        expectCost(kb, 12, 'kb'); // Measured 10.5 KiB.
     }, 120_000);
 
     it('the control: an app that uses @defer carries it, so the check above can see a block', async () => {

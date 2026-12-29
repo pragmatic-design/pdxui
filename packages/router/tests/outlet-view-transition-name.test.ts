@@ -10,7 +10,7 @@
 // to be present when the transition is STARTED (the old snapshot) and until it FINISHES (the new one),
 // and absent the rest of the time.
 
-import { describe, it, expect, beforeAll, afterEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
 
 for (const tag of ['pdx-vtn-home', 'pdx-vtn-faded', 'pdx-vtn-plain']) {
     customElements.define(tag, class extends HTMLElement {});
@@ -22,6 +22,7 @@ for (const tag of ['pdx-vtn-home', 'pdx-vtn-faded', 'pdx-vtn-plain']) {
     { path: '/plain', tag: 'pdx-vtn-plain' },
 ];
 
+import { screen } from '@pdxui/core';
 import { navigate } from '../src/runtime';
 import '../src/outlet';
 
@@ -139,5 +140,20 @@ describe('pdx-router-outlet view-transition-name', () => {
 
         await until(() => vtName(outlet) === '', 'the name to be removed after a failed transition');
         expect(vtName(outlet)).toBe('');
+    });
+    it('skips both CSS and native transitions for reduced motion', async () => {
+        const spy = vi.spyOn(screen.prefersReducedMotion, 'peek').mockReturnValue(true);
+        const start = vi.fn((cb: () => void) => { cb(); return { finished: Promise.resolve() }; });
+        Object.assign(document, { startViewTransition: start });
+        try {
+            navigate('/faded');
+            await until(() => document.querySelector('pdx-vtn-faded'), 'the faded route');
+            expect.soft(outlet.querySelector('pdx-vtn-faded')?.classList.contains('pdx-enter-active')).toBe(false);
+            navigate('/plain');
+            await until(() => document.querySelector('pdx-vtn-plain'), 'the plain route');
+            expect(start).not.toHaveBeenCalled();
+        } finally {
+            spy.mockRestore();
+        }
     });
 });

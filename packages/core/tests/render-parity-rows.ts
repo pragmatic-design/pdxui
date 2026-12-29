@@ -126,6 +126,12 @@ export function definePlainElements(): void {
 }
 
 export const ROWS: Row[] = [
+    {
+        name: 'document locale in a locally themed preview',
+        script: "import { createFormatter } from '@pdxui/core';\nconst local = createFormatter('it-IT');",
+        template: '<section lang="it-IT" dir="ltr" pdx-theme="neutral"><span>{{ local.number(12.5) }}</span></section>',
+        expected: '<section dir="ltr" lang="it-IT" pdx-theme="neutral"><span>12,5</span></section>',
+    },
     { name: 'static markup', expected: '<section class="a"><h2 id="t">Title</h2><p>text <b>bold</b></p></section>', template: '<section class="a"><h2 id="t">Title</h2><p>text <b>bold</b></p></section>' },
     // Every named entity of the standard, as the browser decodes it (#1497): `&times;` was the text "&times;".
     { name: 'named entities in text and an attribute', expected: '<button title="a × b">× — ©</button>', template: '<button title="a &times; b">&times; &mdash; &copy</button>' },

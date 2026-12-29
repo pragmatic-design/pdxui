@@ -11,7 +11,8 @@ import { VALIDATION_KEYS } from './validation-i18n';
 import type { ValidationMessage } from './validation-i18n';
 
 export type Validator<T = unknown> = (value: T) => string | ValidationMessage | undefined;
-export type AsyncValidator<T = unknown> = (value: T) => Promise<string | ValidationMessage | undefined>;
+/** The form supplies a signal for the lifetime of this value. Standalone calls can omit it. */
+export type AsyncValidator<T = unknown> = (value: T, signal?: AbortSignal) => Promise<string | ValidationMessage | undefined>;
 
 // ─── The messages' English ─────────────────────────────────────────
 

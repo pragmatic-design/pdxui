@@ -9,7 +9,7 @@ import type {
     IDataTransport, DataRequest, DataResponse,
     SortDescriptor, FilterDescriptor, CompositeFilter, ChangeSet,
 } from './transport';
-import { matchesFilters, computeDiff } from './data-utils';
+import { matchesFilters, computeDiff, withSearchFilter } from './data-utils';
 import type { GroupDescriptor, GroupResult } from './data-utils';
 import { arrayTransport } from './array-transport';
 import { createSelection } from '../component/selection';
@@ -107,6 +107,11 @@ interface TrackedItem<T> {
 export interface DataSource<T> {
     // ─── Read ─────────────────────────────────────
     data: ReadonlySignal<T[]>;
+    /**
+     * Unfiltered records including pending edits for hierarchy views. Available only for
+     * inline data after a complete, unpaged read. Never issues a transport request.
+     */
+    localRows?(): T[] | undefined;
     total: ReadonlySignal<number>;
     isLoading: ReadonlySignal<boolean>;
     error: ReadonlySignal<Error | null>;
@@ -152,12 +157,14 @@ export interface DataSource<T> {
 
     // ─── ID access (for select-all across pages) ──
     /** Get all IDs matching current filter. Array: sync from memory. Server: fetches with pageSize=0. */
-    getAllIds(): Promise<unknown[]>;
+    getAllIds(signal?: AbortSignal): Promise<unknown[]>;
+    /** Snapshot token for pending cross-page selection. Changes with the query or selection intent, not paging. */
+    selectionVersion?(): number;
     /**
      * Every ROW the current filter and sort select — not the current page. For an export, which
      * wants what the user filtered to and not what fits on screen.
      */
-    getAllRows(): Promise<T[]>;
+    getAllRows(signal?: AbortSignal): Promise<T[]>;
     /** Distinct values of a field across ALL data (Set/Excel filter). Server: pageSize=0. */
     distinctValues(field: string): Promise<unknown[]>;
 
@@ -226,7 +233,8 @@ export interface DataSource<T> {
     applyServerChange(change: ServerChange<T>): ServerChangeOutcome;
     changes: ReadonlySignal<ChangeSet<T>>;
     hasChanges: ReadonlySignal<boolean>;
-    sync(): Promise<void>;
+    /** Set throwOnWriteError to reject on a refused write. Refresh errors stay on error(). */
+    sync(options?: { throwOnWriteError?: boolean }): Promise<void>;
     cancelChanges(): void;
     /**
      * Undo the tracked change for ONE row: it goes back to what the last load said.
@@ -304,11 +312,10 @@ export function createDataSource<T extends Record<string, unknown>>(
 
     // Resolve transport: explicit > data array > error
     const idField = options.idField ?? 'id';
-    const transport: IDataTransport<T> = options.transport
-        ?? (options.data
-            ? arrayTransport({ data: options.data, idField })
-            : (() => { throw new Error('createDataSource requires either "transport" or "data"'); })()
-        );
+    const inline = !options.transport && options.data ? arrayTransport({ data: options.data, idField }) : undefined;
+    const backend = options.transport ?? inline;
+    if (!backend) throw new Error('createDataSource requires either "transport" or "data"');
+    const transport: IDataTransport<T> = backend;
 
     const autoLoad = options.autoLoad ?? true;
     const debounceMs = options.debounceMs ?? 0;
@@ -335,13 +342,7 @@ export function createDataSource<T extends Record<string, unknown>>(
      * over its fields. One place, so a page load, an export and a select-all agree on the rows.
      */
     function requestFilter(): (FilterDescriptor | CompositeFilter)[] {
-        const filter = _filter.peek();
-        const term = _search.peek();
-        if (!term || _searchFields.length === 0) return filter;
-        return [...filter, {
-            logic: 'or',
-            filters: _searchFields.map((field): FilterDescriptor => ({ field, operator: 'contains', value: term })),
-        }];
+        return withSearchFilter(_filter.peek(), _search.peek(), _searchFields);
     }
     const _groups = signal<GroupResult<T>[] | undefined>(undefined);
 
@@ -387,23 +388,16 @@ export function createDataSource<T extends Record<string, unknown>>(
     });
 
     // View: merge server data (or accumulated) with local changes
-    const _viewData = computed(() => {
-        const serverData = _isAppendMode() ? _accumulated() : _data();
+    function withChanges(serverData: T[], unfiltered = false): T[] {
         const map = _tracked();
         if (map.size === 0) return serverData;
 
-        const activeFilters = _filter();
-        const result = serverData
-            .filter(item => {
-                const id = item[idField];
-                const entry = map.get(id);
-                return !entry || entry.type !== 'removed';
-            })
-            .map(item => {
-                const id = item[idField];
-                const entry = map.get(id);
-                return (entry && entry.type === 'updated') ? entry.item : item;
-            });
+        const activeFilters = unfiltered ? [] : _filter();
+        const result: T[] = [];
+        for (const item of serverData) {
+            const entry = map.get(item[idField]);
+            if (entry?.type !== 'removed') result.push(entry?.type === 'updated' ? entry.item : item);
+        }
 
         for (const entry of map.values()) {
             if (entry.type === 'added' && matchesFilters(entry.item, activeFilters)) {
@@ -411,11 +405,30 @@ export function createDataSource<T extends Record<string, unknown>>(
             }
         }
         return result;
-    });
+    }
+
+    const _viewData = computed(() => withChanges(_isAppendMode() ? _accumulated() : _data()));
+    // undefined until a complete read, then whether that read was filtered.
+    let filteredRead: boolean | undefined;
+    function localRows() {
+        _data(); // Track the last completed read even when the hierarchy uses the full snapshot.
+        if (!inline || filteredRead === undefined || _pageSize() > 0 || _isAppendMode()) return;
+        return filteredRead ? withChanges(inline.snapshot(), true) : _viewData();
+    }
 
     // ─── Load ─────────────────────────────────────
     let abortController: AbortController | null = null;
     let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+    // A pending select-all belongs to one query and one selection intent. Changes
+    // can leave the visible rows untouched (same term, different search fields).
+    let selectionVersion = 0;
+    let selecting: AbortController | undefined;
+    function invalidateSelection(): void {
+        selectionVersion++;
+        selecting?.abort();
+        selecting = undefined;
+    }
+    const distinct = new Map<string, Promise<unknown[]>>();
     let _params = { ...options.params };
 
     async function load(appendNext = false): Promise<void> {
@@ -443,10 +456,11 @@ export function createDataSource<T extends Record<string, unknown>>(
         try {
             const response: DataResponse<T> = await transport.read(request, local.signal);
             if (local.signal.aborted || abortController !== local) return;
-            _distinctCache.clear(); // the dataset changed: the distinct values must be recomputed
+            distinct.clear(); // the dataset changed: the distinct values must be recomputed
             batch(() => {
                 const previousCount = _lastPageCount.peek();
                 if (appendNext) _page.set(request.page);
+                filteredRead = request.all && !!request.filter.length;
                 _data.set(response.data);
                 _total.set(response.total);
                 _lastPageCount.set(response.data.length);
@@ -479,6 +493,12 @@ export function createDataSource<T extends Record<string, unknown>>(
     let loadQueued = false;
 
     function debouncedLoad(): void {
+        // The query already changed. Invalidate the previous read before its
+        // continuation can publish, even while the next read is debounced.
+        const previous = abortController;
+        abortController = null;
+        previous?.abort();
+        _isLoading.set(true);
         if (debounceTimer) clearTimeout(debounceTimer);
         if (debounceMs > 0) {
             debounceTimer = setTimeout(load, debounceMs);
@@ -486,8 +506,6 @@ export function createDataSource<T extends Record<string, unknown>>(
         }
         // Setters called in a row — `setFilter` then `setSort` — are one query (#1957): the read
         // waits for the end of the current task, so it is sent once, for what they made together.
-        // The source is loading from the first call, as it was when it read at once.
-        _isLoading.set(true);
         if (loadQueued) return;
         loadQueued = true;
         queueMicrotask(() => {
@@ -517,6 +535,8 @@ export function createDataSource<T extends Record<string, unknown>>(
             if (params === undefined) return;
             const hasUndefined = Object.values(params).some(v => v === undefined);
             if (hasUndefined) return;
+            invalidateSelection();
+            distinct.clear();
             _params = { ...options.params, ...params };
             _page.set(1);
             debouncedLoad();
@@ -542,6 +562,7 @@ export function createDataSource<T extends Record<string, unknown>>(
             behavior: selOpts!.mode === 'multiple' ? 'toggle' : 'replace',
             defaultSelected: _persistedSelected,
             onSelectionChange: (selected) => {
+                invalidateSelection();
                 // Persist to localStorage if configured
                 if (selOpts?.persistKey && typeof localStorage !== 'undefined') {
                     try { localStorage.setItem(`pdx-ds-sel:${selOpts.persistKey}`, JSON.stringify([...selected])); }
@@ -607,6 +628,7 @@ export function createDataSource<T extends Record<string, unknown>>(
     }
 
     function setFilter(filter: (FilterDescriptor | CompositeFilter)[]): void {
+        invalidateSelection();
         exitAppendMode(); _filter.set(filter); _page.set(1); debouncedLoad();
     }
 
@@ -614,6 +636,7 @@ export function createDataSource<T extends Record<string, unknown>>(
         const next = (term ?? '').trim();
         const sameFields = fields.length === _searchFields.length && fields.every((f, i) => f === _searchFields[i]);
         if (next === _search.peek() && sameFields) return;
+        invalidateSelection();
         _searchFields = [...fields];
         exitAppendMode(); _search.set(next); _page.set(1); debouncedLoad();
     }
@@ -678,7 +701,7 @@ export function createDataSource<T extends Record<string, unknown>>(
      * Sorted the way the screen is sorted, because a file whose order differs from the list it
      * came from is a file nobody can check against the screen.
      */
-    async function getAllRows(): Promise<T[]> {
+    async function getAllRows(signal?: AbortSignal): Promise<T[]> {
         const request: DataRequest = {
             page: 1,
             pageSize: 0,
@@ -687,45 +710,36 @@ export function createDataSource<T extends Record<string, unknown>>(
             filter: requestFilter(),
             params: _params,
         };
-        const response = await transport.read(request);
-        return response.data;
+        return (await transport.read(request, signal)).data;
     }
 
-    async function getAllIds(): Promise<unknown[]> {
-        // Every row's id, as getAllRows reads them
-        const request: DataRequest = {
-            page: 1,
-            pageSize: 0,
-            all: true,
-            sort: _sort.peek(),
-            filter: requestFilter(),
-            params: _params,
-        };
-        const response = await transport.read(request);
-        return response.data.map(item => item[idField]);
+    async function getAllIds(signal?: AbortSignal): Promise<unknown[]> {
+        return (await getAllRows(signal)).map(item => item[idField]);
     }
 
-    // ─── distinctValues (a Set/Excel filter — the distinct values of a field) ──
-
-    // A cache of the distinct values per field: without it, the grid's set filter opening N
-    // columns means N full scans of the server dataset. Invalidated on every successful load/sync.
-    const _distinctCache = new Map<string, unknown[]>();
-
-    async function distinctValues(field: string): Promise<unknown[]> {
-        const cached = _distinctCache.get(field);
+    // A set filter shows the whole dataset, regardless of the visible filters.
+    // Cache the request itself. A reply received after a refresh cannot refill
+    // the cache, and a late failure cannot evict a newer request.
+    function distinctValues(field: string): Promise<unknown[]> {
+        const cached = distinct.get(field);
         if (cached) return cached;
-        // All the records (all: true), WITHOUT a filter: the set filter shows the universe
-        // of the field's values, not only the ones already filtered.
-        const request: DataRequest = { page: 1, pageSize: 0, all: true, sort: [], filter: [], params: _params };
-        const response = await transport.read(request);
+        const pending = readDistinct(field).catch(error => {
+            if (distinct.get(field) === pending) distinct.delete(field);
+            throw error;
+        });
+        distinct.set(field, pending);
+        return pending;
+    }
+
+    async function readDistinct(field: string): Promise<unknown[]> {
+        const { data } = await transport.read({ page: 1, pageSize: 0, all: true, sort: [], filter: [], params: _params });
         const seen = new Set<unknown>();
         const out: unknown[] = [];
-        for (const item of response.data) {
-            const v = (item as Record<string, unknown>)[field];
-            const key = v == null ? ' __null__' : v;
+        for (const item of data) {
+            const v = item[field];
+            const key = v ?? null;
             if (!seen.has(key)) { seen.add(key); out.push(v); }
         }
-        _distinctCache.set(field, out);
         return out;
     }
 
@@ -742,12 +756,22 @@ export function createDataSource<T extends Record<string, unknown>>(
     }
     function dsDeselect(id: unknown): void { _selection?.deselect(id); }
     function dsToggleSelect(id: unknown): void { _selection?.toggle(id); }
-    function dsDeselectAll(): void { _selection?.clear(); }
+    function dsDeselectAll(): void { invalidateSelection(); _selection?.clear(); }
     function dsIsSelected(id: unknown): boolean { return _selection?.isSelected(id) ?? false; }
     async function dsSelectAll(): Promise<void> {
         if (!_selection) return;
-        const ids = await getAllIds();
-        _selection.selectAll(ids);
+        invalidateSelection();
+        const local = selecting = new AbortController();
+        try {
+            const ids = await getAllIds(local.signal);
+            if (local.signal.aborted) return;
+            selecting = undefined;
+            _selection.selectAll(ids);
+        } catch (error) {
+            if (local.signal.aborted) return;
+            if (selecting === local) selecting = undefined;
+            throw error;
+        }
     }
 
     // ─── Cache/Persistence management ─────────────
@@ -763,7 +787,7 @@ export function createDataSource<T extends Record<string, unknown>>(
 
     /** Clear persisted selection (localStorage). */
     function clearSelection(): void {
-        _selection?.clear();
+        dsDeselectAll();
         if (selOpts?.persistKey && typeof localStorage !== 'undefined') {
             localStorage.removeItem(`pdx-ds-sel:${selOpts.persistKey}`);
         }
@@ -805,7 +829,7 @@ export function createDataSource<T extends Record<string, unknown>>(
             _tracked.set(next);
             scheduleAutoSync();
         },
-        row: (id) => getById(id),
+        row: editableRow,
         add, update, remove,
     };
     /** Run an edit to the row `id`, recorded into the history when there is one. */
@@ -860,8 +884,14 @@ export function createDataSource<T extends Record<string, unknown>>(
         }));
     }
 
+    // A matching descendant can expose an ancestor outside the flat filtered view.
+    // History needs that same record when a saved edit becomes a compensating update.
+    function editableRow(id: unknown): T | undefined {
+        return getById(id) ?? (filteredRead ? untracked(localRows)?.find(item => item[idField] === id) : undefined);
+    }
+
     function patchItem(id: unknown, partial: Partial<T>): void {
-        const existing = _viewData.peek().find(item => item[idField] === id);
+        const existing = editableRow(id);
         if (!existing) return;
         update({ ...existing, ...partial });
     }
@@ -940,31 +970,41 @@ export function createDataSource<T extends Record<string, unknown>>(
     // re-send the same added rows → duplicate records on the server. While one is in
     // flight, later calls just flag a re-run, executed once the current one settles so
     // changes made during the flight are not lost.
-    let _syncing: Promise<void> | undefined;
-    let _syncQueued = false;
+    type Sync = { done: Promise<void>; queued: boolean; error?: Error };
+    let _syncing: Sync | undefined;
 
-    function sync(): Promise<void> {
-        if (_syncing) { _syncQueued = true; return _syncing; }
-        // Publish the shared completion before calling the transport. Even a reentrant
-        // caller waits for the queued writes instead of acknowledging them immediately.
-        let start!: (work: Promise<void>) => void;
-        _syncing = new Promise<void>(resolve => { start = resolve; });
-        start(drainSync());
-        return _syncing;
+    function sync(options?: { throwOnWriteError?: boolean }): Promise<void> {
+        if (_syncing) _syncing.queued = true;
+        else {
+            // Publish the shared completion before invoking a reentrant transport.
+            let start!: (work: Promise<void>) => void;
+            const done = new Promise<void>(resolve => { start = resolve; });
+            _syncing = { done, queued: false };
+            start(drainSync(_syncing));
+        }
+        const state = _syncing;
+        // A refresh may fail after every write was accepted. Its error belongs
+        // to the reader. A concurrent caller can still use the signal alone.
+        return options?.throwOnWriteError ? state.done.then(() => {
+            if (state.error) throw state.error;
+        }) : state.done;
     }
 
-    async function drainSync(): Promise<void> {
+    async function drainSync(state: Sync): Promise<void> {
         try {
             do {
-                _syncQueued = false;
-                await runSyncOnce();
-            } while (_syncQueued);
+                state.queued = false;
+                // Always execute the queued pass. A retry or an empty pass cannot
+                // erase a refusal seen by strict callers sharing this drain.
+                const error = await runSyncOnce();
+                state.error ??= error;
+            } while (state.queued);
         } finally {
             _syncing = undefined;
         }
     }
 
-    async function runSyncOnce(): Promise<void> {
+    async function runSyncOnce(): Promise<Error | undefined> {
         const cs = _changes.peek();
         if (cs.added.length === 0 && cs.updated.length === 0 && cs.removed.length === 0) return;
 
@@ -1065,6 +1105,7 @@ export function createDataSource<T extends Record<string, unknown>>(
                 load(); // background refresh
             }
         } catch (err) {
+            const error = err instanceof Error ? err : new Error(String(err));
             if (isOptimistic && snapshot) {
                 batch(() => {
                     if (_isAppendMode.peek()) _accumulated.set(snapshot!);
@@ -1072,16 +1113,17 @@ export function createDataSource<T extends Record<string, unknown>>(
                     // It restores ONLY what is left unsynced: the operations that succeeded
                     // are on the server and must not be sent again.
                     settle();
-                    _error.set(err instanceof Error ? err : new Error(String(err)));
+                    _error.set(error);
                     _isLoading.set(false);
                 });
             } else {
                 batch(() => {
                     settle();
-                    _error.set(err instanceof Error ? err : new Error(String(err)));
+                    _error.set(error);
                     _isLoading.set(false);
                 });
             }
+            return error;
         }
     }
 
@@ -1161,6 +1203,8 @@ export function createDataSource<T extends Record<string, unknown>>(
     // ─── Dispose ──────────────────────────────────
 
     function dispose(): void {
+        invalidateSelection();
+        distinct.clear();
         if (abortController) abortController.abort();
         if (debounceTimer) clearTimeout(debounceTimer);
         loadQueued = false;
@@ -1174,6 +1218,7 @@ export function createDataSource<T extends Record<string, unknown>>(
 
     return {
         data: _viewData,
+        localRows,
         total: _total as ReadonlySignal<number>,
         isLoading: _isLoading as ReadonlySignal<boolean>,
         error: _error as ReadonlySignal<Error | null>,
@@ -1189,6 +1234,7 @@ export function createDataSource<T extends Record<string, unknown>>(
         effectiveFilter: requestFilter,
         loadMore, hasMore: _hasMore, loadedCount: _loadedCount, reset,
         getAllIds,
+        selectionVersion: () => selectionVersion,
         getAllRows,
         distinctValues,
         selected: _selectedSignal,

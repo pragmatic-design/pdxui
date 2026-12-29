@@ -28,6 +28,8 @@ export interface TreeView<T> extends TreeShape {
     expanded: ReadonlySet<unknown>;
     /** Children loaded on demand, by parent id; appended to any the data already has. */
     loadedChildren?: ReadonlyMap<unknown, T[]>;
+    /** All retained records and parent IDs, including those hidden by a closed branch. */
+    onSummary?: (count: number, parents: unknown[]) => void;
     sort?: SortDescriptor[];
     filter?: (FilterDescriptor | CompositeFilter)[];
 }
@@ -69,7 +71,7 @@ function buildNodes<T>(rows: T[], view: TreeView<T>): Node<T>[] {
             if (parent && parent !== node) parent.children.push(node);
             else roots.push(node);
         }
-        if (loadedChildren) attachLoaded(roots, view);
+        if (loadedChildren?.size) attachLoaded(roots, view);
         return roots;
     }
 
@@ -78,7 +80,7 @@ function buildNodes<T>(rows: T[], view: TreeView<T>): Node<T>[] {
         return { row, id: idOf(row), children: Array.isArray(nested) ? (nested as T[]).map(toNode) : [] };
     };
     const roots = rows.map(toNode);
-    if (loadedChildren) attachLoaded(roots, view);
+    if (loadedChildren?.size) attachLoaded(roots, view);
     return roots;
 }
 
@@ -121,6 +123,25 @@ export function flattenTree<T>(rows: T[], view: TreeView<T>): TreeRow<T>[] {
         roots.forEach(visit);
     }
 
+    const isParent = (node: Node<T>) => node.children.length > 0 ||
+        (!!view.hasChildrenField && (node.row as Rec)[view.hasChildrenField] === true);
+    // Reuse the filtered graph for totals and expand-all. No second index,
+    // filter pass or TreeRow allocation for the collapsed descendants.
+    if (view.onSummary) {
+        let count = 0;
+        const parents: unknown[] = [];
+        const summarize = (nodes: Node<T>[]) => {
+            for (const node of nodes) {
+                if (filtering && !kept.has(node)) continue;
+                count++;
+                if (isParent(node)) parents.push(node.id);
+                if (node.children.length) summarize(node.children);
+            }
+        };
+        summarize(roots);
+        view.onSummary(count, parents);
+    }
+
     const order = (nodes: Node<T>[]): Node<T>[] => {
         const shown = filtering ? nodes.filter((n) => kept.has(n)) : nodes;
         if (sort.length === 0) return shown;
@@ -132,8 +153,7 @@ export function flattenTree<T>(rows: T[], view: TreeView<T>): TreeRow<T>[] {
     const emit = (nodes: Node<T>[], depth: number, parentId: unknown) => {
         const siblings = order(nodes);
         siblings.forEach((node, i) => {
-            const flagged = view.hasChildrenField ? (node.row as Rec)[view.hasChildrenField] === true : false;
-            const hasChildren = node.children.length > 0 || flagged;
+            const hasChildren = isParent(node);
             const expanded = hasChildren && (view.expanded.has(node.id) || opened.has(node));
             out.push({
                 row: node.row, id: node.id, depth, parentId, hasChildren, expanded,

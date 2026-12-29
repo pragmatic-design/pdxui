@@ -48,6 +48,30 @@ async function announced(): Promise<string> {
 beforeEach(() => { document.body.innerHTML = ''; });
 
 describe('useSortable, from the keyboard', () => {
+    it('leaves spaces, Enter and arrow keys to editors next to a named handle', () => {
+        const { el, rows } = list();
+        const field = document.createElement('textarea');
+        rows[0].append(field);
+        const s = useSortable(() => el, {
+            items: () => [1, 2, 3, 4], onReorder: () => { throw Error('unexpected drop'); },
+            handle: '.handle', a11y: { liftedClass: 'lifted', preview: 'reorder' },
+        });
+        try {
+            for (const key of [' ', 'Enter', 'ArrowDown']) {
+                const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+                field.dispatchEvent(event);
+                expect(event.defaultPrevented).toBe(false);
+                expect(el.querySelector('.lifted')).toBeNull();
+            }
+            press(rows[0], ' ');
+            expect(el.querySelector('.lifted')).toBe(rows[0]);
+            press(rows[0], 'ArrowDown');
+            expect(press(rows[0], 'Tab').defaultPrevented).toBe(false);
+            expect(el.querySelector('.lifted')).toBeNull();
+            expect(labels(el)).toEqual(['Alpha', 'Bravo', 'Charlie', 'Delta']);
+        } finally { s.dispose(); }
+    });
+
     it('restores shifted rows and leaves unrelated inline styles intact on dispose', () => {
         const { el, rows } = list();
         const s = useSortable(() => el, { items: () => rows, onReorder: () => {} });

@@ -165,7 +165,7 @@ describe('createForm — validation', () => {
         // Sync passes — async runs
         form.username.onChange('alice');
         await waitUntil(() => asyncCheck.mock.calls.length > 0, 'the debounced async validator to run');
-        expect(asyncCheck).toHaveBeenCalledWith('alice');
+        expect(asyncCheck).toHaveBeenCalledWith('alice', expect.any(AbortSignal));
     });
 });
 
