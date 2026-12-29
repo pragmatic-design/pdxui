@@ -1,0 +1,57 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Pick a storage bin</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Choose a location on the packing list. Code 128 keeps the letters, punctuation and leading zeros of your internal reference.</p>
+    <div class="station">
+      <div class="choices">
+        <strong class="pdx-txt-small pdx-ink-muted">West depot · Packing list</strong>
+        @for (bins as bin; track bin.id) {
+          <button type="button" class="pdx-outline" :aria-pressed="current.id === bin.id ? 'true' : 'false'"
+                  @click="current = bin">
+            <span dir="ltr">{{ bin.id }}</span><span>{{ bin.name }}</span>
+          </button>
+        }
+      </div>
+      <article>
+        <div><span class="pdx-txt-small pdx-ink-muted">Aisle {{ current.id[0] }}</span><strong>{{ current.name }}</strong></div>
+        <pdx-barcode :value="current.id"></pdx-barcode>
+        <small class="pdx-ink-muted">Bin label · Code 128</small>
+      </article>
+    </div>
+  </section>
+</template>
+
+<script>
+const bins = [
+  { id: 'A-07-14', name: 'Stoneware cups' },
+  { id: 'B-12-03', name: 'Linen towels' },
+  { id: 'C-04-28', name: 'Glass bottles' },
+];
+let current = $signal(bins[0]);
+</script>
+
+<style scoped>
+  section, .choices, article, article div { display: grid; gap: var(--pdx-space-sm); }
+  p, h2 { margin: 0; }
+  .station {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--pdx-space-lg);
+    align-items: center;
+  }
+  .choices { min-inline-size: 0; }
+  button { justify-content: space-between; gap: var(--pdx-space-xs); flex-wrap: wrap; block-size: auto; min-block-size: 2.75rem; }
+  button span:first-child { font-variant-numeric: tabular-nums; font-weight: 650; }
+  button[aria-pressed="true"] { border-color: var(--pdx-color-primary); background: var(--pdx-color-primary-soft); color: var(--pdx-color-primary-ink); }
+  article {
+    min-inline-size: 0;
+    justify-items: center;
+    text-align: center;
+    background: var(--pdx-color-inset);
+    border-radius: var(--pdx-radius-lg);
+    border: 1px solid var(--pdx-color-border);
+    padding: var(--pdx-space-md);
+  }
+  article div { gap: var(--pdx-space-xs); }
+  article strong { font-size: var(--pdx-text-lg); }
+</style>

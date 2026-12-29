@@ -19,7 +19,7 @@
 </template>
 
 <script>
-import { createDataSource } from '@pdxui/core';
+import { createDataSource, onDestroy } from '@pdxui/core';
 
 const rows = [
   { id: 1, code: 'AMS', name: 'Amsterdam' },
@@ -38,6 +38,7 @@ const columns = [
 let result = $signal('Nothing picked yet.');
 function onPick(e) { result = 'pdx-pick: ' + e.detail.items.map(i => i.name).join(', '); }
 function onCreate() { result = 'pdx-create'; }
+onDestroy(() => source.dispose());
 </script>
 
 <style scoped>

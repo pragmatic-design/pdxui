@@ -2,14 +2,14 @@
   <section>
     <h2 class="pdx-txt-heading section-heading">Full Layout</h2>
     <p class="pdx-txt-small pdx-ink-muted">
-      Header + navbar + main + aside + footer. The hamburger collapses the navbar to its icon rail by binding
-      <code>:navbarCollapsed</code>; it says what it controls and whether the navigation is expanded.
+      Mark the header button with <code>data-navbar-toggle</code>. It opens the drawer on a phone
+      and collapses the navigation to an icon rail on a wide screen. The layout keeps the button’s
+      expanded state in sync, even when you close the drawer from the backdrop.
     </p>
     <div class="demo-shell">
-      <pdx-app-layout headerheight="44px" navbarwidth="160px" asidewidth="120px" footerheight="36px" :navbarCollapsed="!navOpen">
+      <pdx-app-layout headerheight="44px" navbarwidth="160px" asidewidth="120px" footerheight="36px">
         <div data-region="header" class="shell-header">
-          <button type="button" class="shell-hamburger" aria-label="Toggle navigation" aria-controls="demo-nav-1"
-                  :aria-expanded="navOpen ? 'true' : 'false'" @click="navOpen = !navOpen"><pdx-icon name="menu" size="14"></pdx-icon></button>
+          <button type="button" class="shell-hamburger" aria-label="Toggle navigation" data-navbar-toggle><pdx-icon name="menu" size="14"></pdx-icon></button>
           <pdx-icon name="package" size="16"></pdx-icon>
           <strong>My App</strong>
         </div>
@@ -35,10 +35,6 @@
 </template>
 
 <script>
-// The hamburger drives the navbar through its documented property, :navbarCollapsed; collapsed, it
-// is the 60px icon rail.
-let navOpen = $signal(true);
-
 let page = $signal('Dashboard');
 </script>
 
@@ -71,9 +67,9 @@ let page = $signal('Dashboard');
   border: 1px solid var(--pdx-color-border);
   border-radius: var(--pdx-radius-md);
   overflow: hidden;
-  min-width: 500px;
+  overflow-x: auto;
 }
-  @media (max-width: 600px) { .demo-shell { min-width: auto; height: 300px; overflow-x: auto; } }
+  @media (max-width: 600px) { .demo-shell { height: 300px; } }
   .demo-shell pdx-app-layout { height: 100%; }
   .shell-header {
   display: flex;

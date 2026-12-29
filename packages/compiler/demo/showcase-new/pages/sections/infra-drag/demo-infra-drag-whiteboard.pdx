@@ -1,0 +1,180 @@
+<template>
+  <section>
+    <h3 class="pdx-txt-heading">Planning whiteboard</h3>
+    <p class="pdx-txt-small pdx-ink-muted">Collect ideas, sketch a change and connect the next steps. Drag a section by its title to move its contents together. Each workspace keeps its own history on this page.</p>
+    <div class="workspace">
+      <div class="bar sessions">
+        <pdx-button size="sm" :variant="workshop ? 'ghost' : 'outline'" @click="show(false)">Retrospective</pdx-button>
+        <pdx-button size="sm" :variant="workshop ? 'outline' : 'ghost'" @click="show(true)">Design workshop</pdx-button>
+        <div class="files">
+          <pdx-button size="sm" variant="ghost" @click="save()">Download</pdx-button>
+          <pdx-button size="sm" variant="ghost" @click="file(false)">Open copy</pdx-button>
+        </div>
+      </div>
+      <div class="bar tools">
+        <pdx-button size="sm" @click="add('note')">+ Note</pdx-button>
+        <pdx-button size="sm" variant="ghost" @click="add('text')">Text</pdx-button>
+        <pdx-button size="sm" variant="ghost" @click="file(true)">Image</pdx-button>
+        <pdx-button size="sm" variant="ghost" @click="add('section')">Section</pdx-button>
+        <pdx-button size="sm" variant="ghost" :disabled="count !== 1" @click="view?.edit()">Edit</pdx-button>
+        <pdx-switch label="Pen" ::checked="pen" />
+        <pdx-switch label="Select several" ::checked="multiple" />
+      </div>
+      <div class="canvas" attach:mount>
+        <pdx-context-menu :items="actions" @pdx-select="e => e.detail.item.run()">
+          <div class="sheet"></div>
+        </pdx-context-menu>
+        <div class="overview"></div>
+      </div>
+      <div class="bar history">
+        <pdx-button size="sm" variant="ghost" :disabled="!board.history.canUndo()" @click="board.history.undo()">Undo</pdx-button>
+        <pdx-button size="sm" variant="ghost" :disabled="!board.history.canRedo()" @click="board.history.redo()">Redo</pdx-button>
+        <pdx-button size="sm" variant="ghost" @click="view?.zoom(0.8)">Zoom out</pdx-button>
+        <pdx-button size="sm" variant="ghost" @click="view?.zoom(1.25)">Zoom in</pdx-button>
+        <pdx-button size="sm" variant="ghost" @click="view?.nextSection()">Next section</pdx-button>
+        <pdx-button size="sm" variant="outline" @click="view?.fit()">Fit</pdx-button>
+      </div>
+    </div>
+    <output class="pdx-txt-small">{{ status }} · {{ board.document().nodes.length }} items · {{ count }} selected</output>
+    <p class="pdx-txt-small pdx-ink-muted">Double-click or press F2 to edit. Enter saves, Shift+Enter adds a line. Tap an output then an input to connect. Right-click or press Shift+F10 for actions. Use the overview to navigate. Downloads include local images. Opening a copy replaces the current workspace.</p>
+  </section>
+</template>
+
+<script>
+import { saveBlob } from '@pdxui/core';
+import { createWhiteboard, attachWhiteboard, whiteboardMap, whiteboardPen, type WhiteboardSurface } from '@pdxui/ui/diagram/board';
+import { diagramConnect, diagramResize, diagramTouch, diagramClipboard } from '@pdxui/ui/diagram/editor';
+
+const retro = createWhiteboard();
+const keep = retro.addItem({ kind: 'section', label: 'Keep doing', x: 0, y: 0, width: 276, height: 324 });
+const tryNext = retro.addItem({ kind: 'section', label: 'Try next', x: 346, y: 0, width: 276, height: 324 });
+const feedback = retro.addItem({ kind: 'note', label: 'Test prototypes with a customer every Friday', tone: 'success', parent: keep, x: 34, y: 46, width: 208, height: 110 });
+retro.addItem({ kind: 'note', label: 'Pair with support on release day', tone: 'success', parent: keep, x: 34, y: 182, width: 208, height: 110 });
+const invite = retro.addItem({ kind: 'note', label: 'Invite a first-time buyer to the next session', parent: tryNext, x: 380, y: 46, width: 208, height: 110 });
+retro.addItem({ kind: 'note', label: 'Test checkout on a small phone', tone: 'info', parent: tryNext, x: 380, y: 182, width: 208, height: 110 });
+retro.connect({ from: feedback, to: invite, arrow: 'end', label: 'Next' });
+
+const flow = createWhiteboard();
+const frame = flow.addItem({ kind: 'section', label: 'Order routing', x: 0, y: 0, width: 620, height: 228 });
+flow.addNode({ id: 'cart', parent: frame, shape: 'pill', label: 'Basket', x: 26, y: 84, width: 116, height: 56 });
+flow.addNode({ id: 'stock', parent: frame, shape: 'diamond', label: 'In stock?', x: 226, y: 60, width: 148, height: 104 });
+flow.addNode({ id: 'ship', parent: frame, shape: 'pill', label: 'Dispatch', x: 468, y: 38, width: 120, height: 56 });
+flow.addNode({ id: 'wait', parent: frame, label: 'Notify me', x: 468, y: 144, width: 120, height: 56 });
+flow.connect({ from: 'cart', to: 'stock', arrow: 'end' });
+flow.connect({ from: 'stock', to: 'ship', arrow: 'end', label: 'Yes' });
+flow.connect({ from: 'stock', to: 'wait', arrow: 'end', label: 'No' });
+flow.addItem({ kind: 'text', label: 'Open question', x: 8, y: 266, width: 188 });
+flow.addItem({ kind: 'note', label: 'Can we reserve stock for ten minutes?', tone: 'primary', x: 226, y: 246, width: 238, height: 92 });
+
+const spaces = [createWhiteboard(retro.document()), createWhiteboard(flow.document())];
+let board = $signal(spaces[0]);
+let view = $signal<WhiteboardSurface | undefined>(undefined);
+let pen = $signal(false);
+let multiple = $signal(false);
+let workshop = $signal(false);
+let status = $signal('Retrospective');
+let canvas: Element | undefined;
+const count = $derived(board.selection().length);
+
+function open() {
+  if (!canvas) return;
+  view?.dispose();
+  const map = canvas.querySelector<HTMLElement>('.overview')!;
+  view = attachWhiteboard(canvas.querySelector<HTMLElement>('.sheet')!, board, {
+    label: 'Planning board', editLabel: 'Item text', compactBelow: 540, step: 4, padding: 28, multiple: () => multiple,
+    tools: [
+      diagramTouch(), diagramClipboard(), diagramResize(),
+      diagramConnect({ role: (node, port) => node.shape === 'frame' || node.data?.board === 'ink' ? false : port.id === 'in' ? 'input' : 'output' }),
+      whiteboardPen(board, () => pen, 'Sketch'), whiteboardMap(map, 'Board overview'),
+    ],
+  });
+}
+function mount(host: Element) {
+  canvas = host;
+  open();
+  return () => { canvas = undefined; view?.dispose(); view = undefined; };
+}
+function show(next: boolean) {
+  workshop = next;
+  board = spaces[next ? 1 : 0];
+  pen = false;
+  multiple = false;
+  status = next ? 'Design workshop' : 'Retrospective';
+  open();
+}
+function add(kind: 'section' | 'note' | 'text') {
+  if (!view) return;
+  pen = false;
+  const { x, y } = view.center();
+  const id = board.addItem({ kind, label: kind === 'section' ? 'New section' : kind === 'note' ? 'New idea' : 'Heading',
+    x: x - (kind === 'section' ? 280 : 88), y: y - (kind === 'section' ? 160 : 60) });
+  queueMicrotask(() => view?.edit(id));
+}
+function actions(target: Element) {
+  const id = view?.target(target);
+  if (!id) return [{ key: 'note', label: 'Add note', run: () => add('note') }];
+  return [
+    { key: 'edit', label: 'Edit text', run: () => view?.edit(id) },
+    { key: 'duplicate', label: 'Duplicate selection', run: () => board.duplicate() },
+    { key: 'remove', label: 'Delete selection', run: () => board.remove() },
+  ];
+}
+function save() {
+  saveBlob(new Blob([board.save()], { type: 'application/json' }), 'planning-board.json');
+}
+function file(image: boolean) {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = image ? 'image/png,image/webp,image/jpeg' : '.json';
+  const owner = board;
+  input.onchange = () => {
+    const chosen = input.files?.[0];
+    if (!chosen) return;
+    if (image && (chosen.size > 2 * 1024 * 1024 || !['image/png', 'image/jpeg', 'image/webp'].includes(chosen.type))) {
+      status = 'Choose a PNG, JPEG or WebP up to 2 MiB';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => { status = 'Could not read the file'; };
+    reader.onload = () => {
+      if (!view || owner !== board) return;
+      try {
+        if (image) {
+          const { x, y } = view.center();
+          board.addItem({ kind: 'image', src: String(reader.result), label: 'Reference image', x: x - 120, y: y - 80 });
+          status = 'Image added. Use Edit to describe it.';
+        } else {
+          spaces[workshop ? 1 : 0] = createWhiteboard(String(reader.result));
+          show(workshop);
+          status = 'Local copy opened';
+        }
+      } catch {
+        status = image ? 'Choose a PNG, JPEG or WebP image' : 'Invalid board. Your work is unchanged.';
+      }
+    };
+    if (image) reader.readAsDataURL(chosen);
+    else reader.readAsText(chosen);
+  };
+  input.click();
+}
+</script>
+
+<style scoped>
+  section { display: grid; gap: var(--pdx-space-sm); min-inline-size: 0; }
+  h3, p { margin: 0; }
+  .workspace { border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-lg); overflow: hidden; background: var(--pdx-color-surface); }
+  .bar, .files { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-xs); }
+  .bar { padding: var(--pdx-space-sm); }
+  .files { margin-inline-start: auto; }
+  .sessions { border-block-end: 1px solid var(--pdx-color-border); }
+  .canvas { position: relative; border-block: 1px solid var(--pdx-color-border); }
+  .sheet { block-size: clamp(390px, 52vw, 512px); background: radial-gradient(var(--pdx-color-border) 1px, transparent 1px) center / 18px 18px; }
+  .overview { position: absolute; inset-inline-end: 8px; inset-block-end: 8px; inline-size: 92px; block-size: 64px; border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-sm); background: var(--pdx-color-surface); }
+  .history { justify-content: center; }
+  @media (max-width: 640px) {
+    .canvas { padding-block-end: 68px; }
+    .overview { inset-block-end: 4px; inset-inline-end: 50%; transform: translateX(50%); block-size: 58px; }
+    .overview:dir(rtl) { transform: translateX(-50%); }
+  }
+  pdx-switch { margin-inline-start: var(--pdx-space-xs); }
+</style>

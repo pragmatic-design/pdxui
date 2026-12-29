@@ -8,6 +8,16 @@ files are the app's. `npx pdx add` alone lists the blocks of the installed CLI. 
 `blocks.<block>.*` in the app's dictionary, English when the app has none. Start from a block when
 one fits the screen; change its layout and text in the copy, never re-create it by hand.
 
+## Legal
+
+### `cookie-consent` — Cookie preferences
+
+Start with optional services off. Listen for pdx-consent to start or stop each integration. These examples only record choices and never load trackers.
+
+- Copy: `npx pdx add cookie-consent`
+- Uses: `<pdx-icon>`, `<pdx-switch>`
+- Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.3
+
 ## Navigation
 
 ### `app-frame` — App frame
@@ -58,6 +68,14 @@ The workspace or team the user is in at the top, switched from there, and its me
 - Uses: `<pdx-icon>`, `<pdx-nav-menu>`, `<pdx-select>`, `<pdx-sidebar>`
 - Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
 
+### `social-links` — Social profiles
+
+A responsive set of public profile links with local icons. Replace the sample addresses with your own accounts.
+
+- Copy: `npx pdx add social-links`
+- Uses: no library component
+- Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.3
+
 ### `topbar-mobile` — Mobile top bar
 
 A compact bar with the menu button on small screens, and the main sections in a bar at the bottom.
@@ -90,6 +108,40 @@ The app's name, its main links and the user's menu at the end.
 - Uses: `<pdx-avatar>`, `<pdx-dropdown-menu>`, `<pdx-navbar>`
 - Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
 
+## Public sites
+
+### `release-hero` — Product launch
+
+Choose an edition, compare prices and follow its purchase link. Replace the sample paths with your own URLs before publishing.
+
+- Copy: `npx pdx add release-hero`
+- Uses: no library component
+- Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.3
+
+### `resource-library` — Resource library
+
+Filter guides and downloads on the page, with links visible before hydration. Replace the sample paths with your own URLs before publishing.
+
+- Copy: `npx pdx add resource-library`
+- Uses: no library component
+- Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.3
+
+### `site-masthead` — Public navigation
+
+A publication header with section links and an accessible directory that also works without JavaScript. Replace the sample paths with your own URLs before publishing.
+
+- Copy: `npx pdx add site-masthead`
+- Uses: no library component
+- Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.3
+
+### `story-page` — Article with sharing
+
+A reading column with a sticky share rail and the publisher’s public permalink.
+
+- Copy: `npx pdx add story-page`
+- Uses: `<pdx-share>`
+- Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.3
+
 ## Records
 
 ### `attachments-panel` — Attachments panel
@@ -98,6 +150,14 @@ A record's files: a drop zone, each upload with its progress and Cancel, the sto
 
 - Copy: `npx pdx add attachments-panel`
 - Uses: `<pdx-button>`, `<pdx-file-upload>`, `<pdx-popconfirm>`, `<pdx-progress>`
+- Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.3
+
+### `file-picker` — Choose files in a dialog
+
+Browse folders and choose files. The example uses an editable in-memory library. Pass a FileProvider, enable manage for immediate writes and handle pdx-pick for confirmed files.
+
+- Copy: `npx pdx add file-picker`
+- Uses: `<pdx-dialog>`, `<pdx-file-manager>`
 - Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.3
 
 ## Results

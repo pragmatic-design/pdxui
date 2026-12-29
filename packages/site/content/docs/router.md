@@ -537,15 +537,31 @@ declare it, or turn it off:
 pdx({ splash: { title: 'Service Desk', logo: '/logo.svg' } }); // or `splash: false`
 ```
 
-«Ready» is the router's first screen by default: the first page shown, or its refusal. An app that
-wants more — its first data, say — adds a condition, and the splash waits for that too:
+The router waits for its first page, including refusal or failure. Keep the splash only for work the whole first screen needs. A generated page already contains that screen and ships without the splash. Use a skeleton for a single panel that can finish later.
+
+For an extra condition, import a module like this from your browser entry. Call `splashReady` before awaiting anything. Show `queue` in the page and let the user retry on failure.
 
 ```ts
-import { splashReady, isSplashUp } from '@pdxui/core';
+import { signal, splashReady } from '@pdxui/core';
 
-splashReady(loadTheDashboard()); // settled either way: a failure is the app's to show
-isSplashUp();                    // true while the start-up splash covers the page
+export const queue = signal('Checking orders…');
+
+export async function refreshOrders() {
+    try {
+        const response = await fetch('/api/queue', { signal: AbortSignal.timeout(8000) });
+        if (!response.ok) throw new Error('Queue unavailable');
+        queue.set(await response.text());
+    } catch {
+        queue.set('Orders unavailable');
+    }
+}
+
+splashReady(refreshOrders());
 ```
+
+All registered conditions must settle. Rejection releases the hold too. Set a deadline for work that might never answer. The optional `minDuration` in milliseconds counts from navigation start, so it only adds time on fast loads. `isSplashUp()` stays true while the splash covers the page, including this minimum interval. The fade lets clicks through. A pre-existing `aria-busy` on the body belongs to the app.
+
+[Try a slow start, failure and retry](/infra/browser) under **The first screen**. The preview uses a separate document so each attempt starts from the original HTML.
 
 After the start, a page whose chunk is still on its way shows a «Loading…» placeholder — but only
 after 300 ms, so a chunk that arrives sooner never flashes one, and never while the splash is up.
@@ -671,24 +687,32 @@ import { currentQuery } from '@pdxui/router';
 const page = $derived(Number(currentQuery().page ?? 1));
 ```
 
-Writing it is the part with a rule attached:
+A filter or search widget can import `currentQuery`, `currentSearch`, `setQuery` and
+`setQueryParam` from `@pdxui/router/query`. The helpers share the running router's state,
+guards and loaders. The entry registers no elements and installs no listeners. Let the
+application router handle Back and Forward. Before it starts, the helpers can read the
+initial address and update their own writes.
 
 ```ts
-import { setQueryParam, setQuery } from '@pdxui/router';
+import { setQueryParam, setQuery } from '@pdxui/router/query';
 
 setQueryParam('page', '2');        // one key
 setQueryParam('filter', null);     // null removes it
+setQueryParam('find', 'lamp', 'push');  // a committed search that Back can undo
 setQuery({ page: '2', sort: 'name' });   // the whole query, replacing what was there
 ```
 
-A changed query updates the current history entry while preserving its state and fragment.
+A changed query preserves the current history state and fragment.
 The running router updates `currentQuery()` and `@search` and resolves loaders for the new query.
 A cached result may satisfy the loader. Writing the same query again leaves the navigation alone.
 Calling `history.replaceState` directly leaves the router's signals behind.
 
-Both use `replaceState`, so changing a filter does not add a history entry the Back button has to
-walk through. Reach for `navigate()` when the new query *is* a new place the user should be able to
-come back from.
+Both setters replace the current entry by default. This is useful for typing
+in a live filter. Use `'push'` on submit to create a history entry for the
+committed search. To update several filters together, call
+`setQuery({ find: 'lamp', sort: 'price' }, 'push')` once. Back and Forward
+restore the URL. Use application history for undoing edits to data.
+[Try the catalogue](/infra/search?find=lamp).
 
 ## Hooks: before and after a navigation
 

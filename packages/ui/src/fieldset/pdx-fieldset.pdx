@@ -47,9 +47,9 @@ import './fieldset-strings';
 // The toggle's arrow (#1491): the disclosure arrow, turned by the toggle's aria-expanded.
 import '@pdxui/design/components/disclosure.css';
 // Its host's looks are in the CSS-only tier's forms sheet, which base.css does not carry (#1564).
-import '@pdxui/design/surfaces/forms.css';
+import '@pdxui/design/surfaces/fields.css';
 
-// The axes forms.css keys by (#632), reflected on the host; each value maps the class that draws
+// The axes fields.css keys by (#632), reflected on the host; each value maps the class that draws
 // the same fieldset on native markup. `bordered` and `md` are the base look.
 @variants {
   /** bordered (the default), filled or plain. */

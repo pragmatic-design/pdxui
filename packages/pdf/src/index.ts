@@ -2,5 +2,5 @@
 // engine and imports nothing else of ui. An engine is its own entry (`@pdxui/pdf/pdfjs`), so importing
 // this one loads none.
 export type {
-    PdfDocument, PdfEngine, PdfMatch, PdfPageSize, PdfRenderOptions, PdfRotation, PdfSource, PdfTextRun,
+    GridPdfExport, PdfTable, PdfDocument, PdfEngine, PdfMatch, PdfPageSize, PdfRenderOptions, PdfRotation, PdfSource, PdfTextRun,
 } from '@pdxui/ui/pdf-engine';

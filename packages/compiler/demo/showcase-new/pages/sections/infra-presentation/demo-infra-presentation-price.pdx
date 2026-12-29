@@ -1,0 +1,27 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Quote one price in two languages</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Change the number of seats. Both prices use the same amount in euros. Only the formatting changes.</p>
+    <div class="demo-row">
+      <pdx-button size="sm" variant="outline" :disabled="seats <= 1" @click="remove()">Remove seat</pdx-button>
+      <output>{{ seats }} × €49.95</output>
+      <pdx-button size="sm" @click="add()">Add seat</pdx-button>
+    </div>
+    <div class="demo-row">
+      <span lang="en-US">US · {{ us.number(total, euro) }}</span>
+      <span lang="it-IT">Italia · {{ italy.number(total, euro) }}</span>
+    </div>
+  </section>
+</template>
+
+<script>
+import { createFormatter } from '@pdxui/core';
+
+const us = createFormatter('en-US');
+const italy = createFormatter('it-IT');
+const euro: Intl.NumberFormatOptions = { style: 'currency', currency: 'EUR' };
+let seats = $signal(2);
+const total = $derived(seats * 4995 / 100);
+function add() { seats++; }
+function remove() { if (seats > 1) seats--; }
+</script>

@@ -125,6 +125,15 @@ ${style}
         expect(warningsOf(sfc(`.page .pdx-txt-small { opacity: .8; }`), 'PDX_LIBRARY_INTERNALS')).toHaveLength(0);
     });
 
+    it('recognises the transition names and phases on the app’s own elements', () => {
+        const styles = '.pdx-request.pdx-enter-from, .pdx-request.pdx-enter-active, .pdx-dismiss.pdx-exit-from, .pdx-dismiss.pdx-exit-active, .pdx-dg-row { opacity: 0; }';
+        for (const directive of ['@if (n)', '@for ([n] as item; track item)']) {
+            const warnings = warningsOf(sfc(styles, `<div>${directive} @transition('request', 'dismiss') { <p>Request</p> }</div>`), 'PDX_LIBRARY_INTERNALS');
+            expect(warnings.map(w => w.message)).toEqual([expect.stringContaining("'.pdx-dg-row'")]);
+        }
+        expect(warningsOf(sfc(styles), 'PDX_LIBRARY_INTERNALS')).toHaveLength(7);
+    });
+
     it('control — custom properties and plain classes are not reported', () => {
         expect(warningsOf(sfc(`.page { --pdx-space-md: 8px; color: var(--pdx-color-text); }`), 'PDX_LIBRARY_INTERNALS')).toHaveLength(0);
     });

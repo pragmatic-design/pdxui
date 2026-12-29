@@ -9,6 +9,7 @@
 //   Exit:  .pdx-exit-from → .pdx-exit-active → (transitionend) → remove node
 
 import type { TransitionOptions } from './helpers';
+import { reducedMotion } from '../browser/media-query';
 import { placePartNode } from './part-nodes';
 
 // ─── Public API ────────────────────────────────────────────────────
@@ -26,7 +27,7 @@ export function enter(node: Node, animation?: string): Promise<void> {
  * Returns a Promise that resolves when the node is removed.
  */
 export function exit(node: Node, animation?: string): Promise<void> {
-    if (!animation || !(node instanceof HTMLElement)) {
+    if (!animation || !(node instanceof HTMLElement) || reducedMotion().peek()) {
         node.parentNode?.removeChild(node);
         return Promise.resolve();
     }
@@ -54,7 +55,7 @@ export function exit(node: Node, animation?: string): Promise<void> {
  * entering only when `after` settles: `@mode('out-in')`, where the leaving rows go first.
  */
 export function enterRow(node: Node, animation: string, delay = 0, after?: Promise<unknown>): Promise<void> {
-    if (!(node instanceof HTMLElement)) return Promise.resolve();
+    if (!(node instanceof HTMLElement) || reducedMotion().peek()) return Promise.resolve();
     const el = node;
     el.classList.add(`pdx-${animation}`, 'pdx-enter-from');
     if (delay > 0) el.style.transitionDelay = `${delay}ms`;
@@ -182,43 +183,27 @@ export function injectTransitionCSS(): void {
     injected = true;
 
     const style = document.createElement('style');
-    style.textContent = `
-/* ─── Fade ─── */
-.pdx-fade-in.pdx-enter-from { opacity: 0; }
-.pdx-fade-in.pdx-enter-active { transition: opacity 200ms ease; }
-.pdx-fade-out.pdx-exit-from { }
-.pdx-fade-out.pdx-exit-active { opacity: 0; transition: opacity 200ms ease; }
-
-/* ─── Slide Right ─── */
-.pdx-slide-right.pdx-enter-from { transform: translateX(100%); }
-.pdx-slide-right.pdx-enter-active { transition: transform 300ms ease; }
-.pdx-slide-right.pdx-exit-active { transform: translateX(100%); transition: transform 300ms ease; }
-
-/* ─── Slide Left ─── */
-.pdx-slide-left.pdx-enter-from { transform: translateX(-100%); }
-.pdx-slide-left.pdx-enter-active { transition: transform 300ms ease; }
-.pdx-slide-left.pdx-exit-active { transform: translateX(-100%); transition: transform 300ms ease; }
-
-/* ─── Slide Up ─── */
-.pdx-slide-up.pdx-enter-from { transform: translateY(-100%); }
-.pdx-slide-up.pdx-enter-active { transition: transform 300ms ease; }
-.pdx-slide-up.pdx-exit-active { transform: translateY(-100%); transition: transform 300ms ease; }
-
-/* ─── Slide Down ─── */
-.pdx-slide-down.pdx-enter-from { transform: translateY(100%); }
-.pdx-slide-down.pdx-enter-active { transition: transform 300ms ease; }
-.pdx-slide-down.pdx-exit-active { transform: translateY(100%); transition: transform 300ms ease; }
-
-/* ─── Scale ─── */
-.pdx-scale-in.pdx-enter-from { transform: scale(0); opacity: 0; }
-.pdx-scale-in.pdx-enter-active { transition: transform 200ms ease, opacity 200ms ease; }
-.pdx-scale-out.pdx-exit-active { transform: scale(0); opacity: 0; transition: transform 200ms ease, opacity 200ms ease; }
-
-/* ─── Collapse ─── */
-.pdx-collapse.pdx-enter-from { max-height: 0; overflow: hidden; opacity: 0; }
-.pdx-collapse.pdx-enter-active { max-height: 500px; transition: max-height 300ms ease, opacity 300ms ease; }
-.pdx-collapse.pdx-exit-active { max-height: 0; overflow: hidden; opacity: 0; transition: max-height 300ms ease, opacity 300ms ease; }
-`;
+    style.textContent = `.pdx-fade-in.pdx-enter-from{opacity:0}
+.pdx-fade-in.pdx-enter-active{transition:opacity 200ms}
+.pdx-fade-out.pdx-exit-active{opacity:0;transition:opacity 200ms}
+.pdx-slide-right.pdx-enter-from{transform:translateX(100%)}
+.pdx-slide-right.pdx-enter-active{transition:transform 300ms}
+.pdx-slide-right.pdx-exit-active{transform:translateX(100%);transition:transform 300ms}
+.pdx-slide-left.pdx-enter-from{transform:translateX(-100%)}
+.pdx-slide-left.pdx-enter-active{transition:transform 300ms}
+.pdx-slide-left.pdx-exit-active{transform:translateX(-100%);transition:transform 300ms}
+.pdx-slide-up.pdx-enter-from{transform:translateY(-100%)}
+.pdx-slide-up.pdx-enter-active{transition:transform 300ms}
+.pdx-slide-up.pdx-exit-active{transform:translateY(-100%);transition:transform 300ms}
+.pdx-slide-down.pdx-enter-from{transform:translateY(100%)}
+.pdx-slide-down.pdx-enter-active{transition:transform 300ms}
+.pdx-slide-down.pdx-exit-active{transform:translateY(100%);transition:transform 300ms}
+.pdx-scale-in.pdx-enter-from{transform:scale(0);opacity:0}
+.pdx-scale-in.pdx-enter-active{transition:transform 200ms,opacity 200ms}
+.pdx-scale-out.pdx-exit-active{transform:scale(0);opacity:0;transition:transform 200ms,opacity 200ms}
+.pdx-collapse.pdx-enter-from{max-height:0;overflow:hidden;opacity:0}
+.pdx-collapse.pdx-enter-active{max-height:500px;transition:max-height 300ms,opacity 300ms}
+.pdx-collapse.pdx-exit-active{max-height:0;overflow:hidden;opacity:0;transition:max-height 300ms,opacity 300ms}`;
     document.head.appendChild(style);
 }
 

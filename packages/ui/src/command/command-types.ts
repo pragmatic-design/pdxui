@@ -6,7 +6,8 @@ export interface CommandItem {
     label: string;
     group?: string;
     icon?: string;
-    shortcut?: string;
+    shortcut?: string;  // display and aria-keyshortcuts only
+    primaryKey?: string; // Ctrl/Cmd + KeyboardEvent.key, opt in with runCommandShortcut
     action?: () => void;
     keywords?: string;   // extra search terms
     disabled?: boolean;

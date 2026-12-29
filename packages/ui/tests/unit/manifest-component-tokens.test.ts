@@ -23,6 +23,13 @@ describe('the manifest lists each component\'s tokens', () => {
         ]));
     });
 
+    it('lists shape and density overrides on the controls that actually read them', () => {
+        expect(names('pdx-select')).toContain('--pdx-select-option-height');
+        expect(names('pdx-otp-input')).toContain('--pdx-otp-radius');
+        expect(names('pdx-switch')).toContain('--pdx-switch-radius');
+        expect(names('pdx-toggle')).not.toContain('--pdx-switch-radius');
+    });
+
     it('a token tokens.css declares carries its default', () => {
         const prop = decl('pdx-button')?.cssProperties?.find((p) => p.name === '--pdx-button-min-height');
         expect(prop?.default).toBe('2.5rem');

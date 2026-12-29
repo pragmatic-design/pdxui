@@ -1,7 +1,8 @@
 <template>
   <div class="demo">
-    <h2>Positioning Engine</h2>
-    <p class="desc">Middleware chain: offset, flip, shift, arrow, size. Pure math. autoUpdate on scroll/resize.</p>
+    <h1 class="pdx-txt-title">Positioning Engine</h1>
+    <p class="pdx-txt-body intro" data-service-problem>A floating panel can be clipped when its anchor moves or the available screen space changes.</p>
+    <p class="pdx-txt-small pdx-ink-muted" data-service-choice>Use Popover for an ordinary trigger. For a custom target or pointer position, <code>computeFloatingPosition</code> calculates a placement and <code>autoUpdate</code> tracks the changes that require a new one.</p>
 
     <!-- Placement picker -->
     <app-demo-infra-positioning-placement class="demo-section"></app-demo-infra-positioning-placement>
@@ -21,6 +22,5 @@
 
 <style scoped>
   .demo { display: flex; flex-direction: column; gap: 24px; }
-  h2 { font-size: 1.5rem; font-weight: 700; }
   .desc { color: var(--pdx-color-muted); font-size: 0.875rem; }
 </style>

@@ -26,5 +26,6 @@ function askDelayed() { outletAnswer.askDelayed(); }
 </script>
 
 <style scoped>
+  code { display: inline-block; max-inline-size: 100%; overflow-wrap: anywhere; }
   .result { margin-top: var(--pdx-space-md); }
 </style>

@@ -165,36 +165,8 @@ export function uploadFile(url: string, file: File | Blob, options?: UploadOptio
 
 // ─── Saving a blob ─────────────────────────────────────────────────
 
-/**
- * Save a Blob as a file the user has.
- *
- * The browser has no API for this: it takes an object URL, an anchor that must be IN the document
- * to be clickable in Firefox, a click, the removal, and `revokeObjectURL` — which is the step that
- * gets forgotten, and forgetting it holds the blob for the life of the document.
- *
- * Usage:
- *   const handle = downloadFile('/api/export/7');
- *   saveBlob(await handle.result, handle.filename() ?? 'export.csv');
- */
-export function saveBlob(blob: Blob, filename: string): void {
-    if (!filename) throw new Error('saveBlob needs a filename: the browser has no default, and an unnamed download lands as "download"');
-
-    const url = URL.createObjectURL(blob);
-    try {
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        // Detached anchors do not open a download in Firefox.
-        document.body.appendChild(a);
-        try {
-            a.click();
-        } finally {
-            a.remove();
-        }
-    } finally {
-        URL.revokeObjectURL(url);
-    }
-}
+// Keep local exports independent of both network transports.
+export { saveBlob } from './save-blob';
 
 /**
  * The filename a `Content-Disposition` header names, or null.
@@ -233,7 +205,7 @@ function filenameFromDisposition(header: string | null): string | null {
 /**
  * Download a file with reactive progress tracking.
  * Uses fetch + ReadableStream for download progress.
- * Requires server to send Content-Length header for percentage.
+ * Percentage needs the decoded length. With content encoding, only loaded bytes are known.
  *
  * Usage:
  *   const handle = downloadFile('/api/export/report.pdf');
@@ -266,12 +238,18 @@ export function downloadFile(url: string, options?: DownloadOptions): DownloadHa
             if (sent) _filename.set(sent);
 
             const contentLength = res.headers.get('Content-Length');
-            const total = contentLength ? Number(contentLength) : 0;
+            // Fetch yields decoded bytes. Comparing them with the wire length of
+            // a compressed response can report well over 100%.
+            const encoding = res.headers.get('Content-Encoding');
+            const length = Number(contentLength);
+            const total = (!encoding || encoding === 'identity') && Number.isSafeInteger(length) && length > 0 ? length : 0;
             _total.set(total);
 
             // No ReadableStream support → fallback to blob()
             if (!res.body) {
                 const blob = await res.blob();
+                controller.signal.throwIfAborted();
+                _loaded.set(blob.size);
                 _progress.set(100);
                 _status.set('done');
                 return blob;
@@ -282,16 +260,19 @@ export function downloadFile(url: string, options?: DownloadOptions): DownloadHa
             const chunks: Uint8Array[] = [];
             let loaded = 0;
 
-            while (true) {
-                const { done, value } = await reader.read();
-                if (done) break;
-
-                chunks.push(value);
-                loaded += value.length;
-                _loaded.set(loaded);
-                if (total > 0) {
-                    _progress.set(Math.round((loaded / total) * 100));
+            try {
+                while (true) {
+                    const { done, value } = await reader.read();
+                    // A buffered read can still resolve after abort().
+                    controller.signal.throwIfAborted();
+                    if (done) break;
+                    chunks.push(value);
+                    loaded += value.length;
+                    _loaded.set(loaded);
+                    if (total > 0) _progress.set(Math.min(100, Math.round((loaded / total) * 100)));
                 }
+            } finally {
+                reader.releaseLock();
             }
 
             const blob = new Blob(chunks as unknown as BlobPart[], {
@@ -302,9 +283,8 @@ export function downloadFile(url: string, options?: DownloadOptions): DownloadHa
             return blob;
 
         } catch (err) {
-            if ((err as Error).name !== 'AbortError') {
-                _status.set('error');
-            }
+            // Match uploadFile: abort is terminal too, with AbortError on result.
+            _status.set('error');
             throw err;
         }
     })();

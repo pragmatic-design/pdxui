@@ -113,3 +113,116 @@ for (const scheme of ['light', 'dark'] as const) {
         for (const v of values) expect(v.ratio, `${v.text} (${v.inside ? 'inside' : 'outside'})`).toBeGreaterThanOrEqual(4.5);
     });
 }
+
+test('funnel reveals the same conversion from the keyboard and pointer and hides it outside the stage', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openSpecialized(page);
+    const chart = page.locator('pdx-chart[type="funnel"]');
+    const tip = page.locator('.pdx-chart-tooltip');
+    const canvas = chart.locator('canvas');
+    await canvas.scrollIntoViewIfNeeded();
+    await chart.press('Home');
+    await chart.press('ArrowDown');
+    await expect(tip).toHaveCSS('opacity', '1');
+    await expect(tip).toContainText('Sign-ups');
+    await expect(tip).toContainText('4,200 (42%)');
+    await chart.press('Escape');
+    await expect(tip).toHaveCSS('opacity', '0');
+    // Sample the Sign-ups band 95px below the top, then the empty
+    // left gutter two pixels inside the canvas at exactly the same height.
+    await canvas.hover({ position: { x: (await canvas.boundingBox())!.width / 2, y: 95 } });
+    await expect(tip).toHaveCSS('opacity', '1');
+    await expect(tip).toContainText('Sign-ups');
+    await expect(tip).toContainText('4,200 (42%)');
+    await canvas.hover({ position: { x: 2, y: 95 } });
+    await expect(tip).toHaveCSS('opacity', '0');
+});
+
+test.describe('narrow funnel', () => {
+    test.use({ hasTouch: true, viewport: { width: 375, height: 812 } });
+
+    test('a long stage name stays readable at the edges after resize', async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await openSpecialized(page);
+        const chart = page.locator('pdx-chart[type="funnel"]');
+        const name = 'ApplicationsAwaitingManualIdentityVerificationAtHeadOffice';
+        await chart.evaluate((el, stage) => {
+            Object.assign(el, { data: [{ stage, users: 8200 }] });
+        }, name);
+        await expect(chart.locator('tbody tr')).toHaveCount(1);
+        const tip = page.locator('.pdx-chart-tooltip');
+        for (const width of [375, 320, 768]) {
+            await page.setViewportSize({ width, height: 812 });
+            await chart.scrollIntoViewIfNeeded();
+            await chart.press('Home');
+            await expect(tip).toContainText(name);
+            await expect(tip).toHaveCSS('opacity', '1');
+            const box = (await tip.boundingBox())!;
+            expect(box.x).toBeGreaterThanOrEqual(0);
+            expect(box.x + box.width).toBeLessThanOrEqual(width);
+            expect(await tip.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+            await chart.press('Escape');
+        }
+    });
+
+    test('stage labels and values stay on the canvas and a zero stage remains a touch target', async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await recordCanvasText(page);
+        await openSpecialized(page);
+        const chart = page.locator('pdx-chart[type="funnel"]');
+        const canvas = chart.locator('canvas');
+        await canvas.scrollIntoViewIfNeeded();
+        await chart.evaluate(el => {
+            el.addEventListener('pdx-point-click', e => {
+                const { index, value } = (e as CustomEvent).detail;
+                el.setAttribute('data-point', index + '/' + value);
+            });
+            Object.assign(el, { data: [
+                { stage: 'Visitors', users: 10000 },
+                { stage: 'Sign-ups', users: 4200 },
+                { stage: 'Paid', users: 0 },
+            ] });
+        });
+        await expect(chart.locator('tbody tr')).toHaveCount(3);
+        await expect.poll(() => canvas.evaluate((el: HTMLCanvasElement) =>
+            window.__chartTexts?.get(el)?.map(t => t.text) ?? [],
+        )).toEqual(expect.arrayContaining(['Visitors', 'Sign-ups', 'Paid']));
+        const marks = await canvas.evaluate((el: HTMLCanvasElement) => {
+            const dpr = el.width / el.clientWidth;
+            return (window.__chartTexts?.get(el) ?? []).map(t => {
+                const left = t.x - (t.align === 'right' ? t.w : t.align === 'center' ? t.w / 2 : 0);
+                return { text: t.text, fits: left >= 0 && left + t.w <= el.width, y: t.y / dpr };
+            });
+        });
+        expect(marks.filter(t => !t.fits)).toEqual([]);
+        expect(marks.map(t => t.text)).toEqual(expect.arrayContaining(['Visitors', 'Sign-ups', 'Paid']));
+        const x = (await canvas.boundingBox())!.width / 2;
+        await canvas.tap({ position: { x: x + 8, y: marks.find(t => t.text === 'Paid')!.y } });
+        await expect(chart).toHaveAttribute('data-point', '2/0');
+    });
+});
+
+test('funnel skips a missing stage, preserving the original index and a real zero', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openSpecialized(page);
+    const chart = page.locator('pdx-chart[type="funnel"]');
+    await chart.locator('canvas').scrollIntoViewIfNeeded();
+    await chart.evaluate(el => {
+        el.addEventListener('pdx-point-click', e => {
+            el.setAttribute('data-point', String((e as CustomEvent).detail.index));
+        });
+        Object.assign(el, { data: [
+            { stage: 'Visits', users: 0 },
+            { stage: 'Unknown', users: null },
+            { stage: 'Orders', users: 20 },
+        ] });
+    });
+    await expect(chart.locator('tbody tr').last()).toContainText('Orders');
+    await chart.press('Home');
+    await chart.press('ArrowDown');
+    await expect(chart.locator('[aria-live="polite"]')).toContainText('Orders');
+    await expect(page.locator('.pdx-chart-tooltip')).toContainText('Orders');
+    await expect(page.locator('.pdx-chart-tooltip')).not.toContainText('%');
+    await chart.press('Enter');
+    await expect(chart).toHaveAttribute('data-point', '2');
+});

@@ -40,7 +40,7 @@ describe('a block\'s bindings in one effect', () => {
         const code = render('<div :title="legend" :aria-expanded="open ? \'true\' : \'false\'" :style="open ? \'\' : \'display:none\'"></div>');
         const [g] = groups(code);
         expect(g, 'no group declared').toBeDefined();
-        expect(code).toMatch(new RegExp(`bindAttributeOrProperty\\(__el\\d+, "title", "title", \\(\\)\\s*=>[^;]+, ${g}\\);`));
+        expect(code).toMatch(new RegExp(`bindAttributeOrProperty\\(__el\\d+, "title", "title", ctx\\.legend, ${g}\\);`));
         expect(code).toMatch(new RegExp(`bindAttribute\\(__el\\d+, "aria-expanded", \\(\\)\\s*=>[^;]+, ${g}\\);`));
         expect(code).toMatch(new RegExp(`bindStyleText\\(__el\\d+, \\(\\)\\s*=>[^;]+, ${g}\\);`));
         expect(code.match(/bindGroup\(/g), 'one group, run once').toHaveLength(1);
@@ -51,7 +51,7 @@ describe('a block\'s bindings in one effect', () => {
         const code = render('<div :title="legend"></div>');
         expect(groups(code)).toEqual([]);
         expect(code).not.toContain('bindGroup');
-        expect(code).toMatch(/bindAttributeOrProperty\(__el\d+, "title", "title", \(\)\s*=>[^;]+\);/);
+        expect(code).toMatch(/bindAttributeOrProperty\(__el\d+, "title", "title", ctx\.legend\);/);
     });
 
     it('a value that cannot change is still written once, outside the group', () => {
@@ -63,7 +63,10 @@ describe('a block\'s bindings in one effect', () => {
     it('an interpolation of text joins the group: a typed prop, a primitive signal, a template string', () => {
         const code = render('<p :title="legend">{{ legend }} {{ count }} {{ open }} {{ label }} {{ `${legend}!` }}</p>');
         const [g] = groups(code);
-        expect(code.match(new RegExp(`bindText\\(__t\\d+, ?\\(\\)\\s*=>[^;]+, ?${g}\\);`, 'g'))).toHaveLength(5);
+        const direct = [...code.matchAll(/bindText\(__t\d+, ?ctx\.(\w+), ?__g\);/g)];
+        expect(direct.map(m => m[1])).toEqual(['legend', 'count', 'open', 'label']);
+        expect(code.match(new RegExp(`bindText\\(__t\\d+, ?\\(\\)\\s*=>[^;]+, ?${g}\\);`, 'g'))).toHaveLength(1);
+        expect(code.match(/bindText\(/g)).toHaveLength(5);
         expect(code).not.toContain('bindInterpolation');
     });
 
@@ -116,7 +119,7 @@ describe('a block\'s bindings in one effect', () => {
 
     it('a :style beside a :style.x keeps its own effect: written last with the group, it would wipe that one', () => {
         const code = full('<div :style="legend" :style.color="label" :title="legend" :lang="label"></div>');
-        expect(code).toMatch(/bindStyleText\(__el\d+, \(\)\s*=>[^;]+\);/);
+        expect(code).toMatch(/bindStyleText\(__el\d+, ctx\.legend\);/);
         expect(code).not.toMatch(/bindStyleText\([^;]+__g\)/);
     });
 
@@ -129,8 +132,8 @@ describe('a block\'s bindings in one effect', () => {
         const code = render('<pdx-x :sizes="[10, 20]" :items="items" :label="legend" :count="count"></pdx-x><div :title="legend" :hidden="open"></div>');
         expect(code).toMatch(/bindComponentProp\(__el\d+, "sizes", \(\)=>\[10, 20\]\);/);
         expect(code).toMatch(/bindComponentProp\(__el\d+, "items", \(\)=>ctx\.items\(\)\);/);
-        expect(code).toMatch(/bindComponentProp\(__el\d+, "label", \(\)=>ctx\.legend\(\), __g\);/);
-        expect(code).toMatch(/bindComponentProp\(__el\d+, "count", \(\)=>ctx\.count\(\), __g\);/);
+        expect(code).toMatch(/bindComponentProp\(__el\d+, "label", ctx\.legend, __g\);/);
+        expect(code).toMatch(/bindComponentProp\(__el\d+, "count", ctx\.count, __g\);/);
         const plain = render('<input :value="items" :title="legend" :hidden="open" />');
         expect(plain).toMatch(/bindNativeProperty\(__el\d+, "value", "value", \(\)=>ctx\.items\(\)\);/);
     });

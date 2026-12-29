@@ -1,0 +1,24 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Send a story</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Try Share to open the device menu. If it’s unavailable, select the address or choose Copy link. Cancelling leaves your clipboard alone.</p>
+    <article>
+      <img src="/demo-images/ocean.svg" alt="" />
+      <div>
+        <span class="pdx-txt-small pdx-ink-muted">Coast journal · No. 08</span>
+        <h3 class="pdx-txt-title">Salt &amp; light</h3>
+        <p>Walking the headland before the first ferry.</p>
+        <pdx-share url="https://example.org/journal/coast" :subject="'Salt & light'" text="Walking the headland before the first ferry."></pdx-share>
+      </div>
+    </article>
+  </section>
+</template>
+
+<style scoped>
+  section, article div { display: grid; gap: var(--pdx-space-sm); }
+  p, h2, h3 { margin: 0; }
+  article { overflow: hidden; border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-lg); }
+  img { display: block; inline-size: 100%; block-size: clamp(7rem, 18vw, 13rem); object-fit: cover; }
+  article div { padding: var(--pdx-space-lg); }
+  pdx-share { margin-block-start: var(--pdx-space-sm); }
+</style>

@@ -1,5 +1,5 @@
 <template>
-  <section class="page" data-test="service">
+  <section class="page record-editor" data-test="service">
     <pdx-breadcrumb data-test="crumbs"></pdx-breadcrumb>
     <h1 class="pdx-txt-title">{{ record?.name ?? $t('services.unknown') }}</h1>
 
@@ -21,13 +21,13 @@
              (the employee's personal data's shape). -->
         @show (section === 'details') {
           <section data-test="details">
-            <div class="section-head">
+            <div class="record-editor-head">
               <h2 class="pdx-txt-heading">{{ $t('services.sectionNames.details') }}</h2>
-              <span class="save-status pdx-txt-small" role="status" aria-live="polite" data-test="save-status"
-                :data-state="saveState" :title="savedTitle">{{ statusText }}</span>
+              <span class="save-status record-editor-status pdx-txt-small" role="status" aria-live="polite" data-test="save-status"
+                :data-state="autosave.state()" :title="autosave.savedTitle()">{{ autosave.statusText() }}</span>
             </div>
             <pdx-form :form="details" data-test="details-form">
-              <div class="grid two">
+              <div class="record-editor-grid">
                 <pdx-form-field :field="details.name" :label="$t('services.fields.name')">
                   <pdx-input name="name" ::value="details.name" data-test="name"></pdx-input>
                 </pdx-form-field>
@@ -85,14 +85,11 @@ function serviceLabel(params) {
   return serviceById(Number(params.id))?.name ?? $t('services.unknown');
 }
 
-import { getLocale } from '@pdxui/core';
 import { serviceById, serviceTransport, subscribersOf } from '../data/services';
+import '../record-editor.css';
 import { createAutosave } from '../data/autosave';
 
 @prop id: string = '';
-
-// `getLocale()` hands back the signal; reading it is the second call.
-const localeSignal = getLocale();
 
 const record = $derived(serviceById(Number(id)));
 const subscribers = $derived(subscribersOf(Number(id)));
@@ -131,6 +128,7 @@ const NUMERIC = ['slaHours', 'resolveHours', 'price'];
 // The load, the queue, the state and the flush on leave are the composable's, as on the employee's
 // page.
 const autosave = createAutosave({
+  messages: 'services',
   form: details,
   fields: FIELDS,
   read: () => serviceById(Number(id)),
@@ -139,35 +137,6 @@ const autosave = createAutosave({
 });
 $watch(id, () => autosave.load(), { immediate: true });
 
-const saveState = $derived(autosave.state());
-const statusText = $derived(saveState === 'saving' ? $t('services.saving')
-  : saveState === 'refused' ? $t('services.notSaved')
-  : saveState === 'saved' ? $t('services.saved') : '');
-const savedTitle = $derived(autosave.savedAt()
-  ? $t('services.savedAt', { time: new Intl.DateTimeFormat(localeSignal(), { timeStyle: 'medium' }).format(autosave.savedAt()) })
-  : null);
-
 // A change still inside its pause is saved on the way out, not lost; a refused one stays refused.
-onBeforeLeave(async () => {
-  await autosave.saveChanged();
-  return true;
-});
+onBeforeLeave(() => autosave.saveChanged());
 </script>
-
-<style scoped>
-  .page { display: flex; flex-direction: column; gap: var(--pdx-space-md); }
-  /* The shell — identity, section menu, rows — is <app-record-detail>'s. */
-
-  .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--pdx-space-md); }
-  .save-status { color: var(--pdx-color-muted); min-height: 1lh; }
-  .save-status[data-state="refused"] { color: var(--pdx-color-danger-ink); }
-
-  .grid { display: grid; gap: var(--pdx-space-md) var(--pdx-space-lg); align-items: start; }
-  .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .grid .wide { grid-column: 1 / -1; }
-
-  /* A phone: one field a row. */
-  @media (max-width: 640px) {
-    .grid.two { grid-template-columns: minmax(0, 1fr); }
-  }
-</style>

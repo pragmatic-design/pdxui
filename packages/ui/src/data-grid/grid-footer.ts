@@ -1,11 +1,11 @@
 // Grid footer — pdx-pagination integration + row count info.
 
+import { gridBox } from './grid-context';
 import type { GridContext } from './grid-context';
 import { t } from './grid-i18n';
 
 export function buildFooter(gc: GridContext): HTMLElement {
-    const footer = document.createElement('div');
-    footer.className = 'pdx-dg-footer';
+    const footer = gridBox('footer');
     footer.dataset.part = 'footer';
 
     // Row count info
@@ -26,12 +26,9 @@ export function buildFooter(gc: GridContext): HTMLElement {
     // The pager's own order of parts, when the grid is given one (#1615).
     const layout = gc.paginationLayout();
     if (layout) (pagination as HTMLElement & { layout: string }).layout = layout;
-    if (gc.grid) {
-        // Set source via JS property (next frame, after CE upgrades)
-        requestAnimationFrame(() => {
-            (pagination as HTMLElement & { source: unknown }).source = gc.grid!.source;
-        });
-    }
+    // The grid registers the pager eagerly. Set every property before connection so a ready
+    // listener can use the pager (or remove the grid) without leaving a frame behind.
+    if (gc.grid) (pagination as HTMLElement & { source: unknown }).source = gc.grid.source;
     footer.appendChild(pagination);
 
     return footer;

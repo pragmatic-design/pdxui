@@ -48,6 +48,21 @@ const items = (page: Page) => page.locator('#bound pdx-toast .pdx-toast');
 
 test.beforeEach(async ({ page }) => { await openPage(page, '/gotchas.html?case=toast-beta-contract'); });
 
+test('a queued toast enters on the first frame after the stack mounts', async ({ page }) => {
+    const first = await page.evaluate(async () => {
+        const fixture = (window as unknown as Api).__gotcha;
+        const queue = await fixture.toast();
+        queue.clear();
+        queue.success('Already saved', { duration: 0 });
+        fixture.mountBound();
+        await Promise.resolve();
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        const active = document.querySelectorAll('#bound pdx-toast [role="status"][data-open]');
+        return Array.from(active, el => el.querySelector('.pdx-toast-message')?.textContent);
+    });
+    expect(first).toEqual(['Already saved']);
+});
+
 test.describe('A4: a status only while it has something to say', () => {
     test('control — a toast on screen is a status with its text, an error an alert', async ({ page }) => {
         await mount(page);
@@ -89,4 +104,79 @@ test.describe('parts', () => {
             .map((e) => e.getAttribute('data-part')));
         expect(parts).toEqual(['root', 'toast', 'icon', 'title', 'message', 'action', 'close', 'progress']);
     });
+});
+
+test('a reused id is live even during the exit animation, including an id with quotes', async ({ page }) => {
+    await mount(page);
+    const id = 'save "draft"';
+    await toast(page, 'info', 'Saving', { id, duration: 0 });
+    await expect.poll(() => speaking(page)).toEqual(['status: Saving']);
+    await page.evaluate(async id => {
+        const api = await (window as unknown as Api).__gotcha.toast();
+        api.dismiss(id);
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        api.error('Failed', { id, duration: 0 });
+    }, id);
+    await expect.poll(() => speaking(page)).toEqual(['alert: Failed']);
+});
+
+test('settling a failed promise changes the announcement to an alert', async ({ page }) => {
+    await mount(page);
+    await page.evaluate(async () => {
+        const api = await (window as unknown as Api).__gotcha.toast();
+        const result = api.promise(Promise.reject(new Error('refused')), {
+            loading: 'Saving', success: 'Saved', error: 'Failed',
+        }, { duration: 0 });
+        await Promise.resolve(result).catch(error => {
+            if (error.message !== 'refused') throw error;
+        });
+    });
+    await expect.poll(() => speaking(page)).toEqual(['alert: Failed']);
+});
+
+test('focus pauses dismissal and adding another message leaves the same progress animation running', async ({ page }) => {
+    await mount(page);
+    await toast(page, 'info', 'First', { duration: 10000 });
+    const first = items(page).first();
+    await first.getByRole('button').focus();
+    const progress = first.locator('[data-part=progress]');
+    await expect(progress).toHaveCSS('animation-play-state', 'paused');
+    const before = await progress.evaluateHandle(el => el.getAnimations()[0]);
+    await toast(page, 'success', 'Second', { duration: 0 });
+    await expect(items(page)).toHaveCount(2);
+    expect(await progress.evaluate((el, handle) => el.getAnimations()[0] === handle, before)).toBe(true);
+    await items(page).last().getByRole('button').focus();
+    await expect(progress).toHaveCSS('animation-play-state', 'running');
+});
+
+test('long messages and actions fit every stack position on a narrow phone', async ({ page }) => {
+    await mount(page);
+    await page.setViewportSize({ width: 320, height: 600 });
+    const violations = await page.evaluate(async () => {
+        const host = document.querySelector('#bound pdx-toast')!;
+        const api = await (window as unknown as Api).__gotcha.toast();
+        const violations: string[] = [];
+        for (const dir of ['ltr', 'rtl']) {
+            host.setAttribute('dir', dir);
+            for (const position of ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right']) {
+                host.setAttribute('position', position);
+                api.info('LongReference'.repeat(7), {
+                    title: 'Archived', duration: 0, id: 'notice', action: { label: 'Undo', onClick() {} },
+                });
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                const toast = host.querySelector<HTMLElement>('[data-part=toast]:not([inert])')!;
+                for (const animation of toast.getAnimations()) animation.finish();
+                const box = toast.getBoundingClientRect();
+                const text = toast.querySelector<HTMLElement>('[data-part=message]')!;
+                const left = position.endsWith('left') ? 16 : position.endsWith('right') ? innerWidth - 16 - box.width : (innerWidth - box.width) / 2;
+                if (Math.abs(box.left - left) > 1 || box.left < 0 || box.right > innerWidth ||
+                    text.scrollWidth > text.clientWidth + 1 ||
+                    (position.startsWith('top') ? box.top > 17 : box.bottom < innerHeight - 17)) {
+                    violations.push(dir + ' ' + position + ' ' + [box.left, box.top, text.clientWidth, text.scrollWidth]);
+                }
+            }
+        }
+        return violations;
+    });
+    expect(violations).toEqual([]);
 });

@@ -2,7 +2,7 @@
   <div class="page">
     <h1 class="pdx-txt-title">Dialog</h1>
     <p class="pdx-txt-body pdx-ink-muted intro">
-      Modal dialog with backdrop blur, focus trap, Escape close, scroll shadow, animation, and footer actions. 5 sizes.
+      Ask for a decision in a modal dialog or keep movable, resizable windows beside the page. Explore focus, nested dialogs, footer actions and five sizes.
     </p>
 
     <!-- ═══ Basic ═══ -->

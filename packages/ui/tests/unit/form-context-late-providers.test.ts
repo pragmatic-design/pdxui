@@ -92,6 +92,38 @@ describe('form contexts provided after the child that reads them', () => {
         expect(shown(city), 'the field stayed on the inner group\'s path "address.city"').toBe(true);
     });
 
+    it('only a named form requests a coordinator', async () => {
+        async function requests(name: string) {
+            const form = el('pdx-form', { name });
+            Object.assign(form, { form: createForm({ initialValues: { a: '' } }) });
+            let count = 0;
+            form.addEventListener('context-request', event => {
+                if ((event as Event & { context: { name: string } }).context.name === 'pragmatic:form-coordinator') count++;
+            });
+            await mount(form);
+            return count;
+        }
+        expect(await requests('billing')).toBeGreaterThan(0);
+        expect(await requests('')).toBe(0);
+    });
+
+    it('follows a name added, changed or removed after mounting', async () => {
+        const f = createForm({ initialValues: { a: '' } });
+        const form = el('pdx-form');
+        Object.assign(form, { form: f });
+        await mount(el('probe-coordinator-host', {}, form));
+        expect(provided.forms().size).toBe(0);
+        form.setAttribute('name', 'shipping');
+        await tick();
+        expect(provided.forms().get('shipping')).toBe(f);
+        form.setAttribute('name', 'billing');
+        await tick();
+        expect([...provided.forms().keys()]).toEqual(['billing']);
+        form.removeAttribute('name');
+        await tick();
+        expect(provided.forms().size).toBe(0);
+    });
+
     it('a <pdx-form name> registers with the coordinator its host provides', async () => {
         const f = createForm({ initialValues: { a: '' } });
         const formEl = el('pdx-form', { name: 'billing' }) as HTMLElement & { form: unknown };

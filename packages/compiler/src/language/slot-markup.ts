@@ -46,11 +46,34 @@ const VOID_ELEMENTS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img'
  * self-closing tag open nothing.
  */
 export function enclosingTag(text: string, index: number): string | null {
+    return walkTags(text, index);
+}
+
+/** Offsets of buttons directly projected into a component's default slot.
+ * Scan a raw HTML block once, even when it contains many action buttons. */
+export function projectedButtons(text: string): Set<number> {
+    const offsets = new Set<number>();
+    walkTags(text, text.length, (tag, start, parent) => {
+        if (tag === 'pdx-button' && parent?.includes('-')) offsets.add(start);
+    });
+    return offsets;
+}
+
+function walkTags(text: string, index: number, visit?: (tag: string, start: number, parent?: string) => void): string | null {
     const stack: string[] = [];
-    // Match: a comment, or the start of an opening or closing tag. Groups: [1]=`/` [2]=the tag name
-    const re = /<!--[\s\S]*?-->|<(\/?)([A-Za-z][\w-]*)/g;
+    // Match: the start of a comment, or of an opening or closing tag. Groups: [1]=`/` [2]=the tag name
+    const re = /<!--|<(\/?)([A-Za-z][\w-]*)/g;
+    let unclosed = false;
     for (let m = re.exec(text); m && m.index < index; m = re.exec(text)) {
-        if (!m[2]) continue;
+        if (!m[2]) {
+            // A comment ends at its first `-->`, found by position: one pass over the text however
+            // many comments open in it. An unclosed one hides nothing, as before, and ends the search
+            // for closers: none is left after it.
+            const close = unclosed ? -1 : text.indexOf('-->', m.index + 4);
+            if (close === -1) unclosed = true;
+            else re.lastIndex = close + 3;
+            continue;
+        }
         const name = m[2].toLowerCase();
         if (m[1]) {
             const at = stack.lastIndexOf(name);
@@ -60,6 +83,7 @@ export function enclosingTag(text: string, index: number): string | null {
         const end = tagEnd(text, m.index);
         if (end === -1 || end >= index) break;
         re.lastIndex = end + 1;
+        visit?.(name, m.index, stack.at(-1));
         if (!selfClosing(text, end) && !VOID_ELEMENTS.has(name)) stack.push(name);
     }
     return stack.at(-1) ?? null;

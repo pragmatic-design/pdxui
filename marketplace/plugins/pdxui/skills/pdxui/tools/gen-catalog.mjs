@@ -40,7 +40,7 @@ const argProject = process.argv.indexOf('--project');
 const PROJECT = argProject > -1 ? process.argv[argProject + 1] : undefined;
 const { discoverComponentPackages } = await import(pathToFileURL(join(UI, 'packages/compiler/src/discover-component-packages.mjs')).href);
 // A section's Source is generated from its file (#1604): the references show the same code as the site.
-const { withSource } = await import(pathToFileURL(join(UI, 'packages/compiler/demo/showcase-new/demo-source.mjs')).href);
+const { withSource, outerSections } = await import(pathToFileURL(join(UI, 'packages/compiler/demo/showcase-new/demo-source.mjs')).href);
 const PACKAGES = discoverComponentPackages(PROJECT, UI);
 const SUMMARIES = join(UI, 'packages/site/src/lib/summaries.ts');
 const UISRC = join(UI, 'packages/ui/src');
@@ -61,22 +61,22 @@ const AREAS = [
     desc: 'PDX navigation components — router-outlet, link, nav-menu, bottom-nav, breadcrumb, menu, menubar, dropdown and context menus, command palette, tabs, pagination, fab, split-button — with props and events. Use when adding links, navigation, menus, tabs or a command palette to a .pdx app.',
     tags: ['pdx-router-outlet','pdx-link','pdx-nav-menu','pdx-bottom-nav','pdx-breadcrumb','pdx-menu','pdx-menubar','pdx-dropdown-menu','pdx-context-menu','pdx-command','pdx-tabs','pdx-pagination','pdx-fab','pdx-split-button'] },
   { id: 'data', title: 'Data display & data-bound', blurb: 'Grids, charts, lists and data sources.',
-    desc: 'PDX (@pdxui/ui) data components — data-grid, entity-grid, bulk-actions, data-source, filter-builder, chart, sparkline, list, sortable-list, tree, statistic, timeline, calendar, scheduler, file-manager, pdf-viewer, empty-state. Use when showing records, charts, trees, schedules, files or PDFs.',
-    tags: ['pdx-file-manager','pdx-pdf-viewer','pdx-data-grid','pdx-entity-grid','pdx-bulk-actions','pdx-data-source','pdx-filter-builder','pdx-chart','pdx-sparkline','pdx-list','pdx-sortable-list','pdx-tree','pdx-description-list','pdx-statistic','pdx-timeline','pdx-pagination','pdx-infinite-scroll','pdx-empty-state','pdx-relative-time','pdx-calendar','pdx-scheduler'] },
+    desc: 'PDX data UI for .pdx apps. Use data-grid, pivot-grid, data-source, filter-builder, chart, kanban, gantt, scheduler, tree, org-chart, diagram, whiteboard, workflow editor, knowledge-graph-3d, chat, speech-button, file-manager, PDF viewer, video player or editor.',
+    tags: ['pdx-file-manager','pdx-pdf-viewer','pdx-video-player','pdx-video-editor','pdx-chat','pdx-data-grid','pdx-entity-grid','pdx-bulk-actions','pdx-data-source','pdx-filter-builder','pdx-chart','pdx-sparkline','pdx-list','pdx-sortable-list','pdx-tree','pdx-description-list','pdx-statistic','pdx-timeline','pdx-pagination','pdx-infinite-scroll','pdx-empty-state','pdx-relative-time','pdx-calendar','pdx-scheduler'] },
   { id: 'forms', title: 'Form building', blurb: 'Form composition, sections, auto-form, wizard.',
-    desc: 'PDX (@pdxui/ui) form-building components — pdx-form, auto-form, form-template, json-editor, form-field/section/actions, fieldset, field-group/list, input-group, inline-edit, wizard — with props and events. Use when building a form, an edit screen or a wizard in a .pdx app.',
+    desc: 'PDX forms for .pdx apps. Build forms and wizards with pdx-form, auto-form, form-template, json-editor, captcha, form-field, fieldset, field-group, field-list, input-group, inline-edit, form actions and sections. Includes props and events.',
     tags: ['pdx-form','pdx-auto-form','pdx-form-template','pdx-json-editor','pdx-form-field','pdx-form-section','pdx-form-actions','pdx-fieldset','pdx-field-group','pdx-field-list','pdx-input-group','pdx-inline-edit','pdx-wizard'] },
   { id: 'inputs', title: 'Inputs (form controls)', blurb: 'Every input and selection control.',
-    desc: 'PDX input controls — text, number, masked, password, search, rich-text, checkbox, radio, switch, toggle, segmented, select, listbox, autocomplete, tree-select, cascader, date/time/color pickers, recurrence, slider, rating, tags, file upload, image editor. Use when adding a .pdx form control.',
-    tags: ['pdx-input','pdx-textarea','pdx-rich-text','pdx-number-input','pdx-masked-input','pdx-password-input','pdx-otp-input','pdx-search-input','pdx-checkbox','pdx-checkbox-group','pdx-radio','pdx-radio-group','pdx-switch','pdx-toggle','pdx-toggle-group','pdx-segmented','pdx-select','pdx-listbox','pdx-autocomplete','pdx-tree-select','pdx-cascader','pdx-date-picker','pdx-time-picker','pdx-recurrence-editor','pdx-color-picker','pdx-slider','pdx-rating','pdx-tag-input','pdx-mention','pdx-file-upload','pdx-image-editor','pdx-transfer'] },
+    desc: 'PDX input controls for .pdx forms. Use text, number, masked, password, OTP, localized input, rich text, code editor, block editor, diff viewer, checkbox, radio, switch, select, listbox, autocomplete, date/time/color pickers, recurrence, slider, file upload, file preview and image editor.',
+    tags: ['pdx-input','pdx-textarea','pdx-rich-text','pdx-code-editor','pdx-block-editor','pdx-diff-viewer','pdx-number-input','pdx-masked-input','pdx-password-input','pdx-otp-input','pdx-search-input','pdx-checkbox','pdx-checkbox-group','pdx-radio','pdx-radio-group','pdx-switch','pdx-toggle','pdx-toggle-group','pdx-segmented','pdx-select','pdx-listbox','pdx-autocomplete','pdx-tree-select','pdx-cascader','pdx-date-picker','pdx-time-picker','pdx-recurrence-editor','pdx-color-picker','pdx-slider','pdx-rating','pdx-tag-input','pdx-mention','pdx-file-upload','pdx-image-editor','pdx-transfer'] },
   { id: 'overlay', title: 'Overlay & feedback', blurb: 'Dialog, drawer, popover, toast, banner.',
-    desc: 'PDX (@pdxui/ui) overlay and feedback components — dialog, alert-dialog, drawer, edit-drawer, relation-picker, bottom-sheet, popover, popconfirm, tooltip, toast, banner, block-ui — with props and events. Use when showing a dialog, drawer, popover, toast or loading overlay in a .pdx app.',
+    desc: 'PDX overlays and feedback for .pdx apps. Use dialog, alert-dialog, drawer, edit-drawer, relation-picker, bottom-sheet, popover, popconfirm, tooltip, toast, notification-center, overlay-outlet, banner or block-ui. Includes props and events.',
     tags: ['pdx-dialog','pdx-alert-dialog','pdx-drawer','pdx-edit-drawer','pdx-relation-picker','pdx-bottom-sheet','pdx-popover','pdx-popconfirm','pdx-tooltip','pdx-toast','pdx-banner','pdx-block-ui','pdx-overlay-outlet'] },
   { id: 'display', title: 'Atoms & display', blurb: 'Visual primitives and simple containers.',
-    desc: 'PDX (@pdxui/ui) display atoms — button, button-group, copy-button, icon, badge, chip, avatar, divider, kbd, label, highlight, progress, meter, spinner, image, card, accordion, carousel — with props and events. Use when placing a basic visual element in a .pdx app.',
+    desc: 'PDX display components for .pdx apps. Use button, button-group, copy-button, share, icon, flag, badge, chip, avatar, divider, kbd, label, progress, meter, spinner, image, card, accordion, carousel, barcode, QR code, code scanner, map or color gradient.',
     tags: ['pdx-button','pdx-button-group','pdx-copy-button','pdx-icon','pdx-badge','pdx-chip','pdx-avatar','pdx-avatar-group','pdx-divider','pdx-kbd','pdx-label','pdx-highlight','pdx-progress','pdx-meter','pdx-spinner','pdx-image','pdx-card','pdx-accordion','pdx-carousel'] },
   { id: 'infra', title: 'Infrastructure', blurb: 'Provider, error boundary, plumbing.',
-    desc: 'PDX (@pdxui/ui) infrastructure components — pdx-provide (a DI/context provider) and pdx-error-boundary — with props and events. Use when wiring the plumbing of a .pdx app.',
+    desc: 'PDX infrastructure for .pdx apps. Use pdx-provide and pdx-error-boundary or find shared services for motion, gestures, drag and drop, commands, shortcuts, audio, offline data, transfer, permissions, focus, selection, overlays, tours and streaming.',
     tags: ['pdx-provide','pdx-error-boundary'] },
 ];
 
@@ -322,7 +322,7 @@ const codeSpan = (c) => (/`|&#96;|&#x60;/i.test(c) ? '`` ' + c + ' ``' : '`' + c
 const plainText = (s) => unescapeHtml(removeAll(s.replace(/<code>([\s\S]*?)<\/code>/g, (_, c) => codeSpan(c)), /<[^>]+>/g)
   .replace(/(`[^`]*`)|&lt;(\/?[a-z][\w-]*)&gt;/g, (m, code, tag) => code ?? `\`<${tag}>\``)).replace(/\s+/g, ' ').trim();
 /** A line that starts script rather than markup: where a Source block's JS part begins. */
-const SCRIPT_START = /^(import |export |const |let |var |function |async |await |class |interface |type |\/\/|\/\*|[A-Za-z_$][\w$.]*\s*(=|\())/;
+const SCRIPT_START = /^(@form\s+|import |export |const |let |var |function |async |await |class |interface |type |\/\/|\/\*|[A-Za-z_$][\w$.]*\s*(=|\())/;
 /** A line that is template: an element, or a block directive (`@try {`, `@for (…)`). */
 const MARKUP_START = /^\s*(<|@(try|for|if|await|switch|defer)\b)/;
 
@@ -375,12 +375,25 @@ function splitRuns(lines) {
  * `<app-demo-<page>-<slug>>` is the template of `sections/<page>/demo-<page>-<slug>.pdx`, in the order
  * the page composes them — an application component, so `app-` (#136).
  */
+// The same section can appear on a feature page and on its component's page.
+// Resolve by the demo element's name, just as the component resolver does.
+const sectionFiles = new Map();
+for (const dir of DEMO_DIRS) {
+  const root = join(dir, 'sections');
+  if (!existsSync(root)) continue;
+  for (const path of readdirSync(root, { recursive: true })) {
+    const name = basename(path);
+    if (!/^demo-[\w-]+\.pdx$/.test(name)) continue;
+    if (sectionFiles.has(name)) throw new Error('Ambiguous demo section: ' + name);
+    sectionFiles.set(name, join(root, path));
+  }
+}
+
 function composedPage(file) {
   const text = readFileSync(file, 'utf-8').replace(/\r\n/g, '\n');
-  const dir = join(dirname(file), 'sections', basename(file, '.pdx'));
   return text.replace(/<(app-demo-[\w-]+)\b[^>]*><\/\1>/g, (tag, name) => {
-    const section = join(dir, `${name.slice('app-'.length)}.pdx`);
-    if (!existsSync(section)) return tag;
+    const section = sectionFiles.get(name.slice('app-'.length) + '.pdx');
+    if (!section) throw new Error(file + ' references a missing section: ' + name);
     // With the Source the build gives it, in the references' shape: its markup, then its script's body.
     const src = withSource(readFileSync(section, 'utf-8').replace(/\r\n/g, '\n'), { file: false });
     return /<template>([\s\S]*?)<\/template>/.exec(src)?.[1] ?? tag;
@@ -391,21 +404,25 @@ function composedPage(file) {
 function demoSections(file) {
   const text = composedPage(file);
   const out = [];
-  for (const sec of text.split(/<section\b/).slice(1)) {
-    const title = plainText(/<h2[^>]*>([\s\S]*?)<\/h2>/.exec(sec)?.[1] ?? '');
+  const sections = outerSections(text);
+  for (const [i, { start, end }] of sections.entries()) {
+    // A file with sibling sections has one shared Source immediately after its last section.
+    const sec = text.slice(start + '<section'.length, end - '</section>'.length);
+    const withTrailing = text.slice(start, sections[i + 1]?.start);
+    const title = plainText(/<h([23])\b[^>]*>([\s\S]*?)<\/h\1>/.exec(sec)?.[2] ?? '');
     const rawDesc = plainText(/<p class="pdx-txt-small[^"]*"[^>]*>([\s\S]*?)<\/p>/.exec(sec)?.[1] ?? '');
     // A description that interpolates (`{{ iconCount }} icons included`) is live text the site
     // evaluates and the catalogue cannot: copied, it would print the expression. The title stays.
     const desc = /\{\{/.test(rawDesc) ? '' : rawDesc;
     // Two shapes carry a transcription for the reader: `details.source` and `details.source-block`.
-    let blocks = [...sec.matchAll(/<details class="source(?:-block)?"[^>]*>[\s\S]*?<code>([\s\S]*?)<\/code>/g)]
+    let blocks = [...withTrailing.matchAll(/<details class="source(?:-block)?"[^>]*>[\s\S]*?<code>([\s\S]*?)<\/code>/g)]
       .flatMap(m => splitRuns(unescapeHtml(m[1]).split('\n')));
     let live = false;
     // A section with no transcription gives its live markup: the code that actually runs, less the
     // heading, the description and the section's own closing tag.
     if (!blocks.length) {
       const markup = removeAll(sec.replace(/^[^>]*>/, '').replace(/<h2[^>]*>[\s\S]*?<\/h2>/, '')
-        .replace(/<p class="pdx-txt-small[^"]*"[^>]*>[\s\S]*?<\/p>/, '').replace(/<\/section>[\s\S]*$/, ''),
+        .replace(/<p class="pdx-txt-small[^"]*"[^>]*>[\s\S]*?<\/p>/, ''),
         /<!--[\s\S]*?-->/g).replace(/^\s*\n/gm, '').trimEnd();
       if (/<pdx-/.test(markup)) {
         const indent = Math.min(...markup.split('\n').filter(l => l.trim()).map(l => l.match(/^ */)[0].length));
@@ -444,7 +461,11 @@ function examplesByTag() {
       const tags = new Set(owner ? [`pdx-${owner}`] : comps.map(c => c.tag).filter(t => uses(s, t)));
       if (second && uses(s, second)) tags.add(second);
       for (const c of comps) if (!withPage.has(c.tag) && uses(s, c.tag)) tags.add(c.tag);
-      for (const t of tags) by.get(t)?.push(s);
+      for (const t of tags) {
+        const entries = by.get(t);
+        if (!entries || entries.some(e => e.title === s.title && JSON.stringify(e.blocks) === JSON.stringify(s.blocks))) continue;
+        entries.push(s);
+      }
     }
   }
   return by;
@@ -487,6 +508,10 @@ for (const a of areasWith) {
     '> **Names.** Bind a prop by its kebab-case name, `:max-height="620"`, `:empty-title="t"`: the component',
     '> receives the camelCase prop (`maxHeight`). In a `.pdx` template the camelCase form, `:maxHeight`, compiles',
     '> to the same binding. **Attr** is the HTML attribute for a static value — `maxheight`, and `max-height` too.', '',
+    ...(a.id === 'infra' ? [
+      'For behavior shared by several controls, use the [service guide](../pdxui-data-layer/references/composables.md#shared-services).',
+      'It maps each problem to a component or service and a runnable demo.', '',
+    ] : []),
     '## Components', '',
     'Each page has the props, events, slots and API, the notes, and the examples of the component\'s demo.', '',
     ...items.map(c => `- [\`<${c.tag}>\`](references/${c.tag}.md) — ${c.summary || ''}`),
@@ -615,7 +640,7 @@ const strings = componentStrings();
 const cell = (s) => '`' + s.replace(/\\/g, '\\\\').replace(/\|/g, '\\|') + '`';
 const stringsDoc = [
   '# Component strings — every key, its English default, where it is declared', '',
-  `> Generated from the sources. ${strings.length} keys in ${new Set(strings.map(r => r.component)).size} components.`, '',
+  `> Generated from the sources. ${strings.length} keys in ${new Set(strings.map(r => r.component)).size} translation namespaces.`, '',
   'Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in',
   'English":', '',
   '```js',

@@ -1,6 +1,6 @@
 <template>
   <div class="pdx-file-manager-toolbar" data-part="toolbar" role="toolbar" :aria-label="uiString('file-manager', 'toolbar')">
-    @if (!pick) {
+    @if (!pick || manage) {
       <button class="pdx-file-manager-tool" data-part="newFolder" type="button" :disabled="!canCreate()" @click="makeFolder()">
         <pdx-icon name="folder-plus" aria-hidden="true"></pdx-icon><span>{{ uiString('file-manager', 'newFolder') }}</span>
       </button>
@@ -44,7 +44,7 @@
   }
   <!-- The files' area: the column heads, the list, the empty state, and where files are dropped. -->
   <div class="pdx-file-manager-area" data-part="area" :ref="areaEl" :data-dropping="dropping ? '' : null">
-  @if (view === 'details' && shown().length > 0) {
+  @if (view === 'details' && shown.length > 0) {
     <div class="pdx-file-manager-columns" data-part="columns">
       <span></span>
       @for (SORT_KEYS as c; track c) {
@@ -56,10 +56,10 @@
   <div class="pdx-file-manager-view" data-part="files" role="listbox" :ref="listEl" :data-view="view"
     :aria-label="label || uiString('file-manager', 'label')" :aria-multiselectable="selectionMode === 'multiple' ? 'true' : 'false'"
     :aria-busy="store.loading() ? 'true' : 'false'">
-    @for (shown() as e; track e.path) {
+    @for (shown as e; track e.path) {
       <div class="pdx-file-manager-entry" data-part="entry" role="option" :data-path="e.path" :data-kind="e.kind"
-        :aria-selected="isSelected(e.path) ? 'true' : 'false'" :tabindex="e.path === tabStop() ? 0 : -1" :data-cut="clipboard.isCut(e.path) ? '' : null"
-        :draggable="!pick && canWrite(e) && editing !== e.path ? 'true' : null">
+        :aria-selected="selectedPaths.has(e.path) ? 'true' : 'false'" :tabindex="e.path === tabStop() ? 0 : -1" :data-cut="clipboard.isCut(e.path) ? '' : null"
+        :draggable="(!pick || manage) && canWrite(e) && editing !== e.path ? 'true' : null">
         <pdx-icon class="pdx-file-manager-icon" data-part="entryIcon" :name="iconOf(e)" aria-hidden="true"></pdx-icon>
         @if (editing === e.path) {
           <input class="pdx-input pdx-file-manager-rename" data-part="renameInput" type="text" :value="e.name"
@@ -74,7 +74,7 @@
     }
   </div>
   <!-- After the listbox, not in it: a listbox holds options only. -->
-  @if (!store.loading() && shown().length === 0) {
+  @if (!store.loading() && shown.length === 0) {
     <pdx-empty-state class="pdx-file-manager-empty" data-part="empty" icon-size="40"
       :icon="query || store.entries().length > 0 ? 'search' : 'folder'"
       :title="uiString('file-manager', query || store.entries().length > 0 ? 'noMatch' : 'empty')"
@@ -82,23 +82,24 @@
   }
   </div>
   </div>
-  @if (showPreview) {
-    <pdx-file-manager-preview class="pdx-file-manager-preview" data-part="preview" role="region" :aria-label="uiString('file-manager', 'preview')"
-      :provider="provider" :entry="selectedEntries().length === 1 ? selectedEntries()[0] : null" :count="selectedList().length"></pdx-file-manager-preview>
+  @if (showPreview && previewFailed) {
+    <p class="pdx-file-manager-preview" data-part="previewError" role="status">{{ uiString('file-manager', 'previewNone') }}</p>
+  } @else if (showPreview) {
+    <pdx-file-preview class="pdx-file-manager-preview" data-part="preview" role="region" :aria-label="uiString('file-manager', 'preview')"
+      :provider="provider" :entry="selectedEntries.length === 1 ? selectedEntries[0] : null" :count="selected.length"></pdx-file-preview>
   }
   </div>
   @if (pick) {
     <div class="pdx-file-manager-footer" data-part="pickBar">
-      <span class="pdx-file-manager-count" data-part="count">{{ format(uiString('file-manager', 'selectedCount'), { n: selectedList().length }) }}</span>
+      <span class="pdx-file-manager-count" data-part="count">{{ format(uiString('file-manager', 'selectedCount'), { n: selected.length }) }}</span>
       <button class="pdx-primary pdx-file-manager-choose" data-part="choose" type="button" :disabled="picked().length === 0" @click="chooseFiles()">{{ uiString('file-manager', 'choose') }}</button>
     </div>
-  } @else {
+  }
+  @if (!pick || manage) {
     <pdx-alert-dialog class="pdx-file-manager-confirm" data-part="confirm" variant="danger" ::open="confirming"
-      :title="format(uiString('file-manager', 'deleteTitle'), { n: selectedList().length })"
+      :title="format(uiString('file-manager', 'deleteTitle'), { n: selected.length })"
       :message="uiString('file-manager', 'deleteMessage')" :confirm-label="uiString('file-manager', 'delete')"
       @pdx-confirm="removeSelected()"></pdx-alert-dialog>
-  }
-  @if (!pick) {
     <pdx-context-menu class="pdx-file-manager-menu" data-part="menu" :ref="menuEl" :items="menuItems" @pdx-select="menu.choose($event.detail.item.key)"></pdx-context-menu>
   }
   <span class="pdx-sr-only" data-part="status" role="status" aria-live="polite">{{ announcement }}</span>
@@ -124,9 +125,9 @@ import './file-manager-strings';
 import { resolveLocale } from '../shared/locale';
 import { normalizePath, parentPath, type FileEntry, type FileProvider } from '../shared/file-provider';
 import { createFolderStore } from './file-manager-store';
-import { canDelete, canWrite, crumbsOf, iconOf, modifiedLabel, NAME_ASCENDING, nextSort, shownEntries, sizeLabel, sortLabel, SORT_KEYS, tabStopOf, type EntrySort } from './file-manager-entries';
+import { canDelete, canRead, canWrite, crumbsOf, iconOf, modifiedLabel, NAME_ASCENDING, nextSort, shownEntries, sizeLabel, sortLabel, SORT_KEYS, tabStopOf, type EntrySort } from './file-manager-entries';
 import { focusOption, focusRenameField, viewKeys } from './file-manager-keys';
-import { dropFiles, takeFiles } from './file-manager-uploads';
+import { dropFiles, prepareUpload, takeFiles } from './file-manager-uploads';
 import { createActions } from './file-manager-actions';
 import { createFolderTree, type FolderTreeElement } from './file-manager-tree';
 import { entryAt, foldersUnder, moveByDrag } from './file-manager-drag';
@@ -139,7 +140,6 @@ import '../tree/pdx-tree.pdx';
 import '../breadcrumb/pdx-breadcrumb.pdx';
 import '../empty-state/pdx-empty-state.pdx';
 import '../alert-dialog/pdx-alert-dialog.pdx';
-import './file-manager-preview.pdx';
 // This component's styles travel with it, so an app ships the CSS of what it renders and no more.
 import '@pdxui/design/components/file-manager.css';
 
@@ -158,15 +158,19 @@ export type { FileEntry, FileProvider } from '../shared/file-provider';
 @event 'pdx-open': { entry: FileEntry };
 @state loading = store.loading();
 @state pick = !!pick;
-@part toolbar, newFolder, upload, picker, rename, delete, views, viewIcons, viewDetails, search, body, tree, main, breadcrumb, error, progress, area, columns, sort, files, entry, entryIcon, entryName, entrySize, entryModified, renameInput, empty, pickBar, count, choose, confirm, menu, status, preview, previewImage, previewIcon, previewName, previewDetails, previewOpen, previewError, previewEmpty;
+@part toolbar, newFolder, upload, picker, rename, delete, views, viewIcons, viewDetails, search, body, tree, main, breadcrumb, error, progress, area, columns, sort, files, entry, entryIcon, entryName, entrySize, entryModified, renameInput, empty, pickBar, count, choose, confirm, menu, status, preview, previewError;
 /** Where the files are: a `FileProvider`. A property, not an attribute. */
 @prop provider: FileProvider | null = null;
+/** Maximum simultaneous file sends. Positive integer, defaults to three. */
+@prop concurrency: number = 3;
 /** The files shown, an `accept` list: extensions (`.pdf`), `image/*`, media types. Folders always show. */
 @prop filter: string = '';
 /** `multiple` (the default) or `single`. */
 @prop selectionMode: 'single' | 'multiple' = 'multiple';
 /** A picker: no rename, delete or upload, and Choose emits `pdx-pick`. */
 @prop pick: boolean = false;
+/** Keep management tools available while picking. Provider permissions still apply. */
+@prop manage: boolean = false;
 /** The list's accessible name. Empty: the file-manager.label component string, «Files». */
 @prop label: string = '';
 /** The folder tree beside the files; `show-tree="false"` leaves it out. */
@@ -174,8 +178,23 @@ export type { FileEntry, FileProvider } from '../shared/file-provider';
 /** A pane showing the entry selected: an image's picture, a way to open a PDF, the entry's details. */
 @prop showPreview: boolean = false;
 @host host;
+@lazy pdx-file-preview;
 
 @expose refresh;
+
+// The optional pane upgrades in place. A manager without it never fetches its
+// image/PDF handling. Ignore a late failure after hiding or removing the pane.
+let previewFailed = $signal(false);
+$effect(() => {
+  if (!showPreview || typeof customElements === 'undefined') return;
+  previewFailed = false;
+  if (customElements.get('pdx-file-preview')) return;
+  let active = true;
+  void import('../file-preview/pdx-file-preview.pdx').catch(() => {
+    if (active) previewFailed = true;
+  });
+  return () => { active = false; };
+});
 
 // After a change the tree's loaded branches are asked again: a folder made, renamed, moved or deleted.
 const store = createFolderStore(() => (treeEl.peek() as FolderTreeElement | null)?.reload());
@@ -202,20 +221,21 @@ let menuItems = $signal<MenuItem[]>([]);
 
 const locale = () => resolveLocale(host);
 const folders = createFolderTree(() => provider.peek() as FileProvider | null, locale);
-const shown = () => shownEntries(store.entries(), filter as string, query as string, locale(), sortBy as EntrySort);
-const selectedList = () => selected as string[];
-const isSelected = (p: string) => selectedList().includes(p);
-const entryOf = (p: string) => store.entries().find((e) => e.path === p);
-const selectedEntries = () => selectedList().map(entryOf).filter((e): e is FileEntry => !!e);
-/** What Choose emits: the selection, when every entry of it is a file. */
-const picked = () => { const all = selectedEntries(); return all.length > 0 && all.every((e) => e.kind === 'file') ? all : []; };
+// Sorting belongs to the folder and filter, never to focus or selection.
+const shown = $derived(shownEntries(store.entries(), filter, query, locale(), sortBy));
+const selectedPaths = $derived(new Set(selected));
+const byPath = $derived(new Map(store.entries().map(e => [e.path, e])));
+const entryOf = (p: string) => byPath.get(p);
+const selectedEntries = $derived(selected.map(entryOf).filter(Boolean));
+/** What Choose emits: the selection, when every entry is a readable file. */
+const picked = () => selectedEntries.every(e => e.kind === 'file' && canRead(e)) ? selectedEntries : [];
 const crumbs = () => crumbsOf(path as string, uiString('file-manager', 'root'));
 
-const tabStop = () => tabStopOf(shown(), focusedPath as string | null, selectedList());
+const tabStop = () => tabStopOf(shown, focusedPath, selectedPaths);
 
 const canCreate = () => !!provider && canWrite(store.folder());
-const canRename = () => selectedEntries().length === 1 && canWrite(selectedEntries()[0]);
-const canRemove = () => selectedEntries().length > 0 && selectedEntries().every(canDelete);
+const canRename = () => selectedEntries.length === 1 && canWrite(selectedEntries[0]);
+const canRemove = () => selectedEntries.length > 0 && selectedEntries.every(canDelete);
 
 const sizeOf = (e: FileEntry) => sizeLabel(e, locale());
 const modifiedOf = (e: FileEntry) => modifiedLabel(e, locale());
@@ -227,7 +247,7 @@ $effect(() => {
   const at = normalizePath(path as string);
   // A new provider: what the tree loaded came from the old one, or from none. A tree not mounted
   // yet has no `reload`, and has loaded nothing.
-  if (from !== connected) { connected = from; store.connect(from); void (treeEl.peek() as FolderTreeElement | null)?.reload?.(); }
+  if (from !== connected) { connected = from; sending = null; store.connect(from); void (treeEl.peek() as FolderTreeElement | null)?.reload?.(); }
   editing = null;
   void store.open(at);
 });
@@ -239,16 +259,19 @@ $effect(() => {
   if (!list) return;
   return viewKeys({
     list, mode,
-    paths: () => shown().map((e) => e.path),
-    selected: () => selected.peek() as string[],
+    paths: () => shown.map((e) => e.path),
+    selected: readSelection,
     write: (paths) => { selected = paths; },
     focused: (p) => { focusedPath = p; },
     open, up, rename: startRename, remove: askRemove,
-    hold: (cut) => { if (!pick.peek()) clipboard.hold(cut); },
-    paste: () => { if (!pick.peek()) void clipboard.paste(); },
+    hold: (cut) => { if (editingAllowed()) clipboard.hold(cut); },
+    paste: () => { if (editingAllowed()) void clipboard.paste(); },
   });
 });
 
+const movable = (p: string) => canWrite(entryOf(p));
+const readSelection = () => selected.peek() as string[];
+const editingAllowed = () => !pick.peek() || manage.peek();
 const folderShown = () => normalizePath(path.peek() as string);
 
 // The changes, through the provider: what each leaves selected, focused and said.
@@ -257,6 +280,7 @@ const actions = createActions({
   select: (paths, at) => { selected = paths; if (at !== undefined) focusedPath = at; },
   announce: (text) => { announcement = text; },
   clearSearch: () => { query = ''; },
+  concurrency: () => concurrency as number,
   sending: (now) => { sending = now; },
   edit: (p) => { editing = p; if (p !== null) focusRenameField(host); },
   focusEntry: (p) => { focusedPath = p; focusOption(host, p); },
@@ -264,8 +288,9 @@ const actions = createActions({
 
 // Cut, copy and paste: what is held, and where it may go.
 const clipboard = createClipboard({
-  selected: () => selected.peek() as string[],
-  movable: (p) => canWrite(entryOf(p)),
+  selected: readSelection,
+  readable: p => canRead(entryOf(p)),
+  movable,
   copies: () => !!(provider as FileProvider | null)?.copy,
   folder: folderShown,
   writable: canCreate,
@@ -275,10 +300,10 @@ const clipboard = createClipboard({
 
 // A right click, Shift+F10 or the menu key in the files' area: a menu of what can be done there.
 const menu = createMenu({
-  enabled: () => !pick.peek(), entryAt: (target) => entryAt(target)?.path ?? null,
-  aim: (at) => { if (!selectedList().includes(at)) { selected = [at]; focusedPath = at; } },
-  count: () => selectedEntries().length, canRename, canRemove, canCreate, clipboard,
-  open: () => open(selectedList()[0]), rename: startRename, remove: askRemove, newFolder: makeFolder, upload: browse,
+  enabled: editingAllowed, entryAt: (target) => entryAt(target)?.path ?? null,
+  aim: (at) => { if (!selectedPaths.has(at)) { selected = [at]; focusedPath = at; } },
+  count: () => selectedEntries.length, canOpen: () => canRead(selectedEntries[0]), canRename, canRemove, canCreate, clipboard,
+  open: () => open(selected[0]), rename: startRename, remove: askRemove, newFolder: makeFolder, upload: browse,
   // The items reach the menu with the next render.
   show: (items, x, y) => { menuItems = items; requestAnimationFrame(() => menuEl.peek()?.show(x, y)); },
 });
@@ -299,13 +324,13 @@ $effect(() => {
 // Entries dragged onto a folder of the view or of the tree move there; not in a picker.
 $effect(() => moveByDrag({
   root: host,
-  enabled: () => !pick.peek(),
+  enabled: editingAllowed,
   entryAt,
-  folderAt: foldersUnder(() => treeEl.peek() as HTMLElement | null, (p) => canWrite(entryOf(p)), folders.writable),
-  selected: () => selected.peek() as string[],
+  folderAt: foldersUnder(() => treeEl.peek() as HTMLElement | null, movable, folders.writable),
+  selected: readSelection,
   select: (paths) => { selected = paths; },
-  movable: (p) => canWrite(entryOf(p)),
-  move: (paths, to) => { void actions.move(paths, to); },
+  movable,
+  move: actions.move,
 }));
 
 /** Upload `files` into the folder shown, when it takes files and no upload is under way. */
@@ -315,6 +340,7 @@ function uploadFiles(files: File[]): void {
 
 /** Upload opens the system's file picker straight away. */
 function browse(): void {
+  prepareUpload();
   (pickerEl.peek() as HTMLInputElement | null)?.click();
 }
 
@@ -324,7 +350,7 @@ $effect(() => {
   if (!area) return;
   return dropFiles({
     area,
-    accepts: () => !pick.peek() && canCreate(),
+    accepts: () => editingAllowed() && canCreate(),
     marking: (over) => { dropping = over; },
     upload: uploadFiles,
   });
@@ -344,7 +370,7 @@ function up(): void {
 /** Open the entry at `p`: a folder is entered; a file is picked, or announced as opened. */
 function open(p: string): void {
   const item = entryOf(p);
-  if (!item) return;
+  if (!item || !canRead(item)) return;
   if (item.kind === 'folder') go(item.path);
   else if (pick.peek()) pdxPick({ entries: [item] });
   else pdxOpen({ entry: item });
@@ -356,8 +382,8 @@ function chooseFiles(): void {
 }
 
 function startRename(): void {
-  if (pick.peek() || !canRename()) return;
-  actions.edit(selectedEntries()[0].path);
+  if (!editingAllowed() || !canRename()) return;
+  actions.edit(selectedEntries[0].path);
 }
 
 /** The rename field's value is the entry's new name, once: its blur after Enter changes nothing. */
@@ -377,13 +403,13 @@ function makeFolder(): void {
 }
 
 function askRemove(): void {
-  if (pick.peek() || !canRemove()) return;
+  if (!editingAllowed() || !canRemove()) return;
   confirming = true;
 }
 
 function removeSelected(): void {
-  const paths = selectedList().slice();
-  if (paths.length > 0) void actions.remove(paths);
+  const paths = selected.slice();
+  if (editingAllowed() && canRemove() && paths.length > 0) void actions.remove(paths);
 }
 
 /** List the folder shown again: after a change the provider made elsewhere. */

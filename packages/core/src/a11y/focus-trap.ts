@@ -113,10 +113,13 @@ export function focusTrap(container: HTMLElement, options?: FocusTrapOptions): D
             previouslyFocused.focus?.();
         }
         // The original invoker may have been replaced, disabled or hidden.
-        if (parent && !parent.contains(document.activeElement)) {
+        // A nested panel may still be visible during its exit. Its descendants are
+        // inside the parent too, but cannot take the returning focus.
+        if (parent && (!parent.contains(document.activeElement) || container.contains(document.activeElement))) {
             for (const control of getFocusableElements(parent)) {
+                if (container.contains(control)) continue;
                 control.focus();
-                if (parent.contains(document.activeElement)) return;
+                if (document.activeElement === control) return;
             }
             parent.focus();
         }

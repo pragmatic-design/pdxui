@@ -1,8 +1,10 @@
 // Centralized Viewport & Screen Signals — one listener, many readers.
 // Components read these signals instead of creating their own resize/matchMedia listeners.
 
-import { signal, computed } from '../reactivity/signal';
+import { signal, computed, unowned } from '../reactivity/signal';
 import type { ReadonlySignal } from '../utils/types';
+import { reducedMotion, screenQuery } from '../browser/media-query';
+import { viewportSize } from './viewport-size';
 
 const isBrowser = typeof window !== 'undefined';
 
@@ -16,79 +18,52 @@ export interface ViewportSignals {
     scrollX: ReadonlySignal<number>;
 }
 
-// Created on the first read of a `viewport` member, with the two listeners (#1246): an app that
-// never reads the viewport adds no `resize` or `scroll` listener. The values are read then, as a setup
-// at load would have read them at that moment.
-let _viewport: ViewportSignals | null = null;
+// A layout that only needs the size never subscribes to scroll.
+type Scroll = Pick<ViewportSignals, 'scrollX' | 'scrollY'>;
+let scroll: Scroll | undefined;
 
-function viewportSignals(): ViewportSignals {
-    if (_viewport) return _viewport;
-    const width = signal(isBrowser ? window.innerWidth : 1024);
-    const height = signal(isBrowser ? window.innerHeight : 768);
+function scrollSignals(): Scroll {
+    if (scroll) return scroll;
     const scrollY = signal(isBrowser ? window.scrollY : 0);
     const scrollX = signal(isBrowser ? window.scrollX : 0);
     if (isBrowser) {
-        window.addEventListener('resize', () => {
-            width.set(window.innerWidth);
-            height.set(window.innerHeight);
-        }, { passive: true });
         window.addEventListener('scroll', () => {
             scrollY.set(window.scrollY);
             scrollX.set(window.scrollX);
         }, { passive: true });
     }
-    return (_viewport = {
-        width: computed(() => width()),
-        height: computed(() => height()),
+    return (scroll = unowned(() => ({
         scrollY: computed(() => scrollY()),
         scrollX: computed(() => scrollX()),
-    });
+    })));
 }
 
 /** Centralized viewport signals. One resize listener, many readers; set up on the first read. */
 export const viewport: Readonly<ViewportSignals> = {
-    get width() { return viewportSignals().width; },
-    get height() { return viewportSignals().height; },
-    get scrollY() { return viewportSignals().scrollY; },
-    get scrollX() { return viewportSignals().scrollX; },
+    get width() { return viewportSize().width; },
+    get height() { return viewportSize().height; },
+    get scrollY() { return scrollSignals().scrollY; },
+    get scrollX() { return scrollSignals().scrollX; },
 };
 
 // ─── Screen Signals (media queries) ──────────────────────────────
 
-/** One signal per query, created on its first read with its `change` listener (#1246). */
-const _media = new Map<string, ReadonlySignal<boolean>>();
-
-function mediaSignal(query: string): ReadonlySignal<boolean> {
-    let read = _media.get(query);
-    if (read) return read;
-    if (!isBrowser) {
-        read = computed(() => false);
-    } else {
-        const mql = window.matchMedia(query);
-        const sig = signal(mql.matches);
-        mql.addEventListener('change', (e) => sig.set(e.matches));
-        read = computed(() => sig());
-    }
-    _media.set(query, read);
-    return read;
-}
-
 /** Centralized screen/device signals. One matchMedia listener per query, set up on its first read. */
 export const screen = {
     /** Portrait orientation. */
-    get isPortrait() { return mediaSignal('(orientation: portrait)'); },
+    get isPortrait() { return screenQuery('(orientation: portrait)'); },
     /** Landscape orientation. */
-    get isLandscape() { return mediaSignal('(orientation: landscape)'); },
+    get isLandscape() { return screenQuery('(orientation: landscape)'); },
     /** User prefers reduced motion. */
-    get prefersReducedMotion() { return mediaSignal('(prefers-reduced-motion: reduce)'); },
+    get prefersReducedMotion() { return reducedMotion(); },
     /** User prefers dark color scheme. */
-    get prefersDark() { return mediaSignal('(prefers-color-scheme: dark)'); },
+    get prefersDark() { return screenQuery('(prefers-color-scheme: dark)'); },
     /** Touch-primary input device. */
-    get isTouch() { return mediaSignal('(pointer: coarse)'); },
+    get isTouch() { return screenQuery('(pointer: coarse)'); },
     /** High contrast mode. */
-    get prefersContrast() { return mediaSignal('(prefers-contrast: more)'); },
+    get prefersContrast() { return screenQuery('(prefers-contrast: more)'); },
     /** Device pixel ratio ≥ 2 (retina). */
-    get isHighDpi() { return mediaSignal('(min-resolution: 2dppx)'); },
+    get isHighDpi() { return screenQuery('(min-resolution: 2dppx)'); },
 } as const;
 
 // ─── Adaptive Feature Flags ──────────────────────────────────────

@@ -1,0 +1,29 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Motion &amp; transitions</h1>
+    <p class="pdx-txt-body intro" data-service-problem>A list can reorder while an animation is running, and some users prefer reduced motion.</p>
+    <p class="pdx-txt-small pdx-ink-muted" data-service-choice>Use a CSS transition for a simple hover. Choose <code>motion</code> for reusable feedback on existing elements, a keyed transition for moving rows or <code>animateContent</code> when users need playback controls.</p>
+    <details class="pdx-txt-small" data-service-guide>
+      <summary>API and lifecycle</summary>
+      <div data-service-api="motion">
+        <p>Use a short effect on a button first, then coordinate a sequence. Let reduced motion skip playback. A missing animation is valid. Cancel an active animation before replacing its element.</p>
+        <code>const motion: Attachment&lt;Motion | false | null | undefined&gt;</code><br />
+        <code>animateContent(el: Element, value: Motion): Animation | null</code>
+      </div>
+    </details>
+    <app-demo-infra-motion-feedback class="demo-section"></app-demo-infra-motion-feedback>
+    <app-demo-infra-motion-sequence class="demo-section"></app-demo-infra-motion-sequence>
+    <app-demo-infra-motion-queue class="demo-section"></app-demo-infra-motion-queue>
+    <app-demo-infra-motion-save class="demo-section"></app-demo-infra-motion-save>
+    <app-demo-infra-motion-playback class="demo-section"></app-demo-infra-motion-playback>
+    <app-demo-infra-motion-release class="demo-section"></app-demo-infra-motion-release>
+    <app-demo-infra-motion-reading class="demo-section"></app-demo-infra-motion-reading>
+    <app-demo-infra-motion-hero class="demo-section"></app-demo-infra-motion-hero>
+    <app-demo-infra-motion-parallax class="demo-section"></app-demo-infra-motion-parallax>
+  </div>
+</template>
+
+<script>
+@page '/infra/motion';
+@title 'Motion & transitions';
+</script>

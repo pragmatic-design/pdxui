@@ -1,0 +1,41 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Write a field note</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Write directly in the article. Press Enter to split a paragraph or Shift + Enter for a line break. Type / on the empty line to choose a block. Drag a grip or lift it with Space and use the arrows.</p>
+    <pdx-block-editor label="Field notes" ::value="draft"></pdx-block-editor>
+    <div class="actions">
+      <output>Tasks complete · {{ completed }}</output>
+      <pdx-button variant="outline" @click="save()">Save draft</pdx-button>
+      <pdx-button variant="outline" :disabled="!saved" @click="restore()">Reopen saved draft</pdx-button>
+    </div>
+    @if (saved) {
+      <details>
+        <summary>Saved document · JSON</summary>
+        <pre class="pdx-txt-small">{{ saved }}</pre>
+      </details>
+    }
+  </section>
+</template>
+
+<script>
+import type { BlockData } from '@pdxui/ui/block-editor/document';
+let draft = $signal<BlockData>({ version: 2, blocks: [
+  { id: 'title', type: 'heading', text: 'The first ferry to Burano' },
+  { id: 'opening', type: 'text', text: 'Before the shutters open, the lagoon is almost silent. We board at Fondamente Nove with a notebook and a thermos of coffee.' },
+  { id: 'voice', type: 'quote', text: 'Look for the reflection first. The houses will still be there when the wind picks up.' },
+  { id: 'photo', type: 'task', checked: true, text: 'Select the cover photograph' },
+  { id: 'credit', type: 'task', checked: false, text: 'Confirm the interview credit' },
+  { id: 'end', type: 'text', text: '' },
+] });
+let saved = $signal('');
+function save() { saved = JSON.stringify(draft, null, 2); }
+function restore() { if (saved) draft = JSON.parse(saved); }
+const completed = $derived(draft.blocks.filter(block => block.type === 'task' && block.checked).length);
+</script>
+
+<style scoped>
+  section { display: grid; min-inline-size: 0; gap: var(--pdx-space-sm); }
+  h2, p { margin: 0; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-sm); }
+  pre { margin: 0; max-block-size: 16rem; overflow: auto; }
+</style>

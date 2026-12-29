@@ -101,7 +101,7 @@
 /* No transform on active — Metro is rigid, not bouncy */
 @variant pdx-button variant(primary, secondary, outline, danger) {
     :scope > [data-part="root"]:active:not(:disabled) {
-        transform: none;
+        --_btn-press: 1;
         filter: brightness(0.85);
     }
 }
@@ -173,10 +173,10 @@ details.pdx-accordion {
 
 /* Toggle: square track */
 .pdx-toggle {
-    border-radius: 0;
+    border-radius: var(--pdx-switch-radius, 0);
 }
 .pdx-toggle::before {
-    border-radius: 0;
+    border-radius: var(--pdx-switch-radius, 0);
 }
 
 /* Checkbox: no rounding */

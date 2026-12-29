@@ -15,6 +15,58 @@ import { computeExports } from '../../scripts/gen-exports.mjs';
 const mod = (path: string, tagName: string) => ({ path, declarations: [{ tagName }] });
 
 describe('gen-exports adds what the manifest has and the exports map does not', () => {
+    it('exports the chat session without loading the chat element', () => {
+        expect(computeExports({}, [], (file: string) => file === './src/chat/session.ts').exports['./chat/session']).toEqual({
+            development: './src/chat/session.ts', types: './dist/chat/session.d.ts', import: './dist/chat/session.js',
+        });
+    });
+
+    it('exports line comparison and review indexing without mounting a viewer', () => {
+        const path = './src/diff-viewer/model.ts';
+        const result = computeExports({}, [], (file: string) => file === path).exports;
+        expect(result['./diff-viewer/model']).toEqual({
+            development: path,
+            types: './dist/diff-viewer/model.d.ts',
+            import: './dist/diff-viewer/model.js',
+        });
+        expect(result['./diff-viewer']).toBeUndefined();
+    });
+
+    it('exports the block document without the editor element', () => {
+        const path = './src/block-editor/document.ts';
+        const result = computeExports({}, [], (file: string) => file === path).exports;
+        expect(result['./block-editor/document']).toEqual({
+            development: path,
+            types: './dist/block-editor/document.d.ts',
+            import: './dist/block-editor/document.js',
+        });
+        expect(result['./block-editor']).toBeUndefined();
+    });
+
+    it('exports source documents and workers separately without loading the editor', () => {
+        for (const name of ['document', 'worker']) {
+            const path = './src/code-editor/' + name + '.ts';
+            const result = computeExports({}, [], (file: string) => file === path).exports;
+            expect(result['./code-editor/' + name]).toEqual({
+                development: path,
+                types: './dist/code-editor/' + name + '.d.ts',
+                import: './dist/code-editor/' + name + '.js',
+            });
+            expect(result['./code-editor']).toBeUndefined();
+        }
+    });
+
+    it('can expose just the knowledge index without registering a renderer', () => {
+        const first = computeExports({}, [], (file: string) => file === './src/knowledge-graph/model.ts').exports;
+        expect(first['./knowledge-graph/model']).toEqual({
+            development: './src/knowledge-graph/model.ts',
+            types: './dist/knowledge-graph/model.d.ts',
+            import: './dist/knowledge-graph/model.js',
+        });
+        expect(first['./knowledge-graph']).toBeUndefined();
+        expect(first['./knowledge-graph-3d']).toBeUndefined();
+    });
+
     it('keeps form declarations and both registrations stable across regeneration', () => {
         const manifest = [mod('src/auto-form/pdx-auto-form.pdx', 'pdx-auto-form')];
         const first = computeExports({}, manifest).exports;
@@ -86,7 +138,7 @@ describe('gen-exports adds what the manifest has and the exports map does not', 
             [mod('src/otp-input/pdx-otp-input.ts', 'pdx-otp-input')],
             exists,
         );
-        expect(Object.keys(exports)).toEqual(['./otp-input', './manifest', './icons/*', './locales', './locales/*', './package.json']);
+        expect(Object.keys(exports)).toEqual(['./otp-input', './manifest', './icons/*', './locales', './locales/*', './block-editor/document', './code-editor/document', './code-editor/worker', './code-editor/color', './code-editor/json-color', './diff-viewer/model', './share/profiles', './chat/session', './knowledge-graph/model', './drawing', './diagram/editor', './diagram/view', './diagram/document', './diagram/mermaid', './video-editor/sequence', './video-player/providers', './scheduler/planning', './map/providers', './diagram/media', './diagram/board', './diagram/workflow', './diagram/authoring', './package.json']);
         expect(removed).toEqual(['./pin-input ← ./src/pin-input/pdx-pin-input.ts']);
     });
 

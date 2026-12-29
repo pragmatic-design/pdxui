@@ -118,3 +118,26 @@ test.describe('on a touch screen', () => {
         }).toBe(true);
     });
 });
+
+test('refresh keeps the compact add-filter button focused and exposes complete long values', async ({ page }) => {
+    await openPage(page, '/gotchas.html?case=grid-filter-refresh');
+    await mount(page);
+    const grid = page.locator('#f pdx-data-grid');
+    await grid.evaluate(el => {
+        Object.assign(el, { columns: [
+            { field: 'name', header: 'Name', quickFilter: true }, { field: 'role', header: 'Role' },
+        ] });
+    });
+    const add = grid.locator('.pdx-dg-toolbar-chips .pdx-dg-toolbar-add-filter');
+    await add.focus();
+    const label = 'A very long account name including the details that distinguish one account from another';
+    await grid.evaluate((el, value) => {
+        const { grid } = el as HTMLElement & { grid: { source: { setFilter(v: unknown[]): void } } };
+        grid.source.setFilter([{ field: 'name', operator: 'eq', value }]);
+    }, label);
+    const chip = grid.locator('.pdx-dg-toolbar-chip-filter');
+    await expect(chip).toBeVisible();
+    expect(await add.evaluate(el => el === document.activeElement)).toBe(true);
+    await expect(chip).toContainText(label);
+    expect(await chip.evaluate(el => el.getBoundingClientRect().width)).toBeLessThan(400);
+});

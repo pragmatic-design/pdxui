@@ -6,6 +6,7 @@
 // which is the kind of bug that survives a demo and fails in a real list.
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { overlayStack } from '../src/component/overlay-stack';
 import { useSortable } from '../src/component/sortable';
 
 let list: HTMLElement;
@@ -113,6 +114,58 @@ describe('useSortable — the index arithmetic', () => {
         s.dispose();
     });
 
+    it('inserts in visual order and shifts the other way on a right-to-left strip', () => {
+        rows.forEach((row, i) => {
+            row.getBoundingClientRect = () => new DOMRect(300 - i * 100, 0, 100, ROW_H);
+        });
+        const onReorder = vi.fn();
+        const s = sortable({ axis: 'horizontal', onReorder });
+        pointer('pointerdown', rows[0], 10, 350);
+        pointer('pointermove', document, 10, 125);
+        expect(s.overIndex()).toBe(3);
+        expect(rows[1].style.transform).toBe('translateX(100px)');
+        pointer('pointerup', document, 10, 125);
+        expect(onReorder).toHaveBeenCalledWith(0, 2);
+        s.dispose();
+    });
+
+    it('the first Escape cancels the reorder, the next dismisses the overlay opened before it', () => {
+        const dismiss = vi.fn();
+        overlayStack.push('sortable-dialog', { modal: true });
+        const off = overlayStack.onDismiss('sortable-dialog', dismiss);
+        const s = sortable();
+        const escape = () => rows[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        try {
+            pointer('pointerdown', rows[0], 10);
+            pointer('pointermove', document, 150);
+            expect(s.isDragging()).toBe(true);
+            escape();
+            expect(s.isDragging()).toBe(false);
+            expect(dismiss).not.toHaveBeenCalled();
+            escape();
+            expect(dismiss).toHaveBeenCalledOnce();
+        } finally {
+            s.dispose();
+            off();
+            overlayStack.pop('sortable-dialog');
+        }
+    });
+
+    it('Escape cancels an active pointer reorder before release', () => {
+        const onReorder = vi.fn();
+        const s = sortable({ onReorder });
+        pointer('pointerdown', rows[0], 10);
+        pointer('pointermove', document, 150);
+        expect(s.isDragging()).toBe(true);
+        const escape = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+        document.dispatchEvent(escape);
+        expect(escape.defaultPrevented).toBe(true);
+        expect(s.isDragging()).toBe(false);
+        pointer('pointerup', document, 150);
+        expect(onReorder).not.toHaveBeenCalled();
+        s.dispose();
+    });
+
     it('measures the horizontal axis when told to', () => {
         const onReorder = vi.fn();
         const s = sortable({ axis: 'horizontal', onReorder });
@@ -163,6 +216,27 @@ describe('useSortable — the threshold', () => {
 });
 
 describe('useSortable — what the user sees while dragging', () => {
+    it('can draw a bounded preview instead of cloning an interactive row', () => {
+        const preview = document.createElement('div');
+        const move = vi.fn();
+        preview.style.position = 'fixed';
+        const make = vi.fn(() => ({ element: preview, move }));
+        const clone = vi.spyOn(rows[0], 'cloneNode');
+        const s = sortable({ ghost: make });
+        pointer('pointerdown', rows[0], 10);
+        expect(make).not.toHaveBeenCalled();
+        pointer('pointermove', document, 80);
+        pointer('pointermove', document, 100);
+        expect(make).toHaveBeenCalledExactlyOnceWith(rows[0]);
+        expect(move).toHaveBeenLastCalledWith(0, 90);
+        expect(clone).not.toHaveBeenCalled();
+        expect(ghost()).toBe(preview);
+        expect(preview.getAttribute('aria-hidden')).toBe('true');
+        pointer('pointercancel', document, 100);
+        expect(preview.isConnected).toBe(false);
+        s.dispose();
+    });
+
     it('lifts a ghost and fades the original', () => {
         const s = sortable();
         pointer('pointerdown', rows[0], 20);

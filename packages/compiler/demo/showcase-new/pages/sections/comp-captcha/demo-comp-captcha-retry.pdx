@@ -1,0 +1,53 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Recover from expiry and rejection</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Start a local check and use the controls to simulate the provider. The first submission is rejected. Get a fresh response and send again to see the accepted state.</p>
+    <pdx-captcha :provider="provider" :ref="field" ::state="status"></pdx-captcha>
+    <div class="actions">
+      @if (status === 'pending') {
+        <button type="button" class="pdx-outline" @click="issue()">Issue response</button>
+        <button type="button" class="pdx-outline" @click="simulateFailure()">Simulate failure</button>
+      }
+      @if (status === 'ready') {
+        <button type="button" class="pdx-outline" @click="expire()">Expire response</button>
+      }
+      <button type="button" class="pdx-primary" :disabled="status !== 'ready'" @click="submit()">Try sending</button>
+    </div>
+    <output>{{ result }}</output>
+  </section>
+</template>
+
+<script>
+import type { PdxCaptchaExposed } from '@pdxui/ui/captcha';
+import type { CaptchaContext, CaptchaProvider, CaptchaState } from '@pdxui/core';
+let status = $signal<CaptchaState>('idle');
+let field = $signal<PdxCaptchaExposed | null>(null);
+let result = $signal('');
+let rejectNext = true;
+let current: CaptchaContext | null = null;
+const provider: CaptchaProvider = {
+  label: 'Run local check',
+  mount(container, context) {
+    current = context;
+    result = '';
+    return () => { current = null; };
+  },
+};
+function issue() { current?.complete('local-proof', 60000); }
+function simulateFailure() { current?.fail(); }
+function expire() { current?.expire(); }
+
+function submit() {
+  if (!field?.getResponse()) return;
+  result = rejectNext ? 'Demo server rejected this response. Please retry.' : 'Demo server accepted the new response.';
+  rejectNext = !rejectNext;
+  field.reset();
+}
+</script>
+
+<style scoped>
+  section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pdx-space-md); }
+  p, h2 { margin: 0; }
+  .actions { display: flex; gap: var(--pdx-space-sm); flex-wrap: wrap; }
+  output:empty { display: none; }
+</style>

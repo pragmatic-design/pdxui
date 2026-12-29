@@ -203,7 +203,13 @@ $effect(() => {
  * the element that scrolls, so the natives would act on the wrong box (which is also why
  * they are namespaced here rather than flattened onto the host).
  */
-const scrollArea = {
+const scrollArea: {
+  scrollTo(opts: ScrollToOptions): void;
+  scrollBy(opts: ScrollToOptions): void;
+  scrollIntoView(el: HTMLElement, opts?: ScrollIntoViewOptions): void;
+  getViewport(): HTMLElement | null;
+  recalculate(): void;
+} = {
   scrollTo: (opts: ScrollToOptions) => _viewportEl?.scrollTo(opts),
   scrollBy: (opts: ScrollToOptions) => _viewportEl?.scrollBy(opts),
   scrollIntoView: (el: HTMLElement, opts?: ScrollIntoViewOptions) => el.scrollIntoView(opts),

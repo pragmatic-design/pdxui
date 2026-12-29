@@ -2,11 +2,10 @@
 
 import type { FilterOperator } from '@pdxui/core';
 import type { GridContext, AnyColumn } from './grid-context';
-import { applyColSize, NAV_SKIP, canFilter } from './grid-context';
+import { gridBox, applyColSize, NAV_SKIP, canFilter } from './grid-context';
 import { t } from './grid-i18n';
-import { getOperatorsForColumn } from './grid-filter-fields';
-import { buildEnumSelect } from '../shared/filter-fields';
-import type { FilterFieldInfo } from '../shared/filter-fields';
+import { getOperatorsForColumn, colToFieldInfo } from './grid-filter-fields';
+import { buildEnumSelect, filterInputTag } from '../shared/filter-fields';
 import { RELATIVE_DATE_OPS } from '@pdxui/core';
 import { openGridMenu } from './grid-menu';
 import { createLazy, type LazyControl } from '../shared/lazy-tags';
@@ -15,14 +14,10 @@ import { operatorMark } from '../shared/filter-strings';
 
 // ─── Filter state (per-grid via gc.inlineFilterValues) ─────
 
-let filterTimer: ReturnType<typeof setTimeout> | null = null;
-
-export function clearAllFilters(gc: GridContext): void {
-    const fv = gc.inlineFilterValues;
-    for (const key of Object.keys(fv)) {
-        delete fv[key];
-    }
-    gc.grid?.source.setFilter([]);
+export function stopFilterRow(gc: GridContext): void {
+    clearTimeout(gc.filterTimer);
+    gc.filterSearches?.forEach(stop => stop());
+    gc.filterSearches = undefined;
 }
 
 /** Default operator per column type. */
@@ -37,25 +32,27 @@ function defaultOpForType(type: string): FilterOperator {
 }
 
 function applyFilters(gc: GridContext): void {
+    clearTimeout(gc.filterTimer);
     if (!gc.grid) return;
     const fv = gc.inlineFilterValues;
     const ops = gc.inlineFilterOps;
     const filters: { field: string; operator: FilterOperator; value: unknown }[] = [];
     for (const [field, val] of Object.entries(fv)) {
-        if (val == null || val === '' || val === 'all') continue;
+        if (val == null || val === '') continue;
         if (Array.isArray(val) && val.length === 0) continue; // multi-select enum: nothing selected
         const col = gc.grid.columns.peek().find((c: AnyColumn) => c.field === field);
         if (!col) continue;
         const op = (ops[field] ?? defaultOpForType(col.type)) as FilterOperator;
-        const coerced = col.type === 'boolean' ? (val === 'true') : (col.type === 'number' || col.type === 'currency') ? Number(val) : val;
+        const coerced = col.def.filterOptions?.length || col.def.filterOptionsSource ? val
+            : col.type === 'boolean' ? (val === 'true') : (col.type === 'number' || col.type === 'currency') ? Number(val) : val;
         filters.push({ field, operator: op, value: coerced });
     }
     gc.grid.source.setFilter(filters);
 }
 
 function debouncedApplyFilters(gc: GridContext): void {
-    if (filterTimer) clearTimeout(filterTimer);
-    filterTimer = setTimeout(() => applyFilters(gc), 300);
+    clearTimeout(gc.filterTimer);
+    gc.filterTimer = setTimeout(() => applyFilters(gc), 300);
 }
 
 // ─── Build filter row ───────────────────────────────────────
@@ -63,24 +60,20 @@ function debouncedApplyFilters(gc: GridContext): void {
 export function buildFilterRow(gc: GridContext, cols: AnyColumn[]): HTMLElement {
     // A row of the grid (its inputs sit in cells, as a grid's content must), which the arrows pass
     // over: the inputs keep their own tab stops and their own arrow keys.
-    const row = document.createElement('div');
-    row.className = 'pdx-dg-filter-row';
+    const row = gridBox('filter-row', 'row');
     row.dataset.part = 'filter-row';
-    row.setAttribute('role', 'row');
     row.setAttribute(NAV_SKIP, '');
 
     // Spacer for checkbox column
     if (gc.getSelectionMode() !== 'none') {
-        const spacer = document.createElement('div');
-        spacer.className = 'pdx-dg-filter-cell pdx-dg-checkbox';
-        spacer.setAttribute('role', 'gridcell');
+        const spacer = gridBox('filter-cell pdx-dg-checkbox', 'gridcell');
         row.appendChild(spacer);
     }
 
     const visibleCols = cols.filter(c => c.visible);
     for (const col of visibleCols) {
-        const cell = document.createElement('div');
-        cell.className = 'pdx-dg-filter-cell';
+        const cell = gridBox('filter-cell');
+        cell.dataset.field = col.field;
         cell.setAttribute('role', 'gridcell');
         applyColSize(cell, col);
 
@@ -122,105 +115,68 @@ function createFilterInput(gc: GridContext, col: AnyColumn): HTMLElement | null 
     // `eq` when the column says `filterMultiple: false` (#1957).
     const enumLike = (col.def.filterOptions && col.def.filterOptions.length > 0) || !!col.def.filterOptionsSource;
     if (enumLike) {
-        const fieldInfo: FilterFieldInfo = {
-            field: col.field, label: col.header, type: col.type,
-            operators: col.def.filterOperators, options: col.def.filterOptions,
-            multiple: col.def.filterMultiple, searchable: col.def.filterSearchable,
-            optionsSource: col.def.filterOptionsSource,
-        };
+        const fieldInfo = colToFieldInfo(col);
         const cur = gc.inlineFilterValues[col.field];
-        const currentValues = Array.isArray(cur) ? cur.map(String) : (cur && cur !== 'all' ? [String(cur)] : []);
+        const currentValues = Array.isArray(cur) ? cur : (cur == null || cur === '' ? [] : [cur]);
         const single = col.def.filterMultiple === false;
         return nameFilterControl(buildEnumSelect(fieldInfo, currentValues, (vals) => {
             gc.inlineFilterValues[col.field] = single ? (vals[0] ?? '') : vals;
             gc.inlineFilterOps[col.field] = single ? 'eq' : 'in';
             applyFilters(gc);
-        }), col);
+        }, stop => (gc.filterSearches ??= []).push(stop)), col);
     }
 
-    switch (col.type) {
-        case 'boolean': {
-            const sel = nameFilterControl(createLazy<LazyControl>('pdx-select'), col);
-            sel.size = 'sm';
-            sel.placeholder = t('filter.all');
-            sel.clearable = true;
-            requestAnimationFrame(() => {
-                sel.options = [
-                    { label: t('filter.yes'), value: 'true' },
-                    { label: t('filter.no'), value: 'false' },
-                ];
-                if (gc.inlineFilterValues[col.field] && gc.inlineFilterValues[col.field] !== 'all') {
-                    sel.value = String(gc.inlineFilterValues[col.field]);
-                }
-            });
-            // Its model event, `value-change` (#481).
-            onControlValue(sel, 'pdx-change', (e) => e.detail?.value, (v) => {
-                gc.inlineFilterValues[col.field] = (v ?? 'all') as string;
-                applyFilters(gc);
-            });
-            sel.addEventListener('pdx-clear', () => {
-                gc.inlineFilterValues[col.field] = 'all';
-                applyFilters(gc);
-            });
-            return sel;
-        }
-        case 'number': case 'currency': {
-            const input = nameFilterControl(createLazy<LazyControl>('pdx-number-input'), col);
-            input.size = 'sm';
-            input.placeholder = t('filter.minPlaceholder');
-            input.controls = 'none';
-            requestAnimationFrame(() => {
-                if (gc.inlineFilterValues[col.field] != null && gc.inlineFilterValues[col.field] !== '') {
-                    input.value = Number(gc.inlineFilterValues[col.field]);
-                } else {
-                    input.value = null;
-                }
-            });
-            // Its model event, `value-change` (#479), live and debounced like the text filter.
-            onControlValue(input, 'pdx-change', (e) => e.detail?.value, (v) => {
-                gc.inlineFilterValues[col.field] = (v ?? '') as string;
-                debouncedApplyFilters(gc);
-            });
-            return wrapWithOpDropdown(gc, col, input);
-        }
-        case 'date': {
-            const picker = nameFilterControl(createLazy<LazyControl>('pdx-date-picker'), col);
-            picker.size = 'sm';
-            picker.placeholder = t('filter.fromPlaceholder');
-            picker.clearable = true;
-            if (gc.inlineFilterValues[col.field]) {
-                requestAnimationFrame(() => { picker.value = String(gc.inlineFilterValues[col.field]); });
+    if (col.type === 'boolean') {
+        const sel = nameFilterControl(createLazy<LazyControl>('pdx-select'), col);
+        sel.size = 'sm';
+        sel.placeholder = t('filter.all');
+        sel.clearable = true;
+        requestAnimationFrame(() => {
+            sel.options = [
+                { label: t('filter.yes'), value: 'true' },
+                { label: t('filter.no'), value: 'false' },
+            ];
+            if (gc.inlineFilterValues[col.field] && gc.inlineFilterValues[col.field] !== 'all') {
+                sel.value = String(gc.inlineFilterValues[col.field]);
             }
-            // Its model event, `value-change` (#481).
-            onControlValue(picker, 'pdx-change', (e) => e.detail?.value, (v) => {
-                gc.inlineFilterValues[col.field] = (v ?? '') as string;
-                debouncedApplyFilters(gc);
-            });
-            picker.addEventListener('pdx-clear', () => {
-                gc.inlineFilterValues[col.field] = '';
-                applyFilters(gc);
-            });
-            return wrapWithOpDropdown(gc, col, picker);
-        }
-        default: {
-            const input = nameFilterControl(createLazy<LazyControl>('pdx-input'), col);
-            input.size = 'sm';
-            input.placeholder = t('filter.placeholder');
-            input.clearable = true;
-            if (gc.inlineFilterValues[col.field]) {
-                requestAnimationFrame(() => { input.value = String(gc.inlineFilterValues[col.field]); });
-            }
-            onControlValue(input, 'pdx-input', (e) => e.detail?.value, (v) => {
-                gc.inlineFilterValues[col.field] = (v ?? '') as string;
-                debouncedApplyFilters(gc);
-            });
-            input.addEventListener('pdx-clear', () => {
-                gc.inlineFilterValues[col.field] = '';
-                applyFilters(gc);
-            });
-            return wrapWithOpDropdown(gc, col, input);
-        }
+        });
+        // Its model event, `value-change` (#481).
+        onControlValue(sel, 'pdx-change', (e) => e.detail?.value, (v) => {
+            gc.inlineFilterValues[col.field] = v ?? '';
+            applyFilters(gc);
+        });
+        sel.addEventListener('pdx-clear', () => {
+            gc.inlineFilterValues[col.field] = '';
+            applyFilters(gc);
+        });
+        return sel;
     }
+    const tag = filterInputTag(col.type);
+    const input = nameFilterControl(createLazy<LazyControl>(tag), col);
+    const numeric = tag === 'pdx-number-input';
+    const text = tag === 'pdx-input';
+    input.size = 'sm';
+    input.placeholder = t(numeric ? 'filter.minPlaceholder' : text ? 'filter.placeholder' : 'filter.fromPlaceholder');
+    if (numeric) input.controls = 'none';
+    else input.clearable = true;
+
+    const field = col.field;
+    if (numeric || gc.inlineFilterValues[field]) {
+        requestAnimationFrame(() => {
+            // Read the current value in the frame, in case the user already typed.
+            const v = gc.inlineFilterValues[field];
+            input.value = numeric ? (v != null && v !== '' ? Number(v) : null) : String(v ?? '');
+        });
+    }
+    onControlValue(input, text ? 'pdx-input' : 'pdx-change', e => e.detail?.value, v => {
+        gc.inlineFilterValues[field] = v ?? '';
+        debouncedApplyFilters(gc);
+    });
+    input.addEventListener('pdx-clear', () => {
+        gc.inlineFilterValues[field] = '';
+        applyFilters(gc);
+    });
+    return wrapWithOpDropdown(gc, col, input);
 }
 
 /** Wrap a filter input with an operator dropdown for text/number/date columns. */
@@ -230,8 +186,7 @@ function wrapWithOpDropdown(gc: GridContext, col: AnyColumn, input: HTMLElement)
     const operators = getOperatorsForColumn(col).filter(o => !inlineSkip.has(o.value));
     if (operators.length <= 1) return input; // No dropdown if only one operator
 
-    const wrap = document.createElement('div');
-    wrap.className = 'pdx-dg-filter-cell-with-op';
+    const wrap = gridBox('filter-cell-with-op');
 
     const opBtn = document.createElement('button');
     opBtn.type = 'button';
@@ -260,7 +215,10 @@ function wrapWithOpDropdown(gc: GridContext, col: AnyColumn, input: HTMLElement)
  * says both the column and the operator ("Name filter: Contains"). The mark alone is not a name.
  */
 function showOperator(btn: HTMLElement, col: AnyColumn, op: { value: string; label: string } | undefined): void {
-    btn.textContent = op ? operatorMark(op.value as FilterOperator, col.type) : '=';
+    const mark = document.createElement('span');
+    mark.textContent = op ? operatorMark(op.value as FilterOperator, col.type) : '=';
+    btn.replaceChildren(mark);
+    btn.dataset.op = op?.value ?? 'eq';
     btn.title = op?.label ?? '';
     btn.setAttribute('aria-label', t('filter.operatorFor')
         .replace('{column}', String(col.header ?? ''))

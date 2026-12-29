@@ -18,6 +18,7 @@ import { untracked, collectDisposers } from '../reactivity/signal';
 import { withRenderMessages, type ServerI18n } from '../i18n/translate';
 import { sanitizeUrlForTag } from '../security/sanitize-url';
 import { styleDeclarations } from '../renderer/inline-style';
+import { ATTR_TO_PROP, GLOBAL_ALIASES } from '../renderer/property-aliases';
 import { classText } from '../renderer/class-value';
 import { twoWayAccessor } from '../renderer/two-way-value';
 import { PH_EXTRACT, PH_REGEX } from '../renderer/template-plan';
@@ -70,16 +71,20 @@ let hostSeq = 0;
 
 /** Where the current render reports the components it could not render. */
 let skipped: SkippedComponent[] = [];
+// The SSG build uses the actual component hosts to include styles of loader-selected views.
+let renderedTags = new Set<string>();
 
 /** Render what `fn` returns — an html`` template, typically — to a string. */
 export function renderToString(fn: () => unknown, i18n?: ServerI18n): string {
     return renderToStringWithReport(fn, i18n).html;
 }
 
-/** The same, with the components that rendered as empty hosts and why. */
-export function renderToStringWithReport(fn: () => unknown, i18n?: ServerI18n): { html: string; skipped: SkippedComponent[]; head: ServerHead } {
+/** Render the page and report its head, distinct component tags and any empty hosts with their reasons. */
+export function renderToStringWithReport(fn: () => unknown, i18n?: ServerI18n): { html: string; skipped: SkippedComponent[]; head: ServerHead; tags: string[] } {
     if (i18n) return withRenderMessages(i18n, () => renderToStringWithReport(fn));
     const outer = skipped;
+    const outerTags = renderedTags;
+    renderedTags = new Set();
     const outerSeq = hostSeq;
     skipped = [];
     hostSeq = 0;
@@ -94,10 +99,11 @@ export function renderToStringWithReport(fn: () => unknown, i18n?: ServerI18n): 
     setServerHeadSink(collect);
     try {
         const html = withServerRender(() => untracked(() => content(fn(), null)));
-        return { html, skipped, head };
+        return { html, skipped, head, tags: [...renderedTags] };
     } finally {
         setServerHeadSink(outerSink);
         skipped = outer;
+        renderedTags = outerTags;
         hostSeq = outerSeq;
     }
 }
@@ -221,6 +227,7 @@ function componentHost(tag: string, attrs: ReadonlyMap<string, string | null>, p
     // The children render after the component's own render, inside its scope, as its slots receive them.
     const host = renderHost(tag, attrs, props, (rendered) => content(rendered, { ...children(), owner }), skipped);
     if (!host) return null;
+    renderedTags.add(tag);
     host.attributes.set('data-pdx-ssr', String(owner));
     // A component the server could not render: its children are written as the client finds them
     // before it mounts — its light DOM, which the client projects — in a region of their own (`*`), so
@@ -436,13 +443,6 @@ function plainAttribute(s: ElementState, key: string, value: unknown): void {
     setUrlOrString(s, key, value);
 }
 
-/** Attribute names that differ from their property, as template.ts maps them. */
-const ATTR_TO_PROP: Record<string, string> = {
-    class: 'className', for: 'htmlFor', tabindex: 'tabIndex', readonly: 'readOnly', maxlength: 'maxLength',
-    cellspacing: 'cellSpacing', cellpadding: 'cellPadding', rowspan: 'rowSpan', colspan: 'colSpan',
-    usemap: 'useMap', frameborder: 'frameBorder', contenteditable: 'contentEditable',
-    textcontent: 'textContent', innertext: 'innerText', innerhtml: 'innerHTML',
-};
 /**
  * A plain element's properties that have no attribute: bound, they write nothing in the markup. In
  * lower case: a binding's name reaches here as the HTML parser wrote it, `:selectedIndex` as
@@ -456,9 +456,10 @@ const URL_PROPS = new Set(['href', 'src', 'action', 'formaction', 'xlink:href', 
  * data-* stay attributes); on a plain element, the attribute the property reflects.
  */
 function property(s: ElementState, prop: string, value: unknown): void {
-    const camel = ATTR_TO_PROP[prop] ?? prop.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
+    const custom = s.tag.includes('-');
+    const camel = (custom && !GLOBAL_ALIASES.has(prop) ? undefined : ATTR_TO_PROP[prop]) ?? prop.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
     const aria = prop.startsWith('aria-') || prop.startsWith('data-');
-    if (s.tag.includes('-') && !aria) { s.props.set(camel, value); return; }
+    if (custom && !aria) { s.props.set(camel, value); return; }
     // The name as the HTML parser leaves it, lower case, is compared: `:textContent` arrives as
     // `textcontent`, and matched in camel case it was written as an attribute of that name instead of
     // the element's content, where the client's compiled render puts it.

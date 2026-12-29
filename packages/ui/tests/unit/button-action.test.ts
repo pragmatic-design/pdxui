@@ -4,8 +4,8 @@
 // into `loading` and `disabled` — and the double-submit protection lived in `mutation()` refusing a
 // second call, which is to become a queue (#50). The guard moves to the button: while the action is
 // pending it is busy and a click does nothing.
-import { describe, it, expect, afterEach } from 'vitest';
-import { mutation } from '@pdxui/core';
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { mutation, signal } from '@pdxui/core';
 import { tick } from './helpers';
 import '../../src/button/pdx-button.pdx';
 
@@ -40,6 +40,51 @@ function slowWrite(fail = false, concurrency?: 'queue' | 'drop' | 'coalesce' | '
 afterEach(() => { document.body.innerHTML = ''; });
 
 describe('pdx-button action', () => {
+    it('activates the inner button once through a ref, including its action and pending guard', async () => {
+        const el = await mount();
+        const { save, calls, release } = slowWrite();
+        el.action = save;
+        el.actionArg = { id: 8 };
+        await tick();
+        const targets: EventTarget[] = [];
+        el.addEventListener('click', event => targets.push(event.target!));
+        el.click();
+        el.click();
+        expect(calls).toEqual([{ id: 8 }]);
+        expect(targets).toEqual([inner(el)]);
+        release();
+        await tick();
+    });
+
+    it('reflects the action guard without overwriting disabled or emitting a failed write', async () => {
+        const allowed = signal(false);
+        const calls: unknown[] = [];
+        const save = mutation({ enabled: allowed, fn: async (id: number) => calls.push(id) });
+        const el = await mount();
+        const error = vi.fn();
+        el.addEventListener('pdx-action-error', error);
+        el.actionArg = 7;
+        el.action = save;
+        await vi.waitFor(() => expect(inner(el).disabled).toBe(true));
+        expect(inner(el).hasAttribute('aria-busy')).toBe(false);
+        inner(el).click();
+        el.disabled = true;
+        allowed.set(true);
+        await Promise.resolve();
+        expect(inner(el).disabled).toBe(true);
+        el.disabled = false;
+        await vi.waitFor(() => expect(inner(el).disabled).toBe(false));
+        inner(el).click();
+        await vi.waitFor(() => expect(calls).toEqual([7]));
+        allowed.set(false);
+        await vi.waitFor(() => expect(inner(el).disabled).toBe(true));
+        el.action = { pending: () => false, execute: () => calls.push('custom') };
+        await vi.waitFor(() => expect(inner(el).disabled).toBe(false));
+        inner(el).click();
+        expect(calls).toEqual([7, 'custom']);
+        expect(error).not.toHaveBeenCalled();
+    });
+
     it('a click runs the action with its argument', async () => {
         const { save, calls, release } = slowWrite();
         const el = await mount();

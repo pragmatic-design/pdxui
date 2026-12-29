@@ -75,7 +75,7 @@ function onSelect(e) {
   background: var(--pdx-color-surface);
 }
   .demo-sidebar-full {
-  width: 280px;
+  inline-size: min(100%, 280px);
   padding: 0;
   overflow: hidden;
 }

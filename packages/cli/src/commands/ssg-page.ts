@@ -76,7 +76,11 @@ const TITLE = /(<title\b[^>]*>)[\s\S]*?<\/title\s*>/i;
  * nothing in it yet, and this one has its content.
  */
 export function generatedPage(parts: BodyParts, rendered: string, head: Head = { title: null, meta: [], link: [] }): string {
-    let before = parts.before.replace(SPLASH_STYLE, '').replace(BODY_BUSY, '$1');
+    let before = parts.before.replace(SPLASH_STYLE, '');
+    // Only the compiler's own busy marker belongs to the splash.
+    if (parts.markup.startsWith('<div id="pdx-splash"') && !/^<div [^>]* data-keep-busy[\s=>]/.test(parts.markup)) {
+        before = before.replace(BODY_BUSY, '$1');
+    }
     if (head.title !== null) {
         const title = escapeText(head.title);
         before = TITLE.test(before) ? before.replace(TITLE, (_, open: string) => `${open}${title}</title>`) : before.replace(/<\/head\s*>/i, `<title>${title}</title>\n</head>`);

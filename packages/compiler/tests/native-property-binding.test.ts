@@ -34,3 +34,18 @@ describe('a bound property the native element certainly has', () => {
         expect(code).toMatch(/bindAttribute\(__el\d+, "aria-label", /);
     });
 });
+
+it('passes stable primitive readers directly in production, keeping methods and expressions lazy', () => {
+    const code = render('<input :value="title" :disabled="busy" :required="required()" :readonly="!busy">',
+        '@prop title: string = "";\nlet busy = $signal(false);\nfunction required() { return busy; }');
+    expect(code).toContain('"value", "value", ctx.title,');
+    expect(code).toContain('"disabled", "disabled", ctx.busy,');
+    expect(code).toContain('()=>ctx.required()');
+    expect(code).toContain('()=>!ctx.busy()');
+});
+
+it('reuses the reader of a plain condition and a text node without wrapping it per row', () => {
+    const code = render('@if (title) { <span>{{ title }}</span> }', '@prop title: string = "";');
+    expect(code).toContain('whenBlock(ctx.title,');
+    expect(code).toMatch(/bindInterpolation\(__t\d+,ctx\.title\)/);
+});

@@ -92,3 +92,24 @@ test('control: a row with a cell too many is reported', async ({ page }) => {
     }, brokenRows.toString());
     expect(reported.some((r) => r.includes('cells, the header has'))).toBe(true);
 });
+
+// The same stylesheet is used by the compiler's component gallery. At the
+// phone breakpoint it used to remove every span after the prop name.
+for (const tag of ['pdx-button-group', 'pdx-number-input']) {
+    test(`/components/${tag}: mobile reference keeps every cell readable after resize`, async ({ page }) => {
+        await openGallery(page, tag);
+        const rows = page.locator('.cmp-gallery .opt-row');
+        await expect(rows.first()).toBeVisible();
+        for (const width of [360, 768]) {
+            await page.setViewportSize({ width, height: 800 });
+            // Allow one CSS pixel per cell edge for border and integer scroll metrics.
+            const clipped = await rows.evaluateAll(items => items.flatMap(row =>
+                [...row.children].filter(cell => cell.textContent?.trim() && (
+                    !cell.getClientRects().length || cell.scrollWidth > cell.clientWidth + 2
+                    || cell.getBoundingClientRect().right > row.getBoundingClientRect().right + 2
+                )).map(cell => cell.textContent?.slice(0, 40))
+            ));
+            expect(clipped, `at ${width}px`).toEqual([]);
+        }
+    });
+}

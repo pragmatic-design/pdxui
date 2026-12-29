@@ -4,11 +4,41 @@
 
 > **Formal reference:** [docs/language/diagnostics.md](https://github.com/pragmatic-design/pdxui/blob/main/docs/language/diagnostics.md) indexes the same codes by the construct that raises them.
 
-Every finding the compiler, `pdx check` and the editor report carries a `PDX_*` code — 142 of them. Each is listed here with what it means and what to write instead, generated from the catalog in `packages/compiler/src/diagnostics/`. From a terminal, `pdx explain <CODE>` prints the same entry; `--json` prints it for an agent. A finding in `pdx check --json` links its entry with `url`.
+Every finding the compiler, `pdx check` and the editor report carries a `PDX_*` code — 144 of them. Each is listed here with what it means and what to write instead, generated from the catalog in `packages/compiler/src/diagnostics/`. From a terminal, `pdx explain <CODE>` prints the same entry; `--json` prints it for an agent. A finding in `pdx check --json` links its entry with `url`.
 
 ## Defects
 
 Something is wrong: the output differs from what was written, or nothing is generated for it.
+
+### PDX_ACTION_ARG_TYPE
+
+*error* — A button omits a required primitive argument or passes the wrong type to an `@action`.
+
+A pdx-button passes its actionArg unchanged to execute. A missing argument defaults to null. A required string, number or boolean needs a matching value.
+
+**Fix.** Bind the value the action expects or correct the declared parameter type.
+
+Instead of:
+
+```html
+<template>
+  <pdx-button :action="save" :action-arg="true">Save</pdx-button>
+</template>
+<script>
+@action save(id: number) { await Promise.resolve(id); }
+</script>
+```
+
+write:
+
+```html
+<template>
+  <pdx-button :action="save" :action-arg="7">Save</pdx-button>
+</template>
+<script>
+@action save(id: number) { await Promise.resolve(id); }
+</script>
+```
 
 ### PDX_ACTION_UNKNOWN_OPTION
 
@@ -373,6 +403,36 @@ write:
 </template>
 <script>
 @prop a: string = 'x';
+</script>
+```
+
+### PDX_DUP_SHORTCUT
+
+*warn* — The same filtered keyboard binding appears twice on one element.
+
+Modifier order does not distinguish two handlers on the same element. Both can run on a single keystroke.
+
+**Fix.** Route the key through one handler or use different keys.
+
+Instead of:
+
+```html
+<template>
+  <button @keydown.enter.prevent="save()" @keydown.prevent.enter="save()">Save</button>
+</template>
+<script>
+function save() {}
+</script>
+```
+
+write:
+
+```html
+<template>
+  <button @keydown.enter.prevent="save()">Save</button>
+</template>
+<script>
+function save() {}
 </script>
 ```
 

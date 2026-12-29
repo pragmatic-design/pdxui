@@ -154,6 +154,43 @@ import './provide/pdx-provide.pdx';
 import './error-boundary/pdx-error-boundary.pdx';
 import './overlay/pdx-overlay-outlet.pdx';
 
+// Tier 3A: Data-bound
+import './gantt/pdx-gantt.pdx';
+export type { GanttTask } from './gantt/gantt-model';
+import './org-chart/pdx-org-chart.pdx';
+import './diagram/pdx-diagram.pdx';
+import './workflow/pdx-workflow.pdx';
+import './workflow-editor/pdx-workflow-editor.pdx';
+import './knowledge-graph/pdx-knowledge-graph.pdx';
+import './knowledge-graph-3d/pdx-knowledge-graph-3d.pdx';
+import './code-editor/pdx-code-editor.pdx';
+import './block-editor/pdx-block-editor.pdx';
+import './diff-viewer/pdx-diff-viewer.pdx';
+import './chat/pdx-chat.pdx';
+import './speech-button/pdx-speech-button.pdx';
+import './whiteboard/pdx-whiteboard.pdx';
+export type { OrgPerson } from './org-chart/org-model';
+
+// Tier 1B: Specialized Inputs
+// Append new registrations to keep the manifest order of existing tags stable.
+import './file-preview/pdx-file-preview.pdx';
+import './video-player/pdx-video-player.pdx';
+import './video-editor/pdx-video-editor.pdx';
+
+// Tier 1A: Atoms
+import './share/pdx-share.pdx';
+import './barcode/pdx-barcode.pdx';
+import './qr-code/pdx-qr-code.pdx';
+import './code-scanner/pdx-code-scanner.pdx';
+import './map/pdx-map.pdx';
+import './color-gradient/pdx-color-gradient.pdx';
+
+// Tier 1C: Forms
+import './captcha/pdx-captcha.pdx';
+
+// Tier 3A: Data-bound
+import './pivot-grid/pdx-pivot-grid.pdx';
+
 // Utilities (functions, not components)
 export { autoPageSize } from './data-grid/auto-page-size';
 export type { AutoPageSizeOptions } from './data-grid/auto-page-size';

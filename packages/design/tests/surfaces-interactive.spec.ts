@@ -72,6 +72,26 @@ test.describe('surfaces', () => {
 // ==========================================================================
 
 test.describe('buttons', () => {
+    test('hover lift respects reduced motion and keeps the lower edge clickable', async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        const button = page.locator('[data-test="btn-primary"]');
+        await button.evaluate(el => el.style.setProperty('--pdx-button-transform-hover', 'translateY(-1px)'));
+        await button.scrollIntoViewIfNeeded();
+        await page.evaluate(() => document.fonts.ready);
+        const rect = (await button.boundingBox())!;
+        await button.hover();
+        expect(await getStyle(page, 'btn-primary', 'transform')).toBe('none');
+        await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height - 0.5);
+        expect(await button.boundingBox()).toEqual(rect);
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        await button.hover();
+        await expect(button).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -1)');
+        await button.evaluate(el => el.addEventListener('click', () => el.setAttribute('data-clicked', 'yes'), { once: true }));
+        await page.mouse.click(rect.x + rect.width / 2, rect.y + rect.height - 0.5);
+        await expect(button).toHaveAttribute('data-clicked', 'yes');
+        await expect(button).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -1)');
+    });
+
     test('all buttons are inline-flex with cursor pointer', async ({ page }) => {
         const buttons = ['btn-primary', 'btn-secondary', 'btn-ghost', 'btn-danger'];
         for (const btn of buttons) {

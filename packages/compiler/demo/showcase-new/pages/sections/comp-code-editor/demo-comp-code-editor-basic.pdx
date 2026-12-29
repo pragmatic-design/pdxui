@@ -1,0 +1,38 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Edit a shipping rule</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Change the free shipping threshold or the standard fee. The checkout summary reads the JSON as data. Use Undo to compare prices, or Restore to load the original file.</p>
+    <pdx-code-editor label="shipping.json" language="json" ::value="rule" :height="168">
+      @snippet tools() {
+        <button type="button" @click="rule = initial">Restore</button>
+      }
+    </pdx-code-editor>
+    <div class="actions">
+      <strong>Basket · €65</strong>
+      <output>{{ summary }}</output>
+    </div>
+  </section>
+</template>
+
+<script>
+const initial = '{\n  "freeFrom": 75,\n  "fee": 4.5\n}';
+let rule = $signal(initial);
+const summary = $derived(price(rule));
+function price(value: string) {
+  try {
+    const data = JSON.parse(value);
+    if (Number.isFinite(data?.fee) && data.fee >= 0 && Number.isFinite(data.freeFrom) && data.freeFrom >= 0) {
+      return 65 >= data.freeFrom ? 'Free delivery' : 'Delivery · €' + data.fee.toFixed(2);
+    }
+    return 'Enter non-negative numbers for both settings.';
+  } catch {
+    return 'Complete the JSON to see the delivery price.';
+  }
+}
+</script>
+
+<style scoped>
+  section { display: grid; min-inline-size: 0; gap: var(--pdx-space-sm); }
+  h2, p { margin: 0; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-sm); }
+</style>

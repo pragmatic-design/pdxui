@@ -1,0 +1,14 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Diff Viewer</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">Review a patch one change at a time. Find text in either version and use the original line numbers to anchor review notes.</p>
+    <app-demo-comp-diff-viewer-basic class="demo-section"></app-demo-comp-diff-viewer-basic>
+    <app-demo-comp-diff-viewer-review class="demo-section"></app-demo-comp-diff-viewer-review>
+    <app-demo-comp-diff-viewer-large class="demo-section"></app-demo-comp-diff-viewer-large>
+  </div>
+</template>
+
+<script>
+@page '/components/diff-viewer';
+@title 'Diff Viewer — PDX Components';
+</script>

@@ -95,16 +95,37 @@ function onClick(e: CustomEvent<{ item: NotificationItem }>): void {
 }
 ```
 
-**A provider** — The component never calls a URL: it calls the provider it is given, an object with these methods. An adapter over your backend is all there is to write; the docs page "Providers" has one, and `createMemoryNotificationProvider` stands in for it in tests and demos.
+**A provider** — The bell and a custom inbox can share a provider. Read the first page with `list()`, then call `markAllRead()` and load it again. The provider keeps the change. For a backend, return `next` for pagination and implement `markRead(ids)` for individual rows. Add `remove(id)` for deletion and `subscribe(onItem)` for live updates.
 
 ```html
-<div class="options-table">
-  <div class="opt-header"><span>Method</span><span>Required</span><span>What the component does with it</span></div>
-  <div class="opt-row"><code>list(cursor?)</code><span>yes</span><span>The first page, then each <code>next</code> at the end of the list: <code>{ items, next?, unread? }</code></span></div>
-  <div class="opt-row"><code>markRead(ids)</code><span>yes</span><span>A notification was opened</span></div>
-  <div class="opt-row"><code>markAllRead()</code><span>yes</span><span>"Mark all as read"</span></div>
-  <div class="opt-row"><code>remove(id)</code><span>no</span><span>Each notification gets a remove button</span></div>
-  <div class="opt-row"><code>subscribe(onItem)</code><span>no</span><span>Notifications arrive live; returns what stops it</span></div>
+<div class="demo-row">
+  <pdx-button size="sm" @click="refresh()">Load inbox</pdx-button>
+  <pdx-button size="sm" variant="outline" :disabled="!unread" @click="clear()">Mark all read</pdx-button>
 </div>
+<output>{{ unread === null ? 'Load the first page to see the count.' : unread + ' unread' }}</output>
+@for (items as item; track item.id) {
+  <p>{{ item.title }} · {{ item.read ? 'Read' : 'Unread' }}</p>
+}
+```
+
+```js
+import { createMemoryNotificationProvider } from '@pdxui/ui/notification-center';
+import type { NotificationItem } from '@pdxui/ui/notification-center';
+
+const provider = createMemoryNotificationProvider({ items: [
+  { id: 'release', title: 'Release notes ready', time: 2, read: false },
+  { id: 'review', title: 'Review complete', time: 1, read: true },
+] });
+let items = $signal<NotificationItem[]>([]);
+let unread = $signal<number | null>(null);
+async function refresh() {
+  const page = await provider.list();
+  items = page.items;
+  unread = page.unread ?? page.items.filter(item => !item.read).length;
+}
+async function clear() {
+  await provider.markAllRead();
+  await refresh();
+}
 ```
 

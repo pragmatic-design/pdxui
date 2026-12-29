@@ -1,0 +1,64 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Pick a shipment</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Keep the camera open for Code 128 labels. Tick a bin by scanning it or tapping its row. Revisiting a bin never counts it twice. Stop the camera with Escape or Stop.</p>
+    <div class="shipment">
+      <div class="capture">
+        <strong>West depot · Packing list</strong>
+        <pdx-code-scanner source="camera" formats="code_128" continuous @pdx-scan="receive"></pdx-code-scanner>
+        <output dir="ltr">{{ seen.length }} of 3 bins · {{ notice }}</output>
+      </div>
+      <div class="bins">
+        @for (bins as bin; track bin.id) {
+          <button type="button" class="pdx-outline" :aria-pressed="seen.includes(bin.id) ? 'true' : 'false'"
+                  @click="mark(bin.id)">
+            <bdi dir="ltr">{{ bin.id }}</bdi><strong>{{ bin.name }}</strong>
+            <span aria-hidden="true">{{ seen.includes(bin.id) ? '✓' : '○' }}</span>
+          </button>
+        }
+        <button type="button" class="pdx-ghost" @click="reset()">Reset list</button>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script>
+const bins = [
+  { id: 'A-07-14', name: 'Stoneware cups' },
+  { id: 'B-12-03', name: 'Linen towels' },
+  { id: 'C-04-28', name: 'Glass bottles' },
+];
+let seen = $signal<string[]>([]);
+let notice = $signal('Ready');
+function mark(id: string) {
+  const bin = bins.find(item => item.id === id);
+  if (!bin) { notice = 'Unknown bin'; return; }
+  if (!seen.includes(id)) seen = [...seen, id];
+  notice = seen.length === bins.length ? 'Ready to pack' : bin.name;
+}
+function receive(e: CustomEvent) {
+  for (const code of e.detail.codes) mark(code.rawValue);
+}
+function reset() {
+  seen = [];
+  notice = 'Ready';
+}
+</script>
+
+<style scoped>
+  section, .capture, .bins { display: grid; gap: var(--pdx-space-sm); min-inline-size: 0; }
+  p, h2 { margin: 0; }
+  .shipment {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: center;
+    gap: var(--pdx-space-md);
+  }
+  button[aria-pressed] {
+    display: flex; flex-wrap: wrap; justify-content: space-between;
+    gap: var(--pdx-space-xs); min-block-size: 2.75rem; block-size: auto;
+  }
+  button[aria-pressed="true"] { border-color: var(--pdx-color-primary); background: var(--pdx-color-primary-soft); color: var(--pdx-color-primary-ink); }
+  bdi { font-variant-numeric: tabular-nums; }
+  .pdx-ghost { justify-self: end; }
+</style>

@@ -1,0 +1,55 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Save a bookmark offline</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Keep the article for later, then reconnect. The button and the status read one outbox. This example uses memory and a local reply. In an app, omit the simulated connection and transport to use HTTP.</p>
+    <pre class="pdx-txt-small"><code>import { createOutbox } from '@pdxui/core';
+const bookmarks = createOutbox();
+const receipt = await bookmarks.send('PUT', '/reading-list/42', { saved: true });</code></pre>
+    <div class="demo-row">
+      <pdx-button size="sm" :disabled="busy || waiting || saved" @click="bookmark()">Save article</pdx-button>
+      <pdx-button size="sm" variant="outline" :disabled="busy || !waiting || !online()" @click="reconnect()">Reconnect bookmark</pdx-button>
+      <output aria-live="polite">{{ saved ? 'Saved to reading list' : waiting ? '1 pending · stored on this page' : 'Offline preview' }}</output>
+      @if (saved) {
+        <pdx-button size="sm" variant="outline" @click="reset()">Try again</pdx-button>
+      }
+    </div>
+  </section>
+</template>
+
+<script>
+import { createOutbox, useOnline } from '@pdxui/core';
+
+const online = useOnline();
+let connected = $signal(false);
+let saved = $signal(false);
+let busy = $signal(false);
+const box = createOutbox({
+  isOnline: () => connected,
+  transport: async request => ({ url: request.url, status: 200, statusText: 'OK', ok: true, headers: new Headers(), data: true }),
+  onReplay: (_, result) => { saved = !(result instanceof Error); },
+});
+const waiting = $derived(box.pending().length > 0);
+
+async function bookmark() {
+  busy = true;
+  try {
+    const receipt = await box.send('PUT', '/reading-list/42', { saved: true });
+    saved = !receipt.queued;
+  } finally { busy = false; }
+}
+
+async function reconnect() {
+  busy = true;
+  connected = true;
+  try { await box.sync(); } finally { busy = false; }
+}
+
+function reset() {
+  saved = false;
+  connected = false;
+}
+</script>
+
+<style scoped>
+  pre { background: var(--pdx-color-inset); border-radius: var(--pdx-radius-md); padding: var(--pdx-space-md); white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>

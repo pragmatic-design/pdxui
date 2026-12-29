@@ -42,7 +42,12 @@
 /* The old names, `--pdx-button-hover-transform` and `-hover-shadow`, are read after the new ones so a
    theme written before #154 keeps its lift and glow. */
 :where(pdx-button:is([variant="primary"],[variant="solid"],[variant="secondary"],[variant="danger"],[variant="success"],[variant="warning"],[variant="info"])) > :is(button, a, [role="button"])[data-part="root"]:hover, :is(button, a, [role="button"]):is(.pdx-primary,.pdx-secondary,.pdx-danger,.pdx-success,.pdx-warning,.pdx-info):hover {
-        transform: var(--pdx-button-transform-hover, var(--pdx-button-hover-transform, none));
+        @media (prefers-reduced-motion: no-preference) {
+            transform: var(--pdx-button-transform-hover, var(--pdx-button-hover-transform, none));
+            /* The same move mirrored through the centre, which undoes a translation: the hit surface
+               below takes it. With no lift the value is not a transform, and the surface stays put. */
+            --_btn-hit: scale(-1) var(--pdx-button-transform-hover, var(--pdx-button-hover-transform, none)) scale(-1);
+        }
     }
     :where(pdx-button:is([variant="primary"],[variant="solid"],[variant="secondary"],[variant="danger"],[variant="success"],[variant="warning"],[variant="info"])) > :is(button, a, [role="button"])[data-part="root"]:hover:not(:focus-visible), :is(button, a, [role="button"]):is(.pdx-primary,.pdx-secondary,.pdx-danger,.pdx-success,.pdx-warning,.pdx-info):hover:not(:focus-visible) {
         box-shadow: var(--pdx-button-shadow-hover, var(--pdx-button-hover-shadow, none));
@@ -296,7 +301,25 @@
 
 /* Active/pressed feedback */
 :where(pdx-button:is([variant="primary"],[variant="solid"],[variant="secondary"],[variant="outline"],[variant="danger"],[variant="success"],[variant="warning"],[variant="info"])) > [data-part="root"]:active:not(:disabled), :is(.pdx-primary,.pdx-secondary,.pdx-outline,.pdx-danger,.pdx-success,.pdx-warning,.pdx-info):active:not(:disabled) {
-        transform: scale(0.97);
+        transform: scale(var(--_btn-press, 0.97));
+        --_btn-hit: scale(calc(1 / var(--_btn-press, 0.97)));
+    }
+/* A hover lift and the pressed scale move the button's box, and with it the area the pointer hits. A
+   pointer resting on the edge lost the hover, the box fell back under it and the button flickered; a
+   press there was released outside the shrunk box, and no click came. The hit surface is a
+   pseudo-element that takes the opposite transform (`--_btn-hit`), so the button answers where it
+   stands at rest. It lies under the content, which keeps its own pointer events. */
+:where(pdx-button:is([variant="primary"],[variant="solid"],[variant="secondary"],[variant="outline"],[variant="danger"],[variant="success"],[variant="warning"],[variant="info"])) > :is(button, a, [role="button"])[data-part="root"]:is(:hover, :active):not(:disabled), :is(button, a, [role="button"]):is(.pdx-primary,.pdx-secondary,.pdx-outline,.pdx-danger,.pdx-success,.pdx-warning,.pdx-info):is(:hover, :active):not(:disabled) {
+        position: relative;
+        isolation: isolate;
+
+        &::before {
+            content: '';
+            position: absolute;
+            inset: calc(-1 * var(--pdx-border-width));
+            z-index: -1;
+            transform: var(--_btn-hit, none);
+        }
     }
 :where(pdx-button[variant="ghost"]) > [data-part="root"]:active:not(:disabled), .pdx-ghost:active:not(:disabled) {
         background: var(--pdx-color-inset);
@@ -320,33 +343,36 @@
     display: inline-flex;
 }
 
-/* Override --_btn-r on children — no !important needed because buttons read var(--_btn-r).
+/* Keep the flex items in paint order even when hover brightness creates a stacking context.
+   The next item owns the overlapping divider (composition.css).
    WC selectors use button[data-part="root"] to beat base button specificity (0,2,0). */
 .pdx-btn-group > :is(button, a, [role="button"]),
 .pdx-btn-group > pdx-button > button[data-part="root"] {
     --_btn-r: 0;
+    z-index: 0;
 }
 
-/* First child: left radius */
+/* Round only the outside corners, including a row flowing right to left. */
 .pdx-btn-group > :first-child:is(button, a, [role="button"]),
 .pdx-btn-group > pdx-button:first-child > button[data-part="root"] {
-    --_btn-r: var(--pdx-button-radius, var(--pdx-radius-md)) 0 0 var(--pdx-button-radius, var(--pdx-radius-md));
+    border-start-start-radius: var(--pdx-button-radius, var(--pdx-radius-md));
+    border-end-start-radius: var(--pdx-button-radius, var(--pdx-radius-md));
 }
 
-/* Last child: right radius */
 .pdx-btn-group > :last-child:is(button, a, [role="button"]),
 .pdx-btn-group > pdx-button:last-child > button[data-part="root"] {
-    --_btn-r: 0 var(--pdx-button-radius, var(--pdx-radius-md)) var(--pdx-button-radius, var(--pdx-radius-md)) 0;
+    border-start-end-radius: var(--pdx-button-radius, var(--pdx-radius-md));
+    border-end-end-radius: var(--pdx-button-radius, var(--pdx-radius-md));
 }
 
 /* Overlap borders: native children */
 .pdx-btn-group > :not(:first-child):is(button, a, [role="button"]) {
-    margin-left: calc(-1 * var(--pdx-border-width));
+    margin-inline-start: calc(-1 * var(--pdx-border-width));
 }
 
 /* Overlap borders: WC children (margin on inner button since pdx-button is display:contents) */
 .pdx-btn-group > pdx-button:not(:first-child) > button[data-part="root"] {
-    margin-left: calc(-1 * var(--pdx-border-width));
+    margin-inline-start: calc(-1 * var(--pdx-border-width));
 }
 
 /* Joined buttons share their edges: outside, a focused one's ring lies on its neighbours' fill, which
@@ -368,6 +394,7 @@
 .pdx-btn-group-vertical > :is(button, a, [role="button"]),
 .pdx-btn-group-vertical > pdx-button > button[data-part="root"] {
     --_btn-r: 0;
+    z-index: 0;
     width: 100%;
 }
 
@@ -386,13 +413,13 @@
 /* Overlap borders: native children */
 .pdx-btn-group-vertical > :not(:first-child):is(button, a, [role="button"]) {
     margin-top: calc(-1 * var(--pdx-border-width));
-    margin-left: 0;
+    margin-inline-start: 0;
 }
 
 /* Overlap borders: WC children */
 .pdx-btn-group-vertical > pdx-button:not(:first-child) > button {
     margin-top: calc(-1 * var(--pdx-border-width));
-    margin-left: 0;
+    margin-inline-start: 0;
 }
 
 /* Loading button state. A native <button> takes the class; pdx-button is :state(loading) on its host

@@ -429,6 +429,46 @@
       ]
     },
     {
+      "name": "barcode",
+      "tags": [
+        "pdx-barcode"
+      ],
+      "tier": "1A",
+      "status": "wip",
+      "page": "tier-1a",
+      "scenarios": [
+        {
+          "id": "barcode-stock",
+          "title": "Vector stock label with quiet zones and a readable caption"
+        },
+        {
+          "id": "barcode-stock-rtl",
+          "title": "Vector stock label with quiet zones and a readable caption (Arabic, narrow)",
+          "viewport": 480
+        }
+      ]
+    },
+    {
+      "name": "block-editor",
+      "tags": [
+        "pdx-block-editor"
+      ],
+      "tier": "6",
+      "status": "wip",
+      "page": "tier-6",
+      "scenarios": [
+        {
+          "id": "block-editor-basic",
+          "title": "Edit a trip report"
+        },
+        {
+          "id": "block-editor-basic-rtl",
+          "title": "Edit a trip report (Arabic, narrow)",
+          "viewport": 480
+        }
+      ]
+    },
+    {
       "name": "block-ui",
       "tags": [
         "pdx-block-ui"
@@ -685,6 +725,30 @@
       ]
     },
     {
+      "name": "captcha",
+      "tags": [
+        "pdx-captcha"
+      ],
+      "tier": "6",
+      "status": "wip",
+      "page": "tier-6",
+      "scenarios": [
+        {
+          "id": "captcha-choice",
+          "title": "Choose a verification method"
+        },
+        {
+          "id": "captcha-disabled",
+          "title": "A disabled field offers no method"
+        },
+        {
+          "id": "captcha-choice-rtl",
+          "title": "Choose a verification method (Arabic, narrow)",
+          "viewport": 480
+        }
+      ]
+    },
+    {
       "name": "card",
       "tags": [
         "pdx-card"
@@ -821,6 +885,30 @@
         {
           "id": "chart-error",
           "title": "Chart — the load failed"
+        }
+      ]
+    },
+    {
+      "name": "chat",
+      "tags": [
+        "pdx-chat"
+      ],
+      "tier": "6",
+      "status": "wip",
+      "page": "tier-6",
+      "scenarios": [
+        {
+          "id": "chat-basic",
+          "title": "Book a room"
+        },
+        {
+          "id": "chat-disabled",
+          "title": "A disabled conversation"
+        },
+        {
+          "id": "chat-basic-rtl",
+          "title": "Book a room (Arabic, narrow)",
+          "viewport": 480
         }
       ]
     },
@@ -970,6 +1058,50 @@
       ]
     },
     {
+      "name": "code-editor",
+      "tags": [
+        "pdx-code-editor"
+      ],
+      "tier": "6",
+      "status": "wip",
+      "page": "tier-6",
+      "scenarios": [
+        {
+          "id": "code-editor-basic",
+          "title": "Edit shipping rules"
+        },
+        {
+          "id": "code-editor-basic-rtl",
+          "title": "Edit shipping rules (Arabic, narrow)",
+          "viewport": 480
+        }
+      ]
+    },
+    {
+      "name": "code-scanner",
+      "tags": [
+        "pdx-code-scanner"
+      ],
+      "tier": "6",
+      "status": "wip",
+      "page": "tier-6",
+      "scenarios": [
+        {
+          "id": "code-scanner-basic",
+          "title": "Read an admission pass"
+        },
+        {
+          "id": "code-scanner-disabled",
+          "title": "A disabled scanner"
+        },
+        {
+          "id": "code-scanner-basic-rtl",
+          "title": "Read an admission pass (Arabic, narrow)",
+          "viewport": 480
+        }
+      ]
+    },
+    {
       "name": "col",
       "tags": [
         "pdx-col"
@@ -987,6 +1119,30 @@
           "id": "col-asymmetric",
           "title": "Col — span=4 + span=8 (narrow + wide) in a row",
           "viewport": 1280
+        }
+      ]
+    },
+    {
+      "name": "color-gradient",
+      "tags": [
+        "pdx-color-gradient"
+      ],
+      "tier": "3",
+      "status": "wip",
+      "page": "tier-3",
+      "scenarios": [
+        {
+          "id": "gradient-stops",
+          "title": "Edit a translucent gradient"
+        },
+        {
+          "id": "gradient-disabled",
+          "title": "A disabled gradient"
+        },
+        {
+          "id": "gradient-stops-rtl",
+          "title": "Edit a translucent gradient (Arabic, narrow)",
+          "viewport": 480
         }
       ]
     },
@@ -1311,6 +1467,26 @@
       ]
     },
     {
+      "name": "diagram",
+      "tags": [
+        "pdx-diagram"
+      ],
+      "tier": "6",
+      "status": "wip",
+      "page": "tier-6",
+      "scenarios": [
+        {
+          "id": "diagram-basic",
+          "title": "Release steps"
+        },
+        {
+          "id": "diagram-basic-rtl",
+          "title": "Release steps (Arabic, narrow)",
+          "viewport": 480
+        }
+      ]
+    },
+    {
       "name": "dialog",
       "tags": [
         "pdx-dialog"
@@ -1350,6 +1526,26 @@
         {
           "id": "dialog-size-full",
           "title": "pdx-dialog — size=\"full\""
+        }
+      ]
+    },
+    {
+      "name": "diff-viewer",
+      "tags": [
+        "pdx-diff-viewer"
+      ],
+      "tier": "6",
+      "status": "wip",
+      "page": "tier-6",
+      "scenarios": [
+        {
+          "id": "diff-viewer-basic",
+          "title": "Review pricing changes"
+        },
+        {
+          "id": "diff-viewer-basic-rtl",
+          "title": "Review pricing changes (Arabic, narrow)",
+          "viewport": 480
         }
       ]
     },
@@ -1698,6 +1894,26 @@
       ]
     },
     {
+      "name": "file-preview",
+      "tags": [
+        "pdx-file-preview"
+      ],
+      "tier": "2A",
+      "status": "wip",
+      "page": "tier-2a",
+      "scenarios": [
+        {
+          "id": "file-preview-note",
+          "title": "Review a local delivery note"
+        },
+        {
+          "id": "file-preview-note-rtl",
+          "title": "Review a local delivery note (Arabic, narrow)",
+          "viewport": 480
+        }
+      ]
+    },
+    {
       "name": "file-upload",
       "tags": [
         "pdx-file-upload"
@@ -1930,6 +2146,26 @@
         {
           "id": "form-template-sections",
           "title": "Form Template — Collapsible section"
+        }
+      ]
+    },
+    {
+      "name": "gantt",
+      "tags": [
+        "pdx-gantt"
+      ],
+      "tier": "6",
+      "status": "wip",
+      "page": "tier-6",
+      "scenarios": [
+        {
+          "id": "gantt-basic",
+          "title": "Project with two tasks and a milestone"
+        },
+        {
+          "id": "gantt-basic-rtl",
+          "title": "Project with two tasks and a milestone (Arabic, narrow)",
+          "viewport": 480
         }
       ]
     },
@@ -2259,6 +2495,46 @@
       ]
     },
     {
+      "name": "knowledge-graph",
+      "tags": [
+        "pdx-knowledge-graph"
+      ],
+      "tier": "6",
+      "status": "wip",
+      "page": "tier-6",
+      "scenarios": [
+        {
+          "id": "knowledge-graph-basic",
+          "title": "Connected notes"
+        },
+        {
+          "id": "knowledge-graph-basic-rtl",
+          "title": "Connected notes (Arabic, narrow)",
+          "viewport": 480
+        }
+      ]
+    },
+    {
+      "name": "knowledge-graph-3d",
+      "tags": [
+        "pdx-knowledge-graph-3d"
+      ],
+      "tier": "6",
+      "status": "wip",
+      "page": "tier-6",
+      "scenarios": [
+        {
+          "id": "knowledge-graph-3d-basic",
+          "title": "Explore connected notes"
+        },
+        {
+          "id": "knowledge-graph-3d-basic-rtl",
+          "title": "Explore connected notes (Arabic, narrow)",
+          "viewport": 480
+        }
+      ]
+    },
+    {
       "name": "label",
       "tags": [
         "pdx-label"
@@ -2395,6 +2671,26 @@
         {
           "id": "localized-input-disabled",
           "title": "Localized input — Disabled"
+        }
+      ]
+    },
+    {
+      "name": "map",
+      "tags": [
+        "pdx-map"
+      ],
+      "tier": "6",
+      "status": "wip",
+      "page": "tier-6",
+      "scenarios": [
+        {
+          "id": "map-directory",
+          "title": "Find a meeting place"
+        },
+        {
+          "id": "map-directory-rtl",
+          "title": "Find a meeting place (Arabic, narrow)",
+          "viewport": 480
         }
       ]
     },
@@ -2758,6 +3054,26 @@
       ]
     },
     {
+      "name": "org-chart",
+      "tags": [
+        "pdx-org-chart"
+      ],
+      "tier": "6",
+      "status": "wip",
+      "page": "tier-6",
+      "scenarios": [
+        {
+          "id": "org-chart-basic",
+          "title": "Product team with two reports"
+        },
+        {
+          "id": "org-chart-basic-rtl",
+          "title": "Product team with two reports (Arabic, narrow)",
+          "viewport": 480
+        }
+      ]
+    },
+    {
       "name": "otp-input",
       "tags": [
         "pdx-otp-input"
@@ -2944,6 +3260,26 @@
       ]
     },
     {
+      "name": "pivot-grid",
+      "tags": [
+        "pdx-pivot-grid"
+      ],
+      "tier": "6",
+      "status": "wip",
+      "page": "tier-6",
+      "scenarios": [
+        {
+          "id": "pivot-grid-basic",
+          "title": "Regional sales with subtotals"
+        },
+        {
+          "id": "pivot-grid-basic-rtl",
+          "title": "Regional sales with subtotals (Arabic, narrow)",
+          "viewport": 480
+        }
+      ]
+    },
+    {
       "name": "popconfirm",
       "tags": [
         "pdx-popconfirm"
@@ -3028,6 +3364,26 @@
         {
           "id": "provide-consumer",
           "title": "Provide — a reader of the provided value inside"
+        }
+      ]
+    },
+    {
+      "name": "qr-code",
+      "tags": [
+        "pdx-qr-code"
+      ],
+      "tier": "1A",
+      "status": "wip",
+      "page": "tier-1a",
+      "scenarios": [
+        {
+          "id": "qr-code-pass",
+          "title": "Museum pass with readable quiet zones"
+        },
+        {
+          "id": "qr-code-pass-rtl",
+          "title": "Museum pass with readable quiet zones (Arabic, narrow)",
+          "viewport": 480
         }
       ]
     },
@@ -3558,6 +3914,26 @@
       ]
     },
     {
+      "name": "share",
+      "tags": [
+        "pdx-share"
+      ],
+      "tier": "1A",
+      "status": "wip",
+      "page": "tier-1a",
+      "scenarios": [
+        {
+          "id": "public-share",
+          "title": "Share an article with a native action, copy and email"
+        },
+        {
+          "id": "public-share-rtl",
+          "title": "Share an article with a native action, copy and email (Arabic, narrow)",
+          "viewport": 480
+        }
+      ]
+    },
+    {
       "name": "sidebar",
       "tags": [
         "pdx-sidebar"
@@ -3725,6 +4101,30 @@
         {
           "id": "sparkline-labelled",
           "title": "Sparkline — area, named by its label"
+        }
+      ]
+    },
+    {
+      "name": "speech-button",
+      "tags": [
+        "pdx-speech-button"
+      ],
+      "tier": "6",
+      "status": "wip",
+      "page": "tier-6",
+      "scenarios": [
+        {
+          "id": "speech-button-basic",
+          "title": "Dictate a note"
+        },
+        {
+          "id": "speech-button-disabled",
+          "title": "A disabled microphone"
+        },
+        {
+          "id": "speech-button-basic-rtl",
+          "title": "Dictate a note (Arabic, narrow)",
+          "viewport": 480
         }
       ]
     },
@@ -4524,6 +4924,70 @@
       ]
     },
     {
+      "name": "video-editor",
+      "tags": [
+        "pdx-video-editor"
+      ],
+      "tier": "6",
+      "status": "wip",
+      "page": "tier-6",
+      "scenarios": [
+        {
+          "id": "video-editor-start",
+          "title": "Load timeline on request"
+        },
+        {
+          "id": "video-editor-selection",
+          "title": "Trim the middle of a loaded recording"
+        },
+        {
+          "id": "video-editor-start-rtl",
+          "title": "Load timeline on request (Arabic, narrow)",
+          "viewport": 480
+        }
+      ]
+    },
+    {
+      "name": "video-player",
+      "tags": [
+        "pdx-video-player"
+      ],
+      "tier": "6",
+      "status": "wip",
+      "page": "tier-6",
+      "scenarios": [
+        {
+          "id": "video-player-idle",
+          "title": "Video awaiting activation"
+        },
+        {
+          "id": "video-player-idle-rtl",
+          "title": "Video awaiting activation (Arabic, narrow)",
+          "viewport": 480
+        }
+      ]
+    },
+    {
+      "name": "whiteboard",
+      "tags": [
+        "pdx-whiteboard"
+      ],
+      "tier": "6",
+      "status": "wip",
+      "page": "tier-6",
+      "scenarios": [
+        {
+          "id": "whiteboard-basic",
+          "title": "Workshop notes"
+        },
+        {
+          "id": "whiteboard-basic-rtl",
+          "title": "Workshop notes (Arabic, narrow)",
+          "viewport": 480
+        }
+      ]
+    },
+    {
       "name": "wizard",
       "tags": [
         "pdx-wizard"
@@ -4555,6 +5019,46 @@
         {
           "id": "wizard-size-sm",
           "title": "pdx-wizard — size=\"sm\""
+        }
+      ]
+    },
+    {
+      "name": "workflow",
+      "tags": [
+        "pdx-workflow"
+      ],
+      "tier": "6",
+      "status": "wip",
+      "page": "tier-6",
+      "scenarios": [
+        {
+          "id": "workflow-basic",
+          "title": "Release steps"
+        },
+        {
+          "id": "workflow-basic-rtl",
+          "title": "Release steps (Arabic, narrow)",
+          "viewport": 480
+        }
+      ]
+    },
+    {
+      "name": "workflow-editor",
+      "tags": [
+        "pdx-workflow-editor"
+      ],
+      "tier": "6",
+      "status": "wip",
+      "page": "tier-6",
+      "scenarios": [
+        {
+          "id": "workflow-editor-basic",
+          "title": "Release steps"
+        },
+        {
+          "id": "workflow-editor-basic-rtl",
+          "title": "Release steps (Arabic, narrow)",
+          "viewport": 480
         }
       ]
     }

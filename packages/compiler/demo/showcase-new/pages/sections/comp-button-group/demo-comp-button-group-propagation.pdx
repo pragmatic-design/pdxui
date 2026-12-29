@@ -23,17 +23,17 @@
       <div class="demo-row">
         <span class="pdx-txt-caption pdx-ink-muted" style="min-width:60px">sm:</span>
         <pdx-button-group variant="outline" size="sm">
-          <pdx-button>Small</pdx-button>
-          <pdx-button>Buttons</pdx-button>
-          <pdx-button>Group</pdx-button>
+          <pdx-button>Day</pdx-button>
+          <pdx-button>Week</pdx-button>
+          <pdx-button>Month</pdx-button>
         </pdx-button-group>
       </div>
       <div class="demo-row">
         <span class="pdx-txt-caption pdx-ink-muted" style="min-width:60px">lg:</span>
         <pdx-button-group variant="secondary" size="lg">
-          <pdx-button>Large</pdx-button>
-          <pdx-button>Buttons</pdx-button>
-          <pdx-button>Group</pdx-button>
+          <pdx-button>Day</pdx-button>
+          <pdx-button>Week</pdx-button>
+          <pdx-button>Month</pdx-button>
         </pdx-button-group>
       </div>
     </div>

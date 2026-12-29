@@ -279,3 +279,45 @@ test('axe finds nothing, at rest and with a card lifted', async ({ page }) => {
     await page.keyboard.press('Space');
     expect(await axe()).toEqual([]);
 });
+
+test('the horizontal keys follow the physical columns before and during a lift after a direction change', async ({ page }) => {
+    await mount(page);
+    const host = page.locator('#f pdx-kanban');
+    await host.evaluate(el => { el.setAttribute('dir', 'rtl'); });
+    const first = card(page, 'a');
+    const next = card(page, 'c');
+    expect((await first.boundingBox())!.x).toBeGreaterThan((await next.boundingBox())!.x);
+    await first.press('ArrowLeft');
+    await expect(next).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(first).toBeFocused();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowLeft');
+    await expect(host.locator('[data-column=doing] [data-key=a]')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(host.locator('[data-column=todo] [data-key=a]')).toBeFocused();
+    await host.evaluate(el => { el.setAttribute('dir', 'ltr'); });
+    await page.keyboard.press('ArrowRight');
+    await expect(next).toBeFocused();
+});
+
+for (const change of ['readonly', 'refresh', 'column removed'] as const) {
+    test('a lift cannot outlive the board it started with on ' + change, async ({ page }) => {
+        await mount(page);
+        const first = card(page, 'a');
+        await first.press('Space');
+        await page.keyboard.press('ArrowRight');
+        await expect(page.locator('#f [data-column=doing] [data-key=a]')).toBeFocused();
+        await page.locator('#f pdx-kanban').evaluate((node, kind) => {
+            const board = node as HTMLElement & { items: { id: string; title: string }[]; columns: { key: string }[] };
+            if (kind === 'readonly') board.setAttribute('readonly', '');
+            if (kind === 'refresh') board.items = board.items.map(i => i.id === 'a' ? { ...i, title: 'Updated' } : i);
+            if (kind === 'column removed') board.columns = board.columns.filter(c => c.key !== 'doing');
+        }, change);
+        await expect(page.locator('#f [data-lifted]')).toHaveCount(0);
+        await expect(first).toHaveCount(1);
+        await expect(first).toBeFocused();
+        await expect(page.locator('#f [data-column=todo] [data-key=a]')).toBeVisible();
+        if (change === 'refresh') await expect(first).toContainText('Updated');
+    });
+}

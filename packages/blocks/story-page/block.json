@@ -1,0 +1,16 @@
+{
+  "name": "story-page",
+  "title": "Article with sharing",
+  "category": "Public sites",
+  "description": "A reading column with a sticky share rail and the publisher’s public permalink.",
+  "files": [
+    "story-page.pdx"
+  ],
+  "requires": {
+    "@pdxui/core": "1.0.0-beta.2",
+    "@pdxui/ui": "1.0.0-beta.3"
+  },
+  "components": [
+    "pdx-share"
+  ]
+}

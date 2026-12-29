@@ -83,6 +83,14 @@ const BINARY = /\.(png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|eot|pdf|zip|gz|tgz
 // is read.
 export const ITALIAN_LOCALE = /(^|\/)(locales|translations)\/it[\w.-]*\.json$|^packages\/ui\/src\/locales\/[a-z]{2,3}(-[A-Za-z0-9]+)?\.ts$/;
 
+// Read paths present in the worktree. A tracked deletion remains in the index
+// until staging. NUL separation preserves Unicode paths and leading spaces.
+export function worktreeFiles() {
+    const list = (...args) => execFileSync('git', ['ls-files', '-z', ...args], { cwd: REPO, encoding: 'utf-8' }).split('\0');
+    const deleted = new Set(list('--deleted'));
+    return list('--cached', '--others', '--exclude-standard').filter(f => f && !deleted.has(f));
+}
+
 /**
  * What the language guard scans: every text file the repository publishes, minus generated output,
  * snapshots, the lockfile, the Italian locale, and the two detectors, whose controls are Italian.
@@ -97,8 +105,7 @@ export const ITALIAN_LOCALE = /(^|\/)(locales|translations)\/it[\w.-]*\.json$|^p
  * where it reads as someone else's mess, and an untracked Italian line passes a green gate.
  */
 export function trackedSource() {
-    return execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: REPO, encoding: 'utf-8' })
-        .split('\n').map(s => s.trim())
+    return worktreeFiles()
         .filter(f => f && !BINARY.test(f) && !f.includes('/__snapshots__/') && !f.includes('/generated/')
             && f !== 'pnpm-lock.yaml' && !ITALIAN_LOCALE.test(f)
             && f !== 'packages/core/tests/docs-language.test.ts'

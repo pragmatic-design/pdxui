@@ -1,0 +1,36 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Inspect a 50,000-line export</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Load a precomputed comparison. Only the current page is mounted. Search for Canal 30500 or jump directly to a line hidden in the unchanged middle.</p>
+    @if (result) {
+      <div class="actions">
+        <pdx-button variant="outline" @click="viewer?.goTo('after', 30500)">Open line 30,500</pdx-button>
+        <pdx-button variant="outline" @click="result = null">Close comparison</pdx-button>
+        <output>{{ result.changes.length }} changes</output>
+      </div>
+      <pdx-diff-viewer label="routes.csv" :source="result" :ref="viewer" :page-size="36"></pdx-diff-viewer>
+    } @else {
+      <pdx-button @click="load()">Compare 50,000 lines</pdx-button>
+    }
+  </section>
+</template>
+
+<script>
+import { compareText, type TextDiff } from '@pdxui/ui/diff-viewer/model';
+let result = $signal<TextDiff | null>(null);
+let viewer = $signal<{ goTo(side: string, line: number): boolean } | null>(null);
+function load() {
+  const lines = Array.from({ length: 50000 }, (_, i) => (i + 1) + ',Canal ' + (i + 1) + ',open');
+  const before = lines.join('\n');
+  lines[19] = '20,Canal 20,closed';
+  lines[14000] = '14001,Canal 14001,seasonal';
+  lines[49999] = '50000,Canal 50000,closed';
+  result = compareText(before, lines.join('\n'));
+}
+</script>
+
+<style scoped>
+  section { display: grid; min-inline-size: 0; gap: var(--pdx-space-sm); }
+  h2, p { margin: 0; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-sm); }
+</style>

@@ -33,6 +33,7 @@
  * @csspart select-scope - What the header checkbox selected, a `role="status"` above the grid, when the source holds more rows than the page: "2 selected on this page. Select all 5", then "All 5 selected. Clear selection".
  * @csspart grid - The scroll area that is the `role="grid"` (a `treegrid` with tree data): header, filter row, body, summary.
  * @csspart header - The header row group.
+ * @csspart divider - The handle between resizable neighbours in fit mode.
  * @csspart column-header - A column's header cell.
  * @csspart filter-row - The inline filter row, with `filter-mode="row"`.
  * @csspart body - The rows' group.
@@ -67,23 +68,26 @@
 // changes, as the TypeScript version built it.
 import { useDataGrid, isDataSource, createDataSource, arrayTransport, effect, untracked, onDestroy, onMount, DEV } from '@pdxui/core';
 import type { DataSource, ColumnDef, Dispose, GridState, ColumnChange } from '@pdxui/core';
+import type { GridPdfExport } from '../shared/pdf-engine';
+import { gridBox } from './grid-context';
 import type { GridContext, GridEmits, AnyColumn } from './grid-context';
-import { buildHeader, replaceHeader } from './grid-header';
-import { fitContentMins, onlyLeastWidthsChanged, applyLeastWidths, sameBodyColumns } from './grid-fit';
+import { buildHeader, replaceHeader, cancelResize } from './grid-header';
+import { fitContentMins, sameColumnsExcept, applyWidths, pinColumns } from './grid-fit';
 import { renderRows } from './grid-body';
 import { bindBody } from './grid-delegate';
-import { buildFilterRow } from './grid-filter';
+import { buildFilterRow, stopFilterRow } from './grid-filter';
 import { toggleSelect, selectAll, clearSelection as clearSelectionOf, setSelection, adoptSourceSelection } from './grid-selection';
-import { buildSelectScope, renderSelectScope } from './grid-select-scope';
+import { buildSelectScope, renderSelectScope, cancelScope } from './grid-select-scope';
 import { renderGroupedRows } from './grid-grouping';
 import { setupVirtualScroll } from './grid-virtual';
 import type { VirtualScrollState } from './grid-virtual';
 import { buildFooter, updateFooter } from './grid-footer';
 import { buildSummaryRow, hasSummary } from './grid-summary';
+import { drawLoading } from './grid-loading';
 import { buildPinnedSection, placePinned } from './grid-pinned';
-import { buildToolbar, updateToolbar, openAddFilterPopover } from './grid-toolbar';
+import { buildToolbar, openAddFilterPopover } from './grid-toolbar';
 import { buildSortMenuButton } from './grid-sort-menu';
-import { i18nMark } from './grid-chrome-strings';
+import { i18nMark, applyChromeStrings } from './grid-chrome-strings';
 import { buildGroupBar, updateGroupBar } from './grid-group-bar';
 import { toggleRowDetail as toggleRowDetailOf } from './grid-detail';
 import { addRow as addRowOf, deleteRow as deleteRowOf, openEditDialog, startRowEdit, commitBatch as commitBatchOf, revertBatch as revertBatchOf, setupGridKeyboard } from './grid-edit';
@@ -98,17 +102,14 @@ import { appLocale } from '../shared/locale';
 import { defineIcons } from '../icon/icon-map';
 import iconInbox from '../icon/pragmatic/inbox';
 
-// Runtime sub-components created via document.createElement (toolbar/filter/edit/footer).
-// Imported here so the data-grid self-registers its dependencies in any consumer,
-// regardless of whether the host template references these tags statically.
-import '../button/pdx-button.pdx';
 // The editors, the filter controls and the edit dialog are created only when someone edits or
 // filters: they load then (shared/lazy-tags.ts), or when the browser is idle in a grid that can.
-import { prefetchGridParts, openPanel, cancelPanel, columnMenuPart, filterPopoverPart } from './grid-parts';
+import { prefetchGridParts, startExport, cancelExports, openColumnFilter, openPanel, cancelPanel, dialogPart, columnMenuPart, filterPopoverPart } from './grid-parts';
 import '../pagination/pdx-pagination.pdx';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/data-grid.css';
+import '@pdxui/design/components/filter-popover.css';
 // The group and detail toggles' arrows (#1491).
 import '@pdxui/design/components/disclosure.css';
 // `pdx-spinner` is imported where the loading overlay SHOWS (`showLoading`), as `pdx-list` does: it
@@ -185,6 +186,8 @@ function warnTreeAndGroupBy(el: Element): void {
 // editor infers `T`.
 @generic T;
 @prop source: DataSource<T> | null = null;
+/** Skeletons follow visible columns on first read. Refresh keeps the rows under a progress line. */
+@prop loadingMode: 'spinner' | 'skeleton' = 'spinner';
 @prop columns: unknown[] | null = null;
 @prop data: T[] = null;
 @prop striped: boolean = false;
@@ -199,6 +202,8 @@ function warnTreeAndGroupBy(el: Element): void {
 @prop rowClickable: boolean = false;
 @prop compact: boolean = false;
 @prop stickyHeader: boolean = true;
+/** Fit (default) exchanges space between neighbours. Use flex to redistribute across the other columns. */
+@prop resizeMode: 'flex' | 'fit' = 'fit';
 @prop selection: string = 'none';
 /**
  * A class for the whole row: a string, or `(row, index) => string`. Marks a row invalid,
@@ -218,6 +223,8 @@ function warnTreeAndGroupBy(el: Element): void {
 @prop filterable: boolean = false;
 @prop filterMode: string = 'none';
 @prop showToolbar: boolean = false;
+/** Add PDF to Export. The adapter receives only visible, formatted values. Return a Blob to download or handle printing yourself. */
+@prop pdfExport: GridPdfExport | null = null;
 /** A search field at the toolbar's right: the term is looked for in the columns marked `searchable`. */
 @prop search: boolean = false;
 @prop showGroupBar: boolean = false;
@@ -339,6 +346,8 @@ function warnTreeAndGroupBy(el: Element): void {
 @event 'pdx-grid-export': { rows: number; columns: number; format: string };
 /** Ctrl+C copied the selected rows, or the focused cell (one row, one column). */
 @event 'pdx-copy': { rows: number; columns: number };
+/** The grid could not read the selection or write it to the clipboard. */
+@event 'pdx-copy-error': { error: unknown };
 /** The selected rectangle of cells changed, with `cell-selection`: its top-left and bottom-right cells. */
 @event 'pdx-range-change': { start: { rowId: unknown; field: string }; end: { rowId: unknown; field: string } };
 /** A pinned row's cell was edited, with `pinned-editable`: the row object already holds `value`. */
@@ -373,6 +382,7 @@ function warnTreeAndGroupBy(el: Element): void {
 @expose startEdit, cancelEdit, addRow, deleteRow, clearSelection, getSelectedIds, setSelectedIds, applyState, commitBatch, revertBatch, undo, redo;
 @expose expandRow, collapseRow, expandAll, collapseAll, getExpandedIds;
 @expose getRange, clearRange;
+@expose exportPdf;
 
 let rootEl: HTMLElement | null = null;
 /** The role="grid" element (the scroll area), once the build has put it in the page. */
@@ -386,6 +396,11 @@ let pinnedTopEl: HTMLElement | null = null;
 let pinnedBottomEl: HTMLElement | null = null;
 let scrollEl: HTMLElement | null = null;
 let toolbarEl: HTMLElement | null = null;
+let toolbar: ReturnType<typeof buildToolbar> | undefined;
+function updateToolbar() {
+  if (toolbar) toolbar.update();
+  else if (toolbarEl) applyChromeStrings(toolbarEl);
+}
 let groupBarEl: HTMLElement | null = null;
 let loadingEl: HTMLElement | null = null;
 let emptyEl: HTMLElement | null = null;
@@ -457,6 +472,10 @@ $effect(() => {
  */
 function showLoading(pending: boolean): void {
   if (!loadingEl) return;
+  if (loadingMode === 'skeleton') {
+    drawLoading(gc, loadingEl, pending, virtualState ? rowHeight || 42 : 0);
+    return;
+  }
   loadingEl.style.display = pending ? '' : 'none';
   if (!pending || customElements.get('pdx-spinner')) return;
   // Its element is in the overlay already; it upgrades when its module lands. The source is
@@ -559,6 +578,7 @@ const emitters: { [K in keyof GridEmits]: (detail: GridEmits[K]) => void } = {
   'pdx-selection-change': pdxSelectionChange,
   'pdx-grid-export': pdxGridExport,
   'pdx-copy': pdxCopy,
+  'pdx-copy-error': pdxCopyError,
   'pdx-range-change': pdxRangeChange,
   'pdx-pinned-edit': (d) => pdxPinnedEdit(d as { place: 'top' | 'bottom'; index: number; row: T; field: string; value: unknown; oldValue: unknown }),
   '__select-all': () => selectAll(gc),
@@ -579,25 +599,27 @@ function emitColumnChange(change: ColumnChange): void {
 // The parent's snippets (#597), read where a cell, a header or a panel is drawn, so one set after
 // mount is seen. The alpha scoped slots (`col:{field}`, `header:{field}`, …) are not read (#492).
 // A slot called where it is named is read, then called (#1451).
+let pinnedWidths = $signal<Map<string, number> | null>(null);
 const gc: GridContext = {
+  previewWidths: widths => { pinnedWidths = widths; },
   grid: null,
-  customCell: (record, col, value) => drawn(cell?.(record as T, col.def, value)) ?? null,
-  customHeader: (col) => drawn(header?.(col.def)) ?? null,
-  customDetail: (record) => drawn(detail?.(record as T)) ?? null,
-  customEditCell: (record, col, value) => drawn(editCell?.(record as T, col.def, value, gc.editForm)) ?? null,
-  customFilter: (col) => drawn(filter?.(col.def)) ?? null,
+  customCell: (record, col, value) => drawn(cell?.(record as T, col.def, value)),
+  customHeader: (col) => drawn(header?.(col.def)),
+  customDetail: (record) => drawn(detail?.(record as T)),
+  customEditCell: (record, col, value) => drawn(editCell?.(record as T, col.def, value, gc.editForm)),
+  customFilter: (col) => drawn(filter?.(col.def)),
   customFilterPopover: (col) => {
     const snippet = filterPopover;
     if (!snippet) return null;
-    return (apply, clear) => drawn(snippet(col.def, apply, clear)) ?? null;
+    return (apply, clear) => drawn(snippet(col.def, apply, clear));
   },
   customToolbar: (side) => {
     const snippet = side === 'start' ? toolbarStart : toolbarEnd;
     // The toolbar is built after the grid (buildGrid): no grid, nothing to hand the page.
     const grid = gc.grid;
-    return grid ? drawn(snippet?.(grid)) ?? null : null;
+    return grid ? drawn(snippet?.(grid)) : null;
   },
-  customEmpty: () => drawn(empty?.()) ?? null,
+  customEmpty: () => drawn(empty?.()),
   getSelectionMode: () => (selection as string) || 'none',
   getRowClass: (record: Record<string, unknown>, index: number) => {
     const rc = rowClass as string | ((r: Record<string, unknown>, i: number) => string) | undefined;
@@ -608,15 +630,17 @@ const gc: GridContext = {
   selectedIds: new Set(),
   lastClickedId: null,
   emit: (name, detail) => emitters[name](detail),
+  fitResize: () => resizeMode === 'fit',
   getHeaderEl: () => headerEl,
   getBodyEl: () => bodyEl,
   hasFilterRow: () => resolveFilterMode() === 'row',
   hasToolbar: () => !!showToolbar,
+  getPdfExport: () => typeof pdfExport === 'function' ? pdfExport : null,
   hasSearch: () => !!search,
   pageSizes: () => (pageSizes as number[] | null) ?? [],
   paginationLayout: () => (paginationLayout as string) ?? '',
   pagerForced: () => !!(paginationPosition as string),
-  filterMode: () => resolveFilterMode(),
+  filterMode: resolveFilterMode,
   popoverFilters: {},
   inlineFilterValues: {},
   inlineFilterOps: {},
@@ -634,12 +658,12 @@ const gc: GridContext = {
   getLabel: () => (label as string) || '',
   nav: null,
   navFocused: false,
-  afterRender: () => refreshA11y(),
+  afterRender: refreshA11y,
   tree: null,
   isCopyable: () => copyable !== false,
   isCellSelection: () => !!cellSelection,
   range: null,
-  bodyRows: () => bodyRows(),
+  bodyRows,
   forceUpdate: () => {
     // The effect has a frame of its own coming for the same change (a view put back, a column
     // moved): it draws the body once, with what it read (#1957). Asked now — the effect may already
@@ -661,7 +685,7 @@ const gc: GridContext = {
       if (virtualState) virtualState.update();
       rebuildSummary(cols);
       rebuildPinned(cols);
-      if (toolbarEl) updateToolbar(gc, toolbarEl);
+      updateToolbar();
       refreshA11y();
       if (headerEl && bodyEl) fitContentMins(gc, headerEl, bodyEl);
     });
@@ -692,20 +716,11 @@ function refreshA11y(): void {
 
 /** Rebuild (or add/remove) the summary row for the current columns + rows. */
 function rebuildSummary(cols: AnyColumn[]): void {
-  const needed = hasSummary(cols);
-  if (summaryEl) {
-    if (needed) {
-      const next = buildSummaryRow(gc, cols);
-      summaryEl.replaceWith(next);
-      summaryEl = next;
-    } else {
-      summaryEl.remove();
-      summaryEl = null;
-    }
-  } else if (needed && scrollEl && bodyEl) {
-    summaryEl = buildSummaryRow(gc, cols);
-    bodyEl.after(summaryEl); // sticky sibling directly after the body
-  }
+  const next = hasSummary(cols) ? buildSummaryRow(gc, cols) : null;
+  if (!next) summaryEl?.remove();
+  else if (summaryEl) summaryEl.replaceWith(next);
+  else bodyEl?.after(next);
+  summaryEl = next;
 }
 
 /** Draw the pinned rows again for the current columns (#1707): beside the body, never in it. */
@@ -780,14 +795,18 @@ function bodyRows(): Record<string, unknown>[] {
 /**
  * Compute a tree's rows on screen. Its input is the whole tree, not the source's filtered rows: given
  * `data`, the rows as given, since a filter must keep the ancestors of a match, which the flat filter
- * drops; given a `source`, its rows, and a server tree answers the filter with the ancestors itself.
+ * drops. An unpaged local source can also supply the complete tree including pending edits.
+ * Paged and server sources must include the ancestors in their response.
  */
 function computeTreeRows(sourceRows: Record<string, unknown>[]): Record<string, unknown>[] {
   const g = gc.grid;
   if (!g || !gc.tree) return sourceRows;
   const own = source && isDataSource(source);
-  const raw = own ? sourceRows : ((data ?? []) as unknown as Record<string, unknown>[]);
-  treeRows = gc.tree.compute(raw, g.source.sort.peek(), g.source.effectiveFilter());
+  const filters = g.source.effectiveFilter();
+  const raw = own
+    ? (filters.length ? g.source.localRows?.() ?? sourceRows : sourceRows)
+    : ((data ?? []) as unknown as Record<string, unknown>[]);
+  treeRows = gc.tree.compute(raw, g.source.sort.peek(), filters);
   return treeRows;
 }
 
@@ -835,18 +854,12 @@ function resolveSource(): DataSource<Record<string, unknown>> {
   return cachedDS;
 }
 
-function resolveColumns(): ColumnDef[] {
-  const cols = columns as ColumnDef[] | null;
-  if (cols && cols.length > 0) return cols;
-  const rawData = (data ?? []) as unknown as Record<string, unknown>[];
-  if (rawData.length > 0) {
-    return Object.keys(rawData[0]).map(field => ({ field }));
-  }
-  const dsRows = gc.grid?.source?.data.peek() ?? [];
-  if (dsRows.length > 0) {
-    return Object.keys(dsRows[0]).map(field => ({ field }));
-  }
-  return [];
+// A replacement source owns its schema. gc.grid still points at the previous
+// model here. Local data is already available before its first transport read.
+function resolveColumns(ds: DataSource<Record<string, unknown>>): ColumnDef[] {
+  if (columns?.length) return columns as ColumnDef[];
+  const row = ds === cachedDS ? data?.[0] : ds.data.peek()[0];
+  return Object.keys(row ?? {}).map(field => ({ field }));
 }
 
 // What `whenReady()` hands out: settled by the first build, and settled once — a rebuild
@@ -863,11 +876,17 @@ let joinPendingFrame = (): boolean => false;
 // ─── Build grid DOM ──────────────────────────
 function buildGrid(): void {
   if (!rootEl) return;
+  cancelPanel(gc);
+  stopFilterRow(gc);
+  filterPopoverPart.loaded?.closeFilterPopover(gc);
+  cancelResize(gc);
+  cancelScope(gc);
+  cancelExports(gc);
   rootEl.innerHTML = '';
   gridEl = null;
 
   const ds = resolveSource();
-  const cols = resolveColumns();
+  const cols = resolveColumns(ds);
 
   gc.grid?.dispose();
   gc.grid = useDataGrid({
@@ -882,6 +901,9 @@ function buildGrid(): void {
     // not something a reader did.
     onColumnChange: (change) => {
       emitColumnChange(change);
+      // The scheduled frame applies widths to existing cells, including on
+      // double-click reset. Forcing a full render would discard that work.
+      if (change.kind === 'resize') return;
       // And REPAINT, here rather than at each call site: wired where the change is
       // reported, no call site can forget it, as a header drop would otherwise
       // reorder the model and leave the screen as it was.
@@ -895,6 +917,9 @@ function buildGrid(): void {
       gc.forceUpdate();
     },
   });
+
+  if (editable && editMode === 'dialog') dialogPart.loaded?.refreshDialog(gc);
+  else dialogPart.loaded?.closeDialog(gc);
 
   // A source that keeps a selection owns it (#1957): the grid draws `source.selected` and writes
   // back with `setSelected` (publishSelection). A source that did not opt in is never read.
@@ -941,10 +966,11 @@ function buildGrid(): void {
   }
 
   // Toolbar (above scroll area)
-  toolbarEl = null;
-  if (showToolbar) {
-    toolbarEl = buildToolbar(gc);
-    updateToolbar(gc, toolbarEl);
+  toolbar?.stopSearch?.();
+  toolbar = showToolbar ? buildToolbar(gc, clearAllFilters) : undefined;
+  toolbarEl = toolbar?.bar ?? null;
+  if (toolbarEl) {
+    updateToolbar();
     wrap.appendChild(toolbarEl);
   }
 
@@ -954,10 +980,9 @@ function buildGrid(): void {
     const sortBtn = buildSortMenuButton(gc);
     if (sortBtn) {
       if (!toolbarEl) {
-        toolbarEl = document.createElement('div');
-        toolbarEl.className = 'pdx-dg-toolbar pdx-dg-card-bar';
-        toolbarEl.dataset.part = 'toolbar';
+        toolbarEl = gridBox('toolbar pdx-dg-card-bar');
         toolbarEl.setAttribute('role', 'toolbar');
+        toolbarEl.dataset.part = 'toolbar';
         i18nMark(toolbarEl, 'toolbar.label', 'label');
         wrap.appendChild(toolbarEl);
       }
@@ -985,8 +1010,7 @@ function buildGrid(): void {
   // What the header checkbox selected (#1917), above the rows it is about.
   wrap.appendChild(buildSelectScope(gc));
 
-  scrollEl = document.createElement('div');
-  scrollEl.className = 'pdx-dg-scroll';
+  scrollEl = gridBox('scroll');
   scrollEl.dataset.part = 'grid';
   // The grid is the scroll area — header, filter row, body, summary: a grid owns rows, and
   // the toolbar, the group bar and the pager beside it are not rows. The keyboard model is
@@ -994,17 +1018,17 @@ function buildGrid(): void {
   scrollEl.setAttribute('role', 'grid');
   setupGridNav(gc, scrollEl);
 
-  headerEl = buildHeader(gc, gc.grid.columns.peek());
+  const initialCols = gc.grid.columns.peek();
+  headerEl = buildHeader(gc, initialCols);
   scrollEl.appendChild(headerEl);
 
   if (resolveFilterMode() === 'row') {
-    scrollEl.appendChild(buildFilterRow(gc, gc.grid.columns.peek()));
+    scrollEl.appendChild(buildFilterRow(gc, initialCols));
   }
 
-  bodyEl = document.createElement('div');
-  bodyEl.className = 'pdx-dg-body';
-  bodyEl.dataset.part = 'body';
+  bodyEl = gridBox('body');
   bodyEl.setAttribute('role', 'rowgroup');
+  bodyEl.dataset.part = 'body';
   // One listener per event type for every row (grid-delegate.ts).
   bindBody(gc, bodyEl);
 
@@ -1035,21 +1059,18 @@ function buildGrid(): void {
     const cap = (maxHeight as number) || (virtualScroll ? 400 : 0);
     if (cap > 0 && !fillHeight) scrollEl.style.maxHeight = `${cap}px`;
     if ((rowHeight as number) > 0 && !virtualScroll) warnRowHeightIgnored(host);
-    renderBody(bodyRows(), gc.grid.columns.peek());
+    renderBody(bodyRows(), initialCols);
   }
   scrollEl.appendChild(bodyEl);
 
   // Summary / total row (aggregates) — sticky bottom sibling of the body, OUTSIDE the
   // virtualized viewport. Rendered only when ≥1 visible column declares `aggregate`.
   summaryEl = null;
-  if (hasSummary(gc.grid.columns.peek())) {
-    summaryEl = buildSummaryRow(gc, gc.grid.columns.peek());
-    scrollEl.appendChild(summaryEl);
-  }
+  rebuildSummary(initialCols);
   // Pinned rows (#1707): above and below the body, outside the virtualised viewport.
   pinnedTopEl = null;
   pinnedBottomEl = null;
-  rebuildPinned(gc.grid.columns.peek());
+  rebuildPinned(initialCols);
 
   wrap.appendChild(scrollEl);
 
@@ -1067,12 +1088,17 @@ function buildGrid(): void {
   wrap.appendChild(errorEl);
 
   // Loading overlay
-  loadingEl = document.createElement('div');
-  loadingEl.className = 'pdx-dg-loading';
+  loadingEl = gridBox('loading');
   loadingEl.dataset.part = 'loading';
-  loadingEl.innerHTML = '<pdx-spinner size="24"></pdx-spinner>';
+  if (loadingMode === 'skeleton') {
+    scrollEl.dataset.pdxBusy = 'own';
+    loadingEl.setAttribute('aria-hidden', 'true');
+    bodyEl.before(loadingEl);
+  } else {
+    loadingEl.innerHTML = '<pdx-spinner size="24"></pdx-spinner>';
+    wrap.appendChild(loadingEl);
+  }
   showLoading(pending);
-  wrap.appendChild(loadingEl);
 
   // Footer bottom — hide when virtual scroll (all rows visible, no pagination)
   footerEl = null;
@@ -1084,19 +1110,19 @@ function buildGrid(): void {
 
   gridEl = scrollEl;
   rootEl.appendChild(wrap);
+  pinColumns(scrollEl, initialCols);
   refreshA11y();
 
   // Reactive effect — updates DOM when grid signals change
   gridEffect?.();
   const g = gc.grid;
-  // What the effect read the last time it ran: a run whose only change is the columns' least widths,
-  // which the measure after each render raises, writes them on the cells drawn and draws nothing again.
+  let drawnCols: AnyColumn[] = initialCols;
   let lastReads: unknown[] | null = null;
   let lastBodyReads: unknown[] | null = null;
   let lastCols: AnyColumn[] = [];
   // The frame scheduled for the runs since the last one drew, with what the latest run read.
   let pendingFrame: {
-    leastWidthsOnly: boolean; body: boolean; reuse: boolean; preserveEditor: boolean; newRows: Record<string, unknown>[]; newCols: AnyColumn[];
+    widthsOnly: boolean; body: boolean; reuse: boolean; preserveEditor: boolean; newRows: Record<string, unknown>[]; newCols: AnyColumn[];
     newGroups: unknown; newLoading: boolean; newError: Error | null;
   } | null = null;
   joinPendingFrame = () => {
@@ -1104,7 +1130,7 @@ function buildGrid(): void {
     pendingFrame.body = true;
     pendingFrame.reuse = false;
     pendingFrame.preserveEditor = false;
-    pendingFrame.leastWidthsOnly = false;
+    pendingFrame.widthsOnly = false;
     return true;
   };
   gridEffect = effect(() => {
@@ -1129,7 +1155,12 @@ function buildGrid(): void {
     const sourceRows = g.rows();
     const treeReads = gc.tree ? [gc.tree.version(), g.source.sort(), g.source.filter(), g.source.search(), data] : [];
     const newRows = gc.tree ? computeTreeRows(sourceRows) : sourceRows;
-    const newCols = g.columns();
+    const pinned = pinnedWidths;
+    const cols = g.columns();
+    const newCols = pinned ? cols.map(col => {
+      const width = pinned.get(col.field);
+      return width === undefined ? col : { ...col, width, flex: 0, minWidth: col.resizeMinWidth ?? col.minWidth };
+    }) : cols;
     const newLoading = g.isLoading();
     // The source's failed load (#1916), tracked: a retry that answers clears it.
     // While a retry loads, the alert it was pressed in stays, with its focus: the overlay says it is loading.
@@ -1140,24 +1171,25 @@ function buildGrid(): void {
     const newGroups = typeof groupsFn === 'function' ? groupsFn() : undefined;
     const reads: unknown[] = [strings, locale, newRows, newLoading, newError, g.total(), g.page(), g.totalPages(),
       g.sortState(), g.source.filter(), g.source.group() /* group descriptors, for the group bar */, newGroups, ...treeReads];
-    const leastWidthsOnly = lastReads !== null && reads.every((v, i) => Object.is(v, lastReads![i]))
-      && onlyLeastWidthsChanged(lastCols, newCols);
+    const widthsOnly = lastReads !== null && reads.every((v, i) => Object.is(v, lastReads![i]))
+      && lastCols !== newCols
+      // Snippets receive the resolved column and can draw its width.
+      && sameColumnsExcept(lastCols, newCols, cell || header || editCell || filter || filterPopover
+        ? ['minWidth'] : ['minWidth', 'width', 'flex']);
     // What the body draws (#1957): the rows, their groups, the columns, the strings and the locale they
     // are written in, a tree's state. The loading flag, the error, the total, the page and the sort
     // drawn in the header are not: a reload keeps its rows on screen — and a row menu open on one —
     // until the rows it loads arrive.
     const bodyReads: unknown[] = [strings, locale, newRows, newGroups, ...treeReads];
-    const bodyChanged = lastBodyReads === null || !leastWidthsOnly && (!sameBodyColumns(lastCols, newCols)
+    const sameColumns = sameColumnsExcept(lastCols, newCols, ['sortDir', 'sortIndex']);
+    const bodyChanged = lastBodyReads === null || !widthsOnly && (!sameColumns
       || bodyReads.length !== lastBodyReads.length || !bodyReads.every((v, i) => Object.is(v, lastBodyReads![i])));
     // Only plain text has no per-row closures, computed styles or snippet ownership.
-    const preserveEditor = !!gc.editingCell && !gc.isExpandable() && !gc.tree && !newGroups?.length
-      && lastBodyReads !== null && !lastBodyReads[3]
-      && sameBodyColumns(lastCols, newCols) && strings === lastBodyReads[0] && locale === lastBodyReads[1];
-    const rowsOnly = !cell && !rowClass && !editable && !gc.isExpandable()
-      && newCols.every(c => c.type === 'text' && !c.def.cell && !c.def.format && !c.def.compute && !c.def.cellClass && !c.def.command)
-      && g.source === cachedDS && !gc.tree && !newGroups?.length && lastBodyReads !== null
-      && !lastBodyReads[3] && sameBodyColumns(lastCols, newCols)
-      && strings === lastBodyReads[0] && locale === lastBodyReads[1];
+    const stable = sameColumns && !gc.isExpandable() && !gc.tree && !newGroups?.length
+      && lastBodyReads !== null && !lastBodyReads[3] && strings === lastBodyReads[0] && locale === lastBodyReads[1];
+    const preserveEditor = stable && !!gc.editingCell;
+    const rowsOnly = !cell && !rowClass && !editable && stable && g.source === cachedDS
+      && newCols.every(c => c.type === 'text' && !c.def.cell && !c.def.format && !c.def.compute && !c.def.cellClass && !c.def.command);
     lastReads = reads;
     lastBodyReads = bodyReads;
     lastCols = newCols;
@@ -1166,31 +1198,36 @@ function buildGrid(): void {
     // several runs — loading, then rows, then not loading — draws once, with its rows.
     const prev = pendingFrame;
     pendingFrame = {
-      leastWidthsOnly: leastWidthsOnly && (prev?.leastWidthsOnly ?? true),
+      widthsOnly: widthsOnly && (prev?.widthsOnly ?? true),
       body: bodyChanged || !!prev?.body,
       reuse: rowsOnly && (prev?.reuse ?? true),
       preserveEditor: preserveEditor && (prev?.preserveEditor ?? true),
       newRows, newCols, newGroups, newLoading, newError,
     };
     if (prev) return;
-    requestAnimationFrame(() => {
+    host.frame(() => {
       const frame = pendingFrame!;
       pendingFrame = null;
-      const { leastWidthsOnly, body, newRows, newCols, newGroups, newLoading, newError } = frame;
-      if (!bodyEl || !headerEl) return;
+      const { widthsOnly, body, newRows, newCols, newGroups, newLoading, newError } = frame;
+      if (g !== gc.grid || !bodyEl || !headerEl) return;
+      // The first remote page may arrive after mount. Rebuild only while there
+      // is no schema, so later refreshes keep the same column and edit model.
+      if (!cols.length && newRows.length && resolveColumns(ds).length) return buildGrid();
 
-      // The measure below raised a column's least width, and nothing else changed (#1493): written
-      // on the cells drawn. A grouped header keeps a placeholder per top-level column, which has no
-      // field to be found by, so it is drawn again — its focus kept.
-      if (leastWidthsOnly) {
-        if (headerEl.querySelector('.pdx-dg-th-leaf-placeholder')) {
+      const previous = drawnCols;
+      drawnCols = newCols;
+      if (scrollEl && previous !== newCols) pinColumns(scrollEl, newCols);
+      // A grouped header also has spanning cells which have no field.
+      if (widthsOnly) {
+        if (newCols.some(col => col.groupId != null)) {
           const newHeader = buildHeader(gc, newCols);
           replaceHeader(headerEl, newHeader);
           headerEl = newHeader;
         }
-        if (rootEl) applyLeastWidths(rootEl, newCols);
+        if (rootEl) applyWidths(rootEl, previous, newCols);
         // A wider column can leave a neighbour cut: measured again, and a least width only rises.
-        if (headerEl && bodyEl) fitContentMins(gc, headerEl, bodyEl);
+        // A temporary narrow preview must not raise the saved auto-fit floor.
+        if (!pinned && headerEl && bodyEl) fitContentMins(gc, headerEl, bodyEl);
         return;
       }
 
@@ -1226,7 +1263,7 @@ function buildGrid(): void {
       showLoading(newLoading);
       if (footerEl) updateFooter(gc, footerEl);
       if (footerTopEl) updateFooter(gc, footerTopEl);
-      if (toolbarEl) updateToolbar(gc, toolbarEl);
+      updateToolbar();
       if (groupBarEl) updateGroupBar(gc, groupBarEl);
       // Another page, or another total, changes what the select-all message can truthfully say.
       renderSelectScope(gc);
@@ -1241,8 +1278,7 @@ function buildGrid(): void {
 // ─── Empty state ─────────────────────────────
 /** The empty status, built empty: `showEmpty` fills it when it shows. */
 function buildEmptyState(): HTMLElement {
-  const el = document.createElement('div');
-  el.className = 'pdx-dg-empty';
+  const el = gridBox('empty');
   el.dataset.part = 'empty';
   // A status: "No data" is what a filter that matches nothing has to say.
   el.setAttribute('role', 'status');
@@ -1256,8 +1292,7 @@ function fillEmptyState(el: HTMLElement): void {
     el.appendChild(custom);
     return;
   }
-  const icon = document.createElement('div');
-  icon.className = 'pdx-dg-empty-icon';
+  const icon = gridBox('empty-icon');
   // Built with the grid and hidden while it has rows: `pdx-icon` is loaded when it SHOWS.
   // Its default icon is in the grid's chunk: an empty grid is what a page shows while its
   // rows load, and loaded on demand it cost a request after the route had arrived (#47).
@@ -1267,8 +1302,7 @@ function fillEmptyState(el: HTMLElement): void {
   pdxIcon.setAttribute('size', '40');
   icon.appendChild(pdxIcon);
   el.appendChild(icon);
-  const txt = document.createElement('div');
-  txt.className = 'pdx-dg-empty-text';
+  const txt = gridBox('empty-text');
   // The default title follows the language; an emptyTitle of the app's is written as given.
   const ownTitle = emptyTitle as string;
   uiText(txt, () => ownTitle || t('empty.title'));
@@ -1284,8 +1318,7 @@ function sourceError(): Error | null {
 
 /** The error alert, built empty: `showError` fills it when the source's load has failed. */
 function buildErrorState(): HTMLElement {
-  const el = document.createElement('div');
-  el.className = 'pdx-dg-error';
+  const el = gridBox('error');
   el.dataset.part = 'error';
   // An alert, not a status: a load that failed is news, and "no data" would be the wrong one.
   el.setAttribute('role', 'alert');
@@ -1299,8 +1332,7 @@ function fillErrorState(el: HTMLElement, err: Error): void {
     el.appendChild(custom);
     return;
   }
-  const txt = document.createElement('div');
-  txt.className = 'pdx-dg-error-text';
+  const txt = gridBox('error-text');
   uiText(txt, () => t('error.title'));
   el.appendChild(txt);
   const retry = document.createElement('button');
@@ -1330,6 +1362,8 @@ $effect(() => {
   const snapshot = data;
   untracked(() => {
     if (!localRows || !cachedDS || gc.grid?.source !== cachedDS || !columns?.length || snapshot === cachedDataRef) return;
+    cancelPanel(gc, dialogPart);
+    dialogPart.loaded?.refreshDialog(gc, (snapshot ?? []) as Record<string, unknown>[]);
     cachedDataRef = snapshot;
     localRows.replaceData((snapshot ?? []) as Record<string, unknown>[]);
     void cachedDS.refresh();
@@ -1340,8 +1374,10 @@ $effect(() => {
   void source;
   if (!columns?.length) void data;
   void stickyHeader;
+  void resizeMode;
   void selection;
   void idField;
+  void loadingMode;
   void showFooter;
   void filterable;
   void filterMode;
@@ -1372,8 +1408,7 @@ $effect(() => {
   // not build again. Not onNextFrame, which is for setup: this one is asked for at every change.
   host.frame(() => {
     if (!rootEl) {
-      rootEl = document.createElement('div');
-      rootEl.className = 'pdx-dg-root';
+      rootEl = gridBox('root');
       host.appendChild(rootEl);
     }
     buildGrid();
@@ -1404,7 +1439,7 @@ function openColumnMenu(anchorEl: HTMLElement): Promise<void> {
   return openPanel(gc, anchorEl, columnMenuPart, m => m.openColumnMenu(gc, anchorEl));
 }
 /** Close the column menu, if one is open. */
-function closeColumnMenu() { cancelPanel(gc); columnMenuPart.loaded?.closeColumnMenu(); }
+function closeColumnMenu() { cancelPanel(gc, columnMenuPart); columnMenuPart.loaded?.closeColumnMenu(); }
 /**
  * Open the filter popover of a column, by field, anchored to this element. An unknown field opens
  * nothing. Resolves once it is open: the popover is a chunk the grid fetches on demand,
@@ -1413,16 +1448,23 @@ function closeColumnMenu() { cancelPanel(gc); columnMenuPart.loaded?.closeColumn
 function openFilterPopover(field: string, anchorEl: HTMLElement): Promise<void> {
   const col = gc.grid?.columns.peek().find((c: any) => c.field === field);
   if (!col) return Promise.resolve();
-  return openPanel(gc, anchorEl, filterPopoverPart, (m, current) => m.openFilterPopover(gc, col, anchorEl, current));
+  return openColumnFilter(gc, col, anchorEl);
 }
 /** Close the filter popover, if one is open. */
-function closeFilterPopover() { cancelPanel(gc); filterPopoverPart.loaded?.closeFilterPopover(); }
+function closeFilterPopover() { cancelPanel(gc, filterPopoverPart); filterPopoverPart.loaded?.closeFilterPopover(gc); }
 /** Open the add-a-filter popover anchored to this element. */
 function openAddFilter(anchorEl: HTMLElement) { openAddFilterPopover(gc, anchorEl); }
 /** Drop every filter: the ones set in the popovers and the ones on the source. */
 function clearAllFilters() {
-  for (const key of Object.keys(gc.popoverFilters)) delete gc.popoverFilters[key];
+  gc.popoverFilters = {};
+  const inline = Object.keys(gc.inlineFilterValues).length > 0;
+  gc.inlineFilterValues = {};
+  gc.inlineFilterOps = {};
+  if (inline) stopFilterRow(gc);
   gc.grid?.source.setFilter([]);
+  if (inline && scrollEl && gc.grid) {
+    scrollEl.querySelector('.pdx-dg-filter-row')?.replaceWith(buildFilterRow(gc, gc.grid.columns.peek()));
+  }
 }
 /** Open or close the detail row under this row id. */
 function toggleRowDetail(id: unknown) { toggleRowDetailOf(gc, id); gc.forceUpdate(); }
@@ -1433,14 +1475,21 @@ function startEdit(rowId: unknown, field?: string) {
   else if (gc.editMode() === 'dialog') openEditDialog(gc, rowId);
   else startRowEdit(gc, rowId);
 }
+function closeEditor(all = false) {
+  cancelPanel(gc, all ? undefined : dialogPart);
+  dialogPart.loaded?.closeDialog(gc);
+}
 /** Abandon the edit in progress and discard what was typed. */
-function cancelEdit() { gc.editingCell = null; gc.editingRowId = null; gc.editForm?.dispose(); gc.editForm = null; gc.forceUpdate(); }
+function cancelEdit() { closeEditor(); gc.editingCell = null; gc.editingRowId = null; gc.editForm?.dispose(); gc.editForm = null; gc.forceUpdate(); }
 /** Append an empty row, with a negative id until it is saved, and start editing it in dialog and row modes. */
 function addRow() { addRowOf(gc); }
 /** Delete a row by id and emit `pdx-row-delete`. It asks nothing first, and in batch mode does not sync. */
 function deleteRow(rowId: unknown) { deleteRowOf(gc, rowId); }
 /** Uncheck every selected row. */
 function clearSelection() { clearSelectionOf(gc); }
+/** Export the selection or all matching rows through the configured PDF adapter. */
+function exportPdf(): Promise<void> { return startExport(gc, 'pdf'); }
+
 /** The ids currently checked, as an array. */
 function getSelectedIds() { return Array.from(gc.selectedIds); }
 /** Check exactly these rows and uncheck the rest — what a partly refused bulk action leaves behind. */
@@ -1468,13 +1517,21 @@ function undo() { return undoGrid(gc); }
 function redo() { return redoGrid(gc); }
 
 onDestroy(() => {
-  cancelPanel(gc);
+  toolbar?.stopSearch?.();
+  gc.endRange?.();
+  closeEditor(true);
+  stopFilterRow(gc);
+  filterPopoverPart.loaded?.closeFilterPopover(gc);
+  cancelResize(gc);
+  cancelScope(gc);
+  cancelExports(gc);
   cardsObserver?.disconnect();
   stopModality();
   stopSourceSelection();
   gridEffect?.();
   virtualState?.dispose();
   gc.grid?.dispose();
+  gc.grid = null;
   cachedDS?.dispose();
 });
 </script>

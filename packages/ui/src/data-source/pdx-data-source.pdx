@@ -17,9 +17,9 @@
 // Or with static data:
 //   <pdx-data-source :data="items" id-field="id"> … </pdx-data-source>
 // Any other child injects it: inject(DataSourceContext, el, null).
-import { createDataSource, restTransport, arrayTransport, provide } from '@pdxui/core';
+import { createDataSource, restTransport, arrayTransport, provide, onDestroy } from '@pdxui/core';
 import type { CompositeFilter, Context, DataSource, FilterDescriptor, IDataTransport, SortDescriptor } from '@pdxui/core';
-import { DataSourceContext } from './data-source-context';
+import { DataSourceContext, sourceSlot } from './data-source-context';
 // The entry `@pdxui/ui/data-source` gives the token as well as the element (#1352).
 export { DataSourceContext } from './data-source-context';
 
@@ -49,7 +49,9 @@ export { DataSourceContext } from './data-source-context';
 @host el;
 @expose source;
 
-let ds = $signal<DataSource<Record<string, unknown>> | null>(null);
+const ds = sourceSlot(el);
+// A detached host can be retained and connected again. Never retain its disposed source.
+onDestroy(() => ds.set(null));
 
 // Create/recreate the DataSource when its configuration changes.
 $effect(() => {
@@ -64,7 +66,7 @@ $effect(() => {
     chosen = arrayTransport({ data: data as Record<string, unknown>[], idField: id });
   } else {
     // No source configured yet.
-    ds = null;
+    ds.set(null);
     return;
   }
   const next = createDataSource({
@@ -77,11 +79,11 @@ $effect(() => {
     filter: (filter as (FilterDescriptor | CompositeFilter)[] | null) ?? undefined,
     params: params ?? undefined,
   });
-  ds = next;
   // Under the token it is given, for a component that wants this source by name (#495)…
   const release = token ? provide(token as unknown as Context<DataSource<Record<string, unknown>>>, next, el) : null;
   // …and always under DataSourceContext: the nearest source, for the library's consumers.
   const remove = provide(DataSourceContext, next, el);
+  ds.set(next);
   return () => {
     release?.();
     remove();
@@ -91,6 +93,6 @@ $effect(() => {
 
 /** The DataSource itself, as a computed: call it — `el.source()` — and it re-reads when the source is replaced. */
 function source(): DataSource<Record<string, unknown>> | null {
-  return ds;
+  return ds();
 }
 </script>

@@ -13,7 +13,7 @@
  *        <div data-part="files" role="listbox" data-view>
  *          <div data-part="entry" role="option" aria-selected>
  *            <pdx-icon data-part="entryIcon"/> <span data-part="entryName"/> <span data-part="entrySize"/> <span data-part="entryModified"/>
- *        <pdx-file-manager-preview data-part="preview" role="region"/>  ← show-preview: previewImage|previewIcon, previewName, previewDetails
+ *        <pdx-file-preview data-part="preview" role="region"/>  ← show-preview: previewImage|previewIcon, previewName, previewDetails
  *        <pdx-alert-dialog data-part="confirm"/>
  *  - CSS: packages/design/src/components/file-manager.css
  *

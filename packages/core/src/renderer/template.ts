@@ -14,6 +14,7 @@ import { attach, type Attachment } from './attach';
 import { isServerRender, deferredTemplate } from '../server/mode';
 import { isHydrating, listenHydrated, takeEdit } from '../hydrate/mode';
 import { writeInlineStyle } from './inline-style';
+import { ATTR_TO_PROP, GLOBAL_ALIASES } from './property-aliases';
 import { classText } from './class-value';
 import {
     PLACEHOLDER, COMMENT_PH_PREFIX, PH_REGEX, buildBindingPlan, nodeAt, type BindingPlan,
@@ -385,28 +386,6 @@ function bindAttribute(el: Element, key: string, value: TemplateValue): void {
 
 // ─── Property Binding (:attr) ──────────────────────────────────────
 
-// Map HTML attribute names to DOM property names where they differ
-const ATTR_TO_PROP: Record<string, string> = {
-    class: 'className',
-    for: 'htmlFor',
-    tabindex: 'tabIndex',
-    readonly: 'readOnly',
-    maxlength: 'maxLength',
-    cellspacing: 'cellSpacing',
-    cellpadding: 'cellPadding',
-    rowspan: 'rowSpan',
-    colspan: 'colSpan',
-    usemap: 'useMap',
-    frameborder: 'frameBorder',
-    contenteditable: 'contentEditable',
-    // The content properties. The parser lowers `:textContent` to `textcontent`, which no element has,
-    // so the binding wrote an attribute of that name — and so did a hydrated .pdx, which binds here —
-    // where the compiled render sets the element's content (#160; render-string.ts writes it too).
-    textcontent: 'textContent',
-    innertext: 'innerText',
-    innerhtml: 'innerHTML',
-};
-
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 /** What a reactive property binding has written before its first write: nothing, not `undefined`. */
@@ -515,8 +494,8 @@ function bindProperty(el: Element, prop: string, value: TemplateValue): void {
     // declare it and stringify an object into an attribute. A tag containing `-` is a custom
     // element by definition, and that fact does not depend on timing.
     // Convert kebab-case to camelCase for JS property access (compiler emits kebab for HTML safety)
-    const camel = ATTR_TO_PROP[prop] ?? kebabToCamel(prop);
     const isCustomElement = el.tagName.includes('-');
+    const camel = (isCustomElement && !GLOBAL_ALIASES.has(prop) ? undefined : ATTR_TO_PROP[prop]) ?? kebabToCamel(prop);
     // An SVG element keeps its state in attributes. Its DOM properties of the same names — `width`,
     // `x`, `href`, `className` — are read-only SVGAnimated* views, and `camel in el` is true for them,
     // so the property path would assign and throw "which has only a getter" in every browser.

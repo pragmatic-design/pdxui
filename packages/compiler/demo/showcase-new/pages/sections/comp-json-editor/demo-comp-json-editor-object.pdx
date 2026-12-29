@@ -2,7 +2,7 @@
   <section>
     <h2 class="pdx-txt-heading section-heading">Object with a nested list</h2>
     <p class="pdx-txt-small pdx-ink-muted">Edit the fields; the "Contacts" branch (a list of objects) opens a sub-modal. The live value is shown below.</p>
-    <pdx-json-editor :schema="schema" :value="value" @value-change="onChange"></pdx-json-editor>
+    <pdx-json-editor :schema="schema" ::value="value"></pdx-json-editor>
     <pre class="pdx-txt-small json-out">{{ output }}</pre>
 
   </section>
@@ -10,7 +10,7 @@
 
 <script>
 let value = $signal({ name: 'Acme', active: true, tags: ['vip', 'eu'], contacts: [{ label: 'Email', value: 'a@b.com' }] });
-let output = $signal('{\n  "name": "Acme",\n  "active": true,\n  "tags": ["vip", "eu"],\n  "contacts": [{ "label": "Email", "value": "a@b.com" }]\n}');
+const output = $derived(JSON.stringify(value, null, 2));
 
 const schema = {
   label: 'Config',
@@ -24,8 +24,6 @@ const schema = {
     ] },
   ],
 };
-
-function onChange(e) { output = JSON.stringify(e.detail.value, null, 2); }
 </script>
 
 <style scoped>

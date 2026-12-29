@@ -56,6 +56,8 @@ test('Category = Books from the keyboard: the value dialog is named, Apply filte
 
     await expect(dialog).toHaveCount(0);
     await expect(builder.locator('.pdx-fb-chip')).toHaveCount(1);
+    await expect(builder.locator('.pdx-fb-chip-label')).toBeFocused();
+    await page.keyboard.press('Tab');
     await expect(builder.locator('.pdx-fb-chip-remove')).toBeFocused();
     await expect(grid.locator('[role="row"]:has([role="gridcell"])')).toHaveCount(10);
 
@@ -82,9 +84,11 @@ test('a chip is edited from the keyboard: Books becomes Sports, and the grid fol
     await page.keyboard.press('Space');
     await dialog.getByRole('button', { name: 'Apply' }).focus();
     await page.keyboard.press('Enter');
+    await expect(builder.locator('.pdx-fb-chip-label')).toBeFocused();
+    await page.keyboard.press('Tab');
     await expect(builder.locator('.pdx-fb-chip-remove')).toBeFocused();
 
-    // Shift+Tab from the chip's ✕ reaches its label, a button named after the filter.
+    // Tab reaches removal explicitly. Shift+Tab returns to the editable label.
     await page.keyboard.press('Shift+Tab');
     const label = builder.getByRole('button', { name: /^Edit filter: Category/ });
     await expect(label).toBeFocused();
@@ -113,4 +117,88 @@ test('a chip is edited from the keyboard: Books becomes Sports, and the grid fol
     const texts = await categories.allTextContents();
     expect(texts.length).toBeGreaterThan(0);
     expect(new Set(texts)).toEqual(new Set(['Sports']));
+});
+
+for (const dir of ['ltr', 'rtl']) {
+    test(dir + ' filter dialogs stay usable at the bottom edge through a mobile rotation and paging', async ({ page }) => {
+        await page.setViewportSize({ width: 320, height: 480 });
+        await page.goto('/components/pdx-filter-builder', { waitUntil: 'networkidle' });
+        await page.evaluate(dir => {
+            const node = document.createElement('pdx-filter-builder');
+            node.id = 'edge-builder';
+            node.dir = dir;
+            node.style.cssText = 'position:fixed;bottom:10px;right:5px;width:135px;z-index:900';
+            Object.assign(node, { fields: [{
+                field: 'city', label: 'Office', type: 'enum',
+                optionsSource: async (_query: string, page: { more(): void; offset: number }) => {
+                    if (!page.offset) page.more();
+                    return page.offset ? [{ value: 7, label: 'Rome' }] : [{ value: 'n|y', label: 'York' }];
+                },
+            }] });
+            document.body.appendChild(node);
+        }, dir);
+        const picker = page.locator('#edge-builder');
+        const add = picker.locator('.pdx-fb-add-btn');
+        await add.press('Enter');
+        const visible = async () => {
+            const dialog = page.getByRole('dialog');
+            await expect(dialog).toBeVisible();
+            await expect.poll(() => dialog.evaluate(el => {
+                const b = el.getBoundingClientRect();
+                return b.top >= 0 && b.left >= 0 && b.bottom <= innerHeight && b.right <= innerWidth;
+            })).toBe(true);
+            await expect(dialog).toHaveCSS('direction', dir);
+        };
+        await visible();
+        await page.getByRole('button', { name: 'Office', exact: true }).press('Enter');
+        await visible();
+        await page.getByRole('checkbox', { name: 'York' }).check();
+        await page.setViewportSize({ width: 480, height: 320 });
+        await visible();
+        await page.getByRole('dialog').getByRole('button', { name: 'Next page' }).press('Enter');
+        const rome = page.getByRole('checkbox', { name: 'Rome' });
+        await expect(rome).toBeFocused();
+        await rome.press('Space');
+        await page.getByRole('button', { name: 'Apply', exact: true }).click();
+        await expect(picker.locator('.pdx-fb-chip-label')).toContainText('York, Rome');
+        await expect(picker).toHaveJSProperty('value', [{ field: 'city', operator: 'in', value: ['n|y', 7] }]);
+        await picker.locator('.pdx-fb-chip-label').press('Enter');
+        await visible();
+        await picker.evaluate(el => el.remove());
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+    });
+}
+
+test('split panels use the same filter descriptors as the grid and keep a disabled draft', async ({ page }) => {
+    await page.goto('/components/pdx-filter-builder', { waitUntil: 'networkidle' });
+    const panel = page.locator('.query-groups');
+    await panel.evaluate(s => s.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const preview = panel.locator('output');
+    await expect(preview).toHaveText('[]');
+    await panel.locator('.pdx-fb-add-btn').click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Category' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Category' });
+    // This panel shares the complete local field with the grid. The invoices case above covers paging.
+    await expect(dialog.getByRole('checkbox', { name: 'Books' })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Next page' })).toHaveCount(0);
+    await dialog.getByRole('checkbox', { name: 'Books' }).check();
+    await dialog.getByRole('button', { name: 'Apply' }).click();
+    const category = { field: 'category', operator: 'in', value: ['Books'] };
+    await expect(preview).toHaveText(JSON.stringify([category]));
+    const more = panel.getByRole('button', { name: 'Advanced rules' });
+    const grid = panel.getByRole('grid', { name: 'Matching products' });
+    const names = grid.locator('[role=gridcell][data-field=name]');
+    await expect(names).toHaveCount(5);
+    const expected = Array.from({ length: 50 }, (_, i) => i + 1)
+        .filter(i => i % 5 === 3 && (10 + i * 37 % 500 < 100 || i * 53 % 200 > 160)).map(i => 'Product ' + i);
+    for (let i = 0; i < 2; ++i) {
+        await more.click();
+        await expect(preview).toHaveText(JSON.stringify([category, { logic: 'or', filters: [
+            { field: 'price', operator: 'lt', value: 100 }, { field: 'stock', operator: 'gt', value: 160 },
+        ] }]));
+        await expect(names).toHaveText(expected);
+        await more.click();
+        await expect(preview).toHaveText(JSON.stringify([category]));
+        await expect(names).toHaveCount(5);
+    }
 });

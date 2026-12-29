@@ -8,10 +8,10 @@
  *        - for prop → attributo :for
  *        - size → the host's `size` axis (#627)
  *        - required, optional, disabled → states of the host, :state(required) and the others (#293);
- *          forms.css draws them as it draws .pdx-field-required on a native label
+ *          fields.css draws them as it draws .pdx-field-required on a native label
  *      + opzionali <span data-part="description"> e <span data-part="hint">.
  *      A component that is NOT interactive (it is a text <label>) → no keyboard.
- *  - CSS: packages/design/src/surfaces/forms.css
+ *  - CSS: packages/design/src/surfaces/fields.css
  *      .pdx-field-label → font-weight: medium; color: var(--pdx-color-text);
  *      .pdx-field-label-disabled → opacity: var(--pdx-opacity-disabled) (< 1); cursor: not-allowed;
  *      .pdx-field-required::after → content: ' *'; color: var(--pdx-color-danger);
@@ -53,7 +53,7 @@ export const label: ComponentManifest = {
         },
     ],
 
-    // ── Dim. 1: the mathematical contract (universal, derived from forms.css) ──
+    // ── Dim. 1: the mathematical contract (universal, derived from fields.css) ──
     contracts: {
         scenarios: {
             'label-variants': {

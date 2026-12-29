@@ -7,7 +7,7 @@
   "homepage": "https://pdxui.com",
   "bugs": { "url": "https://github.com/pragmatic-design/pdxui/issues" },
   "type": "module",
-  "description": "PDF viewing for PDX UI, over a pluggable engine (pdf.js first)",
+  "description": "PDF viewing, printable tables and searchable PDF export for PDX UI",
   "main": "dist/index.js",
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -20,6 +20,16 @@
       "development": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./export": {
+      "development": "./src/export.ts",
+      "types": "./dist/export.d.ts",
+      "import": "./dist/export.js"
+    },
+    "./chromium": {
+      "development": "./src/chromium.ts",
+      "types": "./dist/chromium.d.ts",
+      "import": "./dist/chromium.js"
     },
     "./pdfjs": {
       "development": "./src/pdfjs.ts",

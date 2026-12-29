@@ -1,0 +1,23 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Navigate 10,000 notes</h2>
+    <p class="pdx-txt-small pdx-ink-muted">The collection has 100,000 directed links. This example opens 3D on request and draws up to 160 notes and 420 links at once. Search for Memory 5432 to leave the current neighbourhood, change depth or switch to the list.</p>
+    @if (index) {
+      <pdx-knowledge-graph-3d view="scene" label="Spatial archive" :graph="index" focus-id="0" :depth="3" :height="480" />
+    } @else {
+      <pdx-button @click="index = createArchive()">Load 10,000 notes in 3D</pdx-button>
+    }
+  </section>
+</template>
+
+<script>
+import { createArchive } from './archive.pdx';
+import type { KnowledgeGraph } from '@pdxui/ui/knowledge-graph/model';
+
+let index = $signal<KnowledgeGraph | null>(null);
+</script>
+
+<style scoped>
+  section { display: grid; min-inline-size: 0; gap: var(--pdx-space-sm); }
+  h2, p { margin: 0; }
+</style>

@@ -43,6 +43,7 @@ export function drawBars(
     animProgress = 1,
     emph: Emphasis | null = null,
     ring = '',
+    histogram = false,
 ): void {
     const series = allSeries[seriesIndex];
     if (!series.data.length) return;
@@ -55,7 +56,7 @@ export function drawBars(
     const baseY = yScale.map(0);
     const catCount = series.data.length;
     const barWidth = barSlot(0, seriesIndex, totalSeries, area, catCount, stacked).width;
-    const radius = Math.min(3, barWidth / 4);
+    const radius = histogram ? 0 : Math.min(3, barWidth / 4);
 
     for (let i = 0; i < series.data.length; i++) {
         const p = series.data[i];
@@ -80,8 +81,8 @@ export function drawBars(
         yTop = yBottom + (yTop - yBottom) * animProgress;
 
         const slot = barSlot(cx, seriesIndex, totalSeries, area, catCount, stacked);
-        const x = slot.left;
-        const w = stacked ? slot.width : slot.width - 1;
+        const x = histogram ? cx - area.width / catCount / 2 : slot.left;
+        const w = histogram ? Math.max(1, area.width / catCount - 1) : stacked ? slot.width : slot.width - 1;
         const h = yBottom - yTop;
 
         if (Math.abs(h) > 0.5) {

@@ -2,6 +2,7 @@
 // CSS-first: container queries do the heavy lifting, JS for complex cases.
 // Used by: Grid→Card, Table→stacked, Nav→hamburger, any adaptive component.
 
+import { observeContainer } from './observe-container';
 import { signal, computed } from '../reactivity/signal';
 import type { ReadonlySignal, Dispose } from '../utils/types';
 
@@ -63,48 +64,10 @@ export function useContainerSize(
     const isMedium = computed(() => _width() >= compactThreshold && _width() <= wideThreshold);
     const isWide = computed(() => _width() > wideThreshold);
 
-    let observer: ResizeObserver | null = null;
-    let currentEl: HTMLElement | null = null;
-    let retryTimer: ReturnType<typeof setTimeout> | null = null;
-
-    if (isBrowser) {
-        observer = new ResizeObserver((entries) => {
-            for (const entry of entries) {
-                const { width, height } = entry.contentRect;
-                _width.set(Math.round(width));
-                _height.set(Math.round(height));
-            }
-        });
-
-        // Observe via effect-like pattern: re-observe when el changes
-        const checkEl = () => {
-            if (!observer) return; // already disposed
-            const target = el();
-            if (target !== currentEl) {
-                if (currentEl) observer.unobserve(currentEl);
-                currentEl = target;
-                if (target) {
-                    observer.observe(target);
-                    // Initial measurement
-                    const rect = target.getBoundingClientRect();
-                    _width.set(Math.round(rect.width));
-                    _height.set(Math.round(rect.height));
-                }
-            }
-        };
-
-        // A one-shot (sync + 1 microtask) would die in silence if el()
-        // resolved later (a conditional render, a rAF): it retries with a backoff
-        // until the element appears, ~2s at most.
-        let tries = 0;
-        const retry = () => {
-            checkEl();
-            if (!currentEl && tries++ < 40) {
-                retryTimer = setTimeout(retry, 50);
-            }
-        };
-        retry();
-    }
+    const dispose = isBrowser ? observeContainer(el, (width, height) => {
+        _width.set(Math.round(width));
+        _height.set(Math.round(height));
+    }, target => target.getBoundingClientRect(), 'timer') : () => {};
 
     return {
         width: computed(() => _width()),
@@ -112,14 +75,7 @@ export function useContainerSize(
         isCompact,
         isMedium,
         isWide,
-        dispose: () => {
-            if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
-            if (observer) {
-                observer.disconnect();
-                observer = null;
-            }
-            currentEl = null;
-        },
+        dispose,
     };
 }
 

@@ -4,8 +4,8 @@
 // `permission` claim per value — which a JWT serializes as a string for one value and an array for
 // several, so both are read.
 
-import { describe, it, expect, afterEach } from 'vitest';
-import { createAuthStore, hasPermission, setPermissions } from '@pdxui/core';
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { createAuthStore, createPermissions, hasPermission, setPermissions } from '@pdxui/core';
 import { pragmaticAuth } from '../src/auth';
 
 /** An unsigned JWT carrying `claims`: the store decodes it and checks nothing else. */
@@ -42,6 +42,41 @@ describe('decodeUser reads the backend\'s claims', () => {
 });
 
 describe('the permissions follow the signed-in user', () => {
+    it('withdraws grants on expiry and restores them on renewal', () => {
+        vi.useFakeTimers();
+        const auth = pragmaticAuth();
+        const store = createAuthStore({ decodeUser: auth.decodeUser });
+        const stop = auth.syncPermissions(store);
+        try {
+            const read = hasPermission('booking.read');
+            const access = (seconds: number) => jwt({ sub: 'one', exp: Date.now() / 1000 + seconds, permission: 'booking.*' });
+            store.setTokens({ access: access(1) });
+            expect(read()).toBe(true);
+            vi.advanceTimersByTime(1100);
+            expect(store.isAuthenticated()).toBe(false);
+            expect(read()).toBe(false);
+            store.setTokens({ access: access(2) });
+            expect(read()).toBe(true);
+        } finally {
+            stop();
+            vi.useRealTimers();
+        }
+    });
+
+    it('keeps grants local to an explicit request scope', () => {
+        const scope = createPermissions();
+        const auth = pragmaticAuth();
+        const store = createAuthStore({ decodeUser: auth.decodeUser });
+        const stop = auth.syncPermissions(store, scope);
+        try {
+            store.setTokens({ access: jwt({ sub: 'one', permission: 'booking.*' }) });
+            expect(hasPermission('booking.read')()).toBe(false);
+            expect(scope.hasPermission('booking.read')()).toBe(true);
+            store.clear();
+            expect(scope.hasPermission('booking.read')()).toBe(false);
+        } finally { stop(); }
+    });
+
     it('a wildcard grant reaches hasPermission, and signing out takes it away', () => {
         const auth = pragmaticAuth();
         const store = createAuthStore({ decodeUser: auth.decodeUser });

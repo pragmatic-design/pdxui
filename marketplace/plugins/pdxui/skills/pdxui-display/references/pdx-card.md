@@ -153,29 +153,34 @@ are checked against the manifest above._
 </div>
 ```
 
-**Interactive States** — Emits pdx-click. Tab + Enter works.
+**Choose a plan** — One workspace for personal projects.
 
 ```html
 <div class="demo-grid">
-  <pdx-card clickable>
+  <pdx-card clickable :selected="plan === 'Starter'" @pdx-click="plan = 'Starter'">
     <div class="pdx-card-body">
-      <h4 class="pdx-txt-subheading">Clickable</h4>
-      <p class="pdx-txt-small pdx-ink-muted">Emits pdx-click. Tab + Enter works.</p>
+      <h4 class="pdx-txt-subheading">Starter</h4>
+      <p class="pdx-txt-small pdx-ink-muted">One workspace for personal projects.</p>
     </div>
   </pdx-card>
-  <pdx-card selected>
+  <pdx-card clickable :selected="plan === 'Team'" @pdx-click="plan = 'Team'">
     <div class="pdx-card-body">
-      <h4 class="pdx-txt-subheading">Selected</h4>
-      <p class="pdx-txt-small pdx-ink-muted">Primary ring. For pricing/option selection.</p>
+      <h4 class="pdx-txt-subheading">Team</h4>
+      <p class="pdx-txt-small pdx-ink-muted">Shared projects and team permissions.</p>
     </div>
   </pdx-card>
-  <pdx-card disabled>
+  <pdx-card clickable disabled>
     <div class="pdx-card-body">
-      <h4 class="pdx-txt-subheading">Disabled</h4>
-      <p class="pdx-txt-small pdx-ink-muted">Faded, non-interactive.</p>
+      <h4 class="pdx-txt-subheading">Enterprise</h4>
+      <p class="pdx-txt-small pdx-ink-muted">Unavailable in your region.</p>
     </div>
   </pdx-card>
 </div>
+<output class="pdx-txt-small">Selected plan: {{ plan }}</output>
+```
+
+```js
+let plan = $signal('Team');
 ```
 
 **Loading Skeleton** — Set `loading` prop — content replaced with animated skeleton placeholders.

@@ -7,7 +7,7 @@ parent: api
 
 # Reactivity API
 
-Signals, computed values, effects, stores, watchers, signal operators, events and observers as signals, resources, queries, mutations and the cache. 73 exports, from `@pdxui/core`.
+Signals, computed values, effects, stores, watchers, signal operators, events and observers as signals, resources, queries, mutations and the cache. 75 exports, from `@pdxui/core`.
 
 Part of the [API reference](/docs/api), generated from the source by `packages/site/scripts/gen-api.mjs`.
 
@@ -38,6 +38,18 @@ class ActionDisabledError
 
 The rejection of a call whose `enabled()` was false when its turn came: it did not run.
 
+## `assistantStream`
+
+```ts
+import { assistantStream } from '@pdxui/core';
+
+function assistantStream<T = never>(request: string | AssistantRequest, options: AssistantStreamOptions<T> = {}): AssistantProvider<T>
+```
+
+Adapt a streaming endpoint for createAssistant. A URL receives a JSON POST with { prompt }.
+Text completes at EOF. Event streams require a final data: [DONE] message, so a dropped
+connection cannot publish a pending command. Each reader belongs to one send.
+
 ## `batch`
 
 ```ts
@@ -60,7 +72,7 @@ Nested calls flush once, at the outermost exit.
 ```ts
 import { batchHandler } from '@pdxui/core';
 
-function batchHandler(handler: (...args: A) => R): (...args: A) => R
+function batchHandler<A extends unknown[], R>(handler: (...args: A) => R): (...args: A) => R
 ```
 
 `handler`, run inside `batch()` on every call: what a compiled template does with each of its
@@ -73,7 +85,7 @@ promise of an async handler, which is batched up to its first `await`.
 ```ts
 import { catchError } from '@pdxui/core';
 
-function catchError(handler: (error: unknown) => T): SignalOperator<T, T>
+function catchError<T>(handler: (error: unknown) => T): SignalOperator<T, T>
 ```
 
 Catch errors in the pipeline and recover with a fallback value.
@@ -94,7 +106,7 @@ registry and left every effect running, one more set per test (#1458).
 ```ts
 import { collectDisposers } from '@pdxui/core';
 
-function collectDisposers(fn: () => T): [T, Dispose]
+function collectDisposers<T>(fn: () => T): [T, Dispose]
 ```
 
 Run `fn` while collecting every effect/disposer created within it; return the
@@ -107,7 +119,7 @@ whose own cleanups dispose their inner scopes recursively.
 ```ts
 import { computed } from '@pdxui/core';
 
-function computed(fn: () => T, options?: ComputedOptions<T>): ReadonlySignal<T>
+function computed<T>(fn: () => T, options?: ComputedOptions<T>): ReadonlySignal<T>
 ```
 
 Derived signal — lazy recomputation with dirty flag + optional equality.
@@ -121,7 +133,7 @@ before it runs, and runs only if this computed — recomputed then — gives ano
 ```ts
 import { concatSignal } from '@pdxui/core';
 
-function concatSignal(source: () => S, fetcher: (value: S, signal: AbortSignal) => Promise<T>): AsyncSignal<T>
+function concatSignal<S, T>(source: () => S, fetcher: (value: S, signal: AbortSignal) => Promise<T>): AsyncSignal<T>
 ```
 
 Queue async operations — each waits for the previous to complete.
@@ -132,6 +144,18 @@ Usage:
     () => saveTriggered(),
     (data) => fetch('/api/save', { method: 'POST', body: JSON.stringify(data) })
   );
+
+## `createAssistant`
+
+```ts
+import { createAssistant } from '@pdxui/core';
+
+function createAssistant<T = never>(provider: AssistantProvider<T>): Assistant<T>
+```
+
+Own a single streamed reply. A newer prompt cancels the previous one. Only the last
+proposal of a completed reply is available for confirmation. Validate provider data
+in your adapter and authorize writes on the server. No transcript is persisted.
 
 ## `createCache`
 
@@ -156,7 +180,7 @@ isolate a subsystem, or in a test that must not share state with another.
 ```ts
 import { createGlobalStore } from '@pdxui/core';
 
-function createGlobalStore(id: string, setupFn: (store: StoreLifecycle) => T, options?: GlobalStoreOptions): T
+function createGlobalStore<T>(id: string, setupFn: (store: StoreLifecycle) => T, options?: GlobalStoreOptions): T
 ```
 
 Create or retrieve a singleton global store.
@@ -177,7 +201,7 @@ as the first component that asked for it, and is disposed with the store.
 ```ts
 import { debounce } from '@pdxui/core';
 
-function debounce(ms: number): SignalOperator<T, T>
+function debounce<T>(ms: number): SignalOperator<T, T>
 ```
 
 Debounce operator for pipe().
@@ -187,7 +211,7 @@ Debounce operator for pipe().
 ```ts
 import { debounced } from '@pdxui/core';
 
-function debounced(source: () => T, ms: number): ReadonlySignal<T> & { dispose: Dispose }
+function debounced<T>(source: () => T, ms: number): ReadonlySignal<T> & { dispose: Dispose }
 ```
 
 Create a debounced signal — value updates only after `ms` milliseconds of silence.
@@ -214,7 +238,7 @@ next `createGlobalStore(id, …)` creates it anew. Whether there was a store to 
 ```ts
 import { distinct } from '@pdxui/core';
 
-function distinct(source: () => T, equals?: (a: T, b: T) => boolean): DisposableSignal<T>
+function distinct<T>(source: () => T, equals?: (a: T, b: T) => boolean): DisposableSignal<T>
 ```
 
 Skip emissions when value hasn't changed.
@@ -228,7 +252,7 @@ Usage:
 ```ts
 import { distinctOp } from '@pdxui/core';
 
-function distinct(equals?: (a: T, b: T) => boolean): SignalOperator<T, T>
+function distinct<T>(equals?: (a: T, b: T) => boolean): SignalOperator<T, T>
 ```
 
 Skip duplicate values using equality check.
@@ -270,7 +294,7 @@ Enable dev mode guardrails (signal read outside tracking, write in computed).
 ```ts
 import { exhaustSignal } from '@pdxui/core';
 
-function exhaustSignal(source: () => S, fetcher: (value: S, signal: AbortSignal) => Promise<T>): AsyncSignal<T>
+function exhaustSignal<S, T>(source: () => S, fetcher: (value: S, signal: AbortSignal) => Promise<T>): AsyncSignal<T>
 ```
 
 Ignore new triggers while the current operation is still running.
@@ -287,7 +311,7 @@ Usage:
 ```ts
 import { filter } from '@pdxui/core';
 
-function filter(predicate: (value: T) => boolean): SignalOperator<T, T>
+function filter<T>(predicate: (value: T) => boolean): SignalOperator<T, T>
 ```
 
 Filter operator for pipe(). Keeps last valid value when predicate fails.
@@ -297,7 +321,7 @@ Filter operator for pipe(). Keeps last valid value when predicate fails.
 ```ts
 import { fromCallback } from '@pdxui/core';
 
-function fromCallback(setup: (setter: (value: T) => void) => Dispose | void, initialValue?: T): ReadonlySignal<T | undefined> & { dispose: Dispose }
+function fromCallback<T>(setup: (setter: (value: T) => void) => Dispose | void, initialValue?: T): ReadonlySignal<T | undefined> & { dispose: Dispose }
 ```
 
 Convert a callback-based API into a signal.
@@ -314,7 +338,7 @@ Usage:
 ```ts
 import { fromEvent } from '@pdxui/core';
 
-function fromEvent(target: EventTarget | (() => EventTarget | null), eventName: string, options?: FromEventOptions<T> | ((event: Event) => T)): DisposableSignal<T>
+function fromEvent<T = Event>(target: EventTarget | (() => EventTarget | null), eventName: string, options?: FromEventOptions<T> | ((event: Event) => T)): DisposableSignal<T>
 ```
 
 Create a signal that updates on every DOM event.
@@ -331,7 +355,7 @@ Usage:
 ```ts
 import { fromEvents } from '@pdxui/core';
 
-function fromEvents(target: EventTarget | (() => EventTarget | null), eventNames: string[], options?: FromEventOptions<T>): DisposableSignal<T>
+function fromEvents<T = Event>(target: EventTarget | (() => EventTarget | null), eventNames: string[], options?: FromEventOptions<T>): DisposableSignal<T>
 ```
 
 Listen to multiple events on the same target, merged into one signal. The target is the element or,
@@ -377,7 +401,7 @@ Usage:
 ```ts
 import { fromPromise } from '@pdxui/core';
 
-function fromPromise(promise: Promise<T>, initialValue?: T): PromiseSignal<T>
+function fromPromise<T>(promise: Promise<T>, initialValue?: T): PromiseSignal<T>
 ```
 
 Convert a Promise into a reactive signal that speaks the async vocabulary.
@@ -409,7 +433,7 @@ Usage:
 ```ts
 import { fromTC39Computed } from '@pdxui/core';
 
-function fromTC39Computed(tc39: TC39Computed<T>): ReadonlySignal<T>
+function fromTC39Computed<T>(tc39: TC39Computed<T>): ReadonlySignal<T>
 ```
 
 Create a Pragmatic computed from a TC39-compatible Computed signal.
@@ -419,7 +443,7 @@ Create a Pragmatic computed from a TC39-compatible Computed signal.
 ```ts
 import { fromTC39State } from '@pdxui/core';
 
-function fromTC39State(tc39: TC39State<T>): Signal<T>
+function fromTC39State<T>(tc39: TC39State<T>): Signal<T>
 ```
 
 Create a Pragmatic signal from a TC39-compatible State signal.
@@ -445,7 +469,7 @@ change the next test's behaviour — see {@link setDefaultCache}.
 ```ts
 import { getStore } from '@pdxui/core';
 
-function getStore(id: string): T | undefined
+function getStore<T = unknown>(id: string): T | undefined
 ```
 
 Get a registered store by ID (for DevTools/testing).
@@ -455,7 +479,7 @@ Get a registered store by ID (for DevTools/testing).
 ```ts
 import { httpResource } from '@pdxui/core';
 
-function httpResource(url: string | (() => string), options?: HttpResourceOptions<T>): Resource<T>
+function httpResource<T>(url: string | (() => string), options?: HttpResourceOptions<T>): Resource<T>
 ```
 
 Reactive HTTP data resource — fetches data from a URL with auto-refetch on param changes.
@@ -502,7 +526,8 @@ Anywhere else, {@link invalidate} with tags refetches what changed instead of ev
 ```ts
 import { linkedSignal } from '@pdxui/core';
 
-function linkedSignal(optionsOrFn: LinkedSignalOptions<S, T> | (() => T)): Signal<T>
+function linkedSignal<S, T>(options: LinkedSignalOptions<S, T>): Signal<T>
+function linkedSignal<T>(computation: () => T): Signal<T>
 ```
 
 Create a writable derived signal.
@@ -513,7 +538,7 @@ Create a writable derived signal.
 ```ts
 import { map } from '@pdxui/core';
 
-function map(fn: (value: In) => Out): SignalOperator<In, Out>
+function map<In, Out>(fn: (value: In) => Out): SignalOperator<In, Out>
 ```
 
 Map operator for pipe(). Transforms each value.
@@ -523,7 +548,7 @@ Map operator for pipe(). Transforms each value.
 ```ts
 import { merged } from '@pdxui/core';
 
-function merged(...sources: T): ReadonlySignal<{ [K in keyof T]: ReturnType<T[K]> }>
+function merged<T extends readonly (() => unknown)[]>(...sources: T): ReadonlySignal<{ [K in keyof T]: ReturnType<T[K]> }>
 ```
 
 Combine multiple signal sources into one — re-emits whenever ANY source changes.
@@ -539,7 +564,7 @@ Usage:
 ```ts
 import { mutation } from '@pdxui/core';
 
-function mutation(options: MutationOptions<TData, TInput>): Mutation<TData, TInput>
+function mutation<TData, TInput = void>(options: MutationOptions<TData, TInput>): Mutation<TData, TInput>
 ```
 
 A write as reactive state: `execute(input)` plus the `pending`, `data` and `error` a form needs to
@@ -582,7 +607,7 @@ a collectDisposers() scope.
 ```ts
 import { pairwise } from '@pdxui/core';
 
-function pairwise(source: () => T): DisposableSignal<[T, T]>
+function pairwise<T>(source: () => T): DisposableSignal<[T, T]>
 ```
 
 Emit pairs of [previous, current] values.
@@ -599,7 +624,12 @@ Usage:
 ```ts
 import { pipe } from '@pdxui/core';
 
-function pipe(source: () => unknown, ...operators: SignalOperator<unknown, unknown>[]): DisposableSignal<unknown>
+function pipe<A>(source: () => A): ReadonlySignal<A>
+function pipe<A, B>(source: () => A, op1: SignalOperator<A, B>): DisposableSignal<B>
+function pipe<A, B, C>(source: () => A, op1: SignalOperator<A, B>, op2: SignalOperator<B, C>): DisposableSignal<C>
+function pipe<A, B, C, D>(source: () => A, op1: SignalOperator<A, B>, op2: SignalOperator<B, C>, op3: SignalOperator<C, D>): DisposableSignal<D>
+function pipe<A, B, C, D, E>(source: () => A, op1: SignalOperator<A, B>, op2: SignalOperator<B, C>, op3: SignalOperator<C, D>, op4: SignalOperator<D, E>): DisposableSignal<E>
+function pipe<A, B, C, D, E, F>(source: () => A, op1: SignalOperator<A, B>, op2: SignalOperator<B, C>, op3: SignalOperator<C, D>, op4: SignalOperator<D, E>, op5: SignalOperator<E, F>): DisposableSignal<F>
 ```
 
 Compose signal operators into a pipeline.
@@ -627,7 +657,7 @@ Pop the top error handler.
 ```ts
 import { previous } from '@pdxui/core';
 
-function previous(source: () => T): DisposableSignal<T | undefined>
+function previous<T>(source: () => T): DisposableSignal<T | undefined>
 ```
 
 Track the previous value of a signal.
@@ -651,7 +681,7 @@ Push an error handler onto the stack. Effects that throw propagate to this handl
 ```ts
 import { ref } from '@pdxui/core';
 
-function ref(): Signal<T | null>
+function ref<T = HTMLElement>(): Signal<T | null>
 ```
 
 A signal for a DOM element, starting as `null`.
@@ -665,7 +695,7 @@ PDX renders into the light DOM, so ids are neither unique nor available when `on
 ```ts
 import { resource } from '@pdxui/core';
 
-function resource(fetcher: ResourceFetcher<T>, options?: ResourceOptions<T>): Resource<T>
+function resource<T>(fetcher: ResourceFetcher<T>, options?: ResourceOptions<T>): Resource<T>
 ```
 
 An async value as reactive state: `data`, `error`, `state`, `pending` and `stale` you read like
@@ -691,7 +721,7 @@ In a `.pdx` file `@fetch users: 'GET /api/users'` compiles to this.
 ```ts
 import { resourceWhen } from '@pdxui/core';
 
-function resourceWhen(res: Resource<T>, handlers: ResourceHandlers<T>): DocumentFragment
+function resourceWhen<T>(res: Resource<T>, handlers: ResourceHandlers<T>): DocumentFragment
 ```
 
 Render one branch per resource state, and swap it when the state changes.
@@ -742,7 +772,7 @@ This function is for Tier 3 cases requiring custom easing curves.
 ```ts
 import { retrySignal } from '@pdxui/core';
 
-function retrySignal(fetcher: (signal: AbortSignal) => Promise<T>, options?: RetryOptions): AsyncSignal<T> & { retry: () => void }
+function retrySignal<T>(fetcher: (signal: AbortSignal) => Promise<T>, options?: RetryOptions): AsyncSignal<T> & { retry: () => void }
 ```
 
 Retry a failing async operation with configurable backoff.
@@ -758,7 +788,7 @@ Usage:
 ```ts
 import { sample } from '@pdxui/core';
 
-function sample(source: () => T, notifier: () => unknown): DisposableSignal<T>
+function sample<T>(source: () => T, notifier: () => unknown): DisposableSignal<T>
 ```
 
 Sample the source signal only when the notifier changes.
@@ -776,7 +806,7 @@ The usage above is the case it breaks — form data changes on every keystroke.
 ```ts
 import { scan } from '@pdxui/core';
 
-function scan(source: () => T, reducer: (acc: R, value: T) => R, initialValue: R): DisposableSignal<R>
+function scan<T, R>(source: () => T, reducer: (acc: R, value: T) => R, initialValue: R): DisposableSignal<R>
 ```
 
 Accumulate values over time (like Array.reduce but reactive).
@@ -790,7 +820,7 @@ Usage:
 ```ts
 import { selector } from '@pdxui/core';
 
-function selector(source: () => T): Selector<T>
+function selector<T>(source: () => T): Selector<T>
 ```
 
 A selector over `source`, compared with `Object.is`.
@@ -813,7 +843,7 @@ holding the previous cache keeps it, so call this before creating resources, not
 ```ts
 import { shallowStore } from '@pdxui/core';
 
-function shallowStore(initial: T): T
+function shallowStore<T extends object>(initial: T): T
 ```
 
 Create a SHALLOW reactive proxy — only top-level property changes are tracked.
@@ -832,7 +862,9 @@ Usage:
 ```ts
 import { signal } from '@pdxui/core';
 
-function signal(initial: T, options?: SignalOptions<T>): Signal<T> | HistorySignal<T>
+function signal<T>(initial: T): Signal<T>
+function signal<T>(initial: T, options: SignalOptions<T> & { history: true }): HistorySignal<T>
+function signal<T>(initial: T, options: SignalOptions<T>): Signal<T>
 ```
 
 A value that tells its readers when it changes. The unit everything reactive in PDX is built from.
@@ -860,7 +892,7 @@ on a page where such a value round-trips that is a loop with nothing to stop it.
 ```ts
 import { skip } from '@pdxui/core';
 
-function skip(count: number): SignalOperator<T, T>
+function skip<T>(count: number): SignalOperator<T, T>
 ```
 
 Skip the first N changes after initial value.
@@ -870,7 +902,7 @@ Skip the first N changes after initial value.
 ```ts
 import { skipUntil } from '@pdxui/core';
 
-function skipUntil(source: () => T, gate: () => unknown): DisposableSignal<T>
+function skipUntil<T>(source: () => T, gate: () => unknown): DisposableSignal<T>
 ```
 
 Ignore source emissions until the gate signal becomes truthy.
@@ -883,7 +915,7 @@ Usage:
 ```ts
 import { store } from '@pdxui/core';
 
-function store(initial: T): T
+function store<T extends object>(initial: T): T
 ```
 
 Create a deep reactive proxy around an object.
@@ -897,7 +929,7 @@ Direct property mutations trigger fine-grained signal updates.
 ```ts
 import { switchSignal } from '@pdxui/core';
 
-function switchSignal(source: () => S, fetcher: (value: S, signal: AbortSignal) => Promise<T>): AsyncSignal<T>
+function switchSignal<S, T>(source: () => S, fetcher: (value: S, signal: AbortSignal) => Promise<T>): AsyncSignal<T>
 ```
 
 Cancel the previous async operation when the source changes.
@@ -918,7 +950,7 @@ Usage:
 ```ts
 import { take } from '@pdxui/core';
 
-function take(count: number): SignalOperator<T, T>
+function take<T>(count: number): SignalOperator<T, T>
 ```
 
 Take only the first N emissions (changes), then freeze. Initial value doesn't count.
@@ -928,7 +960,7 @@ Take only the first N emissions (changes), then freeze. Initial value doesn't co
 ```ts
 import { takeUntil } from '@pdxui/core';
 
-function takeUntil(source: () => T, stopper: () => unknown): DisposableSignal<T>
+function takeUntil<T>(source: () => T, stopper: () => unknown): DisposableSignal<T>
 ```
 
 Pass source emissions until the stopper becomes truthy, then freeze.
@@ -941,7 +973,7 @@ Usage:
 ```ts
 import { tap } from '@pdxui/core';
 
-function tap(fn: (value: T) => void): SignalOperator<T, T>
+function tap<T>(fn: (value: T) => void): SignalOperator<T, T>
 ```
 
 Debug: observe values flowing through the pipe without modifying them.
@@ -951,7 +983,7 @@ Debug: observe values flowing through the pipe without modifying them.
 ```ts
 import { throttle } from '@pdxui/core';
 
-function throttle(ms: number): SignalOperator<T, T>
+function throttle<T>(ms: number): SignalOperator<T, T>
 ```
 
 Throttle operator for pipe().
@@ -961,7 +993,7 @@ Throttle operator for pipe().
 ```ts
 import { throttled } from '@pdxui/core';
 
-function throttled(source: () => T, ms: number): ReadonlySignal<T> & { dispose: Dispose }
+function throttled<T>(source: () => T, ms: number): ReadonlySignal<T> & { dispose: Dispose }
 ```
 
 Create a throttled signal — value updates at most every `ms` milliseconds.
@@ -976,7 +1008,7 @@ Usage:
 ```ts
 import { toAsync } from '@pdxui/core';
 
-function toAsync(source: () => T): AsyncIterable<T> & { dispose: Dispose }
+function toAsync<T>(source: () => T): AsyncIterable<T> & { dispose: Dispose }
 ```
 
 Convert a signal source into an async iterable.
@@ -993,7 +1025,7 @@ Usage:
 ```ts
 import { toPromise } from '@pdxui/core';
 
-function toPromise(source: () => T, predicate?: (value: T) => boolean): Promise<T>
+function toPromise<T>(source: () => T, predicate?: (value: T) => boolean): Promise<T>
 ```
 
 Wait for a signal to match a condition, resolving as a Promise.
@@ -1009,7 +1041,7 @@ Usage:
 ```ts
 import { toTC39Computed } from '@pdxui/core';
 
-function toTC39Computed(comp: ReadonlySignal<T>): TC39Computed<T>
+function toTC39Computed<T>(comp: ReadonlySignal<T>): TC39Computed<T>
 ```
 
 Wrap a Pragmatic computed as a TC39-compatible Computed signal.
@@ -1019,7 +1051,7 @@ Wrap a Pragmatic computed as a TC39-compatible Computed signal.
 ```ts
 import { toTC39State } from '@pdxui/core';
 
-function toTC39State(sig: Signal<T>): TC39State<T>
+function toTC39State<T>(sig: Signal<T>): TC39State<T>
 ```
 
 Wrap a Pragmatic signal as a TC39-compatible State signal.
@@ -1035,7 +1067,7 @@ Usage:
 ```ts
 import { untracked } from '@pdxui/core';
 
-function untracked(fn: () => T): T
+function untracked<T>(fn: () => T): T
 ```
 
 Read signals without tracking dependencies.
@@ -1052,7 +1084,7 @@ Usage:
 ```ts
 import { useQuery } from '@pdxui/core';
 
-function useQuery(queryFn: ResourceFetcher<T>, options?: UseQueryOptions<T>): QueryResult<T>
+function useQuery<T>(queryFn: ResourceFetcher<T>, options?: UseQueryOptions<T>): QueryResult<T>
 ```
 
 Declarative data fetching with caching, retry, and auto-refetch.
@@ -1079,7 +1111,8 @@ client; reach for `useQuery` when the fetcher is your own promise.
 ```ts
 import { watch } from '@pdxui/core';
 
-function watch(source: WatchSource<unknown> | WatchSource<unknown>[], callback: (newValue: unknown, oldValue: unknown) => void, options?: WatchOptions): Dispose
+function watch<T>(source: WatchSource<T>, callback: (newValue: T, oldValue: T) => void, options?: WatchOptions): Dispose
+function watch<T extends readonly unknown[]>(sources: { [K in keyof T]: WatchSource<T[K]> }, callback: (newValues: T, oldValues: T) => void, options?: WatchOptions): Dispose
 ```
 
 Watch a single reactive source and call back on changes.

@@ -47,16 +47,13 @@ export function splashReady(condition: PromiseLike<unknown>): void {
 function maybeLeave(): void {
     if (leaving || !loaded || pending.size > 0) return;
     leaving = true;
-    document.body?.removeAttribute('aria-busy');
     const el = splashElement();
     if (!el) return;
-    // `minDuration`, when the app declared one, is counted from the navigation's start.
-    const min = Number(el.dataset.minDuration) || 0;
-    const wait = Math.max(0, min - performance.now());
+    if (!('keepBusy' in el.dataset)) document.body.removeAttribute('aria-busy');
     // A hidden document (a tab opened in the background) runs no frame: the fade would never start,
     // and the splash would stay opaque over the page, taking every click. Nobody sees a fade there.
-    const go = () => document.hidden ? el.remove() : requestAnimationFrame(() => fadeOut(el));
-    if (wait > 0) setTimeout(go, wait); else go();
+    if (document.hidden) el.remove();
+    else requestAnimationFrame(() => fadeOut(el));
 }
 
 /** The longest of a computed `transition-duration` list, in ms: `0.2s`, `200ms`, `1e-05s, 0s`. */
@@ -72,17 +69,21 @@ function durationMs(value: string): number {
 /** The fade, or at once when there is no transition to wait for. */
 function fadeOut(el: HTMLElement): void {
     el.classList.add(SPLASH_LEAVING_CLASS);
-    // No transition to wait for: none declared, or a token one. The design system's reduced-motion
-    // rule sets every duration to 0.01ms !important rather than to 0 (adaptive.css), and with the
-    // property `none` there is no `transitionend` to wait for at all.
+    // Zero duration and sub-millisecond transitions (including older design
+    // sheets under reduced motion) need no wait for transitionend.
     const cs = getComputedStyle(el);
     const duration = durationMs(cs.transitionDuration);
     if (cs.transitionProperty === 'none' || duration < 1) { el.remove(); return; }
-    el.addEventListener('transitionend', () => el.remove(), { once: true });
+    const finish = (event?: Event) => {
+        if (event && event.target !== el) return;
+        clearTimeout(timer);
+        el.removeEventListener('transitionend', finish);
+        el.remove();
+    };
+    el.addEventListener('transitionend', finish);
     // And on a timeout beside it, as the router's outlet does: a `transitionend` that never comes — the
     // tab hidden mid-fade, a transition cancelled by a style change — must not leave the splash up.
-    // `remove()` on a removed element does nothing.
-    setTimeout(() => el.remove(), duration + 100);
+    const timer = setTimeout(finish, duration + 100);
 }
 
 let started = false;
@@ -101,9 +102,19 @@ let started = false;
 export function startSplash(): void {
     if (started || typeof document === 'undefined') return;
     started = true;
-    const onLoad = () => { loaded = true; maybeLeave(); };
-    // Already parsed — a module evaluated late: a task, not a microtask, so the code that imported
-    // this module has handed its conditions over before the splash decides it has none.
-    if (document.readyState !== 'loading') setTimeout(onLoad, 0);
-    else document.addEventListener('DOMContentLoaded', onLoad, { once: true });
+    const ready = () => { loaded = true; maybeLeave(); };
+    const onLoad = () => {
+        // Count from navigation start, keeping the gate open to work registered during this interval.
+        const min = Number(splashElement()?.dataset.minDuration);
+        const wait = min - performance.now();
+        if (wait > 0 && !document.hidden) setTimeout(ready, wait);
+        else ready();
+    };
+    // Interactive spans both sides of DOMContentLoaded. A later module may still be downloading,
+    // or an unrelated image may be holding up load after all modules have already run.
+    const state = document.readyState;
+    if (state === 'loading' || (state === 'interactive' &&
+        !(performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.domContentLoadedEventStart)) {
+        document.addEventListener('DOMContentLoaded', onLoad, { once: true });
+    } else setTimeout(onLoad, 0);
 }

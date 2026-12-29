@@ -2,11 +2,11 @@
   <section>
     <h2 class="pdx-txt-heading section-heading">Browse and change</h2>
     <p class="pdx-txt-small pdx-ink-muted">
-      A team's shared files, held by the in-memory provider. Open a folder from the tree, or double-click it,
-      Backspace to go up; F2 renames, Delete asks first. Drag files onto a folder, in the list or in the
-      tree, to move them. "Archive" is read-only: the provider says so in its permissions, and the toolbar
-      turns its actions off and the folder takes no drop. Upload sends through the same provider. A pane
-      previews the file selected: Brand/mark.svg as a picture, a PDF with a way to open it.
+      Open Brand and select mark.svg, or select meeting-notes.txt and press Preview.
+      Payroll is listed for reference but its contents are restricted. Archive allows reading only.
+      Upload a PDF to open it in a new tab, or a short audio or video file to preview it on demand.
+      Files stay in memory until you leave the page. Double-click to open, Backspace to go up,
+      F2 to rename, Delete to ask for confirmation. Drag onto a folder to move files.
     </p>
     <pdx-file-manager show-preview :provider="provider" ::path="path" ::selected="selected" @pdx-open="onOpen($event)"></pdx-file-manager>
     <div class="demo-row">
@@ -27,18 +27,17 @@ const MARK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80"><rect
 const provider = createMemoryFileProvider({
   entries: [
     { path: '/Contracts/' },
-    { path: '/Contracts/acme-2026.pdf', content: 'pdf', mime: 'application/pdf' },
-    { path: '/Contracts/globex-renewal.pdf', content: 'pdf', mime: 'application/pdf' },
+    { path: '/Contracts/acme-2026.txt', content: 'Approved for review', mime: 'text/plain' },
+    { path: '/Contracts/globex-renewal.txt', content: 'Approved for review', mime: 'text/plain' },
     { path: '/Invoices/' },
-    { path: '/Invoices/INV-2041.pdf', content: 'pdf', mime: 'application/pdf' },
-    { path: '/Invoices/INV-2042.pdf', content: 'pdf', mime: 'application/pdf' },
+    { path: '/Invoices/INV-2041.txt', content: 'Approved for review', mime: 'text/plain' },
+    { path: '/Invoices/INV-2042.txt', content: 'Approved for review', mime: 'text/plain' },
     { path: '/Brand/' },
-    { path: '/Brand/logo.png', content: 'png', mime: 'image/png' },
     { path: '/Brand/mark.svg', content: MARK, mime: 'image/svg+xml' },
     { path: '/Brand/palette.txt', content: 'primary: #2051d8', mime: 'text/plain' },
     { path: '/Archive/', permissions: locked },
-    { path: '/Archive/2024-report.pdf', content: 'pdf', mime: 'application/pdf', permissions: locked },
-    { path: '/budget.xlsx', content: 'xlsx', mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
+    { path: '/Archive/2024-report.txt', content: 'Approved for review', mime: 'text/plain', permissions: locked },
+    { path: '/payroll.txt', mime: 'text/plain', permissions: { ...locked, read: false } },
     { path: '/meeting-notes.txt', content: 'Thursday: move the launch', mime: 'text/plain' },
   ],
 });

@@ -31,6 +31,21 @@ function mount(keys: string[], transitions: Record<string, unknown>) {
 
 const end = (el: HTMLElement | null) => el?.dispatchEvent(new Event('transitionend'));
 
+it('removed rows cannot receive actions while awaiting an exit, including a deferred exit', () => {
+    for (const mode of ['simultaneous', 'in-out']) {
+        const { items, li, ul } = mount(['a', 'b'], { enter: 'fade', exit: 'fade', mode });
+        const old = li('a')!;
+        items.set(['b', 'c']);
+        expect(old.parentNode).toBe(ul);
+        expect(old.hasAttribute('inert')).toBe(true);
+        items.set(['a', 'b', 'c']);
+        const active = ul.querySelectorAll('li:not([inert])');
+        expect([...active].map(node => node.getAttribute('data-k'))).toEqual(['a', 'b', 'c']);
+        expect(active[0]).not.toBe(old);
+        for (const node of ul.querySelectorAll('li')) end(node);
+    }
+});
+
 describe('a list with @stagger', () => {
     it('delays the enter of the n-th inserted row by n × stagger, and clears it after', async () => {
         const { items, li } = mount([], { enter: 'fade', stagger: 50 });

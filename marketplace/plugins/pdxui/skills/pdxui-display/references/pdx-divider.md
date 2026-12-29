@@ -72,16 +72,24 @@ are checked against the manifest above._
 </div>
 ```
 
-**Composition**
+**Two ways to join** — A labelled divider separates a form from an alternative action. Try a sample code or preview as a guest.
 
 ```html
-<div class="comp-card sign-in">
-  <h3 class="pdx-txt-subheading">Sign In</h3>
-  <pdx-form-field label="Email"><pdx-input type="email" placeholder="you@example.com" autocomplete="email"></pdx-input></pdx-form-field>
-  <pdx-form-field label="Password"><pdx-input type="password" autocomplete="current-password"></pdx-input></pdx-form-field>
-  <pdx-button variant="primary" full>Sign in</pdx-button>
+<div class="comp-card">
+  <form @submit.prevent="join">
+    <label>Invitation code <input type="text" name="code" placeholder="TEAMS" required pattern="[A-Za-z0-9]+" maxlength="16"></label>
+    <button type="submit" class="pdx-primary">Join project</button>
+  </form>
   <pdx-divider label="OR"></pdx-divider>
-  <pdx-button variant="outline" full>Continue with SSO</pdx-button>
+  <pdx-button variant="outline" full @click="result = 'Guest preview'">Preview as guest</pdx-button>
+  <output>{{ result }}</output>
 </div>
+```
+
+```js
+let result = $signal('');
+function join(event: SubmitEvent) {
+  result = 'Joined ' + new FormData(event.currentTarget as HTMLFormElement).get('code');
+}
 ```
 

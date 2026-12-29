@@ -17,8 +17,8 @@
 </template>
 
 <style scoped>
-  .comparison-table { margin-top: var(--pdx-space-md); }
-  .cmp-header, .cmp-row { display: grid; grid-template-columns: 160px 1fr 1fr; gap: var(--pdx-space-sm); padding: var(--pdx-space-xs) var(--pdx-space-sm); font-size: var(--pdx-text-sm); }
+  .comparison-table { margin-top: var(--pdx-space-md); overflow-x: auto; }
+  .cmp-header, .cmp-row { display: grid; grid-template-columns: minmax(7rem, 0.7fr) repeat(2, minmax(10rem, 1fr)); gap: var(--pdx-space-sm); padding: var(--pdx-space-xs) var(--pdx-space-sm); font-size: var(--pdx-text-sm); }
   .cmp-header { font-weight: var(--pdx-weight-semibold); border-bottom: 2px solid var(--pdx-color-border); color: var(--pdx-color-muted); font-size: var(--pdx-text-xs); text-transform: uppercase; }
   .cmp-row { border-bottom: 1px solid var(--pdx-color-border); }
 </style>

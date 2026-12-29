@@ -85,6 +85,10 @@ export const ATTR_TO_PROP: Record<string, string> = {
     innerhtml: 'innerHTML',
 };
 
+// Only aliases shared by every HTML element apply to a custom element. The
+// others belong to specific native elements (input.readOnly, label.htmlFor).
+export const GLOBAL_ALIASES = new Set(['class', 'tabindex', 'contenteditable', 'textcontent', 'innertext', 'innerhtml']);
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 function startsWithTableRow(body: TemplateNode[]): boolean {
@@ -132,7 +136,7 @@ function isAttributeBinding(prop: string, kind: ElementKind): boolean {
  * element, as core maps it), and a component's `item-height` is its `itemHeight` prop.
  */
 function propName(prop: string, kind: ElementKind): string {
-    const mapped = ATTR_TO_PROP[prop];
+    const mapped = !kind.custom || GLOBAL_ALIASES.has(prop) ? ATTR_TO_PROP[prop] : undefined;
     if (mapped) return mapped;
     return kind.custom ? prop.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase()) : prop;
 }
@@ -182,6 +186,10 @@ function conflictsWithRowCode(names: Iterable<string> | null | undefined): boole
 class InlineGen {
     /** The render's statements: the dynamic work. The static markup is in `tree`. */
     private lines: string[] = [];
+    // A native select can only apply its value once its options have been inserted
+    // and their bound values written. Keep the original line until the end tag so
+    // the static tree still records this element as a binding target.
+    private selectValue?: { depth: number; line: number };
     private idx: number;
     private readonly tree = new StaticTree();
     /** Where every block's builder and walk are declared, shared by the generators of one render. */
@@ -439,6 +447,11 @@ class InlineGen {
             }
             if (content[i + 1] === '/') {
                 const end = content.indexOf('>', i);
+                if (this.selectValue && this.selectValue.depth === this.tree.depth()) {
+                    const [binding] = this.lines.splice(this.selectValue.line, 1);
+                    this.lines.push(binding);
+                    this.selectValue = undefined;
+                }
                 if (this.tree.depth() > 0) { this.tree.close(); this.svgStack.pop(); this.tableStack.pop(); this.opaqueStack.pop(); this.hostStack.pop(); this.preserveStack.pop(); }
                 i = end === -1 ? content.length : end + 1;
             } else if (content[i + 1] === '!') {
@@ -566,6 +579,7 @@ class InlineGen {
         this.staticNames = new Set([...s.matchAll(/(?:^|\s)([A-Za-z][\w:-]*)(?=[\s=]|$)/g)].map(x => x[1].toLowerCase()));
         // Match: a `:style.x` binding. A `:style` beside one keeps its own effect, at its place.
         this.styleParts = /\s:style\./.test(s);
+        let shortcuts: Set<string> | undefined;
         let m;
         while ((m = re.exec(s)) !== null) {
             const n = m[1];
@@ -591,6 +605,10 @@ class InlineGen {
             // The statement this attribute becomes points at it.
             const origin = origins?.get(n);
             this.pending = origin == null ? '' : originMark(origin);
+            if (kind.tag === 'select' && !kind.svg && !this.ctx.ssr && !tag.endsWith('/>') && !this.tree.discarding()
+                && (n === ':value' || n === ':value.once' || n === '::value' || n.startsWith('::value.'))) {
+                this.selectValue = { depth: this.tree.depth(), line: this.lines.length };
+            }
             if (n.startsWith('::'))          this.twoWay(el, n.slice(2), val, kind);
             else if (n.startsWith(':class.')) this.classToggle(el, n.slice(7), val);
             else if (n.startsWith(':style.')) this.styleProp(el, n.slice(7), val);
@@ -600,7 +618,24 @@ class InlineGen {
             else if (n === ':class')          this.classBind(el, val, staticClassValue, preRewritten, toggled, kind);
             else if (n.startsWith(':'))       this.propBind(el, n.slice(1), val, kind, preRewritten);
             else if (gestureOf(n))            this.gestureBind(el, gestureOf(n)!, val, preRewritten);
-            else if (n.startsWith('@'))       this.eventBind(el, n.slice(1), val, preRewritten, kind.custom || this.opaque());
+            else if (n.startsWith('@')) {
+                // Compare only explicit keyboard filters on this tag. A handler can
+                // inspect other modifiers at runtime, so preserve both listeners.
+                if (!this.ctx.ssr && (n.startsWith('@keydown.') || n.startsWith('@keyup.'))) {
+                    const [event, ...mods] = n.split('.');
+                    if (mods.some(mod => Object.hasOwn(KEY_MAP, mod))) {
+                        const signature = event + '.' + mods.sort().join('.');
+                        shortcuts ??= new Set();
+                        if (shortcuts.has(signature)) this.ctx.warnings.push({
+                            code: 'PDX_DUP_SHORTCUT', severity: 'warn',
+                            message: 'Duplicate keyboard binding "' + n + '" on this element.',
+                            hint: 'Use one handler to decide which command runs for this key.',
+                        });
+                        shortcuts.add(signature);
+                    }
+                }
+                this.eventBind(el, n.slice(1), val, preRewritten, kind.custom || this.opaque());
+            }
             else if (n === 'class')           continue; // written first, above
             // A type argument of a generic component, `T="User"` (#490): it types the snippets in the
             // tag for the editor, and is no attribute of the element. A capital first letter is the
@@ -669,7 +704,8 @@ class InlineGen {
         // keeps its own, at its place: written last with the group, it would wipe that one.
         const name = this.boundName(prop, kind);
         const writesString = URL_BINDINGS.has(name.toLowerCase()) || (!kind.custom && name === 'style') || isAttributeBinding(name, kind);
-        const grouped = !(this.styleParts && !kind.custom && name === 'style')
+        const grouped = !(kind.tag === 'select' && name === 'value')
+            && !(this.styleParts && !kind.custom && name === 'style')
             && (writesString || (!preRewritten && isTextExpression(expr, this.ctx)));
         const helper = this.boundAttributeCall(el, name, value, kind, false, grouped);
         if (helper !== null) {
@@ -705,6 +741,14 @@ class InlineGen {
         return this.boundAttributeCall(el, prop, value, kind, true);
     }
 
+    /** Props and primitive signals already provide stable zero-argument
+     * readers. Keep method calls and expressions in the original closure. */
+    private bindingReader(value: string): string {
+        if (value.startsWith('ctx.') && value.endsWith('()')
+            && this.ctx.textNames.has(value.slice(4, -2))) return value.slice(0, -2);
+        return arrowOf(value);
+    }
+
     /**
      * The call to core's binding of an attribute or property (`bound-attribute.ts`), the same writes
      * `assign` spells out: the attribute, a property the element certainly has, the property asked for
@@ -720,7 +764,7 @@ class InlineGen {
     private boundAttributeCall(el: string, prop: string, value: string, kind: ElementKind, once = false, grouped = false): string | null {
         // Parenthesised when the value starts with `{`: `() => { a: 'x' }['a']` is a block (render-parity).
         // As a plain argument, `{ a: 'x' }['a']` is an expression already.
-        const getter = once ? value : arrowOf(value);
+        const getter = once ? value : this.bindingReader(value);
         const flag = once ? ', 1' : grouped ? `, ${GROUP}` : '';
         const attribute = isAttributeBinding(prop, kind);
         // A URL (#1346): sanitised, and a refused or null value removes the attribute. The property it
@@ -1100,7 +1144,7 @@ class InlineGen {
             const at = this.ctx.hydrate ? null : mountValue(node.expr, this.ctx);
             const none = at?.known && (at.value === '' || at.value === null || at.value === false);
             this.held.push(none && at.known ? (at.value === '' ? "''" : String(at.value)) : null);
-            this.out(`bindText(${t},${arrowOf(this.shared(expr))},${GROUP});`);
+            this.out(`bindText(${t},${this.bindingReader(this.shared(expr))},${GROUP});`);
             return;
         }
         this.imports.add('bindInterpolation');
@@ -1196,7 +1240,7 @@ class InlineGen {
         const els = node.elseBody ? `()=>{${this.sub(node.elseBody)}}` : 'null';
         const cf = this.v('cf');
         this.pending = templateMark(this.ctx, node.exprOffset);
-        this.out(`const ${cf}=whenBlock(${arrowOf(cond)},()=>{${then}},${els}${transition});`);
+        this.out(`const ${cf}=whenBlock(${this.bindingReader(cond)},()=>{${then}},${els}${transition});`);
         this.place(cf);
     }
 
@@ -1297,7 +1341,10 @@ class InlineGen {
                 body = body.replace(read, (match, name: string, offset: number) => {
                     if (executable[offset] !== 'c' || !invariants.has(name)) return match;
                     this.imports.add('computed');
-                    return `${this.hoist(name)}()`;
+                    // Only bindingReader emits a bare primitive reader. Other bare
+                    // references (e.g. a pipe transform) need the value as before.
+                    const reader = !match.endsWith('()') && this.ctx.textNames.has(name);
+                    return this.hoist(name) + (reader ? '' : '()');
                 });
             }
         }

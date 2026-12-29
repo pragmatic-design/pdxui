@@ -75,7 +75,7 @@ function serializeBody(body: unknown): { serialized: BodyInit | undefined; conte
 
 // ─── Base Fetcher (terminal handler) ──────────────────────────────
 
-function createBaseFetcher(config: HttpClientConfig): HttpHandler {
+export function createBaseFetcher(config: HttpClientConfig): HttpHandler {
     return async (request: HttpRequest): Promise<HttpResponse> => {
         const { serialized, contentType } = serializeBody(request.body);
 

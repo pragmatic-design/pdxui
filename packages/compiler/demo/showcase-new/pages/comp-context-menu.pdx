@@ -8,6 +8,8 @@
 
     <app-demo-comp-context-menu-right-click class="demo-section"></app-demo-comp-context-menu-right-click>
 
+    <app-demo-comp-context-menu-review class="demo-section"></app-demo-comp-context-menu-review>
+
     <app-demo-comp-context-menu-disabled-items class="demo-section"></app-demo-comp-context-menu-disabled-items>
 
     <section>
@@ -29,6 +31,7 @@
           <thead><tr><th>Prop</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
           <tbody>
             <tr><td><code>items</code></td><td>MenuItem[]</td><td>[]</td><td>Menu items (same format as pdx-menu)</td></tr>
+            <tr><td><code>layout</code></td><td>Function</td><td>null</td><td>Pass radialMenu for three to six short actions. The same items form a list near edges or when labels need room.</td></tr>
             <tr><td><code>disabled</code></td><td>Boolean</td><td>false</td><td>Prevent menu from opening</td></tr>
             <tr><td><code>min-width</code></td><td>Number</td><td>180</td><td>Minimum panel width (px)</td></tr>
           </tbody>

@@ -38,6 +38,7 @@ pdx-image-editor {
     min-width: 0;
 }
 
+.pdx-image-editor-caption { margin-inline: var(--pdx-space-xs); font-size: var(--pdx-text-sm); white-space: nowrap; }
 .pdx-image-editor-tool {
     display: inline-flex;
     flex: none;
@@ -384,4 +385,22 @@ pdx-image-editor {
        by its content is a size of nothing. */
     .pdx-image-editor-field { flex: 1 1 100%; min-inline-size: 0; }
     .pdx-image-editor-slider { inline-size: auto; flex: 1 1 8rem; }
+}
+.pdx-image-layers {
+    max-inline-size: 100%;
+    max-block-size: 13rem;
+    overflow: auto;
+}
+.pdx-image-layers summary { cursor: pointer; padding: var(--pdx-space-xs); }
+.pdx-image-layers > div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--pdx-space-xs);
+}
+.pdx-image-layers :is(label, button) { min-block-size: 2.5rem; display: inline-flex; align-items: center; }
+.pdx-image-layers button { flex: 1 1 9rem; overflow-wrap: anywhere; white-space: normal; }
+.pdx-image-layers button[aria-pressed=true] {
+    background: var(--pdx-color-primary-soft);
+    color: var(--pdx-color-primary-ink);
 }

@@ -32,6 +32,28 @@ The button calls `show()` on the dialog, with no handler and no ref. The compile
 `--name` the target does not expose (`--open` on `pdx-dialog`) is `PDX_COMMAND_UNKNOWN`, as is a
 built-in command (`show-modal`, `toggle-popover`) pointed at an element that does not have it.
 
+### A navigation button that follows the drawer
+
+In an app shell, use a named button with `data-navbar-toggle` in the header. Give the navbar
+a unique ID. The layout connects the first marked button to that ID and updates
+`aria-expanded` when you toggle the menu, click the backdrop, call a navbar method or resize.
+On a narrow screen the drawer starts closed. On desktop the same button switches between the
+full navigation and the icon rail. Leave the click handler and the expanded state to the layout.
+
+```pdx
+<template>
+  <pdx-app-layout>
+    <header data-region="header">
+      <button type="button" data-navbar-toggle>Navigation</button>
+    </header>
+    <nav id="inbox-nav" data-region="navbar">
+      <a href="/inbox">Inbox</a>
+    </nav>
+    <h1>Inbox</h1>
+  </pdx-app-layout>
+</template>
+```
+
 ## Getting a ref
 
 A ref is a **signal you declare**, and `:ref` fills it with the element when that element mounts:
@@ -113,7 +135,7 @@ ships today:
 | `pdx-date-picker` | `show()`, `close()`, `toggle()`, `clear()`, `getDate()`, `getRange()`, `getTime()` |
 | `pdx-time-picker` | `show()`, `close()`, `toggle()`, `clear()`, `focus()`, `blur()` |
 | `pdx-color-picker` | `show()`, `close()`, `toggle()`, `clear()`, `getHex()`, `getRgb()`, `getHsl()` |
-| `pdx-file-upload`  | `addFiles()`, `removeFile()`, `uploadAll()`, `clear()` |
+| `pdx-file-upload`  | `addFiles()`, `removeFile()`, `uploadAll()`, `retryFile(index)`, `clear()` |
 | `pdx-tag-input`    | `addTag()`, `removeTag()`, `clear()`, `getTags()` |
 | `pdx-dialog` | `show()`, `close()`, `toggle()`, `isOpen` — or the `open` model |
 | `pdx-drawer` | `show()`, `close()`, `toggle()`, `isOpen` — or the `open` model |

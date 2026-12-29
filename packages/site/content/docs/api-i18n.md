@@ -7,7 +7,7 @@ parent: api
 
 # Internationalisation API
 
-Locales and translations, ICU messages, the $t, $d, $n and $r formatters, component strings and right-to-left direction. 38 exports, from `@pdxui/core` and `@pdxui/core/i18n`.
+Locales and translations, ICU messages, the $t, $d, $n and $r formatters, component strings and right-to-left direction. 41 exports, from `@pdxui/core` and `@pdxui/core/i18n`.
 
 Part of the [API reference](/docs/api), generated from the source by `packages/site/scripts/gen-api.mjs`.
 
@@ -22,10 +22,11 @@ function $d(value: Date | string | number, format?: string | Intl.DateTimeFormat
 Format a date according to the current locale.
 Reactive: re-formats when locale changes.
 
-@example
+```
 $d(new Date())                      // "3/29/2026" (en) / "29/03/2026" (it)
 $d('2026-03-29', { dateStyle: 'long' })  // "March 29, 2026" (en)
 $d('2026-03-29', 'short')                 // a format named in initI18n or defineFormats (#1619)
+```
 
 ## `$n`
 
@@ -38,11 +39,12 @@ function $n(value: number, format?: string | Intl.NumberFormatOptions): string
 Format a number according to the current locale.
 Reactive: re-formats when locale changes.
 
-@example
+```
 $n(1234.5)                          // "1,234.5" (en) / "1.234,5" (it)
 $n(0.75, { style: 'percent' })      // "75%"
 $n(9.99, { style: 'currency', currency: 'EUR' }) // "9,99 EUR" (it)
 $n(9.99, 'money')                   // a format named in initI18n or defineFormats (#1619)
+```
 
 ## `$r`
 
@@ -55,9 +57,10 @@ function $r(value: number, unit: RelativeTimeUnit): string
 Format a relative time value according to the current locale.
 Reactive: re-formats when locale changes.
 
-@example
+```
 $r(-1, 'day')   // "1 day ago" (en) / "1 giorno fa" (it)
 $r(3, 'hour')   // "in 3 hours" (en) / "tra 3 ore" (it)
+```
 
 ## `$t`
 
@@ -70,10 +73,11 @@ function $t(key: PdxMessageKey, params?: Record<string, unknown>): string
 Translate a key with optional parameter interpolation and ICU plurals.
 Reads the reactive locale signal — any computed/$effect calling $t() re-runs on locale change.
 
-@example
+```
 $t('welcome')                       // simple
 $t('hello', { name: 'Alice' })      // interpolation
 $t('items', { count: 5 })           // ICU plural
+```
 
 ## `clearComponentStrings`
 
@@ -145,6 +149,17 @@ string usually lands — because that write happens once, imperatively, and noth
 The VALUE is not meant to be read; the subscription is the point. A fresh array each time, so a
 reader is notified whether a key changed, was added, or a whole locale was installed.
 
+## `createFormatter`
+
+```ts
+import { createFormatter } from '@pdxui/core';
+
+function createFormatter(language: string | (() => string)): LocaleFormatter
+```
+
+Format values for one locale without changing the app language. Pass a signal or getter
+for a reactive locale. The caller supplies the message text and the document's time zone.
+
 ## `createI18nLoader`
 
 ```ts
@@ -156,10 +171,11 @@ function createI18nLoader(config: LoaderConfig): I18nLoader
 Create an i18n loader that auto-loads translations when locale changes.
 Returns a loader with manual load() and dispose() methods.
 
-@example
+```
 const loader = createI18nLoader({ mode: 'fetch', basePath: '/api/i18n' });
 // Auto-loads when locale changes via effect()
 // Manual: await loader.load('it');
+```
 
 ## `dateFormatOptions`
 
@@ -171,6 +187,18 @@ function dateFormatOptions(name: string): Intl.DateTimeFormatOptions | undefined
 
 The options of the date format named `name`, or undefined — said once in development
 (PDX_UNKNOWN_FORMAT) — when no date format has that name.
+
+## `dateInputFormat`
+
+```ts
+import { dateInputFormat } from '@pdxui/core';
+
+function dateInputFormat(language = locale()): DateInputFormat
+```
+
+Get a reusable numeric date parser and formatter for the given locale.
+The editable pattern uses Latin digits and a four-digit Gregorian year even
+where the display calendar differs. Use createFormatter for instants.
 
 ## `defineFormats`
 
@@ -228,9 +256,10 @@ function getComponentString(component: string, key: string, fallback?: string): 
 Get a reactive string for a component.
 Returns the override if set, otherwise the default.
 
-@example
+```
 const placeholder = getComponentString('select', 'placeholder');
 // In template: {{ placeholder() }}
+```
 
 ## `getComponentStrings`
 
@@ -345,6 +374,19 @@ function numberFormatOptions(name: string): Intl.NumberFormatOptions | undefined
 The options of the number format named `name`, or undefined — said once in development
 (PDX_UNKNOWN_FORMAT) — when no number format has that name.
 
+## `numberInputFormat`
+
+```ts
+import { numberInputFormat } from '@pdxui/core';
+
+function numberInputFormat(language = locale(), options?: Intl.NumberFormatOptions): NumberInputFormat
+```
+
+Read and write decimal, currency or percent input in a particular locale.
+Accepts plain numbers or the configured display affixes. The parser accepts
+ASCII digits as well as native digits, but never guesses a separator from
+another locale. Compact and exponential notations are for display only.
+
 ## `registerComponentStrings`
 
 ```ts
@@ -356,13 +398,14 @@ function registerComponentStrings(component: string, strings: ComponentStrings):
 Register default strings for a component.
 Called by component authors to set English defaults.
 
-@example
+```
 registerComponentStrings('select', {
     placeholder: 'Select...',
     noResults: 'No results found',
     clear: 'Clear selection',
     loading: 'Loading...',
 });
+```
 
 ## `resetI18n`
 
@@ -397,11 +440,12 @@ Override strings for a component (e.g. for i18n).
 Merges with existing overrides — only overrides specified keys. An override wins over the
 defaults whenever they are registered, before or after it.
 
-@example
+```
 setComponentStrings('select', {
     placeholder: 'Seleziona...',
     noResults: 'Nessun risultato',
 });
+```
 
 ## `setDirection`
 
@@ -458,12 +502,13 @@ function setLocaleStrings(locale: Record<string, ComponentStrings>): void
 
 Bulk set strings for multiple components at once (e.g. loading a locale file).
 
-@example
+```
 setLocaleStrings({
     select: { placeholder: 'Seleziona...', noResults: 'Nessun risultato' },
     datepicker: { today: 'Oggi', clear: 'Cancella' },
     dialog: { close: 'Chiudi' },
 });
+```
 
 ## `validateIcu`
 

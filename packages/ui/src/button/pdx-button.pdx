@@ -3,7 +3,7 @@
        icon-only button would be read "button". `pdx-button`, the root's class for every variant, keeps
        it under the design system's reset of a host's bare element rules; the variant is the host's
        attribute. -->
-  <button data-part="root" class="pdx-button" data-pdx-busy="own" :type="type" :size="size === 'md' ? null : size" :full="full ? '' : null" :disabled="isDisabled()" :aria-busy="isBusy() ? 'true' : null" :aria-label="ariaLabel || null" :aria-labelledby="ariaLabelledby || null" @click="onClick($event)"><slot></slot>@if (label) {<span data-part="label">{{ label }}</span>}</button>
+  <button data-part="root" class="pdx-button" data-pdx-busy="own" :type="type" :size="size === 'md' ? null : size" :full="full" :disabled="isDisabled()" :aria-busy="isBusy() ? 'true' : null" :aria-label="ariaLabel || null" :aria-labelledby="ariaLabelledby || null" @click="onClick"><slot></slot>@if (label) {<span data-part="label">{{ label }}</span>}</button>
 </template>
 
 <script>
@@ -60,9 +60,18 @@ import '@pdxui/design/surfaces/buttons.css';
 @prop actionArg: Record<string, unknown> | null = null;
 
 @host el;
+@expose click, focus, blur;
+
+/** Activate the native button once, including its action and submit or reset behavior. Disabled and loading buttons ignore clicks. */
+function click(): void { el.querySelector('button')?.click(); }
+/** Move keyboard focus to the native button. */
+function focus(options?: FocusOptions): void { el.querySelector('button')?.focus(options); }
+/** Release focus from the native button. */
+function blur(): void { el.querySelector('button')?.blur(); }
 
 /** The `action`, if it has the shape: an `execute` to call and a `pending` to read. */
-function asAction(a) {
+function currentAction() {
+  const a = action;
   return a && typeof a.execute === 'function' && typeof a.pending === 'function' ? a : null;
 }
 
@@ -70,21 +79,19 @@ function asAction(a) {
 // a computed made at every mount, for values two bindings read.
 /** Busy: `loading` set, or the action's write in flight. */
 function isBusy() {
-  return !!(loading || asAction(action)?.pending());
+  return !!(loading || currentAction()?.pending());
 }
 /**
- * Whether the pending action refuses another click (#500): under `'queue'` and `'drop'` a click while
+ * Follow the action's guard when present. Under `'queue'` and `'drop'` a click while
  * it is pending would wait or be dropped, so the button refuses it; under `'coalesce'` and `'parallel'`
  * the action takes it, and the button stays clickable while it shows loading.
  */
-function refusesWhilePending() {
-  const a = asAction(action);
-  if (!a?.pending()) return false;
-  return a.concurrency !== 'coalesce' && a.concurrency !== 'parallel';
-}
-/** Disabled, loading, or refusing a click while its action is pending. */
 function isDisabled() {
-  return !!(disabled || loading || refusesWhilePending());
+  if (disabled || loading) return true;
+  const a = currentAction();
+  if (!a) return false;
+  if (typeof a.enabled === 'function' && !a.enabled()) return true;
+  return a.concurrency !== 'coalesce' && a.concurrency !== 'parallel' && a.pending();
 }
 
 /**
@@ -92,11 +99,9 @@ function isDisabled() {
  * is announced as `pdx-action-error`, so the button holds the promise it started instead of leaving an
  * unhandled rejection behind every failed save.
  */
-function runAction() {
-  const a = asAction(action);
-  if (!a) return;
+async function runAction(a) {
   try {
-    Promise.resolve(a.execute(actionArg)).catch(error => pdxActionError({ error }));
+    await a.execute(actionArg);
   } catch (error) {
     pdxActionError({ error });
   }
@@ -111,7 +116,8 @@ function onClick(e) {
     e.stopPropagation();
     return;
   }
-  runAction();
+  const a = currentAction();
+  if (a) void runAction(a);
 }
 
 // An icon-only button with no name renders fine and is announced "button": nothing else would say so.

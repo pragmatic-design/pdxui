@@ -16,6 +16,9 @@ registerComponentStrings('time-picker', {
     label: 'Time picker',
     // The field's clock button, which opens the popup of arrows.
     choose: 'Choose a time',
+    back: 'Back',
+    cancel: 'Cancel',
+    apply: 'Apply',
 });
 
 registerFormControl('pdx-time-picker', {

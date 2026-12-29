@@ -47,7 +47,7 @@
     } @else {
       <pdx-scheduler-time-grid class="pdx-scheduler-grid" data-part="grid" role="grid" :aria-labelledby="periodId" :aria-describedby="createHint" aria-readonly="true"
         :aria-rowcount="headerRows.length + 1 + slots.length" :aria-colcount="columns.length + 1"
-        :style="'--_scheduler-cols:' + columns.length + ';--_scheduler-heads:' + headerRows.length + ';--_scheduler-lanes:' + allDay.lanes + ';--_scheduler-slots:' + slots.length" :ref="gridEl"
+        :style="'--_scheduler-cols:' + columns.length + ';--_scheduler-heads:' + headerRows.length + ';--_scheduler-lanes:' + allDay.lanes + ';--_scheduler-slots:' + slots.length + tracks" :ref="gridEl"
         :header-rows="headerRows" :columns="columns" :bars="allDay.bars" :shown="shownSlots" :by-cell="byCell" :from-above="fromAbove" :first-slot="slotWin.first()"
         :now-lines="nowLines" :tab-cell="tabCell" :start-minutes="startMinutes" :slot-minutes="slotMinutes" :business-hours="businessHours" :open-at="openSlot"
         :locale="loc" :rules="moveRules" :draft="draft" :hint="hintId" :event="event"
@@ -125,8 +125,9 @@ import { addDays, announce, generatedId, getFirstDayOfWeek, onDestroy, onMount, 
 import { uiString, format } from '../shared/i18n';
 import './scheduler-strings';
 import { resolveLocale } from '../shared/locale';
+import { recordId } from '../shared/record-id';
 import { viewRange, stepPeriod, parseClock, zonedInstant, zonedParts } from './time';
-import { buildColumns, buildSlots, buildHeaderRows, cellIndex, placeTimed, placeAllDay, nowLines as nowLinesOf, eventsFromAbove, type SchedulerEvent, type SchedulerResource, type SchedulerEditorActions, type BusinessHours } from './grid-model';
+import { buildColumns, buildSlots, buildHeaderRows, cellIndex, placeTimed, timedTracks, placeAllDay, nowLines as nowLinesOf, eventsFromAbove, type SchedulerEvent, type SchedulerResource, type SchedulerEditorActions, type BusinessHours } from './grid-model';
 import { buildMonthWeeks, buildYearMonths, buildAgendaDays } from './calendar-model';
 import { timelineRows, timelineColumns, placeTimeline, axisPosition } from './timeline-model';
 import { timelineWindow } from './timeline-window';
@@ -210,7 +211,7 @@ type Range = { start: string; end: string; resource?: string | string[] };
 /** Refuse a move, resize or create that would overlap another event of the same resource. */
 @prop preventOverlap: boolean = false;
 /** The id of an event the scheduler creates. */
-@prop createId: () => string = () => crypto.randomUUID();
+@prop createId: () => string = recordId;
 /** The built-in editor: `dialog` opens it on Enter or a double click on an event, on Enter on an empty slot, and on a create; `none` leaves those to the app (`event-open`, `slot-open`, `create`). */
 @prop editor: 'dialog' | 'none' = 'dialog';
 /** What the bar's «Export» menu offers, in order: the period's events as CSV or Excel, `events` as iCalendar, and printing the view. Empty hides it. */
@@ -360,7 +361,8 @@ const columns = $derived(buildColumns(isTimeGrid ? range.days : [], resources, g
 const startMinutes = $derived(parseClock(startHour));
 const endMinutes = $derived(parseClock(endHour));
 const slots = $derived(buildSlots(startMinutes, endMinutes, slotMinutes));
-const timed = $derived(placeTimed(shown, columns, { timeZone: zone, startMinutes, endMinutes, slotMinutes }));
+const timed = $derived(placeTimed(shown, columns, { timeZone: zone, startMinutes, endMinutes, slotMinutes, minLength: 26 * slotMinutes / slotPx }));
+const tracks = $derived(timedTracks(timed));
 const allDay = $derived(placeAllDay(shown, columns, zone));
 /** The timed events by cell, `column|slot`, so a cell reads its own in one lookup. */
 const byCell = $derived(cellIndex(timed, columns));

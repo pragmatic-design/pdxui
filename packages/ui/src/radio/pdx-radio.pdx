@@ -52,7 +52,7 @@ import { untracked } from '@pdxui/core';
 import { setOwnProp } from '../shared/own-prop';
 import { formScope } from './form-scope';
 // Its host's looks are in the CSS-only tier's forms sheet, which base.css does not carry (#1564).
-import '@pdxui/design/surfaces/forms.css';
+import '@pdxui/design/surfaces/choices.css';
 
 // Selecting it writes it (#480), and the write dispatches `checked-change`. A sibling the browser
 // unchecks is set from outside, and announces nothing, as it never did. A form resets it (#135).
@@ -80,6 +80,14 @@ import '@pdxui/design/surfaces/forms.css';
 
 // The host is the one submitter, under its name (#133).
 @host el { :name="name || null" }
+@expose click, focus, blur;
+
+/** Select this option through the native radio group when enabled. */
+function click(): void { el.querySelector('input')?.click(); }
+/** Move keyboard focus to the native input. */
+function focus(options?: FocusOptions): void { el.querySelector('input')?.focus(options); }
+/** Release focus from the native input. */
+function blur(): void { el.querySelector('input')?.blur(); }
 
 /**
  * The inner radio's name. Radios whose form owner is null group by name across the whole document, so

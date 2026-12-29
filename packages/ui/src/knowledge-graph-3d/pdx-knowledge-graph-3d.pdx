@@ -1,0 +1,68 @@
+<template>
+  <pdx-knowledge-graph :ref="viewer" :projection="spatial" :graph="graph" :nodes="nodes" :links="links"
+    :source="source" :link-source="linkSource" :load="load" :filter="filter" :max-nodes="maxNodes"
+    :max-links="maxLinks" :height="height" :label="label"
+    @pdx-select="pdxSelect($event.detail)" @pdx-error="pdxError($event.detail)"
+    ::view="view" ::selected="selected" ::depth="depth" ::focus-id="focusId">
+    @snippet detail(note) { @render detail?.(note) }
+  </pdx-knowledge-graph>
+</template>
+
+<script>
+/**
+ * Explore connected notes in space. Start on the map and open the 3D projection on demand.
+ * If the graphics context fails, the same selection and trace remain available in the list.
+ */
+import type { DataSource } from '@pdxui/core';
+import type { KnowledgeGraph, KnowledgeNode, KnowledgeLink, KnowledgeLoader, KnowledgeFilter, KnowledgeProjection } from '../knowledge-graph/model';
+import { spatialText } from './space-strings';
+import '../knowledge-graph/pdx-knowledge-graph.pdx';
+import '@pdxui/design/components/knowledge-graph-3d.css';
+
+@expose getGraph, select, fit, zoom, locate;
+/** Shared index and selection. Takes precedence over local inputs. */
+@prop graph: KnowledgeGraph | null = null;
+@prop nodes: KnowledgeNode[] = [];
+@prop links: KnowledgeLink[] = [];
+@prop source: DataSource<KnowledgeNode> | null = null;
+@prop linkSource: DataSource<KnowledgeLink> | null = null;
+@prop load: KnowledgeLoader | null = null;
+@prop filter: KnowledgeFilter = {};
+@prop maxNodes: number = 160;
+@prop maxLinks: number = 420;
+@prop label: string = '';
+@prop height: number = 480;
+@model selected: string = '';
+@model focusId: string = '';
+@model depth: number = 1;
+/** Set scene to request 3D immediately. Map and list do not load the WebGL renderer. */
+@model view: 'map' | 'list' | 'scene' = 'map';
+@slot detail?: (node: KnowledgeNode);
+@event 'pdx-select': { node: KnowledgeNode };
+@event 'pdx-error': { error: unknown };
+
+type Viewer = HTMLElement & {
+  getGraph(): KnowledgeGraph;
+  select(id: string): void;
+  fit(): void;
+  zoom(factor: number): void;
+  locate(): void;
+};
+let viewer = $signal<Viewer | null>(null);
+const spatial: KnowledgeProjection = {
+  label: spatialText('open'),
+  unavailable: spatialText('unavailable'),
+  load: () => import('./surface'),
+};
+
+/** Read the loaded graph, including notes outside the visible slice. */
+function getGraph(): KnowledgeGraph | undefined { return viewer?.getGraph(); }
+/** Select and reveal a note by ID. */
+function select(id: string): void { viewer?.select(id); }
+/** Reset the camera to frame the visible notes. */
+function fit(): void { viewer?.fit(); }
+/** Zoom the active camera by a factor. */
+function zoom(factor: number): void { viewer?.zoom(factor); }
+/** Centre the current selection. */
+function locate(): void { viewer?.locate(); }
+</script>

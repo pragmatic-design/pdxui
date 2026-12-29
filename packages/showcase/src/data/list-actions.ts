@@ -12,10 +12,9 @@
 // they create in a modal; it opens a record from a pencil, not from the row; and it has no unsaved
 // question, no refusal and no undo. Closing that gap is not a small, generic extension of it.
 import { signal } from '@pdxui/core';
-import type { Signal, DataSource, IDataTransport } from '@pdxui/core';
+import type { Signal, DataSource } from '@pdxui/core';
 import type { Answer } from './answer';
-
-type Row = Record<string, unknown> & { id?: unknown };
+import type { MemoryStore, StoredRow as Row } from './memory-store';
 
 /** What the list needs of the grid element: the checkboxes are the grid's, not the page's. */
 interface GridHandle { clearSelection(): void }
@@ -25,7 +24,7 @@ interface DrawerHandle { isDirty(): boolean }
 export interface ListActionsOptions<T extends Row> {
     source: DataSource<T>;
     /** The list's transport, which must be able to create, update and destroy. */
-    transport: IDataTransport<T> & Required<Pick<IDataTransport<T>, 'create' | 'update' | 'destroy'>>;
+    transport: MemoryStore<T>['transport'];
     answer: Answer;
     /** The grid, read when needed: a `:ref` fills it after setup. */
     grid: () => GridHandle | null;
@@ -152,19 +151,18 @@ export function createListActions<T extends Row>(options: ListActionsOptions<T>)
         },
         async removeSelected(words) {
             answer.clearRefusal();
-            const rows = selectedIds.peek().map(id => source.getById(id)).filter((r): r is T => r != null);
-            if (rows.length === 0) return;
-
-            // Optimistic: the rows go now, and the server is told afterwards.
-            for (const row of rows) source.remove(row);
+            const ids = selectedIds.peek();
+            if (!ids.length) return;
+            // Only the visible page can be updated optimistically. The server sees all ids.
+            const selected = new Set(ids);
+            const visible = source.data().filter(row => selected.has(row.id));
+            for (const row of visible) source.remove(row);
             clearSelection();
 
             try {
-                for (const row of rows) await transport.destroy(row);
-                // RULE 1: reversible and out of sight, so the way back travels with the
-                // message. It carries every row this removal took, not only `rows[0]`.
-                answer.reversible(words.describe(rows), words.undoLabel, async () => {
-                    for (const row of rows) await transport.create(words.recreate(row));
+                const removed = await transport.destroyMany(ids);
+                if (removed.length) answer.reversible(words.describe(removed), words.undoLabel, async () => {
+                    await transport.createMany(removed.map(row => words.recreate(row)));
                     await source.refresh();
                 });
             } catch (err) {
@@ -175,7 +173,7 @@ export function createListActions<T extends Row>(options: ListActionsOptions<T>)
             // `remove()` records a user delete in the change set, and `refresh()` keeps that set, so
             // a refused delete would stay hidden for good. `revert(id)` undoes only these rows, not
             // an unsaved edit elsewhere in the grid.
-            for (const row of rows) source.revert(row.id);
+            for (const row of visible) source.revert(row.id);
             await source.refresh();
         },
     };

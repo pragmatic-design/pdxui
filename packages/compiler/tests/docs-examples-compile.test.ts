@@ -32,6 +32,7 @@ describe('the pdx examples the site publishes', () => {
 
     it('found them', () => {
         expect(all.length, 'no pdx fence found in the docs at all').toBeGreaterThan(30);
+        expect(all.some(e => e.where.includes('permissions.md') && e.source.includes('context.complete('))).toBe(true);
     });
 
     it('every one compiles', () => {

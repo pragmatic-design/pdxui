@@ -82,6 +82,7 @@ const REGIONS = ['header', 'navbar', 'aside', 'footer'];
 @expose toggleNavbar, openNavbar, closeNavbar;
 
 let headerEl: HTMLElement | null = null;
+let navbarToggle: HTMLButtonElement | null = null;
 let navbarEl: HTMLElement | null = null;
 let asideEl: HTMLElement | null = null;
 let footerEl: HTMLElement | null = null;
@@ -183,6 +184,7 @@ function updateLayout(): void {
   drawerOpen = !!navbarEl && isDrawerOpen;
   railed = !!navbarEl && !isMobile && isCollapsed;
   navbarGone = !!navbarEl && railGone;
+  if (navbarToggle) navbarToggle.setAttribute('aria-expanded', String(isMobile ? isDrawerOpen : !isCollapsed));
   if (navbarEl) {
     if (isMobile) {
       const offScreen = mobileCollapsed;
@@ -288,6 +290,12 @@ onNextFrame(() => {
     navbarEl.classList.add('pdx-app-navbar');
     navbarEl.setAttribute('data-part', 'navbar');
     navbarEl.setAttribute('role', 'navigation');
+    // A header button can follow the actual drawer, including backdrop and breakpoint changes.
+    navbarToggle = headerEl?.querySelector<HTMLButtonElement>('button[data-navbar-toggle]') ?? null;
+    if (navbarToggle) {
+      if (navbarEl.id) navbarToggle.setAttribute('aria-controls', navbarEl.id);
+      navbarToggle.addEventListener('click', toggleNavbar);
+    }
     // An accessible name: it disambiguates the landmark (axe landmark-unique with several <nav>).
     if (!navbarEl.hasAttribute('aria-label')) uiAttr(navbarEl, 'aria-label', () => uiString('app-layout', 'mainNav'));
   }
@@ -352,7 +360,10 @@ onNextFrame(() => {
   updateLayout();
 });
 
-onDestroy(() => { mediaQuery?.removeEventListener('change', onMediaChange); });
+onDestroy(() => {
+  mediaQuery?.removeEventListener('change', onMediaChange);
+  navbarToggle?.removeEventListener('click', toggleNavbar);
+});
 
 // Above the breakpoint the methods write the model, which announces `navbar-collapsed-change`;
 // the effect's `lastPropCollapsed` sees the new value and the drawer follows it, as for a parent's

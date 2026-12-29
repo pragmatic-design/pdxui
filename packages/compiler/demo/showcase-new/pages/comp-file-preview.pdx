@@ -1,0 +1,17 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">File preview</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">
+      Review an attachment without opening a file browser. Use a local file before upload
+      or request a stored document only when someone needs its contents.
+    </p>
+    <app-demo-comp-file-preview-basic class="demo-section"></app-demo-comp-file-preview-basic>
+    <app-demo-comp-file-preview-documents class="demo-section"></app-demo-comp-file-preview-documents>
+    <app-demo-comp-file-preview-access class="demo-section"></app-demo-comp-file-preview-access>
+  </div>
+</template>
+
+<script>
+@page '/components/file-preview';
+@title 'File preview — PDX Components';
+</script>

@@ -1,0 +1,40 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Keep the order total in reach</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Scroll through the items. The action stays at the bottom of this box until its natural position comes into view. Change a quantity and submit without losing your place.</p>
+    <div id="order-lines" tabindex="0" role="region" aria-label="Order lines">
+      @for (lines as line; track line.id) {
+        <div class="line">
+          <span>{{ line.name }} · €{{ line.price }} × {{ line.quantity }}</span>
+          <pdx-button variant="outline" size="sm" @click="add(line.id)">Add one</pdx-button>
+        </div>
+      }
+      <pdx-affix target="#order-lines" :offset-bottom="0" @affixed-change="e => pinned = e.detail.value">
+        <div class="checkout">
+          <strong>€{{ total }}</strong>
+          <pdx-button variant="primary" size="sm" @click="submitted = total">Place order</pdx-button>
+        </div>
+      </pdx-affix>
+    </div>
+    <output aria-live="polite">{{ submitted ? 'Order placed for €' + submitted : pinned ? 'Total pinned' : 'End of order' }}</output>
+  </section>
+</template>
+
+<script>
+let lines = $signal(['Map', 'Compass', 'Lamp', 'Bottle', 'Jacket', 'Gloves', 'Bag', 'Notebook']
+  .map((name, id) => ({ id, name, price: id + 5, quantity: 1 })));
+const total = $derived(lines.reduce((sum, line) => sum + line.price * line.quantity, 0));
+let pinned = $signal(false);
+let submitted = $signal(0);
+function add(id) {
+  lines = lines.map(line => line.id === id ? { ...line, quantity: line.quantity + 1 } : line);
+  submitted = 0;
+}
+</script>
+
+<style scoped>
+  #order-lines { max-block-size: 15rem; overflow: auto; border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-lg); }
+  .line, .checkout { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--pdx-space-xs); padding: var(--pdx-space-sm); }
+  .checkout { background: var(--pdx-color-surface); border-block-start: 1px solid var(--pdx-color-border); }
+  output { display: block; margin-block-start: var(--pdx-space-sm); }
+</style>

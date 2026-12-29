@@ -1,0 +1,67 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Keep the change that succeeded</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Save both lamps, then choose which request to reject. The list and the count update immediately. The local server answers only when you choose an outcome.</p>
+    <output aria-live="polite">Saved items · {{ saved.length }}</output>
+    @for (lamps as lamp; track lamp) {
+      <div class="demo-row" data-lamp>
+        <strong>{{ lamp }}</strong>
+        @if (decisions[lamp]) {
+          <span>Awaiting reply</span>
+          <pdx-button size="sm" @click="decide(lamp, true)">Accept</pdx-button>
+          <pdx-button size="sm" variant="outline" @click="decide(lamp, false)">Reject</pdx-button>
+        } @else {
+          <pdx-button size="sm" variant="outline" @click="change(lamp)">{{ saved.includes(lamp) ? 'Remove' : 'Save' }}</pdx-button>
+        }
+        <span class="pdx-txt-small">{{ saved.includes(lamp) ? 'In collection' : 'Outside collection' }}</span>
+      </div>
+    }
+    <output class="pdx-txt-small" aria-live="polite">{{ result }}</output>
+  </section>
+</template>
+
+<script>
+import { createCache, mutation, onDestroy, resource, store } from '@pdxui/core';
+
+const lamps = ['Luna lamp', 'Arc lamp'];
+const decisions = store<Record<string, ((ok: boolean) => void) | null>>({});
+let result = $signal('Ready');
+const cache = createCache({ gcInterval: 0 });
+const key = 'saved-lamps';
+cache.set(key, [], { staleTime: Infinity });
+const collection = resource(async (): Promise<string[]> => [], { cache, key });
+const saved = $derived(collection.data() ?? []);
+
+const write = mutation<void, { name: string; save: boolean }>({
+  cache, concurrency: 'parallel',
+  optimistic: {
+    key,
+    update: (current, edit) => {
+      const names = Array.isArray(current) ? current : [];
+      return edit.save ? [...names, edit.name] : names.filter(name => name !== edit.name);
+    },
+  },
+  fn: (edit, { signal }) => new Promise<void>((resolve, reject) => {
+    const cancel = () => reject(signal.reason);
+    signal.addEventListener('abort', cancel, { once: true });
+    decisions[edit.name] = ok => {
+      signal.removeEventListener('abort', cancel);
+      if (ok) resolve();
+      else reject(new Error('Declined'));
+    };
+  }),
+});
+
+function decide(name, ok) { decisions[name]?.(ok); }
+async function change(name) {
+  try {
+    await write.execute({ name, save: !saved.includes(name) });
+    result = name + ' confirmed';
+  } catch {
+    result = name + ' reverted';
+  } finally {
+    decisions[name] = null;
+  }
+}
+onDestroy(() => { write.cancel(); collection.dispose(); cache.dispose(); });
+</script>

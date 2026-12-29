@@ -61,7 +61,6 @@ export function bulkActionSet(picking: Picking, options: {
 /** What the page does for each key. */
 export interface BulkHandlers {
     delete(): unknown;
-    close(): unknown;
     /** The bar becomes a picker, or goes back to its actions (`null`). */
     pick(kind: Picking): unknown;
     status(value: string): unknown;
@@ -71,7 +70,7 @@ export interface BulkHandlers {
 /** Run the handler a bar key names: `status:*`, `assign:*`, `close`, `delete`, and the pickers. */
 export function dispatchBulk(key: string, on: BulkHandlers): unknown {
     if (key === 'delete') return on.delete();
-    if (key === 'close') return on.close();
+    if (key === 'close') return on.status('closed');
     if (key === 'status' || key === 'assign') return on.pick(key);
     if (key === 'back') return on.pick(null);
     if (key.startsWith('status:')) return on.status(key.slice('status:'.length));

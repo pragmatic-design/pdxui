@@ -3,12 +3,21 @@
     <h2 class="pdx-txt-heading section-heading">Alignment</h2>
     <p class="pdx-txt-small pdx-ink-muted"><code>align</code>: <code>start</code> · <code>center</code> · <code>end</code> (default) · <code>between</code>.</p>
     <div class="demo-stack">
-      <div class="demo-container"><pdx-form-actions align="start" submit-label="Save" reset-label="Cancel"></pdx-form-actions></div>
-      <div class="demo-container"><pdx-form-actions align="center" submit-label="Save" reset-label="Cancel"></pdx-form-actions></div>
-      <div class="demo-container"><pdx-form-actions align="between" submit-label="Save" reset-label="Cancel"></pdx-form-actions></div>
+      @for (positions as position; track position) {
+        <form class="demo-container" @submit.prevent="result = 'Saved · ' + position" @reset="result = 'Cancelled · ' + position">
+          <strong>{{ position }}</strong>
+          <pdx-form-actions :align="position" submit-label="Save" reset-label="Cancel"></pdx-form-actions>
+        </form>
+      }
     </div>
+    <output>{{ result }}</output>
   </section>
 </template>
+
+<script>
+const positions = ['start', 'center', 'end', 'between'];
+let result = $signal('');
+</script>
 
 <style scoped>
   /* Moved here from the page's scoped block: a scoped style stops at nested components (#152). */

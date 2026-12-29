@@ -13,7 +13,7 @@ import { createTransaction } from '../state/state.js';
 import { uiText } from '../../shared/i18n';
 import '../../popover/pdx-popover.pdx';
 import '@pdxui/design/surfaces/inputs.css';
-import '@pdxui/design/surfaces/forms.css';
+import '@pdxui/design/surfaces/choices.css';
 import '@pdxui/design/surfaces/buttons.css';
 
 /** What a popover needs of the editor: its state, a way to change it, and its editable element. */

@@ -59,6 +59,38 @@ const ENTRY_BUDGET_KB = 79;
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 
+test('the scheduler stylesheet belongs to its generated page and stays off the landing page', () => {
+    const home = readFileSync(join(dist, 'index.html'), 'utf8');
+    const page = readFileSync(join(dist, 'components/pdx-scheduler/index.html'), 'utf8');
+    const sheets = Array.from(home.matchAll(/<link rel="stylesheet"[^>]+href="\/?(assets\/[^"]+\.css)"/g), match => match[1]);
+    expect(sheets.length).toBeGreaterThan(0);
+    // Common CSS is 41.7 KiB gzip, down from 105.6 KiB with all component styles.
+    const bytes = sheets.reduce((sum, file) => sum + gzipSync(readFileSync(join(dist, file))).length, 0);
+    expect(bytes).toBeLessThan(46 * 1024);
+    const scheduler = /(?:\bpdx-scheduler(?=[\s[.#:>+~,{)])|\.pdx-sch-)/;
+    expect(scheduler.test(':is(pdx-scheduler)')).toBe(true);
+    expect(Array.from(page.matchAll(/<style data-pdx-route-css="[^"]+">([\s\S]*?)<\/style>/g))
+        .some(match => scheduler.test(match[1])), 'initial style before hydration').toBe(true);
+    for (const sheet of sheets) {
+        expect(scheduler.test(readFileSync(join(dist, sheet), 'utf8')), sheet).toBe(false);
+    }
+});
+
+test('shared styles travel with the gallery that first needs them', async ({ page }) => {
+    for (const tag of ['input', 'tag-input']) {
+        await page.goto('/components/pdx-' + tag, { waitUntil: 'networkidle' });
+        const warning = page.locator('.cmp-gallery .pdx-field-warning').first();
+        const success = page.locator('.cmp-gallery .pdx-field-success').first();
+        await expect(warning).toBeVisible();
+        await expect(warning).toHaveCSS('font-size', await success.evaluate(el => getComputedStyle(el).fontSize));
+        expect(await warning.evaluate(el => getComputedStyle(el).color !== getComputedStyle(el.parentElement!).color)).toBe(true);
+    }
+    await page.goto('/components/pdx-list', { waitUntil: 'networkidle' });
+    const empty = page.locator('app-demo-comp-list-empty pdx-list .pdx-empty-state-icon');
+    await expect(empty).toBeVisible();
+    await expect(empty).toHaveCSS('opacity', '0.5');
+});
+
 test('the entry chunk is under the budget', () => {
     const html = readFileSync(join(dist, 'index.html'), 'utf8');
     const src = html.match(/<script[^>]+type="module"[^>]+src="\/?([^"]+\.js)"/)?.[1];
@@ -147,8 +179,20 @@ test('core the pages never call is not in the entry chunk — the playground\'s 
     expect(readFileSync(join(dist, frameSrc!), 'utf8').includes(MARK), 'the frame does not carry core\'s namespace').toBe(true);
 });
 
+test('the initial playground preview leaves the editor compiler and unused component styles on demand', () => {
+    const frame = readFileSync(join(dist, 'playground-frame', 'index.html'), 'utf8');
+    const entries = Array.from(frame.matchAll(/(?:src|href)="\/?(assets\/[^"]+\.(?:js|css))"/g), match => match[1]);
+    for (const ext of ['js', 'css']) {
+        const assets = entries.filter(path => path.endsWith('.' + ext));
+        expect(assets.length).toBeGreaterThan(0);
+        const size = assets.reduce((n, path) => n + gzipSync(readFileSync(join(dist, path))).length, 0);
+        // 149 KiB JS and 37 KiB CSS with the precompiled example, formerly 1,758 and 171.
+        expect(size, ext + ' gzip bytes').toBeLessThan((ext === 'js' ? 160 : 42) * 1024);
+    }
+});
+
 test('the compiler and TypeScript are not in the entry chunk', () => {
-    // The playground compiles in the browser; nothing else does. Its compiler loads with it.
+    // The playground loads its browser compiler on edit. No other page needs it.
     const html = readFileSync(join(dist, 'index.html'), 'utf8');
     const src = html.match(/<script[^>]+type="module"[^>]+src="\/?([^"]+\.js)"/)![1];
     const code = readFileSync(join(dist, src), 'utf8');

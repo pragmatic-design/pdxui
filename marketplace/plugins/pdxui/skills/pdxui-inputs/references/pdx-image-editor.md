@@ -2,6 +2,24 @@
 
 Crop, straighten, turn, flip, resize, colour, annotate and redact an image, and export it; the edit is a model that reopens. A redaction is in the export only: the source is not changed, so keep only the export where what was hidden matters.
 
+Use `toolLabels` for localised captions alongside the icons. Keep `tools` short
+for task-specific editors. The toolbar scrolls horizontally on narrow screens.
+
+Select Annotate, then open Layers to pick a caption, lock an item
+against canvas manipulation or hide it from preview and export. The final
+item is on top. Use the order buttons to move it. Arrow keys move the
+selected layer, Alt+arrows resize and brackets rotate. Enter edits text.
+Use `palette` for colour presets, `fonts` for available font families
+and `tools` to choose which commands to expose. Each layer supports
+opacity from 0 to 1. Locking a layer leaves its pixels visible.
+
+Keep the `edits` model as JSON next to the original source. Check a restored
+record with `isImageEdits` before assigning it. Include durable sticker
+sources and make the same fonts available on the rendering device.
+Use `toBlob()` for a flattened image. Hiding an annotation preserves the
+original data in the editable project. Use Redact and distribute only
+the flattened output for sensitive material.
+
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
 | `src` | `src` | ImageEditorSource \| null | `null` | The image: a URL, or a `Blob` or `File` as a property. Null with `provider` and `path`: the file at `path`. |
@@ -9,11 +27,14 @@ Crop, straighten, turn, flip, resize, colour, annotate and redact an image, and 
 | `path` | `path` | string | `''` | The file's path in `provider`. A save does not change it. |
 | `tools` | — | ImageEditorTool[] | `['crop', 'rotate', 'flip', 'resize', 'adjust', 'filter', 'annotate', 'redact']` | The tools offered, in toolbar order: `crop`, `rotate`, `flip`, `resize`, `adjust`, `filter`, `annotate`, `redact`. `['crop']` for an avatar. |
 | `stickers` | — | { id: string; label: string; src: string }[] | `[]` | Ready images the annotate panel offers to lay over the image: a logo, a stamp. A URL or a raster data URL (an SVG one is not shown). |
+| `palette` | — | string[] | `['#ffffff', '#111827', '#2563eb', '#dc2626', '#f59e0b', '#16a34a']` | Preset swatches for the annotation colour and fill controls. |
+| `fonts` | — | string[] | `['sans-serif', 'serif', 'monospace', 'Georgia', 'Verdana']` | Installed typefaces available for text annotations. |
 | `redactFill` | `redactfill` | string | `'#000'` | The colour of the redact tool's `fill` regions, painted into the export. |
 | `filters` | — | ImageFilterPreset[] | `[...imageFilterPresets]` | The filter presets offered; add one with `[...imageFilterPresets, mine]`. A built-in label is a component string. |
 | `aspects` | — | string[] | `['free', 'original', '1:1', '4:3', '3:2', '16:9']` | The crop ratios offered: `free`, `original`, or `w:h`. |
 | `aspect` | `aspect` | string | `''` | A ratio the crop is locked to (`'1:1'`); the presets are then hidden. |
 | `cropShape` | `cropshape` | 'rect' \| 'circle' | `'rect'` | `circle` draws a round guide and locks the crop to 1:1; the output stays square. |
+| `toolLabels` | `toollabels` | boolean | `false` | Show localised tool names next to icons, including in the scrollable phone toolbar. |
 | `maxWidth` | `maxwidth` | number | `0` | The output's largest width, keeping its ratio; 0 for none. |
 | `maxHeight` | `maxheight` | number | `0` | The output's largest height, keeping its ratio; 0 for none. |
 | `type` | `type` | '' \| 'image/png' \| 'image/jpeg' \| 'image/webp' | `''` | The output's type; empty: the source's, PNG when the canvas cannot write that. |
@@ -44,7 +65,7 @@ Crop, straighten, turn, flip, resize, colour, annotate and redact an image, and 
 
 **Parts:** `[data-part="toolbar"]` — The element reached as `[data-part="toolbar"]`.; `[data-part="toolButton"]` — The element reached as `[data-part="toolButton"]`.; `[data-part="undoButton"]` — The element reached as `[data-part="undoButton"]`.; `[data-part="redoButton"]` — The element reached as `[data-part="redoButton"]`.; `[data-part="zoomOutButton"]` — The element reached as `[data-part="zoomOutButton"]`.; `[data-part="zoomValue"]` — The element reached as `[data-part="zoomValue"]`.; `[data-part="zoomInButton"]` — The element reached as `[data-part="zoomInButton"]`.; `[data-part="fitButton"]` — The element reached as `[data-part="fitButton"]`.; `[data-part="resetButton"]` — The element reached as `[data-part="resetButton"]`.; `[data-part="stage"]` — The element reached as `[data-part="stage"]`.; `[data-part="canvas"]` — The element reached as `[data-part="canvas"]`.; `[data-part="panel"]` — The element reached as `[data-part="panel"]`.; `[data-part="aspects"]` — The element reached as `[data-part="aspects"]`.; `[data-part="aspectButton"]` — The element reached as `[data-part="aspectButton"]`.; `[data-part="cropCancel"]` — The element reached as `[data-part="cropCancel"]`.; `[data-part="cropDone"]` — The element reached as `[data-part="cropDone"]`.; `[data-part="rotateLeftButton"]` — The element reached as `[data-part="rotateLeftButton"]`.; `[data-part="rotateRightButton"]` — The element reached as `[data-part="rotateRightButton"]`.; `[data-part="straightenSlider"]` — The element reached as `[data-part="straightenSlider"]`.; `[data-part="flipHorizontalButton"]` — The element reached as `[data-part="flipHorizontalButton"]`.; `[data-part="flipVerticalButton"]` — The element reached as `[data-part="flipVerticalButton"]`.; `[data-part="widthInput"]` — The element reached as `[data-part="widthInput"]`.; `[data-part="heightInput"]` — The element reached as `[data-part="heightInput"]`.; `[data-part="keepRatioToggle"]` — The element reached as `[data-part="keepRatioToggle"]`.; `[data-part="error"]` — The element reached as `[data-part="error"]`.; `[data-part="status"]` — The element reached as `[data-part="status"]`.; `[data-part="adjustSlider"]` — The element reached as `[data-part="adjustSlider"]`.; `[data-part="adjustValue"]` — The element reached as `[data-part="adjustValue"]`.; `[data-part="adjustReset"]` — The element reached as `[data-part="adjustReset"]`.; `[data-part="adjustResetAll"]` — The element reached as `[data-part="adjustResetAll"]`.; `[data-part="filterList"]` — The element reached as `[data-part="filterList"]`.; `[data-part="filterOption"]` — The element reached as `[data-part="filterOption"]`.; `[data-part="annotateKind"]` — The element reached as `[data-part="annotateKind"]`.; `[data-part="annotateAdd"]` — The element reached as `[data-part="annotateAdd"]`.; `[data-part="annotateAddImage"]` — The element reached as `[data-part="annotateAddImage"]`.; `[data-part="annotateSticker"]` — The element reached as `[data-part="annotateSticker"]`.; `[data-part="annotateColor"]` — The element reached as `[data-part="annotateColor"]`.; `[data-part="annotateStrokeWidth"]` — The element reached as `[data-part="annotateStrokeWidth"]`.; `[data-part="annotateFillToggle"]` — The element reached as `[data-part="annotateFillToggle"]`.; `[data-part="annotateFill"]` — The element reached as `[data-part="annotateFill"]`.; `[data-part="annotateFontSize"]` — The element reached as `[data-part="annotateFontSize"]`.; `[data-part="annotateBold"]` — The element reached as `[data-part="annotateBold"]`.; `[data-part="annotateOpacity"]` — The element reached as `[data-part="annotateOpacity"]`.; `[data-part="annotateAngle"]` — The element reached as `[data-part="annotateAngle"]`.; `[data-part="annotateDuplicate"]` — The element reached as `[data-part="annotateDuplicate"]`.; `[data-part="annotateForward"]` — The element reached as `[data-part="annotateForward"]`.; `[data-part="annotateBackward"]` — The element reached as `[data-part="annotateBackward"]`.; `[data-part="annotateDelete"]` — The element reached as `[data-part="annotateDelete"]`.; `[data-part="redactMode"]` — The element reached as `[data-part="redactMode"]`.; `[data-part="redactAdd"]` — The element reached as `[data-part="redactAdd"]`.; `[data-part="redactDelete"]` — The element reached as `[data-part="redactDelete"]`.; `[data-part="crop"]` — The element reached as `[data-part="crop"]`.; `[data-part="annotation"]` — The element reached as `[data-part="annotation"]`.; `[data-part="annotationText"]` — The element reached as `[data-part="annotationText"]`.; `[data-part="redaction"]` — The element reached as `[data-part="redaction"]`.
 
-**Shapes:** `ImageRedaction { id: string; mode: 'fill' | 'pixelate' }` · `ImageFilterPreset { id: string; label: string; matrix: number[] }` · `ImageEdits { version: 1; crop: ImageRect | null; straighten: number; rotation: 0 | 90 | 180 | 270; flipX: boolean; flipY: boolean; resize: { width: number; height: number } | null; adjust: Partial<Record<ImageAdjustment, number>>; filter: string | null; annotations: ImageAnnotation[]; redactions: ImageRedaction[] }` · `Size { width: number; height: number }`
+**Shapes:** `ImageRedaction { x: number; y: number; width: number; height: number; id: string; mode: 'fill' | 'pixelate' }` · `ImageFilterPreset { id: string; label: string; matrix: number[] }` · `ImageEdits { version: 1; crop: ImageRect | null; straighten: number; rotation: 0 | 90 | 180 | 270; flipX: boolean; flipY: boolean; resize: { width: number; height: number } | null; adjust: Partial<Record<ImageAdjustment, number>>; filter: string | null; annotations: ImageAnnotation[]; redactions: ImageRedaction[] }` · `Size { width: number; height: number }`
 
 
 #### Examples
@@ -56,7 +77,8 @@ are checked against the manifest above._
 **An edit, and its export** — Crop, rotate, flip and resize from the toolbar; Ctrl+Z and Ctrl+Y undo and redo, Ctrl+wheel or a pinch zooms. The image itself never changes: what was done is the `edits` model, shown under the editor as the JSON you would store beside the file. Save exports the result as a PNG at most 800 pixels wide.
 
 ```html
-<pdx-image-editor :src="photo" ::edits="edits" max-width="800" label="Landscape photo" :ref="editor" @pdx-save="saved($event.detail.blob)"></pdx-image-editor>
+<pdx-switch label="Show tool names" ::checked="names" />
+<pdx-image-editor :tool-labels="names" :src="photo" ::edits="edits" max-width="800" label="Landscape photo" :ref="editor" @pdx-save="saved($event.detail.blob)"></pdx-image-editor>
 <div class="demo-row">
   <button class="pdx-primary" size="sm" type="button" @click="editor?.save()">Save</button>
   @if (result) { <span class="pdx-txt-small">Exported {{ result }}</span> }
@@ -65,6 +87,7 @@ are checked against the manifest above._
 ```
 
 ```js
+let names = $signal(true);
 import { emptyEdits, type ImageEdits, type PdxImageEditorExposed } from '@pdxui/ui/image-editor';
 import { onMount } from '@pdxui/core';
 import { sampleImage } from './sample-image.pdx';
@@ -108,11 +131,16 @@ onMount(() => { sampleImage().then((blob) => { photo = blob; }); });
 
 ```html
 <pdx-image-editor :src="photo" ::edits="edits" tool="annotate" :stickers="stickers" label="Landscape photo"></pdx-image-editor>
+<p class="pdx-txt-small">Open Layers to hide or lock an item. Select the caption to edit the typeface and opacity. Keep a project copy, then try changing the drawing order and restore the copy.</p>
+<div class="demo-row">
+  <pdx-button size="sm" :disabled="!photo" @click="saveProject()">Save project</pdx-button>
+  <pdx-button size="sm" variant="outline" :disabled="!project" @click="restore()">Restore project</pdx-button>
+</div>
 <pre class="edits"><code>{{ JSON.stringify(edits.annotations.map((a) => a.kind)) }}</code></pre>
 ```
 
 ```js
-import { emptyEdits, type ImageEdits } from '@pdxui/ui/image-editor';
+import { emptyEdits, isImageEdits, type ImageEdits } from '@pdxui/ui/image-editor';
 import { onMount } from '@pdxui/core';
 import { sampleImage } from './sample-image.pdx';
 
@@ -132,6 +160,14 @@ function stamp(): string {
 }
 
 let stickers = $signal<{ id: string; label: string; src: string }[]>([]);
+let project = $signal('');
+function saveProject() {
+  if (photo) project = JSON.stringify(edits);
+}
+function restore() {
+  const snapshot = JSON.parse(project);
+  if (isImageEdits(snapshot)) edits = snapshot;
+}
 let photo = $signal<Blob | null>(null);
 let edits = $signal<ImageEdits>({
   ...emptyEdits(),
@@ -235,7 +271,20 @@ function choose(e: Event): void {
 <div class="demo-row">
   <pdx-switch ::checked="replaces" label="The store can replace a file"></pdx-switch>
 </div>
-<pdx-image-editor :provider="replaces ? store : copyOnly" path="/photos/landscape.png" label="Landscape photo" :ref="editor"
+@if (store) {
+  <app-file-picker :provider="store" path="/photos" filter="image/*" label="Choose from photo library" preview @pdx-pick="selectPhoto($event)" />
+}
+<button type="button" @click="browse = !browse" :aria-expanded="String(browse)">Manage photos</button>
+@defer (when (browse)) {
+  @if (browse && store) {
+    <pdx-file-upload label="Upload to Photos" accept="image/*,text/plain,video/*,audio/*,application/pdf"
+      :uploader="upload" auto @pdx-success="list()"></pdx-file-upload>
+    <pdx-file-manager :provider="store" path="/photos" pick selection-mode="single" show-preview
+      :showTree="false" :ref="manager" @pdx-pick="selectPhoto($event)"></pdx-file-manager>
+  }
+}
+<p class="pdx-txt-small">Editing {{ path }}. Select a filter, then save to the same folder.</p>
+<pdx-image-editor :provider="replaces ? store : copyOnly" :path="path" tool="filter" :label="path" :ref="editor"
   @pdx-save="list()" @pdx-error="failure = String($event.detail.error)"></pdx-image-editor>
 <div class="demo-row">
   <button class="pdx-primary" size="sm" type="button" @click="editor?.save()">Save</button>
@@ -248,13 +297,30 @@ function choose(e: Event): void {
 
 ```js
 import type { PdxImageEditorExposed } from '@pdxui/ui/image-editor';
-import type { FileProvider } from '@pdxui/ui/file-provider';
+import type { PdxFileManagerExposed } from '@pdxui/ui/file-manager';
+import type { FileEntry, FileProvider } from '@pdxui/ui/file-provider';
 import { createMemoryFileProvider } from '@pdxui/ui/file-provider/memory';
 import { onMount } from '@pdxui/core';
 import { sampleImage } from './sample-image.pdx';
 
 let store = $signal<FileProvider | null>(null);
 let copyOnly = $signal<FileProvider | null>(null);
+let path = $signal('/photos/landscape.png');
+let browse = $signal(false);
+let manager = $signal<PdxFileManagerExposed | null>(null);
+function selectPhoto(event: CustomEvent<{ entries: FileEntry[] }>) {
+  const photo = event.detail.entries[0];
+  if (!photo?.mime?.startsWith('image/')) {
+    failure = 'Choose an image to edit.';
+    return;
+  }
+  path = photo.path;
+  failure = '';
+}
+async function upload(file: File, options: { signal: AbortSignal }) {
+  if (!store) throw new Error('Photo store unavailable');
+  return store.upload('/photos', file, { signal: options.signal });
+}
 let replaces = $signal(true);
 let files = $signal<string[]>([]);
 let failure = $signal('');
@@ -276,6 +342,7 @@ async function list(): Promise<void> {
   failure = '';
   const from = store as FileProvider | null;
   if (!from) return;
+  await manager?.refresh();
   files = (await from.list('/photos')).entries.map((e) => `${e.name} · ${Math.round((e.size ?? 0) / 1024)} KB`);
 }
 ```

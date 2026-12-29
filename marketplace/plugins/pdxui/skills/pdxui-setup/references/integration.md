@@ -63,6 +63,52 @@ generated code and needs no application import.
 - ICU plurals use `Intl.PluralRules`. Check fractional values and regional locales in
   translated messages. Exact selectors such as `=0` still take priority.
 
+## Loading a grid and a record together
+
+A dispatch board can show orders and edit a destination from the same request. Bind the
+same DataSource to the views. The grid already knows the column widths, and the form
+already knows the size and position of each control.
+
+```pdx
+<template>
+  <pdx-data-grid :source="orders" :columns="columns" label="Dispatch orders"
+    loading-mode="skeleton"></pdx-data-grid>
+  <pdx-auto-form :source="orders" record-id="1" :schema="editor"
+    loading-mode="skeleton"></pdx-auto-form>
+  @if (orders.error()) {
+    <pdx-button @click="orders.refresh()">Retry request</pdx-button>
+  }
+</template>
+
+<script>
+import { createDataSource, onDestroy } from '@pdxui/core';
+
+const orders = createDataSource({ data: [{ id: 1, city: 'Lyon' }], pageSize: 0 });
+const columns = [{ field: 'id', width: 100 }, { field: 'city' }];
+const editor = $derived({ fields: [{ name: 'city', type: 'text', label: 'Destination' }] });
+onDestroy(() => orders.dispose());
+</script>
+```
+
+Local data can resolve before the first paint. Use your usual transport for remote data.
+Look for **Skeleton loading for a grid and two forms** in [Data Grid](https://pdxui.com/components/pdx-data-grid),
+[Form](https://pdxui.com/components/pdx-form), [Auto Form](https://pdxui.com/components/pdx-auto-form) or the
+[Skeleton tab](https://pdxui.com/components/pdx-spinner). Choose **Show data**, edit a destination,
+then **Refresh data** and **Show data** again. The untouched form gets the new city.
+The app that creates the source owns its lifetime.
+
+- The grid reserves up to six rows, limited by page size. Provide columns for accurate widths
+  before the first response. The final row count and wrapping can change the height.
+  With rows already present, the grid shows a progress line and keeps its rows usable.
+  Omit the option for the default spinner.
+- On a hand-written `pdx-form`, bind `:form`, `:source` and `record-id` and use the same
+  loading mode. Wrap custom controls in `pdx-form-field` for the mask. Both form types
+  keep the controls mounted but inert on first read. Refresh preserves a dirty draft.
+  A create form with no record ID stays usable during reads.
+- The ID must be in the loaded page. A form does not fetch another page to find it.
+  Handle read errors on the source and save errors with `@pdx-submit-error`. A successful
+  save updates the existing row, retaining fields omitted from the editor.
+
 ## Keeping a small form small
 
 For a fixed form, declare the schema locally with `const schema = $derived({ fields: [...] })`

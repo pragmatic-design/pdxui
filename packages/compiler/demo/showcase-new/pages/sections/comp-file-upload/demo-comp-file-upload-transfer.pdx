@@ -1,0 +1,102 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Upload in batches</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Two files can send at once. Try three samples or drop your own files. The local receiver interrupts the first sample after four bytes. Remove a row to cancel that file.</p>
+    <div class="demo-row">
+      <pdx-button size="sm" @click="sample()">Try three files</pdx-button>
+      <pdx-button size="sm" variant="outline" @click="cancel()">Cancel all</pdx-button>
+    </div>
+    <pdx-file-upload multiple auto concurrency="2" max-size="1048576" label="Local transfer · up to 1 MB" :uploader="send" :ref="zone" @pdx-remove="removed($event)" />
+    <div class="demo-row">
+      <output data-sends aria-live="polite">{{ active }} active · {{ completed }} delivered</output>
+      @if (stopped) {
+        <pdx-button size="sm" variant="outline" @click="resume()">Resume from byte 4</pdx-button>
+      }
+    </div>
+    <div class="pdx-txt-small pdx-ink-muted" data-receipt>{{ receipt }}</div>
+  </section>
+</template>
+
+<script>
+import { createChunkTransfer } from '@pdxui/core';
+
+let zone = $signal(null);
+let active = $signal(0);
+let completed = $signal(0);
+let stopped = $signal(false);
+let receipt = $signal('Files stay in this tab.');
+let first: File | null = null;
+const jobs = new WeakMap();
+
+function cancel() {
+  zone.clear();
+  first = null;
+  stopped = false;
+  completed = 0;
+  receipt = 'Queue cleared';
+}
+
+function sample() {
+  cancel();
+  first = new File(['ABCDEFGHIJKL'], 'brief.txt');
+  receipt = 'Waiting for acknowledgements';
+  zone.addFiles([first, new File(['123456789012'], 'costs.csv'), new File(['abcdefghijkl'], 'notes.txt')]);
+}
+
+function removed(event) {
+  if (event.detail.file === first) {
+    first = null;
+    stopped = false;
+    receipt = 'Sample removed';
+  }
+}
+
+function resume() {
+  stopped = false;
+  zone.retryFile(zone.value.indexOf(first));
+}
+
+async function send(file, { signal, onProgress }) {
+  let job = jobs.get(file);
+  if (!job) {
+    job = createChunkTransfer(file.size, { chunkSize: Math.max(4, Math.ceil(file.size / 4)) });
+    jobs.set(file, job);
+  }
+  const restart = job.loaded();
+  active++;
+  try {
+    await job.run(async ({ start, end }) => {
+      onProgress(Math.round(start * 100 / file.size));
+      // Simulated transport latency. Drop its timer and listener on cancellation.
+      await new Promise<void>((resolve, reject) => {
+        function abort() { clearTimeout(timer); reject(signal.reason); }
+        const timer = setTimeout(() => {
+          signal.removeEventListener('abort', abort);
+          resolve();
+        }, 350);
+        signal.addEventListener('abort', abort, { once: true });
+      });
+      signal.throwIfAborted();
+      if (first === file && !restart && start === 4) {
+        stopped = true;
+        receipt = 'brief.txt · 4 of 12 bytes confirmed';
+        throw new Error('Connection interrupted. Resume the remaining 8 bytes.');
+      }
+      const bytes = await file.slice(start, end).arrayBuffer();
+      return start + bytes.byteLength;
+    }, signal);
+    signal.throwIfAborted();
+    completed++;
+    if (file === first) receipt = 'brief.txt · 12 of 12 bytes confirmed · resumed at ' + restart;
+  } finally {
+    active--;
+  }
+}
+</script>
+
+<style scoped>
+  section { margin-block-end: var(--pdx-space-3xl); }
+  .section-heading { margin-block-end: var(--pdx-space-sm); }
+  .demo-row { margin-block: var(--pdx-space-md); gap: var(--pdx-space-sm); align-items: center; }
+  output { font-variant-numeric: tabular-nums; }
+</style>

@@ -30,6 +30,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./query": {
+      "development": "./src/query.ts",
+      "types": "./dist/query.d.ts",
+      "import": "./dist/query.js"
+    },
     "./outlet": {
 "development": "./src/outlet.ts",
       "types": "./dist/outlet.d.ts",

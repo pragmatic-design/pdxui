@@ -37,6 +37,7 @@ export function hydrateEntryModule(hasRoutes: boolean): string {
 export interface RoutePreloads {
     readonly landing: string;
     readonly routes: ReadonlyMap<string, string>;
+    readonly styles?: (route: string, tags: readonly string[]) => string;
 }
 
 /**
@@ -50,7 +51,7 @@ export interface HydrateApi {
      * of its own route. Unchanged before a build has written the tags, or when the app announces none
      * (`preloadRoutes: []`).
      */
-    retargetPreloads(html: string, route: string): string;
+    retargetPreloads(html: string, route: string, tags?: readonly string[]): string;
 }
 
 /**
@@ -62,10 +63,11 @@ export function hydrateEntryPlugin(hasRoutes: () => boolean, preloads: () => Rou
     return {
         name: 'pragmatic-pdx-hydrate',
         api: {
-            retargetPreloads(html: string, route: string): string {
+            retargetPreloads(html: string, route: string, tags = []): string {
                 const p = preloads();
-                const own = p?.routes.get(route);
-                if (!p || own === undefined) return html;
+                const base = p?.routes.get(route);
+                if (!p || base === undefined) return html;
+                const own = base + (tags.length && p.styles ? p.styles(route, tags) : '');
                 if (p.landing) return html.includes(p.landing) ? html.replace(p.landing, () => own) : html;
                 // No landing tags to replace: the route's own go where the plugin puts them.
                 return own && html.includes('</head>') ? html.replace('</head>', () => `${own}\n</head>`) : html;

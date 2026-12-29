@@ -111,7 +111,9 @@ import { GLYPH_CLOSE } from '../shared/glyph-data';
 import { highlightParts, prepareTextMatch } from '../shared/text-match';
 import { isDataSource, inject, untracked, generatedId, usePopover, overlayStack, effect, onDestroy } from '@pdxui/core';
 import type { DataSource } from '@pdxui/core';
-import { DataSourceContext } from '../data-source/data-source-context';
+import { normaliseOptions, type NormalisedOption } from '../shared/options';
+import { DataSourceContext, trackSource } from '../data-source/data-source-context';
+import { explicitSource } from '../data-source/explicit-source';
 import { uiString, format } from '../shared/i18n';
 import './autocomplete-strings';
 // This component's styles travel with it, so an app ships the CSS of what it renders
@@ -119,22 +121,6 @@ import './autocomplete-strings';
 import '@pdxui/design/components/autocomplete.css';
 // Its host's looks are in the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
 import '@pdxui/design/surfaces/inputs.css';
-
-interface NormalisedOption { label: string; value: unknown; _raw: unknown; }
-
-function normalize(items: any[], lf: string, vf: string): NormalisedOption[] {
-  if (!items || !Array.isArray(items)) return [];
-  return items.map(it => {
-    if (typeof it === 'string' || typeof it === 'number') {
-      return { label: String(it), value: it, _raw: it };
-    }
-    return {
-      label: String(it[lf] ?? it.label ?? ''),
-      value: it[vf] ?? it.value ?? it,
-      _raw: it,
-    };
-  });
-}
 
 /** The text typed, on each keystroke: the query the suggestions are filtered by. */
 @event 'query-change': { value: string };
@@ -221,27 +207,13 @@ let overlayId = '';
 
 // ── DataSource resolution ──
 // Priority: source prop > Context Protocol (pdx-data-source ancestor)
-let externalDS = $signal<DataSource<any> | null>(null);
-
-$effect(() => {
-  const src = source;
-  if (src) {
-    if (isDataSource(src)) {
-      externalDS = src as unknown as DataSource<any>;
-      return;
-    } else if (src instanceof HTMLElement && typeof (src as any).source === 'function') {
-      externalDS = (src as any).source();
-      return;
-    }
-  }
-  // Fallback: try Context Protocol from ancestor <pdx-data-source>
-  const injected = inject(DataSourceContext, host, null);
-  if (injected && isDataSource(injected)) {
-    externalDS = injected;
-  } else {
-    externalDS = null;
-  }
-});
+function resolveSource() {
+  const explicit = explicitSource(source);
+  if (explicit !== undefined) return explicit;
+  const injected = inject(DataSourceContext, trackSource(host), null);
+  return isDataSource(injected) ? injected : null;
+}
+const externalDS = $derived(resolveSource());
 
 // The text last committed, or set from outside: what the model holds as text. Free text is
 // committed as it is typed; leaving the field and Enter commit what is not committed yet.
@@ -288,13 +260,7 @@ $effect(() => {
 });
 
 // ── Suggestions ──
-function readAllItems(): NormalisedOption[] {
-  const lf = (labelField as string) || 'label';
-  const vf = (valueField as string) || 'value';
-  if (externalDS) return normalize(dsData, lf, vf);
-  return normalize(suggestions as any[], lf, vf);
-}
-const allItems = $derived(readAllItems());
+const allItems = $derived(normaliseOptions(externalDS ? dsData : suggestions, labelField || 'label', valueField || 'value', true));
 
 // Sync a value set from OUTSIDE → the text shown: the label of the suggestion whose value it
 // is, or the value itself as free text. After `allItems`, which it reads.

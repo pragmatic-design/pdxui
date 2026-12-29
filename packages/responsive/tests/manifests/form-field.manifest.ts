@@ -2,7 +2,7 @@
  * MANIFEST — pdx-form-field
  *
  * Contracts written by inspecting the source (packages/ui/src/form-field/pdx-form-field.pdx)
- * and the CSS (packages/design/src/surfaces/forms.css, the .pdx-form-field / .pdx-field-* block).
+ * and the CSS (packages/design/src/surfaces/fields.css, the .pdx-form-field / .pdx-field-* block).
  *
  * DOM STRUCTURE (Light DOM, render in pdx-form-field.ts):
  *   <pdx-form-field>                      ← :state(required|optional|disabled|invalid|warning|success|horizontal) (#293)

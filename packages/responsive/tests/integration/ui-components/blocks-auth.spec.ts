@@ -70,3 +70,26 @@ test('login-split: on a phone the panel is gone and the form takes the width', a
     }));
     expect(widths.form, 'the form spans most of the screen').toBeGreaterThan(widths.block * 0.7);
 });
+
+for (const scheme of ['light', 'dark']) {
+    test('login-sso names each logo and preserves its declared paint in ' + scheme, async ({ page }) => {
+        await open(page, 'login-sso');
+        await page.evaluate(value => document.documentElement.setAttribute('pdx-scheme', value), scheme);
+        const logos = page.locator(SCOPE + ' .login-logo');
+        await expect(logos).toHaveCount(9);
+        for (const logo of await logos.all()) {
+            await expect(logo).toBeVisible();
+            await expect(logo.locator('..')).toHaveAccessibleName(/Continue with .+/);
+        }
+        const paints = await logos.evaluateAll(els => els.map(el => [...el.querySelectorAll('path')].map(path => {
+            const css = getComputedStyle(path);
+            return path.getAttribute('fill') === 'currentColor' && css.fill === css.color ? 'current' : css.fill;
+        })));
+        expect(paints).toEqual([
+            ['rgb(66, 133, 244)'],
+            ['rgb(242, 80, 34)', 'rgb(127, 186, 0)', 'rgb(0, 164, 239)', 'rgb(255, 185, 0)'],
+            ['current'], ['current'], ['rgb(252, 109, 38)'], ['rgb(8, 102, 255)'],
+            ['rgb(255, 0, 105)'], ['rgb(4, 103, 223)'], ['current'],
+        ]);
+    });
+}

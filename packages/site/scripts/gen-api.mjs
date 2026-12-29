@@ -140,7 +140,8 @@ function surfaceOf(file, seen, includeTypes) {
         if (ts.isFunctionDeclaration(node)) {
             const params = node.parameters.map(p => p.getText(source)).join(', ');
             const ret = node.type ? `: ${node.type.getText(source)}` : '';
-            return `function ${name}(${params})${ret}`;
+            const types = node.typeParameters?.map(p => p.getText(source)).join(', ');
+            return `function ${name}${types ? '<' + types + '>' : ''}(${params})${ret}`;
         }
         if (ts.isClassDeclaration(node)) return `class ${name}`;
         if (ts.isVariableStatement(node)) {
@@ -181,13 +182,17 @@ function surfaceOf(file, seen, includeTypes) {
             // is written once, above the FIRST. The implementation that follows has no comment of
             // its own — or a terse "Overload: …" line — so taking the last declaration's doc reads
             // `component`, `each` and friends as undocumented while they carry a full block with an
-            // example. Keep the first non-empty doc; later declarations still refine the signature.
+            // example. Retain the public overloads. The implementation signature is private.
             if (name) {
                 const doc = docOf(stmt);
                 const prev = found.get(name);
+                let signature = signatureOf(stmt, name);
+                if (prev && ts.isFunctionDeclaration(stmt)) {
+                    signature = stmt.body ? prev.signature : prev.signature + '\n' + signature;
+                }
                 found.set(name, {
                     name,
-                    signature: signatureOf(stmt, name),
+                    signature,
                     // Keep the fuller of the two: later declarations refine the signature, and the
                     // implementation of an overloaded function usually has no doc of its own.
                     doc: (doc.length >= (prev?.doc?.length ?? 0)) ? doc : prev.doc,
@@ -256,7 +261,17 @@ function render() {
 function entryLines(depth, name, { signature, doc, specifier }) {
     const lines = [`${depth} \`${name}\``, ''];
     lines.push('```ts', `import { ${name} } from '${specifier}';`, '', signature, '```', '');
-    if (doc) lines.push(doc, '');
+    // JSDoc examples may contain real tags. Keep them as copyable source in
+    // both renderers, including a template's @if, and preserve explicit fences.
+    if (doc) {
+        const [prose, ...examples] = doc.split(/^@example\b[ \t]*/m);
+        if (prose.trim()) lines.push(prose.trimEnd(), '');
+        for (const example of examples) {
+            const code = example.trim();
+            if (code.startsWith('```')) lines.push(code, '');
+            else lines.push('```', code, '```', '');
+        }
+    }
     return lines;
 }
 

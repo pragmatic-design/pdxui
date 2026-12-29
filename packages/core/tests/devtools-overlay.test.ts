@@ -117,3 +117,149 @@ describe('devtools overlay', () => {
         expect(document.getElementById('pdx-devtools')?.classList.contains('hidden')).toBe(false);
     });
 });
+
+it('captures a safe, stable snapshot and refreshes it only on request', () => {
+    const details = vi.fn(() => ({ state: { title: '<em>draft</em>' }, layout: { width: 240 }, graph: [] }));
+    fakeDebug({}, { details });
+    toggle();
+    const panel = document.getElementById('pdx-devtools')!;
+    panel.querySelector<HTMLElement>('[data-tab="components"]')!.click();
+    expect(details).not.toHaveBeenCalled();
+    panel.querySelector<HTMLElement>('[data-inspect="1"]')!.click();
+    const snapshot = panel.querySelector('pre')!;
+    expect(snapshot.textContent).toContain('<em>draft</em>');
+    expect(snapshot.querySelector('em')).toBeNull();
+    vi.advanceTimersByTime(1800);
+    expect(details).toHaveBeenCalledTimes(1);
+    panel.querySelector<HTMLElement>('[data-inspect="1"]')!.click();
+    expect(details).toHaveBeenCalledTimes(2);
+    toggle();
+    expect(panel.querySelector('pre')).toBeNull();
+});
+
+function openTools() {
+    toggle();
+    const panel = document.getElementById('pdx-devtools')!;
+    panel.querySelector<HTMLElement>('[data-tab="components"]')!.click();
+    return panel;
+}
+
+it('filters before requesting prop previews and skips full inspections while polling', () => {
+    const props = vi.fn(() => ({ label: 'Save' }));
+    const inspect = vi.fn();
+    fakeDebug({}, { props, inspect });
+    const panel = openTools();
+    expect(panel.textContent).toContain('Save');
+    props.mockClear();
+    const search = panel.querySelector<HTMLInputElement>('[data-filter]')!;
+    search.value = 'bar';
+    search.dispatchEvent(new Event('input'));
+    expect(panel.textContent).toContain('pdx-bar');
+    expect(panel.textContent).not.toContain('pdx-foo');
+    expect(props.mock.calls).toEqual([[2]]);
+    vi.advanceTimersByTime(600);
+    expect(inspect).not.toHaveBeenCalled();
+});
+
+it('searches stable object paths, compares changes and follows dependencies without another capture', () => {
+    let count = 2;
+    const details = vi.fn(() => ({
+        id: 1, tag: 'pdx-foo', state: { 'items/a~b': [{ count }], ...(count === 2 ? { old: 1 } : { added: 5 }) },
+        deriveds: { total: count * 2 }, props: { label: '<em>draft</em>' },
+        graph: [{ name: 'total', deps: ['foo:items'], subscribers: ['render'] }],
+        members: [{ name: 'save', kind: 'action' }],
+        layout: { width: 240, height: 38, x: 6, y: 4, direction: 'rtl', display: 'flex', overflowX: 40, overflowY: 0 },
+    }));
+    fakeDebug({}, { details });
+    const panel = openTools();
+    const click = (key: string) => panel.querySelector<HTMLElement>(key)!.click();
+    click('[data-inspect="1"]');
+    const filter = panel.querySelector<HTMLInputElement>('[data-path-filter]')!;
+    filter.value = 'count';
+    filter.dispatchEvent(new Event('input'));
+    expect(panel.querySelector('[data-results]')!.textContent).toContain('/state/items~1a~0b/0/count');
+    expect(panel.querySelector('[data-results]')!.textContent).not.toContain('label');
+    expect(panel.querySelector('em')).toBeNull();
+    click('[data-view="graph"]');
+    expect(panel.querySelector('[data-results]')!.textContent).toMatch(/foo:items.*total.*render/);
+    click('[data-view="layout"]');
+    expect(panel.querySelector('[data-results]')!.textContent).toContain('240 × 38');
+    expect(panel.querySelector('[data-results]')!.textContent).toContain('40 px');
+    expect(details).toHaveBeenCalledTimes(1);
+    count = 4;
+    click('[data-inspect="1"]');
+    click('[data-view="changes"]');
+    const changes = panel.querySelector('[data-results]')!;
+    expect(changes.textContent).toMatch(/count.*2.*4/);
+    expect(changes.textContent).toContain('/state/added');
+    expect(changes.textContent).toContain('/state/old');
+    expect(changes.textContent).not.toContain('label');
+    expect(details).toHaveBeenCalledTimes(2);
+    const refresh = panel.querySelector<HTMLElement>('[data-inspect="1"]')!;
+    refresh.dataset.inspect = '2';
+    count = 9;
+    refresh.click();
+    click('[data-view="changes"]');
+    expect(panel.querySelector('[data-results]')!.textContent).toContain('Refresh snapshot');
+    click('[data-action="back"]');
+    expect(panel.querySelector('pre')).toBeNull();
+    click('[data-inspect="1"]');
+    click('[data-view="changes"]');
+    expect(panel.querySelector('[data-results]')!.textContent).toContain('Refresh snapshot');
+});
+
+it('records runtime events on request, bounds the log and disconnects on close', () => {
+    let publish!: (event: string, value: unknown) => void;
+    const stop = vi.fn();
+    const connect = vi.fn(({ emit }) => { publish = emit; return stop; });
+    fakeDebug({}, { connect });
+    const panel = openTools();
+    const click = (key: string) => panel.querySelector<HTMLElement>(key)!.click();
+    click('[data-tab="events"]');
+    expect(connect).not.toHaveBeenCalled();
+    click('[data-action="record"]');
+    for (let i = 0; i < 80; i++) publish('signal:change', { name: 'order-' + i, value: '<img>' });
+    vi.advanceTimersByTime(600);
+    expect(panel.querySelectorAll('[data-event]')).toHaveLength(50);
+    expect(panel.textContent).not.toContain('order-0');
+    expect(panel.textContent).toContain('order-79');
+    expect(panel.querySelector('img')).toBeNull();
+    click('[data-action="record"]');
+    expect(stop).toHaveBeenCalledTimes(1);
+    click('[data-action="record"]');
+    publish('component:mount', { tag: 'app-restarted' });
+    vi.advanceTimersByTime(600);
+    expect(panel.textContent).toContain('app-restarted');
+    toggle();
+    expect(stop).toHaveBeenCalledTimes(2);
+    expect(panel.textContent).not.toContain('order-79');
+});
+
+it('can stop tracing even when the log has entries', () => {
+    const trace = vi.fn();
+    fakeDebug({ trace, tracing: true });
+    const panel = openTools();
+    panel.querySelector<HTMLElement>('[data-tab="trace"]')!.click();
+    panel.querySelector<HTMLElement>('[data-action="stop-trace"]')!.click();
+    expect(trace).toHaveBeenCalledWith(false);
+});
+
+it('keeps one keyboard shortcut and one accessible launcher when initialised twice', () => {
+    initDevTools();
+    initDevTools();
+    expect(document.querySelectorAll('[data-pdx-devtools-badge]')).toHaveLength(1);
+    const badge = document.querySelector<HTMLElement>('[data-pdx-devtools-badge]')!;
+    expect(badge.getAttribute('role')).toBe('button');
+    expect(badge.tabIndex).toBe(0);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'd', ctrlKey: true, shiftKey: true, bubbles: true }));
+    expect(document.getElementById('pdx-devtools')!.classList.contains('hidden')).toBe(false);
+});
+
+it('keeps focus on the same trace control across a polling refresh', () => {
+    const panel = openTools();
+    panel.querySelector<HTMLElement>('[data-tab="trace"]')!.click();
+    const button = panel.querySelector<HTMLButtonElement>('[data-action="stop-trace"]')!;
+    button.focus();
+    vi.advanceTimersByTime(600);
+    expect(document.activeElement).toBe(button);
+});

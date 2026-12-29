@@ -61,6 +61,14 @@ describe('step-mode="caret" — the digit before the caret, with the steppers sh
         expect(el.value).toBe(1.35);
     });
 
+    it.each(['ar-EG', 'fa-IR', 'en-US-u-nu-mathbold'])('steps the tens digit of %s and restores the caret', async locale => {
+        const { el, input } = await mount({ locale, value: '123', 'step-mode': 'caret' });
+        const pos = new Intl.NumberFormat(locale).format(12).length;
+        press(input, pos, 'ArrowUp');
+        expect(el.value).toBe(133);
+        expect(input.selectionStart).toBe(pos);
+    });
+
     it('Shift steps ten of that digit', async () => {
         const { el, input } = await mount({ value: '123', 'step-mode': 'caret' });
         press(input, 2, 'ArrowUp', true);           // 12|3, ×10 of the tens

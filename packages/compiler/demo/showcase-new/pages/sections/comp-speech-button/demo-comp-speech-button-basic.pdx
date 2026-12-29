@@ -1,0 +1,21 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Correct a room number</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Select 201, then choose Dictate and Finish. The sample replaces only those digits with 305. Escape discards the preview. Typing during dictation protects your changes.</p>
+    <div class="demo-row">
+      <pdx-input id="speech-room" aria-label="Room number" value="Room 201"></pdx-input>
+      <pdx-speech-button for="speech-room" :provider="sample"></pdx-speech-button>
+    </div>
+  </section>
+</template>
+
+<script>
+import { sampleSpeech } from './sample.pdx';
+
+const sample = sampleSpeech('', '30', '305');
+</script>
+
+<style scoped>
+  section { display: grid; gap: var(--pdx-space-sm); }
+  p, h2 { margin: 0; }
+</style>

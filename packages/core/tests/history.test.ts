@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createHistory, effect } from '../src/index';
+import { createHistory, effect, signal } from '../src/index';
 
 /** A value and the entries that move it, as a caller of the history writes them. */
 function counter() {
@@ -128,6 +128,50 @@ describe('createHistory', () => {
         h.undo();
         h.undo();
         expect(value).toBe(0);
+    });
+
+    it('a throwing operation stays on its original stack and is retryable', () => {
+        const h = createHistory();
+        let blocked = true;
+        const run = () => { if (blocked) throw new Error('conflict'); };
+        h.push({ label: 'Move', undo: run, redo: run });
+        expect(() => h.undo()).toThrow('conflict');
+        expect(h.undoLabel()).toBe('Move');
+        blocked = false;
+        expect(h.undo()).toBe(true);
+        blocked = true;
+        expect(() => h.redo()).toThrow('conflict');
+        expect(h.redoLabel()).toBe('Move');
+        blocked = false;
+        expect(h.redo()).toBe(true);
+    });
+
+    it('does not consume another entry from inside an undo callback', () => {
+        const h = createHistory();
+        h.push({ label: 'First', undo() {}, redo() {} });
+        h.push({ label: 'Second', undo() { expect(h.undo()).toBe(false); }, redo() {} });
+        h.undo();
+        expect(h.undoLabel()).toBe('First');
+        expect(h.redoLabel()).toBe('Second');
+    });
+
+    it('publishes the finished edit together with its undo state, once per operation', () => {
+        const h = createHistory();
+        const value = signal(0);
+        const seen: string[] = [];
+        const stop = effect(() => { seen.push(value() + '/' + h.size()); });
+        const result = h.transact(() => {
+            for (let i = 1; i <= 50; i++) {
+                value.set(i);
+                h.push({ undo: () => value.set(i - 1), redo: () => value.set(i) });
+            }
+            return value();
+        }, 'Fill');
+        expect(result).toBe(50);
+        h.undo();
+        h.redo();
+        stop();
+        expect(seen).toEqual(['0/0', '50/1', '0/0', '50/1']);
     });
 
     it('clear empties both stacks', () => {

@@ -4,6 +4,18 @@ It carries `aria-expanded`, `aria-controls` (the listbox) and, while the list is
 `aria-activedescendant` naming the highlighted option. The open list is `role="listbox"` with
 `role="option"` rows. A test finds a select by its name: `getByRole('combobox', { name: 'Country' })`.
 
+**Off-page selection.** Use `createLookupSource({ key, search, byId })` from
+`@pdxui/core` when an edit form stores an ID outside the results page. Pass
+each AbortSignal to the transport. Give each field its own lookup. Bind
+`<pdx-select searchable label="Customer" :lookup="customers" ::value="customerId" label-field="name" value-field="id" />`.
+Match value-field to the provider key. The select resolves the saved ID,
+requests suggestions only while open and preserves server ranking even
+for an ID or alias. No other search or selection handlers are needed.
+Use selected() to read the record. Check missing() separately from error()
+before saving. Multiple selection uses source or options. See Data and
+the Select order example for the complete provider.
+Use createOptionsSource for a small complete list.
+
 **Name it.** The `label` prop names it; so does the label of an enclosing `pdx-form-field`, a
 `pdx-label` right before it, or a `<label for>` the select's id. Without one, a searchable select is
 an unnamed combobox and a plain one is named by its current value.

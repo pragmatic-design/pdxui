@@ -1,0 +1,124 @@
+<template>
+  <div data-part="panel" @keydown="onKey($event)">
+    <div data-part="message">
+      <span data-part="icon" aria-hidden="true" :innerHTML="shield"></span>
+      <span data-part="status" role="status" aria-atomic="true">{{ text(mainProvider || alternate ? state : 'unavailable') }}</span>
+    </div>
+    <div data-part="actions">
+      @if (mainProvider) {
+        <button type="button" data-part="primary" :disabled="disabled" @click="toggle('primary')">
+          {{ caption('primary', mainProvider) }}
+        </button>
+      }
+      @if (alternate) {
+        <button type="button" data-part="alternative" :disabled="disabled" @click="toggle('alternative')">
+          {{ caption('alternative', alternate) }}
+        </button>
+      }
+    </div>
+    <div data-part="surface" :ref="target"></div>
+  </div>
+</template>
+
+<script>
+/**
+ * Start a form challenge on demand. A ready response still requires verification by the receiving server.
+ * @csspart panel - Verification panel.
+ * @csspart message - Icon and status.
+ * @csspart icon - Decorative shield.
+ * @csspart status - Live announcement without the response.
+ * @csspart actions - Choice of verification method.
+ * @csspart primary - Provider action or cancellation.
+ * @csspart alternative - Accessible alternative or cancellation.
+ * @csspart surface - Provider-owned widget container.
+ */
+import { createCaptcha, type CaptchaProvider, type CaptchaState, type FormPdxElement } from '@pdxui/core';
+import shield from '../icon/pragmatic/shield';
+import { text } from './captcha-strings';
+import '@pdxui/design/components/captcha.css';
+
+@part panel, message, icon, status, actions, primary, alternative, surface;
+@host host { :name="name || null" tabindex="-1" }
+@expose getResponse, reset;
+/** The lifecycle only. Restoring a status cannot restore a previous response. */
+@model state: CaptchaState = 'idle' { attribute: string, form: () => getResponse(), missing: () => !getResponse() };
+/** A named provider. The SDK is loaded by its mount function after explicit activation. */
+@prop provider: CaptchaProvider | null = null;
+/** An independently verified accessible method. May also be used alone. */
+@prop alternative: CaptchaProvider | null = null;
+/** Response field in a native form. */
+@prop name: string = 'captcha';
+@prop required: boolean = true;
+@prop disabled: boolean = false;
+
+type Route = 'primary' | 'alternative';
+let target = $signal<HTMLElement | null>(null);
+let route = $signal<Route | null>(null);
+let active: CaptchaProvider | null = null;
+const mainProvider = $derived(available(provider));
+const alternate = $derived(available(alternative));
+const challenge = createCaptcha(next => { state = next; });
+
+function available(candidate: CaptchaProvider | null) {
+  return typeof candidate?.mount === 'function' && candidate.label?.trim() ? candidate : null;
+}
+function method(choice: Route | null) {
+  return choice === 'primary' ? mainProvider : choice === 'alternative' ? alternate : null;
+}
+function caption(choice: Route, config: CaptchaProvider) {
+  if (route === choice && state === 'pending') return text('cancel');
+  if (route === choice && state === 'ready') return text('reset');
+  return config.label;
+}
+
+/** Read the current response for a custom submit handler. Verify it on the server. */
+function getResponse(): string | null {
+  return !disabled && state === 'ready' && active && active === method(route) ? challenge.getResponse() : null;
+}
+/** Revoke any response after submitting, including after server rejection. */
+function reset(): void {
+  active = null;
+  route = null;
+  challenge.reset();
+  state = 'idle';
+}
+function toggle(choice: Route) {
+  if (disabled || !target) return;
+  if (choice === route && (state === 'pending' || state === 'ready')) return reset();
+  const next = method(choice);
+  if (!next) return;
+  active = next;
+  route = choice;
+  challenge.start(target, next);
+}
+// Keep native required validation, but point at a verification action instead of
+// asking the user to fill in a text field. checkValidity() must not move focus.
+function onInvalid() {
+  const field = host as FormPdxElement;
+  if (!field.validity.valueMissing) return;
+  const action = state === 'pending'
+    ? target?.querySelector<HTMLElement>('button:enabled, input:enabled:not([type=hidden]), iframe')
+    : host.querySelector<HTMLElement>('[data-part=actions] > button:enabled');
+  field.setValidity({ valueMissing: true }, text(mainProvider || alternate ? state : 'unavailable'), action ?? undefined);
+}
+$effect(() => {
+  host.addEventListener('invalid', onInvalid);
+  return () => host.removeEventListener('invalid', onInvalid);
+});
+
+function onKey(e: KeyboardEvent) {
+  if (e.key !== 'Escape' || e.defaultPrevented || state !== 'pending') return;
+  e.preventDefault();
+  e.stopPropagation();
+  const button = host.querySelector<HTMLButtonElement>('[data-part="' + route + '"]');
+  reset();
+  button?.focus();
+}
+
+$effect(() => {
+  const selected = method(route);
+  const off = disabled;
+  const current = state;
+  if (current !== challenge.state() || (active && (off || active !== selected))) reset();
+});
+</script>

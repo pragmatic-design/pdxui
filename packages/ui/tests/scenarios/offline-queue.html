@@ -26,7 +26,7 @@
     //
     // Nothing here asserts. The page builds the client and hands the pieces to the spec through
     // window.__offline.
-    import { createHttpClient, offlineMiddleware, OfflineError } from '@pdxui/core';
+    import { createRevisionFeed, createHttpClient, offlineMiddleware, OfflineError, useStorage, useOnline, createChunkTransfer, readByteRange, downloadFile, effect, useQuery, invalidate } from '@pdxui/core';
 
     const params = new URLSearchParams(location.search);
     // Every run gets its own endpoint namespace: certify is fullyParallel and the dev server is
@@ -47,6 +47,7 @@
     addEventListener('online', () => connectivity.push('online'));
     addEventListener('offline', () => connectivity.push('offline'));
 
+    const session = new AbortController();
     const client = createHttpClient({
         baseUrl: `${location.origin}/__offline/api/${encodeURIComponent(run)}`,
         retry,
@@ -55,6 +56,7 @@
         timeout: 4000,
         middleware: [
             offlineMiddleware({
+                signal: session.signal,
                 persist,
                 onQueued: (request, size) => queued.push({ method: request.method, url: request.url, size }),
                 onReplay: (request, result) => replayed.push({
@@ -111,7 +113,71 @@
         });
     }
 
+    // A feed carries ordered revisions, not whole records. EventSource owns
+    // reconnect and Last-Event-ID. Re-read only the matching query.
+    function liveUpdates() {
+        const feed = createRevisionFeed(0, null);
+        let updates = 0, otherReads = 0, ticketReads = 0;
+        const tickets = useQuery(async () => { ticketReads++; return feed.current.peek().revision; },
+            { key: 'tickets', tags: ['tickets'], refetchOnFocus: false });
+        const other = useQuery(async () => ++otherReads,
+            { key: 'users', tags: ['users'], refetchOnFocus: false });
+        const source = new EventSource('/__offline/events/' + run);
+        feed.connect(accept => {
+            source.onmessage = event => {
+                if (!accept(Number(event.lastEventId), null)) return;
+                updates++;
+                invalidate(['tickets']);
+            };
+            return () => source.close();
+        });
+        return {
+            snapshot: () => ({ value: tickets.data(), updates, ticketReads, otherReads, closed: source.readyState === EventSource.CLOSED }),
+            dispose() { feed.dispose(); tickets.dispose(); other.dispose(); },
+        };
+    }
+
+    async function cancelDownload() {
+        const handle = downloadFile('/__offline/download');
+        const stop = effect(() => { if (handle.progress() > 0) handle.abort(); });
+        try {
+            await handle.result;
+            throw new Error('transfer unexpectedly completed');
+        } catch (reason) {
+            return { reason: reason.name, status: handle.status(), loaded: handle.loaded(), total: handle.total(), percent: handle.progress() };
+        } finally {
+            stop();
+        }
+    }
+
+    const preference = useStorage(run, 'system');
     window.__offline = {
+        dispose: () => session.abort(),
+        preference: () => preference(),
+        savePreference: value => preference.set(value),
+        network: useOnline(),
+        cancelDownload,
+        async resumeDownload() {
+            const job = createChunkTransfer(8, { chunkSize: 3 });
+            const parts = [];
+            const owner = new AbortController();
+            const download = signal => job.run(async range => {
+                const part = await readByteRange('/__offline/ranges', range, '"report-1"');
+                if (range.start === 3 && signal) owner.abort();
+                range.signal.throwIfAborted();
+                parts.push(part);
+                return range.end;
+            }, signal);
+            try {
+                await download(owner.signal);
+            } catch (error) {
+                if (error.name !== 'AbortError') throw error;
+            }
+            const checkpoint = job.loaded();
+            await download();
+            return { checkpoint, text: await new Blob(parts).text() };
+        },
+        live: params.has('feed') ? liveUpdates() : null,
         run,
         persist,
         retry,

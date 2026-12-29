@@ -58,7 +58,7 @@ async function rulesReachingBody(page: Page, theme: string): Promise<{ reaching:
                     if (r.selectorText.includes('&')) { nested++; continue; }
                     rules++;
                     const probe = r.selectorText
-                        .replace(/::?(before|after|placeholder|marker|selection|backdrop|first-line|first-letter)\b/g, '')
+                        .replace(/::?(before|after|placeholder|marker|selection|backdrop|first-line|first-letter)(?![\w-])/g, '')
                         .replace(/::[\w-]+(\([^)]*\))?/g, '')
                         .replace(/:(hover|active|focus-visible|focus-within|focus)\b/g, ':is(*)');
                     if (elements.some((el) => el.matches(probe))) reaching.push(r.selectorText);
@@ -229,19 +229,22 @@ test.describe('a generated theme is not reached into a nested theme', () => {
 // A generated theme leaves the page's motion scale alone. createTheme().toCSS() declares
 // `--pdx-motion-scale` only when the author sets one: a saved theme sits in pdx.themes, after
 // pdx.adaptive, so on <html> a declared scale beats the reduced-motion `:root { --pdx-motion-scale: 0 }`
-// and the duration tokens come back at full length. No shipped theme declares it. The probe reads a duration
-// token through `transition-delay`, which the reduced-motion rule does not force to zero.
+// and the duration tokens reflect the authored scale. No shipped theme declares it. Resolve the token
+// through animation-delay on a probe with no animation. Reduced motion zeroes transition-delay
+// independently so a newly opened modal can receive focus immediately.
 
-async function motionOn(page: Page, host: 'html' | 'body'): Promise<{ reduced: boolean; scale: string; delay: string }> {
+async function motionOn(page: Page, host: 'html' | 'body'): Promise<{ reduced: boolean; scale: string; delay: string; transition: string }> {
     return page.evaluate((host) => {
         const el = host === 'html' ? document.documentElement : document.body;
         const probe = document.createElement('div');
+        probe.style.animationDelay = 'var(--pdx-duration-base)';
         probe.style.transitionDelay = 'var(--pdx-duration-base)';
         el.appendChild(probe);
         const out = {
             reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
             scale: getComputedStyle(el).getPropertyValue('--pdx-motion-scale').trim(),
-            delay: getComputedStyle(probe).transitionDelay,
+            delay: getComputedStyle(probe).animationDelay,
+            transition: getComputedStyle(probe).transitionDelay,
         };
         probe.remove();
         return out;
@@ -256,21 +259,21 @@ test.describe('a generated theme leaves the page\'s motion scale alone', () => {
     test('the measure sees the page\'s zero: a shipped theme on <html>, under reduced motion', async ({ page }) => {
         await page.goto(HARNESS);
         await setThemes(page, 'corporate', 'corporate');
-        expect(await motionOn(page, 'html')).toEqual({ reduced: true, scale:'0', delay: '0s' });
+        expect(await motionOn(page, 'html')).toEqual({ reduced: true, scale: '0', delay: '0s', transition: '0s' });
     });
 
     test('on <html>, under reduced motion, the scale stays 0 and a duration token is 0s', async ({ page }) => {
         await page.goto(HARNESS);
         await page.addStyleTag({ content: saved() });
         await setThemes(page, name, name);
-        expect(await motionOn(page, 'html')).toEqual({ reduced: true, scale:'0', delay: '0s' });
+        expect(await motionOn(page, 'html')).toEqual({ reduced: true, scale: '0', delay: '0s', transition: '0s' });
     });
 
     test('the measure sees the case: an author\'s motionScale is declared and applies', async ({ page }) => {
         await page.goto(HARNESS);
         await page.addStyleTag({ content: saved({ motionScale: 0.5 }) });
         await setThemes(page, name, name);
-        expect(await motionOn(page, 'html')).toEqual({ reduced: true, scale:'0.5', delay: '0.1s' });
+        expect(await motionOn(page, 'html')).toEqual({ reduced: true, scale: '0.5', delay: '0.1s', transition: '0s' });
     });
 
     test('nested under a shipped theme, a duration token is the page\'s: it resolves on :root', async ({ page }) => {

@@ -1,0 +1,161 @@
+<template>
+  <pdx-toolbar compact :label="text('label')">
+    @render leading?.()
+    @if (actions.length) {
+      <pdx-button variant="outline" size="sm" :ref="trigger" :disabled="locked" :aria-label="text('columns')" :title="text('columns')">
+        <span class="pdx-kanban-column-icon"><pdx-icon name="columns" size="sm" /></span><span class="pdx-kanban-column-label">{{ text('columns') }}</span>
+      </pdx-button>
+    }
+    @render trailing?.()
+  </pdx-toolbar>
+  @if (trigger && actions.length) {
+    <pdx-popover :anchor="trigger" :aria-label="text('columns')" placement="bottom-start" ::open="open">
+      @if (open) {
+        <div class="pdx-kanban-editor">
+          <div class="pdx-kanban-editor-row pdx-kanban-editor-heading">
+            <strong>{{ text('columns') }}</strong>
+            @if (current && reorder) {
+              <span class="pdx-txt-small pdx-ink-muted">{{ index + 1 }} / {{ columns.length }}</span>
+            }
+          </div>
+          @if (current && (rename || reorder || close)) {
+            <div class="pdx-kanban-editor-row">
+              <pdx-select :label="text('column')" :options="columns" value-field="key" :value="current.key"
+                :disabled="locked" @value-change="pick({ key: $event.detail.value })" />
+              @if (reorder) {
+                <pdx-button variant="outline" :aria-label="text('earlier')" :title="text('earlier')" :disabled="locked || index < 1" @click="send('move', index - 1)">
+                  <pdx-icon class="pdx-kanban-editor-direction" name="arrow-left" />
+                </pdx-button>
+                <pdx-button variant="outline" :aria-label="text('later')" :title="text('later')" :disabled="locked || index >= columns.length - 1" @click="send('move', index + 1)">
+                  <pdx-icon class="pdx-kanban-editor-direction" name="arrow-right" />
+                </pdx-button>
+              }
+            </div>
+            @if (rename || close) {
+              <div class="pdx-kanban-editor-row">
+                @if (rename) {
+                  <pdx-input :aria-label="text('renameTo')" :placeholder="text('renameTo')" ::value="name" :disabled="locked" @keydown.enter="send('rename')" />
+                  <pdx-button variant="outline" :aria-label="text('rename')" :title="text('rename')" :disabled="locked || !name.trim() || name.trim() === current.label" @click="send('rename')">
+                    <pdx-icon name="pencil" />
+                  </pdx-button>
+                }
+                @if (close) {
+                  <pdx-button variant="ghost" :aria-label="text('close')" :title="text('close')" :disabled="locked || columns.length < 2" @click="send('close')">
+                    <pdx-icon class="pdx-kanban-editor-remove" name="trash" />
+                  </pdx-button>
+                }
+              </div>
+            }
+          }
+          @if (add) {
+            <div class="pdx-kanban-editor-row pdx-kanban-editor-create">
+              <pdx-input :aria-label="text('title')" :placeholder="text('title')" ::value="title" :disabled="locked" @keydown.enter="send('add')" />
+              <pdx-button variant="primary" :aria-label="text('add')" :title="text('add')" :disabled="locked || !title.trim()" @click="send('add')">
+                <pdx-icon name="plus" />
+              </pdx-button>
+            </div>
+          }
+        </div>
+      }
+    </pdx-popover>
+  }
+</template>
+
+<script>
+@internal;
+import '../toolbar/pdx-toolbar.pdx';
+import '../button/pdx-button.pdx';
+import '../icon/pdx-icon.pdx';
+import '../popover/pdx-popover.pdx';
+import '../select/pdx-select.pdx';
+import '../input/pdx-input.pdx';
+import { uiString } from '../shared/i18n';
+import '@pdxui/design/components/kanban-tools.css';
+import './kanban-tools-strings';
+import { reorderHeaders } from './reorder-headers';
+
+@host el;
+
+@prop columns: { key: string; label: string }[] = [];
+@prop selected: string = '';
+@prop previewTitles: (key: string) => string[] = () => [];
+@prop actions: string[] = [];
+@prop locked: boolean = false;
+@slot leading?: ();
+@slot trailing?: ();
+@event pick: { key: string };
+@event request: { type: 'add' | 'rename' | 'move' | 'close'; key: string; label: string; index: number };
+
+let trigger = $signal<HTMLElement | null>(null);
+let open = $signal(false);
+let name = $signal('');
+let title = $signal('');
+const index = $derived(Math.max(0, columns.findIndex(c => c.key === selected)));
+const current = $derived(columns[index]);
+const add = $derived(actions.includes('add'));
+const rename = $derived(actions.includes('rename'));
+const reorder = $derived(actions.includes('move'));
+const close = $derived(actions.includes('close'));
+function text(key: string) { return uiString('kanban-tools', key); }
+
+// The root is a sibling. Wait until both are mounted.
+let strip = $signal<HTMLElement | null>(null);
+$effect(() => {
+  const frame = requestAnimationFrame(() => {
+    strip = el.parentElement?.querySelector<HTMLElement>(':scope > .pdx-kanban') ?? null;
+  });
+  return () => cancelAnimationFrame(frame);
+});
+
+// Dispose an in-flight drag on refresh, permission changes or toolbar removal.
+$effect(() => {
+  const root = strip;
+  const lanes = columns;
+  if (!root || !reorder || locked || lanes.length < 2) return;
+  return reorderHeaders(root, lanes, previewTitles, (key, to) => {
+    if (!locked && reorder && lanes === columns) request({ type: 'move', key, label: '', index: to });
+  });
+});
+
+// Reveal the entire lane, including the grip and count. When the editor opens
+// above a trigger near the viewport edge, the header can be below the fold.
+// Only scroll the page for a change made with the editor open.
+$effect(() => {
+  const root = strip;
+  const lane = index;
+  const key = current?.key;
+  if (!root || !key) return;
+  const frame = requestAnimationFrame(() => {
+    const column = root.querySelectorAll<HTMLElement>(':scope > .pdx-kanban-column')[lane];
+    if (!column || column.dataset.column !== key) return;
+    if (open) {
+      column.querySelector<HTMLElement>('.pdx-kanban-header')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+      return;
+    }
+    if (root.scrollWidth <= root.clientWidth) return;
+    const box = root.getBoundingClientRect();
+    const rect = column.getBoundingClientRect();
+    if (rect.left < box.left) root.scrollLeft += rect.left - box.left;
+    else if (rect.right > box.right) root.scrollLeft += rect.right - box.right;
+  });
+  return () => cancelAnimationFrame(frame);
+});
+
+// A rejected write leaves the draft intact. Reset it when the parent accepts
+// a new column or changes the target, never on a mere busy-state toggle.
+const target = $derived(current?.key);
+const targetLabel = $derived(current?.label);
+const size = $derived(columns.length);
+$effect(() => { void target; void targetLabel; name = ''; });
+$effect(() => { void size; title = ''; });
+
+function send(type: 'add' | 'rename' | 'move' | 'close', position = index) {
+  if (locked || !actions.includes(type) || (!current && type !== 'add')) return;
+  const label = type === 'add' ? title.trim() : type === 'rename' ? name.trim() : '';
+  if (type === 'add' && !label) return;
+  if (type === 'rename' && (!label || label === current.label)) return;
+  if (type === 'close' && columns.length < 2) return;
+  if (type === 'move' && (position < 0 || position >= columns.length)) return;
+  request({ type, key: type === 'add' ? '' : current.key, label, index: type === 'add' ? columns.length : position });
+}
+</script>

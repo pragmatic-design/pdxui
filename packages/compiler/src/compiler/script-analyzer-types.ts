@@ -84,6 +84,8 @@ export interface SlotInfo {
 export interface ActionInfo {
     name: string;
     inputType: string | null;
+    /** A named parameter with an explicit type and no optional marker. */
+    requiredInput?: boolean;
     /** The description an agent is offered the action under, when `with { agent: '…' }` says one. */
     agent?: string;
     consequential: boolean;
@@ -101,6 +103,8 @@ export interface ScriptSnippet {
 
 export interface SignalDecl {
     name: string;
+    /** Next body line at the point of declaration, after trimming and @raw. */
+    bodyLine?: number;
     initialExpr: string;
     /** The type written for it (`$signal<T>`, or an annotation), for the .d.ts of an `@expose` (#752). */
     type?: string;
@@ -131,6 +135,8 @@ export interface ExportDecl {
 
 export interface StoreDecl {
     name: string;
+    /** Next body line at the point of declaration, after trimming and @raw. */
+    bodyLine?: number;
     initialExpr: string;
     /** The keyword that declared it: a `let` store may be assigned again (#202). */
     keyword?: 'let' | 'const' | 'var';

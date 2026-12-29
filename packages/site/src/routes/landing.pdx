@@ -9,7 +9,7 @@
         </h1>
         <p class="hero-sub">
           <strong>PDX UI</strong> is a full frontend framework: compiler, signal runtime, router,
-          132 components, 13 themes, CLI, language server and agent skills. A person or an agent
+          {{ uiCount + ' UI components' }}, 13 themes, CLI, language server and agent skills. A person or an agent
           declares what a screen does in <code>.pdx</code>; the compiler writes the rest, as standard
           Web Components — and this page is built with PDX.
         </p>
@@ -74,6 +74,7 @@
 <script>
 @page '/';
 @title 'PDX UI';
+import uiCount from 'virtual:pdx-ui-count';
 import { followLink } from '../lib/follow-link';
 
 let level = $signal(64);

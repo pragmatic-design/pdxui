@@ -1,0 +1,53 @@
+<template>
+  @if (snapshot) {
+    <details @toggle="expanded = $event.currentTarget.open">
+      <summary>{{ label }}</summary>
+      @if (expanded) {
+        <pdx-pagination :total="total" :page-size="size" :page="current"
+          layout="first prev position next last" @page-change="page = $event.detail.value"></pdx-pagination>
+        <div class="pdx-chart-records" role="region" :aria-label="label" tabindex="0" :ref="region"></div>
+      }
+    </details>
+  }
+</template>
+
+<script>
+// Only the alternative table is paged. The arrows walk the entire chart.
+@internal;
+import '../pagination/pdx-pagination.pdx';
+import type { ChartDataTable } from './core/describe';
+import type { MarkRef } from './core/types';
+import { dataTable } from './chart-a11y';
+import { uiString, format } from '../shared/i18n';
+import './chart-strings';
+
+interface TableSnapshot {
+  table: ChartDataTable;
+  caption: string;
+  selection: MarkRef[];
+  single: string | null;
+}
+
+@prop snapshot: TableSnapshot | null = null;
+const size = 100;
+let expanded = $signal(false);
+let page = $signal(1);
+let region = $signal<HTMLElement | null>(null);
+const total = $derived(snapshot?.table.rows.length ?? 0);
+const current = $derived(Math.min(page, Math.max(1, Math.ceil(total / size))));
+const label = $derived(format(uiString('chart', 'dataRows'), { n: total }));
+
+$effect(() => {
+  const box = region as HTMLElement | null;
+  const data = snapshot as TableSnapshot | null;
+  const start = (current - 1) * size;
+  if (!box || !data || !expanded) return;
+  const slice = {
+    columns: data.table.columns,
+    rows: data.table.rows.slice(start, start + size),
+    indices: data.table.indices.slice(start, start + size),
+  };
+  box.replaceChildren(dataTable(slice, data.caption, data.selection, data.single));
+  box.scrollTop = 0;
+});
+</script>

@@ -19,7 +19,7 @@
         <div class="pdx-progress-bar" data-part="bar" :style="{ width: barWidth }" :variant="variant || null"></div>
       </div>
       @if (showLabel) {
-        <span class="pdx-progress-label" data-part="label" style="font-size:var(--pdx-text-xs);color:var(--pdx-color-muted);white-space:nowrap;min-width:3ch;text-align:right">{{ text }}</span>
+        <span class="pdx-progress-label" data-part="label" style="font-size:var(--pdx-text-xs);color:var(--pdx-color-muted);flex:none;min-width:3ch;max-width:60%;overflow-wrap:anywhere;text-align:end">{{ text }}</span>
       }
     </div>
   }

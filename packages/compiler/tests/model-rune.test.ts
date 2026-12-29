@@ -24,6 +24,17 @@ const FIELD = "@model value: string = '';\n@prop label: string = '';\nfunction c
 
 for (const [name, opts] of Object.entries({ dev: {}, build: { production: true } })) {
     describe(`@model — ${name}`, () => {
+        it('keeps object defaults separate from trailing model options', () => {
+            for (const value of ['{}', '{ form: true }', '{ attribute: true }']) {
+                const { code, warnings } = compile(sfc('@model value: object = ' + value + ';', '<div></div>'), 'field.pdx', [], undefined, opts);
+                expect(warnings.filter(w => w.severity === 'error')).toEqual([]);
+                expect(code).toContain('value: prop(() => (' + value + ')');
+            }
+            const { code } = compile(sfc('@model value: object = {} { form };', '<div></div>'), 'field.pdx', [], undefined, opts);
+            expect(code).toContain('value: { ...prop(() => ({})');
+            expect(code).toContain('form: wireFormModel');
+        });
+
         it('goes into the descriptor\'s models, not its props', () => {
             const { code } = compile(sfc(FIELD), 'field.pdx', [], undefined, opts);
             expect(code).toMatch(/models: \{\s*value: prop\(''\)\s*\}/);

@@ -11,10 +11,11 @@ Multi-line text input that can auto-grow.
 | `rows` | `rows` | number | `3` | The height in lines. Ignored when `min-rows` or `max-rows` is set: the textarea then grows with its text. |
 | `minRows` | `minrows` | number | `0` | With auto-resize, the lines it starts at and never shrinks below (1 when only `max-rows` is set). |
 | `maxRows` | `maxrows` | number | `0` | With auto-resize, the lines it grows to before it scrolls. |
-| `maxlength` | `maxlength` | number | `0` | Maximum number of characters allowed. |
-| `showCount` | `showcount` | boolean | `false` | Shows a live character counter. |
-| `wordCount` | `wordcount` | boolean | `false` | Counts words instead of characters. |
-| `resize` | `resize` | string | `'vertical'` | Resize behaviour: 'none', 'vertical', 'auto', …. |
+| `maxlength` | `maxlength` | number | `0` | Native input limit in UTF-16 code units. A value set by code can exceed it. |
+| `showCount` | `showcount` | boolean | `false` | Shows the UTF-16 length used by maxlength. An emoji can take two or more units. |
+| `wordCount` | `wordcount` | boolean | `false` | Counts groups of non-whitespace characters. Can be combined with showCount. |
+| `countInside` | `countinside` | boolean | `false` | Place active counters inside the frame, below the text and the resize handle. |
+| `resize` | `resize` | string | `'vertical'` | Native CSS resize mode. Setting minRows or maxRows enables automatic height and disables manual resizing. |
 | `error` | `error` | boolean | `false` | Marks the control as invalid. |
 | `success` | `success` | boolean | `false` | Applies the success state styling. |
 | `warning` | `warning` | boolean | `false` | Applies the warning state styling. |
@@ -37,7 +38,7 @@ Multi-line text input that can auto-grow.
 
 **States:** `:state(invalid)` — `error` is set.; `:state(success)` — `success` is set.; `:state(warning)` — `warning` is set.; `:state(disabled)` — `disabled` is set.; `:state(readonly)` — `readonly` is set.; `:state(loading)` — `loading` is set.; `:state(over-limit)` — The text is longer than `maxlength`; the character count shows it.
 
-**Parts:** `[data-part="root"]` — The frame: border, background and the states' colours.; `[data-part="input"]` — The native `<textarea>`, the textbox a form submits.; `[data-part="footer"]` — The row under the frame that holds the counts, with `show-count` or `word-count`.; `[data-part="count"]` — The character count, with `show-count`.; `[data-part="word-count"]` — The word count, with `word-count`.
+**Parts:** `[data-part="root"]` — The frame: border, background and the states' colours.; `[data-part="input"]` — The native `<textarea>`, the textbox a form submits.; `[data-part="footer"]` — The row below the text that holds the counts, with `show-count` or `word-count`.; `[data-part="count"]` — The character count, with `show-count`.; `[data-part="word-count"]` — The word count, with `word-count`.
 
 **Form:** form-associated — inside a `<form>` it submits its value under its `name`, `form.reset()` restores the value it mounted with, and `required` / `error` set its validity.
 
@@ -91,8 +92,8 @@ are checked against the manifest above._
     <pdx-textarea placeholder="Write your essay..." wordCount minRows="3" maxRows="10"></pdx-textarea>
   </div>
   <div class="pdx-field">
-    <pdx-label text="Post" description="Both counters"></pdx-label>
-    <pdx-textarea placeholder="Write a post..." showCount wordCount maxlength="500" minRows="2" maxRows="6"></pdx-textarea>
+    <pdx-label text="Post" description="Both counters inside the frame"></pdx-label>
+    <pdx-textarea placeholder="Write a post..." showCount wordCount countInside maxlength="500" minRows="2" maxRows="6"></pdx-textarea>
   </div>
 </div>
 ```

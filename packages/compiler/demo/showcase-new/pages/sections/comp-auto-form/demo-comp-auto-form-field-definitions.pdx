@@ -6,12 +6,14 @@
       with labels, types, and validation from the field schema.
     </p>
     <div class="demo-container">
-      <pdx-auto-form :fields="formFields" layout="grid" :columns="12"></pdx-auto-form>
+      <pdx-auto-form :fields="formFields" layout="grid" :columns="12" @pdx-submit="e => saved = e.detail.values.name"></pdx-auto-form>
+      <output>{{ saved ? 'Saved ' + saved : 'No profile saved' }}</output>
     </div>
   </section>
 </template>
 
 <script>
+let saved = $signal('');
 const roles = ['Engineer', 'Designer', 'PM', 'DevOps', 'QA'];
 
 const formFields = [

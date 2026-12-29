@@ -29,6 +29,18 @@ import { takeOverLater } from './later';
 import { offerRange } from './compiled';
 import type { BlockAdopt, BlockAdoption } from './adoption';
 
+/**
+ * Follow a block, then adopt the content it shows now, in a scope of its own. In that order, as a
+ * mount creates them: the block's effect subscribes before its content's, so a write both read
+ * reaches the block first, and a branch it drops never reads a value its condition guards against.
+ * `follow` receives what disposes the content, which exists once `adopt` has run.
+ */
+function followed(follow: (dispose: () => void) => void, adopt: () => unknown): void {
+    let dispose = (): void => {};
+    follow(() => dispose());
+    [, dispose] = collectDisposers(adopt);
+}
+
 /** `@if` / `@else`: the branch the condition picks now. */
 export const adoptWhen: BlockAdoption = {
     when: (condition, thenFn, elseFn, options) => ({
@@ -36,8 +48,8 @@ export const adoptWhen: BlockAdoption = {
             const start = a.expect(at, 'when');
             const end = a.close(start, 'when', '/when');
             const shown = !!untracked(condition);
-            const [, dispose] = collectDisposers(() => a.between(() => (shown ? thenFn() : (elseFn?.() ?? null)), parent, start, end));
-            followWhen(start, end, condition, thenFn, elseFn, options, { show: shown, dispose });
+            followed((dispose) => followWhen(start, end, condition, thenFn, elseFn, options, { show: shown, dispose }),
+                () => a.between(() => (shown ? thenFn() : (elseFn?.() ?? null)), parent, start, end));
             return end.nextSibling;
         },
         build: () => whenBlock(condition, thenFn, elseFn, options),
@@ -52,8 +64,8 @@ export const adoptChain: BlockAdoption = {
             const end = a.close(start, 'when', '/when');
             const index = untracked(select);
             const branch = branches[index];
-            const [, dispose] = collectDisposers(() => a.between(() => (branch ? branch() : null), parent, start, end));
-            followChain(start, end, select, branches, { index, dispose });
+            followed((dispose) => followChain(start, end, select, branches, { index, dispose }),
+                () => a.between(() => (branch ? branch() : null), parent, start, end));
             return end.nextSibling;
         },
         build: () => whenChain(select, branches),
@@ -68,8 +80,8 @@ export const adoptMatch: BlockAdoption = {
             const end = a.close(start, 'match', '/match');
             const key = String(untracked(value));
             const caseFn = caseFor(cases, key);
-            const [, dispose] = collectDisposers(() => a.between(() => (caseFn ? caseFn() : null), parent, start, end));
-            followMatch(start, end, value, cases, { key, dispose });
+            followed((dispose) => followMatch(start, end, value, cases, { key, dispose }),
+                () => a.between(() => (caseFn ? caseFn() : null), parent, start, end));
             return end.nextSibling;
         },
         build: () => match(value, cases),
@@ -117,14 +129,27 @@ export const adoptList: BlockAdoption = {
                 followList(start, end, items, keyFn, renderer, options, []);
                 return end.nextSibling;
             }
-            let next: Node | null = start.nextSibling;
-            const mapped = list.map((item, i) => {
-                const row = adoptRow(a, renderer, keys[i], item, i, parent, next, end);
-                next = row.next;
-                return row.mapped;
-            });
-            if (next !== end) a.fail('the list has markup its rows do not');
-            followList(start, end, items, keyFn, renderer, options, mapped);
+            // The rows are adopted inside the list's first read of its items, into the array it was
+            // handed: the list subscribes before its rows do, as a mount creates them, so a write both
+            // read reaches the list first and a row it removes never reads a value that went with it.
+            const mapped: MappedItem<(typeof list)[number]>[] = [];
+            let adopting = true;
+            followList(start, end, () => {
+                const current = items();
+                if (adopting) {
+                    adopting = false;
+                    untracked(() => {
+                        let next: Node | null = start.nextSibling;
+                        list.forEach((item, i) => {
+                            const row = adoptRow(a, renderer, keys[i], item, i, parent, next, end);
+                            next = row.next;
+                            mapped.push(row.mapped);
+                        });
+                        if (next !== end) a.fail('the list has markup its rows do not');
+                    });
+                }
+                return current;
+            }, keyFn, renderer, options, mapped);
             return end.nextSibling;
         },
         build: () => mountList(items, keyFn, renderer, options),
@@ -210,11 +235,10 @@ export const adoptSnippet: BlockAdoption = {
             const start = a.expect(at, 'snippet');
             const end = a.close(start, 'snippet', '/snippet');
             // What the snippet renders now, as the client's first run renders it: a node, or nothing.
-            const [, dispose] = collectDisposers(() => a.between(() => {
+            followed((dispose) => followSnippet(start, end, source, args, fallback, { dispose }), () => a.between(() => {
                 const content = untracked(() => snippetContent(source(), args(), fallback));
                 return content instanceof Node ? content : null;
             }, parent, start, end));
-            followSnippet(start, end, source, args, fallback, { dispose });
             return end.nextSibling;
         },
         build: () => renderSnippet(source, args, fallback),

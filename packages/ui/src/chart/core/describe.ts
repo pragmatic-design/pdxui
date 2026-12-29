@@ -2,7 +2,7 @@
 // The canvas is opaque to assistive technology; pdx-chart renders these next to it.
 // Pure functions of the chart's config, so they follow data changes and hidden series.
 
-import type { ChartConfig } from './engine';
+import { binLabel, heatFields, pointValue, type ChartConfig } from './config';
 import { resolveFormatter } from './axis';
 import { chartNumbers, type ChartNumbers } from './numbers';
 import { sankeyFieldsOf, sankeyGraph, sankeyKeyOrder } from '../series/sankey';
@@ -96,10 +96,18 @@ export function chartDataTable(config: ChartConfig, hidden: ReadonlySet<string>,
     // and a row's index stays the index of the slice the keyboard lands on.
     const isPie = config.type === 'pie' || config.type === 'doughnut';
     const series = isPie ? chartSeries(config) : chartSeries(config).filter(s => !hidden.has(s.name));
-    const indices = data.map((_, i) => i).filter(i => !isPie || !hidden.has(String(data[i][xKey] ?? '')));
+    const bin = config.distribution === 'histogram' && !config.xField;
+    const share = config.distribution === 'pareto' && chartNumbers(config.locale).percent;
+    const funnel = config.type === 'funnel';
+    const indices = data.map((_, i) => i).filter(i => funnel
+        ? series.length && Number.isFinite(pointValue(data[i][series[0].field]))
+        : !isPie || !hidden.has(String(data[i][xKey] ?? '')));
     return {
         columns: [config.xAxisName || categoryHeader, ...series.map(s => s.name)],
-        rows: indices.map(i => [String(data[i][xKey] ?? ''), ...series.map(s => fmt(data[i][s.field]))]),
+        rows: indices.map(i => [
+            bin ? binLabel(data[i]) : String(data[i][xKey] ?? ''),
+            ...series.map(s => share && s.field === 'cumulative' ? share(Number(data[i].cumulative) / 100) : fmt(data[i][s.field])),
+        ]),
         indices,
     };
 }
@@ -150,11 +158,12 @@ export function pointText(table: ChartDataTable, index: number): string {
 
 /**
  * The series the keyboard walks (#1620), ↑/↓ from one to the next: the visible ones of a chart that
- * draws several; the one series of a pie or a funnel; '' for a heatmap or a candlestick, whose records
+ * draws several; the one series of a pie or a funnel; a heatmap's value field, '' for a candlestick, whose records
  * are walked as they are listed, and for a sankey, whose nodes are.
  */
 export function navigableSeries(config: ChartConfig, hidden: ReadonlySet<string>): string[] {
-    if (config.type === 'heatmap' || config.type === 'candlestick' || config.type === 'sankey' || config.type === 'treemap') return [''];
+    if (config.type === 'heatmap') return [heatFields(config).value];
+    if (config.type === 'candlestick' || config.type === 'sankey' || config.type === 'treemap') return [''];
     const all = chartSeries(config);
     if (config.type === 'pie' || config.type === 'doughnut' || config.type === 'funnel') return [all[0]?.name ?? ''];
     return all.filter(s => !hidden.has(s.name)).map(s => s.name);

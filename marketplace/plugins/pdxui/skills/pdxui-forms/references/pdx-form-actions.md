@@ -20,42 +20,76 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Default (Save / Reset)** — End-aligned by default. Inside a form, Save submits and Reset clears.
+**Default (Save / Reset)** — End-aligned by default. Inside a form, Save records the title below. Reset restores the initial title.
 
 ```html
-<div class="demo-container">
+<form class="demo-container" @submit.prevent="save">
+  <label>Title <input type="text" name="title" value="Project brief" required></label>
   <pdx-form-actions submit-label="Save" reset-label="Reset"></pdx-form-actions>
-</div>
+</form>
+<output>{{ saved }}</output>
+```
+
+```js
+let saved = $signal('');
+
+function save(event: SubmitEvent) {
+  const values = new FormData(event.currentTarget as HTMLFormElement);
+  saved = 'Saved ' + values.get('title');
+}
 ```
 
 **Alignment** — `align`: `start` · `center` · `end` (default) · `between`.
 
 ```html
 <div class="demo-stack">
-  <div class="demo-container"><pdx-form-actions align="start" submit-label="Save" reset-label="Cancel"></pdx-form-actions></div>
-  <div class="demo-container"><pdx-form-actions align="center" submit-label="Save" reset-label="Cancel"></pdx-form-actions></div>
-  <div class="demo-container"><pdx-form-actions align="between" submit-label="Save" reset-label="Cancel"></pdx-form-actions></div>
+  @for (positions as position; track position) {
+    <form class="demo-container" @submit.prevent="result = 'Saved · ' + position" @reset="result = 'Cancelled · ' + position">
+      <strong>{{ position }}</strong>
+      <pdx-form-actions :align="position" submit-label="Save" reset-label="Cancel"></pdx-form-actions>
+    </form>
+  }
 </div>
+<output>{{ result }}</output>
+```
+
+```js
+const positions = ['start', 'center', 'end', 'between'];
+let result = $signal('');
 ```
 
 **Submit only** — Set `reset-label="none"` to hide the reset button.
 
 ```html
-<div class="demo-container">
-  <pdx-form-actions submit-label="Continue" reset-label="none"></pdx-form-actions>
-</div>
+<form class="demo-container" @submit.prevent="review = !review">
+  @if (review) {
+    <p>Review your order before checkout.</p>
+  } @else {
+    <p>Order summary · 2 seats</p>
+  }
+  <pdx-form-actions :submit-label="review ? 'Back to summary' : 'Continue'" reset-label="none"></pdx-form-actions>
+</form>
+```
+
+```js
+let review = $signal(false);
 ```
 
 **Custom buttons (slot)** — Project your own buttons to replace the defaults entirely.
 
 ```html
-<div class="demo-container">
+<form class="demo-container" @submit.prevent="status = 'Published'" @reset="status = 'Unpublished'">
   <pdx-form-actions align="between">
-    <button class="pdx-ghost pdx-danger">Delete</button>
+    <button type="reset" class="pdx-ghost">Reset</button>
     <span class="spacer"></span>
-    <button class="pdx-outline">Save draft</button>
-    <button class="pdx-primary">Publish</button>
+    <button type="button" class="pdx-outline" @click="status = 'Draft saved'">Save draft</button>
+    <button type="submit" class="pdx-primary">Publish</button>
   </pdx-form-actions>
-</div>
+  <output>{{ status }}</output>
+</form>
+```
+
+```js
+let status = $signal('Unpublished');
 ```
 

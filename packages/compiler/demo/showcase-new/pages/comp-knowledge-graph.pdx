@@ -1,0 +1,14 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Knowledge Graph</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">Explore backlinks, follow a chain of evidence and inspect large collections without sending notes to a service.</p>
+    <app-demo-comp-knowledge-graph-basic class="demo-section"></app-demo-comp-knowledge-graph-basic>
+    <app-demo-comp-knowledge-graph-source class="demo-section"></app-demo-comp-knowledge-graph-source>
+    <app-demo-comp-knowledge-graph-large class="demo-section"></app-demo-comp-knowledge-graph-large>
+  </div>
+</template>
+
+<script>
+@page '/components/knowledge-graph';
+@title 'Knowledge Graph — PDX Components';
+</script>

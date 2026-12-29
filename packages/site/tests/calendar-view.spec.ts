@@ -9,6 +9,19 @@ test.beforeEach(async ({ page }) => {
     await page.goto('/components/pdx-calendar', { waitUntil: 'networkidle' });
 });
 
+test('the playground follows the first example, with a single link, source and preview', async ({ page }) => {
+    const panel = page.locator('app-comp-calendar #playground app-playground-panel');
+    await expect(page.locator('app-playground-panel')).toHaveCount(1);
+    await expect(panel).toHaveCount(1);
+    await expect(page.locator('.cmp-toc-link').nth(1)).toHaveAttribute('href', '#playground');
+    await expect(page.locator('.cmp-toc-link[href="#playground"]')).toHaveCount(1);
+    await expect(page.locator('app-comp-calendar h2').first()).toHaveText('Single date');
+    await expect(page.locator('app-comp-calendar h2').nth(1)).toHaveText('Playground');
+    await panel.getByRole('button', { name: 'Open playground' }).click();
+    await expect(panel.locator('.pp-source app-code')).toContainText('<pdx-calendar');
+    await expect(panel.locator('.pp-stage pdx-calendar')).toHaveCount(1);
+});
+
 test('the range demo opens on its range, June 2026', async ({ page }) => {
     const cal = page.locator('pdx-calendar[mode="range"]').first();
     await expect(cal.getByRole('grid').first()).toHaveAccessibleName('June 2026');

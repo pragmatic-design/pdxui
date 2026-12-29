@@ -18,6 +18,29 @@ function host(html: string): HTMLElement {
 afterEach(() => { document.body.innerHTML = ''; });
 
 describe('the content comes back as it was', () => {
+    it('a stale disposal cannot cancel a later request on the same host', () => {
+        const el = host('<button>Save</button>');
+        const old = showSkeleton(el);
+        const current = showSkeleton(el);
+        old();
+        expect(el.querySelector('button')).toBeNull();
+        current();
+        expect(el.querySelector('button')?.textContent).toBe('Save');
+    });
+
+    it('restores host state including inline token priorities', () => {
+        const el = host('<img alt="">');
+        el.setAttribute('aria-busy', 'false');
+        el.style.setProperty('--pdx-skeleton-color', 'gold', 'important');
+        const restore = showSkeleton(el, { color: 'blue' });
+        expect(el.getAttribute('aria-busy')).toBe('true');
+        expect(el.querySelector('.pdx-skeleton')?.getAttribute('aria-hidden')).toBe('true');
+        restore();
+        expect(el.getAttribute('aria-busy')).toBe('false');
+        expect(el.style.getPropertyValue('--pdx-skeleton-color')).toBe('gold');
+        expect(el.style.getPropertyPriority('--pdx-skeleton-color')).toBe('important');
+    });
+
     it('the same nodes, with their listeners', () => {
         const el = host('<button>Save</button><p>Text</p>');
         const button = el.querySelector('button')!;

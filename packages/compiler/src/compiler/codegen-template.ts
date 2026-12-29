@@ -50,10 +50,9 @@ export function extractLoopInvariants(bodyCode: string, loopVar: string, ctx: Co
     const handlerRe = /(?:eventHandler|safeHandler)\(\s*(?:batchHandler\(\s*)?ctx\.([\w$]+)\s*[,)]/g;
     let hm: RegExpExecArray | null;
     while ((hm = handlerRe.exec(bodyCode)) !== null) handlerNames.add(hm[1]);
-    // A `:ref` target is the signal itself, written by the binding, never a read of its value:
-    // `bindRef(el, ctx.NAME)`. Hoisted, the binding would receive the value (`null`) and the ref would
-    // never be set (#262).
-    const refRe = /bindRef\([^,]+,\s*ctx\.([\w$]+)/g;
+    // Both :ref and a repeated @part write to the signal itself. Passing
+    // the hoisted value instead silently loses the element (#262, #988).
+    const refRe = /bind(?:Ref|Parts)\([^,]+,\s*ctx\.([\w$]+)/g;
     while ((hm = refRe.exec(bodyCode)) !== null) handlerNames.add(hm[1]);
 
     // A nested loop already owns its computed. Replacing the read in its initializer

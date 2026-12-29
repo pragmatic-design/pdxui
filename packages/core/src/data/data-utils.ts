@@ -91,6 +91,18 @@ function matchesAny<T extends Record<string, unknown>>(
     return matchesFilter(item, filter);
 }
 
+/** Add the same quick search as DataSource.setSearch, leaving the user's filters intact. */
+export function withSearchFilter(
+    filters: (FilterDescriptor | CompositeFilter)[], term: string, fields: readonly string[],
+): (FilterDescriptor | CompositeFilter)[] {
+    const value = term.trim();
+    if (!value || !fields.length) return filters;
+    return [...filters, {
+        logic: 'or',
+        filters: fields.map((field): FilterDescriptor => ({ field, operator: 'contains', value })),
+    }];
+}
+
 /** Match an array of filters (all must pass = implicit AND). */
 export function matchesFilters<T extends Record<string, unknown>>(
     item: T,
@@ -101,6 +113,17 @@ export function matchesFilters<T extends Record<string, unknown>>(
 }
 
 // ─── Client-Side Sort ─────────────────────────────────────────
+
+/** Data Grid's sort cycle. Append keeps the other criteria in priority order. */
+export function nextSort(
+    current: readonly SortDescriptor[], field: string, dir?: SortDescriptor['dir'], append = false,
+): SortDescriptor[] {
+    const previous = current.find(s => s.field === field);
+    if (!dir && previous?.dir === 'desc') return current.filter(s => s.field !== field);
+    const result = append ? current.filter(s => s.field !== field) : [];
+    result.push({ field, dir: dir ?? (previous ? 'desc' : 'asc') });
+    return result;
+}
 
 /** Sort items by multiple fields (stable sort). */
 export function clientSort<T extends Record<string, unknown>>(
@@ -219,12 +242,19 @@ export type AggregateSpec = AggregateType | 'average' | ((values: unknown[]) => 
  */
 export function aggregateColumn(values: unknown[], spec: AggregateSpec): unknown {
     if (typeof spec === 'function') return spec(values);
+    return reduceColumn(values, spec);
+}
+
+// Read a grouped column in place. Counting doesn't need field access, and
+// numeric measures don't need a temporary array per group and measure.
+function reduceColumn(values: unknown[], spec: AggregateType | 'average', field?: string) {
     const name = spec === 'average' ? 'avg' : spec;
     if (name === 'count') return values.length;
     // A spread into Math.min/max exceeds the call argument limit on large datasets.
     let count = 0;
     let result = name === 'min' ? Infinity : name === 'max' ? -Infinity : 0;
-    for (const raw of values) {
+    for (const value of values) {
+        const raw = field === undefined ? value : (value as Record<string, unknown>)[field];
         if (raw == null) continue;
         const n = Number(raw);
         if (Number.isNaN(n)) continue;
@@ -247,8 +277,7 @@ function computeAggregates<T extends Record<string, unknown>>(
     const result: Record<string, number> = {};
     for (const agg of aggregates) {
         const key = `${agg.field}_${agg.aggregate}`;
-        const values = items.map(i => i[agg.field]);
-        result[key] = aggregateColumn(values, agg.aggregate) as number;
+        result[key] = reduceColumn(items, agg.aggregate, agg.field) as number;
     }
     return result;
 }

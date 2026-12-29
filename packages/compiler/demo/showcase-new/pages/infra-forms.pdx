@@ -1,0 +1,33 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Forms and drafts</h1>
+    <p class="pdx-txt-body intro" data-service-problem>Several fields can change before the last save finishes. A slow response can leave the user looking at an outdated draft.</p>
+    <p class="pdx-txt-small pdx-ink-muted" data-service-choice>Use a normal submit for one explicit save. For repeated edits, <code>createDraftSaver</code> serializes writes and keeps the newest waiting snapshot. The application still decides how to validate, persist and resolve conflicts.</p>
+    <details class="pdx-txt-small" data-service-guide>
+      <summary>API and lifecycle</summary>
+      <div data-service-api="createDraftSaver">
+        <p>Start with a saved snapshot, then send form edits through one writer. Compare immutable snapshots or supply equality. Keep failed edits dirty and forward the abort signal to the request.</p>
+        <code>createDraftSaver&lt;T&gt;(initial: T, write: (snapshot: T, signal: AbortSignal) =&gt; Promise&lt;void&gt;, equals: (a: T, b: T) =&gt; boolean = Object.is): DraftSaver&lt;T&gt;</code>
+      </div>
+      <div data-service-api="formIssues">
+        <p>Show one field error first, then list nested order issues by path. Pass just the active names to limit a summary. Recompute from the current form after removing a row.</p>
+        <code>formIssues(form: AnyRecordForm, names?: readonly string[]): &#123; path: string; message: string &#125;[]</code>
+      </div>
+      <div data-service-api="validateFormGroup">
+        <p>Validate only the visible order section before moving on. Await the boolean result and focus the first reported field on failure. Keep the final whole-form check on submit.</p>
+        <code>validateFormGroup(form: AnyRecordForm, names: readonly string[]): Promise&lt;boolean&gt;</code>
+      </div>
+      <div data-service-api="guardUnsavedWork">
+        <p>Watch a dirty draft while leaving a page. For an edit drawer, also guard the close action. Clear dirty state only after a successful save and register the guard in the owner scope.</p>
+        <code>guardUnsavedWork(unsaved: () =&gt; boolean): void</code>
+      </div>
+    </details>
+    <app-demo-infra-forms-draft class="demo-section"></app-demo-infra-forms-draft>
+    <app-demo-infra-forms-order class="demo-section"></app-demo-infra-forms-order>
+  </div>
+</template>
+
+<script>
+@page '/infra/forms';
+@title 'Forms and drafts';
+</script>

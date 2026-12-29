@@ -8,6 +8,7 @@
         <p class="ci-sub">Accessible Web Components that work in any framework — or none. Every one
           themeable across {{ themeCount }} design languages, keyboard-ready, and described by a
           machine-readable manifest so agents can use them too.</p>
+        <p><a class="pdx-link" href="/infra" @click="followLink">Explore shared services and infrastructure →</a></p>
         <div class="ci-stats">
           <span class="ci-stat"><strong>{{ total }}</strong> components</span>
           <span class="ci-stat"><strong>{{ catCount }}</strong> categories</span>
@@ -55,7 +56,7 @@
               <span class="ci-card-body">
                 <span class="ci-card-name">{{ pretty(c.tagName) }}</span>
                 <code class="ci-card-tag">&lt;{{ c.tagName }}&gt;</code>
-                <span class="ci-card-sum" :style="summaryOf(c) ? '' : 'display:none'">{{ summaryOf(c) }}</span>
+                <span class="ci-card-sum" :style="c.summary ? '' : 'display:none'">{{ c.summary }}</span>
               </span>
             </a>
           }
@@ -68,23 +69,19 @@
 <script>
 @page '/components';
 @title 'Components — PDX';
-import { byCategory, allComponents } from '../lib/manifest';
-import { summaries } from '../lib/summaries';
+import groups from 'virtual:pdx-component-index';
 import { iconFor, hueFor } from '../lib/component-icons';
 import { followLink } from '../lib/follow-link';
-import { onMount } from '@pdxui/core';
-import { registerPragmaticIcons } from '@pdxui/ui/icon/pragmatic-icons';
+import { defineIcons } from '@pdxui/ui/icon/icon-map';
+import icons from 'virtual:pdx-index-icons';
 
-registerPragmaticIcons();
-onMount(() => { import('@pdxui/ui/all'); });
+defineIcons(icons);
 
-const groups = byCategory();
-const total = allComponents().length;
+const total = groups.reduce((count, group) => count + group.items.length, 0);
 const catCount = groups.length;
 const themeCount = 13;
 
 function pretty(t) { return (t || '').replace(/^pdx-/, '').split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '); }
-function summaryOf(c) { const s = c.summary || c.description || summaries[c.tagName] || ''; return s.length > 90 ? s.slice(0, 88) + '…' : s; }
 function iconOf(c) { return iconFor(c.tagName); }
 function tileStyle(c) { const h = hueFor(c.tagName); return 'background: oklch(0.65 0.15 ' + h + ' / 0.16); color: oklch(0.72 0.16 ' + h + ');'; }
 </script>

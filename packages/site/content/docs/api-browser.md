@@ -7,7 +7,7 @@ parent: api
 
 # Browser and device API
 
-Storage, online and idle state, the title and head, media queries, scroll, the splash screen, bottom sheets, pull-to-refresh, safe areas and the route trail. 24 exports, from `@pdxui/core`.
+Storage, online and idle state, the title and head, media queries, scroll, the splash screen, bottom sheets, pull-to-refresh, safe areas and the route trail. 29 exports, from `@pdxui/core`.
 
 Part of the [API reference](/docs/api), generated from the source by `packages/site/scripts/gen-api.mjs`.
 
@@ -20,6 +20,62 @@ function clearRouteTrail(): void
 ```
 
 Back to empty — for a test, and for an app that tears its router down.
+
+## `createAudioCue`
+
+```ts
+import { createAudioCue } from '@pdxui/core';
+
+function createAudioCue(source: string | Blob): AudioCue
+```
+
+Create a silent-by-default cue from an app URL or a local file. No media is
+requested until the first enabled play. Call play directly in the gesture
+handler where possible and always keep a visible alternative.
+
+## `createCaptcha`
+
+```ts
+import { createCaptcha } from '@pdxui/core';
+
+function createCaptcha(onState?: (next: CaptchaState) => void): Captcha
+```
+
+Manage one optional form challenge. No provider, network request or document access at creation.
+
+## `createCodeReader`
+
+```ts
+import { createCodeReader } from '@pdxui/core';
+
+function createCodeReader(): CodeReader
+```
+
+One camera or file at a time. No media access or feature detection until scan().
+
+## `createDictation`
+
+```ts
+import { createDictation } from '@pdxui/core';
+
+function createDictation(provider?: DictationProvider): Dictation
+```
+
+Optional speech input. Nothing listens until start() is called. The browser
+may use a remote service. Explain this before starting and keep typing available.
+
+## `createLocalRecord`
+
+```ts
+import { createLocalRecord } from '@pdxui/core';
+
+function createLocalRecord<T extends object>(key: string, accepts: (value: unknown) => value is T): LocalRecord<T>
+```
+
+Open a versioned localStorage record. Call load before editing. A stale writer
+gets a conflict and can keep its draft until the user chooses to reload.
+Writes require Web Locks, and all writers must use this protocol. Use a
+dedicated key for small, non-sensitive JSON data. No listeners or timers.
 
 ## `injectSafeAreaCSS`
 
@@ -295,7 +351,7 @@ the one whose `dispose()` does something.
 ```ts
 import { useStorage } from '@pdxui/core';
 
-function useStorage(key: string, defaultValue: T, storage: 'local' | 'session' = 'local'): Signal<T>
+function useStorage<T>(key: string, defaultValue: T, storage: 'local' | 'session' = 'local'): Signal<T>
 ```
 
 Reactive localStorage signal with automatic persistence and cross-tab sync.

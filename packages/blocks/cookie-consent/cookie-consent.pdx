@@ -1,0 +1,183 @@
+<template>
+  <section :ref="panel" tabindex="-1" :aria-label="text('settings', 'Privacy settings')">
+    <div class="heading">
+      <span class="symbol"><pdx-icon name="shield-check" size="24"></pdx-icon></span>
+      @if (decided && !editing) {
+        <div class="copy" role="status">
+          <strong>{{ allowed.length ? text('saved', 'Preferences saved') : text('essential', 'Essential only') }}</strong>
+          <p>{{ allowed.length }} / {{ options.length }} {{ text('active', 'optional purposes enabled') }}</p>
+        </div>
+        <button type="button" class="pdx-outline" @click="manage()">{{ text('settings', 'Privacy settings') }}</button>
+      } @else {
+        <div class="copy">
+          <h3 class="pdx-txt-subheading">{{ heading || text('heading', 'Your privacy choices') }}</h3>
+          <p>{{ description || text('description', 'Essential cookies keep this site working. Choose whether to allow optional services. You can change your mind at any time.') }}</p>
+          @if (policyUrl) {
+            <a :href="policyUrl">{{ text('policy', 'Read the cookie policy') }}</a>
+          }
+        </div>
+      }
+    </div>
+    @if (editing) {
+      <div class="purpose">
+        <pdx-icon name="lock" size="16"></pdx-icon>
+        <div>
+          <strong>{{ text('required', 'Essential · always on') }}</strong>
+          <p>{{ essentialDescription || text('why', 'Session security and your privacy preferences.') }}</p>
+        </div>
+      </div>
+      @for (options as option; track option.id) {
+        <div class="purpose">
+          <pdx-switch :label="option.label" :description="option.description" :checked="draft.includes(option.id)"
+            @checked-change="toggle(option.id, $event.detail.value)"></pdx-switch>
+        </div>
+      }
+    }
+    @if (!decided || editing) {
+      <div class="actions">
+        @if (editing) {
+          @if (decided || !expanded) {
+            <button type="button" class="pdx-ghost" @click="closePanel()">{{ text('cancel', 'Cancel') }}</button>
+          }
+        } @else {
+          <button type="button" class="pdx-ghost" @click="manage()">{{ text('manage', 'Manage choices') }}</button>
+        }
+        <button type="button" class="pdx-outline" @click="save([])">{{ text('reject', 'Reject optional') }}</button>
+        <button type="button" class="pdx-outline" @click="save(ids)">{{ text('accept', 'Accept all') }}</button>
+        @if (editing) {
+          <button type="button" class="pdx-primary" @click="save(draft)">{{ text('save', 'Save choices') }}</button>
+        }
+      </div>
+    }
+    @if (decided && !persisted) {
+      <p class="notice" role="status">{{ text('memory', 'Only saved in this tab until you reload.') }}</p>
+    }
+  </section>
+</template>
+
+<script>
+import { effect, onMount, untracked } from '@pdxui/core';
+
+type Purpose = { id: string; label: string; description: string };
+type Choice = { version: string; purposes: string[]; allowed: string[]; decidedAt: number };
+@prop heading: string = '';
+@prop description: string = '';
+@prop essentialDescription: string = '';
+@prop policyUrl: string = '';
+@prop expanded: boolean = false;
+@prop purposes: Purpose[] | null = null;
+/** Leave empty for in-memory choices. Use a distinct key for each site. */
+@prop storageKey: string = '';
+/** Change when the meaning of any purpose changes. */
+@prop version: string = '1';
+@event 'pdx-consent': { allowed: string[]; revoked: string[]; version: string; decidedAt: number; persisted: boolean; reason: string };
+
+function text(key: string, fallback: string) {
+  const value = $t('blocks.cookie-consent.' + key);
+  return value === 'blocks.cookie-consent.' + key ? fallback : value;
+}
+
+const options = $derived(purposes ?? [
+  { id: 'analytics', label: text('analytics', 'Analytics'), description: text('analyticsBody', 'Measure visits and see which articles people read.') },
+  { id: 'media', label: text('media', 'External media'), description: text('mediaBody', 'Allow video players from other sites to load and store preferences.') },
+  { id: 'marketing', label: text('marketing', 'Personalised offers'), description: text('marketingBody', 'Use browsing activity to tailor product recommendations.') },
+]);
+const ids = $derived(options.map(item => item.id));
+const scope = $derived(JSON.stringify(ids));
+let panel = $signal<HTMLElement | null>(null);
+let allowed = $signal<string[]>([]);
+let draft = $signal<string[]>([]);
+let decided = $signal(false);
+let persisted = $signal(false);
+let editing = $signal(false);
+
+function manage() {
+  draft = [...allowed];
+  editing = true;
+  panel?.focus({ preventScroll: true });
+}
+function closePanel() {
+  editing = false;
+  panel?.focus({ preventScroll: true });
+}
+function toggle(id: string, enabled: boolean) {
+  draft = ids.filter(key => key === id ? enabled : draft.includes(key));
+}
+
+function apply(choice: Choice | null, stored: boolean, reason: string) {
+  const next = choice?.allowed ?? [];
+  const revoked = allowed.filter(id => !next.includes(id));
+  decided = !!choice;
+  persisted = stored;
+  allowed = next;
+  draft = [...next];
+  editing = !choice && expanded;
+  pdxConsent({ allowed: [...next], revoked, version, decidedAt: choice?.decidedAt ?? 0, persisted: stored, reason });
+}
+
+function save(selected: string[]) {
+  const choice = { version, purposes: [...ids], allowed: ids.filter(id => selected.includes(id)), decidedAt: Date.now() };
+  let stored = false;
+  if (storageKey) {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(choice));
+      stored = true;
+    } catch {
+      // A stale grant must not survive a failed replacement, e.g. when storage is full.
+      try { localStorage.removeItem(storageKey); }
+      catch { stored = false; } // Storage is inaccessible. Show the in-memory notice.
+    }
+  }
+  apply(choice, stored, 'save');
+  panel?.focus({ preventScroll: true });
+}
+
+function read(key: string): Choice | null {
+  if (!key) return null;
+  try {
+    const record = JSON.parse(localStorage.getItem(key) ?? 'null');
+    if (record?.version !== version || JSON.stringify(record.purposes) !== scope ||
+        !Number.isSafeInteger(record.decidedAt) || record.decidedAt <= 0 || record.decidedAt > Date.now() ||
+        !Array.isArray(record.allowed) || !record.allowed.every((id: unknown) => typeof id === 'string' && ids.includes(id))) return null;
+    return { version, purposes: ids, allowed: ids.filter(id => record.allowed.includes(id)), decidedAt: record.decidedAt };
+  } catch {
+    return null; // Missing access or corrupt storage never grants permission.
+  }
+}
+
+onMount(() => effect(() => {
+  const key = storageKey;
+  void version;
+  void scope;
+  function restore(reason: string) {
+    const choice = read(key);
+    apply(choice, !!choice, reason);
+  }
+  untracked(() => restore('restore'));
+  if (!key) return;
+  function sync(event: StorageEvent) {
+    if (event.key === key || event.key === null) restore('sync');
+  }
+  window.addEventListener('storage', sync);
+  return () => window.removeEventListener('storage', sync);
+}));
+</script>
+
+<style scoped>
+  section { container-type: inline-size; background: var(--pdx-color-surface); padding: clamp(1rem, 3vw, 2rem); overflow-wrap: anywhere; }
+  section:focus-visible { outline: 2px solid var(--pdx-color-focus); outline-offset: -2px; }
+  .heading, .actions, .purpose { display: flex; align-items: center; gap: var(--pdx-space-md); }
+  .heading, .actions { flex-wrap: wrap; }
+  .copy { flex: 1 1 15rem; min-inline-size: 0; }
+  .symbol { display: grid; place-items: center; background: var(--pdx-color-primary-soft); color: var(--pdx-color-primary-ink); inline-size: 3rem; block-size: 3rem; border-radius: 50%; align-self: flex-start; }
+  h3 { margin: 0; }
+  p { color: var(--pdx-color-muted); margin: .25rem 0 0; font-size: var(--pdx-text-sm); line-height: 1.5; }
+  a { display: inline-block; margin-block-start: .5rem; color: var(--pdx-color-primary-ink); }
+  .heading + .purpose, .notice { margin-block-start: 1.25rem; }
+  .purpose { border-block-start: 1px solid var(--pdx-color-border); padding-block: 1rem; }
+  .actions { margin-block-start: 1.25rem; justify-content: flex-end; gap: var(--pdx-space-sm); }
+  .pdx-ghost { margin-inline-end: auto; }
+  @container (max-width: 32rem) {
+    .heading button, .actions button { inline-size: 100%; }
+  }
+</style>

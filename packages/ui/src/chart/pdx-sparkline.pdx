@@ -17,7 +17,8 @@
 // The script's canvas is `canvasEl`, found once in a frame: a part's name read in the script makes it
 // a signal of the part's elements at every mount.
 import { onDestroy, onMount } from '@pdxui/core';
-import { resolveTheme } from './core/theme';
+import { sparklineInk } from './core/theme';
+import { cancelCanvas, paintCanvas } from './core/canvas-batch';
 import { uiString, format } from '../shared/i18n';
 import './sparkline-strings';
 import { resolveLocale } from '../shared/locale';
@@ -59,33 +60,20 @@ function parseData(): number[] {
   return [];
 }
 
-function draw(): void {
+function draw(w: number, h: number, ink: string): void {
   if (!canvasEl) return;
   const values = parseData();
-  if (!values.length) return;
-
   const dpr = window.devicePixelRatio || 1;
-  const rect = canvasEl.getBoundingClientRect();
-  const w = Math.round(rect.width);
-  const h = Math.round(rect.height);
-  if (w === 0 || h === 0) return;
-
-  canvasEl.width = w * dpr;
-  canvasEl.height = h * dpr;
-  const c = canvasEl.getContext('2d')!;
+  const pixelsX = Math.floor(w * dpr);
+  const pixelsY = Math.floor(h * dpr);
+  const resized = canvasEl.width !== pixelsX || canvasEl.height !== pixelsY;
+  if (canvasEl.width !== pixelsX) canvasEl.width = pixelsX;
+  if (canvasEl.height !== pixelsY) canvasEl.height = pixelsY;
+  const c = canvasEl.getContext('2d');
+  if (!c) return;
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-  const theme = resolveTheme(host);
-  let ink = color as string;
-  if (!ink) ink = theme.palette[0];
-  // Resolve CSS color if needed
-  if (ink.startsWith('--')) {
-    const tmp = document.createElement('div');
-    tmp.style.color = `var(${ink})`;
-    host.appendChild(tmp);
-    ink = getComputedStyle(tmp).color;
-    tmp.remove();
-  }
+  if (!resized) c.clearRect(0, 0, w, h);
+  if (!values.length) return;
 
   const pad = 2;
   const plotW = w - pad * 2;
@@ -206,36 +194,49 @@ function describe(values: number[]): string {
 
 function accessibleName(): string { return describe(parseData()); }
 
+function readInk(): string { return sparklineInk(host, color); }
+
+function schedule(): void {
+  if (!canvasEl) return;
+  canvasEl.style.width = width;
+  canvasEl.style.height = height;
+  paintCanvas(canvasEl, readInk, draw);
+}
+
 $effect(() => {
   void data;
   void type;
   void color;
   void smooth;
   void baseline;
-  const w = width as string;
-  const h = height as string;
-
-  requestAnimationFrame(() => {
-    if (!canvasEl) {
-      canvasEl = host.querySelector('canvas');
-      if (!canvasEl) return;
-    }
-    canvasEl.style.width = w;
-    canvasEl.style.height = h;
-    draw();
-  });
+  void width;
+  void height;
+  if (canvasEl) schedule();
 });
 
-// Re-render on theme/scheme change. Disconnected on destroy: otherwise every unmounted
-// instance would leave an active observer on <html> that holds on to the canvas
-// forever. Set up on mount, which only a browser runs: on the server (`pdx build --ssg`) there is
-// no document to observe, and nothing drawn to redraw.
+// A split pane can change the CSS size without changing the props or the viewport.
 onMount(() => {
-  const themeObs = new MutationObserver(() => requestAnimationFrame(draw));
+  canvasEl = host.querySelector('canvas');
+  if (!canvasEl) return;
+  const themeObs = new MutationObserver(schedule);
   themeObs.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['pdx-theme', 'pdx-scheme'],
   });
-  onDestroy(() => themeObs.disconnect());
+  const resize = new ResizeObserver(([entry]) => {
+    if (!canvasEl || !entry) return;
+    const rect = entry.contentRect;
+    const dpr = window.devicePixelRatio || 1;
+    if (canvasEl.width !== Math.floor(Math.round(rect.width) * dpr) ||
+        canvasEl.height !== Math.floor(Math.round(rect.height) * dpr)) schedule();
+  });
+  resize.observe(canvasEl);
+  schedule();
+  onDestroy(() => {
+    themeObs.disconnect();
+    resize.disconnect();
+    if (canvasEl) cancelCanvas(canvasEl);
+    canvasEl = null;
+  });
 });
 </script>

@@ -1,0 +1,51 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">A message without a network</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Edit the note, then try a higher correction level. More redundancy can help with damage but leaves less room for text. For a dense code, shorten the message or print it larger.</p>
+    <div class="author">
+      <div class="compose">
+        <strong>Text to encode</strong>
+        <pdx-textarea rows="4" dir="auto" aria-label="Text to encode" ::value="note"></pdx-textarea>
+        <div class="choices" role="group" aria-label="Error correction">
+          @for (levels as item; track item.id) {
+            <button type="button" class="pdx-outline" :aria-pressed="level === item.id ? 'true' : 'false'"
+                    @click="level = item.id">{{ item.title }}</button>
+          }
+        </div>
+        <span class="pdx-txt-small pdx-ink-muted">Level {{ level }} · {{ bytes }} UTF-8 bytes</span>
+      </div>
+      <div class="preview">
+        @if (note) {
+          <pdx-qr-code :value="note" :level="level" label="Scan to read the note" :size="232"></pdx-qr-code>
+        } @else {
+          <span class="pdx-ink-muted">Enter a message</span>
+        }
+      </div>
+    </div>
+  </section>
+</template>
+
+<script>
+let note = $signal('Meet at the east entrance · 入口は東側です');
+let level = $signal('M');
+const levels = [
+  { id: 'L', title: 'Low' }, { id: 'M', title: 'Medium' },
+  { id: 'Q', title: 'Quartile' }, { id: 'H', title: 'High' },
+];
+const bytes = $derived(new TextEncoder().encode(note).length);
+</script>
+
+<style scoped>
+  section, .compose { display: grid; gap: var(--pdx-space-sm); }
+  p, h2 { margin: 0; }
+  .author {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: center;
+    gap: var(--pdx-space-md);
+  }
+  .compose, .preview { min-inline-size: 0; }
+  .choices { display: flex; gap: var(--pdx-space-xs); flex-wrap: wrap; }
+  button[aria-pressed="true"] { border-color: var(--pdx-color-primary); background: var(--pdx-color-primary-soft); color: var(--pdx-color-primary-ink); }
+  .preview { display: grid; min-block-size: 15rem; place-items: center; border-radius: var(--pdx-radius-md); background: var(--pdx-color-inset); }
+</style>

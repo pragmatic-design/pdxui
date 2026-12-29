@@ -1,0 +1,34 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Replay a publication</h2>
+    <p class="pdx-txt-small pdx-ink-muted">The first review failed. Open the second event to see why, then choose Live to return to the last update. A solid connector marks a step the article has taken.</p>
+    <pdx-workflow label="Publication" :graph="article" :events="log" :height="170" />
+  </section>
+</template>
+
+<script>
+import type { DiagramDocument } from '@pdxui/ui/diagram/document';
+import type { WorkflowEvent } from '@pdxui/ui/diagram/workflow';
+
+const article: DiagramDocument = {
+  version: 1,
+  nodes: ['Draft', 'Review', 'Published'].map((id, i) => ({
+    id, label: id, x: i * 208, y: 0, width: 124, height: 54,
+  })),
+  links: [
+    { id: 'submit', from: 'Draft', to: 'Review' },
+    { id: 'publish', from: 'Review', to: 'Published' },
+  ],
+};
+const log: WorkflowEvent[] = [
+  { id: 'a', via: 'submit', note: 'Sent to the editor', at: '09:30' },
+  { id: 'b', type: 'fail', note: 'Missing image credit', at: '09:32' },
+  { id: 'c', type: 'retry', note: 'Photographer credited', at: '09:45' },
+  { id: 'd', via: 'publish', at: '09:50' },
+];
+</script>
+
+<style scoped>
+  section { display: grid; min-inline-size: 0; gap: var(--pdx-space-sm); }
+  h2, p { margin: 0; }
+</style>

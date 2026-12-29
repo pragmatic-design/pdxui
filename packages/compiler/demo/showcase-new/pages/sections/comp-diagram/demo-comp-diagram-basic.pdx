@@ -1,0 +1,33 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Read a publishing flow</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Compare a quick release with a review cycle. Changing the document updates the same viewer.</p>
+    <pdx-switch label="Require approval" ::checked="review" />
+    <pdx-diagram label="Publishing flow" :graph="review ? checked : direct" :height="review ? 260 : 160" />
+  </section>
+</template>
+
+<script>
+import type { DiagramDocument } from '@pdxui/ui/diagram/document';
+
+let review = $signal(false);
+const draft = { id: 'draft', label: 'Draft', x: 0, y: 0, width: 96, height: 48 };
+const publish = { id: 'publish', label: 'Publish', x: 164, y: 0, width: 104, height: 48 };
+const direct: DiagramDocument = {
+  version: 1, nodes: [draft, publish],
+  links: [{ id: 'release', from: 'draft', to: 'publish', arrow: 'end' }],
+};
+const checked: DiagramDocument = {
+  version: 1,
+  nodes: [draft, { id: 'check', label: 'Ready?', shape: 'diamond', x: 152, y: -24, width: 132, height: 96,
+    ports: [{ id: 'out', x: 0.5, y: 1 }] },
+    { ...publish, x: 166, y: 132, shape: 'pill', ports: [{ id: 'in', x: 0.5, y: 0 }] }],
+  links: [{ id: 'review', from: 'draft', to: 'check', arrow: 'end' },
+    { id: 'release', from: 'check', to: 'publish', fromPort: 'out', toPort: 'in', arrow: 'end', label: 'Yes' }],
+};
+</script>
+
+<style scoped>
+  section { display: grid; min-inline-size: 0; gap: var(--pdx-space-sm); }
+  h2, p { margin: 0; }
+</style>

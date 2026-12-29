@@ -1,0 +1,45 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Attach files without leaving the draft</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Choose a single cover image or attach several documents with Ctrl or Shift.
+      Both dialogs share the Campaign folder. Manage folders or upload files without leaving the draft.
+      File operations persist even if you cancel the choice.
+      Bind a FileProvider to forward list, createFolder, rename and move to your backend.
+      Escape and Cancel leave the previous choices intact. Copy this dialog with
+      <code>npx pdx add file-picker</code> and pass the same provider as your editor.
+    </p>
+    <div class="demo-row">
+      <app-file-picker :provider="store" filter="image/*" label="Choose cover" manage preview @pdx-pick="cover = $event.detail.entries[0].name" />
+      <output>{{ cover }}</output>
+    </div>
+    <div class="demo-row">
+      <app-file-picker :provider="store" filter=".txt,.csv" label="Attach documents" multiple preview manage @pdx-pick="attach($event)" />
+      <output>{{ attachments }}</output>
+    </div>
+  </section>
+</template>
+
+<script>
+import { createMemoryFileProvider } from '@pdxui/ui/file-provider/memory';
+import type { FileEntry } from '@pdxui/ui/file-provider';
+
+const store = createMemoryFileProvider({ entries: [
+  { path: '/cover.svg', mime: 'image/svg+xml', content: '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><circle cx="80" cy="45" r="36" fill="#287569"/></svg>' },
+  { path: '/Campaign/' },
+  { path: '/Campaign/poster.svg', mime: 'image/svg+xml', content: '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" fill="#287569"/><circle cx="80" cy="45" r="28" fill="#f3d9a0"/></svg>' },
+  { path: '/Campaign/outline.txt', mime: 'text/plain', content: 'Autumn campaign' },
+  { path: '/brief.txt', mime: 'text/plain', content: 'Spring issue' },
+  { path: '/sales.csv', mime: 'text/csv', content: 'Region,Orders\nEast,24' },
+] });
+let cover = $signal('No cover selected');
+let attachments = $signal('No attachments');
+function attach(event: CustomEvent<{ entries: FileEntry[] }>) {
+  attachments = event.detail.entries.map(file => file.name).join(', ');
+}
+</script>
+
+<style scoped>
+  section { display: grid; gap: var(--pdx-space-sm); margin-block-end: var(--pdx-space-3xl); }
+  output { overflow-wrap: anywhere; }
+</style>

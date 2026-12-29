@@ -1,0 +1,44 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Load a directory in batches</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Load the next three people to see each desk’s staff. Managers arrive first so every
+      reporting line is complete. A custom card puts the desk before the name.
+    </p>
+    <pdx-org-chart label="Newsroom" :source="source" orientation="horizontal">
+      @snippet person(row) {
+        <div>
+          <small class="pdx-ink-muted">{{ row.role }}</small>
+          <strong class="pdx-txt-body pdx-block">{{ row.name }}</strong>
+        </div>
+      }
+    </pdx-org-chart>
+    <p class="pdx-txt-small" role="status">{{ source.data().length }} of {{ directory.length }} people loaded</p>
+  </section>
+</template>
+
+<script>
+import { createDataSource, onDestroy } from '@pdxui/core';
+const directory = [
+  { id: 'editor', name: 'Lina Moretti', role: 'Editor' },
+  { id: 'local', name: 'Ivy Li', role: 'Local', manager: 'editor' },
+  { id: 'world', name: 'Omar Ali', role: 'World', manager: 'editor' },
+  { id: 'city', name: 'Max Cole', role: 'City', manager: 'local' },
+  { id: 'sport', name: 'Liv Chen', role: 'Sports', manager: 'local' },
+  { id: 'asia', name: 'Ian Lim', role: 'Asia', manager: 'world' },
+];
+const source = createDataSource({
+  pageSize: 3,
+  transport: {
+    read: async ({ page, pageSize }) => ({
+      data: directory.slice((page - 1) * pageSize, page * pageSize), total: directory.length,
+    }),
+  },
+});
+onDestroy(() => source.dispose());
+</script>
+
+<style scoped>
+  section { margin-block-end: var(--pdx-space-3xl); }
+  p { margin-block: var(--pdx-space-md); }
+</style>

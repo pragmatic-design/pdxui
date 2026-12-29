@@ -29,5 +29,5 @@ function onSubmit(e) {
   section { margin-bottom: var(--pdx-space-3xl); }
   .section-heading { margin-bottom: var(--pdx-space-sm); }
   .demo-form { display: flex; flex-direction: column; gap: var(--pdx-space-sm); align-items: flex-start; }
-  .demo-box { width: 18rem; }
+  .demo-box { inline-size: min(100%, 18rem); }
 </style>

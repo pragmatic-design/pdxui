@@ -94,7 +94,13 @@ export function jdToGregorian(jd: number): CalendarDate {
  * gives 28 or 29 February, never 3 March.
  */
 export function getDaysInMonth(year: number, month: number): number {
-    return new Date(year, month, 0).getDate();
+    // A time zone can skip the last midnight or even the entire last day.
+    // Keep Date's overflow behaviour for callers passing an unnormalised month.
+    if (!Number.isInteger(year) || !Number.isInteger(month) || month < 1 || month > 12) {
+        return new Date(Date.UTC(year, month, 0)).getUTCDate();
+    }
+    if (month === 2) return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0) ? 29 : 28;
+    return month === 4 || month === 6 || month === 9 || month === 11 ? 30 : 31;
 }
 
 /**

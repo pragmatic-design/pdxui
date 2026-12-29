@@ -1,0 +1,85 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Reorder a queue</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Add two requests to see staggered entrances. Move a card between columns, expand it or remove it and immediately undo. The same key keeps its controls while it moves.</p>
+    <div class="demo-row">
+      <pdx-button size="sm" :disabled="jobs.length >= 9" @click="add()">Add two</pdx-button>
+      <pdx-button size="sm" variant="outline" :disabled="jobs.length < 2" @click="sort()">Sort by name</pdx-button>
+      <pdx-button data-undo size="sm" variant="outline" :disabled="!changes.canUndo()" @click="undo()">Undo</pdx-button>
+      <pdx-button size="sm" variant="ghost" :disabled="!changes.canRedo()" @click="redo()">Redo</pdx-button>
+      <output aria-live="polite">{{ jobs.length }} requests</output>
+    </div>
+    <div class="queue">
+      @for (jobs as job; track job.id) @transition('request') @stagger(60) @move(260) {
+        <article class="job" :data-job="job.id">
+          <div class="label">
+            <strong>{{ job.name }}</strong>
+            <button type="button" class="pdx-ghost" :aria-expanded="expanded === job.id ? 'true' : 'false'" @click="toggle(job.id)">Details</button>
+          </div>
+          <div class="description" :data-expanded="expanded === job.id ? 'yes' : 'no'" :aria-hidden="expanded === job.id ? 'false' : 'true'">
+            <span>Request {{ job.id }} · {{ job.detail }}</span>
+          </div>
+          <div class="demo-row">
+            <pdx-button variant="outline" size="sm" @click="move(job)">{{ job.id === jobs[0]?.id ? 'Move last' : 'Move first' }}</pdx-button>
+            <pdx-button variant="ghost" size="sm" @click="remove(job)">Remove</pdx-button>
+          </div>
+        </article>
+      } @empty {
+        <p>Queue cleared. Add two requests or undo the removal.</p>
+      }
+    </div>
+    <p class="pdx-txt-small pdx-ink-muted">For a large feed, use the <a class="pdx-link" href="/infra/virtualizer">virtualizer</a>. A row can leave the viewport without leaving the data. Combining virtual rows with list transitions produces <code>PDX_VIRTUAL_TRANSITION</code>.</p>
+  </section>
+</template>
+
+<script>
+import { createHistory } from '@pdxui/core';
+@host host;
+
+const changes = createHistory({ limit: 20 });
+let jobs = $signal([
+  { id: 1, name: 'Send invoices', detail: 'Email the approved invoices to customers.' },
+  { id: 2, name: 'Export report', detail: 'Prepare a spreadsheet for the sales team.' },
+  { id: 3, name: 'Update inventory', detail: 'Reconcile quantities with the warehouse.' },
+]);
+let expanded = $signal(0);
+let next = 4;
+function commit(list, label) {
+  const prior = jobs;
+  jobs = list;
+  changes.push({ label, undo: () => { jobs = prior; }, redo: () => { jobs = list; } });
+}
+function add() {
+  const batch = ['Check address', 'Print label'].map(name => ({
+    id: next++, name, detail: 'Prepare the next delivery.',
+  }));
+  commit([...jobs, ...batch], 'Add batch');
+}
+function sort() { commit([...jobs].sort((a, b) => a.name.localeCompare(b.name)), 'Sort'); }
+function move(job) {
+  const rest = jobs.filter(item => item.id !== job.id);
+  commit(jobs[0].id === job.id ? [...rest, job] : [job, ...rest], 'Move');
+}
+function remove(job) {
+  commit(jobs.filter(item => item.id !== job.id), 'Remove');
+  // The event batch enables Undo after this handler returns.
+  queueMicrotask(() => host.querySelector<HTMLButtonElement>('[data-undo] button')?.focus());
+}
+function toggle(id) { expanded = expanded === id ? 0 : id; }
+function undo() { changes.undo(); }
+function redo() { changes.redo(); }
+</script>
+
+<style scoped>
+  .queue { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--pdx-space-sm); align-items: start; margin-block: var(--pdx-space-md); }
+  .job { display: grid; min-inline-size: 0; gap: var(--pdx-space-sm); padding: var(--pdx-space-md); border-radius: var(--pdx-radius-lg); border: 1px solid var(--pdx-color-border); background: var(--pdx-color-bg); }
+  .label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--pdx-space-xs); }
+  .description { display: grid; grid-template-rows: 0fr; }
+  .description > span { overflow: hidden; min-block-size: 0; }
+  .description[data-expanded="yes"] { grid-template-rows: 1fr; }
+  @media (prefers-reduced-motion: no-preference) {
+    .description { transition: grid-template-rows 180ms ease-out; }
+    .pdx-request { transition: opacity 240ms ease-out, scale 240ms ease-out; }
+    .pdx-request.pdx-enter-from, .pdx-request.pdx-exit-active { opacity: 0; scale: .94; }
+  }
+</style>

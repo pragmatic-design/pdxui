@@ -1,0 +1,18 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Make a sharp color break</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Two colors meet at 50%. Choose either circle below the strip to edit that side of the boundary. Move the third stop to 65% to turn the edge into a blend.</p>
+    <pdx-color-gradient label="Split background" ::value="split"></pdx-color-gradient>
+    <output dir="ltr">{{ split }}</output>
+  </section>
+</template>
+
+<script>
+let split = $signal('linear-gradient(105deg, #312e81 0%, #818cf8 50%, #fb7185 50%, #ffedd5 100%)');
+</script>
+
+<style scoped>
+  section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pdx-space-md); }
+  p, h2 { margin: 0; }
+  output { font-family: monospace; overflow-wrap: anywhere; }
+</style>

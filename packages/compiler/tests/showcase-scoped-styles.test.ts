@@ -38,6 +38,13 @@ describe('a showcase page styles only itself (#1070)', () => {
         expect(files.some((f) => /^<style scoped>/m.test(readFileSync(f, 'utf8')))).toBe(true);
     });
 
+    it('the site and showcase leave component sheets to the components they load', () => {
+        for (const file of [join(PAGES, '..', 'index.html'), join(REPO, 'packages', 'site', 'index.html')]) {
+            const html = readFileSync(file, 'utf8');
+            expect(html, file).not.toMatch(/import\s*['"]@pdxui\/design(?:\/components)?['"]/);
+        }
+    });
+
     it('no page has a <style> without scoped', () => {
         const global = files.filter(hasGlobalStyle).map((f) => relative(REPO, f).replace(/\\/g, '/'));
         expect(global, 'these pages restyle every other page: make the style scoped').toEqual([]);

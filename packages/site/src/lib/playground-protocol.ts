@@ -10,7 +10,9 @@
 export const PG_RUN = 'pdx-playground:run';
 /** Page → frame: the site's theme or scheme changed; nothing to compile. */
 export const PG_THEME = 'pdx-playground:theme';
-/** Frame → page: the compiler has loaded; send the source. */
+/** Page → frame: prepare for editing, and discard work on an outdated source. */
+export const PG_EDIT = 'pdx-playground:edit';
+/** Frame → page: the preview is ready for its first source. */
 export const PG_READY = 'pdx-playground:ready';
 /** Frame → page: what the last run gave. */
 export const PG_STATUS = 'pdx-playground:status';
@@ -24,5 +26,5 @@ export interface PlaygroundTheme { theme: string; scheme: string }
 export interface PlaygroundRun extends PlaygroundTheme { type: typeof PG_RUN; src: string }
 export interface PlaygroundThemeChange extends PlaygroundTheme { type: typeof PG_THEME }
 /** What the frame accepts. */
-export type PlaygroundToFrame = PlaygroundRun | PlaygroundThemeChange;
+export type PlaygroundToFrame = PlaygroundRun | PlaygroundThemeChange | { type: typeof PG_EDIT; changed: boolean };
 export interface PlaygroundStatus { type: typeof PG_STATUS; ok: boolean; status: string; error: string }

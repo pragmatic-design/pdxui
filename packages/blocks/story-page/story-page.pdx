@@ -1,0 +1,41 @@
+<template>
+  <article>
+    <header>
+      <p class="pdx-txt-small">{{ byline }}</p>
+      <h2>{{ headline }}</h2>
+      <p class="lead">{{ summary }}</p>
+    </header>
+    <pdx-share placement="start" icon-only :label="text('share', 'Share this article')" :url="permalink" :subject="headline"
+               :channels="['native', 'email', 'bluesky', 'linkedin', 'copy']">
+      <div class="copy">
+        @for (paragraphs as paragraph, i; track i) { <p>{{ paragraph }}</p> }
+        <slot></slot>
+      </div>
+    </pdx-share>
+  </article>
+</template>
+
+<script>
+@prop headline: string = 'What the ferry leaves behind';
+@prop byline: string = 'Field notes  /  Ada Lee';
+@prop summary: string = 'An early crossing, a small island and a map of the people who keep it moving.';
+@prop permalink: string = 'https://example.org/stories/ferry';
+@prop paragraphs: string[] = [
+  'At six, the first boat brings the morning papers. A bicycle leans against the railing and the deckhand threads a letter through its spokes.',
+  'On the quay, a baker trades two rolls for a crate of oranges. By the time the last passenger steps ashore, the market has opened.',
+  'The walk across the island takes twenty minutes. Follow the painted numbers along the water to the old signal house.'
+];
+function text(key: string, fallback: string) {
+  const value = $t('blocks.story-page.' + key);
+  return value === 'blocks.story-page.' + key ? fallback : value;
+}
+</script>
+
+<style scoped>
+  article { padding: clamp(1rem, 4vw, 3rem); max-inline-size: 52rem; margin-inline: auto; overflow-wrap: anywhere; }
+  header { border-block-start: 3px solid currentColor; margin-block-end: 2rem; }
+  h2 { font: bold var(--pdx-text-display)/1.1 Georgia, serif; margin-block: 1rem; }
+  .lead { color: var(--pdx-color-muted); font-size: var(--pdx-text-lg); }
+  .copy { max-inline-size: 63ch; line-height: 1.75; }
+  .copy p:first-child { margin-block-start: 0; }
+</style>

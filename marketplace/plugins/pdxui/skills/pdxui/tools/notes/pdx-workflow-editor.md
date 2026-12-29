@@ -1,0 +1,3 @@
+Use `:graph` for a versioned DiagramDocument or its JSON. For shared undo and editing, pass `:editor="draft"` with `const draft = createWorkflowEditor()` from `@pdxui/ui/diagram/authoring`. The session takes precedence. Pass `draft.diagram` only to a separate `pdx-diagram`.
+
+Select a step before adding its successor. Connect existing steps by activating the output and then the input. Branches need distinct labels. Listen for `@pdx-save` and `@pdx-publish` and persist `$event.detail.json` in the application. Saving permits incomplete drafts. Publishing and Try path require a valid plan. Simulation is local and never executes business actions. Handle malformed imports with `@pdx-error`.

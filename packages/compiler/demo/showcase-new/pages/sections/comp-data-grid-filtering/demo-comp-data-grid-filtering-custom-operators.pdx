@@ -3,7 +3,20 @@
     <h2 class="pdx-txt-heading section-heading">Custom Operators</h2>
     <p class="pdx-txt-small pdx-ink-muted">
       <code>filterOperators</code> on a column limits available operators.
-      Default: text = contains/eq/neq/startswith/endswith, number = eq/neq/gt/gte/lt/lte.
+      Try filtering by product prefix or by a minimum number of units.
     </p>
+    <pdx-data-grid label="Warehouse" :source="source" :columns="columns" filterable></pdx-data-grid>
   </section>
 </template>
+
+<script>
+import { createDataSource } from '@pdxui/core';
+
+const columns = [
+  { field: 'name', header: 'Product', filterOperators: ['startswith', 'eq'] },
+  { field: 'stock', header: 'Units', type: 'number', filterOperators: ['gte', 'eq'] },
+];
+const source = createDataSource({
+  data: [{ id: 1, name: 'Keyboard', stock: 7 }, { id: 2, name: 'Mouse', stock: 24 }],
+});
+</script>

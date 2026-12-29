@@ -1,7 +1,15 @@
 <template>
   <div class="demo">
-    <h2>Overlay System</h2>
-    <p class="desc">Z-stack LIFO, portal, backdrop, Escape dismiss, body scroll lock.</p>
+    <h1 class="pdx-txt-title">Overlay System</h1>
+    <p class="pdx-txt-body intro" data-service-problem>When a menu opens over a dialog, Escape should close the menu first and leave the dialog usable.</p>
+    <p class="pdx-txt-small pdx-ink-muted" data-service-choice>Dialog and Popover already manage their layers. For a custom overlay, <code>overlayStack</code> coordinates dismissal and scroll locking across layers. Use <code>createPortal</code> to escape a clipping parent.</p>
+    <details class="pdx-txt-small" data-service-guide>
+      <summary>API and lifecycle</summary>
+      <div data-service-api="createPortal">
+        <p>Move a custom layer to its target only after mount. If the target is missing keep the action reachable. Close nested layers in reverse order and dispose the portal on exit.</p>
+        <code>createPortal(content: Node, target?: string | HTMLElement): PortalResult</code>
+      </div>
+    </details>
 
     <app-demo-infra-overlay-stack class="demo-section"></app-demo-infra-overlay-stack>
 
@@ -21,7 +29,6 @@
 </script>
 
 <style scoped>
-  .demo { max-width: 800px; display: flex; flex-direction: column; gap: 20px; }
-  h2 { font-size: 1.5rem; font-weight: 700; margin: 0; }
+  .demo { min-inline-size: 0; display: flex; flex-direction: column; gap: 20px; }
   .desc { color: var(--pdx-color-muted); font-size: 0.85rem; margin: 0; }
 </style>

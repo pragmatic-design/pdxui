@@ -1,0 +1,24 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Edit the published settings</h2>
+    <p>Press Ctrl + Space after the opening brace for keys from the schema. Remove a brace and switch views. The form keeps the last valid value until you repair the source or change a field.</p>
+    <button type="button" class="pdx-outline" @click="source = !source">{{ source ? 'Edit fields' : 'Edit source' }}</button>
+    <pdx-json-editor :mode="source ? 'source' : 'form'" :schema="schema" ::value="settings"></pdx-json-editor>
+    <output>Last valid document · {{ JSON.stringify(settings) }}</output>
+  </section>
+</template>
+
+<script>
+const schema = { label: 'Publishing', fields: [
+  { k: 'title', label: 'Page title' }, { k: 'published', type: 'bool', label: 'Visible to readers' },
+  { k: 'limit', type: 'number', label: 'Items per page' },
+] };
+let source = $signal(true);
+let settings = $signal({ title: 'Field notes', published: true });
+</script>
+
+<style scoped>
+  section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pdx-space-sm); }
+  button { justify-self: start; }
+  output { overflow-wrap: anywhere; }
+</style>

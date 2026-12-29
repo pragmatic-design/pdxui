@@ -34,7 +34,7 @@
 import { inject } from '@pdxui/core';
 import { parseLayout, placeParts } from './pagination-layout';
 import type { DataSource } from '@pdxui/core';
-import { DataSourceContext } from '../data-source/data-source-context';
+import { DataSourceContext, trackSource } from '../data-source/data-source-context';
 import { uiString, format, uiAttr, uiText } from '../shared/i18n';
 import './pagination-strings';
 // This component's styles travel with it, so an app ships the CSS of what it renders
@@ -87,21 +87,14 @@ type SizedSource = { pageSize?: () => number; setPageSize?: (size: number) => vo
 
 // The page drawn now. Read only by the build and the verbs, never by an effect: a plain variable.
 let shownPage = 1;
-let _built = false;
 function getPageSlot() {
   return item;
 }
-let _ds: DataSource<unknown> | null = null;
+const resolved = $derived(source || inject(DataSourceContext, trackSource(host), null));
 
 // Resolve DataSource: explicit :source prop > context inject
 function resolveDS(): DataSource<unknown> | null {
-  const explicitSource = source as DataSource<unknown> | null;
-  if (explicitSource) return explicitSource;
-  // Try inject from pdx-data-source ancestor
-  if (!_ds) {
-    _ds = inject(DataSourceContext, host, null) as DataSource<unknown> | null;
-  }
-  return _ds;
+  return resolved as DataSource<unknown> | null;
 }
 
 // Read values: explicit props override DataSource values
@@ -443,29 +436,9 @@ function getPageRange(current: number, count: number): number[] {
 }
 
 $effect(() => {
-  // Subscribe to explicit props
-  void page;
-  void total;
-  void pageSize;
-  void simple;
-  void showEdges;
-  void showTotal;
-  void layout;
-  void source;
-  // Subscribe to DataSource signals if available
-  const ds = resolveDS();
-  if (ds) { void ds.page(); void ds.total(); }
-
-  const wanted = getPage();
-
-  if (!_built) {
-    _built = true;
-    shownPage = wanted || 1;
-    const initial = requestAnimationFrame(rebuild);
-    return () => cancelAnimationFrame(initial);
-  }
-
-  shownPage = wanted || 1;
+  // Track the same inputs from the first render, including a source supplied before connection.
+  // The initial empty key always differs. A page-size change need not change page or total.
+  shownPage = getPage() || 1;
   // Checked again in the frame: a click rebuilds at once, after its reflection ran this.
   if (buildInputs() === _builtFrom) return;
   const frame = requestAnimationFrame(() => { if (buildInputs() !== _builtFrom) rebuild(); });

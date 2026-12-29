@@ -6,7 +6,7 @@
 import type { SFCDescriptor } from '../parser/sfc';
 import type { ScriptAnalysis } from './script-analyzer';
 import { extractCSSBindings, hash, styleBlocks, generateShadowStyles } from './codegen-styles';
-import { escapeForReactiveTemplate } from './codegen-shared';
+import { escapeForReactiveTemplate, indent } from './codegen-shared';
 import { generateSignalDeclarations, generateDerivedDeclarations, generateAutoReturn, rewriteInitialiser } from './signal-rewrite';
 import { rewriteAst, parsesCleanly, type WarningSink } from './signal-rewrite-ast';
 import { emitWatchSource } from './watch-source';
@@ -183,7 +183,12 @@ export function buildSetupBody(
     // Late signals and stores: those reading a body-local, and those reading a late one, signal or
     // store alike (#1051: a store was always declared before the body, in the TDZ of a `const` above
     // it). They are declared inside the body, after the statement that declares what they read.
-    const late = lateSignals([...analysis.signals, ...analysis.stores], bodyLocalNames);
+    const derivedNames = new Set(analysis.deriveds.map(d => d.name));
+    const cells = [...analysis.signals, ...analysis.stores];
+    const late = lateSignals(cells, bodyLocalNames);
+    // Initialisers take a snapshot, so even a lazy computed must exist before the read.
+    const afterDerived = lateSignals(cells, derivedNames);
+    for (const name of afterDerived) late.add(name);
     const signalsBeforeBody = analysis.signals.filter(s => !late.has(s.name));
     const signalsAfterBody = analysis.signals.filter(s => late.has(s.name));
     const storesAfterBody = analysis.stores.filter(s => late.has(s.name));
@@ -193,7 +198,7 @@ export function buildSetupBody(
         ? markEach(analysis.body, analysis.bodyOrigins, true)
         : analysis.body;
     const declareSignal = (sig: (typeof analysis.signals)[number]) =>
-        markFirst(generateSignalDeclarations([sig], filename, propNames, production, initSignalNames), sig.origin);
+        markFirst(generateSignalDeclarations([sig], filename, propNames, production, initSignalNames, derivedNames), sig.origin);
     const declareDerived = (d: (typeof analysis.deriveds)[number]) =>
         markFirst(generateDerivedDeclarations([d], signalNames, allCallableInDerived, filename, production, sink, functionNames), d.origin);
 
@@ -205,7 +210,7 @@ export function buildSetupBody(
     // Store declarations ($store → store()) — rewrite prop references with .peek()
     // (string/object-key-aware so keys and string contents aren't touched).
     const declareStore = (s: (typeof analysis.stores)[number]): string => {
-        const storeExpr = rewriteInitialiser(s.initialExpr, propNames, initSignalNames, filename);
+        const storeExpr = rewriteInitialiser(s.initialExpr, propNames, initSignalNames, filename, derivedNames);
         // The keyword as written: `let state = $store(…)` emitted as `const` threw on `state = …` (#202).
         return markFirst(`    ${s.keyword ?? 'const'} ${s.name} = store(${storeExpr});`, s.origin);
     };
@@ -449,7 +454,6 @@ export function buildSetupBody(
     // Partition deriveds: any derived referenced by the EAGERLY-executing body must
     // be declared BEFORE the body (else `const x = derived(); ... function f(){ x() }`
     // is fine, but a top-level body statement reading it would TDZ).
-    const derivedNames = new Set(analysis.deriveds.map(d => d.name));
     // Route params are computeds too, read as `id()` inside a $derived (#185).
     const allCallableInDerived = new Set([...derivedNames, ...propNames, ...(analysis.route.params ?? []).map(p => p.name),
         ...(analysis.route.searchParams?.length ? ['searchParams'] : [])]);
@@ -481,20 +485,20 @@ export function buildSetupBody(
     const derivedsBeforeBody = analysis.deriveds.slice(0, lastBeforeIdx + 1);
     const derivedsAfterBody = analysis.deriveds.slice(lastBeforeIdx + 1);
 
-    // The late signals, then the deriveds past the prefix, each declared inside the body right after
-    // the statement that declares what it reads. A derived goes where it was written in the source, or
+    // Signals and stores that depend on the body take their initial values after earlier mutations.
+    // A derived goes where it was written in the source, or
     // later if what it reads is declared later: a top-level statement written after it — an effect()
     // that reads it — finds it declared, and the comment written above it stays above it. Placed only
     // by what it reads, one the body did not read went to the end of the body and dragged every
     // derived reading it there too, after the effect() that read one of them (#1596). Without the
     // line (an analysis that did not record it), one that reads nothing the body declares, and that the
     // body reads, goes at its start; one the body does not read, at its end.
-    const lateDecls = [
+    const declarations = [
         // Signals and stores in an order where each follows the late ones it reads: placement reads the
         // offsets of the declarations before it in this list.
         ...dependencyOrder([
-            ...signalsAfterBody.map(s => ({ name: s.name, initialExpr: s.initialExpr, declare: () => declareSignal(s) })),
-            ...storesAfterBody.map(s => ({ name: s.name, initialExpr: s.initialExpr, declare: () => declareStore(s) })),
+            ...signalsAfterBody.map(s => ({ name: s.name, initialExpr: s.initialExpr, snapshotLine: s.bodyLine, declare: () => declareSignal(s) })),
+            ...storesAfterBody.map(s => ({ name: s.name, initialExpr: s.initialExpr, snapshotLine: s.bodyLine, declare: () => declareStore(s) })),
         ]),
         ...lateForms,
         ...derivedsAfterBody.map(d => ({
@@ -503,6 +507,10 @@ export function buildSetupBody(
             declare: () => declareDerived(d),
         })),
     ];
+    // Mix the two groups only when a signal/store depends on a computed. An early
+    // computed is already available at the start of the body.
+    const lateDecls = afterDerived.size ? dependencyOrder(declarations.map(d =>
+        afterDerived.has(d.name) ? { ...d, unplaced: 'start' as const } : d)) : declarations;
     const lateOffsets = lateDecls.length > 0 && originBody ? lateSignalOffsets(originBody, lateDecls) : null;
     const setupBody = lateOffsets ? insertLateSignalMarkers(originBody, lateDecls, lateOffsets) : originBody;
 
@@ -549,13 +557,8 @@ export function buildSetupBody(
             : bodyCode);
     }
 
-    // What the body could not place (it does not parse, or there is no body) — AFTER it: the late
-    // signals, then the remaining deriveds.
-    if (!lateOffsets) {
-        for (const decl of lateDecls.slice(0, signalsAfterBody.length + storesAfterBody.length)) parts.push(decl.declare());
-        for (const form of lateForms) parts.push(form.declare());
-        if (derivedsAfterBody.length > 0) parts.push(derivedsAfterBody.map(declareDerived).join('\n'));
-    }
+    // With no parseable body, retain dependency order after it.
+    if (!lateOffsets) for (const decl of lateDecls) parts.push(decl.declare());
 
     // $watch blocks — rewrite signal/prop reads in source and callback. The source is handed over
     // as something watch() can observe, element by element for a list: `emitWatchSource`.
@@ -639,13 +642,18 @@ export function buildSetupBody(
 
     // @state — a custom state of the host, kept in sync with its expression (#132). After the body
     // and the deriveds, so the expression can read anything the script declares.
-    // One call for all of them (#1207): core's `ctx.states` tracks each in its own effect, as a
-    // `ctx.track(() => { ctx.state(…) })` per state did, written out once per state.
+    // Core tracks this map in one effect and applies Boolean to each result.
     // A state with no expression (#1436) is not here: the script's assignments set it.
     const followed = analysis.states.filter((s): s is { name: string; expr: string } => s.expr !== undefined);
     if (target === 'component' && followed.length > 0) {
-        const entries = followed.map(s =>
-            `${/^[A-Za-z_$][\w$]*$/.test(s.name) ? s.name : jsQuote(s.name)}: ${arrowOf(rewriteAll(s.expr))}`);
+        const entries = followed.map(s => {
+            const key = /^[A-Za-z_$][\w$]*$/.test(s.name) ? s.name : jsQuote(s.name);
+            // A plain prop already has a stable zero-argument reader. No closure
+            // per state per mount. Keep expressions (including calls) lazy.
+            const expr = rewriteAll(s.expr);
+            const read = /^(?:!!)?([A-Za-z_$][\w$]*)\(\)$/.exec(expr)?.[1];
+            return key + ': ' + (read && propNames.has(read) && !signalNames.has(read) ? read : arrowOf(expr));
+        });
         parts.push(`    ctx.states({ ${entries.join(', ')} });`);
     }
 
@@ -729,10 +737,13 @@ export function buildSetupBody(
         // Returned as it is named, the accessor `const htmlFor = ctx.for;`.
         if (!returned.some(e => e.name === name)) returned.push({ name, kind: 'const' });
     }
-    if (returnOnly) returned = returned.filter(e => returnOnly.has(e.name));
+    // The host already lives at ctx.el. Render reads it there even when an event
+    // handler is its only consumer. An explicit alias still needs its own key.
+    if (returnOnly) returned = returned.filter(e => returnOnly.has(e.name)
+        && !(analysis.hostName === 'el' && e.name === 'el'));
     parts.push(generateAutoReturn(returned));
 
-    const accessors = propAccessors(analysis, parts, accessorsAt);
+    const accessors = propAccessors(analysis, parts, accessorsAt, production);
     if (accessors) parts[accessorsAt] = accessors;
     else parts.splice(accessorsAt, 1);
     return parts.join('\n');
@@ -748,7 +759,7 @@ const PROP_ACCESSORS_SLOT = '/*__pdx_prop_accessors__*/';
  * as an identifier: a rune's expression, rewritten to a call of the accessor (#980). A name after a dot
  * is a property, `ctx.error()`, not a read of the accessor.
  */
-function propAccessors(analysis: ScriptAnalysis, parts: string[], accessorsAt: number): string {
+function propAccessors(analysis: ScriptAnalysis, parts: string[], accessorsAt: number, production: boolean): string {
     // A typed snippet is read the same way: core keeps it in a signal on the context (#1291).
     const names = [...analysis.props.filter(p => !p.model).map(p => ({ name: p.name, publicName: p.publicName })),
         ...typedSlots(analysis).map(name => ({ name, publicName: undefined }))];
@@ -762,14 +773,15 @@ function propAccessors(analysis: ScriptAnalysis, parts: string[], accessorsAt: n
     const generated = maskComments(parts.slice(accessorsAt + 1).join('\n'));
     for (const word of generated.match(/(?<![\w$.])[\w$]+/g) ?? []) reads.add(word);
 
-    const lines: string[] = [];
-    for (const { name, publicName } of names) {
-        // An aliased prop (#1239) is always read: the setup returns it, the template's way to it.
-        if (publicName !== undefined || reads.has(name)) {
-            lines.push(`    const ${name} = ctx.${publicName ?? name};`);
-        }
+    // An aliased prop (#1239) is always read: the setup returns it to the template.
+    const used = names.filter(({ name, publicName }) => publicName !== undefined || reads.has(name));
+    // Keep signal references and their read order. Grouping larger sets saves repeated
+    // context reads in the bundle, with little benefit for one or two bindings.
+    if (production && used.length >= 4) {
+        const keys = used.map(({ name, publicName }) => publicName === undefined ? name : `${publicName}: ${name}`);
+        return `    const { ${keys.join(', ')} } = ctx;`;
     }
-    return lines.join('\n');
+    return used.map(({ name, publicName }) => `    const ${name} = ctx.${publicName ?? name};`).join('\n');
 }
 
 /**
@@ -819,12 +831,6 @@ function markCall(code: string, origins: (number | null)[] | undefined): string 
     return code.split('\n').length === origins.length ? markEach(code, origins) : markFirst(code, origins[0]);
 }
 
-
-/** Indent all lines of a code block by the given number of spaces. */
-function indent(code: string, spaces: number): string {
-    const pad = ' '.repeat(spaces);
-    return code.split('\n').join('\n' + pad);
-}
 
 /**
  * Collect top-level const/let/var/function names declared in the setup body.

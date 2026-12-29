@@ -10,6 +10,20 @@ import { parseTypedDate, parseTypedDateTime, formatTypedDate, dateAllowed } from
 import '../../src/date-picker/pdx-date-picker.pdx';
 
 describe('parseTypedDate: the locale\'s pattern, or ISO', () => {
+    it.each(['th-TH', 'fa-IR', 'ar-SA', 'en-US-u-ca-buddhist', 'en-US', 'fr-CA'])(
+        'preserves a civil date in the editable field for %s', loc => {
+            for (const date of ['2024-02-29', '0099-11-03', '0004-02-29', '2011-12-30']) {
+                const text = formatTypedDate(date, loc);
+                expect(parseTypedDate(text, loc), text).toBe(date);
+                expect(parseTypedDate(date, loc)).toBe(date);
+            }
+        });
+
+    it('does not silently roll an impossible date into another month', () => {
+        expect(formatTypedDate('2023-02-29', 'en-US')).toBe('');
+        expect(formatTypedDate('2025-13-01', 'en-US')).toBe('');
+    });
+
     it('en-US reads month/day/year', () => {
         expect(parseTypedDate('06/23/2024', 'en-US')).toBe('2024-06-23');
         expect(parseTypedDate('6/3/2024', 'en-US')).toBe('2024-06-03');

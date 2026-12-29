@@ -1,0 +1,46 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Review a QR photo</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Select a photo to inspect the text without opening a website. Only the exact public address of the gallery guide gets a link. Try both examples to compare.</p>
+    <pdx-code-scanner source="file" formats="qr_code" @pdx-scan="review" @pdx-scan-start="values = []"></pdx-code-scanner>
+    <div class="choices">
+      <button type="button" class="pdx-outline" @click="values = [guide]">Guide example</button>
+      <button type="button" class="pdx-outline" @click="values = ['https://example.org/other']">Unknown address</button>
+    </div>
+    <div class="results" aria-live="polite">
+      @for (values as value; track value) {
+        <bdi>{{ value }}</bdi>
+        @if (value === guide) {
+          <a :href="guide" target="_blank" rel="noopener noreferrer">Open the gallery guide</a>
+        } @else {
+          <span class="pdx-ink-muted">Unverified text</span>
+        }
+      } @empty {
+        <span class="pdx-ink-muted">No results to review</span>
+      }
+    </div>
+  </section>
+</template>
+
+<script>
+const guide = 'https://example.org/guide/shore';
+let values = $signal<string[]>([]);
+function review(e: CustomEvent) {
+  values = e.detail.codes.map(code => code.rawValue);
+}
+</script>
+
+<style scoped>
+  section, .results { display: grid; gap: var(--pdx-space-sm); }
+  p, h2 { margin: 0; }
+  .choices { display: flex; gap: var(--pdx-space-xs); flex-wrap: wrap; }
+  .results {
+    min-inline-size: 0;
+    padding: var(--pdx-space-md);
+    background: var(--pdx-color-surface);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-lg);
+    overflow-wrap: anywhere;
+  }
+  bdi { white-space: pre-wrap; }
+</style>

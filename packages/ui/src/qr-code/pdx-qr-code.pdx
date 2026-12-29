@@ -1,0 +1,52 @@
+<template>
+  @if (encoded) {
+    <svg data-part="symbol" role="img" :ref="drawing" xmlns="http://www.w3.org/2000/svg"
+         :aria-label="label || uiString('qr-code', 'label')" :viewBox="'0 0 ' + units + ' ' + units"
+         :width="pixels" :height="pixels" :style="'--qr-print-width:' + paper + 'mm'">
+      <rect width="100%" height="100%" fill="white"></rect>
+      <path :d="path" stroke="black" stroke-width="1" fill="none" shape-rendering="crispEdges" transform="translate(4 4.5)"></path>
+    </svg>
+  } @else if (value) {
+    <span role="status" data-part="error">{{ uiString('qr-code', 'invalid') }}</span>
+  }
+</template>
+
+<script>
+/**
+ * Generate an offline QR code as SVG. Keep the four-module border clear.
+ * @csspart symbol - Vector artwork including quiet zones.
+ * @csspart error - Localized error for an unsupported value.
+ * @cssstate invalid - A nonempty input cannot be represented.
+ */
+import { encodeQr, qrPath } from './encode';
+import { labelWidth, labelSvg } from '../shared/label-svg';
+import { uiString } from '../shared/i18n';
+import './qr-code-strings';
+import '@pdxui/design/components/qr-code.css';
+
+/** Text to encode locally. Supply a public URL for a link and provide a separate accessible anchor. */
+@prop value: string = '';
+/** Error correction, from low (L) to high (H). Higher correction may increase symbol density. */
+@prop level: 'L' | 'M' | 'Q' | 'H' = 'M';
+/** Preferred square side in CSS pixels. Print size is independent. */
+@prop size: number = 192;
+/** Printed size in millimetres of one square module. */
+@prop moduleWidth: number = 0.5;
+/** Accessible description of the destination or purpose. */
+@prop label: string = '';
+@part symbol, error;
+@state invalid = !!value && !encoded;
+@expose toSvg;
+
+let drawing = $signal<SVGSVGElement | null>(null);
+const encoded = $derived(encodeQr(value, level));
+const units = $derived((encoded?.width ?? 0) + 8);
+const pixels = $derived(Number.isFinite(size) && size > 0 ? Math.round(size) : 192);
+const paper = $derived(labelWidth(units, moduleWidth, 0.5));
+const path = $derived(encoded ? qrPath(encoded) : '');
+
+/** Standalone SVG at print scale, or null until a valid symbol is rendered. */
+function toSvg(): string | null {
+  return drawing && encoded ? labelSvg(drawing, paper, paper) : null;
+}
+</script>

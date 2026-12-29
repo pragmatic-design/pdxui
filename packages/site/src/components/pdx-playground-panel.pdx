@@ -1,0 +1,50 @@
+<template>
+  <div class="playground-panel">
+    <div class="summary">
+      <div>
+        <h2>Playground</h2>
+        <p>Try props live and copy the resulting code.</p>
+      </div>
+      <button type="button" class="launch" :aria-expanded="expanded ? 'true' : 'false'" @click="toggle">{{ expanded ? 'Close playground' : 'Open playground' }}</button>
+    </div>
+    @if (expanded) {
+      @defer (immediate) {
+        <app-props-playground :tag="tag"></app-props-playground>
+      } @loading {
+        <p role="status">Loading playground…</p>
+      } @error (error, retry) {
+        <p role="alert">Could not load the playground. <button type="button" @click="retry">Retry</button></p>
+      }
+    }
+  </div>
+</template>
+
+<script>
+@prop tag: string = '';
+
+let expanded = $signal(false);
+$watch(tag, () => { expanded = false; });
+function toggle() { expanded = !expanded; }
+</script>
+
+<style scoped>
+.playground-panel {
+  margin-block: 0 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--pdx-color-border);
+  border-radius: var(--pdx-radius-lg);
+  background: color-mix(in srgb, var(--pdx-color-primary) 5%, var(--pdx-color-surface));
+  min-inline-size: 0;
+}
+.summary { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between; }
+.summary h2 { font-size: 1.125rem; margin: 0; color: var(--pdx-color-text); }
+.summary p { margin: .25rem 0 0; font-size: var(--pdx-text-sm); color: var(--pdx-color-muted); }
+.launch {
+  font: inherit; font-size: var(--pdx-text-sm); font-weight: var(--pdx-weight-semibold);
+  color: var(--pdx-color-primary-text); cursor: pointer; background: var(--pdx-color-primary);
+  padding: .65rem 1rem; border: 0; border-radius: var(--pdx-radius-md);
+}
+.launch:hover { box-shadow: var(--pdx-shadow-md); }
+.launch:focus-visible { outline: 2px solid var(--pdx-color-focus); outline-offset: 3px; }
+app-props-playground { display: block; margin-block-start: 1rem; }
+</style>

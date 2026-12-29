@@ -107,13 +107,25 @@ are checked against the manifest above._
 </div>
 ```
 
-**Loading Overlay (CSS)** — `.pdx-loading-overlay` adds a frosted overlay with spinner on any container.
+**Loading Overlay (CSS)** — Keep the last result in place during a refresh. Toggle the request to inspect both states.
 
 ```html
-<div class="comp-card pdx-loading-overlay" style="min-height:120px">
-  <h3 class="pdx-txt-subheading">Content Below</h3>
-  <p class="pdx-txt-small">This content is covered by the loading overlay.</p>
+<div role="region" data-pdx-busy="own" aria-label="Dashboard" :aria-busy="loading ? 'true' : 'false'"
+  :class="loading ? 'comp-card pdx-loading-overlay' : 'comp-card'" style="min-height:120px">
+  <h3 class="pdx-txt-subheading">Open tickets</h3>
+  <p class="pdx-txt-body">{{ tickets }} waiting for review</p>
 </div>
+<pdx-button variant="outline" @click="toggleRefresh">{{ loading ? 'Finish loading' : 'Start loading' }}</pdx-button>
+```
+
+```js
+let loading = $signal(false);
+let tickets = $signal(12);
+
+function toggleRefresh() {
+  if (loading) tickets += 1;
+  loading = !loading;
+}
 ```
 
 **Composition** — Spinner inside a button for async actions.

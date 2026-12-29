@@ -53,7 +53,20 @@ for (const scheme of ['light', 'dark'] as const) {
         await page.evaluate((s) => document.documentElement.setAttribute('pdx-scheme', s), scheme);
 
         await expect.poll(async () => (await sampleCells(page)).cells.length, { message: 'cells found' }).toBe(63);
+        // Tuesday 10am is missing in the demo. Check the transparent gap,
+        // then supply a real zero and check the whole 9 × 7 ramp as before.
+        const plot = page.locator('pdx-chart[type="heatmap"]');
+        const gap = 9 + 1;
+        const sparse = await sampleCells(page);
+        expect(sparse.cells[gap]).toEqual([0, 0, 0, 0]);
+        expect(sparse.cells.filter(cell => cell[3] === 0)).toHaveLength(1);
+        await plot.evaluate((el, index) => {
+            const chart = el as HTMLElement & { data: { visits: number | null }[] };
+            chart.data = chart.data.map((d, i) => i === index ? { ...d, visits: 0 } : d);
+        }, gap);
+        await expect.poll(async () => (await sampleCells(page)).cells[gap]?.[3]).toBe(255);
         const { cells, labelTouchesEdge } = await sampleCells(page);
+        expect(cells).toHaveLength(63);
         const white = cells.filter(([r, g, b]) => r >= 250 && g >= 250 && b >= 250).length;
         const black = cells.filter(([r, g, b]) => r <= 5 && g <= 5 && b <= 5).length;
         expect(white, 'pure white cells').toBe(0);

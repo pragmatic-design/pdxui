@@ -1,0 +1,54 @@
+pdx-speech-button {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--pdx-space-xs);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+    color: var(--pdx-color-text);
+    font-size: var(--pdx-text-sm);
+    line-height: 1.5;
+}
+pdx-speech-button > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-inline-size: 2.5rem;
+    min-block-size: 2.5rem;
+    max-inline-size: 100%;
+    padding: var(--pdx-space-xs) var(--pdx-space-sm);
+    border-radius: var(--pdx-radius-lg);
+    border: 1px solid var(--pdx-color-border);
+    gap: var(--pdx-space-xs);
+    color: inherit;
+    background: var(--pdx-color-surface);
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+}
+pdx-speech-button > button:enabled:hover,
+pdx-speech-button:has([data-part=discard]) > [data-part=trigger] {
+    color: var(--pdx-color-primary-ink);
+    background: var(--pdx-color-primary-soft);
+    border-color: currentColor;
+}
+pdx-speech-button > button:disabled { opacity: 0.55; cursor: default; }
+pdx-speech-button > button:focus-visible {
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: 1px;
+}
+pdx-speech-button svg { display: block; inline-size: 1.125rem; block-size: 1.125rem; }
+pdx-speech-button > [data-part=status]:empty { position: absolute; }
+pdx-speech-button > [data-part=preview] {
+    flex-basis: 100%;
+    min-inline-size: 0;
+    padding-inline-start: var(--pdx-space-sm);
+    border-inline-start: 2px solid var(--pdx-color-primary-ink);
+    white-space: pre-wrap;
+}
+@media (pointer: coarse) {
+    pdx-speech-button > button { min-block-size: 44px; min-inline-size: 44px; }
+}

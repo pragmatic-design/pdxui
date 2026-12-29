@@ -1,0 +1,95 @@
+<template>
+  <section @keydown.escape="pause()">
+    <h2 class="pdx-txt-heading section-heading">Publish a newsletter</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Start as a writer or a reviewer. Follow the highlighted task. Pause with Escape and reload to resume. Saving here stores a sample title in this tab only.</p>
+    <div class="demo-row">
+      <pdx-button :ref="startButton" size="sm" :disabled="!!step" @click="start()">{{ saved() ? 'Resume tour' : 'Start tour' }}</pdx-button>
+      <pdx-button size="sm" variant="outline" :disabled="!step" @click="pause()">Pause</pdx-button>
+      <pdx-button size="sm" variant="ghost" @click="reset()">Start over</pdx-button>
+      <output aria-live="polite">{{ status }}</output>
+    </div>
+    @if (step) {
+      <div class="board">
+        <aside class="guide" aria-label="Tour instructions" aria-live="polite">
+          <pdx-badge variant="secondary" :value="tips[step].stage" />
+          <strong>{{ tips[step].title }}</strong>
+          <span>{{ tips[step].text }}</span>
+          @if (step === 'draft') {
+            <pdx-button size="sm" variant="outline" @click="useSample()">Insert a sample title</pdx-button>
+          }
+        </aside>
+        <div class="task" :data-active="step === 'role' ? 'true' : null">
+          <strong>Choose your role</strong>
+          <div class="demo-row">
+            <pdx-button size="sm" :disabled="step !== 'role'" @click="move('write')">Writer</pdx-button>
+            <pdx-button size="sm" variant="outline" :disabled="step !== 'role'" @click="move('review')">Reviewer</pdx-button>
+          </div>
+        </div>
+        <div class="task" :data-active="step === 'draft' ? 'true' : null">
+          <pdx-form-field label="Newsletter title">
+            <pdx-input ::value="title" :disabled="step !== 'draft'" />
+          </pdx-form-field>
+          <pdx-button size="sm" :disabled="step !== 'draft' || !title.trim()" @click="saveDraft()">Save draft</pdx-button>
+        </div>
+        <div class="task" :data-active="step === 'review' ? 'true' : null">
+          <strong>Review · {{ documentTitle() || 'Spring edition' }}</strong>
+          <div class="demo-row">
+            <pdx-button size="sm" :disabled="step !== 'review'" @click="approve()">Approve issue</pdx-button>
+            <pdx-button size="sm" variant="outline" :disabled="step !== 'review'" @click="move('edit')">Edit title</pdx-button>
+          </div>
+        </div>
+      </div>
+    }
+  </section>
+</template>
+
+<script>
+import { createTour, onDestroy, useStorage } from '@pdxui/core';
+@host host;
+
+const saved = useStorage('newsletter-step-v1', null, 'session');
+const documentTitle = useStorage('newsletter-title-v1', '', 'session');
+const guide = createTour({
+  role: { write: 'draft', review: 'review' },
+  draft: { saved: 'review' },
+  review: { edit: 'draft', approved: null },
+}, 'role', saved);
+const tips = {
+  role: { stage: 'Start', title: 'What is your job?', text: 'Writers prepare the issue. Reviewers go straight to the final check.' },
+  draft: { stage: 'Write', title: 'Name this issue', text: 'A title is required. Save it to unlock the review.' },
+  review: { stage: 'Review', title: 'Check the title', text: 'Approve the issue or send it back for editing. No email will be sent.' },
+};
+const step = $derived(guide.step());
+let title = $signal('');
+let status = $signal('');
+let startButton = $signal(null);
+let frame = 0;
+function focusTask() {
+  cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(() => {
+    const target = step ? host.querySelector('[data-active]') : startButton;
+    target?.querySelector('input:not(:disabled),button:not(:disabled)')?.focus();
+  });
+}
+function start() { title = documentTitle(); status = ''; guide.start(); focusTask(); }
+function move(event) { if (guide.advance(event)) focusTask(); }
+function useSample() { title = 'The weekly review'; focusTask(); }
+function saveDraft() {
+  if (step !== 'draft' || !title.trim()) return;
+  documentTitle.set(title.trim());
+  move('saved');
+}
+function approve() { if (guide.advance('approved')) { status = 'Issue approved'; focusTask(); } }
+function pause() { if (step) { guide.pause(); status = 'Paused'; focusTask(); } }
+function reset() { guide.reset(); documentTitle.set(''); status = ''; focusTask(); }
+onDestroy(() => cancelAnimationFrame(frame));
+</script>
+
+<style scoped>
+  .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--pdx-space-md); margin-block-start: var(--pdx-space-md); }
+  .guide, .task { display: grid; align-content: start; justify-items: start; gap: var(--pdx-space-sm); padding: var(--pdx-space-md); border-radius: var(--pdx-radius-lg); min-inline-size: 0; overflow-wrap: anywhere; }
+  .guide { grid-column: 1 / -1; background: var(--pdx-color-inset); }
+  .task { border: 1px solid var(--pdx-color-border); }
+  .task[data-active] { outline: 2px solid var(--pdx-color-primary); background: var(--pdx-color-primary-soft); }
+  .task pdx-form-field { inline-size: 100%; }
+</style>

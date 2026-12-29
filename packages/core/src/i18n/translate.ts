@@ -158,10 +158,14 @@ export function $t(key: PdxMessageKey, params?: Record<string, unknown>): string
  * @pdxui/ui go through here, so a locale can pluralise "{count} selected".
  */
 export function formatMessage(message: string, params: Record<string, unknown>): string {
+    return formatLocalMessage(message, params);
+}
+
+export function formatLocalMessage(message: string, params: Record<string, unknown>, loc?: string): string {
     if (message.includes('{') && message.includes('plural,')) {
-        message = processICU(message, params, locale());
+        message = processICU(message, params, loc ?? locale());
     }
-    return message.includes('{') ? interpolate(message, params) : message;
+    return message.includes('{') ? interpolate(message, params, loc) : message;
 }
 
 // ─── ICU MessageFormat (simplified) ─────────────────────────────────
@@ -175,41 +179,21 @@ function processICU(message: string, params: Record<string, unknown>, loc: strin
     let result = '';
     let i = 0;
 
-    while (i < message.length) {
-        // Find start of ICU block: {varName, plural,
-        const start = message.indexOf('{', i);
-        if (start === -1) { result += message.slice(i); break; }
+    const opener = /\{(\w+),\s*plural,\s*/g;
+    let match: RegExpExecArray | null;
+    while ((match = opener.exec(message))) {
+        const end = findClosingBrace(message, match.index);
+        if (end < 0) break;
 
-        // Check if this is an ICU plural block
-        const afterBrace = message.slice(start + 1);
-        const icuMatch = afterBrace.match(/^(\w+),\s*plural,\s*/);
-        if (!icuMatch) {
-            result += message.slice(i, start + 1);
-            i = start + 1;
-            continue;
-        }
-
-        result += message.slice(i, start);
-        const varName = icuMatch[1];
-        const rulesStart = start + 1 + icuMatch[0].length;
-
-        // Count braces to find matching closing brace
-        const rulesEnd = findClosingBrace(message, start);
-        if (rulesEnd === -1) { result += message.slice(start); break; }
-
-        const rulesStr = message.slice(rulesStart, rulesEnd);
-        const n = Number(params[varName] ?? 0);
-        const rules = parsePluralRules(rulesStr);
-
-        // Try exact match first (=0, =1, =2), then category, then 'other'
-        // `#` is the number written in the locale's format, as `$n` writes it: "1,234 rows".
+        const n = Number(params[match[1]] ?? 0);
+        const rules = parsePluralRules(message.slice(opener.lastIndex, end));
         const branch = rules.get(`=${n}`) ?? rules.get(getPluralCategory(loc, n)) ?? rules.get('other') ?? '';
-        result += branch.includes('#') ? branch.replace(/#/g, formatNumber(n)) : branch;
-
-        i = rulesEnd + 1;
+        result += message.slice(i, match.index);
+        result += branch.includes('#') ? branch.replace(/#/g, formatNumber(n, undefined, loc)) : branch;
+        // Skip the selected block without searching placeholders in its branches again.
+        i = opener.lastIndex = end + 1;
     }
-
-    return result;
+    return result + message.slice(i);
 }
 
 /** Find the closing brace matching the one at position `start`. */
@@ -262,11 +246,11 @@ function getPluralCategory(loc: string, n: number): string {
  * Simple interpolation: replace {key} and {0} with params. A number is written as `$n` writes it,
  * the way ICU MessageFormat formats a numeric argument; pass a string to keep digits as they are.
  */
-function interpolate(message: string, params: Record<string, unknown>): string {
+function interpolate(message: string, params: Record<string, unknown>, loc?: string): string {
     return message.replace(/\{(\w+)\}/g, (_, key: string) => {
         const value = params[key];
         if (value === undefined) return `{${key}}`;
-        return typeof value === 'number' ? formatNumber(value) : String(value);
+        return typeof value === 'number' ? formatNumber(value, undefined, loc) : String(value);
     });
 }
 

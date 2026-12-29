@@ -13,6 +13,8 @@
 
     <app-demo-comp-navigation-menu-featured class="demo-section"></app-demo-comp-navigation-menu-featured>
 
+    <app-demo-comp-navigation-menu-journal class="demo-section"></app-demo-comp-navigation-menu-journal>
+
     <section>
       <h2 class="pdx-txt-heading section-heading">Reference</h2>
       <h3 class="pdx-txt-subheading">pdx-navigation-menu</h3>
@@ -20,6 +22,7 @@
         <div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div>
         <div class="opt-row"><code>value</code><span>model</span><span>The open item's key, <code>''</code> for none; <code>value-change</code> on a change</span></div>
         <div class="opt-row"><code>label</code><span>string</span><span>The navigation's accessible name</span></div>
+        <div class="opt-row"><code>panel-width</code><span>string</span><span>Fit the content (default) or use full to span the bar on desktop</span></div>
         <div class="opt-row"><code>open-delay</code><span>number</span><span>How long the pointer rests on an item before its panel opens (150 ms)</span></div>
         <div class="opt-row"><code>close-delay</code><span>number</span><span>How long the pointer may be away before a panel it opened closes (300 ms)</span></div>
       </div>

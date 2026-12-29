@@ -12,8 +12,33 @@
         max-height="200px"
       ></pdx-rich-text>
     </div>
+    <h3 class="pdx-txt-heading">Review selected text</h3>
+    <p>Select words, then press Ctrl or Cmd + Shift + E, or use the Highlight button. Undo restores the previous formatting.</p>
+    <pdx-rich-text label="Review draft" toolbar="review | undo redo" :extensions="tools"
+      output="html" value="<p>Check this date before publishing.</p>"></pdx-rich-text>
   </section>
 </template>
+
+<script>
+import { MinimalKit, marksAtSelection, shortcut, toggleMark } from '@pdxui/ui/rich-text/extensions';
+import type { CommandFn, Extension } from '@pdxui/ui/rich-text/extensions';
+
+const highlight = toggleMark('highlight');
+const review: CommandFn = (state, dispatch) =>
+  state.selection.anchor !== state.selection.head && highlight(state, dispatch);
+const notes: Extension = {
+  name: 'reviewNotes',
+  commands: () => ({ review }),
+  keymap: () => ({ 'Mod-Shift-e': shortcut('highlight', 'editing', review) }),
+  buttons: {
+    review: {
+      icon: 'highlighter', label: 'highlight',
+      isActive: state => marksAtSelection(state.doc, state.selection).some(mark => mark.type === 'highlight'),
+    },
+  },
+};
+const tools = [MinimalKit, notes];
+</script>
 
 <style scoped>
   /* Moved here from the page's scoped block: a scoped style stops at nested components (#152). */

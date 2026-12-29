@@ -25,7 +25,8 @@ pdx-wizard {
    (the panel, the footer); where they do not, every child spans the row and the stepper stacks above. */
 :where(pdx-wizard):state(vertical) {
     display: grid;
-    grid-template-columns: var(--pdx-wizard-rail-width, 13.75rem) minmax(0, 1fr);
+    /* In stacked mode the rail and its gap must still fit inside the host. */
+    grid-template-columns: min(var(--pdx-wizard-rail-width, 13.75rem), 100% - var(--pdx-space-xl)) minmax(0, 1fr);
     grid-auto-rows: auto;
     gap: var(--pdx-space-lg) var(--pdx-space-xl);
     align-items: start;

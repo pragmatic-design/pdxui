@@ -103,7 +103,6 @@ function drawOne(ctx: CanvasRenderingContext2D, a: ImageAnnotation, images: Anno
         case 'image': {
             const picture = images(a.src);
             if (!picture) return;
-            ctx.globalAlpha = a.opacity;
             ctx.drawImage(picture, x, y, a.width, a.height);
         }
     }
@@ -112,7 +111,9 @@ function drawOne(ctx: CanvasRenderingContext2D, a: ImageAnnotation, images: Anno
 /** Draw `list` in order, the last on top, through `t` (the edit frame to the canvas). */
 export function drawAnnotations(ctx: CanvasRenderingContext2D, list: readonly ImageAnnotation[], t: Transform, images: AnnotationImages): void {
     for (const a of list) {
+        if (a.hidden) continue;
         ctx.save();
+        if (a.opacity !== undefined) ctx.globalAlpha = a.opacity;
         ctx.setTransform(...t);
         drawOne(ctx, a, images);
         ctx.restore();
@@ -148,7 +149,7 @@ export function createImageCache(loaded: () => void): AnnotationImages {
 
 /** Every picture the export needs, decoded; a picture that cannot be read fails the export. */
 export async function loadAnnotationImages(list: readonly ImageAnnotation[]): Promise<AnnotationImages> {
-    const sources = [...new Set(list.filter((a): a is ImageImageAnnotation => a.kind === 'image').map((a) => a.src))];
+    const sources = [...new Set(list.filter((a): a is ImageImageAnnotation => a.kind === 'image' && !a.hidden).map((a) => a.src))];
     const decoded = new Map<string, HTMLImageElement>();
     await Promise.all(sources.map(async (src) => {
         const img = picture(src);

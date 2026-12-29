@@ -20,6 +20,87 @@ function spying(): { transport: IDataTransport<Row>; requests: DataRequest[] } {
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('a DataSource asks for every row with all: true', () => {
+    it('never promotes a page or a remote response to a complete local collection', async () => {
+        const { transport, requests } = spying();
+        const remote = createDataSource({ transport, pageSize: 0 });
+        const local = createDataSource({ data: ROWS, pageSize: 2 });
+        await settle();
+        expect(remote.localRows?.()).toBeUndefined();
+        expect(requests).toHaveLength(1);
+        expect(local.localRows?.()).toBeUndefined();
+        local.setPageSize(0);
+        expect(local.localRows?.()).toBeUndefined();
+        await settle();
+        expect(local.localRows?.()).toEqual(ROWS);
+        local.setFilter([{ field: 'city', operator: 'eq', value: 'Oslo' }]);
+        await settle();
+        local.add({ id: 8, city: 'Milan' });
+        expect(local.localRows?.()).toHaveLength(8);
+        expect(local.data()).toHaveLength(4);
+        await local.sync();
+        expect(local.localRows?.()).toHaveLength(8);
+        local.dispose();
+        remote.dispose();
+    });
+
+    it('shares an in-flight distinct read and never lets a pre-refresh reply replace it', async () => {
+        const replies: ((city: string) => void)[] = [];
+        const source = createDataSource<Row>({ transport: {
+            read: request => request.all
+                ? new Promise(resolve => replies.push(city => resolve({ data: [{ id: 1, city }], total: 1 })))
+                : Promise.resolve({ data: [], total: 0 }),
+        } });
+        await source.refresh();
+        const old = source.distinctValues('city');
+        await source.refresh();
+        const fresh = source.distinctValues('city');
+        replies[1]('Rome');
+        expect(await fresh).toEqual(['Rome']);
+        replies[0]('Oslo');
+        await old;
+        expect(await source.distinctValues('city')).toEqual(['Rome']);
+        await source.refresh();
+        const both = [source.distinctValues('city'), source.distinctValues('city')];
+        expect(replies).toHaveLength(3);
+        replies[2]('Paris');
+        expect(await Promise.all(both)).toEqual([['Paris'], ['Paris']]);
+        source.dispose();
+    });
+
+    it('does not confuse a literal value with a missing field or cache an error', async () => {
+        let reads = 0;
+        const source = createDataSource<{ id: number; city?: string | null }>({ transport: {
+            async read(request) {
+                if (request.all && !reads++) throw new Error('offline');
+                return { data: [{ id: 1, city: ' __null__' }, { id: 2, city: null }, { id: 3 }], total: 3 };
+            },
+        } });
+        await source.refresh();
+        await expect(source.distinctValues('city')).rejects.toThrow('offline');
+        expect(await source.distinctValues('city')).toEqual([' __null__', null]);
+        source.dispose();
+    });
+
+    it('cancels the select-all transport without aborting an independent export', async () => {
+        const signals: (AbortSignal | undefined)[] = [];
+        const source = createDataSource<Row>({ selection: { mode: 'multiple' }, transport: {
+            read(request, signal) {
+                if (!request.all) return Promise.resolve({ data: [], total: 0 });
+                signals.push(signal);
+                if (signals.length > 1) return Promise.resolve({ data: ROWS, total: ROWS.length });
+                return new Promise((_, reject) => signal?.addEventListener('abort', () => reject(signal.reason)));
+            },
+        } });
+        const selection = source.selectAll();
+        const rows = source.getAllRows();
+        source.deselectAll();
+        expect(signals[0]?.aborted).toBe(true);
+        await selection;
+        expect(await rows).toEqual(ROWS);
+        expect(source.selectedCount()).toBe(0);
+        source.dispose();
+    });
+
     it('getAllRows, getAllIds and distinctValues send all: true', async () => {
         const { transport, requests } = spying();
         const source = createDataSource<Row>({ transport, pageSize: 3 });

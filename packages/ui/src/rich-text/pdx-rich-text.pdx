@@ -542,7 +542,7 @@ $effect(() => {
 
     // Render toolbar
     if (toolbarEl) {
-      const groups = parseToolbarConfig(toolbarCfg);
+      const groups = parseToolbarConfig(toolbarCfg, view.state.extensions);
       stopToolbar = renderToolbar(groups, view, toolbarEl, {
         variables: () => variableItems(inlineRefs.variables()),
         overflow: true,

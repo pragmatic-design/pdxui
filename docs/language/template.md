@@ -581,6 +581,8 @@ type are `any` there as in the script.
   current value, which notifies nothing. Not checked today.
 - Unknown modifiers, including `.ctrl`, and the combination `.passive.prevent` raise
   `PDX_EVENT_MODIFIER`. Check modifier keys in the handler.
+- Repeating a filtered `@keydown` or `@keyup` on one element, even with reordered modifiers,
+  gives `PDX_DUP_SHORTCUT`. The handlers still run. Check combinations inside a single handler.
 - A bare signal returns its stored callback (`PDX_HANDLER_SIGNAL`). Use `@click="save()"`
   to invoke the latest callback. A plain function can be passed by name.
 - Writing to a plain script constant raises `PDX_HANDLER_TARGET`.

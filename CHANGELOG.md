@@ -9,6 +9,92 @@ semver.
 
 ## Unreleased
 
+### Component and service updates
+
+#### Data, planning and forms
+
+- Data Grid fits columns to the available space, supports content and weighted
+  sizing, and lets users reset widths or resize with Alt+Shift+Left/Right.
+  Frozen columns, tree rows and keyboard selection work with virtual windows.
+  Filters reserve space in the header and share typed conditions, distinct
+  values and remote searches with Filter Builder.
+- Row dialogs stay open while polling the same record. Untouched fields
+  follow incoming values, and Save merges only edited fields. A change of
+  source, row identity or editable schema emits `pdx-row-edit-cancel`.
+- Pivot Grid supports local and remote aggregation, row and column hierarchies,
+  drill-through, measure filters, sorting, frozen columns, range selection,
+  clipboard and CSV. Use `createQueryReport` to build reports from queries.
+- Gantt adds working calendars, dependencies, editing, baselines, drag previews
+  and undo. Calendar headings, previews and inspectors follow the app locale.
+  Org Chart windows large hierarchies. Scheduler supports resource planning.
+  Kanban adds column commands, drag reordering and shared sources.
+- Data Grid, Form and Auto Form can display skeletons while loading. Forms
+  support summaries, grouped validation, cancellation and focusing an invalid
+  field. `source.sync({ throwOnWriteError: true })` distinguishes a rejected
+  write from a successful write followed by a failed refresh.
+- Select and Autocomplete follow replacement sources. Time Picker offers an
+  optional analog dial. Back and Backspace return to hours without discarding
+  minutes. Localized inputs, OTP, tabs, inline editors and floating labels
+  support additional layouts. Textareas resize with their container.
+- Charts add histogram, funnel and heatmap views with keyboard interaction
+  and point events. Use `compareMetric` for KPI comparisons.
+
+#### Editing, files and media
+
+- Code Editor loads syntax support on demand. JSON Editor offers a source
+  view. Diff Viewer windows large comparisons. Block Editor supports text,
+  code and image blocks, slash commands, reordering and undo.
+- File Manager, File Upload and File Preview share preview and transfer
+  workflows. File Manager can open as a modal picker. Image Editor adds
+  layers, annotations, text and filters. Rich Text supports custom commands.
+- Video Player loads media on request and offers optional trimming, timed
+  cues and selection tools. `youtubePlayer(id, start)` mounts an iframe.
+  To download the YouTube SDK into the host page after consent, explicitly
+  pass `{ loadSdk: true }` as the third argument.
+- PDF documents use independent workers. Call `destroy()` to release one.
+  Printable reports accept language, writing direction and page layout.
+  A report without a language uses `und` and system colours for print.
+
+#### Diagrams, communication and public sites
+
+- Diagram and Whiteboard share drawing, connection and camera tools.
+  Import supported Mermaid diagrams, attach content and edit connectors.
+  Workflow and Workflow Editor support execution views and rehearsal.
+  Knowledge Graph and Knowledge Graph 3D explore citations and linked records.
+- Chat accepts local messages, a DataSource or a live session. It keeps
+  initial history quiet and announces incoming replies. Speech Button
+  exposes speech input. Command approval requires a synchronous
+  `true` result. Finish asynchronous checks before granting approval.
+- Share supports native and social actions. Public links omit the query and
+  fragment unless you allow specific query keys with `publicQuery`.
+  Navigation Menu supports wider site navigation. Map supports directories,
+  markers and optional tile layers. Barcode, QR Code, Code Scanner, Color
+  Gradient and CAPTCHA have dedicated entries.
+- The gallery adds live controls, examples, source, typed methods and events,
+  plus service recipes. Component pages can still show API details when an
+  example fails to load, and examples when API details are unavailable.
+
+#### Framework and tooling
+
+- New helpers cover motion sequences, parallax, tours, spotlights, audio
+  cues, formatting, container size, clipboard, transfers and grouped history.
+  Motion respects reduced-motion preferences. Shared listeners and scoped
+  providers release their subscriptions when a component disconnects.
+- `createOutbox` coordinates offline writes. Offline queue snapshots are
+  detached from the active queue. Auth refreshes share an in-flight exchange.
+  `useQuery` supports request caching. Router query updates support push
+  history, and a generated page can read its query before the first load.
+- Escape cancels a sortable drag before closing a containing dialog. Nested
+  controls can claim a swipe without blocking later gestures. Grid touches
+  stay with the grid. Horizontal reordering follows reading direction.
+- The compiler validates known primitive button arguments with
+  `PDX_ACTION_ARG_TYPE`. The editor and `pdx check --types` also check object
+  arguments, aliases and typed imports. Local DOM writes can supply an
+  argument imperatively. Use `:ref` if another component sets it.
+- Builds defer optional tools and deduplicate initial styles. DevTools
+  adds inspection of state and layout. The component and service catalogues
+  include examples and typed reference material for agents.
+
 - The compiler can omit unused controls for local text/select schemas and
   explicit text inline editors. For imperative changes of schema or editor type,
   import the normal UI entry explicitly. Precompiled components using the new
@@ -150,14 +236,73 @@ semver.
 - Static builds install the server DOM before loading shared component chunks. A relation
   picker keeps existing content when it builds its grid. When hydration falls back to a
   fresh render, only the replacement setup receives the mount callback.
+- On a hydrated page, an `@if`, `@switch`, `@for` or snippet render now reacts to a change
+  before the content it holds. A binding inside `@if (item.list)` no longer reads
+  `item.list[0]` after `list` became null, which logged an effect error on generated pages
+  only.
 - The wizard keeps its footer spacing when loaded without the form stylesheet.
 - Route hints coexist with existing module preloads. The editor and CLI check parts drawn by
   imported internal views and modules.
 
 ### Migration
 
-Three template diagnostics now stop compilation. Check these bindings before upgrading.
+- Form sections now honour `validate="onLeave"` when hidden. With `validate="blocking"`,
+  await `section.canLeave()` before advancing. The parent still controls `active`.
+- Data Grid keeps the ancestors of search results visible and editable for
+  unpaged local trees. Update core and UI together. Use `source.localRows?.()`
+  for exports that include pending edits outside the current filter.
+- DataSource now cancels a previous read and reports loading as soon as the query
+  changes, including during a debounce. A view that showed the old rows until the
+  debounce ended now sees `loading()` earlier.
+- The grid reports a failed clipboard read or write with `pdx-copy-error` instead of
+  announcing success, and a failed read of a pending selection with `pdx-load-error`,
+  which can be retried.
+- The compiler now loads the component stylesheet for plain HTML using the
+  accordion, banner, chip, dialog, drawer, keyboard key, menu, pagination,
+  stepper, popover, progress, segmented, tab, toast and toolbar classes, and for
+  `.pdx-field-warning` and the parts of `.pdx-empty-state`. A bare name shown
+  as text, such as `<code>pdx-progress</code>`, no longer imports the sheet.
+- Moving a context consumer to another parent invalidates a missed lookup
+  immediately. Request the context again to read the new provider.
+- Only functions in the outer script scope are exposed to the template. A function
+  declared inside a callback is local to it.
+- Filter Builder: after Apply in a filter's value popover, focus goes to that chip's label
+  (which reopens its editor), not to its remove button. Press Tab to reach the remove button.
+- `PDX_DUP_SHORTCUT` warns when a keyboard filter appears twice on one element,
+  including reordered modifiers.
+- The context menu leaves right-click, Shift+F10 and long press on editable
+  targets to the browser. Handled events are respected. Return an empty list to decline a target.
+- Scroll spy highlights the first visible section in document order below
+  the configured offset. A section entering the lower half of the viewport now counts.
+- `--pdx-tab-radius` also controls line tabs and the bordered and card frames.
+  Set it on individual pill or segmented strips to keep the other variants unchanged.
+- Async form validators receive an `AbortSignal` as their second argument.
+  Wrap existing functions that expect other options, for example `value => checkEmail(value, options)`.
+- Calling `click()` on a mounted Button, Checkbox, Radio, Switch or Toggle now activates its native control. Button actions and form submit/reset run through the same path as a user click. Remove duplicate manual calls if you were compensating for the host-only event. These refs forward `focus(options)` and `blur()` to the control.
+- File Upload and File Manager now start up to three file uploads per control.
+  Set `concurrency` to a positive integer to choose another limit. File Upload
+  emits `pdx-upload` when a queued file starts. Core adds `createChunkTransfer`
+  and `readByteRange` for transports that support resuming at confirmed offsets.
+- Custom element bindings keep component property names such as `readonly`,
+  `maxlength` and `for`. Native form elements still use their DOM aliases.
+  If a custom element exposes `readOnly`, write `:read-only` or `:readOnly`
+  explicitly. On `pdx-tag-input`, use `:max-length` for the `maxLength` prop.
+  Rebuild with the matching compiler and core for client and server rendering.
+- Reusing a toast ID replaces its message in place, including in the waiting queue.
+  Use distinct IDs for independent actions. Keyboard focus pauses dismissal.
+  A late promise cannot overwrite a newer notification with the same ID.
+- A button bound to an action now disables itself while the action's `enabled()`
+  guard is false. Show the reason beside the control if you previously relied on
+  a click raising `pdx-action-error`. Direct calls still check the guard.
+- Data Grid fits columns by default. Set `resize-mode="flex"` for the previous
+  width distribution and outermost resize handle.
 
+Four template diagnostics now stop compilation. Check these bindings before upgrading.
+
+- `PDX_ACTION_ARG_TYPE` rejects a button whose `:action-arg` is a string, number or boolean of
+  another type than the first parameter of its `@action`, and a button that binds no `:action-arg`
+  to an action that requires one. Bind a value of the parameter's type, or correct the parameter.
+  A button whose argument is set from script takes a `:ref`.
 - `PDX_HANDLER_TARGET` rejects a handler that writes a plain script binding. Declare mutable
   state with `let n = $signal(0)` or call a script function from the handler.
 - `PDX_TWO_WAY_MEMBER` rejects `::value="user.name"` on a signal object. Use
@@ -910,6 +1055,21 @@ attributes to a wrapper or put listeners and two-way bindings on a concrete comp
 
 ### Fixes
 
+- A button answers on its whole resting area while it is hovered or pressed. A theme's hover lift
+  moved the button from under a pointer resting on its lower edge, so it flickered, and the pressed
+  scale shrank it, so a press on the edge was released outside and gave no click. The lift is off
+  under reduced motion.
+- `onLongpress` no longer ignores the next press after a press that was released outside the
+  element, cancelled, or interrupted by the window losing focus.
+- `pdx-chat` bound to a `source` announces the first reply of a conversation whose history
+  loaded empty; the history a source returns on its first completed load stays silent.
+- `pdx-gantt` names each bar, the row subtitle and the day header tooltip with localised dates
+  instead of ISO `YYYY-MM-DD` strings.
+- `pdx-time-picker` reads a `value`, `min` or `max` with fractional seconds (`14:30:00.000`); the
+  fraction is dropped. A malformed value leaves the picker empty instead of showing midnight.
+- The Cupertino theme's hovered primary is darker than its resting fill
+  (`--pdx-color-primary-hover` from lightness 0.53 to 0.48): the two were one step apart, and a
+  hovered primary button looked unchanged.
 - An agent-enabled `@action` can run from a callback passed in an array or an options
   object, including `confirm({ buttons: [{ run: () => save.execute('a') }] })`.
   The compiler also recognises inline methods such as `onOk() { save.execute('a') }`
@@ -1329,11 +1489,9 @@ attributes to a wrapper or put listeners and two-way bindings on a concrete comp
   The compiled walk now reaches a component given children and releases each slot's region it does
   not reach into (`releaseProjected`).
 
-- Hovering a filterable `pdx-data-grid` header no longer moves its label or sort caret. The filter
-  funnel took 18px when it appeared, so the caret slid 22px and a right-aligned label with it. It now
-  lies over the header while hovered or focused: just before the caret in a sortable column, at the
-  start of a right-aligned one. A filtered column, and a screen with no hover, keep it in the header
-  with its own room, as before.
+- Hovering a filterable `pdx-data-grid` header no longer moves its label or sort caret.
+  Headers reserve space for the funnel even while it is hidden. An active filter
+  keeps its funnel visible.
 
 - `pdx-image`'s lightbox draws the × of its close button in the middle of the round button. The button
   kept the browser's block layout, so its svg glyph sat in the top-left corner, 8 px off centre.

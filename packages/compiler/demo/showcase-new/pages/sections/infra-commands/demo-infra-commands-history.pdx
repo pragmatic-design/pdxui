@@ -1,0 +1,30 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Undo, redo and shortcuts</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Add seats to the order. While focus is inside the order, use Ctrl or Cmd with Z to undo and Y to redo.</p>
+    <div class="demo-row" role="group" aria-label="Order" @keydown="shortcut">
+      <pdx-button variant="primary" @click="add()">Add seat</pdx-button>
+      <pdx-button variant="outline" :disabled="!changes.canUndo()" @click="undo()">Undo</pdx-button>
+      <pdx-button variant="outline" :disabled="!changes.canRedo()" @click="redo()">Redo</pdx-button>
+      <output>{{ seats }} seats · €{{ seats * 15 }}</output>
+    </div>
+  </section>
+</template>
+
+<script>
+import { createHistory, matchesPrimaryShortcut } from '@pdxui/core';
+
+const changes = createHistory({ limit: 20 });
+let seats = $signal(2);
+function add() {
+  const prior = seats;
+  seats = prior + 1;
+  changes.push({ label: 'Add seat', undo: () => { seats = prior; }, redo: () => { seats = prior + 1; } });
+}
+function undo() { changes.undo(); }
+function redo() { changes.redo(); }
+function shortcut(event: KeyboardEvent) {
+  if (changes.canUndo() && matchesPrimaryShortcut(event, 'z')) { event.preventDefault(); undo(); }
+  else if (changes.canRedo() && matchesPrimaryShortcut(event, 'y')) { event.preventDefault(); redo(); }
+}
+</script>

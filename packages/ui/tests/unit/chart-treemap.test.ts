@@ -5,6 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { treemapTree, squarify, treemapFocus, treemapLayout, treemapVisible } from '../../src/chart/series/treemap';
 import { chartDataTable, navigableSeries } from '../../src/chart/core/describe';
 import type { ChartConfig } from '../../src/chart/core/config';
+import * as special from '../../src/chart/core/special-plots';
 import { pointAt, markHover, focusTarget, type ChartGeometry } from '../../src/chart/core/interaction';
 import { treemapOf } from '../../src/chart/series/treemap';
 import { treemapColour } from '../../src/chart/series/treemap-draw';
@@ -124,7 +125,7 @@ describe('the treemap, said', () => {
 });
 
 describe('the treemap under the pointer and the keyboard', () => {
-    const config: ChartConfig = { type: 'treemap', data: SALES, xField: 'name', treemap: { path: [], depth: 2 } };
+    const config: ChartConfig = { special, type: 'treemap', data: SALES, xField: 'name', treemap: { path: [], depth: 2 } };
     const theme = { palette: ['#1f4e9a', '#9a1f4e', '#4e9a1f'], textColor: '#111111', mutedColor: '#666666', gridColor: '#cccccc', bgColor: '#ffffff', fontFamily: 'x', fontSize: 12 };
     const geometry: ChartGeometry = {
         config, area: AREA, series: [{ name: '', data: [], color: '', type: 'treemap' }], legendItems: [], seriesAxisIndex: [0],

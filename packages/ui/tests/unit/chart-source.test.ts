@@ -5,6 +5,7 @@
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { cleanup, tick } from './helpers';
+import { createDataSource } from '@pdxui/core';
 
 // Mock the canvas engine — we only care that the chart pulls rows from the source.
 const updateCalls: unknown[] = [];
@@ -57,6 +58,37 @@ describe('pdx-chart binds to a DataSource `data` signal', () => {
         await frame();
         expect(updateCalls.at(-1)).toMatchObject({ data: el.data });
         expect(el.querySelector('tbody')?.textContent).toContain('fallback');
+    });
+
+    it('a real source follows a sort and detaches on replacement and unmount', async () => {
+        const first = createDataSource({ data: [{ id: 1, x: 'A', y: 1 }, { id: 2, x: 'B', y: 2 }], pageSize: 0 });
+        const second = createDataSource({ data: [{ id: 3, x: 'C', y: 3 }], pageSize: 0 });
+        const chart = Object.assign(document.createElement('pdx-chart'), {
+            xField: 'x', yField: 'y', keyField: 'id', source: first, selectable: 'multiple',
+            selection: [{ series: 'y', index: 0 }],
+        });
+        document.body.append(chart);
+        await frame();
+        expect(first.data()).toHaveLength(2);
+        expect(chart.selection).toEqual([{ series: 'y', index: 0 }]);
+        await vi.waitFor(() => expect(chart.querySelector('tbody tr')?.textContent).toContain('A'));
+        first.setSort([{ field: 'y', dir: 'desc' }]);
+        await vi.waitFor(() => expect(chart.querySelector('tbody tr')?.textContent).toContain('B'));
+        expect(chart.selection).toEqual([{ series: 'y', index: 1 }]);
+        chart.source = second;
+        await frame();
+        expect(chart.selection).toEqual([]);
+        expect(chart.querySelector('tbody tr')?.textContent).toContain('C');
+        updateCalls.length = 0;
+        first.setSort([]);
+        await vi.waitFor(() => expect(first.data()[0].id).toBe(1));
+        await frame();
+        expect(updateCalls).toHaveLength(0);
+        chart.remove();
+        second.setSort([{ field: 'x', dir: 'asc' }]);
+        await frame();
+        expect(updateCalls).toHaveLength(0);
+        expect(second.data()[0].x).toBe('C');
     });
 
     it('reads source.data (the DataSource signal), feeding rows into the engine', async () => {

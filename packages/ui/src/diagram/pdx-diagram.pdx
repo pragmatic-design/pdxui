@@ -1,0 +1,88 @@
+<template>
+  <div data-part="canvas" :ref="canvas" :style="'block-size:' + Math.max(100, height) + 'px'"></div>
+  @if (failed) { <p role="alert">{{ caption('failed') }}</p> }
+  @if (controls) {
+    <div data-part="controls" class="pdx-diagram-tools">
+      <button type="button" :aria-label="caption('smaller')" @click="zoom(0.8)">−</button>
+      <button type="button" @click="fit()">{{ caption('fit') }}</button>
+      <button type="button" :aria-label="caption('larger')" @click="zoom(1.25)">+</button>
+    </div>
+  }
+</template>
+
+<script>
+/**
+ * Display a diagram, or attach a shared editor with ports, touch and resize handles.
+ * @csspart canvas - The diagram viewport.
+ * @csspart controls - Optional zoom controls.
+ */
+import type { DiagramDocument } from './document';
+import type { DiagramEditor, DiagramSurface, DiagramTool } from './editor';
+import { diagramWheel } from './camera';
+import { drawDiagram, type DiagramView, type DiagramViewOptions } from './view';
+import { caption, mountTool } from './component';
+import '@pdxui/design/components/diagram.css';
+
+@part canvas, controls;
+@expose fit, zoom, pan;
+/** Versioned document or JSON for read-only rendering. */
+@prop graph: DiagramDocument | string | null = null;
+/** A shared editor takes precedence over graph. Pass null to return to the viewer. */
+@prop editor: DiagramEditor | null = null;
+/** Override the default interaction tools. An empty array keeps only the editor's core gestures. */
+@prop tools: DiagramTool[] | null = null;
+/** Custom SVG content. Use the third argument to draw the standard shape. */
+@prop renderNode: DiagramViewOptions['renderNode'] = undefined;
+/** Accessible name for the drawing area. */
+@prop label: string = '';
+/** Canvas height in CSS pixels, excluding controls. */
+@prop height: number = 320;
+/** Margin in document units around fitted content. */
+@prop padding: number = 24;
+/** Grid spacing in document units for dragging and keyboard movement. */
+@prop step: number = 1;
+/** Toggle items in the selection without holding Shift. */
+@prop multiple: boolean = false;
+/** Show the built-in command strip. */
+@prop controls: boolean = true;
+@event 'pdx-ready': { view: DiagramSurface | DiagramView };
+@event 'pdx-error': { error: unknown };
+
+let canvas = $signal<HTMLElement | null>(null);
+let failed = $signal(false);
+let current: DiagramSurface | DiagramView | undefined;
+
+function fail(error: unknown) { failed = true; pdxError({ error }); }
+/** Frame all visible content. */
+function fit(): void { current?.fit(); }
+/** Multiply the current scale about the viewport centre. */
+function zoom(factor: number): void { current?.zoom(factor); }
+/** Shift the viewport in document units. */
+function pan(dx: number, dy: number): void { current?.pan(dx, dy); }
+
+$effect(() => {
+  const host = canvas;
+  if (!host) return;
+  const source = editor;
+  const options = { label: label || caption('label'), padding, renderNode };
+  failed = false;
+  if (source) {
+    const settings = { ...options, step, tools: tools ?? undefined, multiple: () => multiple };
+    return mountTool(import('./interactive'), module => {
+      const view = module.mount(host, source, settings);
+      current = view;
+      pdxReady({ view });
+      return () => { view.dispose(); current = undefined; };
+    }, fail);
+  }
+  if (graph === null) return;
+  try {
+    const view = drawDiagram(host, graph, options);
+    const controller = new AbortController();
+    diagramWheel(view, controller.signal);
+    current = view;
+    pdxReady({ view });
+    return () => { controller.abort(); view.svg.remove(); current = undefined; };
+  } catch (error) { fail(error); }
+});
+</script>

@@ -8,6 +8,7 @@
     </p>
 
     <app-demo-comp-edit-drawer-create-edit class="demo-section"></app-demo-comp-edit-drawer-create-edit>
+    <app-demo-comp-edit-drawer-conflict class="demo-section"></app-demo-comp-edit-drawer-conflict>
 
     <section>
       <h2 class="pdx-txt-heading section-heading">Props &amp; Events</h2>

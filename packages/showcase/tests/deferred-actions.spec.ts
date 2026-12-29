@@ -1,5 +1,6 @@
 import { test, expect } from './fixture';
 import { dynamicAsset } from './dynamic-asset';
+import { preparedBytes } from './prepared-budget';
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
@@ -158,10 +159,16 @@ for (const path of ['/tickets', '/customers']) {
             'pdx-file-upload', 'pdx-rating', 'pdx-color-picker', 'pdx-wizard', 'pdx-tag-input',
         ].filter(tag => customElements.get(tag)));
         expect(registered).toEqual(['pdx-auto-form', 'pdx-edit-drawer', 'pdx-input', 'pdx-select']);
+        // Exporting a local spreadsheet only needs saveBlob. Fetching the upload and
+        // download transports belongs to a screen that actually transfers files.
+        for (const asset of assets.filter(file => file.endsWith('.js'))) {
+            const map: { sources: string[] } = JSON.parse(readFileSync(new URL('../dist' + asset + '.map', import.meta.url), 'utf8'));
+            expect(map.sources, asset).not.toContainEqual(expect.stringMatching(/\/core\/src\/http\/upload\.ts$/));
+        }
         const bytes = assets.reduce((sum, file) =>
             sum + gzipSync(readFileSync(new URL('../dist' + file, import.meta.url))).length, 0);
         expect(bytes).toBeGreaterThan(0);
-        expect(bytes).toBeLessThanOrEqual(path === '/tickets' ? 271000 : 247000);
+        expect(bytes).toBeLessThanOrEqual(path === '/tickets' ? preparedBytes.tickets : preparedBytes.customers);
     });
 }
 

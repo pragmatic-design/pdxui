@@ -17,6 +17,12 @@
         :provider="store"
         @value-change="list()"
       ></pdx-rich-text>
+      <button type="button" @click="prepare = true">Prepare an image</button>
+      @defer (when (prepare)) {
+        <p>Rotate or filter a photo, then choose Image and Browse in the toolbar to insert it from the images folder.</p>
+        <pdx-file-upload accept="image/*" :edit="['rotate', 'filter']" max-size="1048576"
+          auto :uploader="saveImage" @pdx-success="list()" label="Add to images"></pdx-file-upload>
+      }
       <ul class="files pdx-txt-small">
         @for (files as file; track file) { <li><code>{{ file }}</code></li> }
       </ul>
@@ -32,6 +38,13 @@ const store: FileProvider = createMemoryFileProvider();
 // The folder the editor uploads to, made up front so the list below has something to read before the
 // first upload (the editor would make it then).
 const folder = store.createFolder('/images');
+let prepare = $signal(false);
+
+async function saveImage(file: File, options: { signal: AbortSignal }) {
+  await folder;
+  return store.upload('/images', file, { signal: options.signal });
+}
+
 let files = $signal<string[]>([]);
 
 async function list(): Promise<void> {

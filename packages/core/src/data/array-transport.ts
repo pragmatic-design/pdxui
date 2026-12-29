@@ -25,7 +25,7 @@ let _autoId = 0;
  */
 export function arrayTransport<T extends Record<string, unknown>>(
     options: ArrayTransportOptions<T>,
-): IDataTransport<T> & { replaceData(data: T[]): void } {
+): IDataTransport<T> & { replaceData(data: T[]): void; snapshot(): T[] } {
     const idField = options.idField ?? 'id';
     // Work on a mutable copy
     let _items = options.data.slice();
@@ -95,5 +95,5 @@ export function arrayTransport<T extends Record<string, unknown>>(
     // The source's next read applies those descriptors to the new rows.
     function replaceData(data: T[]): void { _items = data.slice(); }
 
-    return { read, create, update, patch, destroy, batch: batchSync, replaceData };
+    return { read, create, update, patch, destroy, batch: batchSync, replaceData, snapshot: () => _items.slice() };
 }

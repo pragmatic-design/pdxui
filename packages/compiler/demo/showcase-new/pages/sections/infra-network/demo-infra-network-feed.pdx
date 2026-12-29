@@ -1,0 +1,23 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Ignore late delivery updates</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Deliver a new status, then replay an older event. A revision feed keeps the latest snapshot even when HTTP and live events arrive out of order.</p>
+    <div class="demo-row">
+      <pdx-button size="sm" @click="update(current.revision + 1, 'Delivered')">Mark delivered</pdx-button>
+      <pdx-button size="sm" variant="outline" @click="update(1, 'In transit')">Replay revision 1</pdx-button>
+      <output aria-live="polite">{{ current.value }} · revision {{ current.revision }} · {{ ignored }} ignored</output>
+    </div>
+  </section>
+</template>
+
+<script>
+import { createRevisionFeed, onDestroy } from '@pdxui/core';
+
+const delivery = createRevisionFeed(1, 'In transit');
+const current = $derived(delivery.current());
+let ignored = $signal(0);
+function update(revision: number, status: string) {
+  if (!delivery.accept(revision, status)) ignored++;
+}
+onDestroy(delivery.dispose);
+</script>

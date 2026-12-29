@@ -3,7 +3,9 @@
 // The selection model beside it: a click on a selected mark deselects it, `single` replaces,
 // `multiple` adds.
 import { describe, it, expect } from 'vitest';
-import { barAt, sliceAt, funnelAt, nearestPoint, heatCellAt } from '../../src/chart/core/marks';
+import { parseHeatmapData } from '../../src/chart/series/heatmap';
+import { barAt, sliceAt, nearestPoint } from '../../src/chart/core/marks';
+import { funnelAt, heatCellAt } from '../../src/chart/core/special-marks';
 import { toggleMark, emphasis } from '../../src/chart/core/selection';
 import { categoryScale, linearScale } from '../../src/chart/core/scales';
 import { computeSlices } from '../../src/chart/series/pie';
@@ -62,6 +64,23 @@ describe('sliceAt', () => {
 });
 
 describe('funnelAt', () => {
+    it('keeps dense stages positive and inside the plot', () => {
+        const layout = funnelLayout(points('desktop'), { ...AREA, height: 3 });
+        expect(layout.every(s => s.height > 0 && s.y >= AREA.y && s.y + s.height <= AREA.y + 3)).toBe(true);
+    });
+
+    it('keeps a zero stage reachable without giving it a positive width', () => {
+        const stage = funnelLayout([{ raw: {}, index: 3, x: 'Paid', y: 0 }], AREA)[0];
+        expect(stage.topW).toBe(0);
+        expect(funnelAt([stage], 'users', stage.cx + 10, stage.y + 6)?.value).toBe(0);
+    });
+
+    it('accepts a large series without spreading its values onto the stack', () => {
+        const point = { raw: {}, index: 0, x: 'Stage', y: 2 };
+        const layout = funnelLayout(Array(150_000).fill(point), AREA);
+        expect(layout).toHaveLength(150_000);
+    });
+
     it('the stage under the pointer', () => {
         const layout = funnelLayout(points('desktop').reverse(), AREA);
         const second = layout[1];
@@ -96,9 +115,9 @@ describe('heatCellAt', () => {
             { day: 'Mon', hour: 'AM', n: 3 }, { day: 'Tue', hour: 'AM', n: 5 },
             { day: 'Mon', hour: 'PM', n: 7 }, { day: 'Tue', hour: 'PM', n: 9 },
         ];
-        const cells = data.map(d => ({ x: d.day, y: d.hour, value: d.n }));
+        const grid = parseHeatmapData(data, 'day', 'hour', 'n');
         // Two columns, two rows: the bottom right cell is Tue PM.
-        const hit = heatCellAt(cells, ['Mon', 'Tue'], ['AM', 'PM'], AREA, data, 'n', 300, 150);
+        const hit = heatCellAt(grid, AREA, data, 'n', 300, 150);
         expect(hit).toEqual({ series: 'n', index: 3, value: 9, datum: data[3] });
     });
 });

@@ -1,0 +1,24 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Inactivity timer</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Start a ten-second session. Pointer and keyboard activity restart the countdown. Only this tab participates.</p>
+    <div class="demo-row">
+      <pdx-button variant="outline" @click="toggle()">{{ running ? 'Stop timer' : 'Start timer' }}</pdx-button>
+      @if (running) { <output>{{ remaining }}</output> }
+    </div>
+  </section>
+</template>
+
+<script>
+import { useIdle, onDestroy } from '@pdxui/core';
+import type { IdleHandle } from '@pdxui/core';
+
+let timer = $signal<IdleHandle | null>(null);
+const running = $derived(!!timer);
+const remaining = $derived(timer?.isIdle() ? 'Idle' : Math.ceil((timer?.msRemaining() ?? 0) / 1000) + ' s');
+function toggle() {
+  if (timer) { timer.dispose(); timer = null; }
+  else timer = useIdle({ after: 10000, crossTab: false });
+}
+onDestroy(() => timer?.dispose());
+</script>

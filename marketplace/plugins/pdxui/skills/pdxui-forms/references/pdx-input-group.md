@@ -88,23 +88,36 @@ are checked against the manifest above._
 </div>
 ```
 
-**Multiple Buttons** — Input with multiple action buttons.
+**Apply a project filter** — Keep typing separate from filtering when a search has a cost. Press Enter or Apply to update the results. Clear restores the full list.
 
 ```html
-<div class="demo-stack">
-  <pdx-input-group>
-    <pdx-input placeholder="File path..." clearable></pdx-input>
-    <pdx-button variant="outline">Browse</pdx-button>
-    <pdx-button variant="solid">Upload</pdx-button>
-  </pdx-input-group>
-
+<form @submit.prevent="applied = query.trim().toLowerCase()">
   <pdx-input-group size="sm">
-    <span class="pdx-input-addon">Filter:</span>
-    <pdx-input placeholder="Search items..."></pdx-input>
-    <pdx-button variant="outline">Clear</pdx-button>
-    <pdx-button variant="solid">Apply</pdx-button>
+    <pdx-input aria-label="Filter projects" placeholder="Project name" ::value="query"></pdx-input>
+    <button type="button" class="pdx-outline" @click="clearFilter">Clear</button>
+    <button type="submit" class="pdx-primary">Apply</button>
   </pdx-input-group>
-</div>
+</form>
+<ul>
+  @for (results as project; track project) {
+    <li>{{ project }}</li>
+  }
+</ul>
+@if (!results.length) {
+  <output>No projects found</output>
+}
+```
+
+```js
+const projects = ['Atlas', 'Pacific', 'Northwind'];
+let query = $signal('');
+let applied = $signal('');
+const results = $derived(projects.filter(name => name.toLowerCase().includes(applied)));
+
+function clearFilter() {
+  query = '';
+  applied = '';
+}
 ```
 
 **Disabled Group** — Set `disabled` on the group — propagates to all children.

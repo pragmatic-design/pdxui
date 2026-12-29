@@ -9,7 +9,13 @@
       <p class="pdx-txt-small pdx-weight-medium">Filter</p>
       <pdx-filter-builder :fields="triFields" :source="triDS"></pdx-filter-builder>
       <p class="pdx-txt-small pdx-weight-medium" style="margin-top:var(--pdx-space-md)">Grid</p>
-      <pdx-data-grid :source="triDS" :columns="triColumns" hover striped></pdx-data-grid>
+      @defer (viewport) {
+        <pdx-data-grid :source="triDS" :columns="triColumns" hover striped></pdx-data-grid>
+      } @placeholder {
+        <div class="pdx-skeleton" style="block-size:16rem" aria-hidden="true"></div>
+      } @error (error, retry) {
+        <button type="button" class="pdx-outline" @click="retry">Retry loading the grid</button>
+      }
       <p class="pdx-txt-small pdx-weight-medium" style="margin-top:var(--pdx-space-md)">Form (edit first record)</p>
       <pdx-auto-form :fields="triFields" :source="triDS" record-id="1" layout="grid" :columns="12"></pdx-auto-form>
     </div>

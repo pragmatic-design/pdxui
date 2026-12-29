@@ -19,7 +19,7 @@ let typeaheadRef = $signal(null);
 
 onMount(() => {
     if (typeaheadRef) {
-        focusGroup(typeaheadRef, {
+        return focusGroup(typeaheadRef, {
             selector: '[role="option"]',
             orientation: 'vertical',
             wrap: true,

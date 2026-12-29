@@ -1,5 +1,17 @@
 <template>
-  <form :class="wrapperClass()" data-part="root" novalidate :autocomplete="autocomplete" @submit="onSubmit" @reset="onReset"><slot></slot><span class="pdx-sr-only" role="status" aria-live="polite" aria-atomic="true">{{ summaryText() }}</span></form>
+  <form :ref="nativeForm" :class="wrapperClass()" data-part="root" novalidate :autocomplete="autocomplete" @submit="onSubmit" @reset="onReset">
+    @if (report) {
+      <section data-part="summary" class="pdx-form-summary" :aria-label="summary" tabindex="-1">
+        <strong>{{ summary }}</strong>
+        @if (report.text) { <div>{{ report.text }}</div> }
+        @if (report.list) {
+          <pdx-form-summary :source="form" :content="issueContent" @missing="pdxReveal($event.detail)" />
+        }
+      </section>
+    }
+    <slot></slot>
+    <span class="pdx-sr-only" role="status" aria-live="polite" aria-atomic="true">{{ summaryText() }}</span>
+  </form>
 </template>
 
 <script>
@@ -13,14 +25,17 @@
  * @cssstate submitting - A submit is running (`form.handleSubmit`).
  *
  * @csspart root - The native `<form>`.
+ * @csspart summary - The optional list of field errors above the controls.
  */
 // Wraps <form novalidate>, provides its Form to children through context, and handles submit and
 // scroll-to-first-error. Children (<pdx-form-field>, custom inputs) inject the form with useForm().
 // The form prop is required: create it with createForm() or the @form rune.
 import { provideForm, useFormCoordinator, onDestroy, DEV } from '@pdxui/core';
-import { findRecord } from '../shared/find-record';
+import type { DataSource } from '@pdxui/core';
+import { bindRecord, findRecord } from '../shared/find-record';
 import { uiString, format } from '../shared/i18n';
 import './form-strings';
+export { focusFormField } from './form-focus';
 // This component's styles travel with it, so an app ships the CSS of what it renders and no more.
 import '@pdxui/design/components/form.css';
 
@@ -34,14 +49,20 @@ import '@pdxui/design/components/form.css';
 @state valid = !!form?.valid();
 @state invalid = refused && !form?.valid();
 @state submitting = !!form?.submitting();
-@part root;
+@part root, summary;
+/** Set a heading to show a navigable error summary above the fields. Empty by default. */
+@prop summary: string = '';
+/** Content of an error button, for example a row label and the validation message. */
+@slot issueContent?: (path: string, message: string);
+/** The selected field could not be focused. Mount or reveal it and use focusFormField. */
+@event 'pdx-reveal': { path: string };
 /** The Form instance (from createForm()). Required. */
 @prop form: Record<string, unknown> | null = null;
 /** Optional name for nested form registration with parent coordinator. */
 @prop name: string = '';
 /** HTML autocomplete attribute. */
 @prop autocomplete: string = 'off';
-/** Scroll to first error field on failed validation. */
+/** Focus the summary, or the first invalid field without a summary, on a refused submit. */
 @prop scrollToError: boolean = true;
 /** CSS class for the inner <form> element. */
 @prop formClass: string = '';
@@ -51,8 +72,11 @@ import '@pdxui/design/components/form.css';
  * it resolves, `pdx-submit` fires with `saved`.
  */
 @prop save: ((values: Record<string, unknown>) => unknown) | null = null;
+@generic T;
 /** DataSource for auto-load/save. When set, submit saves via DS, the same way as `save`. */
-@prop source: Record<string, unknown> | null = null;
+@prop source: DataSource<T> | null = null;
+/** With a record ID, mask the actual fields on first read and keep them usable during refresh. */
+@prop loadingMode: 'none' | 'skeleton' = 'none';
 /** Record ID to load from the DataSource. */
 @prop recordId: string = '';
 
@@ -60,28 +84,28 @@ import '@pdxui/design/components/form.css';
 
 if (DEV && !form) console.warn('<pdx-form> requires a "form" prop (from createForm()).');
 
-// The coordinator a host provides, looked up in the effect below rather than once here: set up before
-// its host, the form would never find it and never register. Kept once found.
-let parentCoordinator;
-const formName = name;
-let providedForm = null;
-let registeredForm = null;
-
-// `form` is read reactively: schema-driven parents (pdx-form-template) dispose the old Form and swap in
-// a new one when the schema changes, and the context and the coordinator follow it, so injecting
-// children always see the live form.
+// A failed or pending request still leaves all messages readable, including on the server.
+// Begin loading when opted in, before the first validation attempt.
+let ready = $signal(false);
+function errorReport(f, loaded) {
+  const general = f.formError?.();
+  const messages = Object.values(f.errors()).filter(Boolean);
+  if (!general && !messages.length) return null;
+  if (loaded) return { text: general, list: messages.length > 0 };
+  if (general) messages.unshift(general);
+  return { text: messages.join('\n'), list: false };
+}
+const report = $derived(summary && form && errorReport(form, ready));
 $effect(() => {
-  const f = form;
-  if (!f) return;
-  if (f !== providedForm) {
-    provideForm(f, el);
-    providedForm = f;
-  }
-  parentCoordinator ??= useFormCoordinator(el);
-  if (parentCoordinator && formName && f !== registeredForm) {
-    parentCoordinator.register(formName, f);
-    registeredForm = f;
-  }
+  if (!summary || typeof customElements === 'undefined') return;
+  if (customElements.get('pdx-form-summary')) { ready = true; return; }
+  let live = true;
+  void import('./form-summary.pdx').then(() => {
+    if (live) ready = true;
+  }, () => {
+    if (live) ready = false;
+  });
+  return () => { live = false; };
 });
 
 // A refused submit makes the form invalid while it has an error; a passing submit, or a reset, clears
@@ -91,6 +115,33 @@ let refused = $signal(false);
 // A refused submit is announced once, here, as the number of fields to fix (#1920): the field errors
 // are no live regions, and each is read with its field. 0 says nothing.
 let invalidCount = $signal(0);
+let pendingAnnouncement = 0;
+function clearRefusal() {
+  if (pendingAnnouncement) cancelAnimationFrame(pendingAnnouncement);
+  pendingAnnouncement = 0;
+  invalidCount = 0;
+  refused = false;
+}
+
+// A schema-driven parent can replace its form. Re-provide it independently
+// of the coordinator, so renaming it never resets validation feedback.
+$effect(() => {
+  const f = form;
+  clearRefusal();
+  if (f) provideForm(f, el);
+});
+
+// Only a named form looks up a coordinator. A lookup can wake up when the
+// parent provides it later. Release exactly the name this run registered.
+$effect(() => {
+  const key = name;
+  if (!key || !form) return;
+  const coordinator = useFormCoordinator(el);
+  if (!coordinator) return;
+  coordinator.register(key, form);
+  return () => coordinator.unregister(key);
+});
+
 function summaryText(): string {
   const n = invalidCount as number;
   return n > 0 ? format(uiString('form', 'invalid'), { count: n }) : '';
@@ -101,42 +152,34 @@ function summaryText(): string {
  * with the same count is the same text, and a status that does not change is not read again.
  */
 function announceInvalid(f) {
+  if (pendingAnnouncement) cancelAnimationFrame(pendingAnnouncement);
   invalidCount = 0;
-  requestAnimationFrame(() => {
+  // Validation has already published the list. Move focus now when mounted,
+  // leaving the live count a frame behind so a repeated count is announced.
+  const panel = scrollToError && summary && el.querySelector('.pdx-form-summary');
+  if (panel) panel.focus();
+  pendingAnnouncement = requestAnimationFrame(() => {
+    pendingAnnouncement = 0;
+    if (form !== f || !el.isConnected) return;
     invalidCount = Object.values(f.errors()).filter(Boolean).length;
+    if (!scrollToError || panel) return;
+    const errorEl = el.querySelector('.pdx-form-summary, [aria-invalid="true"]');
+    if (!errorEl) return;
+    errorEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const input = errorEl.matches('input, textarea, select, [tabindex]')
+      ? errorEl
+      : errorEl.querySelector('input, textarea, select');
+    input?.focus();
   });
 }
 
-function scrollToFirstError() {
-  if (!scrollToError) return;
-  requestAnimationFrame(() => {
-    // The first control in error: a field marks it aria-invalid (A2). A field in error is a state of its
-    // host since #293, no class on its wrapper.
-    const errorEl = el.querySelector('[aria-invalid="true"]');
-    if (errorEl) {
-      errorEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      // The control itself, or the first input of a group marked in error (a radio group).
-      const input = errorEl.matches('input, textarea, select, [tabindex]')
-        ? errorEl
-        : errorEl.querySelector('input, textarea, select');
-      input?.focus();
-    }
-  });
-}
-
-// DataSource auto-load: when source and recordId are set, load the record into the form. The effect is
-// always registered, not only if source is there at setup: set after the mount, it must still load.
+let nativeForm = $signal<HTMLFormElement | null>(null);
 $effect(() => {
+  const root = nativeForm;
   const f = form;
   const s = source;
   const id = recordId;
-  if (!f || !s || !id) return;
-  // Read to subscribe: getById does not, and a record that arrives later must still load.
-  s.data();
-  // The id as written, then as a number, on the source's own key — `(r.id ?? r.Id) === id` would never
-  // find `{ id: 1 }` for `record-id="1"`.
-  const record = findRecord(s, id);
-  if (record && !f.dirty()) f.reset(record);
+  if (root && f && s && id) return bindRecord(root, f, s, id, () => loadingMode === 'skeleton');
 });
 
 /** The save a submit runs: the `save` prop, or the `source`'s update and sync; none, and the app saves. */
@@ -144,17 +187,22 @@ function saveOf() {
   if (save) return save;
   const s = source;
   if (!s) return null;
-  return (values) => {
-    s.update(values);
-    return s.sync();
+  const id = recordId;
+  return async (values) => {
+    if (id) {
+      const row = findRecord(s, id);
+      if (!row) throw new Error('Record no longer available');
+      s.update({ ...row, ...values });
+    } else s.update(values);
+    await s.sync({ throwOnWriteError: true });
   };
 }
 
 /** A refused submit: its fields are in error, from the rules or from the server. */
 function showRefused(f) {
+  if (f !== form) return;
   refused = true;
   announceInvalid(f);
-  scrollToFirstError();
 }
 
 /** The submit running now: a second one while it runs is dropped, as `handleSubmit` drops it. */
@@ -168,9 +216,9 @@ function onSubmit(e) {
   if (!run) {
     // No save of its own: touch all fields to show errors, validate, and the parent saves.
     running = f.validate().then((isValid) => {
-      refused = !isValid;
+      if (f !== form) return;
       if (!isValid) return showRefused(f);
-      invalidCount = 0;
+      clearRefusal();
       pdxSubmit({ values: f.getValues() });
     }).finally(() => { running = null; });
     return;
@@ -182,9 +230,9 @@ function onSubmit(e) {
     values = submitted;
     await run(submitted);
   })(e).then(() => {
+    if (f !== form) return;
     if (f.state() === 'success') {
-      refused = false;
-      invalidCount = 0;
+      clearRefusal();
       pdxSubmit({ values, saved: true });
       return;
     }
@@ -196,8 +244,7 @@ function onSubmit(e) {
 function onReset(e) {
   e.preventDefault();
   if (!form) return;
-  refused = false;
-  invalidCount = 0;
+  clearRefusal();
   // Each control shows its field through its model binding, `::value="f.x"` (#128, #613).
   form.reset();
 }
@@ -206,12 +253,5 @@ function wrapperClass() {
   return formClass ? 'pdx-form ' + formClass : 'pdx-form';
 }
 
-// Destroyed (not frozen by keepAlive, which does not run onDestroy): leave the coordinator, or its
-// dirty/valid/submitting and submitAll keep counting a form that is off the page.
-onDestroy(() => {
-  if (parentCoordinator && formName && registeredForm) {
-    parentCoordinator.unregister(formName);
-    registeredForm = null;
-  }
-});
+onDestroy(clearRefusal);
 </script>

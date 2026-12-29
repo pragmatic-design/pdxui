@@ -15,6 +15,8 @@
     <!-- ═══ Custom cards ═══ -->
     <app-demo-comp-kanban-card class="demo-section"></app-demo-comp-kanban-card>
 
+    <app-demo-comp-kanban-source class="demo-section"></app-demo-comp-kanban-source>
+
     <!-- ═══ States ═══ -->
     <app-demo-comp-kanban-states class="demo-section"></app-demo-comp-kanban-states>
 
@@ -24,18 +26,24 @@
       <div class="options-table">
         <div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div>
         <div class="opt-row"><code>items</code><span>T[]</span><span>The cards; written on a move (<code>::items</code>)</span></div>
+        <div class="opt-row"><code>source</code><span>DataSource&lt;T&gt;</span><span>Use shared cards instead of items. A partial page is read-only.</span></div>
+        <div class="opt-row"><code>order-field</code><span>string</span><span>Numeric source rank inside a column (default <code>order</code>)</span></div>
         <div class="opt-row"><code>columns</code><span>{ key, label, limit? }[]</span><span>The columns in order; <code>limit</code> shows in the count and marks the column over it</span></div>
         <div class="opt-row"><code>column-field</code><span>string</span><span>The item field naming its column (default <code>status</code>)</span></div>
         <div class="opt-row"><span><code>key-field</code> / <code>title-field</code></span><span>string</span><span>The item's key and its title (default <code>id</code> / <code>title</code>)</span></div>
+        <div class="opt-row"><code>toolbar</code><span>boolean</span><span>Show the command bar above the columns. Off by default.</span></div>
+        <div class="opt-row"><code>column-actions</code><span>string[]</span><span>Choose add, rename, move and close. An empty array keeps only your own commands.</span></div>
+        <div class="opt-row"><code>active-column</code><span>string</span><span>Share the selected column with the task editor using <code>::active-column</code>.</span></div>
         <div class="opt-row"><code>label</code><span>string</span><span>The board's accessible name</span></div>
         <div class="opt-row"><span><code>disabled</code> / <code>readonly</code></span><span>boolean</span><span>No move by any way</span></div>
       </div>
 
-      <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Events and snippet</h3>
+      <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Events and snippets</h3>
+      <p>Use <code>toolbarStart</code> and <code>toolbarEnd</code> to add commands. Handle <code>column-command</code> to validate the request and update your columns. The app owns the column keys and persistence.</p>
       <div class="options-table">
         <div class="opt-header"><span>Name</span><span>Detail</span><span>Description</span></div>
         <div class="opt-row"><code>before-move</code><span>{ item, from, to }</span><span>Cancellable: <code>preventDefault()</code> refuses the move</span></div>
-        <div class="opt-row"><code>move</code><span>{ item, from, to }</span><span>The move was made; <code>items</code> holds it</span></div>
+        <div class="opt-row"><code>move</code><span>{ item, from, to }</span><span>The source or array holds the moved card</span></div>
         <div class="opt-row"><code>items-change</code><span>{ value }</span><span>The model was written</span></div>
         <div class="opt-row"><code>&#64;snippet cardContent(item)</code><span></span><span>What a card draws</span></div>
       </div>

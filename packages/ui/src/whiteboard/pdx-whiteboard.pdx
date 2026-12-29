@@ -1,0 +1,110 @@
+<template>
+  @if (controls) {
+    <div data-part="controls" class="pdx-diagram-tools">
+      <button data-part="note" type="button" :disabled="!live" @click="addNote()">+ {{ caption('note') }}</button>
+      <button type="button" :aria-pressed="String(pen)" @click="pen = !pen">{{ caption('pen') }}</button>
+      <button type="button" :disabled="!live?.history.canUndo()" @click="live?.history.undo()">{{ caption('undo') }}</button>
+      <button type="button" :disabled="!live?.history.canRedo()" @click="live?.history.redo()">{{ caption('redo') }}</button>
+      <button type="button" :aria-label="caption('smaller')" @click="zoom(0.8)">−</button>
+      <button type="button" @click="fit()">{{ caption('fit') }}</button>
+      <button type="button" :aria-label="caption('larger')" @click="zoom(1.25)">+</button>
+      @if (live?.document().nodes.some(n => n.shape === 'frame')) {
+        <button type="button" @click="nextSection()">{{ caption('next') }}</button>
+      }
+    </div>
+  }
+  <div class="pdx-whiteboard-area">
+    <div data-part="canvas" :ref="canvas" :style="'block-size:' + Math.max(100, height) + 'px'"></div>
+    <div data-part="overview" :ref="map" :hidden="!minimap"></div>
+  </div>
+  @if (failed) { <p role="alert">{{ caption('failed') }}</p> }
+</template>
+
+<script>
+/**
+ * Compose notes, sketches and connected shapes in a local workspace.
+ * @csspart canvas - The interactive drawing viewport.
+ * @csspart controls - Built-in editing tools.
+ * @csspart note - Add a note near the centre.
+ * @csspart overview - Optional navigation map.
+ */
+import type { Whiteboard, WhiteboardSurface } from '../diagram/board';
+import type { DiagramTool } from '../diagram/editor';
+import { caption, mountTool } from '../diagram/component';
+import '@pdxui/design/components/diagram.css';
+import '@pdxui/design/components/whiteboard.css';
+
+@part canvas, controls, note, overview;
+@expose fit, zoom, pan, addNote, nextSection, save;
+/** Pass a shared document and history, or start with a private empty board. */
+@prop board: Whiteboard | null = null;
+/** Replace the default clipboard, touch, resize and connection tools. */
+@prop tools: DiagramTool[] | null = null;
+/** Accessible name for the drawing area. */
+@prop label: string = '';
+/** Canvas height in CSS pixels, excluding controls. */
+@prop height: number = 420;
+/** Margin in document units around fitted content. */
+@prop padding: number = 28;
+/** Grid spacing in document units for dragging and keyboard movement. */
+@prop step: number = 4;
+/** Below this canvas width, start on the first section if fitting would shrink it. */
+@prop compactBelow: number = 540;
+/** Toggle items in the selection without holding Shift. */
+@prop multiple: boolean = false;
+/** Show the built-in command strip. */
+@prop controls: boolean = true;
+/** Show a navigable overview of the workspace. */
+@prop minimap: boolean = true;
+/** Draw a stroke instead of moving a selected item. */
+@model pen: boolean = false;
+@event 'pdx-ready': { board: Whiteboard; view: WhiteboardSurface };
+@event 'pdx-error': { error: unknown };
+
+let canvas = $signal<HTMLElement | null>(null);
+let map = $signal<HTMLElement | null>(null);
+let failed = $signal(false);
+let live = $signal<Whiteboard | null>(null);
+let local: Whiteboard | undefined;
+let current: (WhiteboardSurface & { addNote(): string }) | undefined;
+
+/** Frame all visible content. */
+function fit(): void { current?.fit(); }
+/** Multiply the current scale about the viewport centre. */
+function zoom(factor: number): void { current?.zoom(factor); }
+/** Shift the viewport in document units. */
+function pan(dx: number, dy: number): void { current?.pan(dx, dy); }
+/** Frame the next visible section in document order. */
+function nextSection(): void { current?.nextSection(); }
+/** Return the active document as JSON, or undefined before it is ready. */
+function save(): string | undefined { return live?.save(); }
+/** Add a note near the centre without covering existing items and start editing its text. */
+function addNote(): void {
+  if (!current || !live) return;
+  pen = false;
+  const id = current.addNote();
+  const view = current;
+  queueMicrotask(() => { if (view === current) view.edit(id); });
+}
+
+$effect(() => {
+  const host = canvas;
+  const overview = map;
+  if (!host || !overview) return;
+  const source = board;
+  const showMap = minimap;
+  const options = {
+    label: label || caption('board'), editLabel: caption('text'), step, padding, compactBelow,
+    tools: tools ?? undefined, multiple: () => multiple,
+  };
+  failed = false;
+  return mountTool(import('./surface'), module => {
+    const active = source ?? (local ??= module.createWhiteboard());
+    const view = module.mount(host, active, options, () => pen, showMap ? overview : null);
+    current = view;
+    live = active;
+    pdxReady({ board: active, view });
+    return () => { view.dispose(); current = undefined; live = null; };
+  }, error => { failed = true; pdxError({ error }); });
+});
+</script>

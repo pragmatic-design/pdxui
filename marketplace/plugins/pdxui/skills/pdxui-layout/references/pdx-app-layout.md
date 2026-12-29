@@ -24,6 +24,12 @@ the regions; a production build says nothing.
 `:class` on a region is safe: the layout adds its class with `classList.add`, so both survive. Each
 region is also the part of its name (`[data-part="navbar"]`), and the `<main>` is `[data-part="main"]`.
 
+**Let the layout run its own menu button.** Put a named
+`<button type="button" data-navbar-toggle>Menu</button>` inside the header and give the navbar
+a unique `id`. The layout wires the first marked button to that ID, handles the click and updates
+`aria-expanded` on desktop collapse, mobile dismissal and breakpoint changes. Adding a second
+click handler would toggle twice. A local boolean can drift when the backdrop closes the drawer.
+
 **Its states are on the host, not on the navbar.** Style the collapsed rail from
 `pdx-app-layout:state(navbar-collapsed) .my-nav-item`, the open mobile drawer from `:state(drawer-open)`;
 the old `.pdx-app-navbar-collapsed` class is not written any more.
@@ -80,14 +86,13 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Full Layout** — Header + navbar + main + aside + footer. The hamburger collapses the navbar to its icon rail by binding `:navbarCollapsed`; it says what it controls and whether the navigation is expanded.
+**Full Layout** — Mark the header button with `data-navbar-toggle`. It opens the drawer on a phone and collapses the navigation to an icon rail on a wide screen. The layout keeps the button’s expanded state in sync, even when you close the drawer from the backdrop.
 
 ```html
 <div class="demo-shell">
-  <pdx-app-layout headerheight="44px" navbarwidth="160px" asidewidth="120px" footerheight="36px" :navbarCollapsed="!navOpen">
+  <pdx-app-layout headerheight="44px" navbarwidth="160px" asidewidth="120px" footerheight="36px">
     <div data-region="header" class="shell-header">
-      <button type="button" class="shell-hamburger" aria-label="Toggle navigation" aria-controls="demo-nav-1"
-              :aria-expanded="navOpen ? 'true' : 'false'" @click="navOpen = !navOpen"><pdx-icon name="menu" size="14"></pdx-icon></button>
+      <button type="button" class="shell-hamburger" aria-label="Toggle navigation" data-navbar-toggle><pdx-icon name="menu" size="14"></pdx-icon></button>
       <pdx-icon name="package" size="16"></pdx-icon>
       <strong>My App</strong>
     </div>
@@ -112,10 +117,6 @@ are checked against the manifest above._
 ```
 
 ```js
-// The hamburger drives the navbar through its documented property, :navbarCollapsed; collapsed, it
-// is the 60px icon rail.
-let navOpen = $signal(true);
-
 let page = $signal('Dashboard');
 ```
 

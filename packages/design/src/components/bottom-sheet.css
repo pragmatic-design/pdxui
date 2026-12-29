@@ -150,8 +150,18 @@
     padding-bottom: max(var(--pdx-space-md), env(safe-area-inset-bottom, 0px));
 }
 
-/* When no footer, add safe area to body */
-.pdx-bottom-sheet-body:last-child {
+/* Projected footer elements belong to this sheet. A dialog inside its
+   body can have a footer of its own. React to slot changes without a DOM read. */
+pdx-bottom-sheet > .pdx-bottom-sheet > .pdx-bottom-sheet-footer:empty,
+pdx-bottom-sheet > .pdx-bottom-sheet > .pdx-bottom-sheet-footer:has(> slot:only-child:empty) {
+    display: none;
+}
+
+.pdx-bottom-sheet-body:last-child,
+pdx-bottom-sheet > .pdx-bottom-sheet > .pdx-bottom-sheet-body:has(
+    + .pdx-bottom-sheet-footer:empty,
+    + .pdx-bottom-sheet-footer > slot:only-child:empty
+) {
     padding-bottom: max(var(--pdx-space-md), env(safe-area-inset-bottom, 0px));
 }
 

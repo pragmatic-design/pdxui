@@ -41,13 +41,12 @@ import { tryUseForm, useFieldGroupPath, resolveValidationMessage, onLocaleChange
 import { wireControl } from './form-field-wiring';
 import { uiString } from '../shared/i18n';
 import '../shared/field-strings';
-// Its warning message and the border of a control in warning are drawn by form.css, written where the
-// form is. Imported here so they travel with a field used without a form.
-import '@pdxui/design/components/form.css';
+// A field used alone needs warnings without pulling in sections, lists or dialogs.
+import '@pdxui/design/components/form-field.css';
 // Its host's looks are in the CSS-only tier's forms sheet, which base.css does not carry (#1564).
-import '@pdxui/design/surfaces/forms.css';
+import '@pdxui/design/surfaces/fields.css';
 
-// Its conditions are states of the host (#293), which forms.css draws; the wrapper and its label keep
+// Its conditions are states of the host (#293), which fields.css draws; the wrapper and its label keep
 // only their base classes, the ones native markup shares with the state classes it adds.
 @state required = isRequired();
 @state optional = !!optional;
@@ -60,7 +59,7 @@ import '@pdxui/design/surfaces/forms.css';
 @state success = shown === 'success';
 @state horizontal = !!horizontal;
 @part root, label, optional, description, control, error, warning, success, hint;
-// The axis forms.css keys by (#627), reflected on the host: the label's text size, the same scale as
+// The axis fields.css keys by (#627), reflected on the host: the label's text size, the same scale as
 // pdx-label. A size other than `md` is also passed on to the field's library controls.
 @variants {
   /** xs, sm, md (the default), lg or xl. */

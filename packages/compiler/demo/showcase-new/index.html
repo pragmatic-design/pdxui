@@ -15,7 +15,10 @@
 <body>
     <app-app></app-app>
     <script type="module">
-        import '@pdxui/design';
+        // Component styles arrive with their modules. Keep native controls and all switchable themes.
+        import '@pdxui/design/base';
+        import '@pdxui/design/native';
+        import '@pdxui/design/themes';
         import { initI18n } from '@pdxui/core';
         import { installUiLocales } from '@pdxui/ui/locales';
         import './app.pdx';

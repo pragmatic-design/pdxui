@@ -31,6 +31,7 @@ move to the next segment.
 | `locale` | `locale` | string | `''` | Locale for the 12h/24h default. Empty: the page's language (`lang`), then the browser's. |
 | `ariaLabel` | `arialabel` | string | `''` | Accessible name when there is no visible label. |
 | `inline` | `inline` | boolean | `false` | The arrows above and below the segments, always shown, in a box taller than a text input — as pdx-date-picker draws its time. Without it, a field with the arrows in a popup (#1517). |
+| `dial` | — | typeof analogDial \| null | `null` | Pass the analogDial helper to select hours and minutes on a clock face. Ignored when inline. |
 | `size` | `size` | 'md' \| 'sm' \| 'lg' | `'md'` | sm, md (the default) or lg: the fields' size. |
 | `value` | `value` | string | `''` | The current value. |
 
@@ -47,7 +48,7 @@ move to the next segment.
 
 **Events:** `open-change` → `detail: { value: boolean }` — The field's popup opened (`true`) or closed (`false`): its open state, read-only, as an overlay's (#287).; `pdx-blur` — Fired when a segment loses the focus.; `value-change` → `detail: { value: string }` — Fired when the component writes `value`. Does not bubble.
 
-**Renders:** roles `group` · `spinbutton`
+**Renders:** roles `dialog` · `group` · `spinbutton`
 
 **States:** `:state(open)` — The field's popup is open.; `:state(disabled)` — `disabled` is set.
 
@@ -79,6 +80,31 @@ are checked against the manifest above._
 
 ```js
 let meeting = $signal('09:30');
+```
+
+**Analog time picker** — Open the clock, then tap or drag to an hour and a minute. Tap Back, press Backspace or choose a field above the dial to revise the time. Apply saves the appointment. Escape discards the draft.
+
+```html
+<div class="demo-grid">
+  <pdx-form-field label="24-hour clock" hint="Outer ring 1–12 · Inner ring 13–23 and midnight">
+    <pdx-time-picker ::value="time" format="24h" :dial="analogDial" :step="5" aria-label="Appointment"></pdx-time-picker>
+  </pdx-form-field>
+  <pdx-form-field label="12-hour clock" hint="The same appointment with AM and PM">
+    <pdx-time-picker ::value="time" format="12h" :dial="analogDial" :step="5" aria-label="Appointment with period"></pdx-time-picker>
+  </pdx-form-field>
+</div>
+<div class="demo-row">
+  <output>{{ time || 'No appointment' }}</output>
+  @if (time) {
+    <pdx-button variant="ghost" @click="time = ''">Clear appointment</pdx-button>
+  }
+</div>
+```
+
+```js
+import { analogDial } from '@pdxui/ui/time-picker/dial';
+
+let time = $signal('14:45');
 ```
 
 **12-hour and 24-hour clock** — `format="auto"` (the default) follows the locale — the page's `lang`, then the browser's. `12h` adds an AM/PM segment; the value stays on the 24-hour clock.

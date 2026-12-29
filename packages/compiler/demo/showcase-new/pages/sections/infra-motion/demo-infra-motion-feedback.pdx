@@ -1,0 +1,21 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Feedback on any content</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Each new seat briefly highlights the updated total. The attachment owns playback and stops it when the element disappears.</p>
+    <div class="demo-row">
+      <output class="pdx-txt-heading" attach:motion="seats > 2 ? 'pulse' : false">{{ seats }} seats</output>
+      <pdx-button variant="primary" @click="seats++">Add a seat</pdx-button>
+      <pdx-button variant="ghost" :disabled="seats === 2" @click="seats = 2">Start over</pdx-button>
+    </div>
+  </section>
+</template>
+
+<script>
+import { motion } from '@pdxui/core';
+
+let seats = $signal(2);
+</script>
+
+<style scoped>
+  output { display: inline-block; padding: var(--pdx-space-md); color: var(--pdx-color-primary-ink); background: var(--pdx-color-primary-soft); border-radius: var(--pdx-radius-lg); }
+</style>

@@ -9,7 +9,7 @@ registerComponentStrings('chart', {
     summary: '{type} chart', points: ', {n} data points',
     category: 'Category', legend: 'Legend', gauge: '{label}: {value} of {min}–{max}', gaugeLabel: 'Gauge',
     // A selected point (#1620): after its value in the data table and in what the keyboard announces.
-    selected: 'selected',
+    selected: 'selected', dataRows: 'View chart data ({n} rows)',
     // A sankey's node, as the keyboard reads it (#1674): "Budget: in 80, out 80".
     incoming: 'in', outgoing: 'out',
     // A bullet, as the keyboard reads it (#1675); `noTarget` stands for a bullet without one.

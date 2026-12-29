@@ -320,7 +320,7 @@ function buildEditor(container: HTMLElement): void {
       // Set value as attribute BEFORE append — CE reads it during init
       if (val != null) num.setAttribute('value', String(val));
       num.style.width = '100%';
-      num.style.minWidth = '180px';
+      if (saveOn === 'action') num.style.minWidth = '180px';
       // Typing and stepping: the number input's model event, `value-change`, carries the
       // parsed value on each write (#479), so Enter saves what was typed.
       onControlValue(num, 'pdx-change', (e) => e.detail?.value ?? num.value, (v) => { editValue = v; });
@@ -547,7 +547,11 @@ $effect(() => {
   rootEl.dataset.type = kind;
 
   if (isEditing) {
-    displayEl.style.display = 'none';
+    // Keep the value as an invisible sizing reference for a single text field.
+    // The editor overlays it, so even a longer draft cannot move the next cell.
+    const inline = ['text', 'number', 'currency', 'date', 'datetime'].includes(kind) && (saveOn as string) !== 'action';
+    displayEl.style.display = inline ? '' : 'none';
+    displayEl.style.visibility = inline ? 'hidden' : '';
     editorEl.style.display = '';
     // Once per edit, and untracked. Built here on every run, the editor would be rebuilt by
     // any prop or string the build reads (size, label, the i18n strings) changing while it
@@ -561,6 +565,7 @@ $effect(() => {
   } else {
     editorBuilt = false;
     displayEl.style.display = '';
+    displayEl.style.visibility = '';
     editorEl.style.display = 'none';
     editorEl.innerHTML = '';
 

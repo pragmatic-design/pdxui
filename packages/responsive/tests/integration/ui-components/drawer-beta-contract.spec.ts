@@ -161,3 +161,35 @@ test.describe('parts', () => {
         await expect(panel(page)).toHaveAttribute('role', 'dialog');
     });
 });
+
+test.describe('touch drag on the drawer handle', () => {
+    test.use({ hasTouch: true, viewport: { width: 360, height: 740 } });
+    for (const dir of ['ltr', 'rtl']) {
+        test(`cancel, reverse and dismiss from the header in ${dir}`, async ({ page }) => {
+            await page.evaluate(d => { document.documentElement.dir = d; }, dir);
+            await mount(page, '<pdx-drawer label="T" position="bottom"><span slot="header">Tools</span><p>Content</p></pdx-drawer>');
+            await call(page, 'show');
+            const drawer = panel(page);
+            await expect(drawer).toBeVisible();
+            await expect(drawer).toHaveCSS('transform', 'none');
+            const log = await record(page);
+            const cdp = await page.context().newCDPSession(page);
+            const box = (await drawer.locator('[data-part=header]').boundingBox())!;
+            const x = box.x + box.width / 2;
+            const y = box.y + box.height / 2;
+            const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel', dy?: number) =>
+                cdp.send('Input.dispatchTouchEvent', { type, touchPoints: dy === undefined ? [] : [{ x, y: y + dy }] });
+            await touch('touchStart', 0);
+            await touch('touchMove', 32);
+            await touch('touchMove', 60);
+            await touch('touchCancel');
+            await expect(drawer).toHaveCSS('transform', 'none');
+            expect((await log()).open).toEqual([]);
+            await touch('touchStart', 0);
+            for (const dy of [30, 65, 12, 40, 80, 120]) await touch('touchMove', dy);
+            await touch('touchEnd');
+            await expect.poll(async () => (await log()).open).toEqual([false]);
+            await expect(drawer).toBeHidden();
+        });
+    }
+});

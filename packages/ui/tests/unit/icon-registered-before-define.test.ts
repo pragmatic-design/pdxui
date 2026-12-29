@@ -32,5 +32,8 @@ describe('pdx-icon in the page before its module loads', () => {
 
         // Not imported by anything: the default set's resolver loads the check icon's module on demand.
         expect(await svgOf(el), 'the icon in the page before the define drew nothing').not.toBeNull();
-    });
+        // Its own limit: the import above compiles the component cold inside the test, which it has
+        // to, since the element must be in the page first. Measured alone: 3.3 s for the import and
+        // 0.1 s for the draw; beside the rest of the suite the import passed the default 5 s.
+    }, 20_000);
 });

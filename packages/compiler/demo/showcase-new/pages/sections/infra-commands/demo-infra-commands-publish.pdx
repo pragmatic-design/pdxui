@@ -1,0 +1,34 @@
+<template>
+  <section @keydown="shortcut">
+    <h2 class="pdx-txt-heading section-heading">Permissions and feature access</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Enable publishing for this workspace. Use Publish or press Ctrl or Cmd with Enter inside this section. The preview switch is a separate feature flag. A server must check permissions again when it receives a request.</p>
+    <div class="demo-stack">
+      <pdx-switch label="Publisher role" :checked="allowed()" @checked-change="setRole($event.detail.value)" />
+      <pdx-switch label="Preview release" ::checked="preview" />
+      <div class="demo-row">
+        <pdx-button variant="primary" :action="publish" aria-keyshortcuts="Control+Enter Meta+Enter">Publish</pdx-button>
+        <output>{{ result }}</output>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script>
+import { createPermissions, matchesPrimaryShortcut } from '@pdxui/core';
+
+const access = createPermissions();
+const allowed = access.hasPermission('release.publish');
+let preview = $signal(true);
+let result = $signal('Draft');
+function setRole(granted: boolean) {
+  access.setPermissions(granted ? ['release.publish'] : []);
+}
+@action publish() when (allowed()) with { concurrency: 'drop' } {
+  result = preview ? 'Preview published' : 'Published';
+}
+function shortcut(event: KeyboardEvent) {
+  if (!publish.enabled() || publish.pending() || !matchesPrimaryShortcut(event, 'Enter')) return;
+  event.preventDefault();
+  return publish.execute();
+}
+</script>

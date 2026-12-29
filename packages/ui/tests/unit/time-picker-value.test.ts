@@ -34,6 +34,25 @@ function record(el: HTMLElement): string[] {
 afterEach(cleanup);
 
 describe('pdx-time-picker reflects its value', () => {
+    it.each(['9', '09'])('treats a whole hour %s as the start of that hour', async value => {
+        const el = await mount('value="' + value + '"');
+        expect(segments(el).map(segment => segment.textContent?.trim())).toEqual(['09', '00']);
+    });
+
+    it('reads a time string with fractional seconds, as HTML allows, and applies min and max written so', async () => {
+        const el = await mount('value="14:30:59.999"');
+        expect(segments(el).map(segment => segment.textContent?.trim())).toEqual(['14', '30']);
+        const bounded = await mount('value="09:00" min="09:00:00.000" max="09:00:00.000"');
+        const seen = record(bounded);
+        await press(bounded, 1, 'ArrowUp');
+        expect(seen.filter(v => v !== '09:00')).toEqual([]);
+    });
+
+    it.each(['bad', '25:01', '10:60', '9:30:88', '9:30.5', '9:30:00.'])('keeps an unreadable external value %s empty', async value => {
+        const el = await mount('value="' + value + '"');
+        for (const segment of segments(el)) expect(segment.hasAttribute('aria-valuenow')).toBe(false);
+    });
+
     it('after ArrowUp on the hour, el.value is the emitted value', async () => {
         const el = await mount('value="00:00"');
         const seen = record(el);

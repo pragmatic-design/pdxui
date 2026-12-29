@@ -8,6 +8,7 @@
 
     <!-- Basic -->
     <app-demo-comp-otp-basic class="demo-section"></app-demo-comp-otp-basic>
+    <app-demo-comp-otp-shapes class="demo-section"></app-demo-comp-otp-shapes>
 
     <!-- Separator -->
     <app-demo-comp-otp-separator class="demo-section"></app-demo-comp-otp-separator>

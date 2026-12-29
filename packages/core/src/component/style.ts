@@ -278,13 +278,14 @@ function behaviourAttrsNeeded(): boolean {
  * Set the brand theme (e.g. 'material', 'fluent', 'cupertino').
  * Sets `pdx-theme` attribute on <html>, persists to localStorage, and — under baseline-2024 or
  * without the pdx() plugin — syncs behavior attributes (input-style, tab-style, card-style)
- * from the theme's CSS custom properties.
+ * from the theme's CSS custom properties. Pass `{ persist: false }` when
+ * the app owns persistence, for example in a shared preference cookie.
  */
-export function setTheme(name: string): void {
+export function setTheme(name: string, options?: { persist?: boolean }): void {
     themeState().theme.set(name);
     if (isBrowser) {
         document.documentElement.setAttribute('pdx-theme', name);
-        persist(THEME_KEY, name);
+        if (options?.persist !== false) persist(THEME_KEY, name);
         // Sync behavior attributes from theme CSS tokens → HTML attributes
         // CSS selectors like [pdx-input-style="filled"] need these attrs
         if (behaviourAttrsNeeded()) requestAnimationFrame(() => syncBehaviorAttrs());
@@ -336,24 +337,25 @@ function applyScheme(scheme: string): void {
 }
 
 /**
- * Set the color scheme: 'light', 'dark', or 'system'.
+ * Set the color scheme: 'light', 'dark', or 'system'. With `{ persist: false }`
+ * the active scheme changes without writing or removing any saved choice.
  * 'light' and 'dark' set `pdx-scheme` on <html> and persist the choice to localStorage.
  * 'system' forgets the stored choice and follows `prefers-color-scheme`, live: the page turns dark
  * when the OS does, with the page open, until 'light' or 'dark' is chosen. `getScheme()` and
  * `currentScheme` still say the scheme in force, 'light' or 'dark'.
  */
-export function setScheme(scheme: 'light' | 'dark' | 'system'): void {
+export function setScheme(scheme: 'light' | 'dark' | 'system', options?: { persist?: boolean }): void {
     if (_followed) {
         _followed.query.removeEventListener('change', _followed.apply);
         _followed = null;
     }
     if (scheme !== 'system') {
         applyScheme(scheme);
-        if (isBrowser) persist(SCHEME_KEY, scheme);
+        if (isBrowser && options?.persist !== false) persist(SCHEME_KEY, scheme);
         return;
     }
     if (!isBrowser) { applyScheme(detectSystemScheme()); return; }
-    persist(SCHEME_KEY);
+    if (options?.persist !== false) persist(SCHEME_KEY);
     const query = window.matchMedia('(prefers-color-scheme: dark)');
     const apply = () => applyScheme(query.matches ? 'dark' : 'light');
     query.addEventListener('change', apply);

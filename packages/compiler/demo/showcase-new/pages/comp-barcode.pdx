@@ -1,0 +1,14 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Barcode</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">Identify a shelf, check a retail number or prepare labels for a printer. Each identifier becomes a single vector drawing, ready even before the page loads its scripts.</p>
+    <app-demo-comp-barcode-basic class="demo-section"></app-demo-comp-barcode-basic>
+    <app-demo-comp-barcode-retail class="demo-section"></app-demo-comp-barcode-retail>
+    <app-demo-comp-barcode-print class="demo-section"></app-demo-comp-barcode-print>
+  </div>
+</template>
+
+<script>
+@page '/components/barcode';
+@title 'Barcode — PDX Components';
+</script>

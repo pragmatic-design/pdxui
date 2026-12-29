@@ -35,12 +35,30 @@ are checked against the manifest above._
   <div>
     <p class="pdx-txt-small pdx-ink-muted">Value</p>
     <code class="rule">{{ rule || '(empty: does not repeat)' }}</code>
+    <h3 class="pdx-txt-small">Upcoming invoices · Europe/Rome</h3>
+    <p>First five dates through 2035. Skip or restore a date without changing the rule.</p>
+    <ol aria-live="polite">
+      @for (dates as date; track date.start) {
+        <li><button type="button" @click="skip(date.start)">Skip {{ date.start }}</button></li>
+      }
+    </ol>
+    @for (excluded as date; track date) {
+      <button type="button" @click="restore(date)">Restore {{ date }}</button>
+    }
   </div>
 </div>
 ```
 
 ```js
+import { expandSeries } from '@pdxui/ui/recurrence';
 let rule = $signal('FREQ=MONTHLY;BYDAY=3TU;COUNT=12');
+let excluded = $signal<string[]>([]);
+const windowRange = { from: Date.UTC(2026, 2, 16), to: Date.UTC(2035, 11, 31, 23), limit: 5 };
+const dates = $derived(expandSeries({
+  start: '2026-03-17', end: '2026-03-18', rrule: rule, exdate: excluded,
+}, windowRange, 'Europe/Rome'));
+function skip(date: string) { excluded = [...excluded, date]; }
+function restore(date: string) { excluded = excluded.filter(d => d !== date); }
 ```
 
 **In a form** — A form submits the rule under the editor's `name`. A rule the fields cannot say — several months, say — is kept as it was and shown as a custom rule.

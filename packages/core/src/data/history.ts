@@ -4,7 +4,7 @@
 // forth; the history only orders them. That is what lets one stack serve a data source and an image
 // editor alike, and what keeps an entry as small as the change it undoes.
 
-import { signal, computed } from '../reactivity/signal';
+import { signal, computed, batchHandler } from '../reactivity/signal';
 import type { ReadonlySignal } from '../utils/types';
 
 /** One step: the operation that takes it back, the one that applies it again, and an optional name. */
@@ -76,7 +76,10 @@ export function createHistory(options: HistoryOptions = {}): History {
     }
 
     function apply(from: HistoryEntry[], to: HistoryEntry[], run: (e: HistoryEntry) => void): boolean {
-        const entry = from.pop();
+        // Keep the entry available if its callback throws. A nested undo
+        // would otherwise consume the next step while this one is in flight.
+        if (applying) return false;
+        const entry = from[from.length - 1];
         if (!entry) return false;
         applying = true;
         try {
@@ -84,8 +87,11 @@ export function createHistory(options: HistoryOptions = {}): History {
         } finally {
             applying = false;
         }
-        to.push(entry);
-        touch();
+        // A callback can clear the history, for example after a save.
+        if (from.pop()) {
+            to.push(entry);
+            touch();
+        }
         return true;
     }
 
@@ -117,9 +123,9 @@ export function createHistory(options: HistoryOptions = {}): History {
 
     return {
         push,
-        undo: () => apply(done, undone, e => e.undo()),
-        redo: () => apply(undone, done, e => e.redo()),
-        transact,
+        undo: batchHandler(() => apply(done, undone, e => e.undo())),
+        redo: batchHandler(() => apply(undone, done, e => e.redo())),
+        transact: batchHandler(transact),
         clear,
         canUndo: computed(() => version() >= 0 && done.length > 0),
         canRedo: computed(() => version() >= 0 && undone.length > 0),

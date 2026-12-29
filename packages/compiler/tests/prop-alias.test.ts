@@ -44,6 +44,28 @@ describe('@prop for as htmlFor', () => {
         expect(() => new Function(r.code.replace(/^import .*$/gm, '')), 'the module parses').not.toThrow();
     });
 
+    it('keeps live accessor references in declaration order when grouping production reads', () => {
+        const source = file('<p>{{ label() }}</p>', [
+            "@prop for as htmlFor: string = '';",
+            "@prop prefix: string = '';",
+            "@prop unused: string = '';",
+            "@prop middle: string = '';",
+            "@prop suffix: string = '';",
+            'function label() { return prefix + htmlFor + middle + suffix; }',
+        ].join('\n'));
+        for (const production of [false, true]) {
+            const { code, warnings } = compile(source, 'label.pdx', [], undefined, { production });
+            expect(warnings.filter(w => w.severity === 'error')).toEqual([]);
+            const bindings = production
+                ? 'const { for: htmlFor, prefix, middle, suffix } = ctx;'
+                : 'const htmlFor = ctx.for;';
+            expect(code).toContain(bindings);
+            expect(code).not.toContain('const unused =');
+            expect(code).toMatch(/prefix\(\) \+ htmlFor\(\) \+ middle\(\) \+ suffix\(\)/);
+            expect(() => new Function(code.replace(/^import .*$/gm, ''))).not.toThrow();
+        }
+    });
+
     it('the .d.ts declares `for`', () => {
         const a = analyzeScript("@prop for as htmlFor: string = '';\n", 'label.pdx');
         expect(generateDts({ tag: 'pdx-label', props: a.props, events: a.events, slots: [] })).toMatch(/\n {2}for\?: string;/);

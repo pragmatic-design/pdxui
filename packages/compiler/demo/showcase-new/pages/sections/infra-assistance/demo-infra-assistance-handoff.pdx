@@ -1,0 +1,79 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Check a handoff before assigning a ticket</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Compare a text response with a stream of server events. This local endpoint simulates the same request for ticket 42. A suggestion must match the ticket and arrive in a finished reply.</p>
+    <div class="demo-row">
+      <pdx-button size="sm" @click="ask('complete')">Complete stream</pdx-button>
+      <pdx-button size="sm" variant="outline" @click="ask('text')">Text only</pdx-button>
+      <pdx-button size="sm" variant="outline" @click="ask('cut')">Interrupted stream</pdx-button>
+      <pdx-button size="sm" variant="outline" @click="ask('other')">Wrong ticket</pdx-button>
+    </div>
+    <div class="handoff">
+      <div class="demo-row">
+        <strong>Ticket 42</strong>
+        <pdx-badge :value="sample === 'text' ? 'Plain text' : 'Server events'" />
+      </div>
+      <p data-brief :aria-busy="String(reply.pending())">{{ reply.text() || 'Choose a response to inspect the handoff.' }}</p>
+      @if (reply.error()) {
+        <div class="demo-row">
+          <span role="alert">{{ sample === 'cut' ? 'Incomplete reply. Assignment withheld.' : 'Different ticket. Suggestion rejected.' }}</span>
+          @if (sample === 'cut') {
+            <pdx-button size="sm" variant="outline" @click="retry()">Retry with full reply</pdx-button>
+          }
+        </div>
+      }
+      @if (reply.proposal()) {
+        <div class="demo-row">
+          <pdx-button size="sm" @click="assign()">Assign ticket 42</pdx-button>
+          <pdx-button size="sm" variant="outline" @click="reply.dismiss(); status = 'Assignment declined'">Keep unassigned</pdx-button>
+        </div>
+      }
+      <output aria-live="polite">{{ status }}</output>
+    </div>
+  </section>
+</template>
+
+<script>
+import { assistantStream, createAssistant } from '@pdxui/core';
+
+let sample = $signal('complete');
+let status = $signal('Unassigned');
+
+// Return the bytes locally so every failure can be reproduced without an account.
+function endpoint() {
+  const brief = 'The depot requested delivery instructions.';
+  if (sample === 'text') return new Response(brief);
+  const target = { ticket: sample === 'other' ? 99 : 42, team: 'Delivery' };
+  const events = 'data: ' + brief + '\n\ndata:  Ask the Delivery team.\n\n' +
+    'event: proposal\ndata: ' + JSON.stringify(target) + '\n\n';
+  return new Response(sample === 'cut' ? events : events + 'data: [DONE]\n\n', {
+    headers: { 'Content-Type': 'text/event-stream' },
+  });
+}
+
+// In an app, replace endpoint with the URL of the server handling the prompt.
+const reply = createAssistant(assistantStream(endpoint, {
+  parseProposal(value) {
+    if (!value || typeof value !== 'object' || !('ticket' in value) || !('team' in value)) return null;
+    return value.ticket === 42 && value.team === 'Delivery' ? { ticket: 42, team: 'Delivery' } : null;
+  },
+}));
+function ask(mode: string) {
+  status = 'Unassigned';
+  sample = mode;
+  void reply.send('Suggest a team for ticket 42');
+}
+function retry() { sample = 'complete'; void reply.retry(); }
+function assign() {
+  reply.confirm(item => item.ticket === 42 && status === 'Unassigned', item => {
+    status = 'Ticket ' + item.ticket + ' assigned to ' + item.team;
+  });
+}
+</script>
+
+<style scoped>
+  section, .handoff { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pdx-space-sm); }
+  .handoff { border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-lg); padding: var(--pdx-space-md); }
+  [role="alert"] { color: var(--pdx-color-danger-ink); }
+  p { margin: 0; }
+</style>

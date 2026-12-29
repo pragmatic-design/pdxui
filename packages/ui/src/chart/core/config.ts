@@ -4,6 +4,21 @@ import type { LegendPosition } from './legend';
 import type { GaugeConfig } from '../series/gauge';
 import type { Selectable } from './selection';
 
+/** Use one field name for the drawing, pointer hits and keyboard selection. */
+export function heatFields(config: ChartConfig) {
+    const row = config.data[0] ?? {};
+    const keys = Object.keys(row);
+    const x = config.xField || keys[0];
+    const y = (Array.isArray(config.yField) ? config.yField[0] : config.yField) || keys[1];
+    const value = config.heatValueField || keys.find(k => k !== x && k !== y && typeof row[k] === 'number') || keys[2];
+    return { x, y, value };
+}
+
+/** Numeric rows occupy the same slots in the painter and the keyboard's stage list. */
+export function pointValue(raw: unknown) {
+    return raw == null || raw === '' ? NaN : Number(raw);
+}
+
 export interface SeriesConfig {
     field: string;
     name?: string;
@@ -17,7 +32,16 @@ export interface SeriesConfig {
     color?: string;
 }
 
+/** Use one label for the histogram's axis, tooltip and accessible table. */
+export function binLabel({ from, to }: Record<string, unknown>) {
+    if (from == null) return to == null ? '(−∞, +∞)' : '< ' + to;
+    return to == null ? '≥ ' + from : '[' + from + ', ' + to + ')';
+}
+
 export interface ChartConfig {
+    distribution?: 'histogram' | 'pareto';
+    heatValueField?: string;
+    special?: typeof import('./special-plots');
     type: 'line' | 'bar' | 'area' | 'pie' | 'doughnut' | 'scatter' | 'gauge' | 'radar' | 'candlestick' | 'heatmap' | 'funnel' | 'sankey' | 'bullet' | 'treemap';
     data: Record<string, unknown>[];
     xField?: string;

@@ -1,0 +1,18 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Floating labels · Material</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Focus the city field, type and leave it. The label stays above a filled input. Only this example uses Material.</p>
+    <div pdx-theme="material" class="demo-grid">
+      <pdx-form-field class="pdx-floating-label" label="City">
+        <pdx-input placeholder=" "></pdx-input>
+      </pdx-form-field>
+      <pdx-form-field class="pdx-floating-label" label="Country">
+        <pdx-input value="Italy" placeholder=" "></pdx-input>
+      </pdx-form-field>
+    </div>
+  </section>
+</template>
+
+<script>
+import '@pdxui/design/themes/material';
+</script>

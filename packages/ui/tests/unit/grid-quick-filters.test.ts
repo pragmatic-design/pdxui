@@ -79,6 +79,17 @@ describe('quick filters', () => {
 });
 
 describe('quick search', () => {
+    it('tracks a shared search and cancels the draft when the source changes externally', async () => {
+        const el = await mount({ search: true });
+        const input = el.querySelector<HTMLInputElement>('input[data-grid-search]')!;
+        input.value = 'vpn';
+        input.dispatchEvent(new Event('input'));
+        el.grid.source.setSearch('Printer', ['subject']);
+        await vi.waitFor(() => expect(input.value).toBe('Printer'));
+        await vi.waitFor(() => expect(rows(el)).toBe(1));
+        expect(el.grid.source.search()).toBe('Printer');
+    });
+
     it('a search field waits for the pause, then narrows over the searchable columns', async () => {
         const el = await mount({ search: true });
         const input = el.querySelector('[data-grid-search] input, input[data-grid-search]') as HTMLInputElement;

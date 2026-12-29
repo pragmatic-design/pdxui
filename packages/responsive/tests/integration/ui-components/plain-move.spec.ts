@@ -40,6 +40,9 @@ const PROPS: Record<string, Record<string, unknown>> = {
     'pdx-json-editor': { schema: { label: 'Pet', fields: [{ k: 'name', label: 'Name' }] } },
     // A flag with no region draws nothing (#1091).
     'pdx-flag': { region: 'IT' },
+    // An empty identifier deliberately clears the label.
+    'pdx-barcode': { value: 'A-07-14' },
+    'pdx-qr-code': { value: 'A-07-14' },
 };
 
 async function open(page: Page): Promise<void> {

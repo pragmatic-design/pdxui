@@ -1,0 +1,14 @@
+{
+  "name": "social-links",
+  "title": "Social profiles",
+  "category": "Navigation",
+  "description": "A responsive set of public profile links with local icons. Replace the sample addresses with your own accounts.",
+  "files": [
+    "social-links.pdx"
+  ],
+  "requires": {
+    "@pdxui/core": "1.0.0-beta.2",
+    "@pdxui/ui": "1.0.0-beta.3"
+  },
+  "components": []
+}

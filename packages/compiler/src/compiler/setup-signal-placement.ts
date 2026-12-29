@@ -3,14 +3,15 @@
 // A signal whose initial value reads a top-level local of the script cannot be declared before the
 // body, where the other signals go: the local is declared there. Emitted after the WHOLE body, a
 // top-level statement written after it, and reading it, would run in its temporal dead zone.
-// The right place is just after the statement that declares the last local it reads: the earliest
-// point its initializer can run, and never later than where the author wrote it.
+// A snapshot must follow both the declarations it reads and the preceding
+// statements in the script. Those statements can mutate an earlier local.
 //
 // A late $derived is placed the same way: emitted after the whole body, a top-level `effect()` that
 // read it would throw `Cannot access '<name>' before initialization`.
 
 import ts from 'typescript';
 import { parseTs } from './parse-ts';
+import { isRead, scopeOf } from './free-names';
 
 interface LateSignal {
     name: string;
@@ -26,6 +27,8 @@ interface LateSignal {
      * the declarations it reads if one of them comes later.
      */
     line?: number;
+    /** Body line before which a signal or store took its snapshot. */
+    snapshotLine?: number;
 }
 
 // Match: an identifier-like run not preceded by an identifier character nor by a `.` that is a
@@ -120,11 +123,64 @@ function declaredNames(stmt: ts.Statement): string[] {
     return out;
 }
 
+/** Bound a snapshot by the first setup statement that needs it. A helper
+ * declaration is lazy, so follow its body only at a direct call site. */
+function eagerReads(sf: ts.SourceFile, snapshots: Set<string>, until: number): Map<string, number> {
+    const first = new Map<string, number>();
+    const helpers = new Map<string, ts.FunctionDeclaration | ts.ArrowFunction | ts.FunctionExpression>();
+    for (const stmt of sf.statements) {
+        if (ts.isFunctionDeclaration(stmt) && stmt.name) helpers.set(stmt.name.text, stmt);
+        if (ts.isVariableStatement(stmt)) for (const d of stmt.declarationList.declarations) {
+            if (ts.isIdentifier(d.name) && d.initializer && (ts.isArrowFunction(d.initializer) || ts.isFunctionExpression(d.initializer))) {
+                helpers.set(d.name.text, d.initializer);
+            }
+        }
+    }
+    const visited = new Set<ts.Node>();
+    let before = 0;
+    function run(fn: ts.Node) {
+        if (visited.has(fn)) return;
+        visited.add(fn);
+        walk(fn, []);
+    }
+    function walk(node: ts.Node, scopes: Set<string>[]) {
+        const scope = scopeOf(node);
+        if (scope) scopes.push(scope);
+        if (ts.isIdentifier(node) && snapshots.has(node.text) && !first.has(node.text)
+            && isRead(node) && !scopes.some(s => s.has(node.text))) first.set(node.text, before);
+        if (ts.isCallExpression(node)) {
+            let callee: ts.Expression = node.expression;
+            while (ts.isParenthesizedExpression(callee)) callee = callee.expression;
+            if (ts.isIdentifier(callee) && !scopes.some(s => s.has(callee.text))) {
+                const helper = helpers.get(callee.text);
+                if (helper) run(helper);
+                if (callee.text === 'effect' || callee.text === '$effect') {
+                    const arg = node.arguments[0];
+                    if (arg && ts.isIdentifier(arg)) {
+                        const callback = helpers.get(arg.text);
+                        if (callback) run(callback);
+                    } else if (arg && (ts.isArrowFunction(arg) || ts.isFunctionExpression(arg))) walk(arg, scopes);
+                }
+            } else if (ts.isArrowFunction(callee) || ts.isFunctionExpression(callee)) walk(callee, scopes);
+        }
+        ts.forEachChild(node, child => {
+            if (!ts.isFunctionLike(child) && !ts.isTypeNode(child)) walk(child, scopes);
+        });
+        if (scope) scopes.pop();
+    }
+    for (const stmt of sf.statements) {
+        if (stmt.end > until || first.size === snapshots.size) break;
+        if (!ts.isFunctionDeclaration(stmt)) walk(stmt, []);
+        before = stmt.end;
+    }
+    return first;
+}
+
 /**
- * For each late signal, in source order, the offset in `body` after which it is declared: the end of
- * the top-level statement that declares the last local it reads, or of the late signal it reads, if
- * that comes later. A signal whose locals are declared only inside nested scopes keeps the end of the
- * body. `null` when the body does not parse: the caller keeps that placement.
+ * Place late declarations in dependency order. A snapshot follows the last
+ * statement preceding its source line, or a later dependency if necessary.
+ * Without a source position or any top-level dependency, use the fallback
+ * requested by the caller. Return null if the body does not parse.
  */
 export function lateSignalOffsets(body: string, signals: LateSignal[]): Map<string, number> | null {
     const sf = parseTs(body);
@@ -136,9 +192,28 @@ export function lateSignalOffsets(body: string, signals: LateSignal[]): Map<stri
     const lineStarts = [0];
     for (let k = body.indexOf('\n'); k !== -1; k = body.indexOf('\n', k + 1)) lineStarts.push(k + 1);
     lineStarts.push(body.length);
+    // Keep existing cuts at statement ends. Inserting at the line start instead
+    // would move comments and add blank lines to the emitted module.
+    let index = 0;
+    const prior = lineStarts.map(start => {
+        while (index < sf.statements.length && sf.statements[index].end <= start) index++;
+        return index ? sf.statements[index - 1].end : -1;
+    });
+    const snapshots = new Set<string>();
+    let until = -1;
+    for (const s of signals) {
+        if (s.snapshotLine === undefined) continue;
+        const end = prior[Math.min(s.snapshotLine, prior.length - 1)];
+        const occurrence = body.indexOf(s.name);
+        if (occurrence < 0 || occurrence >= end) continue;
+        snapshots.add(s.name);
+        until = Math.max(until, end);
+    }
+    const first = snapshots.size ? eagerReads(sf, snapshots, until) : undefined;
     const offsets = new Map<string, number>();
     for (const s of signals) {
-        let at = -1;
+        let at = s.snapshotLine === undefined ? -1 : prior[Math.min(s.snapshotLine, prior.length - 1)];
+        at = Math.min(at, first?.get(s.name) ?? at);
         for (const name of s.initialExpr.match(NAME_RUN) ?? []) {
             at = Math.max(at, declaredAt.get(name) ?? -1, offsets.get(name) ?? -1);
         }

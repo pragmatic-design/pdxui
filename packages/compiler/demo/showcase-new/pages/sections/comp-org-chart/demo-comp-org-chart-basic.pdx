@@ -1,0 +1,32 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Reorganize a team</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Drag Jo’s handle onto Mira or choose Move and select a manager with the arrow keys
+      and Enter. Open the context menu to add a report. The director must stay at the root.
+      Undo a change or export everyone, including collapsed teams.
+    </p>
+    <pdx-org-chart label="Product team" ::items="people" editable creatable context-menu exportable
+      :canMove="permitted"></pdx-org-chart>
+    <p class="pdx-txt-small" role="status">{{ people.length }} people · Jo reports to {{ manager }}</p>
+  </section>
+</template>
+
+<script>
+let people = $signal([
+  { id: 'lead', name: 'Uma Patel', role: 'Director' },
+  { id: 'ux', name: 'Ada Sun', role: 'Design', manager: 'lead' },
+  { id: 'ops', name: 'Mira Shah', role: 'Operations', manager: 'lead' },
+  { id: 'jo', name: 'Jo Park', role: 'Research', manager: 'ux' },
+  { id: 'sam', name: 'Sam Lee', role: 'Illustration', manager: 'ux' },
+  { id: 'eli', name: 'Eli Roy', role: 'Logistics', manager: 'ops' },
+]);
+const managerId = $derived(people.find(row => row.id === 'jo')?.manager);
+const manager = $derived(people.find(row => row.id === managerId)?.name ?? 'nobody');
+function permitted(person: { id: string }) { return person.id !== 'lead'; }
+</script>
+
+<style scoped>
+  section { margin-block-end: var(--pdx-space-3xl); }
+  p { margin-block: var(--pdx-space-md); }
+</style>

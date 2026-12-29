@@ -1,0 +1,139 @@
+/* Keep the optional command bar outside the horizontal scroll area. */
+pdx-kanban-tools { display: block; }
+
+/* The toolbar is a lazy internal module. Keep its controls in the same
+   per-component sheet in development and in the published package. */
+pdx-kanban-tools > pdx-toolbar {
+    container: kanban-bar / inline-size;
+    gap: var(--pdx-space-2xs);
+    padding-inline: 0;
+    margin-block-end: var(--pdx-space-xs);
+}
+.pdx-kanban-column-icon { display: inline-flex; }
+@container kanban-bar (max-width: 23rem) {
+    .pdx-kanban-column-label { display: none; }
+}
+.pdx-kanban-editor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--pdx-space-sm);
+    padding: var(--pdx-space-2xs);
+    margin: calc(-1 * var(--pdx-space-2xs));
+    max-block-size: 65dvh;
+    overflow-y: auto;
+}
+.pdx-kanban-editor-row {
+    display: flex;
+    align-items: center;
+    gap: var(--pdx-space-xs);
+}
+.pdx-kanban-editor-create:not(:first-child) {
+    padding-block-start: var(--pdx-space-sm);
+    border-block-start: 1px solid var(--pdx-color-border);
+}
+.pdx-kanban-editor-heading { justify-content: space-between; }
+.pdx-kanban-editor-direction:dir(rtl) { transform: scaleX(-1); }
+.pdx-kanban-editor-remove { color: var(--pdx-color-danger-ink); }
+.pdx-kanban-editor-row > :is(pdx-input, pdx-select) { flex: 1; min-inline-size: 0; }
+.pdx-kanban-editor-row > pdx-button { flex: none; }
+
+/* A board without the optional toolbar has no drag targets on its headers. */
+pdx-kanban-tools .pdx-popover-float {
+    inline-size: min(24rem, 100vw - 2rem);
+    max-width: none;
+    box-sizing: border-box;
+}
+
+.pdx-kanban[data-reorder] > .pdx-kanban-column > .pdx-kanban-header {
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    align-items: center;
+    min-block-size: var(--pdx-target-min);
+}
+
+.pdx-kanban[data-reorder] > .pdx-kanban-column > .pdx-kanban-header:active {
+    cursor: grabbing;
+}
+
+.pdx-kanban[data-reorder] > .pdx-kanban-column > .pdx-kanban-header::before {
+    content: "";
+    flex: 0 0 8px;
+    block-size: 16px;
+    margin-inline-end: calc(-1 * var(--pdx-space-2xs));
+    background: radial-gradient(circle, var(--pdx-color-muted) 1px, transparent 1.5px) center / 4px 5px;
+}
+
+.pdx-kanban[data-reorder] .pdx-kanban-title { margin-inline-end: auto; }
+
+/* The dragged column itself reserves the full slot, including its tallest card.
+   The original DOM stays mounted and the model changes only on a successful drop. */
+.pdx-kanban[data-reorder] > .pdx-kanban-column[data-dragging] {
+    outline: 2px dashed var(--pdx-kanban-drop-border, var(--pdx-color-primary));
+    outline-offset: -2px;
+    background: var(--pdx-kanban-drop-bg, var(--pdx-color-primary-soft));
+    pointer-events: none;
+}
+.pdx-kanban-column[data-dragging] > .pdx-kanban-list,
+.pdx-kanban-column[data-dragging] > .pdx-kanban-empty {
+    opacity: 0.18;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .pdx-kanban[data-reorder]:has(> [data-dragging]) > .pdx-kanban-column:not([data-dragging]) {
+        transition: translate var(--pdx-duration-fast) var(--pdx-ease, ease);
+    }
+}
+
+/* The floating preview is attached to body, outside the board's scroller. */
+.pdx-kanban-header.pdx-kanban-preview {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: calc(var(--pdx-z-modal) + 1);
+    pointer-events: none;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--pdx-space-xs);
+    padding: var(--pdx-space-sm);
+    border: 1px solid var(--pdx-color-border);
+    border-block-start: 3px solid var(--pdx-color-primary);
+    border-radius: var(--pdx-radius-md);
+    background: var(--pdx-color-raised);
+    color: var(--pdx-color-text);
+    box-shadow: var(--pdx-shadow-lg);
+    font-size: var(--pdx-text-sm);
+    overflow: hidden;
+    max-inline-size: calc(100vw - 16px);
+    max-block-size: 55dvh;
+}
+.pdx-kanban-preview-title {
+    font-weight: 600;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.pdx-kanban-preview-count {
+    font-size: var(--pdx-text-xs);
+    font-variant-numeric: tabular-nums;
+    background: var(--pdx-color-primary-soft);
+    color: var(--pdx-color-primary-ink);
+    border-radius: var(--pdx-radius-sm);
+    padding: var(--pdx-space-2xs) var(--pdx-space-xs);
+}
+.pdx-kanban-preview-card,
+.pdx-kanban-preview-empty {
+    grid-column: 1 / -1;
+    overflow-wrap: anywhere;
+}
+.pdx-kanban-preview-card {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    padding: var(--pdx-space-xs);
+    background: var(--pdx-color-inset);
+    border-radius: var(--pdx-radius-sm);
+}
+.pdx-kanban-preview-empty { color: var(--pdx-color-muted); }

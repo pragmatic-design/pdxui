@@ -1,0 +1,20 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">One basket, two views</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Add a reading lamp. The badge counts units and the summary calculates the price from the same store. Resetting the basket updates both without a second event handler.</p>
+    <div class="demo-row">
+      <pdx-button size="sm" @click="add()">Add lamp</pdx-button>
+      <pdx-badge :value="'Basket · ' + basket.units" />
+      <output aria-live="polite">{{ basket.units }} × €45 = €{{ basket.units * 45 }}</output>
+      <pdx-button variant="outline" size="sm" :disabled="!basket.units" @click="empty()">Empty basket</pdx-button>
+    </div>
+  </section>
+</template>
+
+<script>
+import { store } from '@pdxui/core';
+
+const basket = store({ units: 0 });
+function add() { basket.units++; }
+function empty() { basket.units = 0; }
+</script>

@@ -129,9 +129,14 @@ let shown = $signal('(555) 123-4567');
 ```html
 <div class="demo-stack">
   <pdx-form-field label="License Plate (AA-###-AA)">
-    <pdx-masked-input mask="AA-###-AA"></pdx-masked-input>
+    <pdx-masked-input mask="AA-###-AA" ::value="plate"></pdx-masked-input>
   </pdx-form-field>
+  <output>{{ plate.length === 7 ? 'Ready to register ' + plate : 'Characters remaining: ' + (7 - plate.length) }}</output>
 </div>
+```
+
+```js
+let plate = $signal('');
 ```
 
 **Masked Input** — Auto-formats as you type. Built-in presets (phone, card, date) or custom patterns. `#` = digit, `A` = letter, `*` = any.

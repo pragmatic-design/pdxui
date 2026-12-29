@@ -127,6 +127,26 @@ describe('pdx-rich-text — images through a file provider (#1712)', () => {
         expect(panel.querySelector('input[name="alt"]')!.getAttribute('aria-invalid')).toBe('true');
     });
 
+    it('cancelling Browse discards a late provider result even if the editor is still mounted', async () => {
+        let deliver!: (url: string) => void;
+        const result = new Promise<string>(resolve => { deliver = resolve; });
+        const base = createMemoryFileProvider({ entries: [{ path: '/cat.png', content: 'image', mime: 'image/png' }] });
+        const download = vi.fn<FileProvider['download']>(() => result);
+        const el = await mountEditor({ ...base, download });
+        const panel = await openTab(el, 'Browse');
+        fillAlt(panel, 'A cat');
+        const entry = await base.stat('/cat.png');
+        panel.querySelector('pdx-file-manager')!.dispatchEvent(new CustomEvent('pdx-pick', { detail: { entries: [entry] } }));
+        expect(download).toHaveBeenCalledOnce();
+        panel.querySelector<HTMLButtonElement>('.pdx-rt-popover-cancel')!.click();
+        expect(panel.isConnected).toBe(false);
+        expect(download.mock.calls[0]![1]?.signal?.aborted).toBe(true);
+        deliver('https://files.test/cat.png');
+        await result;
+        await new Promise<void>(resolve => queueMicrotask(resolve));
+        expect(images(el)).toHaveLength(0);
+    });
+
     it('Browse inserts the picked entry', async () => {
         const provider = createMemoryFileProvider({ entries: [{ path: '/images/' }, { path: '/images/cat.png', content: new Blob([PNG_BYTES], { type: 'image/png' }) }] });
         const el = await mountEditor(provider);

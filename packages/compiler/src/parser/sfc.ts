@@ -10,7 +10,7 @@
 //   <style scoped> ... </style>                     ← inline
 
 import { skipNonCode } from '../compiler/tokenizer';
-import { findOpenTag, isSpace } from '../text-scan';
+import { findOpenTag, isSpace, openTags } from '../text-scan';
 
 export interface SFCBlock {
     content: string;
@@ -86,8 +86,8 @@ function parseBlocks(source: string): SFCDescriptor {
     // Detect shadow attribute on <template shadow>
     const shadowMatch = source.match(/<template\b([^>]*)>/);
     const shadow = shadowMatch ? /\bshadow\b/.test(shadowMatch[1]) : false;
-    const styles = extractStyleBlocks(source, errors);
     const script = extractScriptBlock(source, errors);
+    const styles = extractStyleBlocks(source, script, errors);
     // One <script> and one <template> per file. The extractors take the first and stop, so a second
     // would be dropped in silence — a second <script> would compile to a module without it, and
     // when it holds only statements nothing would be reported at all. Reported like an unclosed block.
@@ -312,53 +312,28 @@ function extractScriptBlock(source: string, errors?: string[]): SFCScript | null
  * framework makes useful — a `scoped` block for the component and a plain one for the page-level CSS
  * it owns — and that file would compile half-styled.
  */
-function extractStyleBlocks(source: string, errors?: string[]): SFCStyle[] {
+function extractStyleBlocks(source: string, script: SFCScript | null, errors: string[]): SFCStyle[] {
     const blocks: SFCStyle[] = [];
     let from = 0;
-    for (;;) {
-        const block = extractStyleBlock(source.slice(from), errors, from);
-        if (!block) break;
-        blocks.push(block);
-        // Past the closing tag, not past the content: `</style>` is 8 characters and a self-closing
-        // block ends at its own `>`. Both are covered by taking the later of end and the open tag.
-        const next = Math.max(block.end, block.start) + 8;
-        if (next <= from) break;
-        from = next;
+    for (const tag of openTags(source, 'style')) {
+        // A script may generate a complete .pdx example. Its CSS belongs to that example.
+        if (tag.start < from || (script && tag.start >= script.start && tag.start < script.end)) continue;
+        const attrs = isSpace(tag.attrs[0]) ? tag.attrs : '';
+        const scoped = /\bscoped\b/.test(attrs);
+        const lang = extractLang(attrs) ?? 'css';
+        const src = extractSrc(attrs);
+        if (isSelfClosing(tag.text)) {
+            if (src) blocks.push({ content: '', scoped, lang, start: tag.start, end: tag.end, src });
+            continue;
+        }
+        // A CSS string can itself contain a closing style tag.
+        const end = findCloseTag(source, tag.end, '</style>', true);
+        if (end === -1) {
+            errors.push(`<style> block opened at line ${lineAt(source, tag.start)} is never closed (missing </style>).`);
+            break;
+        }
+        blocks.push({ content: source.slice(tag.end, end), scoped, lang, start: tag.end, end, src });
+        from = end + '</style>'.length;
     }
     return blocks;
-}
-
-function extractStyleBlock(source: string, errors?: string[], offset = 0): SFCStyle | null {
-    const openMatch = openBlockTag(source, 'style');
-    if (!openMatch) return null;
-
-    const attrs = openMatch.attrs;
-    const scoped = /\bscoped\b/.test(attrs);
-    const lang = extractLang(attrs) ?? 'css';
-    const src = extractSrc(attrs);
-
-    // Self-closing: <style scoped src="./counter.css" />
-    if (isSelfClosing(openMatch.text)) {
-        if (src) return { content: '', scoped, lang, start: offset + openMatch.index, end: offset + openMatch.index + openMatch.text.length, src };
-        return null; // self-closing <style /> with no src carries no CSS
-    }
-
-    const contentStart = openMatch.index + openMatch.text.length;
-    // CSS can contain </style> in strings too (e.g. content: '</style>')
-    const closeIndex = findCloseTag(source, contentStart, '</style>', true);
-    if (closeIndex === -1) {
-        errors?.push(`<style> block opened at line ${lineAt(source, openMatch.index)} is never closed (missing </style>).`);
-        return null;
-    }
-
-    return {
-        content: source.slice(contentStart, closeIndex),
-        scoped,
-        lang,
-        // Offsets are into the WHOLE file, not into the slice this block was found in: the source
-        // map and the `src=` resolution both read them against the original source.
-        start: offset + contentStart,
-        end: offset + closeIndex,
-        src,
-    };
 }

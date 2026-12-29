@@ -83,6 +83,7 @@ pdx-navigation-menu-item {
     color: var(--pdx-color-text);
 }
 
+pdx-navigation-menu-item:has(> .pdx-navigation-menu-trigger[aria-expanded="false"]) > .pdx-navigation-menu-content,
 .pdx-navigation-menu-content[hidden] {
     display: none;
 }
@@ -104,6 +105,11 @@ pdx-navigation-menu-item {
         /* A mega panel is often wider than the bar it hangs from, which may be a few items in a header:
            the window bounds it, and the menu moves it back inside (pdx-navigation-menu's place()). */
         max-width: calc(100vw - 2 * var(--pdx-space-md));
+    }
+
+    pdx-navigation-menu:state(full) > .pdx-navigation-menu-nav > .pdx-navigation-menu-list > pdx-navigation-menu-item > .pdx-navigation-menu-content {
+        width: 100%;
+        max-width: 100%;
     }
 
     .pdx-navigation-menu-viewport {
@@ -168,6 +174,24 @@ pdx-navigation-menu-item {
 
     .pdx-navigation-menu-content {
         padding: var(--pdx-space-xs) var(--pdx-space-sm) var(--pdx-space-sm);
+    }
+}
+
+/* Keep the headings and their links in flow when no disclosure can run. */
+@media (scripting: none) {
+    .pdx-navigation-menu-list, pdx-navigation-menu-item { display: block; }
+    .pdx-navigation-menu-trigger,
+    .pdx-navigation-menu-indicator,
+    .pdx-navigation-menu-viewport { display: none; }
+    pdx-navigation-menu-item:has(> .pdx-navigation-menu-trigger)::before {
+        content: attr(label);
+        font-weight: 600;
+    }
+    pdx-navigation-menu-item:has(> .pdx-navigation-menu-trigger[aria-expanded]) > .pdx-navigation-menu-content {
+        display: block;
+        position: static;
+        width: auto;
+        max-width: 100%;
     }
 }
 

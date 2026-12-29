@@ -1,0 +1,32 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Send edit instructions</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Export a small JSON edit list for an editing queue. This local adapter records a media ID and the selected times. To deliver a new movie, supply an encoder or a server adapter that returns a video Blob.</p>
+    <pdx-video-editor src="/demo-images/orbit.webm" poster="/demo-images/orbit.webp" label="Editing queue"
+      :exporter="instructions" @pdx-clip-export="download($event.detail.blob)"></pdx-video-editor>
+    <output>{{ note }}</output>
+  </section>
+</template>
+
+<script>
+import { saveBlob } from '@pdxui/core';
+import type { VideoExporter } from '@pdxui/ui/video-editor';
+let note = $signal('');
+const instructions: VideoExporter = async ({ start, end }, signal) => {
+  signal.throwIfAborted();
+  const data = { version: 1, asset: 'orbits', start, end, unit: 'seconds' };
+  return new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+};
+function download(blob: Blob) {
+  saveBlob(blob, 'orbits.edit.json');
+  note = 'Edit instructions prepared · ' + blob.size + ' bytes';
+}
+</script>
+
+<style scoped>
+section { margin-block-end: var(--pdx-space-3xl); }
+p { margin-block: var(--pdx-space-sm) var(--pdx-space-md); }
+pdx-video-editor { max-inline-size: 46rem; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-sm); margin-block: var(--pdx-space-md); }
+output { display: block; font-size: var(--pdx-text-sm); margin-block: var(--pdx-space-sm); font-variant-numeric: tabular-nums; }
+</style>

@@ -1,14 +1,21 @@
 // Shared context passed to all grid sub-modules.
 // Avoids circular deps — each module imports only this interface.
 
-import type { DataGrid, ResolvedColumn } from '@pdxui/core';
+import type { FilterConditionState } from '../shared/filter-popover';
+import type { DataGrid, ResolvedColumn, CompositeFilter, FilterDescriptor } from '@pdxui/core';
 import type { Form } from '@pdxui/core';
 import type { EditCellState } from './grid-edit';
 import type { GridTree } from './grid-tree';
 import type { GridRange } from './grid-range';
+import type { GridPdfExport } from '../shared/pdf-engine';
 
 /** A column of the grid: the grid itself does not know the app's row type. */
 export type AnyColumn = ResolvedColumn<Record<string, unknown>>;
+
+/** Navigation and the virtual body share a window for keyboard jumps while it is mounted. */
+export type WindowedGrid = GridContext & {
+    revealRow?: (where: 'Home' | 'End' | 'parent', id?: unknown) => void;
+};
 
 /**
  * What each event the sub-modules emit carries. pdx-data-grid.pdx declares each with `@event` and
@@ -31,6 +38,7 @@ export interface GridEventDetails {
     'pdx-selection-change': { selected: unknown[]; count: number };
     'pdx-grid-export': { rows: number; columns: number; format: string };
     'pdx-copy': { rows: number; columns: number };
+    'pdx-copy-error': { error: unknown };
     'pdx-range-change': { start: { rowId: unknown; field: string }; end: { rowId: unknown; field: string } };
     'pdx-pinned-edit': { place: 'top' | 'bottom'; index: number; row: Record<string, unknown>; field: string; value: unknown; oldValue: unknown };
 }
@@ -49,6 +57,10 @@ export interface GridInternalDetails {
 export type GridEmits = GridEventDetails & GridInternalDetails;
 
 export interface GridContext {
+    getPdfExport?: () => GridPdfExport | null;
+    exports?: Set<AbortController>;
+    /** Hold the preceding edges or a pair of adjacent widths during a drag. */
+    previewWidths?: (widths: Map<string, number> | null) => void;
     /** useDataGrid composable (null before first build). */
     grid: DataGrid<Record<string, unknown>> | null;
     /**
@@ -94,6 +106,7 @@ export interface GridContext {
     /** The row a multi-selection click last toggled: where a shift-click's range starts. */
     lastClickedId: unknown;
     /** This instance's header element (avoids document.querySelector picking the wrong grid). */
+    fitResize?: () => boolean;
     getHeaderEl?: () => HTMLElement | null;
     /** This instance's body element (avoids document.querySelector picking the wrong grid). */
     getBodyEl?: () => HTMLElement | null;
@@ -120,9 +133,11 @@ export interface GridContext {
     /** Callback to force full grid re-render (used by column menu, etc). */
     forceUpdate: () => void;
     /** Per-grid popover filter state (operator + value per column). */
-    popoverFilters: Record<string, { op1: string; val1: string; logic: 'and' | 'or'; op2: string; val2: string }>;
+    popoverFilters: Record<string, { state: FilterConditionState; filter: FilterDescriptor | CompositeFilter }>;
     /** Per-grid inline filter values. */
     inlineFilterValues: Record<string, unknown>;
+    filterTimer?: ReturnType<typeof setTimeout>;
+    filterSearches?: (() => void)[];
     /** Per-grid inline filter operators (selected by user in filter row dropdown). */
     inlineFilterOps: Record<string, string>;
     /** Whether row detail expansion is enabled. */
@@ -164,6 +179,7 @@ export interface GridContext {
     isCellSelection: () => boolean;
     /** The selected rectangle of cells: an anchor and a focus; null when there is none (#1672). */
     range: GridRange | null;
+    endRange?: () => void;
     /** The rows the body draws, in order: a tree's visible rows, else the source's. */
     bodyRows: () => Record<string, unknown>[];
 }
@@ -180,6 +196,11 @@ export const NAV_SKIP = 'data-dg-nav-skip';
 // column chooser.
 /** Whether the column offers a filter (header funnel, filter row, toolbar "add filter"). */
 export const canFilter = (col: AnyColumn): boolean => col.def.filterable !== false && !col.def.command;
+/** Whether a cell of the column takes an editor: not read-only, not row actions, not computed. */
+export function isEditableColumn(col: AnyColumn): boolean {
+    return col.def.editable !== false && !col.def.command && !col.def.compute;
+}
+
 /** Whether the column can be resized by its header handle. */
 export const canResize = (col: AnyColumn): boolean => col.def.resizable !== false && !col.def.command;
 /** Whether the column can be dragged to a new place. */
@@ -196,18 +217,54 @@ export function applyColAlign(el: HTMLElement, col: AnyColumn): void {
     if (col.type === 'number' || col.type === 'currency') el.classList.add('pdx-dg-td-numeric');
 }
 
-/** Apply consistent column sizing (flex or fixed width) + frozen positioning. */
+/** A group header and its cells share the same flex basis and constraints. */
+export function applyTrackSize(el: HTMLElement, flex: number, width: number, min: number, max = Infinity): void {
+    const style = el.style;
+    style.minWidth = min + 'px';
+    style.width = flex ? '' : width + 'px';
+    style.maxWidth = flex && max < 9999 ? max + 'px' : '';
+    style.flex = flex ? flex + ' 1 ' + width + 'px' : '';
+    if (!flex) style.flexShrink = '0';
+}
+
 export function applyColSize(el: HTMLElement, col: AnyColumn): void {
-    if (col.flex > 0) {
-        el.style.flex = `${col.flex} 1 ${col.width}px`;
-        el.style.minWidth = `${col.minWidth}px`;
-        el.style.maxWidth = col.maxWidth < 9999 ? `${col.maxWidth}px` : '';
-    } else {
-        el.style.width = `${col.width}px`;
-        el.style.minWidth = `${col.minWidth}px`;
-        el.style.flexShrink = '0';
-    }
+    applyTrackSize(el, col.flex, col.width, col.minWidth, col.maxWidth);
     // Frozen columns — sticky positioning
-    if (col.frozen === 'left') el.classList.add('pdx-dg-frozen-left');
-    else if (col.frozen === 'right') el.classList.add('pdx-dg-frozen-right');
+    if (col.frozen) {
+        el.classList.add('pdx-dg-frozen-' + col.frozen);
+        el.style[col.frozen] = 'var(--dg-pin-' + CSS.escape(col.field) + ', 0px)';
+    }
+}
+
+/** Body, pinned, summary and loading rows follow the very same tracks, including frozen offsets. */
+export function trackCell(col: AnyColumn, kind = 'pdx-dg-td', placeholder = false): HTMLElement {
+    const cell = document.createElement('div');
+    cell.className = kind;
+    if (!placeholder) cell.setAttribute('role', 'gridcell');
+    cell.setAttribute('data-field', col.field);
+    // In cards the header is out of view, so each value carries its label.
+    cell.setAttribute('data-label', col.header);
+    applyColAlign(cell, col);
+    applyColSize(cell, col);
+    return cell;
+}
+
+/** Reserve the space of the body's chevron and checkbox without duplicating any controls. */
+export function leadingCells(gc: GridContext, row: HTMLElement, kind = 'pdx-dg-td', placeholder = false) {
+    function append(name: string) {
+        const cell = document.createElement('div');
+        cell.className = kind + ' ' + name;
+        if (!placeholder) cell.setAttribute('role', 'gridcell');
+        row.appendChild(cell);
+    }
+    if (gc.isExpandable()) append('pdx-dg-expand-cell');
+    if (gc.getSelectionMode() !== 'none') append('pdx-dg-checkbox');
+}
+
+/** A grid box with its design class and role. Part names stay literal at the call site for the compiler. */
+export function gridBox(name: string, role?: string): HTMLDivElement {
+    const box = document.createElement('div');
+    box.className = 'pdx-dg-' + name;
+    if (role) box.setAttribute('role', role);
+    return box;
 }

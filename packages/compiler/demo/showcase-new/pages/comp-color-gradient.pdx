@@ -1,0 +1,14 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Color Gradient</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">Design a background with precise stops, transparency and direction. Save one CSS value with your form and reuse it across your site.</p>
+    <app-demo-comp-color-gradient-basic class="demo-section"></app-demo-comp-color-gradient-basic>
+    <app-demo-comp-color-gradient-band class="demo-section"></app-demo-comp-color-gradient-band>
+    <app-demo-comp-color-gradient-cover class="demo-section"></app-demo-comp-color-gradient-cover>
+  </div>
+</template>
+
+<script>
+@page '/components/color-gradient';
+@title 'Color Gradient — PDX Components';
+</script>

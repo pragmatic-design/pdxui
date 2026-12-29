@@ -38,10 +38,23 @@ export interface UploaderCallbacks {
  */
 export function sendThrough(uploader: FileUploader, file: File, relativePath: string, on: UploaderCallbacks): RunningUpload {
     const controller = new AbortController();
-    const live = () => !controller.signal.aborted;
-    uploader(file, { relativePath, onProgress: (percent) => { if (live()) on.progress(percent); }, signal: controller.signal }).then(
-        (response) => { if (live()) on.done(response); },
-        (error: unknown) => { if (live()) on.failed(error instanceof Error && error.message ? error.message : null); },
+    const { signal } = controller;
+    let settled = false;
+    const onProgress = (percent: number) => {
+        if (!settled && !signal.aborted) on.progress(percent);
+    };
+    // Register the abort handle before user code can emit progress or throw.
+    void Promise.resolve().then(() => {
+        if (!signal.aborted) return uploader(file, { relativePath, onProgress, signal });
+    }).then(
+        response => {
+            settled = true;
+            if (!signal.aborted) on.done(response);
+        },
+        (error: unknown) => {
+            settled = true;
+            if (!signal.aborted) on.failed(error instanceof Error && error.message ? error.message : null);
+        },
     );
     return { abort: () => controller.abort() };
 }

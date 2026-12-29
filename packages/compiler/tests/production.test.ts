@@ -124,7 +124,7 @@ let x = $signal(0);
 </script>`;
         const { code, warnings } = compile(source, 'loop-getter.pdx', [], undefined, { production: true });
         expect(warnings.filter(w => w.severity === 'error')).toEqual([]);
-        expect(code).toMatch(/"disabled", "disabled", \(\)=>__li\d+_disabled\(\)/);
+        expect(code).toMatch(/"disabled", "disabled", __li\d+_disabled\)/);
     });
 
     it('production strips signal debug names', () => {
@@ -516,7 +516,7 @@ let loading = $signal(false);
 </script>`;
         const { code } = compile(source, 'inline-prop.pdx', [], undefined, { production: true });
         expect(builds(code, 'button')).toBe(true);
-        expect(code).toContain('bindNativeProperty(__el0, "disabled", "disabled", ()=>ctx.loading())');
+        expect(code).toContain('bindNativeProperty(__el0, "disabled", "disabled", ctx.loading)');
     });
 
     it('generates addEventListener for @event', () => {
@@ -556,7 +556,7 @@ let count = $signal(0);
         // turns into an empty text node (#369).
         expect(markup(code).join('')).toContain('<span><!----></span>');
         // core's bindInterpolation follows the signal, as the template path's interpolation does (#100).
-        expect(code).toContain('bindInterpolation(__t1,()=>ctx.count())');
+        expect(code).toContain('bindInterpolation(__t1,ctx.count)');
     });
 
     it('handles @if with when() helper', () => {
@@ -731,8 +731,8 @@ let last = $signal('Doe');
         const { code } = compile(source, 'inline-multi-interp.pdx', [], undefined, { production: true });
         // Two text nodes, each reading its own signal, in the block's one effect (#1275): both are text
         // (a $signal of a string), so both are bindText in the block's group, which bindGroup runs.
-        expect(code).toMatch(/bindText\(__t\d+,\(\)=>ctx\.first\(\),__g\)/);
-        expect(code).toMatch(/bindText\(__t\d+,\(\)=>ctx\.last\(\),__g\)/);
+        expect(code).toMatch(/bindText\(__t\d+,ctx\.first,__g\)/);
+        expect(code).toMatch(/bindText\(__t\d+,ctx\.last,__g\)/);
         expect((code.match(/bindGroup\(/g) || []).length).toBe(1);
         expect(code).not.toContain('bindInterpolation(');
     });

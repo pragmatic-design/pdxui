@@ -1,0 +1,1348 @@
+{
+  "pdx-switch": {
+    "members": [
+      {
+        "add": 11,
+        "value": {
+          "kind": "method",
+          "name": "click",
+          "parameters": [],
+          "description": "Toggle checked through the native input unless disabled or loading."
+        }
+      },
+      {
+        "replace": 12,
+        "name": "focus",
+        "value": {
+          "kind": "method",
+          "name": "focus",
+          "parameters": [
+            {
+              "name": "options",
+              "type": {
+                "text": "FocusOptions"
+              },
+              "optional": true
+            }
+          ],
+          "description": "Move keyboard focus to the native input."
+        }
+      },
+      {
+        "replace": 13,
+        "name": "blur",
+        "value": {
+          "kind": "method",
+          "name": "blur",
+          "parameters": [],
+          "description": "Release focus from the native input."
+        }
+      }
+    ],
+    "cssProperties": [
+      {
+        "add": 0,
+        "value": {
+          "name": "--pdx-switch-radius",
+          "description": "Radius of the track and thumb. Unset follows the theme."
+        }
+      }
+    ]
+  },
+  "pdx-auto-form": {
+    "members": [
+      {
+        "replace": 2,
+        "name": "source",
+        "value": {
+          "kind": "field",
+          "name": "source",
+          "description": "DataSource for auto-load/save.",
+          "type": {
+            "text": "import('@pdxui/core').DataSource<T> | null"
+          },
+          "default": "null"
+        }
+      },
+      {
+        "add": 3,
+        "value": {
+          "kind": "field",
+          "name": "loadingMode",
+          "description": "With a record ID, mask the actual fields on first read and keep them usable during refresh.",
+          "type": {
+            "text": "'none' | 'skeleton'"
+          },
+          "default": "'none'",
+          "attribute": "loadingmode"
+        }
+      }
+    ],
+    "attributes": [
+      {
+        "add": 0,
+        "value": {
+          "name": "loadingmode",
+          "fieldName": "loadingMode",
+          "description": "With a record ID, mask the actual fields on first read and keep them usable during refresh.",
+          "type": {
+            "text": "'none' | 'skeleton'"
+          },
+          "default": "'none'"
+        }
+      }
+    ],
+    "generics": [
+      {
+        "add": 0,
+        "value": "T"
+      }
+    ]
+  },
+  "pdx-button": {
+    "members": [
+      {
+        "add": 11,
+        "value": {
+          "kind": "method",
+          "name": "click",
+          "parameters": [],
+          "description": "Activate the native button once, including its action and submit or reset behavior. Disabled and loading buttons ignore clicks."
+        }
+      },
+      {
+        "add": 12,
+        "value": {
+          "kind": "method",
+          "name": "focus",
+          "parameters": [
+            {
+              "name": "options",
+              "type": {
+                "text": "FocusOptions"
+              },
+              "optional": true
+            }
+          ],
+          "description": "Move keyboard focus to the native button."
+        }
+      },
+      {
+        "add": 13,
+        "value": {
+          "kind": "method",
+          "name": "blur",
+          "parameters": [],
+          "description": "Release focus from the native button."
+        }
+      }
+    ]
+  },
+  "pdx-chart": {
+    "members": [
+      {
+        "replace": 0,
+        "name": "type",
+        "value": {
+          "kind": "field",
+          "name": "type",
+          "description": "Chart type: line, bar, histogram, pareto, area, pie, doughnut, scatter, gauge, radar, candlestick, heatmap, funnel, sankey, bullet, treemap",
+          "type": {
+            "text": "string"
+          },
+          "default": "'line'",
+          "attribute": "type"
+        }
+      },
+      {
+        "replace": 1,
+        "name": "data",
+        "value": {
+          "kind": "field",
+          "name": "data",
+          "description": "Rows to plot. For histogram and pareto, pass the bins or ranked rows from the matching core function.",
+          "type": {
+            "text": "unknown[]"
+          },
+          "default": "[]"
+        }
+      },
+      {
+        "replace": 28,
+        "name": "valueField",
+        "value": {
+          "kind": "field",
+          "name": "valueField",
+          "description": "Heatmap reading, Sankey link or treemap leaf. A heatmap infers a numeric field when omitted.",
+          "type": {
+            "text": "string"
+          },
+          "default": "''",
+          "attribute": "valuefield"
+        }
+      },
+      {
+        "replace": 34,
+        "name": "source",
+        "value": {
+          "kind": "field",
+          "name": "source",
+          "description": "A DataSource, an array, or a subscribed row provider. Takes precedence over data.",
+          "type": {
+            "text": "RowSource | unknown[] | null"
+          },
+          "default": "null"
+        }
+      },
+      {
+        "replace": 35,
+        "name": "selectable",
+        "value": {
+          "kind": "field",
+          "name": "selectable",
+          "description": "Whether a click — or Space on the point the keyboard is on — selects a mark: `single` replaces the\nselection, `multiple` adds to it, and a selected mark is deselected. Bars, slices, heatmap cells, funnel stages,\nsankey nodes, bullets and the points of a line, an area or a scatter.",
+          "type": {
+            "text": "'none' | 'single' | 'multiple'"
+          },
+          "default": "'none'",
+          "attribute": "selectable"
+        }
+      },
+      {
+        "add": 36,
+        "value": {
+          "kind": "field",
+          "name": "keyField",
+          "description": "Unique record field used to follow selected rows across sort and filter. Omit for positional selection.",
+          "type": {
+            "text": "string"
+          },
+          "default": "''",
+          "attribute": "keyfield"
+        }
+      },
+      {
+        "replace": 37,
+        "name": "selection",
+        "value": {
+          "kind": "field",
+          "name": "selection",
+          "description": "The selected marks, by series and record index. Heatmaps outline cells to preserve their colours. Other plots dim unselected marks.",
+          "type": {
+            "text": "{ series: string; index: number }[]"
+          },
+          "default": "[]"
+        }
+      }
+    ],
+    "events": [
+      {
+        "add": 2,
+        "value": {
+          "name": "pdx-point-hover",
+          "type": {
+            "text": "CustomEvent"
+          },
+          "description": "Pointer entered another mark, or left the marks (null). At most once per animation frame on move.",
+          "detail": "{ series: string; index: number; value: unknown; datum: unknown } | null"
+        }
+      },
+      {
+        "add": 3,
+        "value": {
+          "name": "pdx-point-focus",
+          "type": {
+            "text": "CustomEvent"
+          },
+          "description": "Keyboard reached another mark, or cleared focus (null).",
+          "detail": "{ series: string; index: number; value: unknown; datum: unknown } | null"
+        }
+      },
+      {
+        "add": 4,
+        "value": {
+          "name": "pdx-point-context",
+          "type": {
+            "text": "CustomEvent"
+          },
+          "description": "Context menu request on a point. Prevent the native menu when opening your own.",
+          "detail": "{ point: { series: string; index: number; value: unknown; datum: unknown }; x: number; y: number }"
+        }
+      },
+      {
+        "add": 5,
+        "value": {
+          "name": "before-selection",
+          "type": {
+            "text": "CustomEvent"
+          },
+          "description": "Proposed selection before a user toggle.",
+          "detail": "{ selection: { series: string; index: number }[] }"
+        }
+      },
+      {
+        "add": 6,
+        "value": {
+          "name": "before-legend",
+          "type": {
+            "text": "CustomEvent"
+          },
+          "description": "Proposed legend change before hiding or showing a series or a slice.",
+          "detail": "{ name: string; visible: boolean }"
+        }
+      },
+      {
+        "add": 7,
+        "value": {
+          "name": "before-drill",
+          "type": {
+            "text": "CustomEvent"
+          },
+          "description": "Proposed treemap path, including a return to the parent.",
+          "detail": "{ path: string[] }"
+        }
+      },
+      {
+        "add": 8,
+        "value": {
+          "name": "before-zoom",
+          "type": {
+            "text": "CustomEvent"
+          },
+          "description": "Proposed row interval after wheel zoom or pan. The end is exclusive.",
+          "detail": "{ start: number; end: number }"
+        }
+      },
+      {
+        "add": 9,
+        "value": {
+          "name": "pdx-range-change",
+          "type": {
+            "text": "CustomEvent"
+          },
+          "description": "Visible row interval accepted after a zoom or pan. The end is exclusive.",
+          "detail": "{ start: number; end: number }"
+        }
+      }
+    ],
+    "attributes": [
+      {
+        "replace": 0,
+        "name": "type",
+        "value": {
+          "name": "type",
+          "fieldName": "type",
+          "description": "Chart type: line, bar, histogram, pareto, area, pie, doughnut, scatter, gauge, radar, candlestick, heatmap, funnel, sankey, bullet, treemap",
+          "type": {
+            "text": "string"
+          },
+          "default": "'line'"
+        }
+      },
+      {
+        "replace": 27,
+        "name": "valuefield",
+        "value": {
+          "name": "valuefield",
+          "fieldName": "valueField",
+          "description": "Heatmap reading, Sankey link or treemap leaf. A heatmap infers a numeric field when omitted.",
+          "type": {
+            "text": "string"
+          },
+          "default": "''"
+        }
+      },
+      {
+        "replace": 33,
+        "name": "selectable",
+        "value": {
+          "name": "selectable",
+          "fieldName": "selectable",
+          "description": "Whether a click — or Space on the point the keyboard is on — selects a mark: `single` replaces the\nselection, `multiple` adds to it, and a selected mark is deselected. Bars, slices, heatmap cells, funnel stages,\nsankey nodes, bullets and the points of a line, an area or a scatter.",
+          "type": {
+            "text": "'none' | 'single' | 'multiple'"
+          },
+          "default": "'none'"
+        }
+      },
+      {
+        "add": 34,
+        "value": {
+          "name": "keyfield",
+          "fieldName": "keyField",
+          "description": "Unique record field used to follow selected rows across sort and filter. Omit for positional selection.",
+          "type": {
+            "text": "string"
+          },
+          "default": "''"
+        }
+      }
+    ]
+  },
+  "pdx-checkbox": {
+    "members": [
+      {
+        "add": 12,
+        "value": {
+          "kind": "method",
+          "name": "click",
+          "parameters": [],
+          "description": "Activate the native checkbox, including the tristate cycle, when enabled."
+        }
+      },
+      {
+        "add": 13,
+        "value": {
+          "kind": "method",
+          "name": "focus",
+          "parameters": [
+            {
+              "name": "options",
+              "type": {
+                "text": "FocusOptions"
+              },
+              "optional": true
+            }
+          ],
+          "description": "Move keyboard focus to the native input."
+        }
+      },
+      {
+        "add": 14,
+        "value": {
+          "kind": "method",
+          "name": "blur",
+          "parameters": [],
+          "description": "Release focus from the native input."
+        }
+      }
+    ]
+  },
+  "pdx-command": {
+    "shapes": [
+      {
+        "replace": 0,
+        "name": "CommandItem",
+        "value": {
+          "name": "CommandItem",
+          "fields": [
+            "id: string",
+            "label: string",
+            "group?: string",
+            "icon?: string",
+            "shortcut?: string",
+            "primaryKey?: string",
+            "action?: () => void",
+            "keywords?: string",
+            "disabled?: boolean"
+          ]
+        }
+      }
+    ]
+  },
+  "pdx-context-menu": {
+    "members": [
+      {
+        "replace": 0,
+        "name": "items",
+        "value": {
+          "kind": "field",
+          "name": "items",
+          "description": "Menu items or a resolver called with the invocation target. Return an empty array from the resolver to omit the menu.",
+          "type": {
+            "text": "T[] | ((target: Element) => T[])"
+          },
+          "default": "[]"
+        }
+      },
+      {
+        "add": 1,
+        "value": {
+          "kind": "field",
+          "name": "layout",
+          "description": "Pass radialMenu for a ring of 3–6 short actions. The usual list handles complex items and tight spaces.",
+          "type": {
+            "text": "typeof radialMenu | null"
+          },
+          "default": "null"
+        }
+      }
+    ]
+  },
+  "pdx-data-grid": {
+    "members": [
+      {
+        "add": 1,
+        "value": {
+          "kind": "field",
+          "name": "loadingMode",
+          "description": "Skeletons follow visible columns on first read. Refresh keeps the rows under a progress line.",
+          "type": {
+            "text": "'spinner' | 'skeleton'"
+          },
+          "default": "'spinner'",
+          "attribute": "loadingmode"
+        }
+      },
+      {
+        "add": 9,
+        "value": {
+          "kind": "field",
+          "name": "resizeMode",
+          "description": "Fit (default) exchanges space between neighbours. Use flex to redistribute across the other columns.",
+          "type": {
+            "text": "'flex' | 'fit'"
+          },
+          "default": "'fit'",
+          "attribute": "resizemode"
+        }
+      },
+      {
+        "add": 20,
+        "value": {
+          "kind": "field",
+          "name": "pdfExport",
+          "description": "Add PDF to Export. The adapter receives only visible, formatted values. Return a Blob to download or handle printing yourself.",
+          "type": {
+            "text": "GridPdfExport | null"
+          },
+          "default": "null"
+        }
+      },
+      {
+        "add": 77,
+        "value": {
+          "kind": "method",
+          "name": "exportPdf",
+          "parameters": [],
+          "description": "Export the selection or all matching rows through the configured PDF adapter."
+        }
+      }
+    ],
+    "events": [
+      {
+        "add": 17,
+        "value": {
+          "name": "pdx-copy-error",
+          "type": {
+            "text": "CustomEvent"
+          },
+          "description": "The grid could not read the selection or write it to the clipboard.",
+          "detail": "{ error: unknown }"
+        }
+      }
+    ],
+    "attributes": [
+      {
+        "add": 0,
+        "value": {
+          "name": "loadingmode",
+          "fieldName": "loadingMode",
+          "description": "Skeletons follow visible columns on first read. Refresh keeps the rows under a progress line.",
+          "type": {
+            "text": "'spinner' | 'skeleton'"
+          },
+          "default": "'spinner'"
+        }
+      },
+      {
+        "add": 6,
+        "value": {
+          "name": "resizemode",
+          "fieldName": "resizeMode",
+          "description": "Fit (default) exchanges space between neighbours. Use flex to redistribute across the other columns.",
+          "type": {
+            "text": "'flex' | 'fit'"
+          },
+          "default": "'fit'"
+        }
+      }
+    ],
+    "shapes": [
+      {
+        "replace": 0,
+        "name": "GridContext",
+        "value": {
+          "name": "GridContext",
+          "fields": [
+            "getPdfExport?: () => GridPdfExport | null",
+            "exports?: Set<AbortController>",
+            "previewWidths?: (widths: Map<string, number> | null) => void",
+            "grid: DataGrid<Record<string, unknown>> | null",
+            "customCell: (row: Record<string, unknown>, col: AnyColumn, value: unknown, index: number) => Node | null",
+            "customHeader: (col: AnyColumn) => Node | null",
+            "customDetail: (row: Record<string, unknown>, index: number, id: unknown) => Node | null",
+            "customEditCell: (row: Record<string, unknown>, col: AnyColumn, value: unknown) => Node | null",
+            "customFilter: (col: AnyColumn) => Node | null",
+            "customFilterPopover: (col: AnyColumn) => ((apply: () => void, clear: () => void) => Node | null) | null",
+            "customToolbar: (side: 'start' | 'end') => Node | null",
+            "customEmpty: () => Node | null",
+            "getSelectionMode: () => string",
+            "getRowClass: (row: Record<string, unknown>, index: number) => string",
+            "getIdField: () => string",
+            "selectedIds: Set<unknown>",
+            "lastClickedId: unknown",
+            "fitResize?: () => boolean",
+            "getHeaderEl?: () => HTMLElement | null",
+            "getBodyEl?: () => HTMLElement | null",
+            "emit: <K extends keyof GridEmits>(name: K, detail: GridEmits[K]) => void",
+            "hasFilterRow: () => boolean",
+            "hasToolbar: () => boolean",
+            "hasSearch: () => boolean",
+            "pageSizes: () => number[]",
+            "paginationLayout: () => string",
+            "pagerForced: () => boolean",
+            "filterMode: () => string",
+            "forceUpdate: () => void",
+            "popoverFilters: Record<string, { state: FilterConditionState; filter: FilterDescriptor | CompositeFilter }>",
+            "inlineFilterValues: Record<string, unknown>",
+            "filterTimer?: ReturnType<typeof setTimeout>",
+            "filterSearches?: (() => void)[]",
+            "inlineFilterOps: Record<string, string>",
+            "isExpandable: () => boolean",
+            "isRowReorder: () => boolean",
+            "expandedRows: Set<unknown>",
+            "collapsedGroups: Set<string>",
+            "editMode: () => string",
+            "editingCell: EditCellState | null",
+            "editingRowId: unknown | null",
+            "editForm: Form<Record<string, unknown>> | null",
+            "batchChanges: Map<unknown, Record<string, unknown>>",
+            "isPinnedEditable: () => boolean",
+            "pinnedRows: (place: 'top' | 'bottom') => Record<string, unknown>[] | null",
+            "getLabel?: () => string",
+            "nav: { key: string; index: number; col: number; pending?: boolean } | null",
+            "navFocused: boolean",
+            "afterRender?: () => void",
+            "tree: GridTree | null",
+            "isCopyable: () => boolean",
+            "isCellSelection: () => boolean",
+            "range: GridRange | null",
+            "endRange?: () => void",
+            "bodyRows: () => Record<string, unknown>[]"
+          ]
+        }
+      }
+    ],
+    "cssParts": [
+      {
+        "add": 5,
+        "value": {
+          "name": "divider",
+          "description": "The handle between resizable neighbours in fit mode."
+        }
+      }
+    ]
+  },
+  "pdx-file-upload": {
+    "members": [
+      {
+        "add": 2,
+        "value": {
+          "kind": "field",
+          "name": "showPreview",
+          "description": "Offer an inline preview before upload. The pane loads only on first use.",
+          "type": {
+            "text": "boolean"
+          },
+          "default": "false",
+          "attribute": "showpreview"
+        }
+      },
+      {
+        "add": 9,
+        "value": {
+          "kind": "field",
+          "name": "concurrency",
+          "description": "Maximum simultaneous file sends. Positive integer, defaults to three.",
+          "type": {
+            "text": "number"
+          },
+          "default": "3",
+          "attribute": "concurrency"
+        }
+      },
+      {
+        "add": 20,
+        "value": {
+          "kind": "method",
+          "name": "retryFile",
+          "parameters": [
+            {
+              "name": "index",
+              "type": {
+                "text": "number"
+              }
+            }
+          ],
+          "description": "Retry only the failed file at this index. Pending, running and successful files are untouched."
+        }
+      }
+    ],
+    "roles": [
+      {
+        "add": 4,
+        "value": "region"
+      }
+    ],
+    "attributes": [
+      {
+        "add": 2,
+        "value": {
+          "name": "showpreview",
+          "fieldName": "showPreview",
+          "description": "Offer an inline preview before upload. The pane loads only on first use.",
+          "type": {
+            "text": "boolean"
+          },
+          "default": "false"
+        }
+      },
+      {
+        "add": 9,
+        "value": {
+          "name": "concurrency",
+          "fieldName": "concurrency",
+          "description": "Maximum simultaneous file sends. Positive integer, defaults to three.",
+          "type": {
+            "text": "number"
+          },
+          "default": "3"
+        }
+      }
+    ],
+    "cssParts": [
+      {
+        "add": 4,
+        "value": {
+          "name": "previewToggle",
+          "description": "With show-preview, the button to inspect the local file."
+        }
+      },
+      {
+        "add": 5,
+        "value": {
+          "name": "preview",
+          "description": "The open attachment pane."
+        }
+      }
+    ]
+  },
+  "pdx-filter-builder": {
+    "events": [
+      {
+        "add": 2,
+        "value": {
+          "name": "pdx-load-error",
+          "type": {
+            "text": "CustomEvent"
+          },
+          "description": "A saved filter menu, editor or distinct value lookup failed to load.",
+          "detail": "{ error: unknown }"
+        }
+      }
+    ]
+  },
+  "pdx-form-section": {
+    "members": [
+      {
+        "replace": 2,
+        "name": "fields",
+        "value": {
+          "kind": "field",
+          "name": "fields",
+          "description": "Comma-separated field names or group paths checked by validateSection().",
+          "type": {
+            "text": "string"
+          },
+          "default": "''",
+          "attribute": "fields"
+        }
+      },
+      {
+        "replace": 3,
+        "name": "validate",
+        "value": {
+          "kind": "field",
+          "name": "validate",
+          "description": "'onLeave' checks when hidden. 'blocking' checks before leaving via canLeave(). 'onSubmit' waits for the form.",
+          "type": {
+            "text": "string"
+          },
+          "default": "'onSubmit'",
+          "attribute": "validate"
+        }
+      },
+      {
+        "add": 5,
+        "value": {
+          "kind": "method",
+          "name": "validateSection",
+          "parameters": [],
+          "description": "Validate this section without touching other fields or triggering blur saves."
+        }
+      },
+      {
+        "add": 6,
+        "value": {
+          "kind": "method",
+          "name": "canLeave",
+          "parameters": [],
+          "description": "Await before changing the parent's active step. Only blocking can veto a change."
+        }
+      }
+    ],
+    "attributes": [
+      {
+        "replace": 2,
+        "name": "fields",
+        "value": {
+          "name": "fields",
+          "fieldName": "fields",
+          "description": "Comma-separated field names or group paths checked by validateSection().",
+          "type": {
+            "text": "string"
+          },
+          "default": "''"
+        }
+      },
+      {
+        "replace": 3,
+        "name": "validate",
+        "value": {
+          "name": "validate",
+          "fieldName": "validate",
+          "description": "'onLeave' checks when hidden. 'blocking' checks before leaving via canLeave(). 'onSubmit' waits for the form.",
+          "type": {
+            "text": "string"
+          },
+          "default": "'onSubmit'"
+        }
+      }
+    ]
+  },
+  "pdx-form": {
+    "members": [
+      {
+        "add": 0,
+        "value": {
+          "kind": "field",
+          "name": "summary",
+          "description": "Set a heading to show a navigable error summary above the fields. Empty by default.",
+          "type": {
+            "text": "string"
+          },
+          "default": "''",
+          "attribute": "summary"
+        }
+      },
+      {
+        "replace": 4,
+        "name": "scrollToError",
+        "value": {
+          "kind": "field",
+          "name": "scrollToError",
+          "description": "Focus the summary, or the first invalid field without a summary, on a refused submit.",
+          "type": {
+            "text": "boolean"
+          },
+          "default": "true",
+          "attribute": "scrolltoerror"
+        }
+      },
+      {
+        "replace": 7,
+        "name": "source",
+        "value": {
+          "kind": "field",
+          "name": "source",
+          "description": "DataSource for auto-load/save. When set, submit saves via DS, the same way as `save`.",
+          "type": {
+            "text": "import('@pdxui/core').DataSource<T> | null"
+          },
+          "default": "null"
+        }
+      },
+      {
+        "add": 8,
+        "value": {
+          "kind": "field",
+          "name": "loadingMode",
+          "description": "With a record ID, mask the actual fields on first read and keep them usable during refresh.",
+          "type": {
+            "text": "'none' | 'skeleton'"
+          },
+          "default": "'none'",
+          "attribute": "loadingmode"
+        }
+      }
+    ],
+    "events": [
+      {
+        "add": 2,
+        "value": {
+          "name": "pdx-reveal",
+          "type": {
+            "text": "CustomEvent"
+          },
+          "description": "The selected field could not be focused. Mount or reveal it and use focusFormField.",
+          "detail": "{ path: string }"
+        }
+      }
+    ],
+    "attributes": [
+      {
+        "add": 0,
+        "value": {
+          "name": "summary",
+          "fieldName": "summary",
+          "description": "Set a heading to show a navigable error summary above the fields. Empty by default.",
+          "type": {
+            "text": "string"
+          },
+          "default": "''"
+        }
+      },
+      {
+        "replace": 3,
+        "name": "scrolltoerror",
+        "value": {
+          "name": "scrolltoerror",
+          "fieldName": "scrollToError",
+          "description": "Focus the summary, or the first invalid field without a summary, on a refused submit.",
+          "type": {
+            "text": "boolean"
+          },
+          "default": "true"
+        }
+      },
+      {
+        "add": 5,
+        "value": {
+          "name": "loadingmode",
+          "fieldName": "loadingMode",
+          "description": "With a record ID, mask the actual fields on first read and keep them usable during refresh.",
+          "type": {
+            "text": "'none' | 'skeleton'"
+          },
+          "default": "'none'"
+        }
+      }
+    ],
+    "slots": [
+      {
+        "add": 0,
+        "value": {
+          "name": "issueContent",
+          "description": "Content of an error button, for example a row label and the validation message.",
+          "signature": "(path: string, message: string)"
+        }
+      }
+    ],
+    "cssParts": [
+      {
+        "add": 1,
+        "value": {
+          "name": "summary",
+          "description": "The optional list of field errors above the controls."
+        }
+      }
+    ],
+    "generics": [
+      {
+        "add": 0,
+        "value": "T"
+      }
+    ]
+  },
+  "pdx-json-editor": {
+    "members": [
+      {
+        "add": 0,
+        "value": {
+          "kind": "field",
+          "name": "mode",
+          "description": "Source mode keeps an invalid draft local until it parses and matches the root kind.",
+          "type": {
+            "text": "'form' | 'source'"
+          },
+          "default": "'form'",
+          "attribute": "mode"
+        }
+      }
+    ],
+    "roles": [
+      {
+        "add": 2,
+        "value": "status"
+      }
+    ],
+    "attributes": [
+      {
+        "add": 0,
+        "value": {
+          "name": "mode",
+          "fieldName": "mode",
+          "description": "Source mode keeps an invalid draft local until it parses and matches the root kind.",
+          "type": {
+            "text": "'form' | 'source'"
+          },
+          "default": "'form'"
+        }
+      }
+    ]
+  },
+  "pdx-otp-input": {
+    "cssProperties": [
+      {
+        "add": 0,
+        "value": {
+          "name": "--pdx-otp-radius",
+          "description": "Cell radius. Use 50% for circles or 0 for square cells."
+        }
+      }
+    ]
+  },
+  "pdx-radio": {
+    "members": [
+      {
+        "add": 9,
+        "value": {
+          "kind": "method",
+          "name": "click",
+          "parameters": [],
+          "description": "Select this option through the native radio group when enabled."
+        }
+      },
+      {
+        "add": 10,
+        "value": {
+          "kind": "method",
+          "name": "focus",
+          "parameters": [
+            {
+              "name": "options",
+              "type": {
+                "text": "FocusOptions"
+              },
+              "optional": true
+            }
+          ],
+          "description": "Move keyboard focus to the native input."
+        }
+      },
+      {
+        "add": 11,
+        "value": {
+          "kind": "method",
+          "name": "blur",
+          "parameters": [],
+          "description": "Release focus from the native input."
+        }
+      }
+    ]
+  },
+  "pdx-select": {
+    "members": [
+      {
+        "add": 2,
+        "value": {
+          "kind": "field",
+          "name": "lookup",
+          "description": "Single-record directory. Set value-field to the provider key and bind value to the saved ID.",
+          "type": {
+            "text": "import('@pdxui/core').LookupSource<T, string | number> | null"
+          },
+          "default": "null"
+        }
+      }
+    ],
+    "cssProperties": [
+      {
+        "add": 0,
+        "value": {
+          "name": "--pdx-select-option-height",
+          "description": "Minimum option height, fixed for virtual lists. Touch targets keep their theme minimum."
+        }
+      }
+    ]
+  },
+  "pdx-slider": {
+    "members": [
+      {
+        "add": 8,
+        "value": {
+          "kind": "field",
+          "name": "valueText",
+          "description": "Format each thumb's label and accessible value, keeping the numeric model unchanged.",
+          "type": {
+            "text": "((value: number) => string) | null"
+          },
+          "default": "null"
+        }
+      }
+    ]
+  },
+  "pdx-tabs": {
+    "members": [
+      {
+        "add": 1,
+        "value": {
+          "kind": "field",
+          "name": "stretch",
+          "description": "Expand the horizontal strip while keeping the natural width of each tab. Full takes precedence.",
+          "type": {
+            "text": "boolean"
+          },
+          "default": "false",
+          "attribute": "stretch"
+        }
+      }
+    ],
+    "attributes": [
+      {
+        "add": 1,
+        "value": {
+          "name": "stretch",
+          "fieldName": "stretch",
+          "description": "Expand the horizontal strip while keeping the natural width of each tab. Full takes precedence.",
+          "type": {
+            "text": "boolean"
+          },
+          "default": "false"
+        }
+      }
+    ],
+    "cssProperties": [
+      {
+        "replace": 0,
+        "name": "--pdx-tab-radius",
+        "value": {
+          "name": "--pdx-tab-radius",
+          "description": "Corner radius of line tabs, bordered or card frames, pills and segmented groups. Set 0px for square corners."
+        }
+      }
+    ],
+    "cssStates": [
+      {
+        "add": 5,
+        "value": {
+          "name": "stretch",
+          "description": "The strip fills its row with natural-sized tabs."
+        }
+      }
+    ]
+  },
+  "pdx-textarea": {
+    "members": [
+      {
+        "replace": 7,
+        "name": "maxlength",
+        "value": {
+          "kind": "field",
+          "name": "maxlength",
+          "description": "Native input limit in UTF-16 code units. A value set by code can exceed it.",
+          "type": {
+            "text": "number"
+          },
+          "default": "0",
+          "attribute": "maxlength"
+        }
+      },
+      {
+        "replace": 8,
+        "name": "showCount",
+        "value": {
+          "kind": "field",
+          "name": "showCount",
+          "description": "Shows the UTF-16 length used by maxlength. An emoji can take two or more units.",
+          "type": {
+            "text": "boolean"
+          },
+          "default": "false",
+          "attribute": "showcount"
+        }
+      },
+      {
+        "replace": 9,
+        "name": "wordCount",
+        "value": {
+          "kind": "field",
+          "name": "wordCount",
+          "description": "Counts groups of non-whitespace characters. Can be combined with showCount.",
+          "type": {
+            "text": "boolean"
+          },
+          "default": "false",
+          "attribute": "wordcount"
+        }
+      },
+      {
+        "add": 10,
+        "value": {
+          "kind": "field",
+          "name": "countInside",
+          "description": "Place active counters inside the frame, below the text and the resize handle.",
+          "type": {
+            "text": "boolean"
+          },
+          "default": "false",
+          "attribute": "countinside"
+        }
+      },
+      {
+        "replace": 11,
+        "name": "resize",
+        "value": {
+          "kind": "field",
+          "name": "resize",
+          "description": "Native CSS resize mode. Setting minRows or maxRows enables automatic height and disables manual resizing.",
+          "type": {
+            "text": "string"
+          },
+          "default": "'vertical'",
+          "attribute": "resize"
+        }
+      }
+    ],
+    "attributes": [
+      {
+        "replace": 7,
+        "name": "maxlength",
+        "value": {
+          "name": "maxlength",
+          "fieldName": "maxlength",
+          "description": "Native input limit in UTF-16 code units. A value set by code can exceed it.",
+          "type": {
+            "text": "number"
+          },
+          "default": "0"
+        }
+      },
+      {
+        "replace": 8,
+        "name": "showcount",
+        "value": {
+          "name": "showcount",
+          "fieldName": "showCount",
+          "description": "Shows the UTF-16 length used by maxlength. An emoji can take two or more units.",
+          "type": {
+            "text": "boolean"
+          },
+          "default": "false"
+        }
+      },
+      {
+        "replace": 9,
+        "name": "wordcount",
+        "value": {
+          "name": "wordcount",
+          "fieldName": "wordCount",
+          "description": "Counts groups of non-whitespace characters. Can be combined with showCount.",
+          "type": {
+            "text": "boolean"
+          },
+          "default": "false"
+        }
+      },
+      {
+        "add": 10,
+        "value": {
+          "name": "countinside",
+          "fieldName": "countInside",
+          "description": "Place active counters inside the frame, below the text and the resize handle.",
+          "type": {
+            "text": "boolean"
+          },
+          "default": "false"
+        }
+      },
+      {
+        "replace": 11,
+        "name": "resize",
+        "value": {
+          "name": "resize",
+          "fieldName": "resize",
+          "description": "Native CSS resize mode. Setting minRows or maxRows enables automatic height and disables manual resizing.",
+          "type": {
+            "text": "string"
+          },
+          "default": "'vertical'"
+        }
+      }
+    ],
+    "cssParts": [
+      {
+        "replace": 2,
+        "name": "footer",
+        "value": {
+          "name": "footer",
+          "description": "The row below the text that holds the counts, with `show-count` or `word-count`."
+        }
+      }
+    ]
+  },
+  "pdx-time-picker": {
+    "members": [
+      {
+        "add": 10,
+        "value": {
+          "kind": "field",
+          "name": "dial",
+          "description": "Pass the analogDial helper to select hours and minutes on a clock face. Ignored when inline.",
+          "type": {
+            "text": "typeof analogDial | null"
+          },
+          "default": "null"
+        }
+      }
+    ],
+    "roles": [
+      {
+        "add": 0,
+        "value": "dialog"
+      }
+    ]
+  },
+  "pdx-toggle": {
+    "members": [
+      {
+        "add": 7,
+        "value": {
+          "kind": "method",
+          "name": "click",
+          "parameters": [],
+          "description": "Press the native toggle and update pressed when enabled."
+        }
+      },
+      {
+        "replace": 8,
+        "name": "focus",
+        "value": {
+          "kind": "method",
+          "name": "focus",
+          "parameters": [
+            {
+              "name": "options",
+              "type": {
+                "text": "FocusOptions"
+              },
+              "optional": true
+            }
+          ],
+          "description": "Move keyboard focus to the native button."
+        }
+      },
+      {
+        "replace": 9,
+        "name": "blur",
+        "value": {
+          "kind": "method",
+          "name": "blur",
+          "parameters": [],
+          "description": "Release focus from the native button."
+        }
+      }
+    ]
+  }
+}

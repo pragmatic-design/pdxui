@@ -1,0 +1,36 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Navigate 50,000 lines</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Jump to the last row, edit it and undo. Find a symbol with Ctrl or Cmd + F. Select the line number in the status bar to navigate, or use Ctrl or Cmd + G. Tab leaves the editor.</p>
+    @if (source) {
+      <div class="actions">
+        <pdx-button variant="outline" @click="move(1)">First line</pdx-button>
+        <pdx-button variant="outline" @click="move(25000)">Line 25,000</pdx-button>
+        <pdx-button variant="outline" @click="move(source.lineCount())">Last line</pdx-button>
+        <pdx-button variant="outline" @click="locked = !locked">{{ locked ? 'Enable editing' : 'Read only' }}</pdx-button>
+        <span>{{ source.length() }} characters · Revision {{ source.version() }}</span>
+      </div>
+      <pdx-code-editor :ref="editor" label="catalog.ts" language="typescript" :file="source" :readonly="locked"></pdx-code-editor>
+    } @else {
+      <pdx-button @click="open()">Load 50,000 lines</pdx-button>
+    }
+  </section>
+</template>
+
+<script>
+import { createCodeDocument, type CodeDocument } from '@pdxui/ui/code-editor/document';
+
+let source = $signal<CodeDocument | null>(null);
+let locked = $signal(false);
+let editor = $signal<{ goTo(line: number): void } | null>(null);
+function open() {
+  source = createCodeDocument(Array.from({ length: 50000 }, (_, i) => 'const row' + i + ' = ' + i + ';').join('\n'));
+}
+function move(line: number) { editor?.goTo(line); }
+</script>
+
+<style scoped>
+  section { display: grid; min-inline-size: 0; gap: var(--pdx-space-sm); }
+  h2, p { margin: 0; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-sm); }
+</style>

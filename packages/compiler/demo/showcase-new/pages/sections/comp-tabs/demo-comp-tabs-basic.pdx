@@ -1,7 +1,7 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading">Basic</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Click or use arrow keys to navigate. Animated indicator slides between tabs.</p>
+    <p class="pdx-txt-small pdx-ink-muted">Choose a tab or use the arrow keys. The selected tab opens onto its panel.</p>
 
     <pdx-tabs value="overview" label="Product">
       <div class="pdx-tabs" role="tablist">
@@ -16,7 +16,7 @@
       </div>
       <div data-tab-panel="features" style="padding:var(--pdx-space-lg)">
         <h3 class="pdx-txt-subheading">Features</h3>
-        <p class="pdx-txt-small pdx-ink-muted">Signal-based reactivity, .pdx compiler, 13 themes, auto-imports, 132 components.</p>
+        <p class="pdx-txt-small pdx-ink-muted">Signal-based reactivity, .pdx compiler, 13 themes, auto-imports and accessible controls.</p>
       </div>
       <div data-tab-panel="pricing" style="padding:var(--pdx-space-lg)">
         <h3 class="pdx-txt-subheading">Pricing</h3>

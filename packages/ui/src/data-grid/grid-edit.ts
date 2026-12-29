@@ -2,10 +2,10 @@
 // Uses DataSource CRUD (add/update/remove/patch/sync) for persistence.
 // Default editors auto-created from column type; custom via the editCell(row, column, value, form) snippet.
 
-import type { GridContext, AnyColumn } from './grid-context';
-import { columnsToFormFields, createEditForm, formField } from '@pdxui/core';
+import { isEditableColumn, type GridContext, type AnyColumn } from './grid-context';
+import { createEditForm } from '@pdxui/core';
 import { getFieldValue } from '@pdxui/core';
-import { t } from './grid-i18n';
+import { dialogPart, openPanel } from './grid-parts';
 import { createLazy, loadTag, type LazyControl, type LazyTag } from '../shared/lazy-tags';
 import { onControlValue } from '../shared/model-event';
 import { recordSourceEdit, recordBatchEdit, gridHistory } from './grid-history';
@@ -41,11 +41,6 @@ export function startPinnedEdit(gc: GridContext, place: PinnedPlace, index: numb
     gc.editingCell = { rowId: row[gc.getIdField()], field, originalValue: getFieldValue(row, field), pinned: { place, index } };
     gc.forceUpdate();
     return true;
-}
-
-/** Whether a cell of the column takes an editor: not read-only, not row actions, not computed. */
-export function isEditableColumn(col: AnyColumn): boolean {
-    return col.def.editable !== false && !col.def.command && !col.def.compute;
 }
 
 export function startCellEdit(gc: GridContext, rowId: unknown, field: string, value: unknown): void {
@@ -180,83 +175,11 @@ export function cancelRowEdit(gc: GridContext): void {
 // ─── Dialog Edit ───────────────────────────────────────────
 
 export function openEditDialog(gc: GridContext, rowId: unknown): void {
-    if (!gc.grid) return;
-    const row = gc.grid.source.getById(rowId) as Record<string, unknown>;
-    if (!row) return;
-
-    const cols = gc.grid.columns.peek();
-    const form = createEditForm(cols, row);
-
-    // Build dialog DOM
-    const dialog = createLazy('pdx-dialog');
-    dialog.setAttribute('title', t('edit.dialogTitle'));
-    dialog.setAttribute('size', 'md');
-
-    const formEl = document.createElement('div');
-    formEl.style.display = 'flex';
-    formEl.style.flexDirection = 'column';
-    // No gap: each pdx-form-field leaves --pdx-form-field-gap below itself.
-    formEl.style.padding = 'var(--pdx-space-md)';
-
-    // Build form fields from columns
-    const editableFields = columnsToFormFields(cols);
-    for (const fieldSchema of editableFields) {
-        const fieldEl = createLazy('pdx-form-field');
-        fieldEl.setAttribute('label', fieldSchema.label || fieldSchema.name);
-        if (fieldSchema.required) fieldEl.setAttribute('required', '');
-
-        const editor = createDefaultEditor(
-            cols.find((c: AnyColumn) => c.field === fieldSchema.name)!,
-            row[fieldSchema.name],
-            (val: unknown) => {
-                formField(form, fieldSchema.name)?.onChange(val);
-            },
-            () => {},
-            () => {},
-        );
-        fieldEl.appendChild(editor);
-        formEl.appendChild(fieldEl);
-    }
-
-    dialog.appendChild(formEl);
-
-    // Footer buttons
-    const footer = document.createElement('div');
-    footer.style.display = 'flex';
-    footer.style.gap = 'var(--pdx-space-sm)';
-    footer.style.justifyContent = 'flex-end';
-    footer.style.padding = '0 var(--pdx-space-md) var(--pdx-space-md)';
-
-    const cancelBtn = document.createElement('pdx-button');
-    cancelBtn.setAttribute('variant', 'ghost');
-    cancelBtn.textContent = t('edit.cancel');
-    cancelBtn.addEventListener('click', () => {
-        form.dispose();
-        dialog.remove();
-    });
-
-    const saveBtn = document.createElement('pdx-button');
-    saveBtn.setAttribute('variant', 'primary');
-    saveBtn.textContent = t('edit.save');
-    saveBtn.addEventListener('click', async () => {
-        const isValid = await form.validate();
-        if (!isValid) return;
-
-        const values = form.getValues();
-        recordSourceEdit(gc, rowId, () => gc.grid!.source.update({ ...row, ...values }));
-        gc.grid!.source.sync();
-        form.dispose();
-        dialog.remove();
-        gc.emit('pdx-row-edit-end', { rowId, values });
-        gc.forceUpdate();
-    });
-
-    footer.appendChild(cancelBtn);
-    footer.appendChild(saveBtn);
-    dialog.appendChild(footer);
-
-    document.body.appendChild(dialog);
-    requestAnimationFrame(() => dialog.setAttribute('open', ''));
+    const anchor = gc.getHeaderEl?.();
+    if (!anchor || !gc.grid) return;
+    dialogPart.loaded?.closeDialog(gc);
+    // A redraw can replace the header. Anchor to its stable scroll container.
+    void openPanel(gc, anchor.parentElement ?? anchor, dialogPart, mod => mod.showDialog(gc, rowId));
 }
 
 // ─── Batch Operations ──────────────────────────────────────

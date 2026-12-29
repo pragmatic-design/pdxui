@@ -102,6 +102,19 @@ describe('pdx-data-grid cell range (#1672)', () => {
         expect(selected(el)).toHaveLength(20);
     });
 
+    it('releases pointer selection on cancellation and disconnect', async () => {
+        const el = await mount();
+        const grid = el.querySelector('.pdx-dg-scroll')!;
+        const down = () => cell(el, 1, 'a').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 7 }));
+        down();
+        expect(grid.hasAttribute('data-ranging')).toBe(true);
+        document.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 7 }));
+        expect(grid.hasAttribute('data-ranging')).toBe(false);
+        down();
+        el.remove();
+        expect(grid.hasAttribute('data-ranging')).toBe(false);
+    });
+
     it('a drag from one cell to another selects the rectangle between them', async () => {
         const el = await mount();
         const down = (t: Element, shift = false) => t.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, shiftKey: shift }));

@@ -1,32 +1,333 @@
 <template>
   <section>
-    <h2 class="pdx-txt-heading section-heading">Custom cards</h2>
-    <p class="pdx-txt-small pdx-ink-muted">A <code>cardContent</code> snippet draws each card; the board keeps the moving, the menu and the announcements. <code>key-field</code>, <code>column-field</code> and <code>title-field</code> name the item's fields.</p>
-    <pdx-kanban label="Support tickets" :columns="columns" ::items="tickets" key-field="ref" column-field="stage" title-field="subject">
+    <h2 class="pdx-txt-heading section-heading">Task board</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Move a ticket by dragging, using its menu or pressing Space and the arrow keys. Open accepts two tickets. Drag a column by its heading or use the arrows in Columns.</p>
+    <pdx-kanban toolbar :column-actions="commands" ::active-column="chosen" @column-command="onColumn"
+      label="Support tickets" :columns="columns" ::items="tickets" key-field="ref" column-field="stage" title-field="subject"
+      :readonly="locked" @before-move="checkMove" @move="saveMove()">
+      @snippet toolbarStart() {
+        <pdx-button variant="primary" size="sm" :ref="taskTrigger" :disabled="locked" aria-label="New task" title="New task">
+          <span class="task-icon"><pdx-icon name="plus" size="sm" /></span><span class="task-label">New task</span>
+        </pdx-button>
+      }
+      @snippet toolbarEnd() {
+        <span class="pdx-toolbar-spacer"></span>
+        <pdx-button variant="ghost" size="sm" aria-label="Undo" title="Undo" :disabled="locked || !history.canUndo()" @click="travel(true)"><pdx-icon name="undo" size="sm" /></pdx-button>
+        <pdx-button variant="ghost" size="sm" aria-label="Redo" title="Redo" :disabled="locked || !history.canRedo()" @click="travel(false)"><pdx-icon name="redo" size="sm" /></pdx-button>
+        <pdx-button variant="ghost" size="sm" aria-label="Board settings" title="Board settings" :ref="settingsTrigger"><pdx-icon name="settings" size="sm" /></pdx-button>
+      }
       @snippet cardContent(ticket) {
-        <div class="ticket">
-          <span class="pdx-txt-small pdx-ink-muted">{{ ticket.ref }}</span>
+        <div class="board-ticket">
+          @if (!compact) { <span class="pdx-txt-small pdx-ink-muted">{{ ticket.ref }}</span> }
           <span class="pdx-txt-body">{{ ticket.subject }}</span>
-          <pdx-badge :variant="ticket.priority === 'high' ? 'danger' : 'muted'">{{ ticket.priority }}</pdx-badge>
+          @if (!compact) { <pdx-badge :variant="ticket.priority === 'high' ? 'danger' : 'muted'" :value="ticket.priority" /> }
         </div>
       }
     </pdx-kanban>
+    <p role="status" class="pdx-txt-small pdx-ink-muted">{{ message }}</p>
+    @if (conflict && !taskOpen) {
+      <pdx-button variant="outline" size="sm" @click="reloadBoard">Reload board</pdx-button>
+    }
+    @if (taskTrigger) {
+      <pdx-popover :anchor="taskTrigger" placement="bottom-start" ::open="taskOpen" aria-label="New task">
+        @if (taskOpen) {
+          <div class="panel">
+            <strong>New task</strong>
+            <pdx-input aria-label="Task title" placeholder="What needs doing?" @keydown="taskShortcut" ::value="subject" :disabled="locked" />
+            <pdx-select label="Column" :options="columns" value-field="key" ::value="chosen" :disabled="locked" />
+            <div class="tools">
+              <pdx-button variant="primary" :action="addTask" aria-keyshortcuts="Control+Enter Meta+Enter">Add task</pdx-button>
+              <span class="pdx-txt-small pdx-ink-muted">Ctrl / Cmd + Enter</span>
+            </div>
+            @if (conflict) {
+              <pdx-button variant="outline" size="sm" @click="reloadBoard">Reload board</pdx-button>
+            }
+            @if (message && message !== 'Saved') { <span class="pdx-txt-small pdx-ink-muted">{{ message }}</span> }
+          </div>
+        }
+      </pdx-popover>
+    }
+    @if (settingsTrigger) {
+      <pdx-popover :anchor="settingsTrigger" placement="bottom-end" aria-label="Board settings">
+        <div class="panel settings">
+          <strong>Board settings</strong>
+          <pdx-switch label="Compact cards" ::checked="compact" />
+          <pdx-switch label="Reorder columns" ::checked="reorder" />
+          <pdx-switch label="Manage board" ::checked="manage" />
+          <pdx-switch label="Simulate conflict" ::checked="reject" />
+          <pdx-switch label="Keep on this device" :checked="persistent" :disabled="locked" @checked-change="setPersistence($event.detail.value)" />
+          <span class="pdx-txt-small pdx-ink-muted">Stores sample tickets in this browser. Switch off to remove the copy. Use sample data only.</span>
+          <details class="sound">
+            <summary>Save sound</summary>
+            <p class="pdx-txt-small pdx-ink-muted">Choose a local file for successful saves. Conflicts and undo stay silent. The file stays on this device.</p>
+            <div class="tools">
+              <input hidden type="file" accept="audio/*" aria-label="Save sound file" :ref="picker" @change="chooseSound" />
+              <pdx-button variant="outline" size="sm" @click="picker?.click()">Choose file</pdx-button>
+              <span>{{ filename || 'No file selected' }}</span>
+              <pdx-switch label="Play on save" :disabled="!filename" :checked="enabled" @checked-change="setSound($event.detail.value)" />
+              <pdx-button variant="ghost" size="sm" :disabled="!enabled" @click="stopSound()">Stop sound</pdx-button>
+              <output>{{ playback }}</output>
+            </div>
+          </details>
+        </div>
+      </pdx-popover>
+    }
   </section>
 </template>
 
 <script>
-const columns = [
+import type { AudioCue } from '@pdxui/core';
+import { createAudioCue, createHistory, createLocalRecord, createPermissions, matchesPrimaryShortcut, onDestroy, onMount } from '@pdxui/core';
+import { isBoard } from './board.pdx';
+import { changeKanbanColumns } from '@pdxui/ui/kanban/columns';
+import type { KanbanColumn, ColumnChange } from '@pdxui/ui/kanban/columns';
+
+let picker = $signal<HTMLInputElement | null>(null);
+let filename = $signal('');
+let enabled = $signal(false);
+let playback = $signal('Sound off');
+let cue: AudioCue | undefined;
+let turn = 0;
+
+function chooseSound(event: Event) {
+  const file = (event.target as HTMLInputElement).files?.[0];
+  if (!file) return;
+  cue?.dispose();
+  cue = createAudioCue(file);
+  filename = file.name;
+  setSound(false);
+}
+
+function setSound(active: boolean) {
+  turn++;
+  enabled = active;
+  cue?.setEnabled(active);
+  playback = active ? 'Ready' : 'Sound off';
+}
+
+function stopSound() {
+  turn++;
+  cue?.stop();
+  playback = 'Stopped';
+}
+
+async function playSound() {
+  if (!cue || !enabled) return;
+  const current = ++turn;
+  const started = await cue.play();
+  if (turn === current) playback = started ? 'Playback started' : 'Sound unavailable';
+}
+
+onDestroy(() => {
+  turn++;
+  cue?.dispose();
+  cue = undefined;
+});
+
+let compact = $signal(false);
+let manage = $signal(true);
+let reject = $signal(false);
+let busy = $signal(false);
+let taskTrigger = $signal<HTMLElement | null>(null);
+let settingsTrigger = $signal<HTMLElement | null>(null);
+let taskOpen = $signal(false);
+let reorder = $signal(true);
+const commands = $derived(reorder ? ['add', 'rename', 'move', 'close'] : ['add', 'rename', 'close']);
+let subject = $signal('');
+let taskSerial = 103;
+let chosen = $signal('new');
+let message = $signal('');
+const permissions = createPermissions(() => manage);
+const allowed = permissions.hasPermission('board.edit');
+const history = createHistory({ limit: 20 });
+let serial = 0;
+let columns = $signal<KanbanColumn[]>([
   { key: 'new', label: 'New' },
-  { key: 'open', label: 'Open' },
+  { key: 'open', label: 'Open', limit: 2 },
   { key: 'solved', label: 'Solved' },
-];
+]);
+const index = $derived(columns.findIndex(c => c.key === chosen));
+const locked = $derived(busy || !allowed());
 let tickets = $signal([
   { ref: 'SUP-101', subject: 'Cannot export to PDF', stage: 'new', priority: 'high' },
   { ref: 'SUP-102', subject: 'Invoice shows the wrong VAT', stage: 'open', priority: 'high' },
   { ref: 'SUP-103', subject: 'Dark mode on the login page', stage: 'open', priority: 'low' },
 ]);
+
+function count(key: string) { return tickets.filter(t => t.stage === key).length; }
+function snapshot() { return { columns, tickets, chosen }; }
+function apply(value: ReturnType<typeof snapshot>) {
+  columns = value.columns;
+  tickets = value.tickets;
+  chosen = value.chosen;
+}
+
+// Only committed columns and tickets belong on this device. The selected
+// sound, permission choices and unsubmitted task title stay in this tab.
+const record = createLocalRecord<ReturnType<typeof snapshot>>('pdx-demo:board:v1', isBoard);
+let persistent = $signal(false);
+let conflict = $signal(false);
+
+function reloadBoard() {
+  const copy = record.load();
+  if (copy.ok === false) {
+    message = copy.reason === 'invalid' ? 'Cannot read this device copy.' : 'Device storage unavailable.';
+    return;
+  }
+  conflict = false;
+  persistent = !!copy.value;
+  if (copy.value) {
+    apply(copy.value);
+    history.clear();
+    message = 'Loaded from this device.';
+  } else {
+    message = 'Changes stay in this tab.';
+  }
+}
+onMount(reloadBoard);
+
+function failed(reason: string) {
+  conflict = reason === 'conflict';
+  message = conflict ? 'Conflict. Another tab changed this board.' : 'Could not save on this device.';
+}
+
+async function setPersistence(active: boolean) {
+  if (locked) return;
+  busy = true;
+  const previous = persistent;
+  persistent = active;
+  try {
+    const outcome = active ? await record.save(snapshot()) : await record.remove();
+    if (outcome.ok === false) {
+      persistent = previous;
+      failed(outcome.reason);
+      return;
+    }
+    conflict = false;
+    message = active ? 'Saved on this device.' : 'Device copy removed.';
+  } finally {
+    busy = false;
+  }
+}
+
+async function commit(next: ReturnType<typeof snapshot>) {
+  if (reject) {
+    message = 'Conflict. Previous board restored.';
+    return false;
+  }
+  if (persistent) {
+    const outcome = await record.save(next);
+    if (outcome.ok === false) {
+      failed(outcome.reason);
+      return false;
+    }
+  }
+  message = 'Saved';
+  return true;
+}
+
+async function travel(back: boolean) {
+  if (locked) return;
+  const previous = snapshot();
+  busy = true;
+  try {
+    const moved = back ? history.undo() : history.redo();
+    if (moved && !await commit(snapshot())) {
+      if (back) history.redo();
+      else history.undo();
+      apply(previous);
+    }
+  } finally {
+    busy = false;
+  }
+}
+
+// Keep an unacknowledged change out of history.
+async function save(previous: ReturnType<typeof snapshot>, kind: 'column' | 'task' | 'move', next = snapshot()) {
+  busy = true;
+  try {
+    if (!await commit(next)) {
+      apply(previous);
+      return;
+    }
+    if (kind === 'column') apply(next);
+    history.push({ undo: () => apply(previous), redo: () => apply(next) });
+    if (enabled) void playSound();
+    if (kind === 'task') { subject = ''; taskOpen = false; }
+  } finally {
+    busy = false;
+  }
+}
+
+function full(key: string) {
+  const target = columns.find(c => c.key === key);
+  return target?.limit != null && count(key) >= target.limit;
+}
+
+@action addTask() when (!locked && !!subject.trim() && index >= 0) with { concurrency: 'drop' } {
+  const title = subject.trim();
+  if (full(chosen)) {
+    message = 'Column limit reached. Choose another column.';
+    return;
+  }
+  const previous = snapshot();
+  do { taskSerial += 1; } while (tickets.some(t => t.ref === 'SUP-' + taskSerial));
+  tickets = [...tickets, { ref: 'SUP-' + taskSerial, subject: title, stage: chosen, priority: 'normal' }];
+  await save(previous, 'task');
+}
+
+function taskShortcut(event: KeyboardEvent) {
+  if (!addTask.enabled() || addTask.pending() || !matchesPrimaryShortcut(event, 'Enter', true)) return;
+  event.preventDefault();
+  return addTask.execute();
+}
+
+function onColumn(event: CustomEvent<{ type: 'add' | 'rename' | 'move' | 'close'; key: string; label: string; index: number }>) {
+  const { type, key, label, index: position } = event.detail;
+  if (type === 'add') {
+    do { serial += 1; } while (columns.some(c => c.key === 'lane-' + serial));
+    edit({ type, column: { key: 'lane-' + serial, label } });
+  } else if (type === 'move') edit({ type, key, index: position });
+  else if (type === 'rename') edit({ type, key, label });
+  else edit({ type, key });
+}
+function edit(change: ColumnChange) {
+  if (busy) return;
+  const result = changeKanbanColumns(columns, change, { allowed: allowed(), count });
+  if (result.ok === false) {
+    message = result.reason === 'occupied' ? 'Move the cards first.' : 'No change made.';
+    return;
+  }
+  const previous = snapshot();
+  // Publish the new lanes only after acceptance so a conflict preserves the editor draft.
+  const remaining = result.columns.some(c => c.key === previous.chosen) ? previous.chosen : result.columns[0].key;
+  const selected = change.type === 'add' ? change.column.key : change.type === 'close' ? remaining : change.key;
+  void save(previous, 'column', { ...previous, columns: result.columns, chosen: selected });
+}
+
+let before = snapshot();
+function checkMove(e) {
+  const { from, to } = e.detail;
+  if (locked || (from.column !== to.column && full(to.column))) {
+    e.preventDefault();
+    message = 'Move refused. Check the column limit and permissions.';
+    return;
+  }
+  before = snapshot();
+}
+function saveMove() { void save(before, 'move'); }
 </script>
 
 <style scoped>
-  .ticket { display: flex; flex-direction: column; gap: var(--pdx-space-3xs); align-items: flex-start; }
+  .task-icon { display: inline-flex; }
+  @container kanban-bar (max-width: 23rem) {
+    .task-label { display: none; }
+  }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-xs); }
+  .panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pdx-space-sm); inline-size: min(17rem, 100vw - 4.5rem); padding: var(--pdx-space-2xs); margin: calc(-1 * var(--pdx-space-2xs)); max-block-size: 65dvh; overflow-y: auto; }
+  .sound { border-block-start: 1px solid var(--pdx-color-border); padding-block-start: var(--pdx-space-sm); overflow-wrap: anywhere; }
+  .sound summary { cursor: pointer; }
+  [role="status"] { min-block-size: 1.5em; margin-block: var(--pdx-space-sm); }
+  pdx-kanban { --pdx-kanban-column-width: max(12rem, (100% - 2 * var(--pdx-space-md)) / 3); }
+  .board-ticket { display: flex; flex-direction: column; gap: var(--pdx-space-2xs); align-items: flex-start; }
 </style>

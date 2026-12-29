@@ -121,7 +121,7 @@ export function usePopover(options?: PopoverOptions): PopoverReturn {
     const _triggerEl = signal<HTMLElement | null>(null);
     const _contentEl = signal<HTMLElement | null>(null);
     const _position = signal({ x: 0, y: 0, placement: opts.placement });
-    const disposers: Dispose[] = [];
+    let disposed = false;
 
     let hoverOpenTimer: ReturnType<typeof setTimeout> | null = null;
     let hoverCloseTimer: ReturnType<typeof setTimeout> | null = null;
@@ -172,7 +172,7 @@ export function usePopover(options?: PopoverOptions): PopoverReturn {
     }
 
     // Effect: reposition when open changes, on scroll/resize, or content resize
-    disposers.push(effect(() => {
+    const stopPositioning = effect(() => {
         if (!_isOpen()) return;
         updatePosition();
 
@@ -233,7 +233,7 @@ export function usePopover(options?: PopoverOptions): PopoverReturn {
             window.removeEventListener('resize', onResize);
             resizeObs?.disconnect();
         };
-    }));
+    });
 
     // ─── Open/close logic ──────────────────────────────────
 
@@ -247,7 +247,8 @@ export function usePopover(options?: PopoverOptions): PopoverReturn {
     let _returnFocus: HTMLElement | null = null;
 
     function setOpen(open: boolean): void {
-        if (_isOpen.peek() === open) return;
+        if (disposed || _isOpen.peek() === open) return;
+        bindPanel(open ? _contentEl.peek() : null);
         _isOpen.set(open);
         if (open) {
             const active = typeof document !== 'undefined' ? document.activeElement : null;
@@ -261,64 +262,37 @@ export function usePopover(options?: PopoverOptions): PopoverReturn {
         opts.onOpenChange(open);
     }
 
-    // ─── Trigger binding ────────────────────────────────────
-
-    function bindTrigger(el: HTMLElement): Dispose {
-        const handlers: { event: string; fn: EventListener; options?: AddEventListenerOptions }[] = [];
-
-        function on(event: string, fn: EventListener, eventOpts?: AddEventListenerOptions): void {
-            el.addEventListener(event, fn, eventOpts);
-            handlers.push({ event, fn, options: eventOpts });
-        }
-
-        if (opts.trigger === 'click') {
-            on('click', () => setOpen(!_isOpen.peek()));
-        } else if (opts.trigger === 'hover') {
-            on('mouseenter', () => {
-                if (hoverCloseTimer) { clearTimeout(hoverCloseTimer); hoverCloseTimer = null; }
-                hoverOpenTimer = setTimeout(() => setOpen(true), opts.hoverDelay.open);
-            });
-            on('mouseleave', () => {
-                if (hoverOpenTimer) { clearTimeout(hoverOpenTimer); hoverOpenTimer = null; }
-                hoverCloseTimer = setTimeout(() => setOpen(false), opts.hoverDelay.close);
-            });
-        } else if (opts.trigger === 'focus') {
-            on('focusin', () => setOpen(true));
-            on('focusout', (e) => {
-                const related = (e as FocusEvent).relatedTarget as Node | null;
-                const content = _contentEl.peek();
-                if (content && related && content.contains(related)) return;
-                setOpen(false);
-            });
-        }
-
-        return () => {
-            for (const h of handlers) el.removeEventListener(h.event, h.fn, h.options);
-        };
-    }
-
-    // ─── Content binding (hover relay, outside click, escape) ─
-
-    function bindContent(el: HTMLElement): Dispose {
+    // The trigger lives for the mount. The panel and its document listeners
+    // are bound only for the duration of an opening.
+    function bind(el: HTMLElement, panel: boolean): Dispose {
         const handlers: { event: string; fn: EventListener; target: EventTarget }[] = [];
-
         function on(target: EventTarget, event: string, fn: EventListener): void {
             target.addEventListener(event, fn);
             handlers.push({ event, fn, target });
         }
 
-        // Hover: keep open when mouse enters content
         if (opts.trigger === 'hover') {
             on(el, 'mouseenter', () => {
                 if (hoverCloseTimer) { clearTimeout(hoverCloseTimer); hoverCloseTimer = null; }
+                if (!panel) hoverOpenTimer = setTimeout(() => setOpen(true), opts.hoverDelay.open);
             });
             on(el, 'mouseleave', () => {
+                if (hoverOpenTimer) { clearTimeout(hoverOpenTimer); hoverOpenTimer = null; }
                 hoverCloseTimer = setTimeout(() => setOpen(false), opts.hoverDelay.close);
+            });
+        } else if (!panel && opts.trigger === 'click') {
+            on(el, 'click', () => setOpen(!_isOpen.peek()));
+        } else if (!panel && opts.trigger === 'focus') {
+            on(el, 'focusin', () => setOpen(true));
+            on(el, 'focusout', (e) => {
+                const related = (e as FocusEvent).relatedTarget as Node | null;
+                if (related && _contentEl.peek()?.contains(related)) return;
+                setOpen(false);
             });
         }
 
         // Click outside
-        if (opts.dismissOnOutside) {
+        if (panel && opts.dismissOnOutside) {
             on(document, 'pointerdown', (e) => {
                 if (!_isOpen.peek()) return;
                 const target = e.target as Node;
@@ -333,7 +307,7 @@ export function usePopover(options?: PopoverOptions): PopoverReturn {
 
         // Escape — stack-aware: it closes only if this instance is the most
         // recently opened popover (nested menus/multiple overlays).
-        if (opts.dismissOnEscape) {
+        if (panel && opts.dismissOnEscape) {
             on(document, 'keydown', (e) => {
                 if (!_isOpen.peek() || (e as KeyboardEvent).key !== 'Escape') return;
                 if (_openPopoverTokens[_openPopoverTokens.length - 1] !== _stackToken) return;
@@ -348,27 +322,35 @@ export function usePopover(options?: PopoverOptions): PopoverReturn {
         };
     }
 
-    // ─── Element ref setters ────────────────────────────────
-
     let triggerDispose: Dispose | null = null;
     let contentDispose: Dispose | null = null;
 
     function setTrigger(el: HTMLElement | null): void {
+        if (disposed) return;
         if (triggerDispose) { triggerDispose(); triggerDispose = null; }
         _triggerEl.set(el as never);
-        if (el) triggerDispose = bindTrigger(el);
+        if (el) triggerDispose = bind(el, false);
+    }
+
+    // A select can keep its panel mounted while closed. Only an open panel
+    // needs dismissal handlers, including one mounted after open() returns.
+    function bindPanel(el: HTMLElement | null): void {
+        contentDispose?.();
+        contentDispose = el ? bind(el, true) : null;
     }
 
     function setContent(el: HTMLElement | null): void {
-        if (contentDispose) { contentDispose(); contentDispose = null; }
+        if (disposed || el === _contentEl.peek()) return;
+        if (_isOpen.peek()) bindPanel(el);
         _contentEl.set(el as never);
-        if (el) contentDispose = bindContent(el);
     }
 
     const disposeAll = (): void => {
-        for (const d of disposers) d();
-        if (triggerDispose) triggerDispose();
-        if (contentDispose) contentDispose();
+        if (disposed) return;
+        disposed = true;
+        stopPositioning();
+        triggerDispose?.();
+        bindPanel(null);
         if (hoverOpenTimer) clearTimeout(hoverOpenTimer);
         if (hoverCloseTimer) clearTimeout(hoverCloseTimer);
         const i = _openPopoverTokens.indexOf(_stackToken);

@@ -35,27 +35,47 @@
         // A barrel import here would register every component and load every stylesheet, and a
         // scenario could then rely on a neighbour's import without anything noticing.
         import '@pdxui/design/components/nav.css';
+        import '@pdxui/design/components/segmented.css';
         import '@pdxui/design/surfaces/base.css';
         import '@pdxui/design/surfaces/buttons.css';
         import '@pdxui/design/surfaces/inputs.css';
         import '@pdxui/ui/affix';
         import '@pdxui/ui/app-layout';
+        import '@pdxui/ui/block-editor';
         import '@pdxui/ui/bottom-nav';
         import '@pdxui/ui/breadcrumb';
         import '@pdxui/ui/button';
+        import '@pdxui/ui/captcha';
+        import '@pdxui/ui/chat';
+        import '@pdxui/ui/code-editor';
+        import '@pdxui/ui/code-scanner';
         import '@pdxui/ui/data-grid';
+        import '@pdxui/ui/diagram';
+        import '@pdxui/ui/diff-viewer';
         import '@pdxui/ui/error-boundary';
         import '@pdxui/ui/fab';
+        import '@pdxui/ui/gantt';
+        import '@pdxui/ui/knowledge-graph';
+        import '@pdxui/ui/knowledge-graph-3d';
         import '@pdxui/ui/listbox';
+        import '@pdxui/ui/map';
         import '@pdxui/ui/nav-menu';
         import '@pdxui/ui/navbar';
+        import '@pdxui/ui/org-chart';
         import '@pdxui/ui/page-header';
         import '@pdxui/ui/pagination';
+        import '@pdxui/ui/pivot-grid';
         import '@pdxui/ui/provide';
         import '@pdxui/ui/scroll-area';
         import '@pdxui/ui/scroll-spy';
         import '@pdxui/ui/segmented';
         import '@pdxui/ui/sidebar';
+        import '@pdxui/ui/speech-button';
+        import '@pdxui/ui/video-editor';
+        import '@pdxui/ui/video-player';
+        import '@pdxui/ui/whiteboard';
+        import '@pdxui/ui/workflow';
+        import '@pdxui/ui/workflow-editor';
 
         const params = new URLSearchParams(location.search);
         const theme = params.get('theme');
@@ -76,6 +96,49 @@
         // The per-scenario setup scripts (state markup cannot express). Run after the CEs upgrade
         // and after their initial render, before signalling ready.
         const __setups = {
+        "block-editor-basic": async function () { const editor = document.querySelector('[data-test=block-editor]');
+            editor.value = { version: 2, blocks: [
+                { id: 1, type: 'heading', text: 'Sailing north' },
+                { id: 2, type: 'text', text: 'Leave the harbour before sunrise.' },
+                { id: 3, type: 'task', checked: false, text: 'Choose a cover' }
+            ] };
+            while (editor.querySelectorAll('button[data-part=handle]:enabled').length !== 3) {
+                await new Promise(requestAnimationFrame);
+            } },
+        "block-editor-basic-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings); const editor = document.querySelector('section:not([hidden]) [data-test=block-editor]');
+            editor.value = { version: 2, blocks: [
+                { id: 1, type: 'heading', text: 'Sailing north' },
+                { id: 2, type: 'text', text: 'Leave the harbour before sunrise.' },
+                { id: 3, type: 'task', checked: false, text: 'Choose a cover' }
+            ] };
+            while (editor.querySelectorAll('button[data-part=handle]:enabled').length !== 3) {
+                await new Promise(requestAnimationFrame);
+            } },
+        "captcha-choice": async function () { const field = document.querySelector('pdx-captcha');
+            field.provider = { label: 'Start challenge', mount(el) { el.textContent = 'Local challenge'; } };
+            field.alternative = { label: 'Use email', mount(el) { el.textContent = 'Check your email'; } }; },
+        "captcha-disabled": async function () { const field = document.querySelector('[data-test=captcha-off]');
+            field.provider = { label: 'Start challenge', mount(el) { el.textContent = 'Local challenge'; } };
+            field.alternative = { label: 'Use email', mount(el) { el.textContent = 'Check your email'; } }; },
+        "captcha-choice-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings); const field = document.querySelector('section:not([hidden]) pdx-captcha');
+            field.provider = { label: 'Start challenge', mount(el) { el.textContent = 'Local challenge'; } };
+            field.alternative = { label: 'Use email', mount(el) { el.textContent = 'Check your email'; } }; },
+        "chat-basic": async function () { Object.assign(document.querySelector('[data-test=chat]'), { draft: 'Thank you!', height: 320, messages: [{ id: 1, role: 'agent', author: 'Mina', text: 'Your room will be ready at 3 pm.' }, { id: 2, role: 'user', text: 'Can I leave my bags?' }, { id: 3, role: 'agent', author: 'Mina', text: 'Yes, from 9 am.' }] }); },
+        "chat-disabled": async function () { Object.assign(document.querySelector('[data-test=chat-off]'), { draft: 'Thank you!', messages: [{ id: 1, role: 'agent', author: 'Mina', text: 'Your room will be ready at 3 pm.' }] }); },
+        "chat-basic-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings); Object.assign(document.querySelector('section:not([hidden]) [data-test=chat]'), { draft: 'Thank you!', height: 320, messages: [{ id: 1, role: 'agent', author: 'Mina', text: 'Your room will be ready at 3 pm.' }, { id: 2, role: 'user', text: 'Can I leave my bags?' }, { id: 3, role: 'agent', author: 'Mina', text: 'Yes, from 9 am.' }] }); },
+        "code-editor-basic": async function () { const editor = document.querySelector('[data-test=code-editor]');
+            const source = 'const threshold = 75;\nconst fee = 4.5;\nexport const delivery = total => total >= threshold ? 0 : fee;';
+            editor.value = source;
+            while (editor.querySelector('textarea:not([readonly])')?.value !== source) {
+                await new Promise(requestAnimationFrame);
+            } },
+        "code-editor-basic-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings); const editor = document.querySelector('section:not([hidden]) [data-test=code-editor]');
+            const source = 'const threshold = 75;\nconst fee = 4.5;\nexport const delivery = total => total >= threshold ? 0 : fee;';
+            editor.value = source;
+            while (editor.querySelector('textarea:not([readonly])')?.value !== source) {
+                await new Promise(requestAnimationFrame);
+            } },
+        "code-scanner-basic-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings);  },
         "data-grid-cell-range": async function () { 
                 const host = document.querySelector('section:not([hidden]) [data-test="dg"]');
                 for (let i = 0; i < 40 && !(host && host.querySelector('.pdx-dg-row')); i++) await new Promise(r => requestAnimationFrame(r));
@@ -231,6 +294,24 @@
                 const scroller = host.querySelector('.pdx-dg-scroll');
                 scroller.scrollLeft = scroller.scrollWidth;
                 await new Promise(r => requestAnimationFrame(r)); },
+        "diagram-basic": async function () { document.querySelector('[data-test="diagram"]').graph = {
+            version: 1,
+            nodes: [
+                { id: 'one', label: 'Draft', shape: 'pill', x: 0, y: 0, width: 96, height: 48 },
+                { id: 'two', label: 'Publish', x: 164, y: 0, width: 104, height: 48 }
+            ],
+            links: [{ id: 'send', from: 'one', to: 'two', arrow: 'end' }]
+        }; },
+        "diagram-basic-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings); document.querySelector('section:not([hidden]) [data-test="diagram"]').graph = {
+            version: 1,
+            nodes: [
+                { id: 'one', label: 'Draft', shape: 'pill', x: 0, y: 0, width: 96, height: 48 },
+                { id: 'two', label: 'Publish', x: 164, y: 0, width: 104, height: 48 }
+            ],
+            links: [{ id: 'send', from: 'one', to: 'two', arrow: 'end' }]
+        }; },
+        "diff-viewer-basic": async function () { Object.assign(document.querySelector('[data-test=diff-viewer]'), { original: 'const seats = 2;\nconst rate = 14;\nreturn rate * seats;', modified: 'const seats = 4;\nconst rate = 12;\nreturn rate * seats;' }); },
+        "diff-viewer-basic-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings); Object.assign(document.querySelector('section:not([hidden]) [data-test=diff-viewer]'), { original: 'const seats = 2;\nconst rate = 14;\nreturn rate * seats;', modified: 'const seats = 4;\nconst rate = 12;\nreturn rate * seats;' }); },
         "error-boundary-fallback": async function () { 
                 const { component, html, signal, computed } = await import('@pdxui/core');
                 const broken = signal(false);
@@ -250,6 +331,19 @@
                 for (let i = 0; i < 30 && !wrap.querySelector('[data-part="fallback"]'); i++) {
                     await new Promise((r) => requestAnimationFrame(r));
                 } },
+        "gantt-basic-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings);  },
+        "knowledge-graph-3d-basic": async function () { const graph = document.querySelector('[data-test="knowledge-graph-3d"]');
+        graph.nodes = [{ id: 'one', label: 'Decision' }, { id: 'two', label: 'Minutes' }];
+        graph.links = [{ id: 'cites', from: 'one', to: 'two', kind: 'provenance' }]; },
+        "knowledge-graph-3d-basic-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings); const graph = document.querySelector('section:not([hidden]) [data-test="knowledge-graph-3d"]');
+        graph.nodes = [{ id: 'one', label: 'Decision' }, { id: 'two', label: 'Minutes' }];
+        graph.links = [{ id: 'cites', from: 'one', to: 'two', kind: 'provenance' }]; },
+        "knowledge-graph-basic": async function () { const graph = document.querySelector('[data-test="knowledge-graph"]');
+        graph.nodes = [{ id: 'one', label: 'Decision' }, { id: 'two', label: 'Minutes' }];
+        graph.links = [{ id: 'cites', from: 'one', to: 'two', kind: 'provenance' }]; },
+        "knowledge-graph-basic-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings); const graph = document.querySelector('section:not([hidden]) [data-test="knowledge-graph"]');
+        graph.nodes = [{ id: 'one', label: 'Decision' }, { id: 'two', label: 'Minutes' }];
+        graph.links = [{ id: 'cites', from: 'one', to: 'two', kind: 'provenance' }]; },
         "listbox-basic": async function () { 
                 const host = document.querySelector('section:not([hidden]) [data-test="lb"]');
                 for (let i = 0; i < 40 && !(host && host.querySelector('[role="option"]')); i++) await new Promise(r => requestAnimationFrame(r));
@@ -258,6 +352,14 @@
                 const host = document.querySelector('section:not([hidden]) [data-test="lb"]');
                 host.items = Array.from({ length: 2000 }, (_, i) => ({ value: 'c' + i, label: 'Customer ' + (i + 1) }));
                 for (let i = 0; i < 60 && !host.querySelector('[role="option"]'); i++) await new Promise(r => requestAnimationFrame(r)); },
+        "map-directory": async function () { document.querySelector('pdx-map').items = [
+            { id: 'park', label: 'Sempione Park', description: 'Main entrance', lat: 45.472, lng: 9.177 },
+            { id: 'castle', label: 'Sforza Castle', description: 'Courtyard', lat: 45.470, lng: 9.179 }
+        ]; },
+        "map-directory-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings); document.querySelector('section:not([hidden]) pdx-map').items = [
+            { id: 'park', label: 'Sempione Park', description: 'Main entrance', lat: 45.472, lng: 9.177 },
+            { id: 'castle', label: 'Sforza Castle', description: 'Courtyard', lat: 45.470, lng: 9.179 }
+        ]; },
         "nav-menu-row-actions": async function () { 
                 const host = document.querySelector('section:not([hidden]) [data-test="nav-menu-actions-host"]');
                 if (host) {
@@ -282,6 +384,16 @@
                     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
                 }
              },
+        "org-chart-basic": async function () { document.querySelector('[data-test="directory"]').items = [
+            { id: 'a', name: 'Uma Patel', role: 'Director' },
+            { id: 'b', name: 'Ada Sun', role: 'Design', manager: 'a' },
+            { id: 'c', name: 'Mira Shah', role: 'Operations', manager: 'a' }
+        ]; },
+        "org-chart-basic-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings); document.querySelector('section:not([hidden]) [data-test="directory"]').items = [
+            { id: 'a', name: 'Uma Patel', role: 'Director' },
+            { id: 'b', name: 'Ada Sun', role: 'Design', manager: 'a' },
+            { id: 'c', name: 'Mira Shah', role: 'Operations', manager: 'a' }
+        ]; },
         "pagination-layout": async function () { 
                 const host = document.querySelector('section:not([hidden]) [data-test="pg"]');
                 for (let i = 0; i < 60; i++) {
@@ -296,6 +408,7 @@
                     if (size && customElements.get('pdx-select') && size.getBoundingClientRect().width > 0) break;
                     await new Promise(r => requestAnimationFrame(r));
                 } },
+        "pivot-grid-basic-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings);  },
         "provide-consumer": async function () { 
                 const { component, html, context, inject } = await import('@pdxui/core');
                 const Theme = context('scenario-theme');
@@ -319,11 +432,58 @@
     }); },
         "sidebar-collapsed": async function () { (() => { const sb = document.querySelector('[data-test="sidebar-collapsed"]'); if (sb) sb.open = false; })() },
         "sidebar-mini": async function () { (() => { const sb = document.querySelector('[data-test="sidebar-mini"]'); if (sb) sb.open = false; })() },
+        "speech-button-basic": async function () { document.querySelector('[data-test=speech]').provider = turn => { turn.result('', 'Meet at noon'); return () => turn.end(); }; },
+        "speech-button-disabled": async function () { document.querySelector('[data-test=speech-off]').provider = turn => { turn.result('', 'Meet at noon'); return () => turn.end(); }; },
+        "speech-button-basic-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings); document.querySelector('section:not([hidden]) [data-test=speech]').provider = turn => { turn.result('', 'Meet at noon'); return () => turn.end(); }; },
+        "video-editor-selection": async function () { Object.assign(document.querySelector('[data-test=timeline-selection]'), {
+            player: document.createElement('pdx-video-player'), length: 60, elapsed: 30,
+            value: { start: 10, end: 50 }
+        }); },
+        "video-editor-start-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings);  },
+        "video-player-idle": async function () { document.querySelector('pdx-video-player').cues = [{ start: 0, end: 2, text: 'Two moons' }]; },
+        "video-player-idle-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings); document.querySelector('section:not([hidden]) pdx-video-player').cues = [{ start: 0, end: 2, text: 'Two moons' }]; },
+        "whiteboard-basic-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings);  },
+        "workflow-editor-basic": async function () { document.querySelector('[data-test="workflow-editor"]').graph = {
+            version: 1,
+            nodes: [
+                { id: 'one', label: 'Draft', shape: 'pill', x: 0, y: 0, width: 96, height: 48 },
+                { id: 'two', label: 'Publish', x: 164, y: 0, width: 104, height: 48 }
+            ],
+            links: [{ id: 'send', from: 'one', to: 'two', arrow: 'end' }]
+        }; },
+        "workflow-editor-basic-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings); document.querySelector('section:not([hidden]) [data-test="workflow-editor"]').graph = {
+            version: 1,
+            nodes: [
+                { id: 'one', label: 'Draft', shape: 'pill', x: 0, y: 0, width: 96, height: 48 },
+                { id: 'two', label: 'Publish', x: 164, y: 0, width: 104, height: 48 }
+            ],
+            links: [{ id: 'send', from: 'one', to: 'two', arrow: 'end' }]
+        }; },
+        "workflow-basic": async function () { const run = document.querySelector('[data-test="workflow"]');
+        run.events = [{ id: 'release', via: 'send', note: 'Article online', at: '09:30' }];
+        run.graph = {
+            version: 1,
+            nodes: [
+                { id: 'one', label: 'Draft', shape: 'pill', x: 0, y: 0, width: 96, height: 48 },
+                { id: 'two', label: 'Publish', x: 164, y: 0, width: 104, height: 48 }
+            ],
+            links: [{ id: 'send', from: 'one', to: 'two', arrow: 'end' }]
+        }; },
+        "workflow-basic-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings); const run = document.querySelector('section:not([hidden]) [data-test="workflow"]');
+        run.events = [{ id: 'release', via: 'send', note: 'Article online', at: '09:30' }];
+        run.graph = {
+            version: 1,
+            nodes: [
+                { id: 'one', label: 'Draft', shape: 'pill', x: 0, y: 0, width: 96, height: 48 },
+                { id: 'two', label: 'Publish', x: 164, y: 0, width: 104, height: 48 }
+            ],
+            links: [{ id: 'send', from: 'one', to: 'two', arrow: 'end' }]
+        }; },
         };
         // Signals that the mount is complete, for deterministic waits (no waitForTimeout).
         // The tags THIS page imports, not a fixed one: a page that renders no button would wait
         // on pdx-button for a promise nothing resolves, and data-pdx-ready would never arrive.
-        const __tags = ["pdx-affix","pdx-app-layout","pdx-bottom-nav","pdx-breadcrumb","pdx-button","pdx-data-grid","pdx-error-boundary","pdx-fab","pdx-listbox","pdx-nav-menu","pdx-navbar","pdx-page-header","pdx-pagination","pdx-provide","pdx-scroll-area","pdx-scroll-spy","pdx-segmented","pdx-sidebar"];
+        const __tags = ["pdx-affix","pdx-app-layout","pdx-block-editor","pdx-bottom-nav","pdx-breadcrumb","pdx-button","pdx-captcha","pdx-chat","pdx-code-editor","pdx-code-scanner","pdx-data-grid","pdx-diagram","pdx-diff-viewer","pdx-error-boundary","pdx-fab","pdx-gantt","pdx-knowledge-graph","pdx-knowledge-graph-3d","pdx-listbox","pdx-map","pdx-nav-menu","pdx-navbar","pdx-org-chart","pdx-page-header","pdx-pagination","pdx-pivot-grid","pdx-provide","pdx-scroll-area","pdx-scroll-spy","pdx-segmented","pdx-sidebar","pdx-speech-button","pdx-video-editor","pdx-video-player","pdx-whiteboard","pdx-workflow","pdx-workflow-editor"];
         Promise.allSettled(__tags.map((t) => customElements.whenDefined(t))).finally(() => {
             // 1st rAF: lets the initial render of the active CEs finish.
             requestAnimationFrame(async () => {
@@ -370,6 +530,16 @@
                 </div>
     </section>
 
+    <section data-scenario="block-editor-basic">
+        <h3 class="scenario-caption">Edit a trip report</h3>
+        <pdx-block-editor data-test="block-editor" label="Trip report"></pdx-block-editor>
+    </section>
+
+    <section data-scenario="block-editor-basic-rtl">
+        <h3 class="scenario-caption">Edit a trip report (Arabic, narrow)</h3>
+        <pdx-block-editor data-test="block-editor" label="Trip report"></pdx-block-editor>
+    </section>
+
     <section data-scenario="bottom-nav-basic">
         <h3 class="scenario-caption">Bottom Nav — Basic</h3>
         <pdx-bottom-nav data-test="bottom-nav" active-key="home" items='[{"key":"home","label":"Home","icon":"home"},{"key":"search","label":"Search","icon":"search"},{"key":"profile","label":"Profile","icon":"user"}]'></pdx-bottom-nav>
@@ -397,6 +567,61 @@
     <section data-scenario="breadcrumb-collapsed">
         <h3 class="scenario-caption">Breadcrumb — a long trail, collapsed</h3>
         <pdx-breadcrumb data-test="crumbs-long" max-items="3" items='[{"key":"a","label":"Home","href":"#a"},{"key":"b","label":"Catalogue","href":"#b"},{"key":"c","label":"Shoes","href":"#c"},{"key":"d","label":"Running","href":"#d"},{"key":"e","label":"Detail"}]'></pdx-breadcrumb>
+    </section>
+
+    <section data-scenario="captcha-choice">
+        <h3 class="scenario-caption">Choose a verification method</h3>
+        <form><pdx-captcha></pdx-captcha></form>
+    </section>
+
+    <section data-scenario="captcha-disabled">
+        <h3 class="scenario-caption">A disabled field offers no method</h3>
+        <form><pdx-captcha data-test="captcha-off" disabled></pdx-captcha></form>
+    </section>
+
+    <section data-scenario="captcha-choice-rtl">
+        <h3 class="scenario-caption">Choose a verification method (Arabic, narrow)</h3>
+        <form><pdx-captcha></pdx-captcha></form>
+    </section>
+
+    <section data-scenario="chat-basic">
+        <h3 class="scenario-caption">Book a room</h3>
+        <pdx-chat data-test="chat" label="Front desk"></pdx-chat>
+    </section>
+
+    <section data-scenario="chat-disabled">
+        <h3 class="scenario-caption">A disabled conversation</h3>
+        <pdx-chat data-test="chat-off" label="Front desk" disabled></pdx-chat>
+    </section>
+
+    <section data-scenario="chat-basic-rtl">
+        <h3 class="scenario-caption">Book a room (Arabic, narrow)</h3>
+        <pdx-chat data-test="chat" label="Front desk"></pdx-chat>
+    </section>
+
+    <section data-scenario="code-editor-basic">
+        <h3 class="scenario-caption">Edit shipping rules</h3>
+        <pdx-code-editor data-test="code-editor" label="shipping.ts" language="typescript" height="320"></pdx-code-editor>
+    </section>
+
+    <section data-scenario="code-editor-basic-rtl">
+        <h3 class="scenario-caption">Edit shipping rules (Arabic, narrow)</h3>
+        <pdx-code-editor data-test="code-editor" label="shipping.ts" language="typescript" height="320"></pdx-code-editor>
+    </section>
+
+    <section data-scenario="code-scanner-basic">
+        <h3 class="scenario-caption">Read an admission pass</h3>
+        <pdx-code-scanner formats="qr_code"></pdx-code-scanner>
+    </section>
+
+    <section data-scenario="code-scanner-disabled">
+        <h3 class="scenario-caption">A disabled scanner</h3>
+        <pdx-code-scanner formats="qr_code" disabled></pdx-code-scanner>
+    </section>
+
+    <section data-scenario="code-scanner-basic-rtl">
+        <h3 class="scenario-caption">Read an admission pass (Arabic, narrow)</h3>
+        <pdx-code-scanner formats="qr_code"></pdx-code-scanner>
     </section>
 
     <section data-scenario="data-grid-basic">
@@ -682,6 +907,26 @@
 ]'></pdx-data-grid>
     </section>
 
+    <section data-scenario="diagram-basic">
+        <h3 class="scenario-caption">Release steps</h3>
+        <pdx-diagram data-test="diagram" label="Release steps" height="320"></pdx-diagram>
+    </section>
+
+    <section data-scenario="diagram-basic-rtl">
+        <h3 class="scenario-caption">Release steps (Arabic, narrow)</h3>
+        <pdx-diagram data-test="diagram" label="Release steps" height="320"></pdx-diagram>
+    </section>
+
+    <section data-scenario="diff-viewer-basic">
+        <h3 class="scenario-caption">Review pricing changes</h3>
+        <pdx-diff-viewer data-test="diff-viewer" label="pricing.ts"></pdx-diff-viewer>
+    </section>
+
+    <section data-scenario="diff-viewer-basic-rtl">
+        <h3 class="scenario-caption">Review pricing changes (Arabic, narrow)</h3>
+        <pdx-diff-viewer data-test="diff-viewer" label="pricing.ts"></pdx-diff-viewer>
+    </section>
+
     <section data-scenario="error-boundary-fallback">
         <h3 class="scenario-caption">Error boundary — a child that throws, and the fallback</h3>
         <div data-test="eb-wrap" style="width: 360px;"></div>
@@ -755,6 +1000,42 @@
         <pdx-fab data-test="variant" position="top-left"></pdx-fab>
     </section>
 
+    <section data-scenario="gantt-basic">
+        <h3 class="scenario-caption">Project with two tasks and a milestone</h3>
+        <pdx-gantt data-test="plan" label="Launch" editable creatable context-menu
+            workdays='["2026-06-01","2026-06-02","2026-06-03","2026-06-04","2026-06-05"]'
+            tasks='[{"id":"a","title":"Draft","duration":2,"progress":60},{"id":"b","parent":"a","title":"Review","duration":1,"after":["a"]},{"id":"c","title":"Launch","duration":0,"milestone":true,"after":["b"]}]'>
+            </pdx-gantt>
+    </section>
+
+    <section data-scenario="gantt-basic-rtl">
+        <h3 class="scenario-caption">Project with two tasks and a milestone (Arabic, narrow)</h3>
+        <pdx-gantt data-test="plan" label="Launch" editable creatable context-menu
+            workdays='["2026-06-01","2026-06-02","2026-06-03","2026-06-04","2026-06-05"]'
+            tasks='[{"id":"a","title":"Draft","duration":2,"progress":60},{"id":"b","parent":"a","title":"Review","duration":1,"after":["a"]},{"id":"c","title":"Launch","duration":0,"milestone":true,"after":["b"]}]'>
+            </pdx-gantt>
+    </section>
+
+    <section data-scenario="knowledge-graph-3d-basic">
+        <h3 class="scenario-caption">Explore connected notes</h3>
+        <pdx-knowledge-graph-3d data-test="knowledge-graph-3d" label="Explore connected notes" height="320"></pdx-knowledge-graph-3d>
+    </section>
+
+    <section data-scenario="knowledge-graph-3d-basic-rtl">
+        <h3 class="scenario-caption">Explore connected notes (Arabic, narrow)</h3>
+        <pdx-knowledge-graph-3d data-test="knowledge-graph-3d" label="Explore connected notes" height="320"></pdx-knowledge-graph-3d>
+    </section>
+
+    <section data-scenario="knowledge-graph-basic">
+        <h3 class="scenario-caption">Connected notes</h3>
+        <pdx-knowledge-graph data-test="knowledge-graph" label="Connected notes" height="320"></pdx-knowledge-graph>
+    </section>
+
+    <section data-scenario="knowledge-graph-basic-rtl">
+        <h3 class="scenario-caption">Connected notes (Arabic, narrow)</h3>
+        <pdx-knowledge-graph data-test="knowledge-graph" label="Connected notes" height="320"></pdx-knowledge-graph>
+    </section>
+
     <section data-scenario="listbox-basic">
         <h3 class="scenario-caption">Listbox — single choice, one option disabled</h3>
         <pdx-listbox data-test="lb" label="Owner" name="owner" value="g" label-field="name" value-field="id"
@@ -791,6 +1072,16 @@
     {"id":"k","name":"Katherine","team":"Data"},
     {"id":"m","name":"Margaret","team":"Data","off":true}
 ]'></pdx-listbox>
+    </section>
+
+    <section data-scenario="map-directory">
+        <h3 class="scenario-caption">Find a meeting place</h3>
+        <pdx-map provider="openstreetmap" label="City walks" selected="park"></pdx-map>
+    </section>
+
+    <section data-scenario="map-directory-rtl">
+        <h3 class="scenario-caption">Find a meeting place (Arabic, narrow)</h3>
+        <pdx-map provider="openstreetmap" label="City walks" selected="park"></pdx-map>
     </section>
 
     <section data-scenario="nav-menu-basic">
@@ -893,6 +1184,16 @@
         <div data-test="nav-box" style="width: 320px"><pdx-navbar data-test="navbar-phone" brand="Enterprise" brand-icon="box" label="App" items='[{"key":"home","label":"Home","href":"#","active":true},{"key":"docs","label":"Documentation","href":"#"}]'><div class="pdx-input-wrap" style="max-width: 220px"><input class="pdx-input" type="text" placeholder="Search..." aria-label="Search"></div><button class="pdx-navbar-icon-btn" type="button" aria-label="Notifications">N</button><button class="pdx-navbar-icon-btn" type="button" aria-label="Settings">S</button><button class="pdx-ghost" size="sm" type="button" data-test="nav-user">John Doe</button></pdx-navbar></div>
     </section>
 
+    <section data-scenario="org-chart-basic">
+        <h3 class="scenario-caption">Product team with two reports</h3>
+        <pdx-org-chart data-test="directory" label="Product team" editable creatable context-menu></pdx-org-chart>
+    </section>
+
+    <section data-scenario="org-chart-basic-rtl">
+        <h3 class="scenario-caption">Product team with two reports (Arabic, narrow)</h3>
+        <pdx-org-chart data-test="directory" label="Product team" editable creatable context-menu></pdx-org-chart>
+    </section>
+
     <section data-scenario="page-header-full">
         <h3 class="scenario-caption">Page header — breadcrumb, title, subtitle and actions</h3>
         <div style="width: 760px; max-width: 100%;">
@@ -934,6 +1235,22 @@
         <div data-test="pg-box" style="width: 640px">
                     <pdx-pagination data-test="pg" layout="total size | prev pages next" total="50" page-size="10" page="1"></pdx-pagination>
                 </div>
+    </section>
+
+    <section data-scenario="pivot-grid-basic">
+        <h3 class="scenario-caption">Regional sales with subtotals</h3>
+        <pdx-pivot-grid data-test="pivot" label="Regional sales" configurable
+            layout='{"rows":["area","shop"],"columns":["quarter"],"measures":["amount",{"aggregate":"count"}]}'
+            data='[{"area":"North","shop":"Lyon","quarter":"Q1","amount":45},{"area":"North","shop":"Lille","quarter":"Q2","amount":0}]'>
+            </pdx-pivot-grid>
+    </section>
+
+    <section data-scenario="pivot-grid-basic-rtl">
+        <h3 class="scenario-caption">Regional sales with subtotals (Arabic, narrow)</h3>
+        <pdx-pivot-grid data-test="pivot" label="Regional sales" configurable
+            layout='{"rows":["area","shop"],"columns":["quarter"],"measures":["amount",{"aggregate":"count"}]}'
+            data='[{"area":"North","shop":"Lyon","quarter":"Q1","amount":45},{"area":"North","shop":"Lille","quarter":"Q2","amount":0}]'>
+            </pdx-pivot-grid>
     </section>
 
     <section data-scenario="provide-consumer">
@@ -1074,6 +1391,76 @@
     <section data-scenario="sidebar-position-right">
         <h3 class="scenario-caption">pdx-sidebar — position="right"</h3>
         <pdx-sidebar data-test="variant" position="right"></pdx-sidebar>
+    </section>
+
+    <section data-scenario="speech-button-basic">
+        <h3 class="scenario-caption">Dictate a note</h3>
+        <pdx-speech-button data-test="speech" label="Dictate a note"></pdx-speech-button>
+    </section>
+
+    <section data-scenario="speech-button-disabled">
+        <h3 class="scenario-caption">A disabled microphone</h3>
+        <pdx-speech-button data-test="speech-off" label="Dictate a note" disabled></pdx-speech-button>
+    </section>
+
+    <section data-scenario="speech-button-basic-rtl">
+        <h3 class="scenario-caption">Dictate a note (Arabic, narrow)</h3>
+        <pdx-speech-button data-test="speech" label="Dictate a note"></pdx-speech-button>
+    </section>
+
+    <section data-scenario="video-editor-start">
+        <h3 class="scenario-caption">Load timeline on request</h3>
+        <pdx-video-editor label="Orbits"></pdx-video-editor>
+    </section>
+
+    <section data-scenario="video-editor-selection">
+        <h3 class="scenario-caption">Trim the middle of a loaded recording</h3>
+        <pdx-video-editor label="Orbits" data-test="timeline-selection" detached></pdx-video-editor>
+    </section>
+
+    <section data-scenario="video-editor-start-rtl">
+        <h3 class="scenario-caption">Load timeline on request (Arabic, narrow)</h3>
+        <pdx-video-editor label="Orbits"></pdx-video-editor>
+    </section>
+
+    <section data-scenario="video-player-idle">
+        <h3 class="scenario-caption">Video awaiting activation</h3>
+        <pdx-video-player label="Orbits"></pdx-video-player>
+    </section>
+
+    <section data-scenario="video-player-idle-rtl">
+        <h3 class="scenario-caption">Video awaiting activation (Arabic, narrow)</h3>
+        <pdx-video-player label="Orbits"></pdx-video-player>
+    </section>
+
+    <section data-scenario="whiteboard-basic">
+        <h3 class="scenario-caption">Workshop notes</h3>
+        <pdx-whiteboard data-test="whiteboard" label="Workshop notes" height="320"></pdx-whiteboard>
+    </section>
+
+    <section data-scenario="whiteboard-basic-rtl">
+        <h3 class="scenario-caption">Workshop notes (Arabic, narrow)</h3>
+        <pdx-whiteboard data-test="whiteboard" label="Workshop notes" height="320"></pdx-whiteboard>
+    </section>
+
+    <section data-scenario="workflow-editor-basic">
+        <h3 class="scenario-caption">Release steps</h3>
+        <pdx-workflow-editor data-test="workflow-editor" label="Release steps" height="320"></pdx-workflow-editor>
+    </section>
+
+    <section data-scenario="workflow-editor-basic-rtl">
+        <h3 class="scenario-caption">Release steps (Arabic, narrow)</h3>
+        <pdx-workflow-editor data-test="workflow-editor" label="Release steps" height="320"></pdx-workflow-editor>
+    </section>
+
+    <section data-scenario="workflow-basic">
+        <h3 class="scenario-caption">Release steps</h3>
+        <pdx-workflow data-test="workflow" label="Release steps" height="320"></pdx-workflow>
+    </section>
+
+    <section data-scenario="workflow-basic-rtl">
+        <h3 class="scenario-caption">Release steps (Arabic, narrow)</h3>
+        <pdx-workflow data-test="workflow" label="Release steps" height="320"></pdx-workflow>
     </section>
 </body>
 </html>

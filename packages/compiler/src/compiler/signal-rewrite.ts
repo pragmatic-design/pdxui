@@ -78,10 +78,10 @@ export function rewritePropPeeks(expr: string, propNames: Set<string>): string {
  * parentheses so an object literal is an expression: a parameter of the same name inside stays the
  * parameter.
  */
-export function rewriteInitialiser(expr: string, propNames: Set<string>, signalNames: Set<string>, filename: string): string {
+export function rewriteInitialiser(expr: string, propNames: Set<string>, signalNames: Set<string>, filename: string, derivedNames: Set<string> = new Set()): string {
     const withProps = rewritePropPeeks(expr, propNames);
-    if (signalNames.size === 0) return withProps;
-    return rewriteAst(`(${withProps})`, signalNames, new Set(), filename, undefined, undefined, true).slice(1, -1);
+    if (!signalNames.size && !derivedNames.size) return withProps;
+    return rewriteAst(`(${withProps})`, signalNames, derivedNames, filename, undefined, undefined, true).slice(1, -1);
 }
 
 /**
@@ -97,12 +97,12 @@ function debugBaseName(filename: string): string {
  * Generate signal declaration code.
  * let count = $signal(0) → const __count = signal(0, { name: 'file:count' });
  */
-export function generateSignalDeclarations(signals: SignalDecl[], filename: string, propNames: Set<string>, production = false, signalNames: Set<string> = new Set()): string {
+export function generateSignalDeclarations(signals: SignalDecl[], filename: string, propNames: Set<string>, production = false, signalNames: Set<string> = new Set(), derivedNames: Set<string> = new Set()): string {
     return signals.map(s => {
-        // A prop or a $signal the initial expression reads is read with .peek(), its value at setup.
+        // A prop, $derived or $signal the initial expression reads is read with .peek(), its value at setup.
         // `$signal()` starts at undefined. Left empty, the debug name after it became
         // `signal(, { name })`, a module that does not parse (#186).
-        const initExpr = s.initialExpr.trim() === '' ? 'undefined' : rewriteInitialiser(s.initialExpr, propNames, signalNames, filename);
+        const initExpr = s.initialExpr.trim() === '' ? 'undefined' : rewriteInitialiser(s.initialExpr, propNames, signalNames, filename, derivedNames);
         // Production: strip debug name for smaller output
         if (production) {
             return `    const __${s.name} = signal(${initExpr});`;

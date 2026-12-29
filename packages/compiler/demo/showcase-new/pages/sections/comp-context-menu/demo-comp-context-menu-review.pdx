@@ -1,0 +1,59 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Radial review actions</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Click the card, right-click a point or hold on touch. Compare the same commands in a list. A long label or a point near the screen edge also opens the list.</p>
+    <div class="review">
+      <pdx-context-menu :ref="menu" :layout="ring ? radialMenu : null" :items="actions" @pdx-select="e => decide(e.detail.key)">
+        <button type="button" class="review-card" @click="menu.show()" aria-haspopup="menu" aria-label="Review cover">
+          <span class="pdx-txt-small pdx-ink-muted">Issue 12 · Cover story</span>
+          <strong>City after rain</strong>
+          <span class="pdx-txt-small">Review artwork</span>
+        </button>
+      </pdx-context-menu>
+      <div class="review-options">
+        <pdx-switch ::checked="ring" label="Radial layout"></pdx-switch>
+        <output aria-live="polite">{{ status }}</output>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script>
+import { radialMenu } from '@pdxui/ui/context-menu/radial';
+
+let menu = $signal(null);
+let ring = $signal(true);
+let status = $signal('Awaiting review');
+const actions = $derived([
+  { key: 'approve', label: 'Approve', icon: 'check', disabled: status === 'Approved' },
+  { key: 'flag', label: 'Flag', icon: 'flag', disabled: status === 'Needs changes' },
+  { key: 'hold', label: 'Hold', icon: 'pin', disabled: status === 'On hold' },
+  { key: 'reset', label: 'Reset', icon: 'undo', disabled: status === 'Awaiting review' },
+]);
+function decide(key) {
+  status = key === 'approve' ? 'Approved' : key === 'flag' ? 'Needs changes' : key === 'hold' ? 'On hold' : 'Awaiting review';
+}
+</script>
+
+<style scoped>
+.review { display: grid; gap: var(--pdx-space-md); margin-block-start: var(--pdx-space-md); }
+.review-card {
+  display: grid;
+  place-content: center;
+  gap: var(--pdx-space-sm);
+  padding: var(--pdx-space-lg);
+  min-block-size: 22rem;
+  inline-size: 100%;
+  color: var(--pdx-color-text);
+  background: linear-gradient(130deg, var(--pdx-color-primary-soft), var(--pdx-color-raised));
+  border: 1px solid var(--pdx-color-border);
+  border-radius: var(--pdx-radius-lg);
+  font: inherit;
+  cursor: context-menu;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.review-card strong { font-size: var(--pdx-text-xl); }
+.review-options { display: flex; align-items: center; flex-wrap: wrap; gap: var(--pdx-space-md); }
+.review-options output { margin-inline-start: auto; }
+</style>

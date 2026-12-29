@@ -1,0 +1,216 @@
+<template>
+  <div class="pdx-chat-heading" data-part="header">
+    <strong>{{ label || text('title') }}</strong>
+    @render tools?.()
+  </div>
+  <div class="pdx-chat-body">
+    <div data-part="history" :role="rows.length ? 'list' : 'region'" :aria-label="label || text('title')" tabindex="0"
+      :style="'block-size:' + Math.max(140, height) + 'px'" :ref="port">
+      @for (rows as entry, index; track entry.id) @virtual(76) {
+        <div data-part="message" role="listitem" :aria-setsize="rows.length" :aria-posinset="index + 1" :data-message="entry.id" :data-role="entry.role">
+          @render bubble?.(visible(entry)) @else {
+            <div class="pdx-chat-bubble">
+              <strong>{{ entry.author || text(entry.role) }}</strong>
+              <p dir="auto">{{ content(entry) }}</p>
+            </div>
+          }
+        </div>
+      } @empty {
+        <div data-part="empty" role="presentation">
+          @if (!source?.error()) {
+            <span aria-hidden="true" :innerHTML="chatIcon"></span>
+            <strong>{{ source?.isLoading() ? text('loading') : text('empty') }}</strong>
+          }
+        </div>
+      }
+    </div>
+    @if (!following) {
+      <button type="button" class="pdx-chat-latest" data-command="latest" @click="jump()">
+        <span aria-hidden="true" :innerHTML="downIcon"></span>{{ text('latest') }}
+      </button>
+    }
+  </div>
+  <div role="log" class="pdx-chat-live" :aria-label="label || text('title')" aria-atomic="true">{{ announcement }}</div>
+  @if (source?.error()) {
+    <div class="pdx-chat-state">
+      <span role="alert">{{ text('historyFailed') }}</span>
+      <button type="button" @click="source?.refresh()">{{ text('retry') }}</button>
+    </div>
+  }
+  @if (replyState !== 'idle') {
+    <div class="pdx-chat-state" data-part="status">
+      @if (pending) {
+        <span role="status">{{ text('pending') }}</span>
+        <button type="button" data-command="stop" @click="stop()">{{ text('stop') }}</button>
+      } @else {
+        @if (replyState === 'failed') { <span role="alert">{{ text('failed') }}</span> }
+        @if (replyState === 'stopped') { <span role="status">{{ text('stopped') }}</span> }
+        <button type="button" data-command="retry" :disabled="blocked" @click="retry()">
+          <span aria-hidden="true" :innerHTML="retryIcon"></span>
+          {{ replyState === 'complete' ? text('regenerate') : text('retry') }}
+        </button>
+      }
+    </div>
+  }
+  @if (session && session.proposal() !== null) {
+    @render proposal?.(session.proposal())
+  }
+  @if (suggestions.length && !pending) {
+    <div data-part="suggestions" role="group" :aria-label="text('suggestions')">
+      @for (suggestions as suggestion, i; track i) {
+        <button type="button" dir="auto" :disabled="blocked" @click="send(suggestion)">{{ suggestion }}</button>
+      }
+    </div>
+  }
+  <div data-part="composer">
+    <textarea rows="1" :ref="field" ::value="draft" :disabled="disabled" :aria-label="text('input')"
+      :placeholder="placeholder || text('placeholder')" @keydown="onKey"></textarea>
+    @render actions?.()
+    <button type="button" data-command="send" :aria-label="text('send')" :title="text('send')"
+      :disabled="blocked || !draft.trim()" @click="send()">
+      <span aria-hidden="true" :innerHTML="sendIcon"></span>
+    </button>
+  </div>
+</template>
+
+<script>
+/**
+ * Conversations with a windowed history, a draft and optional streaming answers.
+ * @csspart header - Title and application tools.
+ * @csspart history - Scrollable message list.
+ * @csspart message - One message in the current window.
+ * @csspart empty - First-use prompt.
+ * @csspart status - Response state and controls.
+ * @csspart suggestions - Suggested messages.
+ * @csspart composer - Draft and send controls.
+ */
+import { generatedId, onDestroy, onMount, type DataSource } from '@pdxui/core';
+import type { ChatMessage, ChatSession } from './session';
+import { followHistory } from './history';
+import { text } from './chat-strings';
+import chatIcon from '../icon/pragmatic/message-circle';
+import downIcon from '../icon/pragmatic/chevron-down';
+import retryIcon from '../icon/pragmatic/refresh';
+import sendIcon from '../icon/pragmatic/send';
+import '@pdxui/design/components/chat.css';
+
+@part header, history, message, empty, status, suggestions, composer;
+@expose send, stop, retry, jump, focusInput;
+/** Local history. Each message needs a unique id. */
+@model messages: ChatMessage[] = [];
+/** Loaded history takes precedence over messages. The application handles writes on pdx-send. */
+@prop source: DataSource<ChatMessage> | null = null;
+/** Optional live turns after the loaded history, owned by createChat. */
+@prop session: ChatSession | null = null;
+@model draft: string = '';
+@prop label: string = '';
+@prop placeholder: string = '';
+@prop height: number = 320;
+@prop disabled: boolean = false;
+@prop suggestions: string[] = [];
+@slot tools?: ();
+@slot actions?: ();
+@slot bubble?: (entry: ChatMessage);
+@slot proposal?: (value: unknown);
+/** Cancel to keep the draft. A source is read-only here, so handle its writes in this event. */
+@event(cancelable) 'pdx-send': { text: string };
+
+let port = $signal<HTMLElement | null>(null);
+let field = $signal<HTMLTextAreaElement | null>(null);
+let following = $signal(true);
+let navigation: ReturnType<typeof followHistory> | undefined;
+const replyState = $derived(session?.state() ?? 'idle');
+const pending = $derived(replyState === 'pending');
+const blocked = $derived(disabled || (session && !session.canSend()));
+const messagePrefix = generatedId('pdx-chat-message') + '-';
+let sequence = 0;
+const baseRows = $derived(source ? source.data() : messages);
+const rows = $derived(joinHistory());
+const last = $derived(rows[rows.length - 1]);
+let announcement = $signal('');
+let historyOwner: DataSource<ChatMessage> | null = null;
+// The last message of the history that was there before the conversation went on:
+// undefined until it is known, null when that history was empty.
+let initialReply: ChatMessage['id'] | null | undefined;
+let sawLoading = false;
+$effect(() => {
+  const history = source;
+  const item = last;
+  const loading = history ? history.isLoading() : false;
+  // The first non-empty snapshot can arrive after mount. Re-fetching it
+  // with new object identities must not make it sound like a new reply.
+  const tail = baseRows[baseRows.length - 1];
+  if (history !== historyOwner) { initialReply = undefined; sawLoading = false; }
+  else if (!history && !tail) initialReply = undefined;
+  historyOwner = history;
+  // A source's history is what its first completed load returned, even when that was
+  // nothing: the first reply of a new conversation is then news, not history.
+  if (loading) sawLoading = true;
+  else if (initialReply === undefined && (tail || sawLoading)) initialReply = tail ? tail.id : null;
+  const historical = item === tail && (initialReply === undefined || tail?.id === initialReply);
+  announcement = !item || pending || item.role === 'user' || historical ? '' : item.text;
+});
+let first: ChatMessage | undefined;
+let previous = 0;
+
+function joinHistory(): ChatMessage[] {
+  const turns = session?.messages();
+  return turns?.length ? baseRows.length ? baseRows.concat(turns) : turns : baseRows;
+}
+function content(entry: ChatMessage) {
+  return entry === last && pending ? session?.text() || text('pending') : entry.text;
+}
+function visible(entry: ChatMessage) {
+  return entry === last && pending ? { ...entry, text: content(entry) } : entry;
+}
+
+$effect(() => {
+  const owner = session;
+  navigation?.latest();
+  return owner?.attach();
+});
+$effect(() => {
+  const list = rows;
+  if (first && list.length > previous && list[0]?.id !== first.id) navigation?.prepend(list, 76);
+  first = list[0];
+  previous = list.length;
+});
+onMount(() => {
+  if (port) navigation = followHistory(port, value => { following = value; });
+});
+onDestroy(() => navigation?.dispose());
+
+/** Focus the draft without moving the surrounding page. */
+function focusInput(): void { field?.focus({ preventScroll: true }); }
+/** Return to the latest message and resume following new replies. */
+function jump(): void { navigation?.latest(); port?.focus({ preventScroll: true }); }
+/** Submit the draft, or send a suggestion without overwriting the draft. */
+function send(value?: string): boolean {
+  const prompt = (value ?? draft).trim();
+  const owner = session;
+  const data = source;
+  if (blocked || !prompt || !pdxSend({ text: prompt })) return false;
+  if (session !== owner || data !== source || disabled || (owner && !owner.canSend())) return false;
+  if (owner) void owner.send(prompt);
+  else if (!source) messages = [...messages, { id: messagePrefix + ++sequence, role: 'user', text: prompt }];
+  if (value === undefined) draft = '';
+  navigation?.latest();
+  focusInput();
+  return true;
+}
+function onKey(e: KeyboardEvent) {
+  if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229 || e.defaultPrevented) return;
+  e.preventDefault();
+  send();
+}
+/** Interrupt the current reply, preserving its visible text. */
+function stop(): void { session?.stop(); focusInput(); }
+/** Replace the last assistant reply without duplicating its prompt. */
+function retry(): void {
+  if (!blocked && session) {
+    void session.retry();
+    navigation?.latest();
+    focusInput();
+  }
+}
+</script>

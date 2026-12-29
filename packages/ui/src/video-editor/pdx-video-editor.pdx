@@ -1,0 +1,417 @@
+<template>
+  <div data-part="editor" :data-docked="duration && !detached ? '' : null" @keydown="onKey($event)">
+    @if (!player) {
+      <pdx-video-player :ref="inner" :src="src" :file="file" :label="label" :poster="poster" :cues="cues" :muted="muted"
+        @pdx-video-ready="loaded($event.detail.duration)" @pdx-video-time="updateTime($event.detail.time)" @pdx-clip-end="pdxClipEnd($event.detail)"
+        @pdx-video-error="onFailure($event.detail.reason)"></pdx-video-player>
+    }
+    @if (duration) {
+      <div data-part="tools" :class="filmstrip ? 'pdx-cut-tools' : ''">
+        @if (filmstrip) {
+          <div class="pdx-cut-time" dir="ltr">
+            <bdi>{{ clock(cursor) }}</bdi>
+            @if (selected) { <bdi>{{ clock(selection.start) }} – {{ clock(selection.end) }}</bdi> }
+            <bdi>{{ clock(duration) }}</bdi>
+          </div>
+        }
+        @if (filmstrip || selected) {
+          <div class="pdx-cut-scroll" dir="ltr">
+            <div data-part="ruler" :style="'width:' + (filmstrip ? scale : 1) * 100 + '%'">
+              @if (filmstrip) {
+                <div class="pdx-cut-strip" :data-seek="player && !armed && !selected ? '' : null" :ref="strip" :role="selected ? 'group' : 'slider'" tabindex="0"
+                  :aria-label="selected ? text('move') : playerText('seek')" :aria-valuemin="selected ? null : 0"
+                  :aria-valuenow="selected ? null : cursor" :aria-valuemax="selected ? null : duration">
+                  <canvas width="1" height="1" aria-hidden="true"></canvas>
+                  @for (mark as item, i; track i) {
+                    <i aria-hidden="true" :style="'left:' + item.start / duration * 100 + '%;width:' + (item.end - item.start) / duration * 100 + '%'"></i>
+                  }
+                  @if (selected) {
+                    <span :style="'left:' + selection.start / duration * 100 + '%;width:' + (selection.end - selection.start) / duration * 100 + '%'"></span>
+                  }
+                </div>
+              }
+              <span data-part="playhead" :style="'left:' + (cursor / duration * 100) + '%'" aria-hidden="true"></span>
+              @if (selected) {
+                <pdx-slider :ref="rangeControl" range :min="0" :max="duration" :step="step" :min-gap="step" :value="bounds"
+                  :label="text('selection')" :value-text="seconds" @pointerdown.capture="dragging = true"
+                  @value-change="move($event)" @pdx-change-end="commit($event.detail.value)"
+                  @pointercancel="cancelDrag()" @lostpointercapture="cancelDrag()"></pdx-slider>
+              }
+            </div>
+          </div>
+        }
+        <div data-part="actions">
+          @if (player && filmstrip && !selected) {
+            <button type="button" :aria-pressed="armed ? 'true' : 'false'" @click="armed = !armed">{{ text('select') }}</button>
+          }
+          <button type="button" aria-keyshortcuts="I" :title="text('in') + ' (I)'"
+            :disabled="cursor >= selection.end" @click="setClip(cursor, selection.end)">{{ text('in') }}</button>
+          <button type="button" aria-keyshortcuts="O" :title="text('out') + ' (O)'"
+            :disabled="cursor <= selection.start" @click="setClip(selection.start, cursor)">{{ text('out') }}</button>
+          @if (filmstrip) {
+            <div class="pdx-cut-zoom">
+              <button type="button" :disabled="scale === 1" :aria-label="text('smaller')" :title="text('smaller')" @click="zoom(0.5)">−</button>
+              <bdi>{{ scale }}×</bdi>
+              <button type="button" :disabled="scale === 8" :aria-label="text('larger')" :title="text('larger')" @click="zoom(2)">+</button>
+            </div>
+          }
+          <button type="button" data-part="undoButton" :disabled="!history.canUndo()" :aria-label="text('undo')"
+            :title="text('undo')" @click="undo()"><span aria-hidden="true" :innerHTML="undoIcon"></span></button>
+          <button type="button" data-part="redoButton" :disabled="!history.canRedo()" :aria-label="text('redo')"
+            :title="text('redo')" @click="redo()"><span aria-hidden="true" :innerHTML="redoIcon"></span></button>
+          @if (selected) {
+            <button type="button" data-part="reset" :disabled="!value" @click="resetClip()">{{ text('reset') }}</button>
+          }
+        </div>
+        @if (!filmstrip || selected || exporter) {
+          <div data-part="marks">
+            <label>{{ text('start') }}
+              <input type="number" min="0" :max="selection.end - step" step="any"
+                :value="selection.start" @change="numberChanged($event, true)" />
+            </label>
+            <label>{{ text('end') }}
+              <input type="number" :min="selection.start + step" :max="duration" step="any"
+                :value="selection.end" @change="numberChanged($event, false)" />
+            </label>
+            @if (selected) {
+              <button type="button" data-part="previewButton" @click="preview()">
+                <span aria-hidden="true" :innerHTML="playIcon"></span>{{ text('preview') }} · {{ seconds(selection.end - selection.start) }}
+              </button>
+            }
+            @if (exporter) {
+              <button data-part="exportButton" type="button" @click="toggleExport()">{{ text(busy ? 'cancel' : 'export') }}</button>
+            }
+          </div>
+        }
+      </div>
+    } @else if (!player) {
+      <button type="button" data-part="prepare" :ref="prepareButton" @click="viewer?.load()">{{ text('load') }}</button>
+    }
+    <span data-part="status" role="status">{{ message ? text(message) : '' }}</span>
+  </div>
+</template>
+
+<script>
+/**
+ * Select and preview an interval from a video. Supply an exporter to produce a file.
+ * @csspart editor - Video and trimming controls.
+ * @csspart tools - Editing tools available after loading metadata.
+ * @csspart actions - Action rows.
+ * @csspart ruler - Timeline and two trim handles.
+ * @csspart playhead - Position within the source.
+ * @csspart marks - Start and end controls in seconds.
+ * @csspart undoButton - Undo the last change.
+ * @csspart redoButton - Restore the last undone change.
+ * @csspart reset - Select the whole source.
+ * @csspart previewButton - Play the selection.
+ * @csspart exportButton - Start or cancel the configured exporter.
+ * @csspart prepare - Read video metadata on request.
+ * @csspart status - Editor announcements.
+ */
+import { createHistory, onDestroy } from '@pdxui/core';
+import { mountTool } from '../shared/mount-tool';
+import '../slider/pdx-slider.pdx';
+import '../video-player/pdx-video-player.pdx';
+import { validClip, videoClock, type VideoClip, type VideoCue, type VideoFailure } from '../video-player/playback';
+import type { VideoExporter } from './export';
+import { text } from './editor-strings';
+import { text as playerText } from '../video-player/video-strings';
+import playIcon from '../icon/pragmatic/play';
+import undoIcon from '../icon/pragmatic/undo';
+import redoIcon from '../icon/pragmatic/redo';
+import '@pdxui/design/components/video-editor.css';
+
+@part editor, tools, actions, ruler, playhead, marks, undoButton, redoButton, reset, previewButton, exportButton, prepare, status;
+@expose load, pause, seek, getClip, setClip, preview, resetClip, undo, redo, exportClip, cancelExport;
+/** A serialisable interval in seconds. Null means the complete video. */
+@model value: VideoClip | null = null;
+@prop src: string = '';
+@prop file: Blob | null = null;
+@prop poster: string = '';
+/** Sample a thumbnail timeline after loading metadata. Drag the selection to move it. */
+@prop filmstrip: boolean = false;
+/** Give the timeline its own panel and retain the player's independent seek bar. */
+@prop detached: boolean = false;
+/** Existing player for the embedded controls. Standalone use creates its own player. */
+@prop player: HTMLElement | null = null;
+@prop length: number = 0;
+@prop elapsed: number = 0;
+@prop ranges: VideoClip[] = [];
+@prop muted: boolean = false;
+@prop label: string = '';
+@prop cues: VideoCue[] = [];
+/** Called only after an explicit export. The app owns the encoder and destination. */
+@prop exporter: VideoExporter | null = null;
+/** Metadata is available and the initial selection has been resolved. */
+@event 'pdx-video-ready': { duration: number };
+/** Current source position in seconds, including seeks and trim previews. */
+@event 'pdx-video-time': { time: number };
+/** A selection preview reached its out point. */
+@event 'pdx-clip-end': VideoClip;
+/** Source, decoder, playback or full screen failure from the embedded player. */
+@event 'pdx-video-error': { reason: VideoFailure };
+@event 'pdx-clip-export': { blob: Blob; start: number; end: number };
+@event 'pdx-clip-error': { error: unknown };
+
+type Viewer = HTMLElement & { load(): void; pause(): void; seek(time: number): void; playClip(start: number, end: number): Promise<void> };
+let inner = $signal<Viewer | null>(null);
+const viewer = $derived((player as Viewer | null) ?? inner);
+let prepareButton = $signal<HTMLButtonElement | null>(null);
+let strip = $signal<HTMLElement | null>(null);
+let scale = $signal(1);
+let rangeControl = $signal<HTMLElement | null>(null);
+let focusHandles = false;
+let duration = $signal(0);
+let cursor = $signal(0);
+let draft = $signal<VideoClip | null>(null);
+let busy = $signal(false);
+let message = $signal('');
+let dragging = $signal(false);
+let armed = $signal(false);
+let source: string | Blob | undefined;
+let lastEdit: VideoClip | null = null;
+let request: { controller: AbortController; send: VideoExporter; interval: VideoClip | null } | null = null;
+const mark = $derived(Array.isArray(ranges) ? ranges.filter(item => item && validClip(item.start, item.end, duration)) : []);
+$effect(() => {
+  if (player) duration = length;
+});
+$effect(() => {
+  if (player) cursor = elapsed;
+});
+const history = createHistory({ limit: 50 });
+const step = $derived(Math.min(duration || 0.01, 0.01));
+const selection = $derived(draft ?? (value && validClip(value.start, value.end, duration) ? value : { start: 0, end: duration }));
+const selected = $derived(!!draft || !!value);
+const bounds = $derived([selection.start, selection.end]);
+
+/** Prepare the timeline without autoplay. */
+function load(): void { viewer?.load(); }
+/** Pause playback at the current position. */
+function pause(): void { viewer?.pause(); }
+/** Move the source playhead without editing the cut. */
+function seek(time: number): void { viewer?.seek(time); }
+function updateTime(time: number) {
+  cursor = time;
+  pdxVideoTime({ time });
+}
+function clock(time: number) {
+  const ticks = Math.round(time * 100);
+  return videoClock(ticks / 100) + '.' + String(ticks % 100).padStart(2, '0');
+}
+function zoom(factor: number) {
+  scale *= factor;
+  const frame = strip;
+  queueMicrotask(() => {
+    const scroller = frame?.parentElement?.parentElement;
+    if (frame?.isConnected && scroller && duration) scroller.scrollLeft = frame.clientWidth * cursor / duration - scroller.clientWidth / 2;
+  });
+}
+function seconds(n: number) { return n.toFixed(2) + ' s'; }
+function loaded(length: number) {
+  focusHandles = !!length && !!prepareButton?.matches(':focus');
+  duration = length;
+  if (!length) message = 'live';
+  else if (value && !validClip(value.start, value.end, length)) {
+    value = null;
+    message = 'invalid';
+  } else message = '';
+  pdxVideoReady({ duration: length });
+}
+function onFailure(reason: VideoFailure) {
+  if (reason === 'decode') {
+    duration = 0;
+    cancelDrag();
+    cancelExport();
+  }
+  pdxVideoError({ reason });
+}
+function cancelDrag() {
+  dragging = false;
+  draft = null;
+}
+/** Read a copy of the active interval or null before metadata arrives. */
+function getClip(): VideoClip | null {
+  return duration ? { start: selection.start, end: selection.end } : null;
+}
+
+function apply(next: VideoClip | null) {
+  armed = false;
+  cancelExport();
+  cancelDrag();
+  message = '';
+  viewer?.pause();
+  lastEdit = next;
+  value = next ? { ...next } : null;
+  if (next) viewer?.seek(next.start);
+}
+/** Commit an interval in seconds and record an undo step. Returns false for invalid bounds. */
+function setClip(start: number, end: number): boolean {
+  if (!validClip(start, end, duration)) return false;
+  const previous = value ? { ...value } : null;
+  const next = start === 0 && end === duration ? null : { start, end };
+  if ((previous?.start ?? 0) === start && (previous?.end ?? duration) === end) { cancelDrag(); return true; }
+  apply(next);
+  history.push({ undo: () => apply(previous), redo: () => apply(next) });
+  return true;
+}
+/** Return to the complete video, preserving the previous selection in history. */
+function resetClip(): void { setClip(0, duration); }
+/** Restore the previous interval, returning false if history is empty. */
+function undo(): boolean { return history.undo(); }
+/** Redo the most recently undone edit. */
+function redo(): boolean { return history.redo(); }
+function onKey(e: KeyboardEvent) {
+  if (e.defaultPrevented || e.isComposing) return;
+  if (duration && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target as HTMLElement).matches('input,select')) {
+    const key = e.key.toLowerCase();
+    // Keyboard input is live on first focus, before the optional sampler downloads.
+    if (e.target === strip && (key === 'arrowright' || key === 'arrowleft')) {
+      const by = (e.shiftKey ? 1 : step) * (key === 'arrowright' ? 1 : -1);
+      if (selected) {
+        const { start, end } = selection;
+        const delta = Math.min(duration - end, Math.max(-start, by));
+        setClip(Math.max(0, start + delta), Math.min(duration, end + delta));
+      } else {
+        pause();
+        seek(cursor + by);
+      }
+    } else if (e.target === strip && !selected && (key === 'home' || key === 'end')) {
+      pause();
+      seek(key === 'home' ? 0 : duration);
+    } else if (key === 'i') setClip(cursor, selection.end);
+    else if (key === 'o') setClip(selection.start, cursor);
+    else if (key === 'escape' && (selected || armed)) {
+      armed = false;
+      if (selected) resetClip();
+      strip?.focus({ preventScroll: true });
+    }
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
+    return;
+  }
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || e.key.toLowerCase() !== 'z' || (e.target as HTMLElement).matches('input')) return;
+  if (e.shiftKey ? redo() : undo()) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+}
+
+function move(e: CustomEvent<{ value: number[] }>) {
+  e.stopPropagation();
+  const [start, end] = e.detail.value;
+  if (!validClip(start, end, duration)) return;
+  if (!dragging) return commit([start, end]);
+  cancelExport();
+  viewer?.pause();
+  viewer?.seek(start !== selection.start ? start : end);
+  draft = { start, end };
+}
+function commit(pair: number[]) {
+  cancelDrag();
+  setClip(pair[0], pair[1]);
+}
+function numberChanged(event: Event, first: boolean) {
+  const input = event.target as HTMLInputElement;
+  const n = input.valueAsNumber;
+  const accepted = first ? setClip(n, selection.end) : setClip(selection.start, n);
+  if (!accepted) {
+    input.value = String(first ? selection.start : selection.end);
+    message = 'invalid';
+  }
+}
+/** Play the selection or a supplied cut without writing to edit history. */
+async function preview(interval?: VideoClip): Promise<void> {
+  const clip = interval ?? getClip();
+  if (clip && viewer) await viewer.playClip(clip.start, clip.end);
+}
+/** Abort the pending export and disregard late output. */
+function cancelExport(): void {
+  request?.controller.abort();
+  request = null;
+  busy = false;
+  message = '';
+}
+function toggleExport() { if (busy) cancelExport(); else void exportClip(); }
+/** Run the supplied exporter and emit pdx-clip-export or pdx-clip-error. */
+async function exportClip(): Promise<void> {
+  const clip = getClip();
+  const send = exporter;
+  const media = file ?? src;
+  if (!clip || !send || busy) return;
+  const controller = new AbortController();
+  request = { controller, send, interval: value };
+  busy = true;
+  message = 'working';
+  try {
+    const blob = await send({ source: media, ...clip }, controller.signal);
+    if (controller.signal.aborted) return;
+    if (!(blob instanceof Blob) || !blob.size) throw new TypeError('Expected a non-empty exported file');
+    message = 'ready';
+    pdxClipExport({ blob, ...clip });
+  } catch (error) {
+    if (!controller.signal.aborted) {
+      message = 'failed';
+      pdxClipError({ error });
+    }
+  } finally {
+    if (request?.controller === controller) {
+      request = null;
+      busy = false;
+    }
+  }
+}
+
+$effect(() => {
+  const current = file ?? src;
+  if (source !== undefined && current !== source) {
+    cancelDrag();
+    cancelExport();
+    history.clear();
+    value = null;
+    scale = 1;
+    cursor = 0;
+    duration = 0;
+  }
+  source = current;
+});
+$effect(() => {
+  const adapter = exporter;
+  const interval = value;
+  // An application may load another cut of the same recording. A model
+  // echo of our own edit (even a copy) must preserve the undo stack.
+  if (interval?.start !== lastEdit?.start || interval?.end !== lastEdit?.end) {
+    armed = false;
+    lastEdit = interval;
+    history.clear();
+    cancelDrag();
+  }
+  if (request && (request.send !== adapter || request.interval !== interval)) cancelExport();
+});
+$effect(() => {
+  const slider = selected ? rangeControl : strip ?? viewer?.querySelector<HTMLInputElement>('[data-part=timeline]');
+  if (slider && focusHandles) {
+    focusHandles = false;
+    queueMicrotask(() => {
+      if (slider.isConnected && slider.ownerDocument.activeElement === slider.ownerDocument.body) slider.focus();
+    });
+  }
+});
+$effect(() => {
+  const host = strip;
+  const length = duration;
+  const media = file ?? src;
+  if (!host || !length || !filmstrip) return;
+  const failed = () => { message = 'samples'; };
+  return mountTool(import('./filmstrip'), module => module.filmstrip(host, media, length, {
+    canSelect: () => !player || armed,
+    clip: () => selection, commit: setClip, cancel: cancelDrag, failed,
+    preview(time, next) {
+      viewer?.pause();
+      viewer?.seek(time);
+      if (next) draft = next;
+    },
+  }), failed);
+});
+onDestroy(cancelExport);
+</script>

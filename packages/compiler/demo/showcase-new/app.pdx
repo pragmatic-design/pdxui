@@ -1,14 +1,14 @@
 <template>
   <div class="app">
     <header class="topbar">
-      <button class="menu-btn" @click="toggleMenu"><pdx-icon name="menu" size="18"></pdx-icon></button>
+      <button class="menu-btn" :ref="menuButton" aria-label="Open navigation" aria-controls="navigation" :aria-expanded="menuOpen ? 'true' : 'false'" @click="toggleMenu"><pdx-icon name="menu" size="18"></pdx-icon></button>
       <span class="brand"><pdx-icon name="package" size="18"></pdx-icon> PDX</span>
       <div class="section-switch">
-        <button :class="section === 'design' ? 'section-btn active' : 'section-btn'" @click="goDesign">
+        <button aria-label="Design System" :class="section === 'design' ? 'section-btn active' : 'section-btn'" @click="goDesign">
           <span class="section-label">Design System</span>
           <span class="section-icon"><pdx-icon name="palette" size="16"></pdx-icon></span>
         </button>
-        <button :class="section !== 'design' ? 'section-btn active' : 'section-btn'" @click="goComponents">
+        <button aria-label="Components" :class="section !== 'design' ? 'section-btn active' : 'section-btn'" @click="goComponents">
           <span class="section-label">Components</span>
           <span class="section-icon"><pdx-icon name="zap" size="16"></pdx-icon></span>
         </button>
@@ -17,13 +17,15 @@
       <app-showcase-settings></app-showcase-settings>
     </header>
 
-    <div :class="menuOpen ? 'sidebar open' : 'sidebar'" :ref="sidebarEl">
+    <div id="navigation" :inert="!wide && !menuOpen" @keydown="onMenuKey" :class="menuOpen ? 'sidebar open' : 'sidebar'" :ref="sidebarEl">
       <div class="sidebar-search">
         <pdx-icon name="search" size="14" class="sidebar-search-icon"></pdx-icon>
-        <input type="text" class="sidebar-search-input" placeholder="Search..." @input="onSearch" id="sidebar-search" />
-        <button class="sidebar-close" @click="toggleMenu"><pdx-icon name="x" size="16"></pdx-icon></button>
+        <input type="search" aria-label="Search navigation" :ref="searchField" class="sidebar-search-input" placeholder="Search..." @input="onSearch" id="sidebar-search" />
+        <button class="sidebar-close" aria-label="Close navigation" @click="toggleMenu"><pdx-icon name="x" size="16"></pdx-icon></button>
       </div>
-      <pdx-nav-menu :items="currentItems" :filter="searchQuery" :active-key="activeKey" :indent="24" size="sm" indicator="border" @pdx-select="onNavSelect"></pdx-nav-menu>
+      @if (wide || menuOpen) {
+        <pdx-nav-menu :items="currentItems" :filter="searchQuery" :active-key="activeKey" :indent="24" size="sm" indicator="border" @pdx-select="onNavSelect"></pdx-nav-menu>
+      }
     </div>
 
     <main class="content" id="page-content" :ref="pageContent">
@@ -38,6 +40,8 @@
 </template>
 
 <script>
+import { onMount } from '@pdxui/core';
+import { watchGallery } from './gallery-sections';
 import { currentPath, navigate } from '@pdxui/router';
 import '@pdxui/router/outlet';
 import '@pdxui/router/link';
@@ -53,7 +57,18 @@ const currentItems = $derived(section === 'design' ? designItems : componentItem
 // The sidebar's search: pdx-nav-menu filters its own entries by it (#1689).
 let searchQuery = $signal('');
 
-function toggleMenu() { menuOpen = !menuOpen; }
+function toggleMenu() {
+    menuOpen = !menuOpen;
+    // Wait for the binding to release inert before moving focus.
+    if (menuOpen) requestAnimationFrame(() => { if (menuOpen) searchField?.focus(); });
+    else menuButton?.focus();
+}
+function onMenuKey(event) {
+    if (menuOpen && event.key === 'Escape') {
+        event.preventDefault();
+        toggleMenu();
+    }
+}
 
 function onSearch(evt) {
     searchQuery = evt.target.value;
@@ -64,7 +79,7 @@ function onNavSelect(e) {
     if (!e.detail.href) return;
     e.preventDefault();
     navigate.url(e.detail.href);
-    menuOpen = false;
+    if (menuOpen) toggleMenu();
 }
 function goDesign() { navigate('/design/typography'); }
 function goComponents() { navigate('/components/icon'); }
@@ -76,72 +91,58 @@ let pageContent = $signal(null);
 let pageToc = $signal(null);
 let tocNavEl = $signal(null);
 
-// Scroll content to top on route change, preserve sidebar scroll + rebuild TOC
-$effect(() => {
-    path; // track
-    const content = pageContent;
-    const sidebar = sidebarEl;
-    const sidebarScroll = sidebar ? sidebar.scrollTop : 0;
-    if (content) content.scrollTop = 0;
-    if (sidebar) requestAnimationFrame(() => { sidebar.scrollTop = sidebarScroll; });
-    // Rebuild right TOC after route change (delay for page render)
-    setTimeout(() => rebuildToc(), 150);
+// The menu is available on wide screens. On a phone, mount its links and
+// request their icon chunks only when the reader opens it.
+let wide = $signal(typeof matchMedia !== 'undefined' && !matchMedia('(max-width: 768px)').matches);
+let menuButton = $signal(null);
+let searchField = $signal(null);
+onMount(() => {
+    const media = matchMedia('(max-width: 768px)');
+    const sync = () => {
+        wide = !media.matches;
+        menuOpen = false;
+        if (!wide && sidebarEl?.contains(document.activeElement)) menuButton?.focus();
+    };
+    sync();
+    media.addEventListener('change', sync);
+    const stop = watchGallery(pageContent.querySelector('pdx-router-outlet'), rebuildToc);
+    return () => {
+        media.removeEventListener('change', sync);
+        stop();
+        tocObserverRef?.disconnect();
+    };
 });
 
-// ─── Right TOC — auto-generated from page headings ───
+$effect(() => {
+    path;
+    if (pageContent) pageContent.scrollTop = 0;
+});
+
 let tocObserverRef = null;
-
-function rebuildToc() {
+function rebuildToc(items) {
     const tocNav = tocNavEl;
-    const tocPanel = pageToc;
-    const content = pageContent;
-    if (!tocNav || !content) return;
-
-    const headings = content.querySelectorAll('.page h2');
-    tocNav.innerHTML = '';
-
-    if (headings.length < 2) {
-        // Hide TOC if page has fewer than 2 sections
-        if (tocPanel) tocPanel.classList.add('toc-empty');
-        return;
-    }
-    if (tocPanel) tocPanel.classList.remove('toc-empty');
-
-    // Assign IDs to headings and build TOC links
-    const tocItems = [];
-    headings.forEach((h, i) => {
-        if (!h.id) {
-            h.id = 'sec-' + h.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-        }
-        const link = document.createElement('a');
-        link.className = 'toc-link';
-        link.href = '#' + h.id;
-        link.textContent = h.textContent.trim();
-        link.addEventListener('click', (e) => {
-            e.preventDefault();
-            h.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            // Update URL hash without scroll jump
-            history.replaceState(null, '', '#' + h.id);
-        });
-        tocNav.appendChild(link);
-        tocItems.push({ el: h, link });
-    });
-
-    // IntersectionObserver for active section highlighting
-    if (tocObserverRef) tocObserverRef.disconnect();
+    tocObserverRef?.disconnect();
+    tocNav.replaceChildren();
+    pageToc.classList.toggle('toc-empty', !items.length);
+    if (!items.length) return;
+    const links = new Map();
     tocObserverRef = new IntersectionObserver((entries) => {
         for (const entry of entries) {
-            if (entry.isIntersecting) {
-                const item = tocItems.find(t => t.el === entry.target);
-                if (item) {
-                    tocNav.querySelectorAll('.toc-link.active').forEach(l => l.classList.remove('active'));
-                    item.link.classList.add('active');
-                }
-            }
+            if (!entry.isIntersecting) continue;
+            const active = links.get(entry.target);
+            tocNav.querySelector('.active')?.classList.remove('active');
+            active.classList.add('active');
         }
-    }, { root: content, rootMargin: '-10% 0px -80% 0px', threshold: 0 });
-
-    tocItems.forEach(item => tocObserverRef.observe(item.el));
+    }, { root: pageContent, rootMargin: '-10% 0px -80% 0px' });
+    for (const item of items) {
+        const link = document.createElement('a');
+        link.className = 'toc-link';
+        link.href = '#' + item.id;
+        link.textContent = item.text;
+        tocNav.appendChild(link);
+        links.set(item.target, link);
+        tocObserverRef.observe(item.target);
+    }
 }
 </script>
 
@@ -231,6 +232,7 @@ function rebuildToc() {
     outline: none;
     min-width: 0;
   }
+  .sidebar-search:focus-within { outline: 2px solid currentColor; outline-offset: -2px; }
   .sidebar-search-input::placeholder { color: var(--pdx-color-muted); }
   .sidebar-close {
     display: none;

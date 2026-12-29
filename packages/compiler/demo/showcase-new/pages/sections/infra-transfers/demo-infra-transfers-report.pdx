@@ -1,0 +1,35 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Download from a button</h2>
+    <p class="pdx-txt-small pdx-ink-muted">An export needs no file picker. The service reads the response and exposes cancellation. Replace the sample data URL with your report endpoint. Use a normal download link when the browser can save the URL directly.</p>
+    <div class="demo-row">
+      <pdx-button size="sm" :disabled="busy" @click="download()">Export sales CSV</pdx-button>
+      <output aria-live="polite">{{ message }}</output>
+    </div>
+  </section>
+</template>
+
+<script>
+import { downloadFile, onDestroy, saveBlob } from '@pdxui/core';
+
+const report = 'data:text/csv,' + encodeURIComponent('month,sales\nMay,120\nJune,165\n');
+let message = $signal('2 months · CSV');
+let busy = $signal(false);
+let request = null;
+onDestroy(() => request?.abort());
+
+async function download() {
+  busy = true;
+  request = downloadFile(report);
+  try {
+    const file = await request.result;
+    saveBlob(file, 'sales.csv');
+    message = file.size + ' bytes sent to the browser';
+  } catch (error) {
+    message = error.message;
+  } finally {
+    request = null;
+    busy = false;
+  }
+}
+</script>

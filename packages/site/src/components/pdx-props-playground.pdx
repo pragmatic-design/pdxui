@@ -1,6 +1,21 @@
 <template>
   <div class="pp">
-    <div class="pp-stage glass" :ref="stageRef"></div>
+    <div class="pp-tools">
+      <label>Host state
+        <select ::value="preview">
+          <option>Ready</option><option>Empty</option><option>Loading</option><option>Error</option>
+        </select>
+      </label>
+      <label><input type="checkbox" ::checked="rtl"> Right to left</label>
+      @if (editableSlot) {
+        <label>Slot text <input type="text" ::value="slotText"></label>
+      }
+    </div>
+    <div class="pp-stage glass" :dir="rtl ? 'rtl' : 'ltr'" :ref="stageRef"></div>
+    <div class="pp-event" role="status">Last event: {{ lastEvent }}</div>
+    @if (failedTag === tag && tag) {
+      <p role="alert">Could not load the preview for {{ tag }}.</p>
+    }
 
     <div class="pp-controls-head">
       <span class="pp-controls-title">Props</span>
@@ -38,8 +53,10 @@
 </template>
 
 <script>
-import { onMount, onDestroy, effect, createDataSource, createForm } from '@pdxui/core';
-import { getComponent } from '../lib/manifest';
+import './pdx-code.pdx';
+import { onDestroy, effect, untracked, bindTwoWay, collectDisposers, createDataSource, createForm } from '@pdxui/core';
+import { loadDeclaration } from '../lib/manifest';
+import loaders from 'virtual:pdx-playground-loaders';
 import { controlsFor } from '../lib/cem-controls';
 
 @prop tag: string = '';
@@ -50,20 +67,81 @@ let dirty = $signal(false);   // any control changed from its default?
 let ver = $signal(0);         // bump to remount the controls (reset → back to default values)
 
 // An overlay's `open` is not a control: its trigger opens it and its own close closes it (#1610).
-const controls = $derived(controlsFor((getComponent(tag) || {}).attributes, tag).filter(c => !(_overlayFor(tag) && c.name === 'open')));
+let declaration = $signal(null);
+const controls = $derived(controlsFor((declaration || {}).attributes, tag).filter(c => !(_overlayFor(tag) && c.name === 'open')));
 // Same controls, but keyed by `ver` so a reset (ver++) remounts them back to their default values.
 const keyedControls = $derived(controls.map(c => Object.assign({}, c, { _k: c.attr + '-' + ver })));
 const label = $derived(((tag || '').replace(/^pdx-/, '').replace(/-/g, ' ') || 'demo'));
 // Children are content only where the component renders a default slot. A badge renders its value
 // and drops them, and the source would read `<pdx-badge value="5">badge</pdx-badge>`.
-const hasContent = $derived(((getComponent(tag) || {}).slots || []).some(s => s.name === ''));
+const hasContent = $derived(((declaration || {}).slots || []).some(s => s.name === ''));
 
 // One live instance the controls mutate. Plain (non-signal) — it's imperative DOM, not state.
 let liveEl = null;
+let releaseBindings = null;
+function clearLive() {
+  if (releaseBindings) releaseBindings();
+  releaseBindings = null;
+  slotNode = null;
+  if (liveEl) liveEl.remove();
+  liveEl = null;
+}
 let applied = {};       // prop name → applied value (drives both the live element and the source)
-let uiReady = $signal(false);
+let readyTag = $signal('');
+let failedTag = $signal('');
+let slotText = $signal('');
+let rtl = $signal(false);
+let preview = $signal('Ready');
+let lastEvent = $signal('—');
+const editableSlot = $derived(hasContent && !_overlayFor(tag) && !_SLOT_SEEDS[tag]);
+let slotNode = null;
+$watch(slotText, () => {
+  if (!editableSlot || readyTag !== tag) return;
+  // A light-DOM element can move the text into its own button. Replacing
+  // the host's textContent here would remove the button and its listeners.
+  if (slotNode && slotNode.isConnected) {
+    slotNode.data = slotText;
+    buildMarkup();
+  } else buildLive();
+});
+$watch(preview, () => { lastEvent = '—'; });
+// Show event names only. A payload may contain an email, password or file.
+function observe(event) {
+  // A sample navigation link reports activation without routing out of the playground.
+  if (event.type === 'click' && liveEl?.localName === 'pdx-navigation-menu' && event.target.closest('a')) {
+    event.preventDefault();
+  }
+  lastEvent = event.type;
+}
+let request = 0;
 
-onMount(() => { import('@pdxui/ui/all').then(() => { uiReady = true; }); });
+// A gallery typically registered its component already. Load only missing
+// elements used by the live instance and its seed markup.
+async function prepare(current: string) {
+  const turn = ++request;
+  failedTag = '';
+  readyTag = '';
+  const name = current.startsWith('pdx-') ? current : 'pdx-' + current;
+  const tags = new Set([name]);
+  if (_overlayFor(name)) tags.add('pdx-button');
+  for (const match of (_SLOT_SEEDS[name] || '').matchAll(/<(pdx-[a-z0-9-]+)/g)) tags.add(match[1]);
+  try {
+    const [decl] = await Promise.all([loadDeclaration(name), ...[...tags].filter(t => !customElements.get(t)).map(t => loaders[t]())]);
+    if (turn !== request) return;
+    declaration = decl;
+    slotText = label;
+    preview = 'Ready';
+    lastEvent = '—';
+    dirty = false;
+    applied = _seedFor(current);
+    ver++;
+    readyTag = current;
+  } catch (error) {
+    if (turn !== request) return;
+    failedTag = current;
+    console.error('Cannot load the playground for ' + name, error);
+  }
+}
 
 // Coerce a control's string value to the right runtime type for the PDX prop.
 function _coerce(c, v) { return c.kind === 'number' ? Number(v) : (c.kind === 'boolean' ? !!v : v); }
@@ -79,17 +157,32 @@ function _effective(c) {
 // Build a FRESH live instance with defaults + overrides applied. We recreate (not mutate) so that
 // components which read a prop once at setup — number-input `value`, otp `length` — still reflect a
 // change: they re-read everything on connect. Both attribute (read on upgrade) and property are set.
-function buildLive() {
-  if (!stageRef || !uiReady || !tag) return;
+function buildLive(state = preview) {
+  if (!stageRef || readyTag !== tag || !tag) return;
   const _ct = tag.startsWith('pdx-') ? tag : 'pdx-' + tag;  // route gives the short name; CE needs the full tag
-  if (liveEl) liveEl.remove();
-  stageRef.innerHTML = '';
+  clearLive();
+  stageRef.replaceChildren();
+  buildMarkup();
+  if (state !== 'Ready') {
+    // These are host fallbacks. No preview or overlay stays mounted
+    // while the application is waiting for data.
+    const msg = document.createElement('p');
+    msg.setAttribute('role', state === 'Error' ? 'alert' : 'status');
+    msg.textContent = state === 'Empty' ? 'Empty — no records' : state === 'Error' ? 'Error — could not load records' : 'Loading…';
+    stageRef.appendChild(msg);
+    return;
+  }
   liveEl = document.createElement(_ct);
+  liveEl.addEventListener('click', observe, _ct === 'pdx-navigation-menu');
+  for (const event of declaration?.events || []) liveEl.addEventListener(event.name, observe);
   if (_FILLS_WIDTH.includes(_ct)) liveEl.classList.add('pp-fill');
   const _ov = _overlayFor(_ct);
   if (_ov) _content(_ov);
   else if (_SLOT_SEEDS[_ct]) liveEl.innerHTML = _SLOT_SEEDS[_ct];
-  else if (hasContent) liveEl.textContent = label;
+  else if (hasContent) {
+    slotNode = document.createTextNode(slotText);
+    liveEl.appendChild(slotNode);
+  }
   controls.forEach(c => {
     const v = _effective(c);
     if (c.kind === 'boolean') { if (v) liveEl.setAttribute(c.attr, ''); }
@@ -100,8 +193,25 @@ function buildLive() {
   if (_ov) { const _t = _trigger(_ov, liveEl); if (_t) stageRef.appendChild(_t); }
   // The objects before the element is connected: a form's fields look for it when they are set up,
   // and a pdx-form set up without one warns (#1941).
+  if (_ct === 'pdx-captcha') {
+    liveEl.provider = { label: 'Simulate verification', mount(el, context) { context.complete('local-demo', 60000); } };
+  }
   const _objects = _OBJECTS[_ct];
-  if (_objects) Object.assign(liveEl, _objects());
+  if (_objects) {
+    const options = structuredClone(_objects.options);
+    // The preview creates the model and binds its fields in a scope that ends
+    // on reset, replacement or close, just as a compiled template would.
+    const [, dispose] = collectDisposers(() => {
+      if (_objects.prop === 'file') liveEl.file = createPreviewFile(options);
+      else liveEl[_objects.prop] = _objects.prop === 'form' ? createForm(options) : createDataSource(options);
+      if (_ct === 'pdx-form') {
+        for (const input of liveEl.querySelectorAll('pdx-input[name]')) {
+          bindTwoWay(input, 'value', liveEl.form[input.getAttribute('name')]);
+        }
+      }
+    });
+    releaseBindings = dispose;
+  }
   stageRef.appendChild(liveEl);
   controls.forEach(c => {
     const v = _effective(c);
@@ -109,7 +219,6 @@ function buildLive() {
     else if (v !== undefined && v !== '' && v != null) { try { liveEl[c.name] = _coerce(c, v); } catch (_e) { /* ro */ } }
   });
   _extraSeeds().forEach(([k, v]) => { liveEl[k] = _jsonOr(v); });
-  buildMarkup();
 }
 
 // What an open overlay holds: its panel text, or the area it opens on.
@@ -158,18 +267,21 @@ function _jsonOr(v) { return _isJson(v) ? JSON.parse(v) : v; }
 effect(() => {
   const _stage = stageRef;
   if (!_stage) return;
-  const _ready = uiReady;
-  const _tag = tag;
-  if (!_ready || !_tag) return;
-  applied = _seedFor(_tag);   // start from the demo seed (visible state); source shows only deviations from defaults
-  // The controls render before this seed and never read it again: the badge's value field would sit
-  // empty beside a preview showing 5. Remount them, as a reset does.
-  // pdx-ignore PDX_EFFECT_STATE: a remount generation bumped because the seed was just applied, an event and not a value that follows from what the effect reads
-  ver++;
-  buildLive();
+  const current = tag;
+  clearLive();
+  _stage.replaceChildren();
+  if (current) void prepare(current);
 });
 
-onDestroy(() => { if (liveEl) { liveEl.remove(); liveEl = null; } });
+effect(() => {
+  // Read only the stage identity and its host state. Editing slot text
+  // or a control must never restore the other controls to their seeds.
+  const current = tag;
+  const state = preview;
+  if (current && readyTag === current && stageRef) untracked(() => buildLive(state));
+});
+
+onDestroy(() => { request++; clearLive(); });
 
 // PDX controls announce their model with detail = { value }.
 // '' / null value = the user cleared it → record as an explicit unset (falls back to the default).
@@ -190,13 +302,19 @@ function reset() { applied = _seedFor(tag); dirty = false; ver = ver + 1; buildL
 // Some components render nothing as a bare default instance (a badge with no value, a 0% progress).
 // Seed a minimal, meaningful value so the demo is visible — reflected in the controls AND the source.
 const _SEEDS = {
+    'pdx-video-player': { src: '/demo-images/orbit.webm', poster: '/demo-images/orbit.webp', label: 'Orbits' },
+    'pdx-video-editor': { src: '/demo-images/orbit.webm', poster: '/demo-images/orbit.webp', label: 'Orbits' },
+    'pdx-code-scanner': { formats: 'qr_code' },
+    'pdx-qr-code': { value: 'https://example.org/visit', label: 'Visit the gallery' },
+    'pdx-barcode': { value: 'RACK-0724' },
+    'pdx-share': { url: 'https://example.org/journal/coast', subject: 'Salt & light' },
   'pdx-badge': { value: '5' },
   'pdx-progress': { value: '60' },
   'pdx-highlight': { text: 'Café au lait and a café crème', query: 'cafe' },
   'pdx-meter': { value: '60', label: 'Disk used' },
   'pdx-avatar': { alt: 'Ada Lovelace' },   // `alt`: the avatar has no `name` prop, and a `name` seed reaches nothing
   'pdx-rating': { value: '3' },
-  'pdx-statistic': { value: '1284', label: 'Revenue' },
+  'pdx-statistic': { value: '1284', title: 'Revenue' },
   'pdx-bulk-actions': { count: '3' },   // hidden at 0, as it says it is
   // `options` is an array: no control, so the seed is all it gets.
   'pdx-segmented': { options: '["Day","Week","Month"]', value: 'Week', label: 'View' },
@@ -226,6 +344,9 @@ const _SEEDS = {
   'pdx-tooltip': { text: 'Saved two minutes ago' },
   'pdx-dropdown-menu': { label: 'Actions', items: '[{"key":"edit","label":"Edit"},{"key":"duplicate","label":"Duplicate"},{"key":"archive","label":"Archive"}]' },
   'pdx-context-menu': { items: '[{"key":"cut","label":"Cut"},{"key":"copy","label":"Copy"},{"key":"paste","label":"Paste"}]' },
+  'pdx-popconfirm': { title: 'Publish this release?' },
+  'pdx-toggle-group': { label: 'Interval' },
+  'pdx-navigation-menu': { label: 'Main' },
   'pdx-block-ui': { blocked: 'true', message: 'Saving…' },
   // What each needs to draw (#1611): the smallest data that shows what the component is.
   'pdx-button-group': { label: 'Range' },
@@ -260,9 +381,37 @@ const _SEEDS = {
   'pdx-scroll-area': { maxheight: '120px', label: 'Release notes' },
   'pdx-aspect-ratio': { ratio: '16/9', style: 'width:240px' },
   // Data and forms.
-  'pdx-list': { bordered: 'true', dividers: 'true', items: '[{"id":1,"name":"Alice Johnson"},{"id":2,"name":"Bob Smith"},{"id":3,"name":"Carol White"}]' },
+  'pdx-list': { selection: 'single', bordered: 'true', dividers: 'true', items: '[{"id":1,"name":"Alice Johnson"},{"id":2,"name":"Bob Smith"},{"id":3,"name":"Carol White"}]' },
   'pdx-timeline': { items: '[{"title":"Order placed","description":"Order #12345 was placed.","date":"Apr 1"},{"title":"Payment confirmed","description":"Paid by card.","date":"Apr 1"},{"title":"Shipped","description":"Left the warehouse.","date":"Apr 3"}]' },
   'pdx-carousel': { label: 'Landscapes', items: '[{"src":"/demo-images/mountains.svg","alt":"Mountains","caption":"Mountain vista"},{"src":"/demo-images/ocean.svg","alt":"Ocean","caption":"Ocean breeze"}]' },
+  'pdx-diagram': { label: 'Release', height: '210', graph: '{"version":1,"nodes":[{"id":"one","label":"Draft","shape":"pill","x":0,"y":0,"width":96,"height":48},{"id":"two","label":"Publish","x":164,"y":0,"width":104,"height":48}],"links":[{"id":"send","from":"one","to":"two","arrow":"end"}]}' },
+  'pdx-workflow': { label: 'Release', height: '160', events: '[{"id":"1","via":"send"}]', graph: '{"version":1,"nodes":[{"id":"one","label":"Draft","shape":"pill","x":0,"y":0,"width":96,"height":48},{"id":"two","label":"Publish","x":164,"y":0,"width":104,"height":48}],"links":[{"id":"send","from":"one","to":"two","arrow":"end"}]}' },
+  'pdx-workflow-editor': { label: 'Release', height: '240', graph: '{"version":1,"nodes":[{"id":"one","label":"Draft","shape":"pill","x":0,"y":0,"width":96,"height":48},{"id":"two","label":"Publish","x":164,"y":0,"width":104,"height":48}],"links":[{"id":"send","from":"one","to":"two","arrow":"end"}]}' },
+  'pdx-knowledge-graph': { label: 'Notes', height: '260', selected: 'a', nodes: '[{"id":"a","label":"Answer"},{"id":"b","label":"Source"}]', links: '[{"id":"c","from":"a","to":"b","kind":"provenance"}]' },
+  'pdx-block-editor': { label: 'Story', value: '{"version":2,"blocks":[{"id":"title","type":"heading","text":"Weekend guide"},{"id":"stop","type":"task","text":"Book the ferry","checked":false}]}' },
+  'pdx-diff-viewer': { label: 'ticket.ts', original: 'const seats = 2;\nconst rate = 14;\n', modified: 'const seats = 4;\nconst rate = 14;\n' },
+  'pdx-code-editor': { label: 'settings.json', height: '180', language: 'json', value: '{\n  "dark": true,\n  "pageSize": 20\n}' },
+  'pdx-knowledge-graph-3d': { label: 'Notes', height: '430', selected: 'a', nodes: '[{"id":"a","label":"Answer"},{"id":"b","label":"Source"}]', links: '[{"id":"c","from":"a","to":"b","kind":"provenance"}]' },
+  'pdx-whiteboard': { label: 'Idea board', height: '260' },
+  'pdx-color-gradient': { label: 'Background', value: 'linear-gradient(115deg, #155e75 0%, #2dd4bf 55%, #fef08a 100%)' },
+  'pdx-map': {
+    label: 'Milan', provider: 'openstreetmap', selected: 'duomo',
+    items: '[{"id":"duomo","label":"Duomo","lat":45.46417,"lng":9.19139},{"id":"brera","label":"Brera","lat":45.47194,"lng":9.18806}]',
+  },
+  'pdx-org-chart': {
+    label: 'Directory', editable: true, creatable: true, contextMenu: true,
+    items: '[{"id":"a","name":"Alex Chan","role":"Director"},{"id":"b","name":"Julia Chen","manager":"a"},{"id":"c","name":"Theo Tran","manager":"a"}]',
+  },
+  'pdx-gantt': {
+    label: 'Launch', editable: true,
+    workdays: '["2026-06-01","2026-06-02","2026-06-03","2026-06-04"]',
+    tasks: '[{"id":"a","title":"Write","duration":2,"progress":60},{"id":"b","title":"Review","duration":1,"after":["a"]}]',
+  },
+  'pdx-pivot-grid': {
+    label: 'Sales',
+    layout: '{"rows":["shop"],"columns":["quarter"],"measures":["sales"]}',
+    data: '[{"shop":"Lyon","quarter":"Q1","sales":340},{"shop":"Lille","quarter":"Q2","sales":510}]',
+  },
   'pdx-data-grid': { label: 'Team', data: '[{"name":"Ada Lovelace","role":"Engineer","city":"London"},{"name":"Alan Turing","role":"Researcher","city":"Manchester"},{"name":"Grace Hopper","role":"Admiral","city":"New York"}]' },
   'pdx-filter-builder': { fields: '[{"field":"name","label":"Name","type":"text"},{"field":"price","label":"Price","type":"number"}]' },
   'pdx-auto-form': { fields: '[{"field":"name","label":"Full name","type":"text"},{"field":"email","label":"Email","type":"email"}]' },
@@ -286,22 +435,28 @@ const _SEEDS = {
  * Props that are objects an app builds in its script, not JSON: a DataSource, a form (#1611). Built when
  * the live element is, and bound in the source by the name a script would give them.
  */
+function createPreviewFile(args: ConstructorParameters<typeof File>) { return new File(...args); }
 const _OBJECTS = {
-  'pdx-relation-picker': () => ({
-    source: createDataSource({ data: [{ id: 1, code: 'AMS', name: 'Amsterdam' }, { id: 2, code: 'LON', name: 'London' }, { id: 3, code: 'ROM', name: 'Rome' }], pageSize: 0 }),
-  }),
-  'pdx-form': () => ({
-    form: createForm({ initialValues: { name: '', email: '' } }),
-  }),
-  'pdx-field-list': () => ({
-    form: createForm({ initialValues: { contacts: [{ name: 'Ada Lovelace', email: 'ada@example.com' }] } }),
-  }),
+  'pdx-file-preview': { prop: 'file', options: [['Collect at the south entrance.'], 'delivery.txt', { type: 'text/plain' }] satisfies ConstructorParameters<typeof File> },
+  'pdx-relation-picker': { prop: 'source', factory: 'createDataSource', options: { data: [{ id: 1, code: 'AMS', name: 'Amsterdam' }, { id: 2, code: 'LON', name: 'London' }, { id: 3, code: 'ROM', name: 'Rome' }], pageSize: 0 } },
+  'pdx-form': { prop: 'form', factory: 'createForm', options: { initialValues: { name: '', email: '' } } },
+  'pdx-field-list': { prop: 'form', factory: 'createForm', options: { initialValues: { contacts: [{ name: 'Ada Lovelace', email: 'ada@example.com' }] } } },
 };
 /**
  * A component whose content is its children, not a prop (#1611): the markup an app writes inside it,
  * which the stage puts in the element and the source shows, one line of it a line.
  */
 const _SLOT_SEEDS = {
+  'pdx-toggle-group': [
+    '<pdx-toggle value="day">Day</pdx-toggle>',
+    '<pdx-toggle value="week">Week</pdx-toggle>',
+  ].join('\n'),
+  'pdx-form-actions': '<pdx-button type="submit">Save</pdx-button>',
+  'pdx-popconfirm': '<pdx-button>Publish</pdx-button>',
+  'pdx-navigation-menu': [
+    '<pdx-navigation-menu-item label="Overview" href="#playground"></pdx-navigation-menu-item>',
+    '<pdx-navigation-menu-item label="Properties" href="#properties"></pdx-navigation-menu-item>',
+  ].join('\n'),
   'pdx-button-group': [
     '<pdx-button>Day</pdx-button>',
     '<pdx-button>Week</pdx-button>',
@@ -463,7 +618,7 @@ function _overlayFor(t) { return _OVERLAYS[(t && !String(t).startsWith('pdx-')) 
 // would hide the next one.
 const _FILLS_WIDTH = ['pdx-progress', 'pdx-meter', 'pdx-kanban', 'pdx-navbar', 'pdx-tabs', 'pdx-accordion', 'pdx-page-header', 'pdx-toolbar',
   'pdx-app-layout', 'pdx-row', 'pdx-masonry', 'pdx-splitter', 'pdx-scroll-area', 'pdx-scroll-spy', 'pdx-infinite-scroll',
-  'pdx-list', 'pdx-timeline', 'pdx-carousel', 'pdx-data-grid', 'pdx-filter-builder', 'pdx-auto-form', 'pdx-json-editor',
+  'pdx-video-player', 'pdx-video-editor', 'pdx-captcha', 'pdx-list', 'pdx-timeline', 'pdx-carousel', 'pdx-data-grid', 'pdx-pivot-grid', 'pdx-diagram', 'pdx-workflow', 'pdx-workflow-editor', 'pdx-knowledge-graph', 'pdx-knowledge-graph-3d', 'pdx-code-editor', 'pdx-block-editor', 'pdx-diff-viewer', 'pdx-whiteboard', 'pdx-map', 'pdx-org-chart', 'pdx-gantt', 'pdx-filter-builder', 'pdx-auto-form', 'pdx-json-editor',
   'pdx-chart', 'pdx-rich-text', 'pdx-relation-picker', 'pdx-form', 'pdx-form-template', 'pdx-form-section', 'pdx-fieldset',
   'pdx-field-group', 'pdx-field-list', 'pdx-wizard'];
 function _seedFor(t) { const _f = (t && !String(t).startsWith('pdx-')) ? 'pdx-' + t : t; return Object.assign({}, _SEEDS[_f] || {}); }
@@ -479,24 +634,43 @@ function _seedable(c) { return c.kind === 'number' ? Number.isFinite(Number(c.va
 
 // Build a clean source string from the APPLIED control values (not outerHTML — light-DOM components
 // render their internals inline, and properties don't always reflect to attributes).
+function attributeText(value) {
+  return String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('{', '&#123;');
+}
+
 function buildMarkup() {
   let attrs = '';
   for (const c of controls) {
     const v = applied[c.name];
     if (v === undefined || v === false || v === '') continue;
-    attrs += c.kind === 'boolean' ? ' ' + c.attr : ' ' + c.attr + '="' + v + '"';
+    attrs += c.kind === 'boolean' ? ' ' + c.attr : ' ' + c.attr + '="' + attributeText(v) + '"';
   }
   // JSON in single quotes, as an author writes it: its own double quotes stay readable.
-  for (const [k, v] of _extraSeeds()) attrs += _isJson(v) ? ' ' + _attrName(k) + "='" + v + "'" : ' ' + _attrName(k) + '="' + v + '"';
+  for (const [k, v] of _extraSeeds()) attrs += _isJson(v) ? ' ' + _attrName(k) + "='" + String(v).replaceAll('&', '&amp;').replaceAll("'", '&#39;') + "'" : ' ' + _attrName(k) + '="' + attributeText(v) + '"';
   const _ct = tag.startsWith('pdx-') ? tag : 'pdx-' + tag;
   // An object built by code is bound by the name an app's script gives it.
-  for (const k of Object.keys(_OBJECTS[_ct] ? _OBJECTS[_ct]() : {})) attrs += ' :' + _attrName(k) + '="' + k + '"';
-  const _ov = _overlayFor(_ct);
-  if (_ov) { markup = _overlayMarkup(_ov, _ct, attrs); return; }
-  // Children seeded as markup are written as they are, a line each, inside the element.
-  const _slot = _SLOT_SEEDS[_ct];
-  if (_slot) { markup = '<' + _ct + attrs + '>\n  ' + _slot.split('\n').join('\n  ') + '\n</' + _ct + '>'; return; }
-  markup = '<' + _ct + attrs + '>' + (hasContent ? label : '') + '</' + _ct + '>';
+  const object = _OBJECTS[_ct];
+  const ov = _overlayFor(_ct);
+  const slot = _ct === 'pdx-form'
+    ? _SLOT_SEEDS[_ct].replace(/name="(name|email)"/g, 'name="$1" ::value="form.$1"')
+    : _SLOT_SEEDS[_ct];
+  let script = '';
+  if (object) {
+    attrs += ' :' + object.prop + '="' + object.prop + '"';
+    if (object.prop === 'file') {
+      script = 'const file = new File(' + object.options.map(value => JSON.stringify(value)).join(', ') + ');';
+    } else script = "import { " + object.factory + " } from '@pdxui/core';\nconst " + object.prop + ' = ' + object.factory + '(' + JSON.stringify(object.options) + ');';
+  }
+  if (_ct === 'pdx-captcha') {
+    attrs += ' :provider="provider"';
+    script = "// Local demo only. Replace with an SDK and verify on the server.\nconst provider = { label: 'Simulate verification', mount(el, context) { context.complete('local-demo', 60000); } };";
+  }
+  if (ov && ov.trigger === 'button') script = 'let open = $signal(false);';
+  if (ov && ov.trigger === 'call') script = "import { toast } from '@pdxui/ui/toast';";
+  const children = slot ? '\n  ' + slot.split('\n').join('\n  ') + '\n' : (hasContent ? attributeText(slotText) : '');
+  const body = ov ? _overlayMarkup(ov, _ct, attrs) : '<' + _ct + attrs + '>' + children + '</' + _ct + '>';
+  const template = '<template>\n  ' + body.split('\n').join('\n  ') + '\n</template>';
+  markup = script ? template + '\n\n<script>\n' + script + '\n</' + 'script>' : template;
 }
 
 // An overlay's source shows its trigger with it, as an app writes them (#1610).
@@ -520,7 +694,14 @@ function _overlayMarkup(ov, ct, attrs) {
 </script>
 
 <style scoped>
-.pp { border: 1px solid var(--outline); border-radius: 14px; overflow: hidden; }
+.pp { border: 1px solid var(--outline, currentColor); border-radius: 14px; overflow: hidden; }
+.pp-tools {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem;
+  padding: 1rem; border-block-end: 1px solid var(--outline, currentColor);
+}
+.pp-tools label { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; min-inline-size: 0; }
+.pp-tools select, .pp-tools input { min-inline-size: 0; max-inline-size: 100%; font: inherit; }
+.pp-event { font-size: .85rem; padding: .5rem 1rem; overflow-wrap: anywhere; }
 .pp-stage {
   display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.75rem;
   padding: 2.5rem 1.5rem; min-height: 90px;
@@ -548,7 +729,7 @@ function _overlayMarkup(ov, ct, attrs) {
 }
 .pp-reset:hover { border-color: var(--gold); }
 .pp-controls {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem 1.5rem;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 1rem 1.5rem;
   padding: 1.25rem 1.5rem; background: color-mix(in srgb, var(--gold-display) 2%, transparent);
 }
 .pp-control { display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.82rem; align-items: stretch; min-width: 0; }

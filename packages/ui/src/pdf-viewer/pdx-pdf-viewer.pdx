@@ -26,7 +26,7 @@
     <button class="pdx-pdf-viewer-tool" data-part="rotateButton" type="button" :disabled="!doc"
       :aria-label="uiString('pdf-viewer', 'rotate')" @click="rotate(1)"><pdx-icon name="rotate-cw" aria-hidden="true"></pdx-icon></button>
     <!-- What leaves the viewer, at the far end of the toolbar. -->
-    <span class="pdx-pdf-viewer-output" data-part="output">
+    <span class="pdx-pdf-viewer-output" data-part="output" @pointerenter="prepareOutput" @focusin="prepareOutput">
       <button class="pdx-pdf-viewer-tool" data-part="printButton" type="button" :disabled="!doc || printing"
         :aria-label="uiString('pdf-viewer', 'print')" @click="print()"><pdx-icon name="printer" aria-hidden="true"></pdx-icon></button>
       <button class="pdx-pdf-viewer-tool" data-part="downloadButton" type="button" :disabled="!doc"
@@ -144,7 +144,6 @@ import { createPages, type Pages } from './pdf-viewer-pages';
 import { createThumbs, type Thumbs } from './pdf-viewer-thumbs';
 import { outlineNodes } from './pdf-viewer-outline';
 import { firstMatchFrom, marksByPage, stepMatch } from './pdf-viewer-search';
-import { downloadName, printPdf, sourceBlob } from './pdf-viewer-output';
 import { isFilled, newFieldRect, signingOrder, type PdfField, type PdfFieldKind, type PdfFieldRect, type PdfFieldValue } from './pdf-viewer-fields';
 import { createFieldLayer, type FieldLayer, type PdfViewerMode } from './pdf-viewer-field-layer';
 import type { FieldDesign } from './pdf-viewer-field-design';
@@ -274,7 +273,15 @@ $effect(() => {
   if (!from || source === null || source === '') return;
   loading = true;
   from.load(source).then(async (opened) => {
-    const size = await opened.pageSize(1);
+    if (turnNow !== opening) { void opened.destroy(); return; }
+    let size: PdfPageSize;
+    try {
+      size = await opened.pageSize(1);
+    } catch (error) {
+      void opened.destroy();
+      if (turnNow === opening) fail(error);
+      return;
+    }
     if (turnNow !== opening) { void opened.destroy(); return; }
     count = opened.pageCount;
     show(1);
@@ -507,6 +514,15 @@ function onSearchKey(e: KeyboardEvent): void {
 
 // ─── Print and download ─────────────────────────────────
 
+// Reading needs no print or download machinery. Start the optional module
+// on intent. A failed prefetch is retried and reported by the requested action.
+function outputTools() { return import('./pdf-viewer-output'); }
+function prepareOutput() {
+  if (doc.peek()) void outputTools().catch(error => {
+    if (DEV) console.warn('[pdx-pdf-viewer] Could not prepare output', error);
+  });
+}
+
 /**
  * Prints the document: every page as the document has it (the view's zoom and rotation are the
  * reader's, not the document's), one per sheet.
@@ -517,8 +533,10 @@ async function print(): Promise<void> {
   printing = true;
   announcement = uiString('pdf-viewer', 'preparingPrint');
   try {
-    await printPdf(opened);
+    const { printPdf } = await outputTools();
+    if (opened === doc.peek()) await printPdf(opened, () => opened === doc.peek());
   } catch (error) {
+    if (opened !== doc.peek()) return;
     announcement = uiString('pdf-viewer', 'printError');
     pdxError({ error });
   } finally {
@@ -530,9 +548,15 @@ async function print(): Promise<void> {
 async function download(): Promise<void> {
   const source = src as PdfSource | null;
   if (!doc.peek() || source === null || source === '') return;
+  const turn = opening;
+  const name = filename as string;
   try {
-    saveBlob(await sourceBlob(source), downloadName(source, filename as string));
+    const { sourceBlob, downloadName } = await outputTools();
+    if (turn !== opening) return;
+    const blob = await sourceBlob(source);
+    if (turn === opening) saveBlob(blob, downloadName(source, name));
   } catch (error) {
+    if (turn !== opening) return;
     pdxError({ error });
   }
 }

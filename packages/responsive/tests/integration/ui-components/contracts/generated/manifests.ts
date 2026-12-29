@@ -13,6 +13,8 @@ import { avatarGroup } from '../../../../manifests/avatar-group.manifest';
 import { avatar } from '../../../../manifests/avatar.manifest';
 import { badge } from '../../../../manifests/badge.manifest';
 import { banner } from '../../../../manifests/banner.manifest';
+import { barcode } from '../../../../manifests/barcode.manifest';
+import { blockEditor } from '../../../../manifests/block-editor.manifest';
 import { blockUi } from '../../../../manifests/block-ui.manifest';
 import { bottomNav } from '../../../../manifests/bottom-nav.manifest';
 import { bottomSheet } from '../../../../manifests/bottom-sheet.manifest';
@@ -21,14 +23,19 @@ import { bulkActions } from '../../../../manifests/bulk-actions.manifest';
 import { buttonGroup } from '../../../../manifests/button-group.manifest';
 import { button } from '../../../../manifests/button.manifest';
 import { calendar } from '../../../../manifests/calendar.manifest';
+import { captcha } from '../../../../manifests/captcha.manifest';
 import { card } from '../../../../manifests/card.manifest';
 import { carousel } from '../../../../manifests/carousel.manifest';
 import { cascader } from '../../../../manifests/cascader.manifest';
 import { chart } from '../../../../manifests/chart.manifest';
+import { chat } from '../../../../manifests/chat.manifest';
 import { checkboxGroup } from '../../../../manifests/checkbox-group.manifest';
 import { checkbox } from '../../../../manifests/checkbox.manifest';
 import { chip } from '../../../../manifests/chip.manifest';
+import { codeEditor } from '../../../../manifests/code-editor.manifest';
+import { codeScanner } from '../../../../manifests/code-scanner.manifest';
 import { col } from '../../../../manifests/col.manifest';
+import { colorGradient } from '../../../../manifests/color-gradient.manifest';
 import { colorPicker } from '../../../../manifests/color-picker.manifest';
 import { command } from '../../../../manifests/command.manifest';
 import { contextMenu } from '../../../../manifests/context-menu.manifest';
@@ -37,7 +44,9 @@ import { dataGrid } from '../../../../manifests/data-grid.manifest';
 import { dataSource } from '../../../../manifests/data-source.manifest';
 import { datePicker } from '../../../../manifests/date-picker.manifest';
 import { descriptionList } from '../../../../manifests/description-list.manifest';
+import { diagram } from '../../../../manifests/diagram.manifest';
 import { dialog } from '../../../../manifests/dialog.manifest';
+import { diffViewer } from '../../../../manifests/diff-viewer.manifest';
 import { divider } from '../../../../manifests/divider.manifest';
 import { drawer } from '../../../../manifests/drawer.manifest';
 import { dropdownMenu } from '../../../../manifests/dropdown-menu.manifest';
@@ -50,6 +59,7 @@ import { fieldGroup } from '../../../../manifests/field-group.manifest';
 import { fieldList } from '../../../../manifests/field-list.manifest';
 import { fieldset } from '../../../../manifests/fieldset.manifest';
 import { fileManager } from '../../../../manifests/file-manager.manifest';
+import { filePreview } from '../../../../manifests/file-preview.manifest';
 import { fileUpload } from '../../../../manifests/file-upload.manifest';
 import { filterBuilder } from '../../../../manifests/filter-builder.manifest';
 import { flag } from '../../../../manifests/flag.manifest';
@@ -58,6 +68,7 @@ import { formField } from '../../../../manifests/form-field.manifest';
 import { formSection } from '../../../../manifests/form-section.manifest';
 import { formTemplate } from '../../../../manifests/form-template.manifest';
 import { form } from '../../../../manifests/form.manifest';
+import { gantt } from '../../../../manifests/gantt.manifest';
 import { highlight } from '../../../../manifests/highlight.manifest';
 import { icon } from '../../../../manifests/icon.manifest';
 import { imageEditor } from '../../../../manifests/image-editor.manifest';
@@ -69,10 +80,13 @@ import { input } from '../../../../manifests/input.manifest';
 import { jsonEditor } from '../../../../manifests/json-editor.manifest';
 import { kanban } from '../../../../manifests/kanban.manifest';
 import { kbd } from '../../../../manifests/kbd.manifest';
+import { knowledgeGraph3d } from '../../../../manifests/knowledge-graph-3d.manifest';
+import { knowledgeGraph } from '../../../../manifests/knowledge-graph.manifest';
 import { label } from '../../../../manifests/label.manifest';
 import { list } from '../../../../manifests/list.manifest';
 import { listbox } from '../../../../manifests/listbox.manifest';
 import { localizedInput } from '../../../../manifests/localized-input.manifest';
+import { map } from '../../../../manifests/map.manifest';
 import { maskedInput } from '../../../../manifests/masked-input.manifest';
 import { masonry } from '../../../../manifests/masonry.manifest';
 import { mention } from '../../../../manifests/mention.manifest';
@@ -84,16 +98,19 @@ import { navbar } from '../../../../manifests/navbar.manifest';
 import { navigationMenu } from '../../../../manifests/navigation-menu.manifest';
 import { notificationCenter } from '../../../../manifests/notification-center.manifest';
 import { numberInput } from '../../../../manifests/number-input.manifest';
+import { orgChart } from '../../../../manifests/org-chart.manifest';
 import { otpInput } from '../../../../manifests/otp-input.manifest';
 import { overlayOutlet } from '../../../../manifests/overlay-outlet.manifest';
 import { pageHeader } from '../../../../manifests/page-header.manifest';
 import { pagination } from '../../../../manifests/pagination.manifest';
 import { passwordInput } from '../../../../manifests/password-input.manifest';
 import { pdfViewer } from '../../../../manifests/pdf-viewer.manifest';
+import { pivotGrid } from '../../../../manifests/pivot-grid.manifest';
 import { popconfirm } from '../../../../manifests/popconfirm.manifest';
 import { popover } from '../../../../manifests/popover.manifest';
 import { progress } from '../../../../manifests/progress.manifest';
 import { provide } from '../../../../manifests/provide.manifest';
+import { qrCode } from '../../../../manifests/qr-code.manifest';
 import { radioGroup } from '../../../../manifests/radio-group.manifest';
 import { radio } from '../../../../manifests/radio.manifest';
 import { rating } from '../../../../manifests/rating.manifest';
@@ -108,11 +125,13 @@ import { scrollSpy } from '../../../../manifests/scroll-spy.manifest';
 import { searchInput } from '../../../../manifests/search-input.manifest';
 import { segmented } from '../../../../manifests/segmented.manifest';
 import { select } from '../../../../manifests/select.manifest';
+import { share } from '../../../../manifests/share.manifest';
 import { sidebar } from '../../../../manifests/sidebar.manifest';
 import { signaturePad } from '../../../../manifests/signature-pad.manifest';
 import { slider } from '../../../../manifests/slider.manifest';
 import { sortableList } from '../../../../manifests/sortable-list.manifest';
 import { sparkline } from '../../../../manifests/sparkline.manifest';
+import { speechButton } from '../../../../manifests/speech-button.manifest';
 import { spinner } from '../../../../manifests/spinner.manifest';
 import { splitButton } from '../../../../manifests/split-button.manifest';
 import { splitter } from '../../../../manifests/splitter.manifest';
@@ -134,7 +153,12 @@ import { tooltip } from '../../../../manifests/tooltip.manifest';
 import { transfer } from '../../../../manifests/transfer.manifest';
 import { treeSelect } from '../../../../manifests/tree-select.manifest';
 import { tree } from '../../../../manifests/tree.manifest';
+import { videoEditor } from '../../../../manifests/video-editor.manifest';
+import { videoPlayer } from '../../../../manifests/video-player.manifest';
+import { whiteboard } from '../../../../manifests/whiteboard.manifest';
 import { wizard } from '../../../../manifests/wizard.manifest';
+import { workflowEditor } from '../../../../manifests/workflow-editor.manifest';
+import { workflow } from '../../../../manifests/workflow.manifest';
 
 /** The variant axes `custom-elements.json` lists, by manifest name. */
 const variantAxes: Record<string, ManifestVariantAxis[]> = {
@@ -197,7 +221,7 @@ const variantAxes: Record<string, ManifestVariantAxis[]> = {
 };
 
 /** Every component manifest, with the scenarios its variants generate. */
-export const manifests: ComponentManifest[] = [accordion, affix, alertDialog, appLayout, appShell, aspectRatio, autoForm, autocomplete, avatarGroup, avatar, badge, banner, blockUi, bottomNav, bottomSheet, breadcrumb, bulkActions, buttonGroup, button, calendar, card, carousel, cascader, chart, checkboxGroup, checkbox, chip, col, colorPicker, command, contextMenu, copyButton, dataGrid, dataSource, datePicker, descriptionList, dialog, divider, drawer, dropdownMenu, editDrawer, emptyState, entityGrid, errorBoundary, fab, fieldGroup, fieldList, fieldset, fileManager, fileUpload, filterBuilder, flag, formActions, formField, formSection, formTemplate, form, highlight, icon, imageEditor, image, infiniteScroll, inlineEdit, inputGroup, input, jsonEditor, kanban, kbd, label, list, listbox, localizedInput, maskedInput, masonry, mention, menu, menubar, meter, navMenu, navbar, navigationMenu, notificationCenter, numberInput, otpInput, overlayOutlet, pageHeader, pagination, passwordInput, pdfViewer, popconfirm, popover, progress, provide, radioGroup, radio, rating, recurrenceEditor, relationPicker, relativeTime, richText, row, scheduler, scrollArea, scrollSpy, searchInput, segmented, select, sidebar, signaturePad, slider, sortableList, sparkline, spinner, splitButton, splitter, statistic, switchToggle, tab, table, tabs, tagInput, textarea, timePicker, timeline, toast, toggleButton, toggleGroup, toggle, toolbar, tooltip, transfer, treeSelect, tree, wizard].map((m) => withVariantScenarios(m, variantAxes[m.name]));
+export const manifests: ComponentManifest[] = [accordion, affix, alertDialog, appLayout, appShell, aspectRatio, autoForm, autocomplete, avatarGroup, avatar, badge, banner, barcode, blockEditor, blockUi, bottomNav, bottomSheet, breadcrumb, bulkActions, buttonGroup, button, calendar, captcha, card, carousel, cascader, chart, chat, checkboxGroup, checkbox, chip, codeEditor, codeScanner, col, colorGradient, colorPicker, command, contextMenu, copyButton, dataGrid, dataSource, datePicker, descriptionList, diagram, dialog, diffViewer, divider, drawer, dropdownMenu, editDrawer, emptyState, entityGrid, errorBoundary, fab, fieldGroup, fieldList, fieldset, fileManager, filePreview, fileUpload, filterBuilder, flag, formActions, formField, formSection, formTemplate, form, gantt, highlight, icon, imageEditor, image, infiniteScroll, inlineEdit, inputGroup, input, jsonEditor, kanban, kbd, knowledgeGraph3d, knowledgeGraph, label, list, listbox, localizedInput, map, maskedInput, masonry, mention, menu, menubar, meter, navMenu, navbar, navigationMenu, notificationCenter, numberInput, orgChart, otpInput, overlayOutlet, pageHeader, pagination, passwordInput, pdfViewer, pivotGrid, popconfirm, popover, progress, provide, qrCode, radioGroup, radio, rating, recurrenceEditor, relationPicker, relativeTime, richText, row, scheduler, scrollArea, scrollSpy, searchInput, segmented, select, share, sidebar, signaturePad, slider, sortableList, sparkline, speechButton, spinner, splitButton, splitter, statistic, switchToggle, tab, table, tabs, tagInput, textarea, timePicker, timeline, toast, toggleButton, toggleGroup, toggle, toolbar, tooltip, transfer, treeSelect, tree, videoEditor, videoPlayer, whiteboard, wizard, workflowEditor, workflow].map((m) => withVariantScenarios(m, variantAxes[m.name]));
 
 /**
  * The blocks of `packages/blocks` (#1683), each as one scenario: axe, Tab reach and visual, in three
@@ -274,6 +298,82 @@ export const blockManifests: ComponentManifest[] = [
         "visual": {
             "scenarios": [
                 "block-attachments-panel"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
+            ]
+        }
+    },
+    {
+        "name": "block-cookie-consent",
+        "tag": "pdx-cookie-consent",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/cookie-consent/cookie-consent.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-cookie-consent",
+                "title": "Block: Cookie preferences",
+                "html": "<div data-test=\"block\"><pdx-cookie-consent></pdx-cookie-consent></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-cookie-consent"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-cookie-consent",
+            "tabReachesAll": "[data-scenario=\"block-cookie-consent\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-cookie-consent"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
+            ]
+        }
+    },
+    {
+        "name": "block-file-picker",
+        "tag": "pdx-file-picker",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/file-picker/file-picker.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-file-picker",
+                "title": "Block: Choose files in a dialog",
+                "html": "<div data-test=\"block\"><pdx-file-picker></pdx-file-picker></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-file-picker"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-file-picker",
+            "tabReachesAll": "[data-scenario=\"block-file-picker\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-file-picker"
             ],
             "mask": [
                 "[data-test=\"block\"] [role=\"timer\"]"
@@ -464,6 +564,82 @@ export const blockManifests: ComponentManifest[] = [
         "visual": {
             "scenarios": [
                 "block-password-reset"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
+            ]
+        }
+    },
+    {
+        "name": "block-release-hero",
+        "tag": "pdx-release-hero",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/release-hero/release-hero.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-release-hero",
+                "title": "Block: Product launch",
+                "html": "<div data-test=\"block\"><pdx-release-hero></pdx-release-hero></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-release-hero"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-release-hero",
+            "tabReachesAll": "[data-scenario=\"block-release-hero\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-release-hero"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
+            ]
+        }
+    },
+    {
+        "name": "block-resource-library",
+        "tag": "pdx-resource-library",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/resource-library/resource-library.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-resource-library",
+                "title": "Block: Resource library",
+                "html": "<div data-test=\"block\"><pdx-resource-library></pdx-resource-library></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-resource-library"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-resource-library",
+            "tabReachesAll": "[data-scenario=\"block-resource-library\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-resource-library"
             ],
             "mask": [
                 "[data-test=\"block\"] [role=\"timer\"]"
@@ -889,6 +1065,120 @@ export const blockManifests: ComponentManifest[] = [
         }
     },
     {
+        "name": "block-site-masthead",
+        "tag": "pdx-site-masthead",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/site-masthead/site-masthead.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-site-masthead",
+                "title": "Block: Public navigation",
+                "html": "<div data-test=\"block\"><pdx-site-masthead></pdx-site-masthead></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-site-masthead"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-site-masthead",
+            "tabReachesAll": "[data-scenario=\"block-site-masthead\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-site-masthead"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
+            ]
+        }
+    },
+    {
+        "name": "block-social-links",
+        "tag": "pdx-social-links",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/social-links/social-links.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-social-links",
+                "title": "Block: Social profiles",
+                "html": "<div data-test=\"block\"><pdx-social-links></pdx-social-links></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-social-links"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-social-links",
+            "tabReachesAll": "[data-scenario=\"block-social-links\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-social-links"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
+            ]
+        }
+    },
+    {
+        "name": "block-story-page",
+        "tag": "pdx-story-page",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/story-page/story-page.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-story-page",
+                "title": "Block: Article with sharing",
+                "html": "<div data-test=\"block\"><pdx-story-page></pdx-story-page></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-story-page"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-story-page",
+            "tabReachesAll": "[data-scenario=\"block-story-page\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-story-page"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
+            ]
+        }
+    },
+    {
         "name": "block-topbar-mobile",
         "tag": "pdx-topbar-mobile",
         "tier": "blocks",
@@ -1118,6 +1408,10 @@ export const scenarioPage: Record<string, string> = {
     "banner-variant-warning": "tier-2",
     "banner-variant-danger": "tier-2",
     "banner-variant-error": "tier-2",
+    "barcode-stock": "tier-1a",
+    "barcode-stock-rtl": "tier-1a",
+    "block-editor-basic": "tier-6",
+    "block-editor-basic-rtl": "tier-6",
     "block-ui-blocked": "tier-3",
     "block-ui-tall": "tier-3",
     "block-ui-fullscreen": "tier-3",
@@ -1160,6 +1454,9 @@ export const scenarioPage: Record<string, string> = {
     "calendar-two-months": "tier-3",
     "calendar-two-months-narrow": "tier-3",
     "calendar-tokens": "tier-3",
+    "captcha-choice": "tier-6",
+    "captcha-disabled": "tier-6",
+    "captcha-choice-rtl": "tier-6",
     "card-basic": "tier-2",
     "card-clickable": "tier-2",
     "card-selected": "tier-2",
@@ -1184,6 +1481,9 @@ export const scenarioPage: Record<string, string> = {
     "chart-two-series": "tier-7",
     "chart-doughnut": "tier-7",
     "chart-error": "tier-7",
+    "chat-basic": "tier-6",
+    "chat-disabled": "tier-6",
+    "chat-basic-rtl": "tier-6",
     "checkbox-group-basic": "tier-1b",
     "checkbox-group-disabled": "tier-1b",
     "checkbox-group-orientation-vertical": "tier-1b",
@@ -1212,8 +1512,16 @@ export const scenarioPage: Record<string, string> = {
     "chip-size-md": "tier-1a",
     "chip-size-sm": "tier-1a",
     "chip-size-lg": "tier-1a",
+    "code-editor-basic": "tier-6",
+    "code-editor-basic-rtl": "tier-6",
+    "code-scanner-basic": "tier-6",
+    "code-scanner-disabled": "tier-6",
+    "code-scanner-basic-rtl": "tier-6",
     "col-halves": "tier-3",
     "col-asymmetric": "tier-3",
+    "gradient-stops": "tier-3",
+    "gradient-disabled": "tier-3",
+    "gradient-stops-rtl": "tier-3",
     "cp-closed": "tier-3",
     "cp-open": "tier-3",
     "cp-disabled": "tier-3",
@@ -1272,6 +1580,8 @@ export const scenarioPage: Record<string, string> = {
     "description-list-size-md": "tier-5b",
     "description-list-size-sm": "tier-5b",
     "description-list-size-lg": "tier-5b",
+    "diagram-basic": "tier-6",
+    "diagram-basic-rtl": "tier-6",
     "dialog-open": "tier-2a",
     "dialog-floating": "tier-2a",
     "dialog-rtl": "tier-2a",
@@ -1280,6 +1590,8 @@ export const scenarioPage: Record<string, string> = {
     "dialog-size-lg": "tier-2a",
     "dialog-size-xl": "tier-2a",
     "dialog-size-full": "tier-2a",
+    "diff-viewer-basic": "tier-6",
+    "diff-viewer-basic-rtl": "tier-6",
     "divider-orientation": "tier-1a",
     "divider-label": "tier-1a",
     "divider-vertical-row": "tier-1a",
@@ -1333,6 +1645,8 @@ export const scenarioPage: Record<string, string> = {
     "file-manager-icons": "tier-2a",
     "file-manager-preview": "tier-2a",
     "file-manager-preview-narrow": "tier-2a",
+    "file-preview-note": "tier-2a",
+    "file-preview-note-rtl": "tier-2a",
     "file-upload-empty": "tier-3",
     "file-upload-disabled": "tier-3",
     "file-upload-tokens": "tier-3",
@@ -1370,6 +1684,8 @@ export const scenarioPage: Record<string, string> = {
     "form-template-wizard": "tier-2",
     "form-template-sections": "tier-2",
     "form-basic": "tier-2",
+    "gantt-basic": "tier-6",
+    "gantt-basic-rtl": "tier-6",
     "highlight-text": "tier-1a",
     "icon-decorative": "tier-1a",
     "icon-semantic": "tier-1a",
@@ -1421,6 +1737,10 @@ export const scenarioPage: Record<string, string> = {
     "kbd-size-md": "tier-1a",
     "kbd-size-sm": "tier-1a",
     "kbd-size-lg": "tier-1a",
+    "knowledge-graph-3d-basic": "tier-6",
+    "knowledge-graph-3d-basic-rtl": "tier-6",
+    "knowledge-graph-basic": "tier-6",
+    "knowledge-graph-basic-rtl": "tier-6",
     "label-variants": "tier-1b",
     "label-disabled": "tier-1b",
     "label-size-md": "tier-1b",
@@ -1445,6 +1765,8 @@ export const scenarioPage: Record<string, string> = {
     "localized-input-expandable": "tier-3c",
     "localized-input-dialog": "tier-3c",
     "localized-input-disabled": "tier-3c",
+    "map-directory": "tier-6",
+    "map-directory-rtl": "tier-6",
     "masked-input-basic": "tier-1c",
     "masked-input-disabled": "tier-1c",
     "masked-input-sizes": "tier-1c",
@@ -1504,6 +1826,8 @@ export const scenarioPage: Record<string, string> = {
     "number-input-size-sm": "tier-1c",
     "number-input-size-lg": "tier-1c",
     "number-input-size-xl": "tier-1c",
+    "org-chart-basic": "tier-6",
+    "org-chart-basic-rtl": "tier-6",
     "otp-input-basic": "tier-1c",
     "otp-input-disabled": "tier-1c",
     "otp-input-sizes": "tier-1c",
@@ -1534,6 +1858,8 @@ export const scenarioPage: Record<string, string> = {
     "pdf-viewer-tools": "tier-2a",
     "pdf-viewer-sign": "tier-2a",
     "pdf-viewer-design": "tier-2a",
+    "pivot-grid-basic": "tier-6",
+    "pivot-grid-basic-rtl": "tier-6",
     "popconfirm-bottom": "tier-2a",
     "popconfirm-open": "tier-2a",
     "popover-bottom": "tier-2a",
@@ -1545,6 +1871,8 @@ export const scenarioPage: Record<string, string> = {
     "progress-size-sm": "tier-1c",
     "progress-size-lg": "tier-1c",
     "provide-consumer": "tier-6",
+    "qr-code-pass": "tier-1a",
+    "qr-code-pass-rtl": "tier-1a",
     "radio-group-basic": "tier-1b",
     "radio-group-disabled": "tier-1b",
     "radio-group-orientation-vertical": "tier-1b",
@@ -1638,6 +1966,8 @@ export const scenarioPage: Record<string, string> = {
     "select-size-sm": "tier-2",
     "select-size-lg": "tier-2",
     "select-size-xl": "tier-2",
+    "public-share": "tier-1a",
+    "public-share-rtl": "tier-1a",
     "sidebar-expanded": "tier-6",
     "sidebar-collapsed": "tier-6",
     "sidebar-mini": "tier-6",
@@ -1667,6 +1997,9 @@ export const scenarioPage: Record<string, string> = {
     "sparkline-line": "tier-7",
     "sparkline-narrow": "tier-7",
     "sparkline-labelled": "tier-7",
+    "speech-button-basic": "tier-6",
+    "speech-button-disabled": "tier-6",
+    "speech-button-basic-rtl": "tier-6",
     "spinner-variants": "tier-1a",
     "spinner-sizes": "tier-1a",
     "spinner-size-precedence": "tier-1a",
@@ -1808,19 +2141,34 @@ export const scenarioPage: Record<string, string> = {
     "tree-collapsed": "tier-5b",
     "tree-checkable": "tier-5b",
     "tree-selected": "tier-5b",
+    "video-editor-start": "tier-6",
+    "video-editor-selection": "tier-6",
+    "video-editor-start-rtl": "tier-6",
+    "video-player-idle": "tier-6",
+    "video-player-idle-rtl": "tier-6",
+    "whiteboard-basic": "tier-6",
+    "whiteboard-basic-rtl": "tier-6",
     "wizard-basic": "tier-3",
     "wizard-vertical": "tier-3",
     "wizard-vertical-wide": "tier-3",
     "wizard-vertical-narrow": "tier-3",
     "wizard-size-md": "tier-3",
     "wizard-size-sm": "tier-3",
+    "workflow-editor-basic": "tier-6",
+    "workflow-editor-basic-rtl": "tier-6",
+    "workflow-basic": "tier-6",
+    "workflow-basic-rtl": "tier-6",
     "block-app-frame": "tier-blocks",
     "block-attachments-panel": "tier-blocks",
+    "block-cookie-consent": "tier-blocks",
+    "block-file-picker": "tier-blocks",
     "block-login-centered": "tier-blocks",
     "block-login-otp": "tier-blocks",
     "block-login-split": "tier-blocks",
     "block-login-sso": "tier-blocks",
     "block-password-reset": "tier-blocks",
+    "block-release-hero": "tier-blocks",
+    "block-resource-library": "tier-blocks",
     "block-result-403": "tier-blocks",
     "block-result-404": "tier-blocks",
     "block-result-500": "tier-blocks",
@@ -1832,6 +2180,9 @@ export const scenarioPage: Record<string, string> = {
     "block-sidebar-user": "tier-blocks",
     "block-sidebar-workspace": "tier-blocks",
     "block-signup": "tier-blocks",
+    "block-site-masthead": "tier-blocks",
+    "block-social-links": "tier-blocks",
+    "block-story-page": "tier-blocks",
     "block-topbar-mobile": "tier-blocks",
     "block-topbar-search": "tier-blocks",
     "block-topbar-sections": "tier-blocks",

@@ -1,0 +1,67 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Plan a recording session</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Recording needs both the studio and a producer. Split it to move one part independently. Each room has one place. Editing must follow the final recording. Drag a bar across rows or resize its edge. Try moving editing into the producer's meeting.</p>
+    <div class="demo-row">
+      <pdx-button size="sm" :disabled="plan.events.length > 3" @click="split()">Split recording</pdx-button>
+      <pdx-button size="sm" variant="outline" @click="tryMeeting()">Check double booking</pdx-button>
+      <pdx-button size="sm" variant="outline" @click="reset()">Restore plan</pdx-button>
+    </div>
+    <output>{{ plan.events.length }} segments · {{ message }}</output>
+    <pdx-scheduler label="Recording resources" view="timeline" timeline-scale="day" :views="['timeline']"
+      :date="today" :resources="lanes" :events="plan.events" scroll-to="08:00" editor="none"
+      @before-create="$event.preventDefault()" @before-move="check" @before-resize="check" @move="save" @resize="save" />
+  </section>
+</template>
+
+<script>
+import { createDataSource, onDestroy } from '@pdxui/core';
+import { resourcePlan, type ResourceTask } from '@pdxui/ui/scheduler/planning';
+import { at } from './week.pdx';
+
+const today = at(1);
+const capacity = { room: 1, producer: 1, suite: 1 };
+const lanes = [{ id: 'room', label: 'Studio' }, { id: 'producer', label: 'Producer' }, { id: 'suite', label: 'Edit suite' }];
+const tasks: ResourceTask[] = [
+  { id: 'rec', title: 'Record', segments: [{ start: at(1, '09:00'), end: at(1, '11:00'), resource: ['room', 'producer'] }] },
+  { id: 'meet', title: 'Meeting', segments: [{ start: at(1, '12:00'), end: at(1, '13:00'), resource: 'producer' }] },
+  { id: 'edit', title: 'Edit', after: ['rec'], segments: [{ start: at(1, '12:00'), end: at(1, '14:00'), resource: 'suite' }] },
+];
+const schedule = createDataSource({ data: tasks, pageSize: 0 });
+const plan = $derived(resourcePlan(schedule, capacity));
+let message = $signal('Ready');
+type Change = CustomEvent<{ event: { id: string }; to: { start: string; end: string; resource?: string | string[] } }>;
+function check(e: Change) {
+  const proposal = plan.change(e.detail.event.id, e.detail.to);
+  if (proposal.conflicts.length) {
+    e.preventDefault();
+    message = 'Blocked by ' + proposal.conflicts[0].kind;
+  }
+}
+function save(e: Change) {
+  const proposal = plan.change(e.detail.event.id, e.detail.to);
+  if (!proposal.conflicts.length) schedule.update(proposal.item);
+  message = 'Updated ' + proposal.item.title;
+}
+function split() {
+  const first = plan.events.find(item => item.id === 'rec:0')!;
+  const middle = Math.floor((Date.parse(first.start) + Date.parse(first.end)) / 2);
+  const proposal = plan.split(first.id, new Date(middle).toISOString());
+  if (!proposal.conflicts.length) schedule.update(proposal.item);
+  message = 'Recording split in two';
+}
+function tryMeeting() {
+  const test = plan.change('edit:0', { start: at(1, '12:00'), end: at(1, '13:00'), resource: 'producer' });
+  message = test.conflicts.length ? 'Blocked by ' + test.conflicts[0].kind : 'Available';
+}
+function reset() {
+  for (const task of tasks) schedule.update(task);
+  message = 'Ready';
+}
+onDestroy(() => schedule.dispose());
+</script>
+
+<style scoped>
+  section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pdx-space-sm); }
+  p, h2 { margin: 0; }
+</style>

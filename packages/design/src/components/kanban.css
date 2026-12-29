@@ -2,6 +2,8 @@
    States on pdx-kanban's host: lifted (a card is picked up from the keyboard), disabled, readonly.
    A column over its limit carries [data-over]; the lifted card carries [data-lifted]. */
 
+pdx-kanban { display: block; min-inline-size: 0; }
+
 .pdx-kanban {
     /* Read with its default into a private copy, never declared (#2010): declared here it hid a width set
        on pdx-kanban, on a subtree or at :root. */
@@ -94,6 +96,20 @@
     min-width: 0;
     cursor: grab;
     color: var(--pdx-color-text);
+}
+
+/* The three dots share the 24-unit glyph grid. Keep the 1em footprint
+   without parsing an SVG and three circles for every card on the board. */
+.pdx-kanban-card > [data-part="moveButton"]::before {
+    content: "";
+    inline-size: 1em;
+    block-size: 1em;
+    flex-shrink: 0;
+    --_dot: currentColor calc((1 + var(--pdx-glyph-stroke, 2) / 2) * 1em / 24 - 0.4px), transparent calc((1 + var(--pdx-glyph-stroke, 2) / 2) * 1em / 24 + 0.4px);
+    background: radial-gradient(circle at 20.833% center, var(--_dot)),
+                radial-gradient(circle, var(--_dot)),
+                radial-gradient(circle at 79.167% center, var(--_dot));
+    forced-color-adjust: none;
 }
 
 .pdx-kanban-empty {

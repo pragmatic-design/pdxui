@@ -62,8 +62,8 @@ describe('script analyzer', () => {
         `, 'test.pdx');
 
         expect(analysis.signals).toEqual([
-            { name: 'count', initialExpr: 'initial' },
-            { name: 'name', initialExpr: "''" },
+            { name: 'count', initialExpr: 'initial', bodyLine: 0 },
+            { name: 'name', initialExpr: "''", bodyLine: 0 },
         ]);
         expect(analysis.usedFeatures.has('signal')).toBe(true);
     });

@@ -2,7 +2,7 @@
 // Pattern follows grid-grouping.ts (module-level Set + event-driven re-render).
 
 import type { GridContext } from './grid-context';
-import { GRID_WIDGET } from './grid-context';
+import { gridBox, GRID_WIDGET } from './grid-context';
 import { t } from './grid-i18n';
 import { onActivate } from './grid-delegate';
 
@@ -25,9 +25,7 @@ export function isRowExpanded(gc: GridContext, id: unknown): boolean {
 // ─── Render expand chevron cell ─────────────────────────────
 
 export function renderExpandCell(gc: GridContext, rowId: unknown): HTMLElement {
-    const cell = document.createElement('div');
-    cell.className = 'pdx-dg-td pdx-dg-expand-cell';
-    cell.setAttribute('role', 'gridcell');
+    const cell = gridBox('td pdx-dg-expand-cell', 'gridcell');
 
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -56,8 +54,7 @@ export function renderDetailRow(gc: GridContext, row: Record<string, unknown>, i
     const content = gc.customDetail(row, index, rowId);
     if (!content) return null;
 
-    const detailEl = document.createElement('div');
-    detailEl.className = 'pdx-dg-detail-row';
+    const detailEl = gridBox('detail-row');
     detailEl.setAttribute('data-detail-id', String(rowId));
     detailEl.appendChild(content);
 

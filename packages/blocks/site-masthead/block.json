@@ -1,0 +1,14 @@
+{
+  "name": "site-masthead",
+  "title": "Public navigation",
+  "category": "Public sites",
+  "description": "A publication header with section links and an accessible directory that also works without JavaScript. Replace the sample paths with your own URLs before publishing.",
+  "files": [
+    "site-masthead.pdx"
+  ],
+  "requires": {
+    "@pdxui/core": "1.0.0-beta.2",
+    "@pdxui/ui": "1.0.0-beta.3"
+  },
+  "components": []
+}

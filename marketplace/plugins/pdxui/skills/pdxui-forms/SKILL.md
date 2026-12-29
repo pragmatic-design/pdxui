@@ -1,11 +1,11 @@
 ---
 name: pdxui-forms
-description: "PDX (@pdxui/ui) form-building components — pdx-form, auto-form, form-template, json-editor, form-field/section/actions, fieldset, field-group/list, input-group, inline-edit, wizard — with props and events. Use when building a form, an edit screen or a wizard in a .pdx app."
+description: "PDX forms for .pdx apps. Build forms and wizards with pdx-form, auto-form, form-template, json-editor, captcha, form-field, fieldset, field-group, field-list, input-group, inline-edit, form actions and sections. Includes props and events."
 ---
 
 # UI · Form building
 
-> Form composition, sections, auto-form, wizard.  (13 components)  ·  catalogue generated from the library's custom-elements manifest.
+> Form composition, sections, auto-form, wizard.  (14 components)  ·  catalogue generated from the library's custom-elements manifest.
 > Cross-cutting playbook, recipes and gotchas: the **`pdxui`** skill.
 > **Names.** Bind a prop by its kebab-case name, `:max-height="620"`, `:empty-title="t"`: the component
 > receives the camelCase prop (`maxHeight`). In a `.pdx` template the camelCase form, `:maxHeight`, compiles
@@ -16,6 +16,7 @@ description: "PDX (@pdxui/ui) form-building components — pdx-form, auto-form, 
 Each page has the props, events, slots and API, the notes, and the examples of the component's demo.
 
 - [`<pdx-auto-form>`](references/pdx-auto-form.md) — A form generated from a schema.
+- [`<pdx-captcha>`](references/pdx-captcha.md) — Load an optional challenge or accessible alternative on request and submit a short-lived response for server verification.
 - [`<pdx-field-group>`](references/pdx-field-group.md) — Group related fields together.
 - [`<pdx-field-list>`](references/pdx-field-list.md) — Repeatable arrays of fields.
 - [`<pdx-fieldset>`](references/pdx-fieldset.md) — A bordered, titled group of fields.

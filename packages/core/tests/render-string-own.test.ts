@@ -19,6 +19,15 @@ describe('an element that renders itself on the server', () => {
         expect(markup).toBe('<x-own-shell name="side" data-shown="side"><p><!--pdx-->inside<!--/pdx--></p></x-own-shell>');
     });
 
+    it('keeps native-only aliases off component props while retaining global aliases', () => {
+        component('own-alias-probe', {
+            props: { readonly: prop(false), maxlength: prop(0), for: prop(''), tabIndex: prop(-1) },
+            render: ctx => html`<p>${[ctx.readonly(), ctx.maxlength(), ctx.for(), ctx.tabIndex()].join('|')}</p>`,
+        });
+        const markup = renderToString(() => html`<own-alias-probe :readonly=${true} :maxlength=${12} :for=${'field'} :tabindex=${5}></own-alias-probe>`);
+        expect(markup).toContain('true|12|field|5');
+    });
+
     it('without one, a custom element is a plain element with its template\'s children', () => {
         expect(renderToString(() => html`<x-not-registered><b>kept</b></x-not-registered>`)).toBe('<x-not-registered><b>kept</b></x-not-registered>');
     });

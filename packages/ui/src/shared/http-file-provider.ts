@@ -8,7 +8,7 @@
 import { effect, uploadFile, HttpError } from '@pdxui/core';
 import {
     FileProviderError, normalizePath,
-    type FileEntry, type FileErrorCode, type FileListing, type FileProvider, type FileUploadOptions,
+    type FileDownloadOptions, type FileEntry, type FileErrorCode, type FileListing, type FileProvider, type FileUploadOptions,
 } from './file-provider';
 
 /** Headers every request carries, or the function that gives them at each request (a token that expires). */
@@ -112,11 +112,36 @@ export function createHttpFileProvider(options: HttpFileProviderOptions): FilePr
 
         upload: (path, file, opts) => sendFile('upload', normalizePath(path), file, opts),
 
-        async download(path: string): Promise<Blob> {
+        async download(path: string, { signal, maxBytes }: FileDownloadOptions = {}): Promise<Blob> {
             const p = normalizePath(path);
-            const res = await send(url('download', { path: p }), { headers: await headers() });
+            const requestHeaders = await headers();
+            signal?.throwIfAborted();
+            const res = await send(url('download', { path: p }), { headers: requestHeaders, signal });
             if (!res.ok) throw refusal(res.status, await bodyOf(res), p) ?? new Error(`download failed: ${res.status} ${res.statusText}`);
-            return res.blob();
+            if (maxBytes === undefined) return res.blob();
+            if (!res.body) {
+                const blob = await res.blob();
+                if (blob.size > maxBytes) throw new RangeError('maxBytes');
+                return blob;
+            }
+            const reader = res.body.getReader();
+            const parts: BlobPart[] = [];
+            let remaining = maxBytes;
+            try {
+                for (;;) {
+                    const { done, value } = await reader.read();
+                    signal?.throwIfAborted();
+                    if (done) return new Blob(parts, { type: res.headers.get('Content-Type') ?? '' });
+                    remaining -= value.byteLength;
+                    if (!(remaining >= 0)) {
+                        await reader.cancel();
+                        throw new RangeError('maxBytes');
+                    }
+                    parts.push(value);
+                }
+            } finally {
+                reader.releaseLock();
+            }
         },
     };
 

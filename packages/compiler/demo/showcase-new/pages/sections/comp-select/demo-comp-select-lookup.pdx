@@ -1,0 +1,63 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Find the customer for an order</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Order 184 already belongs to Studio Alba, outside the first page of eight results.
+      Search for Faro or enter 5042 and compare payment terms. Then remove that customer and pick a replacement.
+      The two requests use a simulated directory of 10,000 accounts.
+    </p>
+    <div class="order">
+      <pdx-form-field label="Order customer" hint="Search by customer name or ID">
+        <pdx-select searchable label="Order customer" :lookup="lookup" ::value="customerId"
+          label-field="name" value-field="id" placeholder="Find a customer" />
+      </pdx-form-field>
+      <output>
+        Order 184 · @if (customer) { {{ customer.name }} (#{{ customer.id }}) · {{ customer.terms }} }
+        @else { Choose a customer before submitting }
+      </output>
+      @if (lookup.missing()) {
+        <p role="alert">Account {{ customerId }} is no longer available. Choose another customer.</p>
+      }
+      @if (lookup.error()) {
+        <p role="alert">The directory could not be reached.</p>
+        <pdx-button variant="outline" @click="refresh()">Retry</pdx-button>
+      }
+      <div class="demo-row">
+        <pdx-button size="sm" variant="outline" :disabled="!customer" @click="removeCustomer()">Remove customer from directory</pdx-button>
+        <pdx-button size="sm" variant="ghost" @click="reset()">Reset directory</pdx-button>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script>
+import { createLookupSource } from '@pdxui/core';
+import { customerDirectory } from './directory.pdx';
+
+const directory = customerDirectory();
+type Customer = { id: number; name: string; terms: string };
+const lookup = createLookupSource<Customer, number>(directory);
+let customerId = $signal(9999);
+const customer = $derived(lookup.selected());
+
+function refresh() {
+  void lookup.resolve(customerId);
+}
+
+function removeCustomer() {
+  directory.remove(customerId);
+  refresh();
+}
+
+function reset() {
+  directory.reset();
+  if (customerId === 9999) refresh();
+  else customerId = 9999;
+}
+</script>
+
+<style scoped>
+  .order { --pdx-form-field-gap: 0px; display: grid; gap: var(--pdx-space-md); max-inline-size: 32rem; }
+  .order output { padding: var(--pdx-space-md); border-radius: var(--pdx-radius-md); background: var(--pdx-color-inset); }
+  .order [role="alert"] { color: var(--pdx-color-danger-ink); }
+</style>

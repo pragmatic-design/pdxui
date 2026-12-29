@@ -1,0 +1,21 @@
+[
+    {"slug":"motion","label":"Motion & transitions","icon":"zap"},
+    {"slug":"context","label":"Context & lifecycle","icon":"layers"},
+    {"slug":"commands","label":"Commands, undo & audio","icon":"zap"},
+    {"slug":"forms","label":"Forms & drafts","icon":"file-text"},
+    {"slug":"network","label":"Offline & live data","icon":"globe"},
+    {"slug":"transfers","label":"File transfers","icon":"upload"},
+    {"slug":"search","label":"Shared state & search","icon":"search"},
+    {"slug":"access","label":"Sessions & access","icon":"shield-check"},
+    {"slug":"presentation","label":"Themes & local formats","icon":"palette"},
+    {"slug":"tour","label":"Guided tours","icon":"compass"},
+    {"slug":"assistance","label":"Streaming assistance","icon":"sparkles"},
+    {"slug":"browser","label":"Browser services","icon":"globe"},
+    {"slug":"overlay","label":"Overlay System","icon":"layers"},
+    {"slug":"positioning","label":"Positioning","icon":"target"},
+    {"slug":"focus","label":"Focus Management","icon":"eye"},
+    {"slug":"selection","label":"Selection Model","icon":"check-square"},
+    {"slug":"virtualizer","label":"Virtualization","icon":"rows-3"},
+    {"slug":"drag","label":"Drag & Drop","icon":"grip-vertical"},
+    {"slug":"container","label":"Container Size","icon":"maximize"}
+]

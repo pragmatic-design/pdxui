@@ -58,6 +58,23 @@ describe('pdx-tabs', () => {
         expect(tabs[1]?.getAttribute('aria-selected')).toBe('true');
     });
 
+    it('moves to adjacent tabs without wrapping or selecting a neighbour of an absent tab', async () => {
+        const el = createTabs() as HTMLElement & { next(): void; prev(): void; select(value: string): void; active: string };
+        await tick(50);
+        el.prev();
+        expect(el.active).toBe('one');
+        el.next();
+        expect(el.active).toBe('two');
+        el.next();
+        el.next();
+        expect(el.active).toBe('three');
+        el.prev();
+        expect(el.active).toBe('two');
+        el.select('missing');
+        el.next();
+        expect(el.active).toBe('missing');
+    });
+
     it('sets ARIA roles on tabs and panels', async () => {
         const el = createTabs();
         await tick(50);

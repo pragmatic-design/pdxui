@@ -1,7 +1,36 @@
 <template>
   <div class="demo">
-    <h2>Drag and Drop</h2>
-    <p class="desc">Signal-based: PointerEvent unified (touch/mouse/pen), axis, bounds, drop zones, velocity, auto-scroll, keyboard a11y.</p>
+    <h1 class="pdx-txt-title">Drag and Drop</h1>
+    <p class="pdx-txt-body intro" data-service-problem>A custom board needs to track a drag across mouse, pen and touch, even near the edge of a scrolling area.</p>
+    <p class="pdx-txt-small pdx-ink-muted" data-service-choice>Use Kanban for a task board. For your own surface, <code>useDrag</code> handles the gesture and <code>useDropZone</code> identifies the target. You choose the move rules and expose a keyboard alternative.</p>
+    <details class="pdx-txt-small" data-service-guide>
+      <summary>API and lifecycle</summary>
+      <div data-service-api="onSwipe">
+        <p>Use directional swipes on a review card and long press or pinch on a larger surface. Preserve keyboard commands and normal scrolling. Call each disposer on removal, including after a cancelled gesture.</p>
+        <code>onSwipe(el: HTMLElement, direction: SwipeDirection, callback: () =&gt; void, config?: SwipeConfig): Dispose</code><br />
+        <code>onLongpress(el: HTMLElement, callback: (e: PointerEvent) =&gt; void, config?: LongpressConfig): Dispose</code><br />
+        <code>onPinch(el: HTMLElement, callback: (event: PinchEvent) =&gt; void): Dispose</code>
+      </div>
+    </details>
+
+    <app-demo-infra-drag-review class="demo-section"></app-demo-infra-drag-review>
+
+    <app-demo-infra-drag-drawing class="demo-section"></app-demo-infra-drag-drawing>
+
+    <app-demo-infra-drag-architecture class="demo-section"></app-demo-infra-drag-architecture>
+
+    <app-demo-infra-drag-diagram class="demo-section"></app-demo-infra-drag-diagram>
+
+    <app-demo-infra-drag-editor class="demo-section"></app-demo-infra-drag-editor>
+    <app-demo-infra-drag-mermaid class="demo-section"></app-demo-infra-drag-mermaid>
+
+    @defer (viewport) {
+      <app-demo-infra-drag-whiteboard class="demo-section"></app-demo-infra-drag-whiteboard>
+    } @placeholder {
+      <p class="pdx-txt-small pdx-ink-muted" data-board-placeholder data-example-key="infra-drag-whiteboard" data-example-title="Planning whiteboard">Loading the whiteboard when it enters view.</p>
+    }
+
+    <app-demo-infra-drag-transfer class="demo-section"></app-demo-infra-drag-transfer>
 
     <app-demo-infra-drag-free class="demo-section"></app-demo-infra-drag-free>
 
@@ -21,7 +50,6 @@
 </script>
 
 <style scoped>
-  .demo { max-width: 800px; display: flex; flex-direction: column; gap: 20px; }
-  h2 { font-size: 1.5rem; font-weight: 700; margin: 0; }
+  .demo { min-inline-size: 0; display: flex; flex-direction: column; gap: 20px; }
   .desc { color: var(--pdx-color-muted); font-size: 0.85rem; margin: 0; }
 </style>

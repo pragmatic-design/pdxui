@@ -1,7 +1,7 @@
 <template>
   @for (MODES as m; track m) {
     <button class="pdx-image-editor-tool" data-part="annotateKind" type="button" :data-kind="m" :aria-pressed="mode === m ? 'true' : 'false'"
-      :aria-label="said(kindKey(m))" @click="act({ action: 'mode', mode: m })"><pdx-icon :name="ICONS[m]" aria-hidden="true"></pdx-icon></button>
+      :aria-label="said(kindKey(m))" :title="said(kindKey(m))" @click="act({ action: 'mode', mode: m })"><pdx-icon :name="ICONS[m]" aria-hidden="true"></pdx-icon></button>
   }
   @if (mode !== 'select' && mode !== 'pen') {
     <button class="pdx-ghost" size="sm" type="button" data-part="annotateAdd" @click="act({ action: 'add' })">{{ format(said('add'), { kind: said(kindKey(mode)) }) }}</button>
@@ -9,15 +9,40 @@
   <button class="pdx-ghost" size="sm" type="button" data-part="annotateAddImage" @click="fileEl?.click()">{{ said('addImage') }}</button>
   <input type="file" accept="image/*" hidden :ref="fileEl" @change="picked($event.target)" />
   @for (stickers as s; track s.id) {
-    <button class="pdx-image-editor-sticker" data-part="annotateSticker" type="button" :aria-label="format(said('addSticker'), { name: s.label })"
+    <button class="pdx-image-editor-sticker" data-part="annotateSticker" type="button" :aria-label="format(said('addSticker'), { name: s.label })" :title="format(said('addSticker'), { name: s.label })"
       @click="act({ action: 'image', src: s.src })"><img :src="s.src" alt="" /></button>
   }
+  @if (layers.length) {
+    <details class="pdx-image-layers">
+      <summary>{{ said('layers') }} ({{ layers.length }})</summary>
+      @for (layers as item, i; track item.id) {
+        <div>
+          <button type="button" class="pdx-ghost" size="sm" :disabled="!!item.hidden || !!item.locked"
+            :aria-pressed="String(selected?.id === item.id)" @click="act({ action: 'layer', key: 'select', id: item.id })">
+            {{ i + 1 }} · {{ item.kind === 'text' ? item.text : said(kindKey(item.kind)) }}
+          </button>
+          <label><input type="checkbox" :checked="!!item.hidden" @change="act({ action: 'layer', key: 'hidden', id: item.id })" />{{ said('hidden') }}</label>
+          <label><input type="checkbox" :checked="!!item.locked" @change="act({ action: 'layer', key: 'locked', id: item.id })" />{{ said('locked') }}</label>
+        </div>
+      }
+    </details>
+  }
   @if (selected) {
+    <span class="pdx-image-editor-panel-end">
+      <button class="pdx-image-editor-tool" data-part="annotateDuplicate" type="button" :aria-label="said('duplicate')" :title="said('duplicate')"
+        @click="act({ action: 'duplicate' })"><pdx-icon name="copy" aria-hidden="true"></pdx-icon></button>
+      <button class="pdx-image-editor-tool" data-part="annotateForward" type="button" :aria-label="said('bringForward')" :title="said('bringForward')"
+        @click="act({ action: 'forward' })"><pdx-icon name="arrow-up" aria-hidden="true"></pdx-icon></button>
+      <button class="pdx-image-editor-tool" data-part="annotateBackward" type="button" :aria-label="said('sendBackward')" :title="said('sendBackward')"
+        @click="act({ action: 'backward' })"><pdx-icon name="arrow-down" aria-hidden="true"></pdx-icon></button>
+      <button class="pdx-image-editor-tool" data-part="annotateDelete" type="button" :aria-label="said('deleteAnnotation')" :title="said('deleteAnnotation')"
+        @click="act({ action: 'delete' })"><pdx-icon name="trash" aria-hidden="true"></pdx-icon></button>
+    </span>
     <span class="pdx-image-editor-panel-end">
       @if (colour() !== null) {
         <span class="pdx-image-editor-field">
           <span class="pdx-image-editor-field-label">{{ said('stroke') }}</span>
-          <pdx-color-picker data-part="annotateColor" :value="colour()" :label="said('stroke')"
+          <pdx-color-picker :presets="palette" data-part="annotateColor" :value="colour()" :label="said('stroke')"
             @change="set(text() ? { color: $event.target.value } : { stroke: $event.target.value })"></pdx-color-picker>
         </span>
       }
@@ -35,10 +60,16 @@
           <span class="pdx-checkbox-label">{{ said('fill') }}</span>
         </label>
         @if (fill()) {
-          <pdx-color-picker data-part="annotateFill" :value="fill()" :label="said('fill')" @change="set({ fill: $event.target.value })"></pdx-color-picker>
+          <pdx-color-picker :presets="palette" data-part="annotateFill" :value="fill()" :label="said('fill')" @change="set({ fill: $event.target.value })"></pdx-color-picker>
         }
       }
       @if (text()) {
+        <label class="pdx-image-editor-field">
+          <span class="pdx-image-editor-field-label">{{ said('fontFamily') }}</span>
+          <select class="pdx-input" :value="text()!.fontFamily" @change="set({ fontFamily: $event.target.value })">
+            @for (fonts as face; track face) { <option :value="face">{{ face }}</option> }
+          </select>
+        </label>
         <label class="pdx-image-editor-field">
           <span class="pdx-image-editor-field-label">{{ said('fontSize') }}</span>
           <input class="pdx-input pdx-image-editor-number" data-part="annotateFontSize" type="number" min="1" max="1000" inputmode="numeric"
@@ -49,11 +80,11 @@
           <span class="pdx-checkbox-label">{{ said('bold') }}</span>
         </label>
       }
-      @if (picture()) {
+      @if (one()) {
         <label class="pdx-image-editor-field">
           <span class="pdx-image-editor-field-label">{{ said('opacity') }}</span>
           <input class="pdx-input pdx-image-editor-number" data-part="annotateOpacity" type="number" min="0" max="100" inputmode="numeric"
-            :value="Math.round(picture()!.opacity * 100)" @change="number($event.target, 0, 100, (v) => set({ opacity: v / 100 }))" />
+            :value="Math.round((one()!.opacity ?? 1) * 100)" @change="number($event.target, 0, 100, (v) => set({ opacity: v / 100 }))" />
         </label>
       }
       @if (one()!.kind !== 'pen') {
@@ -63,14 +94,6 @@
             :value="Math.round(angle)" @change="number($event.target, -360, 360, (v) => act({ action: 'angle', degrees: v }))" />
         </label>
       }
-      <button class="pdx-image-editor-tool" data-part="annotateDuplicate" type="button" :aria-label="said('duplicate')"
-        @click="act({ action: 'duplicate' })"><pdx-icon name="copy" aria-hidden="true"></pdx-icon></button>
-      <button class="pdx-image-editor-tool" data-part="annotateForward" type="button" :aria-label="said('bringForward')"
-        @click="act({ action: 'forward' })"><pdx-icon name="arrow-up" aria-hidden="true"></pdx-icon></button>
-      <button class="pdx-image-editor-tool" data-part="annotateBackward" type="button" :aria-label="said('sendBackward')"
-        @click="act({ action: 'backward' })"><pdx-icon name="arrow-down" aria-hidden="true"></pdx-icon></button>
-      <button class="pdx-image-editor-tool" data-part="annotateDelete" type="button" :aria-label="said('deleteAnnotation')"
-        @click="act({ action: 'delete' })"><pdx-icon name="trash" aria-hidden="true"></pdx-icon></button>
     </span>
   }
 </template>
@@ -83,13 +106,16 @@
 // editor's.
 @internal;
 import { uiString, format } from '../shared/i18n';
-import type { ImageAnnotation, ImageImageAnnotation, ImageTextAnnotation } from './image-editor-edits';
+import type { ImageAnnotation, ImageTextAnnotation } from './image-editor-edits';
 import type { AnnotateMode } from './image-editor-annotation-steps';
 import { kindKey, type AnnotateAction } from './image-editor-annotator';
 import '../icon/pdx-icon.pdx';
 import '../color-picker/pdx-color-picker.pdx';
 
 /** What a drag on the image draws. */
+@prop layers: ImageAnnotation[] = [];
+@prop palette: string[] = [];
+@prop fonts: string[] = [];
 @prop mode: AnnotateMode = 'select';
 /** The one annotation selected, or null. */
 @prop selected: ImageAnnotation | null = null;
@@ -110,7 +136,6 @@ let fileEl = $signal<HTMLInputElement | null>(null);
 const said = (key: string): string => uiString('image-editor', key);
 const one = (): ImageAnnotation | null => selected as ImageAnnotation | null;
 const text = (): ImageTextAnnotation | null => { const a = one(); return a?.kind === 'text' ? a : null; };
-const picture = (): ImageImageAnnotation | null => { const a = one(); return a?.kind === 'image' ? a : null; };
 /** The colour the selected annotation is drawn in; null for an image, which has none. */
 function colour(): string | null {
   const a = one();

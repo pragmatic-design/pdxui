@@ -21,6 +21,10 @@ pdx-splitter { display: block; }
     min-height: 0;
 }
 
+/* A zero flex basis alone still leaves the pane's padding and its focusable children. */
+/* Collapsed panes must also override author layout rules, including a scoped display: flex. */
+.pdx-splitter-pane[data-pdx-collapsed] { display: none !important; }
+
 /* Handle / Gutter */
 .pdx-splitter-handle {
     flex-shrink: 0;

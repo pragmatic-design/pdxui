@@ -47,14 +47,17 @@ describe('a measured least width', () => {
         expect(cell.style.minWidth).toBe('180px');
     });
 
-    it('control — a change of width still rebuilds what it must', async () => {
+    it('a resize updates both the existing header and its cells', async () => {
         const el = await mountGrid();
         const header = el.querySelector('[role="columnheader"][data-field="name"]')!;
+        const cell = el.querySelector<HTMLElement>('[role="gridcell"][data-field="name"]')!;
         el.grid.resize('name', 240);
         await tick(40);
         await tick(20);
         const now = el.querySelector<HTMLElement>('[role="columnheader"][data-field="name"]')!;
         expect(now.style.width).toBe('240px');
-        expect(header.isConnected).toBe(false);
+        expect(now).toBe(header);
+        expect(cell.isConnected).toBe(true);
+        expect(cell.style.width).toBe('240px');
     });
 });

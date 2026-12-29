@@ -16,6 +16,23 @@ function key(el: Element, k: string, init: KeyboardEventInit = {}): void {
 }
 
 describe('pdx-pdf-viewer: opening', () => {
+    it('releases a document that cannot read its first page and lets the user retry', async () => {
+        const engine = fakeEngine(0);
+        const errors: unknown[] = [];
+        const el = document.createElement('pdx-pdf-viewer') as Viewer;
+        el.addEventListener('pdx-error', event => errors.push((event as CustomEvent).detail.error));
+        el.src = '/zero.pdf';
+        el.engine = engine;
+        document.body.append(el);
+        await settle();
+        expect(engine.destroyed).toBe(1);
+        expect(errors).toHaveLength(1);
+        expect(errors[0]).toBeInstanceOf(RangeError);
+        el.engine = fakeEngine(2);
+        await settle();
+        expect(pages(el)).toHaveLength(2);
+    });
+
     it('loads the source through the engine, announces the page count, and lays out a named box per page', async () => {
         const engine = fakeEngine();
         const loaded: number[] = [];
@@ -332,6 +349,20 @@ describe('pdx-pdf-viewer: find', () => {
 });
 
 describe('pdx-pdf-viewer: print and download', () => {
+    it('does not save a stale file after leaving the viewer', async () => {
+        const el = await mount(fakeEngine());
+        const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+        let release!: (response: Response) => void;
+        const response = new Promise<Response>(resolve => { release = resolve; });
+        vi.stubGlobal('fetch', () => response);
+        const job = el.download();
+        el.remove();
+        await settle();
+        release(new Response('bytes'));
+        await job;
+        expect(click).not.toHaveBeenCalled();
+    });
+
     it('without a document both are off', async () => {
         const el = await mount(null);
         expect((part(el, 'printButton') as HTMLButtonElement).disabled).toBe(true);

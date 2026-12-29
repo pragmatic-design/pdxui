@@ -151,3 +151,31 @@ effect(() => console.log(twice, _local));
         expect(at(code, 'const twice = computed(')).toBeLessThan(at(code, 'const _local = 3'));
     });
 });
+
+describe('snapshots of a derived in setup', () => {
+    it.each([true, false])('orders signals and stores across deriveds (production %s)', production => {
+        const { code } = compile(`
+<template><p>{{ result }}</p></template>
+<script>
+let n = $signal(2);
+const early = $derived(n + 1);
+let copy = $signal(early);
+const rows = [{ id: copy }];
+const selected = $derived(rows[0]);
+let id = $signal(selected.id);
+const result = $derived(id * 2);
+const cache = $store({ result, explicit: result.peek(), local: [5].map(result => result)[0] });
+window.snapshot = [early, copy, id, cache];
+</script>
+`, 'initial-derived.pdx', [], undefined, { production });
+        const start = code.indexOf('setup(ctx) {') + 'setup(ctx) {'.length;
+        const setup = code.slice(start, code.indexOf('return {', start));
+        const run = new Function('signal', 'computed', 'store', 'window', 'ctx', setup);
+        const win: Record<string, unknown> = {};
+        const computed = (fn: () => unknown) => Object.assign(fn, { peek: fn });
+        run((v: unknown) => computed(() => v), computed, (v: unknown) => v, win, { el: { setAttribute() {} } });
+        expect(win.snapshot).toEqual([3, 3, 3, { result: 6, explicit: 6, local: 5 }]);
+        expect(setup).toContain('signal(selected.peek().id');
+        expect(setup).toContain('result: result.peek()');
+    });
+});

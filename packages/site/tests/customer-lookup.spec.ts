@@ -1,0 +1,55 @@
+import { test, expect, hydrated } from './fixture';
+
+test('a remote lookup keeps an off-page customer and refuses a deleted selection', async ({ page }) => {
+    await page.goto('/components/pdx-select', { waitUntil: 'domcontentloaded' });
+    await hydrated(page);
+    const demo = page.locator('app-demo-comp-select-lookup');
+    const customer = demo.getByRole('combobox', { name: 'Order customer' });
+    const order = demo.locator('output');
+    await expect(customer).toHaveValue('Studio Alba');
+    await expect(order).toContainText('9999');
+    await expect(order).toContainText('Net 30');
+    await customer.fill('Faro');
+    await expect(page.getByRole('option', { name: 'Faro Foods' })).toBeVisible();
+    await customer.press('Escape');
+    await expect(customer).toHaveValue('Studio Alba');
+    await customer.fill('Faro');
+    await page.getByRole('option', { name: 'Faro Foods' }).click();
+    await expect(order).toContainText('5042');
+    await expect(order).toContainText('Net 60');
+    await demo.getByRole('button', { name: 'Remove customer from directory' }).click();
+    await expect(demo.getByRole('alert')).toContainText('5042');
+    await expect(order).not.toContainText('Net 60');
+    await customer.fill('Alba');
+    await expect(page.getByRole('option', { name: 'Studio Alba' })).toBeVisible();
+    await customer.press('ArrowDown');
+    await customer.press('Enter');
+    await expect(order).toContainText('Net 30');
+    await expect(demo.getByRole('alert')).toHaveCount(0);
+    await customer.fill('Customer 0');
+    const results = page.getByRole('listbox', { name: 'Order customer' }).getByRole('option');
+    await expect(results).toHaveCount(8);
+    await expect(results.first()).toHaveText('Customer 00001');
+    await expect(results.last()).toHaveText('Customer 00008');
+});
+
+test('server ranking survives an ID search and reopening starts with an unfiltered page', async ({ page }) => {
+    await page.goto('/components/pdx-select', { waitUntil: 'domcontentloaded' });
+    await hydrated(page);
+    const demo = page.locator('app-demo-comp-select-lookup');
+    const customer = demo.getByRole('combobox', { name: 'Order customer' });
+    const results = page.getByRole('listbox', { name: 'Order customer' }).getByRole('option');
+    await expect(customer).toHaveValue('Studio Alba');
+    await customer.fill('5042');
+    await expect(results).toHaveText(['Faro Foods']);
+    await customer.press('Escape');
+    await expect(customer).toHaveValue('Studio Alba');
+    await customer.press('ArrowDown');
+    await expect(results).toHaveCount(8);
+    await expect(results.first()).toHaveText('Customer 00001');
+    await customer.fill('5042');
+    await expect(results).toHaveText(['Faro Foods']);
+    await customer.press('ArrowDown');
+    await customer.press('Enter');
+    await expect(demo.locator('output')).toContainText('Net 60');
+});

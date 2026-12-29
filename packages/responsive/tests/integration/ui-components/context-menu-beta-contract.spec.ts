@@ -120,3 +120,58 @@ test.describe('parts', () => {
         expect(inside).toEqual(['item', 'separator', 'label', 'item']);
     });
 });
+
+test('cancel, lost capture, a second pointer and disabling during a hold abandon it', async ({ browser }) => {
+    const context = await browser.newContext();
+    try {
+        const page = await context.newPage();
+        await openPage(page, '/gotchas.html?case=context-menu-beta-contract');
+        await mount(page);
+        await page.clock.install();
+        const area = page.locator(AREA);
+        const touch = (type: string, pointerId = 1) => area.dispatchEvent(type, { pointerType: 'touch', pointerId });
+        const read = await record(page);
+        for (const reason of ['pointercancel', 'lostpointercapture', 'pointerdown', 'disabled']) {
+            await touch('pointerdown');
+            if (reason === 'disabled') await page.locator(HOST).evaluate(h => h.setAttribute('disabled', ''));
+            else await touch(reason, reason === 'pointerdown' ? 2 : 1);
+            await page.clock.runFor(550);
+            expect(await read(), reason).toEqual([]);
+            await touch('pointerup');
+        }
+        await page.locator(HOST).evaluate(h => h.removeAttribute('disabled'));
+        await touch('pointerdown');
+        await page.clock.runFor(550);
+        await expect(panel(page)).toBeVisible();
+        expect(await read()).toEqual([true]);
+    } finally {
+        await context.close();
+    }
+});
+
+test('one delegated menu resolves the current card and keyboard cell, including checkbox focus and RTL', async ({ page }) => {
+    await mount(page);
+    const area = page.locator(AREA);
+    await area.evaluate(a => {
+        a.setAttribute('dir', 'rtl');
+        a.innerHTML = '<button data-id="card">Card</button><button data-id="cell">Cell</button><input>';
+        Object.assign(a.closest('pdx-context-menu')!, {
+            items: (target: HTMLElement) => [{ key: 'pin', label: 'Pin ' + target.dataset.id, type: 'checkbox' }],
+        });
+    });
+    const target = area.locator('button').last();
+    for (const [i, key] of ['ContextMenu', 'Shift+F10'].entries()) {
+        const button = area.locator('button').nth(i);
+        await button.focus();
+        await button.press(key);
+        const item = panel(page).getByRole('menuitemcheckbox', { name: i ? 'Pin cell' : 'Pin card' });
+        await expect(item).toBeFocused();
+        await expect(item).toHaveCSS('direction', 'rtl');
+        await page.keyboard.press('Escape');
+        await expect(button).toBeFocused();
+    }
+    await area.locator('input').press('Shift+F10');
+    await expect(panel(page)).toBeHidden();
+    await target.click({ button: 'right' });
+    await expect(panel(page)).toHaveText('Pin cell');
+});

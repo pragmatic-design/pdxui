@@ -25,7 +25,7 @@ ui-framework/
 └── packages/
     ├── core/         @pdxui/core         The runtime: reactivity, templates, components
     ├── compiler/     @pdxui/compiler      The Vite plugin that compiles .pdx → JS
-    ├── ui/           @pdxui/ui            120 ready-made components (button, dialog, data grid...)
+    ├── ui/           @pdxui/ui            Ready-made components (button, dialog, data grid...)
     ├── design/       @pdxui/design        CSS: tokens, themes, surfaces, layout
     ├── responsive/   @pdxui/responsive    Layout validation, design scoring
     └── framework/    @pdxui/framework     A meta-package: the runtime in one install
@@ -153,7 +153,7 @@ The framework has reached maturity in these areas:
 - **Store**: `@store` singletons with localStorage/sessionStorage persistence
 - **Testing**: the `mount()`, `tick()`, `fireEvent()` and `waitFor()` utilities
 - **Lifecycle**: 11 hooks (onMount, onDestroy, onVisible, onResize, ...)
-- **UI library**: 120 components (dialog, tabs, data grid, scheduler, ...), each written in `.pdx`
+- **UI library**: Web Components (dialog, tabs, data grid, scheduler, ...), each written in `.pdx`
 - **Design system**: 13 themes (Neutral, Material, Fluent, Cupertino, ...), dark mode, density
 - **DevTools**: an inspector overlay + a signal inspector
 - **i18n**: `$t`, `$n`, `$d`, `$r`, locale switching, the components' own strings

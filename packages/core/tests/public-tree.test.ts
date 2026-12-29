@@ -10,7 +10,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 
 const REPO = join(__dirname, '..', '..', '..');
@@ -26,7 +26,10 @@ function textOf(...path: string[]): string {
     const key = path.join('/');
     let text = texts.get(key);
     if (text === undefined) {
-        text = readFileSync(join(REPO, ...path), 'utf-8');
+        const file = join(REPO, ...path);
+        // A deletion awaiting staging is still in the index and could ship in a partial commit.
+        text = existsSync(file) ? readFileSync(file, 'utf-8')
+            : execFileSync('git', ['show', ':' + key], { cwd: REPO, encoding: 'utf-8' });
         texts.set(key, text);
     }
     return text;

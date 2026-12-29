@@ -1,0 +1,51 @@
+pdx-diagram, pdx-whiteboard {
+    display: block;
+    min-inline-size: 0;
+    color: var(--pdx-color-text);
+    font-size: var(--pdx-text-sm);
+}
+/* Protect the canvas and its command strip from global div and button styles. */
+:is(pdx-diagram, pdx-whiteboard) :is([data-part="canvas"], .pdx-diagram-tools, .pdx-whiteboard-area) {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+    border: 0;
+}
+:is(pdx-diagram, pdx-whiteboard) [data-part="canvas"] {
+    overflow: hidden;
+    background-color: var(--pdx-color-surface);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-md);
+    box-sizing: border-box;
+}
+:is(pdx-diagram, pdx-whiteboard) [data-part="canvas"] > svg { display: block; }
+.pdx-diagram-tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--pdx-space-xs);
+    padding-block: var(--pdx-space-sm);
+}
+.pdx-diagram-tools button {
+    font: inherit;
+    letter-spacing: inherit;
+    min-block-size: max(2rem, var(--pdx-target-min));
+    min-inline-size: max(2rem, var(--pdx-target-min));
+    padding-inline: var(--pdx-space-sm);
+    color: inherit;
+    border-radius: var(--pdx-radius-sm);
+    background-color: var(--pdx-color-surface);
+    border: 1px solid var(--pdx-color-border);
+    cursor: pointer;
+}
+.pdx-diagram-tools button:disabled { opacity: 0.55; cursor: default; }
+.pdx-diagram-tools button:is(:enabled:hover, [aria-pressed="true"]) {
+    background-color: var(--pdx-color-primary-soft);
+    color: var(--pdx-color-primary-ink);
+}
+.pdx-diagram-tools button:focus-visible,
+:is(pdx-diagram, pdx-whiteboard) svg:focus-visible {
+    outline: var(--pdx-focus-inset-width) solid currentColor;
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width) - 1px);
+}

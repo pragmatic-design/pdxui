@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" pdx-theme="neutral" pdx-scheme="light">
+<head>
+  <meta charset="UTF-8">
+  <title>Motion and input</title>
+  <script type="module">
+    import '@pdxui/design/base';
+    import '@pdxui/design/themes/neutral';
+    import '@pdxui/ui/drawer';
+    import { toast } from '@pdxui/ui/toast';
+    import { flipAnimate, recordPositions } from '@pdxui/core';
+
+    const rows = document.querySelector('ol');
+    for (let i = 0; i < 80; i++) {
+      const row = document.createElement('li');
+      row.textContent = 'Item ' + i;
+      row.style.transform = 'scale(.98)';
+      rows.append(row);
+    }
+    document.querySelector('#reverse').onclick = () => {
+      const nodes = [...rows.children];
+      const positions = recordPositions(nodes);
+      rows.replaceChildren(...nodes.reverse());
+      flipAnimate(positions, nodes, 220);
+    };
+    document.querySelector('#add').onclick = () => toast.add({ message: 'Saved', duration: 0 });
+    document.querySelector('#clear').onclick = () => toast.clear();
+    document.querySelector('#open').onclick = () => document.querySelector('pdx-drawer').show();
+    for (const tag of ['motion-first', 'motion-second']) {
+      customElements.define(tag, class extends HTMLElement {
+        connectedCallback() { this.textContent = tag; }
+      });
+    }
+    history.replaceState(null, '', '/first');
+    globalThis.__pdx_routes = [
+      { path: '/first', tag: 'motion-first', transition: 'fade' },
+      { path: '/second', tag: 'motion-second', transition: 'fade' },
+    ];
+    const { navigate } = await import('@pdxui/router');
+    await import('@pdxui/router/outlet');
+    document.querySelector('#go').onclick = () => navigate(location.pathname === '/first' ? '/second' : '/first');
+    document.body.appendChild(document.createElement('pdx-router-outlet'));
+    document.documentElement.setAttribute('data-pdx-ready', '');
+  </script>
+</head>
+<body>
+  <button id="open">Open</button>
+  <button id="add">Add</button>
+  <button id="clear">Clear</button>
+  <button id="go">Change page</button>
+  <button id="reverse">Reverse</button>
+  <input aria-label="Filter">
+  <pdx-toast></pdx-toast>
+  <pdx-drawer label="Options"><input aria-label="Notes"></pdx-drawer>
+  <ol style="max-block-size:12rem;overflow:auto"></ol>
+</body>
+</html>

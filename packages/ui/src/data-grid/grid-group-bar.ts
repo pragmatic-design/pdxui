@@ -2,12 +2,12 @@
 // Shows active group chips with remove (✕). Accepts drag from header cells.
 
 import { GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
+import { gridBox } from './grid-context';
 import type { GridContext, AnyColumn } from './grid-context';
 import { t } from './grid-i18n';
 
 export function buildGroupBar(gc: GridContext): HTMLElement {
-    const bar = document.createElement('div');
-    bar.className = 'pdx-dg-group-bar';
+    const bar = gridBox('group-bar');
     bar.dataset.part = 'group-bar';
 
     // Drop zone listeners — attached once, survive innerHTML updates

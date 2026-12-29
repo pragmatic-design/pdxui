@@ -76,10 +76,10 @@
 // Cursor-position-aware step, sign toggle, locale formatting.
 // Stepper buttons rendered OUTSIDE the input wrap (input-group style).
 import { GLYPH_CHEVRON_DOWN, GLYPH_CHEVRON_UP } from '../shared/glyph-data';
-import { onMount, numberFormatOptions } from '@pdxui/core';
+import { onMount, numberFormatOptions, numberInputFormat } from '@pdxui/core';
 import { uiString, uiAttr } from '../shared/i18n';
 import './number-input-strings';
-import { resolveLocale, numberSeparators, numberFormat } from '../shared/locale';
+import { resolveLocale, numberFormat } from '../shared/locale';
 import { dispatchCommit } from '../shared/commit-change';
 import { placeBeforeCaret, caretAfterPlace } from './caret-digit';
 // Its host's looks are in the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
@@ -240,11 +240,13 @@ function amountOptions(): Intl.NumberFormatOptions | null {
 
 function getPrecision(): number {
   const p = precision as number;
-  if (p >= 0) return p;
+  const amount = amountOptions();
+  // The format describes 12.3%, the model stores 0.123.
+  const extra = amount?.style === 'percent' ? 2 : 0;
+  if (p >= 0) return p + extra;
   // An amount keeps the decimals its format draws: a value rounded to the step's (none, at step 1)
   // showed 1234.5 dollars as "$1,235.00".
-  const amount = amountOptions();
-  if (amount) return numberFormat(currentLocale(), amount).resolvedOptions().maximumFractionDigits ?? 0;
+  if (amount) return (numberFormat(currentLocale(), amount).resolvedOptions().maximumFractionDigits ?? 0) + extra;
   const str = String(step as number);
   const dot = str.indexOf('.');
   return dot >= 0 ? str.length - dot - 1 : 0;
@@ -267,18 +269,11 @@ function formatValue(v: number): string {
   // With `trim-zeros` the decimals drawn are the ones the value has; `precision` still
   // caps them, and still rounds.
   const fewest = trimZeros ? 0 : p;
-  return new Intl.NumberFormat(loc, { minimumFractionDigits: fewest, maximumFractionDigits: p }).format(v);
+  return numberFormat(loc, { minimumFractionDigits: fewest, maximumFractionDigits: p }).format(v);
 }
 
-/** The typed text as a number, or null when it holds none (cleared, or only a sign). */
-function parseDisplay(display: string): number | null {
-  const { decimal, group } = numberSeparators(currentLocale());
-  let cleaned = display;
-  if (group) cleaned = cleaned.split(group).join('');
-  if (decimal !== '.') cleaned = cleaned.split(decimal).join('.');
-  cleaned = cleaned.replace(/[^0-9.\-]/g, '');
-  const num = parseFloat(cleaned);
-  return isNaN(num) ? null : num;
+function inputFormat() {
+  return numberInputFormat(currentLocale(), amountOptions() ?? undefined);
 }
 
 /** Round and clamp a number; empty stays empty — min and max bound numbers only. */
@@ -312,16 +307,13 @@ function positionSign() {
   if (!mctx) return;
   mctx.font = font;
   const textW = mctx.measureText(box.value).width;
-  const inputW = box.offsetWidth;
-  const signW = signBtn.offsetWidth;
-  // Where the text starts, from the field's frame the sign is placed in: the input's own offset in
-  // it, then half the free width when centred, or the end padding plus the text in from the end.
-  // The sign goes just before it.
-  const start = box.offsetLeft + (style.textAlign === 'center'
-    ? (inputW - textW) / 2
-    : inputW - parseFloat(style.paddingRight) - textW);
-  const left = Math.max(0, start - signW - 2);
-  signBtn.style.left = left + 'px';
+  // The field can resize without a value change. Let CSS resolve its width
+  // and writing direction, including when a parent switches to RTL.
+  const centered = style.textAlign === 'center';
+  // Absolute positioning includes the frame's padding, the input does not.
+  const pad = centered || !box.parentElement ? 0 : parseFloat(getComputedStyle(box.parentElement).paddingInlineEnd);
+  const offset = (centered ? textW / 2 : pad + parseFloat(style.paddingInlineEnd) + textW) + signBtn.offsetWidth + 2;
+  signBtn.style.insetInlineStart = 'max(0px, ' + (centered ? '50%' : '100%') + ' - ' + offset + 'px)';
 }
 
 // The value at the last commit. Typing moves `current` and writes the model as it goes; blur or
@@ -353,7 +345,7 @@ function setValue(v: number | null) {
     box.value = formatted;
     // Restore cursor immediately after DOM write
     if (restorePlace !== null) {
-      const pos = caretAfterPlace(formatted, restorePlace, numberSeparators(currentLocale()).decimal);
+      const pos = caretAfterPlace(formatted, restorePlace, inputFormat());
       box.setSelectionRange(pos, pos);
       restorePlace = null;
       restoreCursor = -1;
@@ -404,8 +396,9 @@ function stepBy(dir: number, mult: number = 1) {
   if (!box) return;
   // Read BEFORE setValue overwrites the field's value.
   const caret = box.selectionStart ?? box.value.length;
-  const place = placeBeforeCaret(box.value, caret, numberSeparators(currentLocale()).decimal);
-  restorePlace = place;
+  const displayPlace = placeBeforeCaret(box.value, caret, inputFormat());
+  restorePlace = displayPlace;
+  const place = amountOptions()?.style === 'percent' ? displayPlace / 100 : displayPlace;
   // Rounded at the place's own precision: 0.1 + 0.2 must not arrive as 0.30000000000000004.
   const decimals = Math.max(0, -Math.round(Math.log10(place)));
   const next = Number((stepBase() + place * mult * dir).toFixed(Math.min(20, decimals + getPrecision())));
@@ -456,10 +449,12 @@ function onKeydown(e: KeyboardEvent) {
   if (e.key === '-' && isNegativeAllowed()) { e.preventDefault(); if (current !== null && current > 0) setValue(-current); return; }
   if (e.key === '+') { e.preventDefault(); if (current !== null && current < 0) setValue(-current); return; }
 
-  const ok = ['0','1','2','3','4','5','6','7','8','9',',','.','Backspace','Delete','ArrowLeft','ArrowRight','Tab','Home','End','Enter'];
-  if (!ok.includes(e.key) && !e.ctrlKey && !e.metaKey) e.preventDefault();
+  if (e.ctrlKey || e.metaKey || ['Backspace','Delete','ArrowLeft','ArrowRight','Tab','Home','End','Enter'].includes(e.key)) return;
+  const field = inputFormat();
+  if (field.isDigit(e.key) || e.key === field.group) return;
+  if (e.key !== field.decimal) { e.preventDefault(); return; }
   const box = inputOf();
-  if ((e.key === ',' || e.key === '.') && box && (box.value.includes(',') || box.value.includes('.'))) e.preventDefault();
+  if (box && (box.value.slice(0, box.selectionStart ?? 0) + box.value.slice(box.selectionEnd ?? 0)).includes(field.decimal)) e.preventDefault();
 }
 
 function onWheel(e: WheelEvent) {
@@ -473,7 +468,7 @@ function onWheel(e: WheelEvent) {
 }
 
 function onInput(e: Event) {
-  let num = parseDisplay((e.target as HTMLInputElement).value);
+  let num = inputFormat().parse((e.target as HTMLInputElement).value);
   // When allowNegative, display is always positive — apply current sign
   if (num !== null && isNegativeAllowed() && isNeg()) num = -Math.abs(num);
   current = normalize(num);   // cleared text is empty, not 0
@@ -500,7 +495,7 @@ function onBlur() {
 function onFocus(e: FocusEvent) {
   const box = e.target as HTMLInputElement;
   if (current === 0) {
-    const sep = box.value.search(/[,.]/);
+    const sep = box.value.indexOf(inputFormat().decimal);
     requestAnimationFrame(() => sep > 0 ? box.setSelectionRange(0, sep) : box.select());
   }
   pdxFocus();
@@ -539,10 +534,14 @@ function caretHint(): string | null {
 
 // One-time setup after first render
 let bound = false;
+let displayLocale = '';
 
 $effect(() => {
   // Subscribe to value/min/max so changes after mount re-sync the display.
   const propVal = value as unknown;
+  const language = currentLocale();
+  const localeChanged = language !== displayLocale;
+  displayLocale = language;
   const fromProp = (): number | null => (isEmptyValue(propVal) ? null : Number(propVal));
   void min; void max;
   if (!bound) {
@@ -557,6 +556,7 @@ $effect(() => {
     if (!Object.is(propVal, lastProp)) { lastProp = propVal; next = fromProp(); }
     next = normalize(next);
     if (!Object.is(next, current)) { current = next; committed = next; updateDisplay(); }
+    else if (localeChanged) updateDisplay();
   }
 });
 

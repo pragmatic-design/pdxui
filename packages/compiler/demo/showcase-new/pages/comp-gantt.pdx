@@ -1,0 +1,17 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Gantt</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">
+      Plan work in working days. Follow a change from the first task to the delivery milestone,
+      keep the original dates for comparison and share a project with other views.
+    </p>
+    <app-demo-comp-gantt-basic class="demo-section"></app-demo-comp-gantt-basic>
+    <app-demo-comp-gantt-source class="demo-section"></app-demo-comp-gantt-source>
+    <app-demo-comp-gantt-large class="demo-section"></app-demo-comp-gantt-large>
+  </div>
+</template>
+
+<script>
+@page '/components/gantt';
+@title 'Gantt — PDX Components';
+</script>

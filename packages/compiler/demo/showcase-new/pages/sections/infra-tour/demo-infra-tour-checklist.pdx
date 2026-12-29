@@ -1,0 +1,37 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Guide a first download</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Choose an export format and download a sample row. The guide closes when the browser is asked to download the file.</p>
+    <div class="demo-row">
+      @if (!guide.step()) {
+        <pdx-button size="sm" @click="guide.start()">Start export guide</pdx-button>
+      } @else if (guide.step() === 'format') {
+        <pdx-button size="sm" @click="choose('csv')">CSV</pdx-button>
+        <pdx-button size="sm" @click="choose('json')">JSON</pdx-button>
+      } @else {
+        <pdx-button size="sm" @click="download()">Download {{ format }}</pdx-button>
+        <pdx-button size="sm" variant="outline" @click="guide.advance('back')">Change format</pdx-button>
+      }
+      <output>{{ status }}</output>
+    </div>
+  </section>
+</template>
+
+<script>
+import { createTour, saveBlob } from '@pdxui/core';
+const guide = createTour({
+  format: { chosen: 'file' },
+  file: { back: 'format', downloaded: null },
+}, 'format');
+let format = $signal('csv');
+let sent = $signal(false);
+const status = $derived(guide.step() === 'format' ? '1 · Choose a format' : guide.step() ? '2 · Download' : sent ? 'Download requested' : '');
+function choose(value) { format = value; guide.advance('chosen'); }
+function download() {
+  const csv = format === 'csv';
+  const data = csv ? 'item,units\nLamp,2' : JSON.stringify({ item: 'Lamp', units: 2 });
+  saveBlob(new Blob([data], { type: csv ? 'text/csv' : 'application/json' }), 'report.' + format);
+  sent = true;
+  guide.advance('downloaded');
+}
+</script>

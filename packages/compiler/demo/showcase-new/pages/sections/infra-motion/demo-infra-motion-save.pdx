@@ -1,0 +1,70 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Save a draft</h2>
+    <p class="pdx-txt-small pdx-ink-muted">A spinner can finish before the server replies. Bind the indicator and the controls to one action. Try a failed save, then retry or cancel. This example simulates a server locally.</p>
+    <div class="draft" :data-state="status">
+      <div class="notice">
+        <svg viewBox="0 0 32 32" width="36" height="36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <circle cx="16" cy="16" r="13" opacity=".22" />
+          <path class="mark" :d="status === 'cancelled' ? 'M11 16h10' : status === 'pending' ? 'M16 3a13 13 0 0 1 13 13' : status === 'success' ? 'M9 16l5 5 9-10' : status === 'error' ? 'M16 9v8m0 5v.1' : 'M16 10v12m-5-5 5 5 5-5'" />
+        </svg>
+        <div>
+          <strong>Delivery instructions</strong>
+          <output aria-live="polite">{{ status === 'cancelled' ? 'Save cancelled. Your draft is still here.' : status === 'pending' ? 'Saving draft…' : status === 'success' ? 'Draft saved.' : status === 'error' ? 'Could not save. Try again.' : 'Unsaved changes' }}</output>
+        </div>
+      </div>
+      <pdx-textarea ::value="draft" ariaLabel="Delivery instructions" rows="2" :disabled="save.pending()" />
+      <div class="demo-row">
+        <pdx-button variant="primary" :action="save" :action-arg="failNext">{{ status === 'error' ? 'Retry' : 'Save draft' }}</pdx-button>
+        <pdx-button variant="outline" :disabled="!save.pending() || cancelled" @click="cancel()">Cancel</pdx-button>
+      </div>
+      <pdx-checkbox label="Fail the next request" ::checked="failNext" :disabled="save.pending()" />
+    </div>
+  </section>
+</template>
+
+<script>
+import { onDestroy } from '@pdxui/core';
+
+let draft = $signal('Leave the parcel at reception.');
+let failNext = $signal(false);
+let cancelled = $signal(false);
+@action save(fail: boolean, { signal }) with { concurrency: 'drop' } {
+  cancelled = false;
+  failNext = false;
+  const submitted = draft;
+  // Replace this local delay with a request that receives the same signal.
+  await new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(resolve, 1500);
+    signal.addEventListener('abort', () => {
+      clearTimeout(timer);
+      reject(signal.reason);
+    }, { once: true });
+  });
+  if (fail) throw new Error('Simulated network failure');
+  return submitted;
+}
+const status = $derived(cancelled ? 'cancelled' : save.state() === 'success' && save.data() !== draft ? 'idle' : save.state());
+function cancel() {
+  cancelled = true;
+  save.cancel();
+  save.reset();
+}
+onDestroy(() => save.cancel());
+</script>
+
+<style scoped>
+  .draft { display: grid; gap: var(--pdx-space-md); padding: var(--pdx-space-lg); max-inline-size: 30rem; border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-lg); background: var(--pdx-color-bg); }
+  .notice { display: flex; align-items: center; gap: var(--pdx-space-md); }
+  .notice svg { flex: none; }
+  output { display: block; }
+  [data-state="pending"] svg { color: var(--pdx-color-primary-ink); }
+  [data-state="success"] svg { color: var(--pdx-color-success-ink); }
+  [data-state="error"] svg { color: var(--pdx-color-danger-ink); }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-state="pending"] svg { animation: draft-saving 800ms linear infinite; }
+    [data-state="success"] .mark { stroke-dasharray: 30; animation: draft-checkmark 280ms ease-out; }
+  }
+  @keyframes draft-saving { to { transform: rotate(1turn); } }
+  @keyframes draft-checkmark { from { stroke-dashoffset: 30; } to { stroke-dashoffset: 0; } }
+</style>

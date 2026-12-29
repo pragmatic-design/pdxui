@@ -263,6 +263,27 @@ function onSelect(e) {
 }
 ```
 
+**With the Router** — An entry with `href` is a plain link, and followed by the browser it loads the whole page. `pdx-select` is cancelable: prevent it and navigate with the router, and the menu stops the link. A Ctrl, Cmd or Shift click is left to the browser, so opening in a new tab still works.
+
+```html
+<pdx-nav-menu label="Order view" :items="views" :active-key="view" @pdx-select="openView"></pdx-nav-menu>
+<output>{{ view === 'shipped' ? 'Shipped orders' : 'Pending orders' }}</output>
+```
+
+```js
+import { currentQuery, setQueryParam } from '@pdxui/router/query';
+
+const view = $derived(currentQuery().orders === 'shipped' ? 'shipped' : 'pending');
+const views = [
+  { key: 'pending', label: 'Pending', href: '?orders=pending' },
+  { key: 'shipped', label: 'Shipped', href: '?orders=shipped' },
+];
+function openView(event: CustomEvent<{ key: string }>) {
+  event.preventDefault();
+  setQueryParam('orders', event.detail.key, 'push');
+}
+```
+
 **NavMenuItem Interface**
 
 ```html

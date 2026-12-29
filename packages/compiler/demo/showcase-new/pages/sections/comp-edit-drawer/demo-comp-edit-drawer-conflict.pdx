@@ -1,0 +1,86 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Recover a draft after a conflict</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Edit the shipping contact. A second editor can save a change before you. Compare the two versions and choose which one to keep. Cancel keeps your draft in this page until you discard it.</p>
+    <div class="record">
+      <strong>Shipping contact · v{{ version }}</strong>
+      <span>{{ saved.name }}</span>
+      <pdx-switch label="Simulate another editor" ::checked="concurrent" />
+      <div class="demo-row">
+        <pdx-button @click="edit()">{{ draft ? 'Resume draft' : 'Edit contact' }}</pdx-button>
+        @if (draft) { <pdx-button variant="ghost" @click="discard()">Discard draft</pdx-button> }
+      </div>
+      @if (conflict) {
+        <div role="alert">
+          <p>Another editor saved {{ saved.name }}. Your draft contains {{ draft.name }}.</p>
+          <div class="demo-row">
+            <pdx-button @click="commit(draft)">Use my draft</pdx-button>
+            <pdx-button variant="outline" @click="discard()">Keep saved contact</pdx-button>
+          </div>
+        </div>
+      }
+      <output aria-live="polite">{{ status }}</output>
+    </div>
+    <pdx-edit-drawer :ref="drawer" :open="opened" title="Shipping contact" :value="editing" :schema="schema"
+      @pdx-save="save($event.detail.values)" @pdx-cancel="close()" />
+  </section>
+</template>
+
+<script>
+import { guardUnsavedWork } from '@pdxui/core';
+
+const schema = { fields: [
+  { name: 'name', type: 'text', label: 'Contact name', validators: [{ type: 'required' }] },
+] };
+let saved = $signal({ name: 'Avery Hill' });
+let version = $signal(1);
+let base = 1;
+let editing = $signal(null);
+let draft = $signal(null);
+let drawer = $signal(null);
+let opened = $signal(false);
+let concurrent = $signal(true);
+let conflict = $signal(false);
+let status = $signal('Ready');
+guardUnsavedWork(() => !!draft || (opened && !!drawer?.isDirty()));
+
+function edit() {
+  if (!draft) base = version;
+  editing = draft || saved;
+  conflict = false;
+  opened = true;
+}
+function close() {
+  if (drawer?.isDirty()) draft = drawer.getValues();
+  opened = false;
+  status = draft ? 'Draft kept in this page' : 'No changes';
+}
+function discard() {
+  draft = null;
+  conflict = false;
+  status = 'Saved version kept';
+}
+function commit(values) {
+  saved = values;
+  version++;
+  discard();
+  status = 'Contact saved';
+}
+function save(values) {
+  opened = false;
+  if (concurrent) {
+    saved = { name: 'Jordan Lee' };
+    version++;
+    concurrent = false;
+  }
+  if (base === version) { commit(values); return; }
+  draft = values;
+  conflict = true;
+  status = 'Choose a version';
+}
+</script>
+
+<style scoped>
+  .record { display: grid; gap: var(--pdx-space-sm); padding: var(--pdx-space-md); border-radius: var(--pdx-radius-lg); background: var(--pdx-color-inset); }
+  [role="alert"] { border-inline-start: 3px solid var(--pdx-color-warning); padding-inline: var(--pdx-space-md); overflow-wrap: anywhere; }
+</style>

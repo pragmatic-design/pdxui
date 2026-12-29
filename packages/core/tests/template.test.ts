@@ -439,3 +439,11 @@ describe('kebab-case property binding', () => {
         expect(div.title).toBe('hi');
     });
 });
+
+it('does not remap a component prop to an alias belonging to a native form element', () => {
+    const locked = signal(false);
+    const el = html`<x-field :readonly=${locked} :maxlength=${12} :for=${'title'} :tabindex=${2}></x-field>`.firstElementChild!;
+    expect(el).toMatchObject({ readonly: false, maxlength: 12, for: 'title', tabIndex: 2 });
+    locked.set(true);
+    expect(el).toHaveProperty('readonly', true);
+});

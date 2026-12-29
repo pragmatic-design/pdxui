@@ -1,0 +1,41 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Delivery area and route</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Open the map to load visible OpenStreetMap tiles. Toggle the depot area and the route independently. The pins stay selectable.</p>
+    <div class="options">
+      <pdx-switch label="Delivery area" ::checked="zone" />
+      <pdx-switch label="Courier route" ::checked="line" />
+    </div>
+    <pdx-map label="Dispatch" :items="stops" :adapter="tiles" ::selected="current" />
+    <h3 class="pdx-txt-heading">Embed the selected stop in Google Maps</h3>
+    <p class="pdx-txt-small pdx-ink-muted">Google Maps Embed requires a browser API key. The local directory and OpenStreetMap example work without a Google key. Enable Maps Embed API, restrict the key to this API and your website, then open the map. A browser key is visible in the iframe URL. Only that action contacts Google. Clear the field to remove the frame.</p>
+    <label>Maps Embed browser key <input type="password" autocomplete="off" ::value="key" /></label>
+    <pdx-map label="Stop details" :items="stops" :adapter="embed" ::selected="current" />
+  </section>
+</template>
+
+<script>
+import { googleMapsEmbed, mapLayers } from '@pdxui/ui/map/providers';
+
+const stops = [
+  { id: 'depot', label: 'Depot', lat: 45.4662, lng: 9.18 },
+  { id: 'market', label: 'Market', lat: 45.464, lng: 9.191 },
+  { id: 'gallery', label: 'Gallery', lat: 45.4719, lng: 9.188 },
+];
+let current = $signal('depot');
+let zone = $signal(true);
+let line = $signal(true);
+let key = $signal('');
+const embed = $derived(googleMapsEmbed(key));
+const tiles = mapLayers('openstreetmap', () => [
+  ...(zone ? [{ id: 'district', label: 'Delivery area', closed: true, points: stops }] : []),
+  ...(line ? [{ id: 'path', label: 'Courier route', points: [stops[0], { lat: 45.47, lng: 9.182 }, stops[2]] }] : []),
+]);
+</script>
+
+<style scoped>
+  section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pdx-space-sm); }
+  p, h2, h3 { margin: 0; }
+  input { max-inline-size: 100%; }
+  .options { display: flex; flex-wrap: wrap; gap: var(--pdx-space-md); }
+</style>

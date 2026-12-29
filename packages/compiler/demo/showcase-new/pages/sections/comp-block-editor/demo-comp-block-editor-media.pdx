@@ -1,0 +1,50 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Keep images in the asset library</h2>
+    <p class="pdx-txt-small pdx-ink-muted">The document stores an asset ID and a caption. The application supplies the illustration. Take it offline, edit the caption and reconnect the library. Preview keeps the illustration with its caption.</p>
+    <pdx-block-editor label="Route guide" :source="article" :ref="editor">
+      @snippet tools() {
+        <button type="button" @click="append()">Add map</button>
+      }
+      @snippet media(ref) {
+        @if (available && ref === 'lagoon-route') {
+          <svg role="img" aria-label="Ferry route from Venice to Burano across the lagoon" viewBox="0 0 640 148" width="100%">
+            <rect width="640" height="148" fill="var(--pdx-color-info-soft)" />
+            <path d="M0 64L76 60L98 84L160 78L176 110L154 148H0Z M460 0L490 39L548 31L560 64L640 70V0Z M290 98L339 85L367 108L311 126Z" fill="var(--pdx-color-success-soft)" stroke="var(--pdx-color-success-ink)" />
+            <path d="M98 84Q186 25 297 62T550 34" fill="none" stroke="var(--pdx-color-info-ink)" stroke-width="3" stroke-dasharray="6 6" />
+            <circle cx="98" cy="84" r="6" fill="var(--pdx-color-info-ink)" />
+            <circle cx="550" cy="34" r="6" fill="var(--pdx-color-info-ink)" />
+            <text x="54" y="115" fill="var(--pdx-color-text)">Venice</text>
+            <text x="519" y="93" fill="var(--pdx-color-text)">Burano</text>
+          </svg>
+        } @else {
+          <p role="status">Map unavailable. The caption and reference are still saved.</p>
+        }
+      }
+    </pdx-block-editor>
+    <div class="actions">
+      <pdx-button variant="outline" @click="available = !available">{{ available ? 'Disconnect library' : 'Reconnect library' }}</pdx-button>
+      <span>Revision {{ article.revision() }}</span>
+    </div>
+  </section>
+</template>
+
+<script>
+import { createBlockDocument, type BlockContent } from '@pdxui/ui/block-editor/document';
+const article = createBlockDocument({ version: 2, blocks: [
+  { id: 1, type: 'heading', text: 'Crossing the lagoon' },
+  { id: 2, type: 'image', ref: 'lagoon-route', text: 'From the north shore to the painted houses of Burano.' },
+  { id: 3, type: 'bullet', text: 'Walk to the landing stage before sunrise.' },
+  { id: 4, type: 'bullet', text: 'Keep the paper ticket until the last stop.' },
+] });
+let editor = $signal<{ insertBlock(content: BlockContent): void } | null>(null);
+let available = $signal(true);
+function append() { editor?.insertBlock({ type: 'image', ref: 'lagoon-route', text: '' }); }
+</script>
+
+<style scoped>
+  section { display: grid; min-inline-size: 0; gap: var(--pdx-space-sm); }
+  h2, p { margin: 0; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-sm); }
+  pre { margin: 0; max-block-size: 16rem; overflow: auto; }
+</style>

@@ -1,0 +1,137 @@
+pdx-workflow-editor {
+    display: block;
+    container: workflow-editor / inline-size;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    color: var(--pdx-color-text);
+    font-size: var(--pdx-text-sm);
+    background-color: var(--pdx-color-surface);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-md);
+}
+pdx-workflow-editor .pdx-we-body[hidden] { display: none; }
+pdx-workflow-editor :is(.pdx-we-bar, .pdx-we-body, .pdx-we-checks, .pdx-we-row, .pdx-we-actions, .pdx-we-inspector, .pdx-we-choice, .pdx-we-stage, .pdx-we-zoom, [data-part="canvas"]) {
+    box-sizing: border-box;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    border: 0;
+    min-inline-size: 0;
+}
+pdx-workflow-editor :is(.pdx-we-bar, .pdx-we-row, .pdx-we-actions, .pdx-we-zoom, .pdx-we-checks) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--pdx-space-xs);
+}
+pdx-workflow-editor :is(.pdx-we-bar, .pdx-we-checks, [data-part="simulation"]) { padding: var(--pdx-space-sm); }
+pdx-workflow-editor .pdx-we-bar { border-block-end: 1px solid var(--pdx-color-border); }
+pdx-workflow-editor .pdx-we-actions { margin-inline-start: auto; }
+pdx-workflow-editor :is(.pdx-we-bar, .pdx-we-body, .pdx-we-checks, .pdx-we-row) :is(button, input, select) {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    background-color: var(--pdx-color-surface);
+    box-sizing: border-box;
+    min-block-size: max(2rem, var(--pdx-target-min));
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-sm);
+    padding-inline: var(--pdx-space-sm);
+}
+pdx-workflow-editor :is(.pdx-we-bar, .pdx-we-body, .pdx-we-checks, .pdx-we-row) button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--pdx-space-sm);
+    min-inline-size: max(2rem, var(--pdx-target-min));
+    cursor: pointer;
+}
+pdx-workflow-editor :is(.pdx-we-bar, .pdx-we-body, .pdx-we-row) button:disabled { opacity: 0.55; cursor: default; }
+pdx-workflow-editor :is(.pdx-we-bar, .pdx-we-body, .pdx-we-row, .pdx-we-checks) button:is(.pdx-we-accent, :enabled:hover) {
+    color: var(--pdx-color-primary-ink);
+    background-color: var(--pdx-color-primary-soft);
+    border-color: currentColor;
+}
+pdx-workflow-editor :is(.pdx-we-bar, .pdx-we-body, .pdx-we-row, .pdx-we-checks) button:enabled:hover {
+    box-shadow: inset 0 0 0 1px currentColor;
+}
+pdx-workflow-editor .pdx-we-body button.pdx-we-danger,
+pdx-workflow-editor > [role="alert"] { color: var(--pdx-color-danger-ink); }
+pdx-workflow-editor :is(button, input, select, svg):focus-visible {
+    outline: var(--pdx-focus-inset-width) solid currentColor;
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width) - 1px);
+}
+pdx-workflow-editor .pdx-we-shape {
+    display: block;
+    inline-size: 1em;
+    block-size: 0.8em;
+    border: 1.5px solid currentColor;
+    border-radius: 0.12em;
+    box-sizing: border-box;
+}
+pdx-workflow-editor .pdx-we-diamond { inline-size: 0.8em; transform: rotate(45deg); }
+pdx-workflow-editor .pdx-we-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(14rem, 30%, 21rem);
+}
+pdx-workflow-editor .pdx-we-stage {
+    position: relative;
+    background-image: radial-gradient(circle, var(--pdx-color-border) 1px, transparent 1px);
+    background-size: 18px 18px;
+}
+pdx-workflow-editor .pdx-we-stage [data-part="canvas"] { overflow: hidden; }
+pdx-workflow-editor .pdx-we-stage svg { display: block; cursor: grab; }
+pdx-workflow-editor .pdx-we-stage [data-node] > polygon {
+    fill: var(--pdx-color-primary-soft);
+    stroke: var(--pdx-color-primary-ink);
+}
+pdx-workflow-editor .pdx-we-stage [data-node][aria-pressed="true"] > :is(rect, polygon, ellipse) {
+    stroke: var(--pdx-color-primary-ink);
+    stroke-width: 2;
+}
+pdx-workflow-editor .pdx-we-zoom { justify-content: center; padding: var(--pdx-space-xs); }
+pdx-workflow-editor .pdx-we-empty {
+    position: absolute;
+    inset: 40% 0 auto;
+    pointer-events: none;
+    color: var(--pdx-color-muted);
+    text-align: center;
+}
+pdx-workflow-editor .pdx-we-inspector {
+    display: grid;
+    align-content: start;
+    gap: var(--pdx-space-sm);
+    padding: var(--pdx-space-md);
+    border-inline-start: 1px solid var(--pdx-color-border);
+}
+pdx-workflow-editor .pdx-we-inspector label {
+    display: grid;
+    gap: var(--pdx-space-xs);
+    min-inline-size: 0;
+    color: inherit;
+    font: inherit;
+}
+pdx-workflow-editor .pdx-we-inspector :is(input, select) { inline-size: 100%; }
+pdx-workflow-editor .pdx-we-inspector p { margin: 0; color: var(--pdx-color-muted); }
+pdx-workflow-editor .pdx-we-choice {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--pdx-space-xs);
+}
+pdx-workflow-editor .pdx-we-checks {
+    border-block-start: 1px solid var(--pdx-color-border);
+    gap: var(--pdx-space-sm);
+}
+pdx-workflow-editor .pdx-we-checks strong { color: var(--pdx-color-success-ink); }
+pdx-workflow-editor .pdx-we-checks strong:not(:only-child) { color: var(--pdx-color-warning-ink); }
+@container workflow-editor (max-width: 42rem) {
+    pdx-workflow-editor .pdx-we-body { grid-template-columns: minmax(0, 1fr); }
+    pdx-workflow-editor .pdx-we-inspector {
+        border-inline-start: 0;
+        border-block-start: 1px solid var(--pdx-color-border);
+    }
+    pdx-workflow-editor .pdx-we-actions { margin-inline-start: 0; }
+}

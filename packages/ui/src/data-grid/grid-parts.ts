@@ -1,12 +1,12 @@
 // The parts of pdx-data-grid a gesture opens, each a chunk of its own (#1975).
 
 import type { GridContext, AnyColumn } from './grid-context';
-import { canFilter } from './grid-context';
+import { canFilter, isEditableColumn } from './grid-context';
 import { prefetchModule, prefetchTags, type LazyTag } from '../shared/lazy-tags';
-import { filterInputTag, hasFilterList } from '../shared/filter-fields';
+import { filterInputTag, filterControls } from '../shared/filter-fields';
 import { colToFieldInfo } from './grid-filter-fields';
-import { isEditableColumn } from './grid-edit';
 import type * as ExportModule from './grid-export';
+import { shownColumns } from './grid-copy';
 import type * as ColumnMenuModule from './grid-column-menu';
 import type * as FilterPopoverModule from './grid-filter-popover';
 
@@ -30,13 +30,51 @@ function gridPart<T>(importer: () => Promise<T>): GridPart<T> {
     };
 }
 
+/** The edit form, prefetched only for grids that offer a dialog. */
+export const dialogPart = gridPart(() => import('./grid-dialog'));
+
 /** The export's file writers (`grid-export.ts`, with core's toCsv and toXlsx). */
 export const exportPart = gridPart<typeof ExportModule>(() => import('./grid-export'));
+
+/** Capture the view before either the module or the remote data arrives. */
+export async function startExport(gc: GridContext, format: ExportModule.ExportFormat): Promise<void> {
+    const grid = gc.grid;
+    if (!grid) throw new Error('Wait for the grid to be ready before exporting.');
+    const pdf = format === 'pdf' ? gc.getPdfExport?.() : null;
+    if (format === 'pdf' && !pdf) throw new Error('Set pdfExport before calling exportPdf().');
+    const columns = shownColumns(gc);
+    const selection = new Set(gc.selectedIds);
+    const field = gc.getIdField();
+    const controller = new AbortController();
+    const { signal } = controller;
+    (gc.exports ??= new Set()).add(controller);
+    try {
+        const [writer, rows] = await Promise.all([exportPart.load(), grid.source.getAllRows(signal)]);
+        if (signal.aborted) return;
+        const chosen = selection.size ? rows.filter(row => selection.has(row[field])) : rows;
+        await writer.exportRows(format, chosen, columns, signal, pdf);
+        if (!signal.aborted) gc.emit('pdx-grid-export', { rows: chosen.length, columns: columns.length, format });
+    } catch (error) {
+        if (!signal.aborted) throw error;
+    } finally {
+        gc.exports.delete(controller);
+    }
+}
+
+export function cancelExports(gc: GridContext): void {
+    gc.exports?.forEach(controller => controller.abort());
+    gc.exports?.clear();
+}
 /** The column chooser: show, hide and reorder the columns. */
 export const columnMenuPart = gridPart<typeof ColumnMenuModule>(() => import('./grid-column-menu'));
 
 /** A column's filter popover, and the shared popover it opens (`shared/filter-popover.ts`). */
 export const filterPopoverPart = gridPart<typeof FilterPopoverModule>(() => import('./grid-filter-popover'));
+
+/** Headers, chips and the public API anchor the same lazy panel. */
+export function openColumnFilter(gc: GridContext, col: AnyColumn, anchor: HTMLElement, pointer = false): Promise<void> {
+    return openPanel(gc, anchor, filterPopoverPart, (m, current) => m.openFilterPopover(gc, col, anchor, current, pointer));
+}
 
 /** Prepare only panels reachable through this grid's toolbar or header (#1975). */
 export function prefetchGridParts(gc: GridContext, host: HTMLElement): void {
@@ -50,15 +88,16 @@ export function prefetchGridParts(gc: GridContext, host: HTMLElement): void {
         prepare(exportPart);
     }
     const mode = gc.editMode();
+    if (mode === 'dialog') prepare(dialogPart);
     const filterMode = gc.filterMode();
     const tags = new Set<LazyTag>();
+    if (mode === 'row') tags.add('pdx-button');
     let popover = false;
     for (const col of columns) {
-        if (canFilter(col) && col.type !== 'boolean' && filterMode !== 'row') {
+        if (canFilter(col) && filterMode !== 'row') {
             popover = true;
-            if (filterMode !== 'none' && !hasFilterList(colToFieldInfo(col))) {
-                tags.add('pdx-select');
-                tags.add(filterInputTag(col.type));
+            if (filterMode !== 'none') {
+                for (const tag of filterControls(colToFieldInfo(col))) tags.add(tag);
             }
         }
         if (mode !== 'none' && isEditableColumn(col)) {
@@ -76,10 +115,11 @@ export function prefetchGridParts(gc: GridContext, host: HTMLElement): void {
 }
 
 // One gesture owns the pending panel until it opens or is cancelled.
-const pending = new WeakMap<GridContext, () => void>();
+const pending = new WeakMap<GridContext, { part: GridPart<unknown>; cancel(): void }>();
 
-export function cancelPanel(gc: GridContext): void {
-    pending.get(gc)?.();
+export function cancelPanel(gc: GridContext, part?: GridPart<unknown>): void {
+    const request = pending.get(gc);
+    if (request && (!part || request.part === part)) request.cancel();
 }
 
 export async function openPanel<T>(gc: GridContext, anchor: HTMLElement, part: GridPart<T>, open: (mod: T, current: () => boolean) => void | Promise<void>): Promise<void> {
@@ -90,8 +130,8 @@ export async function openPanel<T>(gc: GridContext, anchor: HTMLElement, part: G
         doc.removeEventListener('keydown', escape, true);
         pending.delete(gc);
     };
-    const current = () => pending.get(gc) === cancel && anchor.isConnected;
-    pending.set(gc, cancel);
+    const current = () => pending.get(gc)?.cancel === cancel && anchor.isConnected;
+    pending.set(gc, { part, cancel });
     doc.addEventListener('keydown', escape, true);
     try {
         const mod = await part.load();
@@ -99,7 +139,7 @@ export async function openPanel<T>(gc: GridContext, anchor: HTMLElement, part: G
     } catch (error) {
         if (current()) loadError(anchor, error);
     } finally {
-        if (pending.get(gc) === cancel) cancel();
+        if (pending.get(gc)?.cancel === cancel) cancel();
     }
 }
 

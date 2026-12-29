@@ -287,6 +287,25 @@ function onPageChange(evt) {
 }
 ```
 
+**pdx-data-source Wrapper** — Zero wiring: `pdx-data-source` provides DataSource to both List and Pagination via context. No explicit `:source` needed.
+
+```html
+<pdx-data-source :data="people" :pageSize="2">
+  <pdx-list dividers>
+    @snippet item(person) { <strong>{{ personName(person) }}</strong> }
+  </pdx-list>
+  <pdx-pagination></pdx-pagination>
+</pdx-data-source>
+```
+
+```js
+const people = [{ id: 1, name: 'Ada' }, { id: 2, name: 'Alan' }, { id: 3, name: 'Grace' }];
+// An injected source has no local type argument on the list.
+function personName(item: unknown) {
+  return item && typeof item === 'object' && 'name' in item ? String(item.name) : 'Unknown';
+}
+```
+
 **A comment thread** — A composition, not a component (#1022): `pdx-list` draws the comments, `pdx-avatar` and `pdx-relative-time` fill each one, and a form with `pdx-textarea` and `pdx-button` adds to it. Replies go one level deep. Ctrl+Enter (⌘+Enter) sends, Escape closes a reply.
 
 ```html

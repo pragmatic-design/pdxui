@@ -342,3 +342,22 @@ describe('script-only compilation', () => {
         expect(code).not.toContain('ctx.');
     });
 });
+
+describe('block-local lifecycle', () => {
+    for (const production of [false, true]) {
+        it('keeps cleanup in the branch that owns the resource, production=' + production, () => {
+            const source = `<template><div></div></template>
+<script>
+if (typeof ResizeObserver !== 'undefined') {
+  const size = new ResizeObserver(() => {});
+  onMount(() => size.takeRecords());
+  onDestroy(() => size.disconnect());
+}
+</script>`;
+            const { code } = compile(source, 'observer.pdx', [], undefined, { production });
+            expect(code).toMatch(/import \{[^}]*\bonDestroy\b/);
+            expect(code).toMatch(/import \{[^}]*\bonMount\b/);
+            expect(code).toMatch(/const size = new ResizeObserver\(\(\) => \{\}\);\s*onMount\(\(\) => size.takeRecords\(\)\);\s*onDestroy\(\(\) => size.disconnect\(\)\);\s*\}/);
+        });
+    }
+});

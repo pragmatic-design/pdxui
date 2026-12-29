@@ -37,7 +37,7 @@ import type { Dispose } from '@pdxui/core';
 import { uiString } from '../shared/i18n';
 import './dialog-strings';
 import { holdModalFocus } from '../shared/modal-focus';
-import { holdModeless } from './dialog-modeless';
+import { holdModeless, loadFloating } from './dialog-modeless';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/dialog.css';
@@ -199,12 +199,18 @@ function focusInitial(): void {
  */
 function startFloatingIfAsked(backdropEl: HTMLElement, panel: HTMLElement): void {
   if (!(draggable as boolean) && !(resizable as boolean)) return;
-  if (typeof matchMedia === 'function' && !matchMedia('(min-width: 768px)').matches) return;
+  const desktop = typeof matchMedia === 'function' ? matchMedia('(min-width: 768px)') : undefined;
+  if (desktop && !desktop.matches) {
+    const enter = () => startFloatingIfAsked(backdropEl, panel);
+    desktop.addEventListener('change', enter, { once: true });
+    floatingDispose = () => desktop.removeEventListener('change', enter);
+    return;
+  }
   const mine = opening;
-  void import('./dialog-floating').then(({ startFloating }) => {
+  void loadFloating().then(({ startFloating }) => {
     if (mine !== opening || !(open as boolean)) return;
     floatingDispose = startFloating({
-      host, backdrop: backdropEl, panel,
+      host, backdrop: backdropEl, panel, desktop,
       draggable: draggable as boolean,
       resizable: resizable as boolean,
       position: position as 'center' | { x: number; y: number },
@@ -233,6 +239,7 @@ onNextFrame(() => {
 
 $effect(() => {
   const isOpenNow = open as boolean;
+  const focusAtOpen = isOpenNow ? host.ownerDocument?.activeElement : null;
 
   let frame = requestAnimationFrame(() => {
     const backdropNow = host.querySelector<HTMLElement>('.pdx-dialog-backdrop');
@@ -251,6 +258,9 @@ $effect(() => {
         });
       }
 
+      // Start loading the optional controls while the backdrop is being placed.
+      if (panel && backdropNow) startFloatingIfAsked(backdropNow, panel);
+
       // Animate in next frame (tracked for cancellation)
       frame = requestAnimationFrame(() => {
         // A frame after the backdrop is placed, so the design CSS animates it in.
@@ -258,9 +268,11 @@ $effect(() => {
         if (panel) {
           // A modal holds Tab inside; a non-modal lets it go to the page, as a native <dialog>'s show().
           if (isModal) trapDispose = focusTrap(panel, { restoreFocus: true, escapeDeactivates: false });
-          // Focus after trap initializes (next microtask)
-          focusTimer = window.setTimeout(() => focusInitial(), 0);
-          if (backdropNow) startFloatingIfAsked(backdropNow, panel);
+          // A modeless dialog must not steal focus from a control the user
+          // has moved to during the two opening frames.
+          focusTimer = window.setTimeout(() => {
+            if (isModal || document.activeElement === focusAtOpen) focusInitial();
+          }, 0);
         }
         // Hide footer if no slotted content
         const footerNow = host.querySelector<HTMLElement>('.pdx-dialog-footer');

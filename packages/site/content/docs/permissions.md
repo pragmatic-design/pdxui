@@ -67,26 +67,27 @@ Four things worth knowing before you build on it:
   false, call your token endpoint with it and `setTokens()` again.
 
 ```ts
-async function refreshSession(): Promise<boolean> {
-  const refresh = auth.getRefreshToken();
-  if (!refresh) return false;
+import { refreshAuthSession } from '@pdxui/core';
+
+const refreshSession = () => refreshAuthSession(auth, async refresh => {
   const res = await fetch('/oauth/token', {
     method: 'POST',
     body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: refresh }),
   });
-  if (!res.ok) { auth.clear(); return false; }
-  const { access_token, refresh_token } = await res.json();
-  // A server that does not rotate refresh tokens sends none back: keep the one you have.
-  auth.setTokens({ access: access_token, refresh: refresh_token ?? refresh });
-  return true;
-}
+  const reply = await res.json();
+  if (reply.error === 'invalid_grant') return null;
+  if (!res.ok || !reply.access_token) throw new Error('Refresh failed');
+  return { access: reply.access_token, refresh: reply.refresh_token };
+});
 
 let res = await auth.authFetch('/api/orders');
 if (res.status === 401 && await refreshSession()) res = await auth.authFetch('/api/orders');
 ```
 
-Several requests that fail together each start their own refresh with this function; sharing one
-refresh between them is not something the store does.
+Concurrent calls share one exchange on the same store. An omitted refresh token keeps the
+old one. Return `null` to clear the session after a definitive refusal. A network failure
+rejects the promise and leaves the session available for retry. A reply received after
+`clear()` or another `setTokens()` cannot overwrite the new session.
 
 For requests, join it to the HTTP client once at startup, instead of reading storage by hand:
 
@@ -117,13 +118,199 @@ import { effect, setPermissions } from '@pdxui/core';
 
 effect(() => {
   const user = auth.user();
-  if (!user) { setPermissions([]); return; }
+  if (!user || !auth.isAuthenticated()) { setPermissions([]); return; }
   setPermissions((key) => user.roles.includes('admin') || user.roles.includes(key));
 });
 ```
 
 Calling `setPermissions` again — on login, on logout, on token refresh — re-runs every active check,
 and the UI follows.
+
+## Isolate server requests
+
+Create the permission scope inside the request handler and pass it to the view by prop or
+context. The global functions above share a single application scope. A server rendering
+multiple users must keep those grants separate.
+
+```ts
+import { createPermissions } from '@pdxui/core';
+
+export function requestView(grants: string[], previewEnabled: boolean) {
+  const scope = createPermissions(grants);
+  const canEdit = scope.hasPermission('users.write');
+  return { scope, showEditor: () => previewEnabled && canEdit() };
+}
+```
+
+Use `scope.setPermissions([])` on revocation. A product flag controls rollout. It cannot
+grant an operation. Check the current grant again when the action runs and enforce the
+operation on the server. With Pragmatic, pass this scope as the second argument to
+`auth.syncPermissions(store, scope)` and stop the subscription when the view is disposed.
+
+### When a shared device changes hands
+
+[Try the publishing desk](/infra/access). Open Ada’s draft, ask to publish it and switch
+to Ben before confirming. The second account starts with an empty desk. Expire the
+session and renew both views. The exchange counter increases once for two callers.
+All accounts, exchanges and refusals in this example are simulated.
+
+Give the signed-in workspace its own cache and permission scope. Scope them to one
+request on the server. On account change, stop active queries and subscriptions, discard
+pending confirmations and clear the old cache before mounting the next workspace.
+A late response from a previous user must never populate the new cache. A routine
+renewal for the same account can keep the workspace.
+
+A release decision and a permission answer different questions.
+
+- If this edition never includes a report, put its dynamic import behind a build
+  constant. With Vite, `if (import.meta.env.VITE_REPORTS === 'true')` lets the build
+  remove the import when the flag is off.
+- For a gradual rollout, read the account’s flag at runtime. Start with the same
+  value on the server and during hydration. The code can still be downloaded.
+- Check the current grant again on confirmation. When the server refuses the
+  publication, keep the draft and show the refusal.
+
+Keep challenges such as CAPTCHA in an optional adapter on the form that needs them.
+Load the provider only on demand. Provide an accessible alternative, show a retry after
+expiry and have the receiving endpoint verify the response before it applies the write.
+The framework does not select or bundle a provider.
+
+## Add verification to a public form
+
+Use [CAPTCHA](/components/pdx-captcha) when the receiving service requires a
+short-lived proof before accepting a write. The form controls cancellation,
+expiry and retry. A provider adapter loads its widget on the first click and
+returns a cleanup function. The browser never decides whether a proof is valid.
+
+Try a **local simulation** first. On submission inspect FormData in your
+handler, then discard the response. This sample makes no request and provides
+no protection.
+
+```pdx
+<template>
+  <form @submit.prevent="preview($event)">
+    <pdx-captcha name="proof" :provider="demo"></pdx-captcha>
+    <button type="submit">Preview submission</button>
+    <output>{{ receipt }}</output>
+  </form>
+</template>
+<script>
+import type { CaptchaProvider } from '@pdxui/core';
+let receipt = $signal('');
+const demo: CaptchaProvider = {
+  label: 'Simulate verification',
+  mount(container, context) {
+    context.complete('local-demo', 60000);
+  },
+};
+function preview(event: SubmitEvent) {
+  const form = event.currentTarget as HTMLFormElement;
+  const data = new FormData(form);
+  if (data.has('proof')) receipt = 'One demo response collected';
+  form.reset();
+}
+</script>
+```
+
+The field is required by default. Its name defaults to `captcha`. Only the
+response goes into FormData. The `state-change` event carries
+`detail.value` with `idle`, `pending`, `ready`, `expired` or `failed`. For
+`pdx-form`, keep this transient proof out of the draft. Bind `::state` to
+control the submit button, read `getResponse()` in the submit handler and stop
+if it returns null. Send the response alongside the form values. Call the
+field's `reset()` in a finally block after each attempt, including a network
+failure. Keep the person's work intact.
+
+Offer an accessible method through `:alternative`, for example an email link
+confirmed by your backend. It uses the same adapter contract. Check that method
+independently on the server and bind the proof to the intended request. If one
+provider fails, the other stays available. A missing provider grants nothing.
+For a custom UI, use `createCaptcha()` from `@pdxui/core`, call
+`start(container, provider)` on a user action and read `state()` and
+`getResponse()`. Call `dispose()` when using it outside a component scope.
+
+### A Turnstile adapter
+
+Replace the simulation with `turnstileProvider(publicSiteKey)`. This example
+uses [explicit rendering](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/)
+and turns off the [automatic hidden field](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/widget-configurations/)
+so the form has only one proof. Use your own loader if the page already
+manages this script. Only the public site key belongs in the browser.
+
+```js
+// turnstile.client.js
+let loading;
+function loadWidget() {
+  if (loading) return loading;
+  loading = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.onload = () => {
+      if (window.turnstile) resolve(window.turnstile);
+      else script.onerror();
+    };
+    script.onerror = () => {
+      script.remove();
+      loading = undefined;
+      reject(new Error('Verification unavailable'));
+    };
+    document.head.append(script);
+  });
+  return loading;
+}
+
+export function turnstileProvider(sitekey, load = loadWidget) {
+  return {
+    label: 'Verify with Cloudflare Turnstile',
+    async mount(container, context) {
+      const sdk = await load();
+      if (context.signal.aborted) return;
+      const id = sdk.render(container, {
+        sitekey, action: 'support', 'response-field': false,
+        retry: 'never', 'refresh-expired': 'never', 'refresh-timeout': 'never',
+        callback: token => context.complete(token, 290000),
+        'expired-callback': context.expire,
+        'timeout-callback': context.expire,
+        'error-callback': () => { context.fail(); return true; },
+      });
+      if (id == null) return context.fail();
+      return () => sdk.remove(id);
+    },
+  };
+}
+```
+
+### Verify before writing
+
+In the server endpoint, pass the submitted FormData, the server's secret and
+the expected hostname from trusted configuration to `verifySupport`. Continue
+only on `true`. This endpoint accepts only the Turnstile path. Follow
+[Cloudflare's verification contract](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/).
+Responses are single-use and expire after five minutes. The adapter stops
+offering them ten seconds earlier to leave time for submission. A client
+timer is only a hint. Never log the secret or response.
+
+```js
+// verify-support.server.js
+export async function verifySupport(form, secret, hostname) {
+  const fields = form.getAll('proof');
+  const response = fields[0];
+  if (!secret || !hostname || fields.length !== 1 || typeof response !== 'string'
+      || !response.trim() || response.length > 2048) return false;
+  try {
+    const result = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(5000),
+      body: new URLSearchParams({ secret, response }),
+    });
+    if (!result.ok) return false;
+    const verdict = await result.json();
+    return verdict.success === true && verdict.hostname === hostname && verdict.action === 'support';
+  } catch {
+    // Refuse the write if the provider is unreachable or its result cannot be read.
+    return false;
+  }
+}
+```
 
 ## Gate UI: `requirePermission` and `hasPermission`
 

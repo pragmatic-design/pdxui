@@ -1,0 +1,53 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Discuss a line across files</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Select a line number to leave a review note. Switch between the route and its test. Notes stay local to this example, keyed by file, side and line.</p>
+    <pdx-diff-viewer :files="patch" ::file="file" layout="unified">
+      @snippet discussion(line) {
+        <div class="discussion" dir="auto">
+          <strong>{{ line.path }} · {{ line.side }} · {{ line.line }}</strong>
+          @if (notes[key(line)]) {
+            <p>{{ notes[key(line)] }}</p>
+            <pdx-button variant="outline" @click="resolve(line)">Resolve</pdx-button>
+          } @else {
+            <input aria-label="Review note" placeholder="Leave a note" :value="drafts[key(line)] || ''" @input="draft(line, $event)" />
+            <pdx-button :disabled="!drafts[key(line)]?.trim()" @click="post(line)">Add note</pdx-button>
+          }
+        </div>
+      }
+    </pdx-diff-viewer>
+    <output class="pdx-txt-small">{{ file }} · Open notes {{ Object.keys(notes).length }}</output>
+  </section>
+</template>
+
+<script>
+const patch = [
+  { path: 'src/route.ts', before: 'const stop = "Murano";\n  const seats = 20;\nexport { stop, seats };\n', after: 'const stop = "Burano";\nconst seats = 20;\nexport { stop, seats };\n' },
+  { path: 'tests/route.test.ts', before: 'expect(stop).toBe("Murano");\n', after: 'expect(stop).toBe("Burano");\nexpect(seats).toBe(20);\n' },
+];
+let file = $signal(patch[0].path);
+let drafts = $signal<Record<string, string>>({});
+let notes = $signal<Record<string, string>>({});
+type Line = { path: string; side: string; line: number };
+function key(line: Line) { return JSON.stringify([line.path, line.side, line.line]); }
+function draft(line: Line, e: Event) { drafts = { ...drafts, [key(line)]: (e.target as HTMLInputElement).value }; }
+function post(line: Line) {
+  const id = key(line);
+  notes = { ...notes, [id]: drafts[id].trim() };
+  drafts = { ...drafts, [id]: '' };
+}
+function resolve(line: Line) {
+  const copy = { ...notes };
+  delete copy[key(line)];
+  notes = copy;
+}
+</script>
+
+<style scoped>
+  section { display: grid; min-inline-size: 0; gap: var(--pdx-space-sm); }
+  h2, p { margin: 0; }
+  .discussion { background: var(--pdx-color-inset); padding: var(--pdx-space-md); }
+  .discussion input { min-inline-size: 0; flex: 1 1 14rem; padding: var(--pdx-space-sm); color: var(--pdx-color-text); background: var(--pdx-color-surface); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); }
+  .discussion p { flex: 1 1 14rem; }
+  .discussion { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-sm); }
+</style>

@@ -6,25 +6,82 @@ order: 22
 
 # DevTools
 
-PDX has no virtual DOM and no hidden magic, so debugging is mostly "read the signal, read the
-generated code". For the rest there's an in-browser overlay and a console namespace that let you see
-the live component tree, every signal's value and subscriber count, and a trace of what changed.
+PDX DevTools helps you answer three questions about a live page. Which
+instance owns this value? What changed after an action? Why does this box
+scroll? The overlay and the console use the same development snapshots.
 
 ## The overlay
 
-In dev, the compiler injects DevTools automatically (a small **PDX** badge, bottom-right). Open it
-with the badge or **Ctrl + Shift + D**. Three tabs:
+In development, open the **PDX** badge or press **Ctrl + Shift + D**.
+The badge stays out of the way on touch devices and narrow screens. Use
+`__PDX_DEVTOOLS_TOGGLE__()` from the development console there.
+Press **Escape** to leave an inspection, then again to close the panel.
 
-- **Components** — the live tree of mounted PDX components with their props.
-- **Signals** — every named signal: name, current value, and how many subscribers it has
-  (a signal with 0 subscribers is dead weight; a surprising count hints at an over-wide dependency).
-- **Trace** — enable it to record each signal write and the effect it ran, in order — the timeline
-  of a reactivity bug.
+- **Components** lists mounted instances with their declared props. Filter by
+  tag, source file or instance ID before selecting **Inspect**. The live tree
+  skips setup state, computed values and layout measurements.
+- **Signals** shows named values and the number of readers. Filter by name
+  or value. A high count can help explain why one change runs many effects.
+- **Trace** links signal writes to the effects they triggered. Choose
+  **Enable Tracing**, reproduce the problem and choose **Stop tracing**.
+  Only the latest 50 rows are shown. Closing the panel stops tracing that
+  you started there. A trace started separately can continue.
+- **Events** records runtime notifications such as component mount, signal
+  change and list reconciliation. Choose **Record events**, reproduce one
+  action and stop. Filter by event name or payload, or choose **Clear events**.
+  The panel keeps 50 previews of up to 1,000 characters, newest first. Leaving
+  the tab disconnects the listener. Closing the panel drops its previews.
+
+### Inspect an order
+
+Put this in `inspection-order.pdx` and mount it on a page in your dev app.
+
+```pdx
+<template>
+  <button @click="count++">Add one</button>
+  <span>{{ order.name }}</span>
+  <output>{{ total }}</output>
+</template>
+
+<script>
+const order = $signal({ name: 'Avery', lines: [{ sku: 'A-25', price: 12 }] });
+let count = $signal(2);
+const total = $derived(count * 12);
+</script>
+```
+
+1. In **Components**, filter by `inspection-order` and choose **Inspect**.
+   In **Objects**, search for `A-25`. The path
+   `/state/order/lines/0/sku` identifies the first item. The paths use
+   JSON Pointer escaping, so a literal `/` in a key appears as `~1` and
+   `~` appears as `~0`. Use **Show more** to reveal another 50 rows.
+2. Click **Add one**. The page shows 36. The panel still holds the first
+   capture. Choose **Refresh snapshot** and **Changes** to see `count`
+   move from 2 to 3 and `total` from 24 to 36. This compares the two most
+   recent captures of the same instance. Going back or leaving the tab
+   releases both. Array items are compared by index.
+3. In **Dependencies**, read each row from left to right. Inputs feed the
+   named value in the middle, followed by its readers. Select **total** to
+   filter the graph and see where the value goes. Anonymous effects can
+   appear as `(anonymous)`.
+4. In **Layout**, compare the viewport bounds with the client area and
+   check horizontal and vertical overflow. Resize the page, then refresh.
+   The previous bounds stay visible for comparison. An inline or
+   `display: contents` host may have no useful client dimensions.
+   Measurements refer to the host, not its descendants.
+
+Filtering or changing views reuses the capture. **Snapshot JSON** shows the
+data the console receives. Use **Back** to return to the same instance in
+the filtered tree.
 
 The inspector only records at **telemetry level 2**, and a signal is recorded when it is created.
 So the devtools raise the level to 2 as the page loads, before your app runs, and the panel says so;
-the dev server puts their script first in the page for that reason. It only ships in `pdx dev`;
-`pdx build` strips it, so there's zero cost in production.
+the dev server puts their script first in the page for that reason.
+A normal `pdx build` omits both the overlay and the development hook.
+If you run Vite through its JavaScript API, use a fresh process for the
+production build. Starting a dev server first in the same process can leave
+`NODE_ENV` set to `development` and retain the inspection hook. Check the
+built page for `window.__PDX_DEVTOOLS__` before deploying.
 
 One level is meant for production: **level 1** counts the flushes, the effects that threw and the
 cycles the runtime broke. An app that wants those numbers turns it on and reads them itself:
@@ -177,7 +234,9 @@ The members of version 1 are unchanged:
 ```js
 __PDX_DEVTOOLS__.v                 // 2 — check it before relying on a shape
 __PDX_DEVTOOLS__.tree()            // [{ id, tag, file, children }] — the PDX components, nested
+__PDX_DEVTOOLS__.props('pdx-login')    // declared props only
 __PDX_DEVTOOLS__.inspect('pdx-login')
+__PDX_DEVTOOLS__.details('pdx-login')  // layout and signal dependencies on demand
 // { id, tag, file, props: { … }, state: { … }, deriveds: { … } } — by id, element or CSS selector
 __PDX_DEVTOOLS__.errors()          // the last 50: [{ time, tag, file, source, message, stack }]
 __PDX_DEVTOOLS__.route()           // { path, params, query, matched }
@@ -185,6 +244,17 @@ __PDX_DEVTOOLS__.navigations()     // the last 20: [{ time, from, to, matched, e
 __PDX_DEVTOOLS__.stores()          // [{ id, snapshot }]
 __PDX_DEVTOOLS__.connect({ emit(event, payload) { … } })   // returns the disconnect
 ```
+
+Choose **Inspect** in the component tree for a stable snapshot. **Refresh snapshot** reads
+the selected host again. Only `details()` measures layout, so polling `inspect()` does
+not force a layout read. Use telemetry level 2 before mounting to see signal dependencies
+and the trace of changes.
+
+Object snapshots skip getters and limit traversal to four levels, 50 items per collection
+and 1,000 values. Common credential fields such as `accessToken` and `password` are masked.
+This is a development aid. Free text, URLs and arbitrary field names can still contain
+secrets, and proxies and reactive computations can run application code. Review a capture
+before sharing it.
 
 Use the numeric ID from `tree()` to inspect one mounted instance. After the component is destroyed,
 `inspect(id)` returns `null`. Reconnecting the same element restores that ID. A hidden keep-alive

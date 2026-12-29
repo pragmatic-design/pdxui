@@ -38,6 +38,19 @@ const USER = 'interface User { name: string }\nlet user = $signal<User | null>(n
 beforeAll(() => { diagnose('let x = $signal(1);', '<p>{{ x }}</p>'); }, 60_000);
 
 describe('the template under strict', () => {
+    it('does not execute a click handler while narrowing later bindings', () => {
+        expect(diagnose(USER, '@if (user) { <button @click="user = null">Close</button><p>{{ user.name }}</p> }')).toEqual([]);
+    });
+
+    it('keeps an enclosing guard inside the handler but isolates writes between handlers', () => {
+        expect(diagnose(USER, '@if (user) { <button @click="user = null">Close</button><button @click="user.name.trim()">Read</button> }')).toEqual([]);
+    });
+
+    it('does not use a deferred assignment to excuse an unguarded read', () => {
+        const d = diagnose(USER, '<button @click="user = { name: \'Ada\' }">Load</button><p>{{ user.name }}</p>');
+        expect(d.map(x => [x.code, x.at])).toEqual([['ts(18047)', 'user']]);
+    });
+
     it("an arrow handler's parameter is the event: a misspelt member of it is reported", () => {
         const d = diagnose('function save(v: string) {}', '<input @input="e => save(e.taget)">');
         expect(d.map((x) => [x.code, x.at]), JSON.stringify(d)).toEqual([['ts(2551)', 'taget']]);

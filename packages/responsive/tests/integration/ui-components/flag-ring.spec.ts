@@ -15,7 +15,7 @@ import { THEMES } from '../../manifests/_themes';
 // Dark rings every flag, as light does. Without a ring a flag's stripes met the near-black page
 // directly, and the white one, brighter, looked taller than a dark green or blue beside it: a step at
 // the top and bottom of Italy's and France's flags that no pixel showed (rows measured equal in the
-// owner's screenshot), and that the ring takes away, as Germany's showed. The ring is the light one.
+// owner's screenshot), and that the ring takes away, as Germany's showed. In dark it leans further toward the text colour.
 
 const IMG = 'section:not([hidden]) [data-test="flag-it"] [data-part="root"]';
 
@@ -138,11 +138,34 @@ function pageShares(px: number[][], page: number[], ring: number[], stripe: numb
     });
 }
 
-for (const dpr of [1, 1.25, 1.5]) {
+for (const dpr of [1, 1.25, 1.5, 2]) {
     test.describe(`devicePixelRatio ${dpr}`, () => {
         test.use({ deviceScaleFactor: dpr });
-        // Light only: dark draws no ring (#1820).
-        for (const [theme, scheme] of [['pragmatic-gold', 'light'], ['neutral', 'light']] as const) {
+        test('neutral dark: the ring contrasts with each stripe of the Italian flag', async ({ page }) => {
+            await goToScenario(page, 'flag-named', 'neutral', { page: scenarioPage['flag-named'], scheme: 'dark' });
+            const ratios = await page.locator(IMG).first().evaluate(async (img: HTMLImageElement) => {
+                await img.decode();
+                const c = document.createElement('canvas');
+                c.width = 30;
+                c.height = 2;
+                const g = c.getContext('2d')!;
+                g.fillStyle = getComputedStyle(img.closest('pdx-flag')!).backgroundColor;
+                g.fillRect(0, 0, 1, 1);
+                g.drawImage(img, 0, 1, 30, 1);
+                const pixels = g.getImageData(0, 0, c.width, c.height).data;
+                const lum = (x: number, y: number) => [0.2126, 0.7152, 0.0722].reduce((sum, weight, i) => {
+                    const value = pixels[(y * c.width + x) * 4 + i] / 255;
+                    return sum + weight * (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+                }, 0);
+                const ring = lum(0, 0);
+                return [5, 15, 25].map(x => {
+                    const band = lum(x, 1);
+                    return (Math.max(ring, band) + 0.05) / (Math.min(ring, band) + 0.05);
+                });
+            });
+            expect(Math.min(...ratios), 'green, white, red contrast ' + ratios.join(', ')).toBeGreaterThanOrEqual(1.5);
+        });
+        for (const [theme, scheme] of [['pragmatic-gold', 'light'], ['neutral', 'light'], ['neutral', 'dark']] as const) {
             test(`${theme} ${scheme}: no page between the ring and a vertical stripe, on either side`, async ({ page }) => {
                 await goToScenario(page, 'flag-named', theme, { page: scenarioPage['flag-named'], scheme });
                 const img = page.locator(IMG).first();

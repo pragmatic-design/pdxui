@@ -1,0 +1,282 @@
+/* GENERATED from packages/design/variant-sources/surfaces/choices.css by packages/design/scripts/gen-variants.mjs — edit the source, then run it. */
+/* Checkboxes, radio buttons and switches. */
+
+/* Checkbox */
+.pdx-checkbox {
+    appearance: none;
+    width: var(--pdx-check-size);
+    height: var(--pdx-check-size);
+    border: 2px solid var(--pdx-color-border-control);
+    border-radius: var(--pdx-check-radius);
+    background: var(--pdx-color-surface);
+    cursor: pointer;
+    flex-shrink: 0;
+    position: relative;
+    transition: background var(--pdx-transition), border-color var(--pdx-transition);
+
+    &:checked,
+    &:indeterminate {
+        background-color: var(--pdx-color-primary);
+        border-color: var(--pdx-color-primary);
+    }
+    /* The check and the dash are masks painted in the theme's label colour for its primary fill —
+       white on most, dark on Pragmatic Gold's light gold and in editorial's dark scheme. Not
+       background images: a fixed white stroke is under 3:1 on those fills, and a theme's
+       `background` shorthand on :checked would erase them. */
+    &:checked::before,
+    &:indeterminate::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: var(--pdx-color-primary-text);
+        mask-position: center;
+        mask-size: 12px 12px;
+        mask-repeat: no-repeat;
+    }
+    &:checked::before {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+    }
+    &:indeterminate::before {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cline x1='5' y1='12' x2='19' y2='12'%3E%3C/line%3E%3C/svg%3E");
+    }
+    &:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); }
+    &:disabled { opacity: var(--pdx-opacity-disabled); cursor: not-allowed; }
+}
+
+/* Checkbox sizes, keyed on the host's `size` (#629). The box is the input inside the host's label;
+   on native markup the input alone, `.pdx-checkbox-sm`. `:where(label)` keeps the class's weight. */
+:where(pdx-checkbox[size="sm"]) > :where(label) > [data-part="root"], .pdx-checkbox-sm { width: 1rem; height: 1rem; }
+:where(pdx-checkbox[size="lg"]) > :where(label) > [data-part="root"], .pdx-checkbox-lg { width: 1.5rem; height: 1.5rem; }
+
+/* Checkbox error: a native `.pdx-checkbox-error`, or pdx-checkbox's custom state (#286), at the same
+   weight — (0,1,0). The same pairing for the radio and the switch below. */
+.pdx-checkbox-error,
+:where(:state(invalid) > label) > .pdx-checkbox { border-color: var(--pdx-color-danger); }
+
+/* Checkbox wrapper — label + description layout */
+.pdx-checkbox-wrap {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: var(--pdx-space-xs);
+    cursor: pointer;
+    user-select: none;
+}
+.pdx-checkbox-wrap.disabled,
+:state(disabled) > .pdx-checkbox-wrap { opacity: var(--pdx-opacity-disabled); cursor: not-allowed; }
+.pdx-checkbox-wrap.pdx-checkbox-label-left { flex-direction: row-reverse; }
+
+.pdx-checkbox-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding-top: 1px;
+}
+
+.pdx-checkbox-label {
+    font-size: var(--pdx-text-sm);
+    font-weight: var(--pdx-weight-medium);
+    color: var(--pdx-color-text);
+    line-height: 1.25rem;
+}
+
+.pdx-checkbox-desc {
+    font-size: var(--pdx-text-xs);
+    color: var(--pdx-color-muted);
+}
+
+/* Radio */
+.pdx-radio {
+    appearance: none;
+    width: var(--pdx-check-size);
+    height: var(--pdx-check-size);
+    border: 2px solid var(--pdx-color-border-control);
+    /* Not --pdx-check-radius: a radio is round by definition, and a theme setting a square
+       check radius must not turn its radios into squares. The SIZE is shared, the shape is not. */
+    border-radius: 50%;
+    background: var(--pdx-color-surface);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background var(--pdx-transition), border-color var(--pdx-transition);
+
+    &:checked {
+        border-color: var(--pdx-color-primary);
+        background: var(--pdx-color-surface);
+        box-shadow: inset 0 0 0 4px var(--pdx-color-primary);
+    }
+    &:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); }
+    &:disabled { opacity: var(--pdx-opacity-disabled); cursor: not-allowed; }
+}
+
+/* Radio sizes, keyed on the host's `size` (#629); on native markup `.pdx-radio-sm`. */
+:where(pdx-radio[size="sm"]) > :where(label) > [data-part="root"], .pdx-radio-sm { width: 1rem; height: 1rem; }
+    :where(pdx-radio[size="sm"]) > :where(label) > [data-part="root"]:checked, .pdx-radio-sm:checked { box-shadow: inset 0 0 0 3px var(--pdx-color-primary); }
+:where(pdx-radio[size="lg"]) > :where(label) > [data-part="root"], .pdx-radio-lg { width: 1.5rem; height: 1.5rem; }
+    :where(pdx-radio[size="lg"]) > :where(label) > [data-part="root"]:checked, .pdx-radio-lg:checked { box-shadow: inset 0 0 0 5px var(--pdx-color-primary); }
+
+/* Radio error */
+.pdx-radio-error,
+:where(:state(invalid) > label) > .pdx-radio { border-color: var(--pdx-color-danger); }
+
+/* Radio wrapper — same pattern as checkbox */
+.pdx-radio-wrap {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: var(--pdx-space-xs);
+    cursor: pointer;
+    user-select: none;
+}
+.pdx-radio-wrap.disabled,
+:state(disabled) > .pdx-radio-wrap { opacity: var(--pdx-opacity-disabled); cursor: not-allowed; }
+.pdx-radio-wrap.pdx-radio-label-left { flex-direction: row-reverse; }
+
+.pdx-radio-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding-top: 1px;
+}
+
+.pdx-radio-label {
+    font-size: var(--pdx-text-sm);
+    font-weight: var(--pdx-weight-medium);
+    color: var(--pdx-color-text);
+    line-height: 1.25rem;
+}
+
+.pdx-radio-desc {
+    font-size: var(--pdx-text-xs);
+    color: var(--pdx-color-muted);
+}
+
+/* ── Choice Group — shared for RadioGroup / CheckboxGroup ── */
+.pdx-choice-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pdx-space-sm);
+}
+/* Horizontal, keyed on the groups' `orientation` (#286). The host class `horizontal` is gone; the base
+   class in the selector keeps the rule above the column it overrides. */
+:where(:is(pdx-radio-group,pdx-checkbox-group)[orientation="horizontal"]).pdx-choice-group {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: var(--pdx-space-md);
+    }
+
+/* Toggle / Switch */
+.pdx-toggle {
+    appearance: none;
+    width: var(--pdx-toggle-width);
+    height: var(--pdx-toggle-height);
+    border-radius: var(--pdx-switch-radius, var(--pdx-radius-full));
+    /* Off is an outline, on is filled (#1913), as Material 3 draws a switch. Off was a filled track
+       in the control-border colour and on a filled track in the primary: both stood out from the page
+       and so not from each other, 1.2:1 in most themes. Now the off track is the page behind a ring
+       and a smaller knob in the control-border colour, and on vs off is the primary vs the page. */
+    background: transparent;
+    box-shadow: inset 0 0 0 2px var(--pdx-color-border-control);
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+    transition: background var(--pdx-transition), box-shadow var(--pdx-transition);
+
+    /* The knob is derived, not measured again: a theme that changes --pdx-toggle-height gets a
+       knob that still fits, and one that changes the width gets a travel that still lands. The
+       size variants below keep their own literals because they override BOTH dimensions. Off, it
+       is scaled down; a theme's checked transform, a translateX alone, brings it back to full size. */
+    &::before {
+        content: '';
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: calc(var(--pdx-toggle-height) - 4px);
+        height: calc(var(--pdx-toggle-height) - 4px);
+        border-radius: var(--pdx-switch-radius, 50%);
+        background: var(--pdx-color-border-control);
+        transform: scale(0.65);
+        transition: transform var(--pdx-transition), background var(--pdx-transition);
+    }
+    &:checked {
+        background: var(--pdx-color-primary);
+        box-shadow: inset 0 0 0 2px var(--pdx-color-primary);
+    }
+    &:checked::before {
+        background: white;
+        box-shadow: 0 1px 3px oklch(0 0 0 / 0.2);
+    }
+    &:checked::before {
+        transform: translateX(calc(var(--pdx-toggle-width) - var(--pdx-toggle-height)));
+    }
+    &:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); }
+    &:disabled { opacity: var(--pdx-opacity-disabled); cursor: not-allowed; }
+}
+
+/* Toggle sizes, keyed on pdx-switch's `size` (#629); on native markup `.pdx-toggle-sm`. */
+:where(pdx-switch[size="sm"]) > :where(label) > [data-part="root"], .pdx-toggle-sm {
+        width: 2rem;
+        height: 1.125rem;
+        &::before { width: calc(1.125rem - 4px); height: calc(1.125rem - 4px); }
+        &:checked::before { transform: translateX(0.875rem); }
+    }
+
+:where(pdx-switch[size="lg"]) > :where(label) > [data-part="root"], .pdx-toggle-lg {
+        width: 3.5rem;
+        height: 2rem;
+        &::before { width: calc(2rem - 4px); height: calc(2rem - 4px); }
+        &:checked::before { transform: translateX(1.5rem); }
+    }
+
+/* Toggle error */
+.pdx-toggle-error,
+:where(:state(invalid) > label) > .pdx-toggle { box-shadow: inset 0 0 0 2px var(--pdx-color-danger); }
+.pdx-toggle-error::before,
+:where(:state(invalid) > label) > .pdx-toggle::before { background: var(--pdx-color-danger); }
+.pdx-toggle-error:checked,
+:where(:state(invalid) > label) > .pdx-toggle:checked { background: var(--pdx-color-danger); box-shadow: inset 0 0 0 2px var(--pdx-color-danger); }
+.pdx-toggle-error:checked::before,
+:where(:state(invalid) > label) > .pdx-toggle:checked::before { background: white; }
+
+/* Toggle loading — spinner replaces thumb dot */
+.pdx-toggle-loading::before,
+:where(:state(loading) > label) > .pdx-toggle::before {
+    border: 2px solid oklch(0 0 0 / 0.15);
+    border-top-color: var(--pdx-color-primary);
+    background: white;
+    animation: pdx-input-spin 0.6s linear infinite;
+}
+.pdx-toggle-loading:checked::before,
+:where(:state(loading) > label) > .pdx-toggle:checked::before {
+    border-color: oklch(1 0 0 / 0.3);
+    border-top-color: white;
+}
+
+/* Switch wrapper — same pattern as checkbox/radio */
+.pdx-switch-wrap {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: var(--pdx-space-sm);
+    cursor: pointer;
+    user-select: none;
+}
+/* A loading switch takes no toggle, and is dimmed as a disabled one. */
+.pdx-switch-wrap.disabled,
+:is(:state(disabled), :state(loading)) > .pdx-switch-wrap { opacity: var(--pdx-opacity-disabled); cursor: not-allowed; }
+.pdx-switch-wrap.pdx-switch-label-left { flex-direction: row-reverse; }
+
+.pdx-switch-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding-top: 2px;
+}
+
+.pdx-switch-label {
+    font-size: var(--pdx-text-sm);
+    font-weight: var(--pdx-weight-medium);
+    color: var(--pdx-color-text);
+    line-height: 1.25rem;
+}
+
+.pdx-switch-desc {
+    font-size: var(--pdx-text-xs);
+    color: var(--pdx-color-muted);
+}

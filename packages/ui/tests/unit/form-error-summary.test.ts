@@ -65,6 +65,56 @@ describe('pdx-form — one summary for a refused submit', () => {
         resetI18n();
     });
 
+    it('opts into a single navigable list, updated on correction, reset and replacement', async () => {
+        const f = threeFieldForm();
+        const host = await mountForm(f);
+        const summary = () => host.querySelector<HTMLElement>('[data-part="summary"]');
+        await submit(host);
+        expect(summary()).toBeNull();
+        host.setAttribute('summary', 'Fields to correct');
+        // Until the optional list loads, the panel only contains the text fallback.
+        await customElements.whenDefined('pdx-form-summary');
+        await tick();
+        expect(summary()?.getAttribute('aria-label')).toBe('Fields to correct');
+        const messages = () => Array.from(summary()!.querySelectorAll('button'), b => b.textContent?.trim());
+        expect(messages()).toEqual(['Name is required', 'Email is required']);
+        expect(host.querySelectorAll('[aria-live]')).toHaveLength(1);
+        f.name.onChange('Ada');
+        await tick();
+        expect(messages()).toEqual(['Email is required']);
+        host.querySelector('form')!.reset();
+        await tick();
+        expect(summary()).toBeNull();
+        await submit(host);
+        expect(messages()).toHaveLength(2);
+        Object.assign(host, { form: threeFieldForm() });
+        await tick();
+        expect(summary()).toBeNull();
+        expect(status(host)?.textContent?.trim()).toBe('');
+    });
+
+    it('keeps form-level errors separate and asks the app to reveal an unmounted field', async () => {
+        const f = threeFieldForm();
+        f.name.onChange('Ada');
+        f.email.onChange('ada@example.test');
+        const host = await mountForm(f);
+        host.querySelector('pdx-form-field[name=email]')!.remove();
+        host.setAttribute('summary', 'Check your details');
+        Object.assign(host, { save: async () => {
+            throw { errors: { Email: ['Address in use'], '': ['Could not save <strong>this record</strong>'] } };
+        } });
+        const paths: string[] = [];
+        host.addEventListener('pdx-reveal', e => paths.push((e as CustomEvent).detail.path));
+        await submit(host);
+        await customElements.whenDefined('pdx-form-summary');
+        await tick();
+        const summary = host.querySelector<HTMLElement>('[data-part="summary"]');
+        expect(summary?.textContent).toContain('Could not save <strong>this record</strong>');
+        expect(summary?.querySelectorAll('button')).toHaveLength(1);
+        summary!.querySelector('button')!.click();
+        expect(paths).toEqual(['email']);
+    });
+
     it('two invalid fields: no alert among the errors, one summary, the focus on the first', async () => {
         const formEl = await mountForm(threeFieldForm());
         await submit(formEl);

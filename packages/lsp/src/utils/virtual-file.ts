@@ -5,6 +5,7 @@
 
 import { dataPartCounts, type TemplateNode } from '@pdxui/compiler';
 import { projectScriptMapped, type ScriptInsertion } from './project-script';
+import { buttonArgumentMatcher } from '@pdxui/compiler';
 import { projectTemplate } from './template-projection';
 import type { ResolveType, ResolveSnippet } from './template-projection';
 import type { SegmentMap } from './segment-map';
@@ -41,7 +42,7 @@ export function buildVirtualFile(
 
     if (ast && ast.length > 0 && templateContent != null && templateStart >= 0) {
         templateBase = content.length;
-        const proj = projectTemplate(ast, templateContent, templateStart, content.length, resolveType, resolveSnippet);
+        const proj = projectTemplate(ast, templateContent, templateStart, content.length, resolveType, resolveSnippet, buttonArgumentMatcher(scriptContent));
         content += proj.code;
         templateMap = proj.map;
     }

@@ -1,0 +1,55 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Connect ideas across notebooks</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Open 3D, rotate the scene and add a reference to the reading list. The new backlink appears without resetting the camera. Compare the Studio group with your whole collection or focus on this week.</p>
+    <div class="pdx-flex pdx-flex-wrap pdx-gap-sm">
+      <pdx-button variant="outline" @click="studio = !studio">{{ studio ? 'All groups' : 'Studio only' }}</pdx-button>
+      <pdx-button variant="outline" @click="week = !week">{{ week ? 'All dates' : 'This week' }}</pdx-button>
+      <pdx-button variant="outline" @click="add()" :disabled="added">Add reference</pdx-button>
+    </div>
+    <pdx-knowledge-graph-3d label="Design notebook" selected="light" :source="notes" :link-source="links" :filter="period" :height="520">
+      @snippet detail(note) {
+        <small>{{ note.timestamp === undefined ? '' : new Date(note.timestamp).toLocaleDateString('en-GB', { timeZone: 'UTC' }) }}</small>
+      }
+    </pdx-knowledge-graph-3d>
+  </section>
+</template>
+
+<script>
+import { createDataSource, onDestroy } from '@pdxui/core';
+import type { KnowledgeNode, KnowledgeLink } from '@pdxui/ui/knowledge-graph/model';
+
+const monday = Date.UTC(2026, 3, 6);
+const day = 86400000;
+const notes = createDataSource<KnowledgeNode>({ pageSize: 0, data: [
+  { id: 'light', label: 'Daylight study', group: 'Studio', timestamp: monday },
+  { id: 'sketch', label: 'Sketchbook', group: 'Studio', timestamp: monday + day },
+  { id: 'lens', label: 'Camera tests', group: 'Fieldwork', timestamp: monday + day },
+  { id: 'books', label: 'Reading list', group: 'Studio', timestamp: monday + day * 2 },
+  { id: 'glass', label: 'Glass tiles', group: 'Materials', timestamp: monday - day * 8 },
+  { id: 'walk', label: 'Museum walk', group: 'Fieldwork', timestamp: monday - day * 7 },
+  { id: 'wall', label: 'North wall', group: 'Studio', timestamp: monday + day * 3 },
+] });
+const links = createDataSource<KnowledgeLink>({ pageSize: 0, data: [
+  { id: 'sketches', from: 'light', to: 'sketch', label: 'Drawn in' },
+  { id: 'photos', from: 'lens', to: 'light', label: 'Documents' },
+  { id: 'texture', from: 'light', to: 'glass', label: 'Tests' },
+  { id: 'location', from: 'light', to: 'wall', label: 'Measured at' },
+  { id: 'idea', from: 'sketch', to: 'books', label: 'Inspired by' },
+  { id: 'visit', from: 'lens', to: 'walk', label: 'Taken on' },
+] });
+let added = $signal(false);
+let week = $signal(false);
+let studio = $signal(false);
+const period = $derived({ groups: studio ? ['Studio'] : undefined, since: week ? monday : undefined });
+function add() {
+  links.add({ id: 'reference', from: 'books', to: 'light', kind: 'provenance', label: 'References' });
+  added = true;
+}
+onDestroy(() => { notes.dispose(); links.dispose(); });
+</script>
+
+<style scoped>
+  section { display: grid; min-inline-size: 0; gap: var(--pdx-space-sm); }
+  h2, p { margin: 0; }
+</style>

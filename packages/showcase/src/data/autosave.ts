@@ -8,7 +8,7 @@
 //
 // The record pages — asset, service, site — use the same queue, and the load before it. They leave
 // without asking, which is `saveChanged`; the employee asks, which is `flush`.
-import { signal, computed, formField } from '@pdxui/core';
+import { signal, computed, formField, $t, $d } from '@pdxui/core';
 import type { Form, ReadonlySignal } from '@pdxui/core';
 
 type Values = Record<string, unknown>;
@@ -19,6 +19,7 @@ type Values = Record<string, unknown>;
  */
 export interface AutosaveOptions<R extends object = Values> {
     form: Form<Values>;
+    messages: 'assets' | 'services' | 'sites' | 'employees.personal';
     /** Every field the form edits: what leaving compares. */
     fields: string[];
     /** The record as the store holds it now, or undefined when there is none. */
@@ -40,6 +41,8 @@ export interface Autosave {
     state: ReadonlySignal<SaveState>;
     /** When the last write landed, or null. */
     savedAt: ReadonlySignal<Date | null>;
+    statusText(): string;
+    savedTitle(): string | null;
     /**
      * The record into the form, when the page opens on it — never after a save, or it would
      * overwrite what is being typed. A list is copied: the form's edits are not the store's.
@@ -49,9 +52,9 @@ export interface Autosave {
     saveField(name: string): Promise<void>;
     /**
      * On the way out, without asking: every changed field the rules accept is written, and a refused
-     * one stays refused — the record keeps what it had (the record details' shape).
+     * one stays refused. A transport failure or a newer edit blocks navigation.
      */
-    saveChanged(): Promise<void>;
+    saveChanged(): Promise<boolean>;
     /**
      * On the way out: every changed field is written, and true comes back. When a changed value is
      * one the rules refuse, nothing is written and false comes back — the page asks.
@@ -71,7 +74,13 @@ export function createAutosave<R extends object = Values>(options: AutosaveOptio
     const stored = (name: string, raw: unknown): unknown => options.value ? options.value(name, raw) : raw;
     const inflight = signal(0);
     const savedAt = signal<Date | null>(null);
+    const failures = new Set<string>();
     const failed = signal(false);
+    let revision = 0;
+
+    function clearFailure(name: string) {
+        if (failures.delete(name)) failed.set(failures.size > 0);
+    }
 
     /** A value the rules refused, on a field the user has been at: «Not saved» while there is one. */
     const refused = computed(() => Object.keys(form.errors()).some(name => formField(form, name)?.touched()));
@@ -85,12 +94,13 @@ export function createAutosave<R extends object = Values>(options: AutosaveOptio
      */
     let queue: Promise<void> = Promise.resolve();
     function saveField(name: string): Promise<void> {
-        queue = queue.then(() => writeField(name));
+        const owner = revision;
+        queue = queue.then(() => owner === revision ? writeField(name, owner) : undefined);
         return queue;
     }
 
     /** One field to the store, if the rules accept it and it changed. */
-    async function writeField(name: string): Promise<void> {
+    async function writeField(name: string, owner: number): Promise<void> {
         const field = formField(form, name);
         if (!field) return;
         // Touched, so a refusal shows on the field now rather than at the next blur.
@@ -98,20 +108,24 @@ export function createAutosave<R extends object = Values>(options: AutosaveOptio
         if (field.error()) return;
         const current = options.read();
         const value = stored(name, form.getValues()[name]);
-        if (!current || same(byName(current)[name], value)) return;
+        if (!current || same(byName(current)[name], value)) return clearFailure(name);
 
         const patch = { [name]: value, ...(options.extra?.(name, value) ?? {}) };
         inflight.set(n => n + 1);
         try {
             // The record with its own fields replaced: the same shape it was read in.
             await options.write({ ...current, ...patch } as R);
-            failed.set(false);
+            if (owner !== revision) return;
+            clearFailure(name);
             savedAt.set(new Date());
         } catch {
-            // Not swallowed: the state reads `failed`, and the bar says «Not saved».
-            failed.set(true);
+            if (owner === revision) {
+                failures.add(name);
+                failed.set(true);
+            }
+            return;
         } finally {
-            inflight.set(n => n - 1);
+            if (owner === revision) inflight.set(n => n - 1);
         }
         options.after?.(name, value);
     }
@@ -121,6 +135,11 @@ export function createAutosave<R extends object = Values>(options: AutosaveOptio
     form.onFieldSave(name => saveField(name));
 
     function load(): void {
+        revision++;
+        failures.clear();
+        failed.set(false);
+        inflight.set(0);
+        savedAt.set(null);
         const read = options.read();
         if (!read) return;
         const record = byName(read);
@@ -139,21 +158,40 @@ export function createAutosave<R extends object = Values>(options: AutosaveOptio
         return options.fields.filter(name => !same(record[name], stored(name, values[name])));
     }
 
-    async function flush(): Promise<boolean> {
+    async function drain(strict: boolean): Promise<boolean> {
+        const owner = revision;
+        // A pending write can make a revert dirty. Compare against its result.
+        await queue;
+        if (owner !== revision) return false;
         const record = options.read();
         if (!record) return true;
         const changed = changedFields(record);
-        for (const name of changed) formField(form, name)?.onBlur();
-        if (changed.some(name => formField(form, name)?.error())) return false;
-        for (const name of changed) await saveField(name);
-        return true;
+        for (const name of failures) if (!changed.includes(name)) clearFailure(name);
+        const invalid = (name: string) => !!formField(form, name)?.error();
+        if (strict) {
+            for (const name of changed) formField(form, name)?.onBlur();
+            if (changed.some(invalid)) return false;
+        }
+        for (const name of changed) {
+            await saveField(name);
+            if (owner !== revision) return false;
+        }
+        const latest = options.read();
+        return !!latest && !failed() && changedFields(latest).every(name => !strict && invalid(name));
     }
 
-    async function saveChanged(): Promise<void> {
-        const record = options.read();
-        if (!record) return;
-        for (const name of changedFields(record)) await saveField(name);
-    }
-
-    return { state, savedAt, load, saveField, saveChanged, flush };
+    const prefix = options.messages + '.';
+    return {
+        state, savedAt, load, saveField,
+        saveChanged: () => drain(false),
+        flush: () => drain(true),
+        statusText() {
+            const status = state();
+            return status ? $t(prefix + (status === 'refused' ? 'notSaved' : status)) : '';
+        },
+        savedTitle() {
+            const date = savedAt();
+            return date ? $t(prefix + 'savedAt', { time: $d(date, { timeStyle: 'medium' }) }) : null;
+        },
+    };
 }

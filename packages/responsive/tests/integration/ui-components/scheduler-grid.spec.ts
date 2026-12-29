@@ -171,3 +171,47 @@ test.describe('the current-time line', () => {
         }
     });
 });
+
+test('short consecutive appointments have distinct targets without inflating their reported times', async ({ page }) => {
+    await goToScenario(page, SCENARIO, THEME, { page: scenarioPage[SCENARIO], scheme: schemeFor(THEME) });
+    const grid = page.locator(`section:not([hidden]) ${root}`);
+    await grid.evaluate(host => {
+        Object.assign(host, { events: [0, 1, 6].map((minute, i) => ({
+            id: 's' + i, title: 'Call ' + i,
+            start: '2026-09-22T10:' + String(minute).padStart(2, '0'),
+            end: '2026-09-22T10:' + String(minute + [1, 5, 15][i]!).padStart(2, '0'),
+        })) });
+    });
+    const buttons = grid.locator('[data-part=eventButton]');
+    await expect(buttons).toHaveCount(3);
+    await expect(buttons.first()).toHaveAccessibleName(/10:00.*10:01/);
+    const rects = await buttons.evaluateAll(els => els.map(el => el.getBoundingClientRect().toJSON()));
+    for (const [i, a] of rects.entries()) {
+        for (const b of rects.slice(i + 1)) {
+            expect(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom).toBe(true);
+        }
+        expect(a.height).toBeGreaterThanOrEqual(24);
+        expect(a.width).toBeGreaterThanOrEqual(24);
+    }
+});
+
+for (const count of [2, 5, 20]) {
+    test(`${count} simultaneous appointments keep usable targets and stable order`, async ({ page }) => {
+        await goToScenario(page, SCENARIO, THEME, { page: scenarioPage[SCENARIO], scheme: schemeFor(THEME) });
+        const grid = page.locator(`section:not([hidden]) ${root}`);
+        const events = Array.from({ length: count }, (_, i) => ({
+            id: 'e' + String(i).padStart(2, '0'), title: 'Meeting ' + i,
+            start: '2026-09-22T10:00', end: '2026-09-22T10:30',
+        }));
+        for (const ordered of [events, [...events].reverse()]) {
+            await grid.evaluate((host, items) => { Object.assign(host, { events: items }); }, ordered);
+            const cards = grid.locator('[data-part=event]');
+            await expect(cards).toHaveCount(count);
+            const rendered = await cards.evaluateAll(els => els.map(el => ({
+                id: el.getAttribute('data-id'), width: el.querySelector('[data-part=eventButton]')!.getBoundingClientRect().width,
+            })));
+            expect(rendered.map(c => c.id)).toEqual(events.map(e => e.id));
+            expect(Math.min(...rendered.map(c => c.width))).toBeGreaterThanOrEqual(24);
+        }
+    });
+}

@@ -84,6 +84,16 @@ describe('@host compiles into the descriptor', () => {
 });
 
 describe('@host with a name (#750)', () => {
+    it('does not copy the host back onto itself during a production mount, but retains an alias', () => {
+        for (const name of ['el', 'panel']) {
+            const source = '<template><b>{{ ' + name + '.id }}</b></template>\n<script>\n@host ' + name + ';\n</script>';
+            const { code } = compile(source, 'test.pdx', [], undefined, { production: true });
+            expect(code).toContain('ctx.' + name + '.id');
+            if (name === 'el') expect(code).not.toMatch(/return \{\s*el\s*\}/);
+            else expect(code).toMatch(/return \{\s*panel\s*\}/);
+        }
+    });
+
     it('is read alone or with attributes', () => {
         expect(analyzeScript('@host el;', 'x.pdx').hostName).toBe('el');
         const both = analyzeScript('@host el { role="group" }', 'x.pdx');

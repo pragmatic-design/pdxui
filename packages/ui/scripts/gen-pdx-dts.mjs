@@ -15,6 +15,25 @@ import { libraryEntries } from './library-entries.mjs';
 /** The library's tag prefix: `pdx-x.pdx` registers `<pdx-x>`. */
 const PREFIX = 'pdx';
 
+/** Compile the same public types for a single source, even before dist exists.
+ * @param {string} file
+ */
+export function pdxDeclaration(file) {
+    const descriptor = parseSFC(readFileSync(file, 'utf-8'));
+    const analysis = analyzeScript(descriptor.script?.content ?? '', file);
+    return generateDts({
+        tag: analysis.customTag ?? deriveTag(file, PREFIX),
+        props: analysis.props,
+        events: analysis.events,
+        slots: analysis.slots,
+        // A part the template renders more than once is the array of its elements (#988).
+        exposed: exposedMembers(analysis, dataPartCounts(parseTemplate(descriptor.template?.content ?? ''))),
+        // What its types name: the script's imports and its type parameters (#1335).
+        imports: scriptImportStatements(descriptor.script?.content ?? ''),
+        generics: analysis.generics,
+    });
+}
+
 /**
  * The declaration of every .pdx entry of the package at `root`: its export path (`navbar/pdx-navbar`),
  * its source file, and the .d.ts text. A test type-checks them where they stand in `src/`.
@@ -26,19 +45,7 @@ export function pdxDeclarations(root) {
     const out = [];
     for (const [rel, file] of Object.entries(libraryEntries(root))) {
         if (!file.endsWith('.pdx')) continue;
-        const descriptor = parseSFC(readFileSync(file, 'utf-8'));
-        const analysis = analyzeScript(descriptor.script?.content ?? '', file);
-        const dts = generateDts({
-            tag: analysis.customTag ?? deriveTag(file, PREFIX),
-            props: analysis.props,
-            events: analysis.events,
-            slots: analysis.slots,
-            // A part the template renders more than once is the array of its elements (#988).
-            exposed: exposedMembers(analysis, dataPartCounts(parseTemplate(descriptor.template?.content ?? ''))),
-            // What its types name: the script's imports and its type parameters (#1335).
-            imports: scriptImportStatements(descriptor.script?.content ?? ''),
-            generics: analysis.generics,
-        });
+        const dts = pdxDeclaration(file);
         out.push({ rel, file, dts });
     }
     return out;

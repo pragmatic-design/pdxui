@@ -109,11 +109,21 @@ export function createAnnotateTool(s: AnnotatorState, o: AnnotatorOptions, stage
     function act(d: Exclude<AnnotateAction, { action: 'mode' }>): void {
         const e = o.edits();
         switch (d.action) {
+            case 'layer': {
+                const item = e.annotations.find(a => a.id === d.id);
+                if (!item) return;
+                if (d.key === 'select') {
+                    if (!item.hidden && !item.locked) layer.select(item.id);
+                } else {
+                    o.step(replacedAnnotations(e, [{ ...item, [d.key]: !item[d.key] }]), 'editAnnotation');
+                }
+                return;
+            }
             case 'add': add(); return;
             case 'image': addImage(d.src).catch(o.failed); return;
         }
         const one = selected(e.annotations);
-        if (!one) return;
+        if (!one || one.locked || one.hidden) return;
         switch (d.action) {
             case 'set': {
                 const next = { ...one, ...d.patch } as ImageAnnotation;
@@ -179,7 +189,11 @@ export function createAnnotateTool(s: AnnotatorState, o: AnnotatorOptions, stage
     const layer = createAnnotateLayer({
         stage,
         toStage: o.toStage,
-        onLive: (list) => s.live.set(list),
+        onLive(list) {
+            const edits = o.edits();
+            s.live.set(list && edits.annotations.some(a => a.locked)
+                ? replacedAnnotations(edits, list)?.annotations ?? edits.annotations : list);
+        },
         onCommit: (list, how) => o.step(replacedAnnotations(o.edits(), list), `${how}Annotation`),
         onRemove: (ids) => o.step(removedAnnotations(o.edits(), ids), 'deleteAnnotation'),
         onEditText: (id) => {
@@ -198,7 +212,7 @@ export function createAnnotateTool(s: AnnotatorState, o: AnnotatorOptions, stage
         canvasDown,
         /** The annotations now, as an undo, a step or the view moved them. */
         sync(list: readonly ImageAnnotation[]): void {
-            layer.sync(list);
+            layer.sync(list.filter(item => !item.hidden && !item.locked));
             const id = focusNext;
             if (id && list.some((a) => a.id === id)) {
                 focusNext = null;

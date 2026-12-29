@@ -1,10 +1,16 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading">Funnel</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Conversion pipeline. Shows values and percentages relative to first stage.</p>
+    <p class="pdx-txt-small pdx-ink-muted">Of the visitors who sign up, how many start a trial? Select Sign-ups and Trials with a tap, or use the arrow keys and Space. Compare each step with the previous stage and with all visitors.</p>
 
     <div class="demo-area">
-      <pdx-chart type="funnel" :data="funnelData" :x-field="'stage'" :y-field="'users'" :legend="false" height="300px"></pdx-chart>
+      <pdx-chart type="funnel" title="Conversion pipeline" :data="funnelData" x-field="stage" y-field="users"
+        key-field="stage" selectable="multiple" ::selection="stages" :legend="false" height="300px"></pdx-chart>
+      <div class="summary">
+        <output>{{ stages.length ? stages.length + ' of ' + rates.length + ' stages selected' : 'Showing all stages' }}</output>
+        <pdx-button variant="outline" size="sm" :disabled="!stages.length" @click="stages = []">Clear stages</pdx-button>
+      </div>
+      <pdx-data-grid label="Conversion rates" :data="visibleStages" :columns="columns" mobile-layout="cards"></pdx-data-grid>
     </div>
   </section>
 </template>
@@ -17,10 +23,28 @@ const funnelData = [
   { stage: 'Paid', users: 890 },
   { stage: 'Enterprise', users: 320 },
 ];
+const columns = [
+  { field: 'stage', header: 'Stage' },
+  { field: 'users', header: 'Accounts', type: 'number' },
+  { field: 'retained', header: 'From previous' },
+  { field: 'conversion', header: 'Share of visitors' },
+];
+function share(count: number, base: number) {
+  return base ? (100 * count / base).toFixed(1) + '%' : '—';
+}
+// Compare against the original pipeline even when the previous stage is hidden.
+const rates = funnelData.map((row, i) => ({
+  ...row, id: row.stage,
+  retained: share(row.users, funnelData[i - 1]?.users),
+  conversion: share(row.users, funnelData[0].users),
+}));
+let stages = $signal<{ series: string; index: number }[]>([]);
+const visibleStages = $derived(stages.length ? rates.filter((row, i) => stages.some(mark => mark.index === i)) : rates);
 </script>
 
 <style scoped>
   /* Moved here from the page's scoped block: a scoped style stops at nested components (#152). */
   section { margin-bottom: var(--pdx-space-3xl); }
+  .summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--pdx-space-sm); margin-block: var(--pdx-space-md); }
   .demo-area { margin-top: var(--pdx-space-md); padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-surface); }
 </style>

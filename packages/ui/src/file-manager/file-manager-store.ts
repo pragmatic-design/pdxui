@@ -28,7 +28,7 @@ export interface FolderStore {
      * Run `work` against the provider, then list the folder again and tell `changed`. A refusal becomes
      * `error`, in words, and the result is undefined; a success clears it.
      */
-    run<T>(work: (provider: FileProvider) => Promise<T>): Promise<T | undefined>;
+    run<T>(work: (provider: FileProvider, signal: AbortSignal) => Promise<T>): Promise<T | undefined>;
     clearError(): void;
 }
 
@@ -55,6 +55,9 @@ export function createFolderStore(changed: () => Promise<void> | void = () => {}
     let shown = '/';
     /** Bumped by each listing: an answer for an earlier one is dropped. */
     let generation = 0;
+    // A provider can be reconnected to the same view. Identity alone cannot tell
+    // whether an older write belongs to this session.
+    let session: AbortController | undefined;
 
     async function list(path: string): Promise<void> {
         const from = provider;
@@ -80,24 +83,27 @@ export function createFolderStore(changed: () => Promise<void> | void = () => {}
     return {
         entries, folder, loading, error,
         connect(given) {
+            generation++;
+            session?.abort();
+            session = undefined;
             provider = given;
-            batch(() => { entries.set([]); folder.set(null); error.set(''); });
+            batch(() => { entries.set([]); folder.set(null); error.set(''); loading.set(false); });
         },
         open: (path) => { error.set(''); return list(path); },
         refresh: () => list(shown),
         async run(work) {
             if (!provider) return undefined;
+            const { signal } = session ??= new AbortController();
+            let result;
             try {
-                const result = await work(provider);
-                error.set('');
-                return result;
+                result = await work(provider, signal);
+                if (!signal.aborted) error.set('');
             } catch (failure) {
-                error.set(messageOf(failure));
-                return undefined;
-            } finally {
-                await list(shown);
-                await changed();
+                if (!signal.aborted) error.set(messageOf(failure));
             }
+            if (!signal.aborted) await list(shown);
+            if (!signal.aborted) await changed();
+            return signal.aborted ? undefined : result;
         },
         clearError: () => error.set(''),
     };

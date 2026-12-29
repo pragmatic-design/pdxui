@@ -1,0 +1,151 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">From field type to query</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Find unpaid invoices or look up a reference. Edit a chip to change the query. A reference keeps its
+      leading zeros, a balance is numeric and Paid is a boolean. Group by client or status to compare
+      totals and averages across all matches. Choose a group to inspect its invoices. Back to report restores the same measure and filters.
+    </p>
+    <div class="demo-stack" :ref="panel">
+      <div class="demo-row">
+        <strong class="pdx-txt-small">Client options</strong>
+        <pdx-segmented label="Client options" size="sm" ::value="mode" :options="sources" />
+      </div>
+      <p class="pdx-txt-small pdx-ink-muted">{{ hint }}</p>
+      <div class="demo-row">
+        <pdx-button variant="outline" size="sm" @click="unpaid()">Unpaid over €100</pdx-button>
+        <pdx-button variant="outline" size="sm" @click="byCode()">Reference 00123</pdx-button>
+        <pdx-button variant="ghost" size="sm" @click="rules = []">All invoices</pdx-button>
+      </div>
+      <pdx-filter-builder :fields="fields" ::value="rules" :source="invoices" saved-key="showcase-invoices" />
+      <p class="pdx-txt-small" role="status">{{ count }} of {{ rows.length }} invoices</p>
+      <div class="demo-row">
+        <pdx-segmented label="Invoice report" size="sm" :value="dimension" :options="reports"
+          @value-change="report.by($event.detail.value)" />
+        @if (dimension) {
+          <pdx-segmented label="Balance measure" size="sm" :value="report.aggregate()" :options="measures"
+            @value-change="report.by(dimension, $event.detail.value)" />
+        }
+      </div>
+      @if (dimension) {
+        <div class="report">
+          @for (report.rows() as row; track row.value) {
+            <div class="report-row">
+              <pdx-button variant="ghost" size="sm" @click="inspect(row)">{{ label(row) }}</pdx-button>
+              <span class="pdx-txt-small pdx-ink-muted">{{ row.count }} {{ row.count === 1 ? 'invoice' : 'invoices' }}</span>
+              <strong>{{ euros.format(row.result) }}</strong>
+            </div>
+          }
+          @if (invoices.isLoading()) { <p role="status">Calculating totals…</p> }
+          @else if (!count) { <p>No invoices match these filters.</p> }
+        </div>
+      } @else {
+        @if (report.detail()) {
+          <pdx-button class="return" variant="outline" size="sm" @click="back()">Back to report · {{ label(report.detail()) }}</pdx-button>
+        }
+        <pdx-data-grid label="Invoices" :source="invoices" :columns="columns" mobile-layout="cards"></pdx-data-grid>
+      }
+      <details open>
+        <summary>Query sent to the data source</summary>
+        <pre dir="ltr" class="pdx-txt-mono"><code>{{ query }}</code></pre>
+      </details>
+    </div>
+  </section>
+</template>
+
+<script>
+import { createDataSource, createQueryReport, toColumnDefs, onDestroy, type QueryReportRow, type FieldDefinition, type FilterOptionsLoader, type FilterDescriptor, type CompositeFilter } from '@pdxui/core';
+
+const sources = [
+  { value: 'distinct', label: 'Distinct' },
+  { value: 'local', label: 'Local list' },
+  { value: 'remote', label: 'Directory' },
+];
+let mode = $signal('distinct');
+const hint = $derived(mode === 'distinct'
+  ? 'Add a Client filter. Northwind appears once for two invoices. Save the view to use it again in this browser.'
+  : mode === 'local'
+    ? 'Pick Oak Studio to see the empty state. The local list includes clients with no invoices.'
+    : 'Search by name. This simulated directory returns two clients per page and keeps selections across searches.');
+const clients = ['Northwind', 'Alpine', 'Contoso', 'Oak Studio'].map(name => ({ label: name, value: name }));
+const directory: FilterOptionsLoader = async (term, request) => {
+  const offset = request?.offset ?? 0;
+  const matches = clients.filter(client => client.label.toLowerCase().includes(term.toLowerCase()));
+  if (offset + 2 < matches.length) request?.more?.();
+  return matches.slice(offset, offset + 2);
+};
+const schema: FieldDefinition[] = [
+  { field: 'code', label: 'Reference', type: 'text', filterOperators: ['eq', 'contains'] },
+  { field: 'balance', label: 'Balance', type: 'currency', currency: 'EUR' },
+  { field: 'paid', label: 'Paid', type: 'boolean' },
+  { field: 'issued', label: 'Issued', type: 'date' },
+];
+const client: FieldDefinition = { field: 'client', type: 'enum' };
+const fields = $derived([...schema, {
+  ...client, filterSet: mode === 'distinct',
+  options: mode === 'local' ? clients : undefined,
+  optionsSource: mode === 'remote' ? directory : undefined,
+}]);
+const columns = toColumnDefs([...schema, client]);
+const rows = [
+  { id: 1, code: '00123', client: 'Northwind', balance: 40, paid: false, issued: '2026-03-04' },
+  { id: 2, code: '123', client: 'Alpine', balance: 185, paid: false, issued: '2026-03-06' },
+  { id: 3, code: '00124', client: 'Contoso', balance: 0, paid: true, issued: '2026-03-07' },
+  { id: 4, code: '00125', client: 'Northwind', balance: 320, paid: false, issued: '2026-03-09' },
+];
+const invoices = createDataSource({ data: rows });
+const count = $derived(invoices.total());
+let rules = $signal<(FilterDescriptor | CompositeFilter)[]>([]);
+const reports = [
+  { value: '', label: 'Rows' },
+  { value: 'client', label: 'By client' },
+  { value: 'paid', label: 'By status' },
+];
+const measures = [{ value: 'sum', label: 'Total' }, { value: 'average', label: 'Average' }];
+const euros = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' });
+const report = createQueryReport(invoices, 'balance');
+const dimension = $derived(report.field());
+let panel = $signal<HTMLElement | null>(null);
+
+function label(row: QueryReportRow | null) {
+  if (!row) return '';
+  return row.field === 'paid' ? (row.value ? 'Paid' : 'Unpaid') : String(row.value);
+}
+
+let frame = 0;
+function focusAfterRender(target: () => HTMLElement | null | undefined) {
+  cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(() => target()?.focus());
+}
+
+function inspect(row: QueryReportRow) {
+  if (report.drill(row)) focusAfterRender(() => panel?.querySelector<HTMLElement>('.return button'));
+}
+
+function back() {
+  const value = report.detail()?.value;
+  if (report.back()) focusAfterRender(() => {
+    const index = report.rows().findIndex(row => row.value === value);
+    return panel?.querySelectorAll<HTMLElement>('.report-row button')[index];
+  });
+}
+
+const query = $derived(JSON.stringify(dimension
+  ? { filter: invoices.filter(), group: invoices.group() }
+  : invoices.filter(), null, 2));
+function unpaid() {
+  rules = [{ field: 'paid', operator: 'eq', value: false }, { field: 'balance', operator: 'gt', value: 100 }];
+}
+function byCode() {
+  rules = [{ field: 'code', operator: 'eq', value: '00123' }];
+}
+onDestroy(() => { cancelAnimationFrame(frame); invoices.dispose(); });
+</script>
+
+<style scoped>
+  .demo-stack { min-inline-size: 0; }
+  .report-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-sm); padding-block: var(--pdx-space-sm); border-block-end: 1px solid var(--pdx-color-border); }
+  .report-row strong { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+  summary { cursor: pointer; font-weight: 500; }
+  pre { background: var(--pdx-color-surface); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); padding: var(--pdx-space-sm); white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>

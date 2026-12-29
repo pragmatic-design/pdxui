@@ -8,6 +8,7 @@
     </p>
 
     <app-demo-comp-relation-picker-basic class="demo-section"></app-demo-comp-relation-picker-basic>
+    <app-demo-comp-relation-picker-order class="demo-section"></app-demo-comp-relation-picker-order>
 
     <section>
       <h2 class="pdx-txt-heading section-heading">Props, events &amp; parts</h2>

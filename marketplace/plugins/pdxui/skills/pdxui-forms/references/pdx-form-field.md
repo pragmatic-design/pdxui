@@ -73,6 +73,23 @@ are checked against the manifest above._
 </div>
 ```
 
+**Floating labels · Material** — Focus the city field, type and leave it. The label stays above a filled input. Only this example uses Material.
+
+```html
+<div pdx-theme="material" class="demo-grid">
+  <pdx-form-field class="pdx-floating-label" label="City">
+    <pdx-input placeholder=" "></pdx-input>
+  </pdx-form-field>
+  <pdx-form-field class="pdx-floating-label" label="Country">
+    <pdx-input value="Italy" placeholder=" "></pdx-input>
+  </pdx-form-field>
+</div>
+```
+
+```js
+import '@pdxui/design/themes/material';
+```
+
 **Error Display (touched-gated)** — Error shows only when `touched=true` (user has interacted). This prevents showing errors on pristine fields. Use `showError` to force display (e.g. on submit).
 
 ```html
@@ -189,59 +206,82 @@ are checked against the manifest above._
 </div>
 ```
 
-**Composition: Registration Form** — Complete form using FormField wrappers. Simulates a post-submit state with mixed validation.
+**Composition: Registration Form** — Try an incomplete form and correct the highlighted fields. The preview stays on this page. Use sample values only.
 
 ```html
 <div class="comp-card">
   <h3 class="pdx-txt-subheading">Create Account</h3>
-  <div class="comp-form">
-    <pdx-form-field label="First Name" required size="sm" showError error="">
-      <pdx-input placeholder="Jane"></pdx-input>
-    </pdx-form-field>
-    <pdx-form-field label="Last Name" required size="sm" showError error="">
-      <pdx-input placeholder="Doe"></pdx-input>
-    </pdx-form-field>
-    <pdx-form-field label="Email" required size="sm" error="Email is already taken" touched class="full-width">
-      <pdx-input type="email" value="jane@example.com"></pdx-input>
-    </pdx-form-field>
-    <pdx-form-field label="Password" required size="sm" hint="Min 8 chars, 1 uppercase, 1 number" class="full-width">
-      <pdx-input type="password" placeholder="Create a password"></pdx-input>
-    </pdx-form-field>
-    <pdx-form-field label="Terms" required size="sm" error="You must accept" showError class="full-width">
-      <pdx-checkbox label="I agree to the Terms of Service and Privacy Policy"></pdx-checkbox>
-    </pdx-form-field>
-  </div>
-  <div style="display:flex;justify-content:flex-end;gap:var(--pdx-space-sm);margin-top:var(--pdx-space-md)">
-    <pdx-button variant="ghost" size="sm">Cancel</pdx-button>
-    <pdx-button variant="solid" size="sm">Create Account</pdx-button>
-  </div>
+  <pdx-form :form="account" @pdx-submit="preview" @input="result = ''">
+    <div class="comp-form">
+      <pdx-form-field label="First Name" :field="account.first" required size="sm">
+        <pdx-input name="first" ::value="account.first" placeholder="Jane" />
+      </pdx-form-field>
+      <pdx-form-field label="Last Name" :field="account.last" required size="sm">
+        <pdx-input name="last" ::value="account.last" placeholder="Doe" />
+      </pdx-form-field>
+      <pdx-form-field label="Email" :field="account.email" required size="sm" class="full-width">
+        <pdx-input name="email" type="email" ::value="account.email" />
+      </pdx-form-field>
+      <pdx-form-field label="Password" :field="account.password" required size="sm" hint="At least 8 characters" class="full-width">
+        <pdx-password-input name="password" ::value="account.password" />
+      </pdx-form-field>
+      <pdx-form-field label="Terms" :field="account.agree" required size="sm" class="full-width">
+        <pdx-checkbox name="agree" ::checked="account.agree" label="I agree to the Terms of Service and Privacy Policy" />
+      </pdx-form-field>
+    </div>
+    <div class="demo-row">
+      <button type="button" class="pdx-ghost" @click="clearPreview">Cancel</button>
+      <button type="submit" class="pdx-primary">Create Account</button>
+    </div>
+  </pdx-form>
+  <output>{{ result }}</output>
 </div>
 ```
 
-**@form Integration Pattern** — When using the PDX `@form` rune, FormField reads validation state from the form object. The form handles all validation — FormField is purely presentational.
+```js
+import { createForm, email, minLength, required } from '@pdxui/core';
 
-```html
-<div class="code-block">
-      <pre class="pdx-txt-mono"><code>@form contact: {
-  name: string { required, minLength: 3 },
-  email: string { required, email },
+const account = createForm({
+  initialValues: { first: '', last: '', email: '', password: '', agree: false },
+  validators: {
+    first: [required()],
+    last: [required()],
+    email: [required(), email()],
+    password: [required(), minLength(8)],
+    agree: [accepted => accepted ? undefined : 'Accept the terms to continue.'],
+  },
+});
+let result = $signal('');
+
+function preview() {
+  result = 'Account preview for ' + account.first.value() + ' ' + account.last.value();
 }
 
-&lt;pdx-form-field
+function clearPreview() {
+  account.reset();
+  result = '';
+}
+```
+
+**Validation with @form** — Enter a name shorter than three characters, then move to Email. The field reads its error from the form. Errors replace the hints so Reset stays in place. Reset clears both values and validation.
+
+```html
+<pdx-form :form="contact">
+  <pdx-form-field label="Contact name" hint="At least 3 characters" :field="contact.name" required>
+    <pdx-input name="name" ::value="contact.name" />
+  </pdx-form-field>
+  <pdx-form-field label="Contact email" hint="Use your work address" :field="contact.email" required>
+    <pdx-input name="email" type="email" ::value="contact.email" />
+  </pdx-form-field>
+  <button type="reset" class="pdx-outline">Reset</button>
+</pdx-form>
 ```
 
 ```js
-label="Name"
-  required
-  :error="contact.name.error()"
-  :touched="contact.name.touched()"&gt;
-  &lt;pdx-input
-    :value="contact.name.value()"
-    @input="contact.name.onChange($event.detail.value)"
-    @blur="contact.name.onBlur()"&gt;
-  &lt;/pdx-input&gt;
-&lt;/pdx-form-field&gt;</code></pre>
-    </div>
+@form contact: {
+  name: string { required, minLength: 3 },
+  email: string { required, email }
+}
 ```
 
 **Number Input** — Figma-style: Place cursor on a digit → Arrow Up/Down increments that digit position. Shift×10 multiplier, Ctrl for min/max. Scroll wheel support.
@@ -405,6 +445,22 @@ Green (+) / red (−) toggle button. Press +/- keys or click. Visually distinct 
 </div>
 ```
 
+**Cell shapes** — Change the corners with `--pdx-otp-radius`. Paste a four-digit code into any row.
+
+```html
+<div class="demo-grid">
+  <pdx-form-field label="Circle">
+    <pdx-otp-input length="4" style="--pdx-otp-radius:50%"></pdx-otp-input>
+  </pdx-form-field>
+  <pdx-form-field label="Soft">
+    <pdx-otp-input length="4" style="--pdx-otp-radius:var(--pdx-radius-lg)"></pdx-otp-input>
+  </pdx-form-field>
+  <pdx-form-field label="Square">
+    <pdx-otp-input length="4" style="--pdx-otp-radius:0"></pdx-otp-input>
+  </pdx-form-field>
+</div>
+```
+
 **With Separator**
 
 ```html
@@ -538,18 +594,24 @@ Green (+) / red (−) toggle button. Press +/- keys or click. Visually distinct 
 </div>
 ```
 
-**Basic**
+**Search a directory**
 
 ```html
-<div class="demo-stack">
-  <pdx-form-field label="Basic Search">
-    <pdx-search-input placeholder="Search users..."></pdx-search-input>
-  </pdx-form-field>
+<pdx-form-field label="Find a colleague">
+  <pdx-search-input ::value="query" placeholder="Search by name"></pdx-search-input>
+</pdx-form-field>
+<output>{{ matches.length ? matches.length + ' of ' + people.length : 'No matches' }}</output>
+<ul>
+  @for (matches as person; track person) {
+    <li>{{ person }}</li>
+  }
+</ul>
+```
 
-  <pdx-form-field label="With Keyboard Shortcut">
-    <pdx-search-input placeholder="Search commands..." shortcut="Ctrl+K"></pdx-search-input>
-  </pdx-form-field>
-</div>
+```js
+const people = ['Mira Lee', 'Daniel Rios', 'Avery Evans'];
+let query = $signal('');
+const matches = $derived(people.filter(name => name.toLowerCase().includes(query.trim().toLowerCase())));
 ```
 
 **States**
@@ -564,5 +626,94 @@ Green (+) / red (−) toggle button. Press +/- keys or click. Visually distinct 
     <pdx-search-input placeholder="Type slowly..." debounce="500"></pdx-search-input>
   </pdx-form-field>
 </div>
+```
+
+**Skeleton loading for a grid and two forms** — One DataSource feeds all three views. Set `loading-mode="skeleton"` on each. The demo holds the response so you can inspect the layout. Show the data, edit a city and refresh to see how the form protects your draft.
+
+```html
+<div class="board">
+  @defer (viewport) {
+    <div class="tools">
+      <output><span :class="orders.isLoading() ? 'pending' : ''"></span>{{ orders.isLoading() ? (revision ? 'Refreshing orders' : 'Loading orders') : orders.error() ? 'Request failed' : 'Orders loaded' }}</output>
+      @if (orders.isLoading()) {
+        <pdx-button size="sm" @click="respond()">Show data</pdx-button>
+        <pdx-button size="sm" variant="outline" @click="fail()">Simulate error</pdx-button>
+      } @else {
+        <pdx-button size="sm" @click="orders.refresh()">{{ orders.error() ? 'Retry request' : 'Refresh data' }}</pdx-button>
+        <pdx-button size="sm" variant="outline" @click="restart()">Restart demo</pdx-button>
+      }
+    </div>
+    @for ([orders] as dataset; track dataset) {
+      <h3>Data Grid</h3>
+      <pdx-data-grid :source="dataset" :columns="columns" label="Dispatch orders"
+        loading-mode="skeleton" mobile-layout="cards" :show-footer="false"></pdx-data-grid>
+      <div class="editors">
+        <div>
+          <h3>Form</h3>
+          <pdx-form :form="draft" :source="dataset" record-id="1" loading-mode="skeleton">
+            <pdx-form-field label="Order 1 destination" :field="draft.city">
+              <pdx-input ::value="draft.city"></pdx-input>
+            </pdx-form-field>
+          </pdx-form>
+        </div>
+        <div>
+          <h3>Auto Form</h3>
+          <pdx-auto-form :schema="destinationSchema" :source="dataset" record-id="2" loading-mode="skeleton"
+            :show-actions="false"></pdx-auto-form>
+        </div>
+      </div>
+    }
+  } @placeholder {
+    <div class="initial" aria-hidden="true"><span class="pdx-skeleton"></span><span class="pdx-skeleton"></span><span class="pdx-skeleton"></span></div>
+  } @loading {
+    <div class="initial" role="status">Preparing the views<span class="pdx-skeleton"></span><span class="pdx-skeleton"></span><span class="pdx-skeleton"></span></div>
+  } @error (error, retry) {
+    <p role="alert">Could not load the demo. <button type="button" class="pdx-outline" @click="retry">Retry</button></p>
+  }
+</div>
+```
+
+```js
+import { createDataSource, createForm, onDestroy, type DataResponse } from '@pdxui/core';
+
+type Order = { id: number; city: string; dock: string };
+const columns = [
+  { field: 'id', header: 'Order', width: 110, frozen: 'left' },
+  { field: 'city', header: 'Destination' },
+  { field: 'dock', header: 'Dock', width: 105 },
+];
+const destinationSchema = $derived({ fields: [{ name: 'city', label: 'Order 2 destination', type: 'text' }] });
+const draft = createForm({ initialValues: { city: '' } });
+let revision = $signal(0);
+let reply: (result: DataResponse<Order>) => void;
+let reject: (error: Error) => void;
+
+// Only the demo transport waits for a button. An app supplies its usual read function.
+function source() {
+  return createDataSource<Order>({
+    pageSize: 2,
+    transport: { read: () => new Promise<DataResponse<Order>>((resolve, refuse) => {
+      reply = resolve;
+      reject = refuse;
+    }) },
+  });
+}
+let orders = $signal(source());
+function restart() {
+  const prior = orders;
+  revision = 0;
+  draft.reset({ city: '' });
+  orders = source();
+  prior.dispose();
+}
+function respond() {
+  revision++;
+  reply({ data: [
+    { id: 1, city: revision % 2 ? 'Lyon' : 'Nice', dock: 'A4' },
+    { id: 2, city: revision % 2 ? 'Milan' : 'Turin', dock: 'B8' },
+  ], total: 2 });
+}
+function fail() { reject(new Error('Dispatch is offline')); }
+onDestroy(() => { orders.dispose(); draft.dispose(); });
 ```
 

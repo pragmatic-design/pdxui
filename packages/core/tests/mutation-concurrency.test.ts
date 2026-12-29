@@ -154,6 +154,27 @@ describe('mutation — optimistic values as overlays', () => {
         expect(cache.get('items')!.data).toEqual([0, 2]);
     });
 
+    it('applies each new write once, replaying only when a call actually rolls back', async () => {
+        const cache = createCache({ gcInterval: 0 });
+        cache.set('sum', 0);
+        const { sent, fn } = recorder();
+        let applications = 0;
+        const m = mutation({ fn, cache, concurrency: 'parallel', optimistic: {
+            key: 'sum',
+            update: (value: unknown, input: number) => { applications++; return Number(value) + input; },
+        } });
+        const pending = Array.from({ length: 100 }, (_, i) => m.execute(i + 1));
+        expect(cache.get('sum')!.data).toBe(5050);
+        expect(applications).toBe(100);
+        for (let i = 99; i > 0; i--) sent[i].resolve(i + 1);
+        await Promise.all(pending.slice(1));
+        expect(applications).toBe(100);
+        sent[0].reject(new Error('one'));
+        await expect(pending[0]).rejects.toThrow('one');
+        expect(applications).toBe(199);
+        expect(cache.get('sum')!.data).toBe(5049);
+    });
+
     it('control — a single failing call still restores the value it found', async () => {
         const cache = createCache({ gcInterval: 0 });
         cache.set('items', [0]);

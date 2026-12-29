@@ -9,9 +9,17 @@ import type { ResolvedRoute } from './types';
 
 export const isBrowser = typeof window !== 'undefined';
 
+export function parseQueryString(): Record<string, string> {
+    if (!isBrowser) return {};
+    const result: Record<string, string> = {};
+    new URLSearchParams(location.search).forEach((v, k) => { result[k] = v; });
+    return result;
+}
+
 export const _path = signal(isBrowser ? location.pathname : '/');
 export const _params = signal<Record<string, string>>({});
-export const _query = signal<Record<string, string>>({});
+// A generated page can mount its readers before the first loader has finished.
+export const _query = signal(parseQueryString());
 export const _search = signal(isBrowser ? location.search : '');
 export const _meta = signal<Record<string, unknown> | undefined>(undefined);
 export const _state = signal<Record<string, unknown> | undefined>(undefined);

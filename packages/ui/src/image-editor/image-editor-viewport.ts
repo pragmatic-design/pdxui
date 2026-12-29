@@ -6,6 +6,8 @@
 // shows it whole inside the stage, less a margin.
 
 import { onPinch, signal, type Dispose, type ReadonlySignal } from '@pdxui/core';
+import { zoomAt, type Point, type View } from '../drawing/geometry';
+import { fitScale as fitContent } from '../shared/fit-scale';
 import type { Size } from './image-editor-geometry';
 
 export type ImageEditorZoom = number | 'fit';
@@ -17,13 +19,7 @@ export const ZOOM_STEP = 1.25;
 /** Around the fitted image, in CSS pixels. */
 export const FIT_MARGIN = 16;
 
-export interface Point { x: number; y: number }
-
-export interface View {
-    x: number;
-    y: number;
-    scale: number;
-}
+export type { Point, View } from '../drawing/geometry';
 
 /** The most a zoom may be: MAX_ZOOM, or four times the fit for an image so small it is fitted above it. */
 export const zoomLimit = (content: Size, box: Size): number => Math.max(MAX_ZOOM, 4 * fitScale(content, box));
@@ -37,9 +33,7 @@ export function toZoom(value: unknown): ImageEditorZoom {
 
 /** The scale that shows `content` whole inside `box`, with the margin all round. */
 export function fitScale(content: Size, box: Size, margin = FIT_MARGIN): number {
-    const w = Math.max(1, box.width - 2 * margin);
-    const h = Math.max(1, box.height - 2 * margin);
-    return Math.max(MIN_ZOOM, Math.min(w / content.width, h / content.height));
+    return fitContent(content, box, margin, MIN_ZOOM);
 }
 
 export const scaleOf = (zoom: ImageEditorZoom, content: Size, box: Size): number =>
@@ -71,12 +65,10 @@ export function layoutView(content: Size, box: Size, scale: number, pan: Point):
  * from `from` to `to`: a zoom about the pointer.
  */
 export function panAbout(content: Size, box: Size, from: number, to: number, pan: Point, at: Point): Point {
-    const view = layoutView(content, box, from, pan);
-    const ux = (at.x - view.x) / from;
-    const uy = (at.y - view.y) / from;
+    const next = zoomAt(layoutView(content, box, from, pan), at, to);
     return {
-        x: at.x - ux * to - (box.width - content.width * to) / 2,
-        y: at.y - uy * to - (box.height - content.height * to) / 2,
+        x: next.x - (box.width - content.width * to) / 2,
+        y: next.y - (box.height - content.height * to) / 2,
     };
 }
 

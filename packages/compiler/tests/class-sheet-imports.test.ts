@@ -41,6 +41,12 @@ describe('the classes a template names import their sheets', () => {
         expect(classSheetUse('<div class="card"><p>hello</p></div>', '', SHEETS).entries).toEqual([]);
     });
 
+    it('a class name displayed as text does not ship a stylesheet', () => {
+        expect(classSheetUse('<p>See <code>pdx-table</code> and <span> pdx-input </span></p>', '', SHEETS).entries).toEqual([]);
+        expect(classSheetUse('<span>pdx-table</span><table class="pdx-table"></table>', '', SHEETS).entries).toEqual([TABLE]);
+        expect(classSheetUse(`@let kind = ok ? 'pdx-input' : ''; <input :class="kind">`, '', SHEETS).entries).toEqual([INPUTS]);
+    });
+
     it('a class two sheets name imports both', () => {
         expect(classSheetUse('<span class="pdx-badge">3</span>', '', SHEETS).entries).toEqual([FEEDBACK, BUTTONS]);
     });
@@ -147,6 +153,35 @@ describe('the compiled module imports them', () => {
 
     it('a template with a tier class and no tag gets the sheet\'s import', () => {
         expect(compiled('<table class="pdx-table"><tr><td>1</td></tr></table>')).toContain(`import "${TABLE}";`);
+    });
+
+    it.each([
+        ['accordion', 'accordion'], ['banner', 'banner'], ['chip', 'chip'], ['dialog', 'dialog'],
+        ['drawer', 'drawer'], ['kbd', 'kbd'], ['menu', 'menu'], ['pagination', 'pagination'],
+        ['stepper', 'pagination'], ['popover', 'popover'], ['progress', 'progress'],
+        ['segmented', 'segmented'], ['tab', 'tabs'], ['toast', 'toast'], ['toolbar', 'toolbar'],
+    ])('loads the native .pdx-%s family without a custom element', (name, sheet) => {
+        const code = compiled(`<div class="pdx-${name}"></div>`);
+        expect(code).toContain(`@pdxui/design/components/${sheet}.css`);
+        expect(code).not.toContain('@pdxui/ui/');
+    });
+
+    it('keeps variant selectors scoped to their owner', () => {
+        const code = compiled('<button class="pdx-button pdx-primary pdx-ghost"></button>');
+        expect(code).not.toContain('/chip.css');
+        expect(code).not.toContain('/toolbar.css');
+    });
+
+    it('a field warning on native markup brings its message style without styling unrelated inputs', () => {
+        const warning = '@pdxui/design/components/form-field.css';
+        expect(compiled('<span class="pdx-field-warning">Check spelling</span>')).toContain(warning);
+        expect(compiled('<div class="pdx-input-wrap"></div>')).not.toContain(warning);
+    });
+
+    it('an empty list can render shared empty-state parts without registering the host', () => {
+        const code = compiled('<div></div>', "const title = document.createElement('div'); title.className = 'pdx-empty-state-title';");
+        expect(code).toContain('@pdxui/design/components/empty-state.css');
+        expect(code).not.toContain('@pdxui/ui/empty-state');
     });
 
     it('a template with neither gets none', () => {

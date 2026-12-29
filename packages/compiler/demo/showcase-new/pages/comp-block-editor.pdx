@@ -1,0 +1,14 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Block Editor</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">Compose an article from paragraphs, quotes, lists, tasks and media. Save the blocks as a versioned document, or connect a shared model for larger publications.</p>
+    <app-demo-comp-block-editor-basic class="demo-section"></app-demo-comp-block-editor-basic>
+    <app-demo-comp-block-editor-media class="demo-section"></app-demo-comp-block-editor-media>
+    <app-demo-comp-block-editor-large class="demo-section"></app-demo-comp-block-editor-large>
+  </div>
+</template>
+
+<script>
+@page '/components/block-editor';
+@title 'Block Editor — PDX Components';
+</script>

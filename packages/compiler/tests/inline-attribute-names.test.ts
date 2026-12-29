@@ -38,8 +38,8 @@ describe('inlineBindings: bound names with - or :', () => {
         parses(code);
         // bindAttribute sets it, and removes it for null or false (#1207; bound-attribute.ts). Two
         // bindings of one block: in its group, the last argument (#1275).
-        expect(code).toMatch(/bindAttribute\(\w+, "aria-label", \(\)=>ctx\.label\(\)(?:, __g)?\)/);
-        expect(code).toMatch(/bindAttribute\(\w+, "data-id", \(\)=>ctx\.id\(\)(?:, __g)?\)/);
+        expect(code).toMatch(/bindAttribute\(\w+, "aria-label", ctx\.label(?:, __g)?\)/);
+        expect(code).toMatch(/bindAttribute\(\w+, "data-id", ctx\.id(?:, __g)?\)/);
         expect(code, 'the name was cut at the hyphen').not.toMatch(/\["aria"\]|\["data"\]|"-label"|"-id"/);
     });
 
@@ -47,7 +47,7 @@ describe('inlineBindings: bound names with - or :', () => {
         const code = inline('<svg><a :xlink:href="url"><text>t</text></a></svg>');
         parses(code);
         // core's bindUrl with no property: sanitised, then the attribute (#1346, bound-url.test.ts).
-        expect(code).toMatch(/bindUrl\(\w+, "xlink:href", null, \(\)=>ctx\.url\(\)\)/);
+        expect(code).toMatch(/bindUrl\(\w+, "xlink:href", null, ctx\.url\)/);
         expect(code, 'the name was cut at the colon').not.toMatch(/\["xlink"\]/);
     });
 
@@ -68,7 +68,7 @@ describe('inlineBindings: bound names with - or :', () => {
         const code = inline('<pdx-list :item-height="id"></pdx-list>');
         parses(code);
         // Assigned through core's bindComponentProp, which a component's props go through (#1346).
-        expect(code).toMatch(/bindComponentProp\(__el\d+, "itemHeight", \(\)=>ctx\.id\(\)\)/);
+        expect(code).toMatch(/bindComponentProp\(__el\d+, "itemHeight", ctx\.id\)/);
     });
 });
 
@@ -91,7 +91,7 @@ describe('inlineBindings: SVG is created in the SVG namespace', () => {
     it('a bound attribute on an SVG element is set as the attribute, and a static class too', () => {
         const code = inline('<svg><rect :width="id" class="bar"></rect></svg>');
         parses(code);
-        expect(code).toMatch(/bindAttribute\(\w+, "width", \(\)=>ctx\.id\(\)\)/);
+        expect(code).toMatch(/bindAttribute\(\w+, "width", ctx\.id\)/);
         expect(code, 'className is read-only on SVG').not.toMatch(/\.className = /);
         expect(code).toMatch(/setAttribute\("class", "bar"\)/);
     });
@@ -112,14 +112,14 @@ describe('the controls', () => {
     it(':disabled and :value still assign the property', () => {
         const code = inline('<input :disabled="id" :value="label" />');
         parses(code);
-        expect(code).toMatch(/bindNativeProperty\(\w+, "disabled", "disabled", \(\)=>ctx\.id\(\)(?:, __g)?\)/);
-        expect(code).toMatch(/bindNativeProperty\(\w+, "value", "value", \(\)=>ctx\.label\(\)(?:, __g)?\)/);
+        expect(code).toMatch(/bindNativeProperty\(\w+, "disabled", "disabled", ctx\.id(?:, __g)?\)/);
+        expect(code).toMatch(/bindNativeProperty\(\w+, "value", "value", ctx\.label(?:, __g)?\)/);
     });
 
     it('a camelCase DOM property keeps the property path, on HTML and on SVG: :textContent', () => {
         const code = inline('<p :textContent="label"></p><svg><text :textContent="label"></text></svg>');
         parses(code);
-        expect(code.match(/bindAttributeOrProperty\(\w+, "textContent", "textContent", \(\)=>ctx\.label\(\)(?:, __g)?\)/g)).toHaveLength(2);
+        expect(code.match(/bindAttributeOrProperty\(\w+, "textContent", "textContent", ctx\.label(?:, __g)?\)/g)).toHaveLength(2);
     });
 
     it('an HTML element is still created with createElement', () => {

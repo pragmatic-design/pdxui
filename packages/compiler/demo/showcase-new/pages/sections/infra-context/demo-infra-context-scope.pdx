@@ -1,0 +1,49 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">The nearest provider wins</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Both reports ask for the same billing account. Turn off the project override to charge both to the workspace.</p>
+    <pdx-switch label="Project override" ::checked="override" />
+    <div class="reports" :ref="workspace">
+      <div class="report">
+        <strong>Team report</strong>
+        <span class="pdx-txt-small pdx-ink-muted">Bill to</span>
+        <output :ref="team">{{ teamAccount }}</output>
+      </div>
+      <div class="report" :ref="project">
+        <strong>Project report</strong>
+        <span class="pdx-txt-small pdx-ink-muted">Bill to</span>
+        <output :ref="report">{{ projectAccount }}</output>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script>
+import { context, provide, inject } from '@pdxui/core';
+
+const account = context<string>('billing-account');
+let override = $signal(true);
+let workspace = $signal<HTMLElement | null>(null);
+let project = $signal<HTMLElement | null>(null);
+let team = $signal<HTMLElement | null>(null);
+let report = $signal<HTMLElement | null>(null);
+let teamAccount = $signal('');
+let projectAccount = $signal('');
+
+$effect(() => {
+  const outer = workspace, inner = project, first = team, second = report;
+  const local = override;
+  if (!outer || !inner || !first || !second) return;
+  const release = provide(account, 'Workspace', outer);
+  const reset = local ? provide(account, 'Project', inner) : undefined;
+  teamAccount = inject(account, first);
+  projectAccount = inject(account, second);
+  return () => { reset?.(); release(); };
+});
+</script>
+
+<style scoped>
+  .reports { display: flex; flex-wrap: wrap; gap: var(--pdx-space-sm); margin-block: var(--pdx-space-md); }
+  .report { display: grid; flex: 1 1 12rem; gap: var(--pdx-space-xs); padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); }
+  output { font-weight: 600; }
+</style>

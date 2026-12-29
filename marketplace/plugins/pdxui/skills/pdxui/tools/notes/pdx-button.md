@@ -1,3 +1,11 @@
+**Activation.** Bind `@click="save"` to the native click event. In plain TypeScript,
+choose `element.onclick = save` or `element.addEventListener('click', save)`. With a typed
+`:ref`, call `button?.click()` to activate the inner button once, including
+its action and any native form submit or reset. Use `button?.focus({ preventScroll: true })`
+for keyboard focus. A disabled or loading button ignores activation. Use
+`@pdx-action-error` to handle a rejected action. Binding a second handler
+that starts the same write would run it twice.
+
 **A button that runs a write: `:action`.** Give it a `mutation()` — or anything with `execute(arg?)`
 and `pending()` — and what it passes:
 

@@ -83,11 +83,14 @@ export function drawXAxis(
     // Axis line
     r.line(area.x, y, area.x + area.width, y, theme.gridColor, 1);
 
-    const stride = labelStride(r, ticks, fmt, font, area.width, rotation, theme.fontSize);
-    for (let i = 0; i < ticks.length; i += stride) {
-        const tick = ticks[i];
+    // Sampled categories can be one category closer than the average.
+    // Test the actual screen positions before drawing the next label.
+    const pitch = labelPitch(r, ticks, fmt, font, rotation, theme.fontSize);
+    let next = -Infinity;
+    for (const tick of ticks) {
         const x = scale.map(tick);
-        if (x < area.x - 1 || x > area.x + area.width + 1) continue;
+        if (x < next || x < area.x - 1 || x > area.x + area.width + 1) continue;
+        next = x + pitch;
 
         r.line(x, area.y, x, y, theme.gridColor, 0.5, [3, 3]);
 
@@ -184,21 +187,19 @@ export function drawYAxis(
 // ─── Label thinning ────────────────────────────────
 
 /**
- * Draw every n-th label, n being the smallest that keeps drawn labels apart. Unrotated, a label
+ * Leave enough room between the centres of consecutive labels. Unrotated, a label
  * needs its width plus a gap; rotated by θ, parallel one-line labels clear each other when their
  * anchors are lineHeight / sin θ apart. Drawn all, 90 dates in 800 px overlap into one band.
  * Under zoom the scale holds only the visible range, so this is recomputed over it.
  */
-function labelStride(
+function labelPitch(
     r: CanvasRenderer, ticks: unknown[], fmt: (v: unknown) => string, font: string,
-    width: number, rotation: number, fontSize: number,
+    rotation: number, fontSize: number,
 ): number {
     if (ticks.length <= 1) return 1;
-    const spacing = width / ticks.length;
-    const footprint = rotation > 0
+    return rotation > 0
         ? fontSize / Math.sin(rotation)
         : Math.max(MIN_LABEL_PITCH, ticks.reduce<number>((m, t) => Math.max(m, r.measureText(fmt(t), font)), 0) + 8);
-    return Math.max(1, Math.ceil(footprint / spacing));
 }
 
 // ─── Label rotation detection ──────────────────────

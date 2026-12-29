@@ -155,25 +155,23 @@ export function analyzeScript(script: string, _filename: string, options: { orig
     const effectLines: (number | null)[] = [];
     const watchLines: (number | null)[] = [];
     // Brace depth at the START of each line (string/comment-aware). Used to auto-export ONLY
-    // top-level (depth 0) const/let declarations — a `const` nested in an if/try/arrow block is
+    // top-level (depth 0) declarations — a function or variable nested in an if/try/arrow block is
     // block-scoped and would throw ReferenceError if put in the auto-return. Multi-line
     // constructs (functions, runes) are balanced, so the global running depth stays consistent
     // even though the loop skips their inner lines.
+    // Mask the whole script once. A string or comment can start on an earlier line.
+    const codeLines = maskNonCode(normalized).split('\n');
     const setupDepthAt: number[] = [];
     {
         let d = 0;
-        for (const l of lines) {
+        for (const l of codeLines) {
             setupDepthAt.push(d);
             for (let j = 0; j < l.length; j++) {
-                const skip = skipNonCode(l, j);
-                if (skip !== null) { j = skip - 1; continue; }
                 if (l[j] === '{') d++;
                 else if (l[j] === '}') d--;
             }
         }
     }
-    // Code-only view (strings/comments blanked): a `@` inside a comment or string is not a declaration.
-    const codeLines = maskNonCode(normalized).split('\n');
     const props: PropInfo[] = [];
     const events: EventInfo[] = [];
     const slots: SlotInfo[] = [];
@@ -250,6 +248,13 @@ export function analyzeScript(script: string, _filename: string, options: { orig
         if (readOntoAnother.has(i)) continue;
         const line = lines[i];
         const trimmed = line.trim();
+
+        // Literal examples may contain imports, runes and whole declarations.
+        // Preserve the line for execution but never parse it as a new statement.
+        if (trimmed && codeLines[i][line.length - line.trimStart().length] === ' ') {
+            pushBody(line, i);
+            continue;
+        }
 
         // i18n helpers: detect $t()/$n()/$d()/$r() on ALL lines (before continue statements)
         if (trimmed.includes('$t(')) usedFeatures.add('$t');
@@ -388,7 +393,11 @@ export function analyzeScript(script: string, _filename: string, options: { orig
                     hint: `The options are ${ACTION_OPTIONS.join(', ')}; \`concurrency\` is ${ACTION_CONCURRENCY.map((c) => `'${c}'`).join(' | ')}.`,
                 });
             }
-            actions.push({ name: action.decl.name, inputType: action.decl.inputType, ...actionAgentOptions(action.decl.options) });
+            actions.push({
+                name: action.decl.name, inputType: action.decl.inputType,
+                requiredInput: /^[\w$]+\s*:/.test(action.decl.params) && !action.decl.inputType?.includes('='),
+                ...actionAgentOptions(action.decl.options),
+            });
             pushBody(`    ${compileAction(action.decl)}`, actionAt);
             // A development build registers the action with the devtools, with its parameter's schema,
             // for `__PDX_DEVTOOLS__.actions()` and `run()` (#298). A production build emits nothing more.
@@ -1303,7 +1312,7 @@ export function analyzeScript(script: string, _filename: string, options: { orig
                 for (const d of read.declarators) {
                     const name = d.name!;
                     if (d.kind === 'signal') {
-                        signals.push({ name, initialExpr: d.arg, type: d.type, origin: originOf(i) ?? undefined });
+                        signals.push({ name, initialExpr: d.arg, type: d.type, origin: originOf(i) ?? undefined, bodyLine: bodyLineOrigins.length });
                         if (!name.startsWith('_')) exports.push({ name, kind: 'signal' });
                         usedFeatures.add('signal');
                     } else if (d.kind === 'derived') {
@@ -1313,7 +1322,7 @@ export function analyzeScript(script: string, _filename: string, options: { orig
                         if (!name.startsWith('_')) exports.push({ name, kind: 'derived' });
                         usedFeatures.add('computed');
                     } else if (d.kind === 'store') {
-                        stores.push({ name, initialExpr: d.arg, keyword: runeDeclStart[1] as 'let' | 'const' | 'var', origin: originOf(i) ?? undefined });
+                        stores.push({ name, initialExpr: d.arg, keyword: runeDeclStart[1] as 'let' | 'const' | 'var', origin: originOf(i) ?? undefined, bodyLine: bodyLineOrigins.length });
                         if (!name.startsWith('_')) exports.push({ name, kind: 'const' });
                         usedFeatures.add('store');
                     } else {
@@ -1389,7 +1398,8 @@ export function analyzeScript(script: string, _filename: string, options: { orig
         }
 
         // ─── onMount(() => { ... }) ───
-        if (trimmed.startsWith('onMount(')) {
+        // A hook inside a branch must keep access to the block's locals.
+        if (trimmed.startsWith('onMount(') && setupDepthAt[i] === 0) {
             const body = extractCallBody(lines, i, 'onMount');
             onMountBodies.push(body.content);
             mountOrigins.push(callOrigins(i, body.content));
@@ -1398,7 +1408,7 @@ export function analyzeScript(script: string, _filename: string, options: { orig
         }
 
         // ─── onDestroy(() => { ... }) ───
-        if (trimmed.startsWith('onDestroy(')) {
+        if (trimmed.startsWith('onDestroy(') && setupDepthAt[i] === 0) {
             const body = extractCallBody(lines, i, 'onDestroy');
             onDestroyBodies.push(body.content);
             destroyOrigins.push(callOrigins(i, body.content));
@@ -1410,7 +1420,7 @@ export function analyzeScript(script: string, _filename: string, options: { orig
         const funcMatch = trimmed.match(/^(?:async\s+)?function\s+(\w+)\s*\(/);
         if (funcMatch) {
             const name = funcMatch[1];
-            if (!name.startsWith('_')) exports.push({ name, kind: 'function' });
+            if (!name.startsWith('_') && setupDepthAt[i] === 0) exports.push({ name, kind: 'function' });
             // Collect entire function body
             const funcBody = extractBlock(lines, i);
             pushBody(funcBody.content, i, true);
@@ -1489,6 +1499,10 @@ export function analyzeScript(script: string, _filename: string, options: { orig
         const arg = patterns.length === 1 ? JSON.stringify(patterns[0]) : JSON.stringify(patterns);
         bodyLines.unshift(`    const ${route.loaderName} = loaderSource(${arg});`);
         bodyLineOrigins.unshift(null);
+        // Body positions were recorded before the loader source moved to line one.
+        for (const group of [signals, stores, deriveds]) {
+            for (const d of group) if (d.bodyLine !== undefined) d.bodyLine++;
+        }
         // Named after its own function, the name is exported already — and now reads the source.
         if (!route.loaderName.startsWith('_') && !exports.some((e) => e.name === route.loaderName)) {
             exports.push({ name: route.loaderName, kind: 'const' });
@@ -1548,7 +1562,7 @@ export function analyzeScript(script: string, _filename: string, options: { orig
     // `const` line is swallowed too.
     detectCoreApis(maskNonCode([...bodyLines, ...effects, ...onMountBodies, ...onDestroyBodies].join('\n')), usedFeatures);
 
-    dropLocallyDeclared(usedFeatures, lines, setupDepthAt);
+    dropLocallyDeclared(usedFeatures, codeLines, setupDepthAt);
 
     // A prefetch policy the router does not have: it normalised it to `hover`, in silence.
     if (route.prefetch !== undefined && !PREFETCH_POLICIES.includes(route.prefetch)) {
@@ -1581,7 +1595,6 @@ export function analyzeScript(script: string, _filename: string, options: { orig
 
     // `{ form: () => expr }` (#751): after the script, which the expression may read.
     for (const call of formValueCalls) pushBody(call.text, call.line);
-    placeDerivedsOnBody(bodyLines.join('\n'), deriveds);
 
     const analysis: ScriptAnalysis = {
         props,
@@ -1618,7 +1631,7 @@ export function analyzeScript(script: string, _filename: string, options: { orig
         emits,
         lifecycle: { onMount: onMountBodies, onDestroy: onDestroyBodies },
         exports,
-        ...bodyWithOrigins(bodyLines.join('\n'), originBase === undefined ? undefined : bodyLineOrigins),
+        ...bodyWithOrigins(bodyLines.join('\n'), [signals, stores, deriveds], originBase === undefined ? undefined : bodyLineOrigins),
         ...(originBase === undefined ? {} : { origins: { effects: effectOrigins, watches: watchOrigins, onMount: mountOrigins, onDestroy: destroyOrigins } }),
         ...(options.lineBase === undefined ? {} : { runeLines: { effects: effectLines, watches: watchLines } }),
         userImports,
@@ -1903,34 +1916,32 @@ function processRawBlocks(body: string, origins?: (number | null)[]): { text: st
  * The body as the code generator reads it — trimmed, its @raw blocks marked — and, when the caller
  * asked for them, one origin per line of it.
  */
-function bodyWithOrigins(joined: string, origins?: (number | null)[]): { body: string; bodyOrigins?: (number | null)[] } {
-    const trimmed = joined.trim();
-    let lineOrigins = origins;
-    if (lineOrigins) {
-        // `trim` drops the blank lines before the first one and after the last one.
-        const dropped = joined.slice(0, joined.length - joined.trimStart().length).split('\n').length - 1;
-        lineOrigins = lineOrigins.slice(dropped, dropped + trimmed.split('\n').length);
-    }
-    const raw = processRawBlocks(trimmed, lineOrigins);
-    return { body: raw.text, ...(lineOrigins ? { bodyOrigins: raw.origins } : {}) };
-}
-
-/**
- * Each derived's `bodyLine`, recorded as a line of the joined body, made a line of the body
- * `bodyWithOrigins` returns: the first line that came from the joined body's line it was written
- * before, through the same trim and @raw rewrite (#1596).
- */
-function placeDerivedsOnBody(joined: string, deriveds: DerivedDecl[]): void {
-    if (deriveds.length === 0) return;
+function bodyWithOrigins(joined: string, groups: { bodyLine?: number }[][], origins?: (number | null)[]): {
+    body: string; bodyOrigins?: (number | null)[];
+} {
     const trimmed = joined.trim();
     const dropped = joined.slice(0, joined.length - joined.trimStart().length).split('\n').length - 1;
-    const joinedLine = trimmed.split('\n').map((_l, k) => k + dropped);
-    const from = processRawBlocks(trimmed, joinedLine).origins!;
-    for (const d of deriveds) {
-        if (d.bodyLine === undefined) continue;
-        const k = from.findIndex((line) => line !== null && line >= d.bodyLine!);
-        d.bodyLine = k === -1 ? from.length : k;
+    const count = trimmed.split('\n').length;
+    // @raw can consume lines. Map the source map and declaration positions
+    // through the same rewrite. The normal case only needs the trim offset.
+    const raw = trimmed.includes('@raw')
+        ? processRawBlocks(trimmed, Array.from({ length: count }, (_, i) => dropped + i))
+        : undefined;
+    const lines = raw?.origins;
+    for (const group of groups) {
+        // Each group is already in source order. Never rescan the body for each rune.
+        let i = 0;
+        for (const d of group) {
+            if (d.bodyLine === undefined) continue;
+            if (lines) {
+                while (i < lines.length && (lines[i] ?? -1) < d.bodyLine) i++;
+                d.bodyLine = i;
+            } else d.bodyLine = Math.max(0, Math.min(count, d.bodyLine - dropped));
+        }
     }
+    const body = raw?.text ?? trimmed;
+    if (!origins) return { body };
+    return { body, bodyOrigins: lines ? lines.map(n => n === null ? null : origins[n]) : origins.slice(dropped, dropped + count) };
 }
 
 /**

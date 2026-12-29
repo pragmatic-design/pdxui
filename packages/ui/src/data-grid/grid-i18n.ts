@@ -7,6 +7,11 @@ import '../shared/filter-strings';
 
 // Register English defaults
 registerComponentStrings('data-grid', {
+    'width.menu': 'Column widths',
+    'width.one': 'Reset this column',
+    'width.pair': 'Reset these two columns',
+    'width.all': 'Reset all column widths',
+    'width.hint': 'Drag to resize. Double-click to reset. Right-click for width options.',
     'filter.forColumn': 'Filter {column}',
     'filter.remove': 'Remove filter {column}',
     'sort.remove': 'Remove sort {column}',
@@ -39,7 +44,6 @@ registerComponentStrings('data-grid', {
     // A group row's toggle button.
     'group.toggle': '{column}: {value}, {count} rows',
     'group.toggleOne': '{column}: {value}, {count} row',
-    'filter.blanks': '(Blanks)',
     'filter.apply': 'Apply',
     'filter.clear': 'Clear',
     // The toolbar's clear-all button, whose content is only a ✕.
@@ -47,12 +51,8 @@ registerComponentStrings('data-grid', {
     'filter.addFilter': '+ Add Filter',
     // The inline filter's operator button and its menu, and the Add Filter menu.
     'filter.operatorFor': '{column} filter: {operator}',
-    'filter.operatorMenu': '{column} filter operator',
     'filter.addFilterMenu': 'Add a filter on',
     'filter.title': 'Filter: {field}',
-    'filter.all': 'All',
-    'filter.yes': 'Yes',
-    'filter.no': 'No',
     'filter.placeholder': 'Filter...',
     'filter.valuePlaceholder': 'Value...',
     'filter.minPlaceholder': 'Min...',
@@ -63,10 +63,11 @@ registerComponentStrings('data-grid', {
     'toolbar.reload': 'Reload',
     'toolbar.columns': 'Columns',
     'toolbar.export': 'Export',
-    // The export menu and its two formats.
+    // The export menu and its formats.
     'toolbar.exportMenu': 'Export as',
     'toolbar.exportCsv': 'CSV (.csv)',
     'toolbar.exportXlsx': 'Excel (.xlsx)',
+    'toolbar.exportPdf': 'PDF',
     // The quick search field's name and placeholder.
     'toolbar.search': 'Search',
     // The toolbar's name.
@@ -75,9 +76,6 @@ registerComponentStrings('data-grid', {
     'toolbar.filter': 'Filter',
     'groupBar.dropHere': 'Drag columns here to group',
     'empty.title': 'No data',
-    // A load that failed (#1916): what the error state says, and its button, which loads again.
-    'error.title': 'The data could not be loaded.',
-    'error.retry': 'Retry',
     'pagination.rows': '{count} rows',
     'pagination.row': '{count} row',
     'sort.asc': 'Ascending',

@@ -46,7 +46,7 @@
 // The showcase's theme, density and colour scheme: the topbar's dropdowns and mode button
 // on a desktop, the settings drawer on a phone — two views of one state, which is why the drawer's
 // chips are rendered from it rather than built once and left behind when the dropdown changes it.
-import { setTheme as applyThemeName } from '@pdxui/core';
+import { setTheme as applyThemeName, setScheme as applySchemeName } from '@pdxui/core';
 
 const themeItems = [
   { key: 'neutral', label: 'Neutral' }, { key: 'material', label: 'Material' },
@@ -73,10 +73,10 @@ const themeLabel = $derived(themeItems.find(t => t.key === theme)?.label || them
 const densityLabel = $derived(densityItems.find(d => d.key === density)?.label || density);
 const modeIcon = $derived(dark ? 'sun' : 'moon');
 
-// The attribute alone: a theme's behaviours (filled inputs, pill tabs, elevated cards) are its own
-// tokens, which the design CSS reads through style queries (#156).
+// Apply the theme without persisting it. The shared helper also synchronises
+// behaviour attributes where style queries are unavailable (#156).
 function _applyTheme(key) {
-    document.documentElement.setAttribute('pdx-theme', key);
+    applyThemeName(key, { persist: false });
 }
 
 // The attribute alone: its rules are in the design system's `pdx.preferences` layer, after the
@@ -85,8 +85,8 @@ function _applyDensity(key) {
     document.documentElement.setAttribute('pdx-density', key);
 }
 
-function _applyScheme(isDark) {
-    document.documentElement.setAttribute('pdx-scheme', isDark ? 'dark' : 'light');
+function _applyScheme(isDark, persist = false) {
+    applySchemeName(isDark ? 'dark' : 'light', { persist });
     if (isDark) document.documentElement.setAttribute('pdx-dark', '');
     else document.documentElement.removeAttribute('pdx-dark');
 }
@@ -104,8 +104,7 @@ function setDensity(key) {
 
 function setDark(isDark) {
     dark = isDark;
-    _applyScheme(isDark);
-    localStorage.setItem('pdx-scheme', isDark ? 'dark' : 'light');
+    _applyScheme(isDark, true);
 }
 
 function onThemeSelect(e) { setTheme(e.detail.key); }

@@ -9,12 +9,16 @@ Loading and writing data, and getting state from one component to another. The c
 show data (grid, list, select, chart) are in `pdxui-data` and `pdxui-inputs`; the `DataSource` they
 read is `pdx-data-source`'s page in `pdxui-data`, which lists every component that takes one.
 
+For a task shared across controls, start with the [service guide](references/composables.md#shared-services).
+It covers ownership, cleanup and the choice between a component and a service.
+
 ## Decide
 
 | You want… | Use | Read |
 | --- | --- | --- |
 | data from a URL, in a page | `@fetch name: 'GET /url' as Type` → `name.state()` (`'idle' \| 'pending' \| 'success' \| 'error'`), `name.pending()`, `name.stale()`, `name.error()`, `name.data()` — signals, read with a call | [data](references/data.md) |
 | it to re-run when state changes | put the signal in the URL: `` `GET /users/${id}` `` | [data](references/data.md) § Reactive params |
+| a streamed reply with Stop, Retry and command review | `createAssistant(assistantStream(url))` | [composables](references/composables.md) § Streamed answers |
 | no duplicate requests | `staleTime` + `tags` | [data](references/data.md) § Cache |
 | lists to refresh after a write | `mutation({ fn, invalidate: [...] })` | [data](references/data.md) § Mutations |
 | a button that sends the write, once | `<pdx-button :action="save" :action-arg="dto">` — busy and click-proof while pending | [data](references/data.md) § Mutations |

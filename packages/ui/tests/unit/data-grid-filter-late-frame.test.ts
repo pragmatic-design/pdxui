@@ -68,3 +68,32 @@ describe('an inline filter rebuilt while a frame is late', () => {
         });
     }
 });
+
+it('debounces the typed filter independently for each grid', async () => {
+    const first = await mountGrid();
+    const second = await mountGrid();
+    const left = await filterInput(first, 0);
+    const right = await filterInput(second, 0);
+    type(left, 'Ada');
+    type(right, 'Grace');
+    const names = (el: Element) => Array.from(el.querySelectorAll('.pdx-dg-body [data-field="name"]'), cell => cell.textContent);
+    await vi.waitFor(() => {
+        expect(names(second)).toEqual(['Grace']);
+        expect(names(first)).toEqual(['Ada']);
+    });
+});
+
+it('clearing filters cancels a pending input and clears the displayed value', async () => {
+    const grid = await mountGrid();
+    const input = await filterInput(grid, 0);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+        type(input, 'Ada');
+        (grid.clearAllFilters as () => void)();
+        await vi.runOnlyPendingTimersAsync();
+    } finally {
+        vi.useRealTimers();
+    }
+    expect((await filterInput(grid, 0)).value).toBe('');
+    expect(grid.querySelectorAll('.pdx-dg-body [role=row]')).toHaveLength(2);
+});

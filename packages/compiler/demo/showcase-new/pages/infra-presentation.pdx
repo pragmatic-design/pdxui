@@ -1,0 +1,28 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Themes and local formats</h1>
+    <p class="pdx-txt-body intro" data-service-problem>An operator in London needs to check what a customer in Rome or Cairo will see. Changing the language of the entire application would also switch the operator’s tools.</p>
+    <p class="pdx-txt-small pdx-ink-muted" data-service-choice>Use <code>$n</code> and <code>$d</code> for the current application language. Give <code>createFormatter</code> a locale for a document preview. Scope <code>lang</code>, <code>dir</code>, <code>pdx-theme</code> and <code>pdx-scheme</code> to the preview so the surrounding page keeps its settings.</p>
+    <details class="pdx-txt-small" data-service-guide>
+      <summary>API and lifecycle</summary>
+      <div data-service-api="setTheme">
+        <p>Change the application theme and colour scheme or scope a preview to a single invoice. Disable persistence for temporary choices and restore the previous settings when the preview ends.</p>
+        <code>setTheme(name: string, options?: &#123; persist?: boolean &#125;): void</code><br />
+        <code>setScheme(scheme: 'light' | 'dark' | 'system', options?: &#123; persist?: boolean &#125;): void</code><br />
+        <code>const currentTheme: ReadonlySignal&lt;string&gt;</code>
+      </div>
+      <div data-service-api="createFormatter">
+        <p>Format one price, then share a locale across an entire invoice. Validate currency and date inputs before display. Keep the formatter scoped to the document language.</p>
+        <code>createFormatter(language: string | (() =&gt; string)): LocaleFormatter</code>
+      </div>
+    </details>
+    <app-demo-infra-presentation-price class="demo-section"></app-demo-infra-presentation-price>
+    <app-demo-infra-presentation-payment class="demo-section"></app-demo-infra-presentation-payment>
+    <app-demo-infra-presentation-invoice class="demo-section"></app-demo-infra-presentation-invoice>
+  </div>
+</template>
+
+<script>
+@page '/infra/presentation';
+@title 'Themes and local formats';
+</script>

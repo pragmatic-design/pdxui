@@ -27,6 +27,8 @@ export interface KeyboardWalkContext {
     toggle(ref: MarkRef): boolean;
     /** Enter on a point: a click on it. */
     pointClicked(hit: PointHit): void;
+    focus(hit: PointHit | null): void;
+    context(hit: PointHit, x: number, y: number): boolean;
     /** Say a text in the chart's live region. */
     announce(text: string): void;
 }
@@ -68,6 +70,7 @@ export function keyboardWalk(ctx: KeyboardWalkContext): KeyboardWalk {
     }
 
     function clearFocus(): void {
+        if (focusIndex >= 0) ctx.focus(null);
         focusIndex = -1;
         focusSeries = 0;
         ctx.engine()?.focusPoint?.(null);
@@ -81,7 +84,11 @@ export function keyboardWalk(ctx: KeyboardWalkContext): KeyboardWalk {
         const step = keyStep(e.key, focusIndex, focusSeries, stops.rows.length - 1, names.length);
         if (!step) {
             if (e.key === 'Escape' && focusIndex >= 0) { e.preventDefault(); clearFocus(); }
-            else if (e.key === 'Enter' && focusIndex >= 0) {
+            else if ((e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) && focusIndex >= 0) {
+                const hit = ctx.engine()?.pointInfo?.(names[focusSeries] ?? '', stops.indices[focusIndex]);
+                const box = ctx.host.getBoundingClientRect();
+                if (hit && !ctx.context(hit, box.left + box.width / 2, box.top + box.height / 2)) e.preventDefault();
+            } else if (e.key === 'Enter' && focusIndex >= 0) {
                 e.preventDefault();
                 const hit = ctx.engine()?.pointInfo?.(names[focusSeries] ?? '', stops.indices[focusIndex]);
                 if (hit) { ctx.pointClicked(hit); announceFocus(names); }
@@ -93,9 +100,12 @@ export function keyboardWalk(ctx: KeyboardWalkContext): KeyboardWalk {
             return;
         }
         e.preventDefault();
-        focusIndex = step.index;
+        const next = ctx.config().type === 'heatmap' ? ctx.engine()?.heatStep(focusIndex, e.key) : step.index;
+        if (next === undefined || next < 0) return;
+        focusIndex = next;
         focusSeries = Math.min(step.series, names.length - 1);
         ctx.engine()?.focusPoint?.(focusIndex);
+        ctx.focus(ctx.engine()?.pointInfo?.(names[focusSeries] ?? '', stops.indices[focusIndex]) ?? null);
         announceFocus(names);
     }
 

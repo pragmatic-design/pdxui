@@ -101,6 +101,8 @@ import '@pdxui/design/surfaces/slider.css';
 @prop marks: string = '';
 /** Show value label on thumb while dragging */
 @prop showLabel: boolean = false;
+/** Format each thumb's label and accessible value, keeping the numeric model unchanged. */
+@prop valueText: ((value: number) => string) | null = null;
 /** Always show label (not just on drag) */
 @prop labelAlways: boolean = false;
 @prop name: string = '';
@@ -133,10 +135,20 @@ function clamp(v: number): number {
   return Math.max(min as number, Math.min(max as number, v));
 }
 
+// Round the model itself, so the form value, ARIA and the next keyboard step agree.
+// Count the offset as well as the increment (including scientific notation).
+function places(n: number): number {
+  const [digits, power] = String(n).split('e');
+  return Math.max(0, (digits.split('.')[1]?.length ?? 0) - Number(power ?? 0));
+}
+const precision = $derived(Math.max(places(min), places(step)));
+function decimal(v: number, digits: number): number {
+  return digits && digits <= 100 ? Number(v.toFixed(digits)) : v;
+}
 function snapToStep(v: number): number {
   const mn = min as number;
   const s = step as number;
-  return mn + Math.round((v - mn) / s) * s;
+  return decimal(mn + Math.round((v - mn) / s) * s, precision);
 }
 
 function percent(v: number): number {
@@ -182,7 +194,7 @@ function setSingleValue(v: number) {
 function setRangeMin(v: number) {
   const gap = minGap as number;
   v = clamp(snapToStep(v));
-  if (v > rangeMax - gap) v = rangeMax - gap;
+  if (v > rangeMax - gap) v = decimal(rangeMax - gap, Math.max(precision, places(gap), places(rangeMax)));
   rangeMin = v;
   emitChange();
   updateDOM();
@@ -191,13 +203,27 @@ function setRangeMin(v: number) {
 function setRangeMax(v: number) {
   const gap = minGap as number;
   v = clamp(snapToStep(v));
-  if (v < rangeMin + gap) v = rangeMin + gap;
+  if (v < rangeMin + gap) v = decimal(rangeMin + gap, Math.max(precision, places(gap), places(rangeMin)));
   rangeMax = v;
   emitChange();
   updateDOM();
 }
 
-function updateDOM() {
+function showValue(thumb: HTMLElement | null, n: number, position: number, format: typeof valueText) {
+  if (!thumb) return;
+  const text = format ? format(n) : String(n);
+  thumb.setAttribute('aria-valuenow', String(n));
+  if (format) thumb.setAttribute('aria-valuetext', text);
+  else thumb.removeAttribute('aria-valuetext');
+  const labelEl = thumb.querySelector('.pdx-slider-label');
+  if (labelEl) {
+    labelEl.textContent = text;
+    // The same fraction of the label and track meet at the thumb, even on resize.
+    labelEl.style.setProperty('--_slider-anchor', -position + '%');
+  }
+}
+
+function updateDOM(format = valueText) {
   const fillEl = el.querySelector('.pdx-slider-fill') as HTMLElement;
   const isVert = (orientation as string) === 'vertical';
 
@@ -208,30 +234,26 @@ function updateDOM() {
     const pMax = percent(rangeMax);
     if (isVert) {
       if (fillEl) { fillEl.style.bottom = pMin + '%'; fillEl.style.height = (pMax - pMin) + '%'; fillEl.style.left = ''; fillEl.style.width = ''; }
-      if (thumbMin) { thumbMin.style.bottom = pMin + '%'; thumbMin.style.left = ''; thumbMin.setAttribute('aria-valuenow', String(rangeMin)); }
-      if (thumbMax) { thumbMax.style.bottom = pMax + '%'; thumbMax.style.left = ''; thumbMax.setAttribute('aria-valuenow', String(rangeMax)); }
+      if (thumbMin) { thumbMin.style.bottom = pMin + '%'; thumbMin.style.left = ''; }
+      if (thumbMax) { thumbMax.style.bottom = pMax + '%'; thumbMax.style.left = ''; }
     } else {
       if (fillEl) { fillEl.style.left = pMin + '%'; fillEl.style.width = (pMax - pMin) + '%'; fillEl.style.bottom = ''; fillEl.style.height = ''; }
-      if (thumbMin) { thumbMin.style.left = pMin + '%'; thumbMin.style.bottom = ''; thumbMin.setAttribute('aria-valuenow', String(rangeMin)); }
-      if (thumbMax) { thumbMax.style.left = pMax + '%'; thumbMax.style.bottom = ''; thumbMax.setAttribute('aria-valuenow', String(rangeMax)); }
+      if (thumbMin) { thumbMin.style.left = pMin + '%'; thumbMin.style.bottom = ''; }
+      if (thumbMax) { thumbMax.style.left = pMax + '%'; thumbMax.style.bottom = ''; }
     }
-    // Labels
-    const lMin = thumbMin?.querySelector('.pdx-slider-label') as HTMLElement;
-    const lMax = thumbMax?.querySelector('.pdx-slider-label') as HTMLElement;
-    if (lMin) lMin.textContent = String(rangeMin);
-    if (lMax) lMax.textContent = String(rangeMax);
+    showValue(thumbMin, rangeMin, pMin, format);
+    showValue(thumbMax, rangeMax, pMax, format);
   } else {
     const thumbEl = el.querySelector('.pdx-slider-thumb') as HTMLElement;
     const p = percent(single);
     if (isVert) {
       if (fillEl) { fillEl.style.height = p + '%'; fillEl.style.width = ''; }
-      if (thumbEl) { thumbEl.style.bottom = p + '%'; thumbEl.style.left = ''; thumbEl.setAttribute('aria-valuenow', String(single)); }
+      if (thumbEl) { thumbEl.style.bottom = p + '%'; thumbEl.style.left = ''; }
     } else {
       if (fillEl) { fillEl.style.width = p + '%'; fillEl.style.height = ''; }
-      if (thumbEl) { thumbEl.style.left = p + '%'; thumbEl.style.bottom = ''; thumbEl.setAttribute('aria-valuenow', String(single)); }
+      if (thumbEl) { thumbEl.style.left = p + '%'; thumbEl.style.bottom = ''; }
     }
-    const labelEl = thumbEl?.querySelector('.pdx-slider-label') as HTMLElement;
-    if (labelEl) labelEl.textContent = String(single);
+    showValue(thumbEl, single, p, format);
   }
 }
 
@@ -355,15 +377,16 @@ $effect(() => {
   if (isRange) {
     // Parse "min,max" from prop value (string or number)
     const raw = String(propVal || el.getAttribute('value') || '0,100');
-    const parts = raw.split(',').map(Number);
+    const parts = raw.split(',').map(part => part.trim() === '' ? NaN : Number(part));
     rangeMin = clamp(snapToStep(parts[0] || 0));
-    rangeMax = clamp(snapToStep(parts[1] || 100));
+    rangeMax = clamp(snapToStep(Number.isFinite(parts[1]) ? parts[1] : max));
   } else {
     single = clamp(snapToStep(propVal));
   }
   syncFormVal();
 
-  const frame = requestAnimationFrame(updateDOM);
+  const format = valueText;
+  const frame = requestAnimationFrame(() => updateDOM(format));
   return () => cancelAnimationFrame(frame);
 });
 

@@ -39,31 +39,17 @@
         <div data-tab-panel="billing"><p class="pdx-txt-small pdx-ink-muted">Plan, invoices and payment method.</p></div>
       </pdx-tabs>
 
-      <div class="square">
-        <pdx-tabs value="list" variant="segmented" label="View">
-          <div class="pdx-tabs" role="tablist">
-            <button class="pdx-tab" data-tab="list">List</button>
-            <button class="pdx-tab" data-tab="board">Board</button>
-            <button class="pdx-tab" data-tab="calendar">Calendar</button>
-          </div>
-          <div data-tab-panel="list"><p class="pdx-txt-small pdx-ink-muted">--pdx-tab-radius: 0 on a container.</p></div>
-          <div data-tab-panel="board"><p class="pdx-txt-small pdx-ink-muted">The board view.</p></div>
-          <div data-tab-panel="calendar"><p class="pdx-txt-small pdx-ink-muted">The calendar view.</p></div>
-        </pdx-tabs>
-      </div>
     </div>
 
     <details class="source-block">
       <summary>Source</summary>
       <pre class="pdx-txt-mono"><code>&lt;pdx-tabs value="week" variant="segmented" label="Range"&gt; … &lt;/pdx-tabs&gt;
 &lt;pdx-tabs value="team" variant="segmented" full label="Plan"&gt; … &lt;/pdx-tabs&gt;
-&lt;pdx-tabs variant="segmented" orientation="vertical" label="Settings"&gt; … &lt;/pdx-tabs&gt;
-&lt;div style="--pdx-tab-radius: 0"&gt;&lt;pdx-tabs variant="segmented"&gt; … &lt;/pdx-tabs&gt;&lt;/div&gt;</code></pre>
+&lt;pdx-tabs variant="segmented" orientation="vertical" label="Settings"&gt; … &lt;/pdx-tabs&gt;</code></pre>
     </details>
   </section>
 </template>
 
 <style scoped>
   .narrow { max-width: 22rem; }
-  .square { --pdx-tab-radius: 0; }
 </style>

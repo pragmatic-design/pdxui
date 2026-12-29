@@ -5,6 +5,7 @@ import { bulletRows, bulletLayout, bulletBand, bulletAt, bulletOf } from '../../
 import { chartDataTable, bulletSentence, navigableSeries } from '../../src/chart/core/describe';
 import { SELECTABLE_TYPES } from '../../src/chart/core/selection';
 import type { ChartConfig } from '../../src/chart/core/config';
+import * as special from '../../src/chart/core/special-plots';
 import { pointAt, markHover, focusTarget, type ChartGeometry } from '../../src/chart/core/interaction';
 import { buildSeries } from '../../src/chart/core/build-series';
 import { chartNumbers } from '../../src/chart/core/numbers';
@@ -114,7 +115,7 @@ describe('the bullet, said', () => {
 
 describe('the bullet under the pointer and the keyboard', () => {
     const config: ChartConfig = {
-        type: 'bullet', data: DATA, xField: 'kpi', yField: ['value'],
+        special, type: 'bullet', data: DATA, xField: 'kpi', yField: ['value'],
         bullet: { targetField: 'goal', rangesField: 'bands' },
     };
     const theme = { palette: ['#123456'], textColor: '#000', mutedColor: '#666', gridColor: '#ccc', bgColor: '#fff', fontFamily: 'x', fontSize: 12 };

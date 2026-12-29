@@ -1,0 +1,103 @@
+/* Shared by the optional attachment pane in File Manager and File Upload. */
+pdx-file-preview,
+.pdx-file-manager-preview {
+    display: grid;
+    box-sizing: border-box;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    gap: var(--pdx-space-2xs) var(--pdx-space-md);
+    min-width: 0;
+    padding: var(--pdx-space-sm) var(--pdx-space-md);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-md);
+    background: var(--pdx-color-surface);
+}
+
+pdx-file-preview > pdx-pdf-viewer {
+    grid-column: 1 / -1;
+    inline-size: 100%;
+    min-inline-size: 0;
+}
+
+.pdx-file-manager-preview-content {
+    grid-column: 1 / -1;
+    max-inline-size: 100%;
+    max-block-size: 14rem;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.pdx-file-manager-preview-image,
+.pdx-file-manager-preview-icon {
+    grid-row: span 4;
+}
+
+.pdx-file-manager-preview-image {
+    /* A box of its own: an SVG with no width of its own would take none in an `auto` column. */
+    display: block;
+    width: 6rem;
+    height: 4.5rem;
+    object-fit: contain;
+    border-radius: var(--pdx-radius-sm);
+}
+
+.pdx-file-manager-preview-icon {
+    font-size: var(--pdx-text-display);
+    color: var(--pdx-color-muted);
+}
+
+:where(.pdx-file-manager-preview-name, .pdx-file-manager-preview-details, .pdx-file-manager-preview-empty,
+    .pdx-file-manager-preview-error) {
+    margin: 0;
+    border: 0;
+    font-family: inherit;
+    letter-spacing: normal;
+    line-height: var(--pdx-line-normal);
+    overflow-wrap: anywhere;
+}
+
+.pdx-file-manager-preview-name {
+    font-weight: var(--pdx-weight-semibold);
+}
+
+.pdx-file-manager-preview-details,
+.pdx-file-manager-preview-empty,
+.pdx-file-manager-preview-error {
+    font-size: var(--pdx-text-sm);
+    color: var(--pdx-color-muted);
+}
+
+.pdx-file-manager-preview-empty {
+    grid-column: 1 / -1;
+}
+
+.pdx-file-manager-preview-open {
+    font-size: var(--pdx-text-sm);
+}
+
+/* File Upload already presents the file name, icon and size. Keep one reading surface. */
+.pdx-file-item > pdx-file-preview {
+    flex: 1 0 100%;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    border: 0;
+    padding: 0;
+    gap: var(--pdx-space-xs);
+}
+.pdx-file-item .pdx-file-manager-preview-image {
+    width: 100%;
+    height: auto;
+    max-block-size: 15rem;
+    grid-row: auto;
+}
+.pdx-file-item .pdx-file-manager-preview-icon,
+.pdx-file-item .pdx-file-manager-preview-name,
+.pdx-file-item pdx-file-preview:has(.pdx-file-manager-preview-content, img, [data-part="previewOpen"]) .pdx-file-manager-preview-details {
+    display: none;
+}
+.pdx-file-item .pdx-file-manager-preview-content {
+    margin: 0;
+    inline-size: 100%;
+}

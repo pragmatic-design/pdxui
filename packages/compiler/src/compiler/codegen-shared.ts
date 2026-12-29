@@ -517,10 +517,21 @@ export function assembleModule(
     return code;
 }
 
-/** Indent all lines of a code block by the given number of spaces. */
+/** Keep whitespace inside multiline literals, including nested template expressions. */
 export function indent(code: string, spaces: number): string {
-    const pad = ' '.repeat(spaces);
-    return code.split('\n').join('\n' + pad);
+    const next = '\n' + ' '.repeat(spaces);
+    if (!code.includes('`') && !code.includes('\\\n')) return code.replaceAll('\n', next);
+    let result = '', start = 0;
+    for (let i = 0; i < code.length; i++) {
+        const end = skipNonCode(code, i);
+        if (end === null) continue;
+        if (code[i] !== '/' && code.slice(i, end).includes('\n')) {
+            result += code.slice(start, i).replaceAll('\n', next) + code.slice(i, end);
+            start = end;
+        }
+        i = end - 1;
+    }
+    return result + code.slice(start).replaceAll('\n', next);
 }
 
 // ─── Production Optimizations ─────────────────────────────────────

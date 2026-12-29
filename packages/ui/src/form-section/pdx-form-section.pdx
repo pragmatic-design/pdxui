@@ -20,8 +20,7 @@
 // pdx-form-section — Logical section of a form for tab/step/accordion layouts.
 // Validates only its own fields (specified by `fields` prop).
 // Validation timing is configurable: onLeave, onSubmit, or blocking.
-import { tryUseForm, formField } from '@pdxui/core';
-import type { Form } from '@pdxui/core';
+import { tryUseForm, untracked, validateFormGroup } from '@pdxui/core';
 // This component's styles live in form.css — written where the
 // container is rather than where the component is. Imported explicitly so they travel anyway.
 import '@pdxui/design/components/form.css';
@@ -30,13 +29,14 @@ import '@pdxui/design/components/form.css';
 @prop name: string = '';
 /** Display label for the section header. */
 @prop label: string = '';
-/** Comma-separated field names that belong to this section. */
+/** Comma-separated field names or group paths checked by validateSection(). */
 @prop fields: string = '';
-/** When to validate: 'onLeave' | 'onSubmit' | 'blocking'. Default: 'onSubmit'. */
+/** 'onLeave' checks when hidden. 'blocking' checks before leaving via canLeave(). 'onSubmit' waits for the form. */
 @prop validate: string = 'onSubmit';
 /** Whether the section is currently active/visible. */
 @prop active: boolean = true;
 @host el;
+@expose validateSection, canLeave;
 
 // `active` stays a prop: the section never writes it, its parent does. Its conditions are states
 // of the host (#293), which form.css draws; the fieldset carries no class for them.
@@ -44,48 +44,41 @@ import '@pdxui/design/components/form.css';
 @state invalid = !sectionValid;
 @part root, legend, content;
 
-// Looked up when read, and kept once found: set up before its <pdx-form>, a one-time lookup
-// at setup would never find it. See tryUseForm(from).
-let found: Form<any> | undefined;
-function currentForm(): Form<any> | undefined { return found ??= tryUseForm(el) as Form<any> | undefined; }
 let sectionValid = $signal(true);
-let sectionDirty = $signal(false);
+let attempt = 0;
+let wasActive = false;
 
-function getFieldNames(): string[] {
-  const f = fields as string;
-  return f ? f.split(',').map(s => s.trim()).filter(Boolean) : [];
-}
-
-// Validate only this section's fields. Returns true if all valid.
-async function validateSection(): Promise<boolean> {
-  const form = currentForm();
-  if (!form) return true;
-  const names = getFieldNames();
-  if (names.length === 0) return true;
-
-  // Touch section fields; the loop's name is not `name`, which is the prop.
-  for (const fieldName of names) {
-    const field = formField(form as Form<any>, fieldName);
-    if (field) field.onBlur(); // trigger touched
-  }
-
-  await form.validate();
-  // Check only section fields
-  const errors = form.errors();
-  const sectionHasErrors = names.some(n => errors[n]);
-  sectionValid = !sectionHasErrors;
-  return !sectionHasErrors;
-}
-
-// Track section dirty state
+// Only a visible-to-hidden transition is a departure. Reading the form's signals here
+// would repeat the check on every edit to a hidden field.
 $effect(() => {
-  const form = currentForm();
-  if (!form) return;
-  const names = getFieldNames();
-  const hasDirty = names.some(n => {
-    const field = formField(form as Form<any>, n);
-    return field?.dirty();
-  });
-  sectionDirty = hasDirty;
+  const leaving = wasActive && !active;
+  wasActive = active;
+  if (leaving && validate === 'onLeave') {
+    untracked(() => {
+      const check = validateSection();
+      const started = attempt;
+      // The form records validator exceptions in submitError. There is no awaiting
+      // caller for this automatic check, so also mark the failed section invalid.
+      void check.catch(() => {
+        if (started === attempt && el.isConnected) sectionValid = false;
+      });
+    });
+  }
 });
+
+/** Await before changing the parent's active step. Only blocking can veto a change. */
+async function canLeave(): Promise<boolean> {
+  return validate !== 'blocking' || validateSection();
+}
+
+/** Validate this section without touching other fields or triggering blur saves. */
+async function validateSection(): Promise<boolean> {
+  const form = tryUseForm(el);
+  const names = fields.split(',').map(s => s.trim()).filter(Boolean);
+  const current = ++attempt;
+  const valid = !form || !names.length || await validateFormGroup(form, names);
+  if (current !== attempt || !el.isConnected) return false;
+  sectionValid = valid;
+  return valid;
+}
 </script>

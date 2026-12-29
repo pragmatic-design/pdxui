@@ -8,6 +8,8 @@ import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { test, expect, type Page } from './fixture';
 import { demo } from './demo';
+import { preparedBytes } from './prepared-budget';
+import { dynamicAsset } from './dynamic-asset';
 
 const box = (page: Page, selector: string) =>
     page.locator(selector).evaluate((el) => {
@@ -280,6 +282,12 @@ test('customers stays inside its byte budget through idle preparation and first 
     const list = await snapshot();
     await expect(page.locator('[data-test="create-form"] input[name="name"]')).toBeAttached();
     await expect(page.locator('[data-test="record-drawer"]')).toBeAttached();
+    // The grid schedules its panels independently of the drawer. Capture the
+    // idle cost only after all three requests have completed, even on a busy CPU.
+    const panels = ['column-menu', 'filter-popover', 'export'].map(name =>
+        dynamicAsset('../ui/src/data-grid/grid-' + name + '.ts'));
+    await page.waitForFunction(paths => paths.every(path =>
+        performance.getEntriesByName(location.origin + path, 'resource').length > 0), panels);
     const prepared = await snapshot();
     await rows(page).first().click();
     const field = drawer(page).locator('input[name="name"]');
@@ -295,5 +303,5 @@ test('customers stays inside its byte budget through idle preparation and first 
     expect(prepared.css).toBeGreaterThan(0);
     expect(list.js + list.css).toBeLessThanOrEqual(prepared.js + prepared.css);
     expect(editing, 'the first edit must reuse the prepared scripts and styles').toEqual(prepared);
-    expect(editing.js + editing.css).toBeLessThanOrEqual(247000);
+    expect(editing.js + editing.css).toBeLessThanOrEqual(preparedBytes.customers);
 });

@@ -15,9 +15,9 @@
 // pdx-infinite-scroll — Loads more data as user scrolls to the bottom.
 // Uses IntersectionObserver on a sentinel element for efficient detection.
 // After each load completes, re-checks if sentinel is still visible to continue loading.
-import { onNextFrame, onDestroy } from '@pdxui/core';
+import { onNextFrame, onDestroy, inject } from '@pdxui/core';
 import type { DataSource } from '@pdxui/core';
-import { DataSourceContext } from '../data-source/data-source-context';
+import { DataSourceContext, trackSource } from '../data-source/data-source-context';
 import { uiString } from '../shared/i18n';
 import './infinite-scroll-strings';
 // This component's styles travel with it, so an app ships the CSS of what it renders
@@ -50,9 +50,6 @@ import '@pdxui/design/components/infinite-scroll.css';
 /** Show end message when all data loaded */
 @prop showEndMessage: boolean = true;
 
-// The nearest `<pdx-data-source>`, when `source` is not set.
-@inject injectedDS from DataSourceContext = null;
-
 // The region is aria-busy while it loads, and not otherwise (A4, #292).
 @host el { :aria-busy="loadingNow ? 'true' : null" }
 
@@ -64,8 +61,9 @@ let sentinelVisible = false;
 let wasLoading = false;
 let domReady = $signal(false);
 
+const resolved = $derived(source || inject(DataSourceContext, trackSource(el), null));
 function resolveDS(): DataSource<unknown> | null {
-  return (source as DataSource<unknown> | null) || (injectedDS as DataSource<unknown> | null);
+  return resolved as DataSource<unknown> | null;
 }
 
 function isAtEnd(): boolean {

@@ -1,6 +1,11 @@
+import { reducedMotion } from '../browser/media-query';
 import { enterRow, exit } from './transitions';
 
 // ─── FLIP Animations for List Reorder ──────────────────────────────
+
+// An interrupted move starts at its current visual position. Only cancel our
+// own effect, leaving author styles and unrelated animations alone.
+const moves = new WeakMap<HTMLElement, Animation>();
 
 interface Rect { left: number; top: number; width: number; height: number; }
 
@@ -10,6 +15,7 @@ interface Rect { left: number; top: number; width: number; height: number; }
  */
 export function recordPositions(nodes: Node[]): Map<Element, Rect> {
     const positions = new Map<Element, Rect>();
+    if (reducedMotion().peek()) return positions;
     for (const n of nodes) {
         if (n instanceof HTMLElement) {
             const rect = n.getBoundingClientRect();
@@ -33,6 +39,8 @@ export function flipAnimate(
     duration = 300
 ): void {
     if (typeof window === 'undefined') return;
+    for (const n of nodes) if (n instanceof HTMLElement) moves.get(n)?.cancel();
+    if (duration <= 0 || reducedMotion().peek()) return;
 
     // Phase 1: Batch-read ALL new positions (single layout flush)
     const deltas: { el: HTMLElement; dx: number; dy: number }[] = [];
@@ -49,29 +57,19 @@ export function flipAnimate(
         deltas.push({ el: n, dx, dy });
     }
 
-    if (deltas.length === 0) return;
-
-    // Phase 2: Batch-write transforms (no layout reads here — no thrashing)
+    // Add translation to the element's own transform. No forced style flush,
+    // transitionend listeners or fallback timers per row.
     for (const { el, dx, dy } of deltas) {
-        el.style.transform = `translate(${dx}px, ${dy}px)`;
-        el.style.transition = 'none';
+        if (!el.animate) continue;
+        const motion = el.animate(
+            [{ translate: `${dx}px ${dy}px` }, { translate: '0px 0px' }],
+            { duration, easing: 'ease', composite: 'add' },
+        );
+        moves.set(el, motion);
+        motion.onfinish = motion.oncancel = () => {
+            if (moves.get(el) === motion) moves.delete(el);
+        };
     }
-
-    // Phase 3: Animate back to real position (next frame)
-    requestAnimationFrame(() => {
-        for (const { el } of deltas) {
-            el.style.transition = `transform ${duration}ms ease`;
-            el.style.transform = '';
-
-            const cleanup = () => {
-                el.style.transition = '';
-                el.style.transform = '';
-                el.removeEventListener('transitionend', cleanup);
-            };
-            el.addEventListener('transitionend', cleanup);
-            setTimeout(cleanup, duration + 50);
-        }
-    });
 }
 
 /**

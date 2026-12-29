@@ -1,5 +1,10 @@
 <template>
-  <div class="pdx-kanban" data-part="root" role="group" :aria-label="label || uiString('kanban', 'label')">
+  @if (toolbar && !failure) {
+    <pdx-kanban-tools data-part="toolbar" :columns="columns" :actions="columnActions" :locked="!interactive || lift !== null"
+      :selected="activeColumn" :preview-titles="previewTitles" :leading="toolbarStart" :trailing="toolbarEnd"
+      @pick="activeColumn = $event.detail.key" @request="onColumnRequest" />
+  }
+  <div class="pdx-kanban" data-part="root" role="group" :aria-busy="pending ? 'true' : null" :aria-label="label || uiString('kanban', 'label')">
     <span class="pdx-sr-only" :id="instructionsId">{{ uiString('kanban', 'instructions') }}</span>
     @for (view as col; track col.key) {
       <section class="pdx-kanban-column" data-part="column" :data-column="col.key" :data-over="col.over ? '' : null">
@@ -17,14 +22,13 @@
               <div class="pdx-kanban-body">
                 @render cardContent?.(item) @else { <span class="pdx-kanban-card-title">{{ titleOf(item) }}</span> }
               </div>
-              <pdx-dropdown-menu :items="menuOf(item)" :disabled="!interactive" placement="bottom-end" @pdx-select="onMenu(item, $event)">
-                <button slot="trigger" type="button" class="pdx-ghost" size="sm" data-part="moveButton"
-                  :aria-label="format(uiString('kanban', 'move'), { title: titleOf(item) })" :disabled="!interactive" :innerHTML="GLYPH_MORE"></button>
-              </pdx-dropdown-menu>
+              <button type="button" class="pdx-ghost" size="sm" data-part="moveButton"
+                aria-haspopup="menu" aria-expanded="false" @click.stop="openActions($event, item)" @keydown="openActions($event, item)"
+                :aria-label="format(uiString('kanban', 'move'), { title: titleOf(item) })" :disabled="!interactive"></button>
             </li>
           }
         </ul>
-        @if (col.items.length === 0) {
+        @if (!pending && col.items.length === 0) {
           <p class="pdx-kanban-empty" data-part="empty">{{ uiString('kanban', 'empty') }}</p>
         }
       </section>
@@ -35,10 +39,13 @@
 <script>
 /**
  * A board of columns of cards. The column an item is in is its `column-field`, and the order inside a
- * column is the order of `items`. A card moves by the pointer, by the keyboard — Space or Enter picks it
+ * column follows the array or the numeric rank in a shared source. A card moves by the pointer, by the keyboard — Space or Enter picks it
  * up, the arrows carry it, Space or Enter drops it, Escape cancels, each step announced — or by its Move
  * menu; each way asks `before-move` first, which the app can refuse with `preventDefault()`.
  *
+ * @csspart toolbar - Optional command bar above the columns.
+ * @slot toolbarStart - Commands before the column editor.
+ * @slot toolbarEnd - Commands after the column editor.
  * @csspart root - The board, `role="group"` named by `label`.
  * @csspart column - A column; `[data-column]` is its key, `[data-over]` marks one over its limit.
  * @csspart header - A column's title and count.
@@ -60,8 +67,10 @@
  * @cssstate readonly - `readonly` is set.
  * @cssstate error - The app's load failed (`load-error`): the error alert says so, with Retry, in the place of the board and its empty columns.
  */
-import { GLYPH_MORE } from '../shared/glyph-data';
-import { announce, effect, generatedId, useSortable } from '@pdxui/core';
+import { announce, effect, generatedId, useSortable, type DataSource } from '@pdxui/core';
+import { openMenuPopup } from '../shared/menu-popup';
+import { moveInSource, ordered } from './rank';
+import '@pdxui/design/surfaces/buttons.css';
 import { uiString, format } from '../shared/i18n';
 import './kanban-strings';
 import { arrange, moveItem } from './board';
@@ -73,8 +82,24 @@ import '@pdxui/design/components/kanban.css';
 @generic T extends { [field: string]: unknown };
 /** The cards. The component writes a new array on a move: the item a copy with its column field set. */
 @model items: T[] = [];
+/** Shared cards. When set, moves update this source instead of writing items. Load the complete board to enable moves. */
+@prop source: DataSource<T> | null = null;
+/** Numeric rank within a source column. Leave gaps or use a decimal field for single-row moves. */
+@prop orderField: string = 'order';
 /** The columns, in order: a `key` its items' column field holds, a `label`, and an optional `limit`. */
 @prop columns: { key: string; label: string; limit?: number }[] = [];
+/** Show the optional command bar above the scrolling columns. */
+@prop toolbar: boolean = false;
+/** Column commands in the toolbar. Move also enables dragging column headers. Pass an empty list for a custom-only toolbar. */
+@prop columnActions: ('add' | 'rename' | 'move' | 'close')[] = ['add', 'rename', 'move', 'close'];
+/** Selected column key for the editor. An absent key falls back to the first column. */
+@model activeColumn: string = '';
+/** Application commands before the Columns button. */
+@slot toolbarStart?: ();
+/** Application commands after the Columns button. */
+@slot toolbarEnd?: ();
+/** A requested edit. The app supplies any new key and applies the change to columns. */
+@event 'column-command': { type: 'add' | 'rename' | 'move' | 'close'; key: string; label: string; index: number };
 /** The item field that names its column. */
 @prop columnField: string = 'status';
 /** The item field that identifies it. */
@@ -90,9 +115,9 @@ import '@pdxui/design/components/kanban.css';
 @slot cardContent?: (item: T);
 /** Asked before every move; `preventDefault()` refuses it and the board stays as it was. */
 @event(cancelable) 'before-move': { item: T; from: { column: string; index: number }; to: { column: string; index: number } };
-/** A move was made: `items` holds it, and `item` is the moved copy. */
+/** A move was made in source or items. The event item is the moved copy. */
 @event move: { item: T; from: { column: string; index: number }; to: { column: string; index: number } };
-/** Retry was pressed in the error alert: load the cards again, and clear `load-error` when they answer. */
+/** Retry for array mode. A source refreshes itself when Retry is pressed. */
 @event 'pdx-retry': void;
 /**
  * The error of the app's last load of the cards (#1916), or null. While it is set, the error alert
@@ -101,17 +126,18 @@ import '@pdxui/design/components/kanban.css';
 @prop loadError: Error | null = null;
 /** The error alert's content: the error, and the function that emits `pdx-retry`. */
 @slot error?: (err: Error, retry: () => void);
-@part root, column, header, count, list, card, moveButton, empty;
+@part toolbar, root, column, header, count, list, card, moveButton, empty;
 @part(external) error;
 @state lifted = lift !== null;
 @state disabled = !!disabled;
 @state readonly = !!readonly;
-@state error = !!loadError;
+@state error = !!failure;
 @host el;
 
 // ─── A failed load (#1916) ─────────────────────────
-// The app loads the cards; when that fails it sets `loadError`, and the shared alert takes the board's
-// place. Retry emits `pdx-retry` for the app to load again.
+const failure = $derived(source ? source.error() : loadError);
+const pending = $derived(!!source?.isLoading());
+const cards = $derived(source ? ordered(source.data(), orderField) : items);
 
 /**
  * Show the error alert or hide it, built the first time a load fails (shared/data-error-slot.ts). A
@@ -119,11 +145,11 @@ import '@pdxui/design/components/kanban.css';
  */
 const showError = dataErrorSlot({
   styles: () => import('@pdxui/design/components/data-error.css'),
-  retry: () => pdxRetry(),
+  retry: () => { if (source) void source.refresh(); else pdxRetry(); },
   snippet: () => error as DataErrorSnippet | undefined,
   // In the board's place, after the board it hides.
   place: (alert) => { const root = el.querySelector('.pdx-kanban'); if (root) root.after(alert); else el.appendChild(alert); },
-  current: () => (loadError as Error | null) ?? null,
+  current: () => failure,
   refocus: () => requestAnimationFrame(() => {
     const root = el.querySelector<HTMLElement>('.pdx-kanban');
     if (!root) return;
@@ -135,19 +161,20 @@ const showError = dataErrorSlot({
 });
 
 $effect(() => {
-  const failed = (loadError as Error | null) ?? null;
-  requestAnimationFrame(() => {
+  const failed = failure;
+  const frame = requestAnimationFrame(() => {
     const root = el.querySelector<HTMLElement>('.pdx-kanban');
     if (root) root.style.display = failed ? 'none' : '';
     showError(failed);
   });
+  return () => cancelAnimationFrame(frame);
 });
 
 /** A place on the board: a column's key and an index in it. */
 type Place = { column: string; index: number };
 
 /** The card picked up from the keyboard, where it started, and where it is carried. */
-let lift = $signal<{ item: T; from: Place; to: Place } | null>(null);
+let lift = $signal<{ item: T; from: Place; to: Place; source: T[] } | null>(null);
 /** The card the board's one tab stop is on. */
 let focusKey = $signal('');
 
@@ -155,11 +182,27 @@ const instructionsId = generatedId('pdx-kanban');
 /** One sortable group per board: its columns are one destination, another board's are not. */
 const group = generatedId('pdx-kanban-group');
 
-const interactive = $derived(!disabled && !readonly);
+const interactive = $derived(!disabled && !readonly && !pending && !failure &&
+  (!source || (!source.hasMore() && source.page() === 1 && orderField !== keyField && orderField !== columnField)));
+// The editor and its controls are absent from the initial graph of a plain board.
+$effect(() => {
+  if (toolbar && !failure && typeof customElements !== 'undefined' && !customElements.get('pdx-kanban-tools')) {
+    void import('./kanban-tools.pdx');
+  }
+});
+
+function onColumnRequest(event: CustomEvent<{ type: 'add' | 'rename' | 'move' | 'close'; key: string; label: string; index: number }>) {
+  const change = event.detail;
+  if (toolbar && interactive && columnActions.includes(change.type)) columnCommand(change);
+}
+
 const columnKeys = $derived(columns.map((c) => c.key));
 /** What is shown: the items, or with the lifted card where the arrows carried it. */
-const shown = $derived(lift ? moveItem(items, lift.item, lift.to.column, lift.to.index, columnField) : items);
-const arranged = $derived(arrange(shown, columnKeys, columnField));
+const preview = $derived(lift && interactive && cards === lift.source
+  && columnKeys.includes(lift.from.column) && columnKeys.includes(lift.to.column) ? lift : null);
+const shown = $derived(preview ? moveItem(cards, preview.item, preview.to.column, preview.to.index, columnField) : cards);
+const groups = $derived(arrange(cards, columnKeys, columnField));
+const arranged = $derived(preview ? arrange(shown, columnKeys, columnField) : groups);
 const view = $derived(columns.map((c) => {
   const cards = arranged.get(c.key) ?? [];
   const limited = typeof c.limit === 'number';
@@ -176,15 +219,29 @@ const view = $derived(columns.map((c) => {
 /** The tab stop: the focused card while it is there, else the first card. */
 const tabKey = $derived(shown.some((i) => keyOf(i) === focusKey) ? focusKey : firstKey());
 
+// Never put the stale card back into a refreshed model, even for one render.
+// Preserve focus if it was in the board when the lift became invalid.
+$effect(() => {
+  const current = lift;
+  if (!current || preview) return;
+  lift = null;
+  const active = el.ownerDocument?.activeElement;
+  if (!failure && (!active || active === el.ownerDocument.body || el.contains(active))) {
+    const key = keyOf(current.item);
+    refocus(placeOf(key) ? key : firstKey());
+  }
+});
+
 function keyOf(item: T): string { return String(item[keyField]); }
 function titleOf(item: T): string { return String(item[titleField] ?? keyOf(item)); }
+function previewTitles(key: string) { return arranged.get(key)?.slice(0, 2).map(titleOf) ?? []; }
 function labelOf(lane: string): string { return columns.find((c) => c.key === lane)?.label ?? lane; }
 function firstKey(): string {
   for (const lane of columnKeys) { const first = arranged.get(lane)?.[0]; if (first) return keyOf(first); }
   return '';
 }
 /** The item of `items` with this key: the original, not a preview's copy. */
-function original(key: string): T | undefined { return items.find((i) => keyOf(i) === key); }
+function original(key: string): T | undefined { return cards.find((i) => keyOf(i) === key); }
 /** Where a card is in what is shown. */
 function placeOf(key: string): Place | null {
   for (const [lane, cards] of arranged) {
@@ -196,15 +253,15 @@ function placeOf(key: string): Place | null {
 /** Where a card is in `items` itself, before any preview. */
 function homeOf(item: T): Place {
   const lane = String(item[columnField]);
-  return { column: lane, index: (arrange(items, [lane], columnField).get(lane) ?? []).indexOf(item) };
+  return { column: lane, index: groups.get(lane)?.indexOf(item) ?? -1 };
 }
-/** How many cards `lane` holds without `key`: the last index a card carried there can take. */
-function roomIn(lane: string, key: string): number {
-  return (arrange(items, [lane], columnField).get(lane) ?? []).filter((i) => keyOf(i) !== key).length;
+/** Count the destination without the moving card, using the pre-preview groups. */
+function roomIn(lane: string, item: T): number {
+  return (groups.get(lane)?.length ?? 0) - (String(item[columnField]) === lane ? 1 : 0);
 }
 function say(message: string, item: T, at: Place): void {
   announce(format(uiString('kanban', message), {
-    title: titleOf(item), column: labelOf(at.column), position: at.index + 1, total: roomIn(at.column, keyOf(item)) + 1,
+    title: titleOf(item), column: labelOf(at.column), position: at.index + 1, total: roomIn(at.column, item) + 1,
   }));
 }
 /** Put the focus back on a card once the board has drawn it where it now is. */
@@ -217,25 +274,38 @@ function refocus(key: string): void {
 }
 
 /**
- * The one way a move is made: ask `before-move`, then write `items` and say so. False when it was
+ * Ask `before-move` once before updating the source or the array. False when it was
  * refused or went nowhere.
  */
 function commit(item: T, to: Place): boolean {
+  if (!interactive || !columnKeys.includes(to.column)) return false;
+  const before = groups;
+  if (!cards.includes(item)) return false;
   const from = homeOf(item);
   if (from.column === to.column && from.index === to.index) return false;
   if (!beforeMove({ item, from, to })) {
     say('refused', item, from);
     return false;
   }
-  const next = moveItem(items, item, to.column, to.index, columnField);
-  const moved = next.find((i) => keyOf(i) === keyOf(item)) as T;
-  items = next;
+  if (!interactive || before !== groups || !columnKeys.includes(to.column)) return false;
+  let moved: T;
+  if (source) {
+    moved = moveInSource(source, item, to.column, to.index, groups.get(to.column) ?? [], columnField, orderField);
+  } else {
+    const next = moveItem(cards, item, to.column, to.index, columnField);
+    moved = next.find((i) => keyOf(i) === keyOf(item)) as T;
+    items = next;
+  }
   move({ item: moved, from, to });
   say('dropped', moved, to);
   return true;
 }
 
 // ─── The keyboard ──────────────────────────────────────────────────────────────
+
+function columnStep(key: string): number {
+  return (key === 'ArrowRight') !== (getComputedStyle(el).direction === 'rtl') ? 1 : -1;
+}
 
 function onKey(e: KeyboardEvent, shownItem: T): void {
   if (lift) { carry(e); return; }
@@ -247,21 +317,21 @@ function onKey(e: KeyboardEvent, shownItem: T): void {
     const item = original(key);
     if (!item) return;
     const from = homeOf(item);
-    lift = { item, from, to: from };
+    lift = { item, from, to: from, source: cards };
     say('lifted', item, from);
     return;
   }
   if (e.target !== e.currentTarget) return;
   const at = placeOf(key);
   if (!at) return;
-  const cards = arranged.get(at.column) ?? [];
+  const lane = arranged.get(at.column) ?? [];
   let target: T | undefined;
-  if (e.key === 'ArrowDown') target = cards[at.index + 1];
-  else if (e.key === 'ArrowUp') target = cards[at.index - 1];
-  else if (e.key === 'Home') target = cards[0];
-  else if (e.key === 'End') target = cards[cards.length - 1];
+  if (e.key === 'ArrowDown') target = lane[at.index + 1];
+  else if (e.key === 'ArrowUp') target = lane[at.index - 1];
+  else if (e.key === 'Home') target = lane[0];
+  else if (e.key === 'End') target = lane[lane.length - 1];
   else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-    const step = e.key === 'ArrowRight' ? 1 : -1;
+    const step = columnStep(e.key);
     // The nearest column with a card, at the same height or the last one there.
     for (let c = columnKeys.indexOf(at.column) + step; c >= 0 && c < columnKeys.length; c += step) {
       const there = arranged.get(columnKeys[c]) ?? [];
@@ -298,15 +368,15 @@ function carry(e: KeyboardEvent): void {
   if (e.key === 'Tab') { e.preventDefault(); return; }
   let lane = current.to.column;
   let index = current.to.index;
-  if (e.key === 'ArrowDown') index = Math.min(index + 1, roomIn(lane, key));
+  if (e.key === 'ArrowDown') index = Math.min(index + 1, roomIn(lane, current.item));
   else if (e.key === 'ArrowUp') index = Math.max(index - 1, 0);
   else if (e.key === 'Home') index = 0;
-  else if (e.key === 'End') index = roomIn(lane, key);
+  else if (e.key === 'End') index = roomIn(lane, current.item);
   else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-    const next = columnKeys[columnKeys.indexOf(lane) + (e.key === 'ArrowRight' ? 1 : -1)];
+    const next = columnKeys[columnKeys.indexOf(lane) + columnStep(e.key)];
     if (!next) { e.preventDefault(); return; }
     lane = next;
-    index = Math.min(index, roomIn(lane, key));
+    index = Math.min(index, roomIn(lane, current.item));
   } else return;
   e.preventDefault();
   if (lane === current.to.column && index === current.to.index) return;
@@ -319,35 +389,54 @@ function carry(e: KeyboardEvent): void {
 // ─── The Move menu: the single-pointer way (WCAG 2.2 2.5.7) ────────────────────
 
 /** The moves there are for a card: up and down only where it can go, every column but its own. */
-function menuOf(shownItem: T): { key: string; label: string; type?: 'separator' }[] {
-  const item = original(keyOf(shownItem));
-  if (!item) return [];
-  const home = homeOf(item);
-  const last = roomIn(home.column, keyOf(item));
-  const within: { key: string; label: string; type?: 'separator' }[] = [];
-  if (home.index > 0) within.push({ key: 'top', label: uiString('kanban', 'top') }, { key: 'up', label: uiString('kanban', 'up') });
-  if (home.index < last) within.push({ key: 'down', label: uiString('kanban', 'down') }, { key: 'bottom', label: uiString('kanban', 'bottom') });
-  const across = columns.filter((c) => c.key !== home.column)
-    .map((c) => ({ key: 'to:' + c.key, label: format(uiString('kanban', 'moveTo'), { column: c.label }) }));
-  return within.length > 0 && across.length > 0 ? [...within, { key: 'sep', label: '', type: 'separator' }, ...across] : [...within, ...across];
+function menuOf(item: T) {
+  const { column, index } = homeOf(item);
+  const last = roomIn(column, item);
+  const list: { key: string; label: string; type?: 'separator'; to?: Place }[] = [];
+  function within(key: string, position: number) {
+    list.push({ key, label: uiString('kanban', key), to: { column, index: position } });
+  }
+  if (index > 0) { within('top', 0); within('up', index - 1); }
+  if (index < last) { within('down', index + 1); within('bottom', last); }
+  if (list.length && columns.length > 1) list.push({ key: 'sep', label: '', type: 'separator' });
+  for (const c of columns) {
+    if (c.key !== column) list.push({
+      key: 'to:' + c.key, label: format(uiString('kanban', 'moveTo'), { column: c.label }),
+      to: { column: c.key, index: roomIn(c.key, item) },
+    });
+  }
+  return list;
 }
 
-function onMenu(shownItem: T, e: CustomEvent<{ key: string }>): void {
-  const item = original(keyOf(shownItem));
-  if (!item || !interactive) return;
-  const home = homeOf(item);
-  const choice = e.detail.key;
-  let to: Place | null = null;
-  if (choice === 'top') to = { column: home.column, index: 0 };
-  else if (choice === 'up') to = { column: home.column, index: home.index - 1 };
-  else if (choice === 'down') to = { column: home.column, index: home.index + 1 };
-  else if (choice === 'bottom') to = { column: home.column, index: roomIn(home.column, keyOf(item)) };
-  else if (choice.startsWith('to:')) {
-    const lane = choice.slice('to:'.length);
-    to = { column: lane, index: roomIn(lane, keyOf(item)) };
-  }
-  if (to) commit(item, to);
+// One popup per board, created only for the card whose button was activated.
+let popup: ReturnType<typeof openMenuPopup> | null = null;
+$effect(() => {
+  // A menu describes one snapshot. Never apply an old position after a refresh.
+  if (!interactive || !groups.size) return;
+  return () => popup?.close();
+});
+
+function openActions(e: MouseEvent | KeyboardEvent, item: T) {
+  const trigger = e.currentTarget as HTMLButtonElement;
+  const key = e instanceof KeyboardEvent ? e.key : '';
+  if (key && key !== 'ArrowDown' && key !== 'ArrowUp') return;
+  if (key) e.preventDefault();
+  const same = trigger.getAttribute('aria-expanded') === 'true';
+  popup?.close();
+  if (same || !interactive || lift) return;
+  const list = menuOf(item);
+  if (!list.length) return;
+  if (!trigger.id) trigger.id = generatedId('pdx-kanban-move');
+  popup = openMenuPopup(trigger, instructionsId + '-menu', key === 'ArrowUp' ? 'last' : 'first', {
+    items: list, placement: () => 'bottom-end',
+    select: ({ key }) => {
+      const to = list.find(entry => entry.key === key)?.to;
+      if (to && commit(item, to)) refocus(keyOf(item));
+    },
+    closed: () => { popup = null; },
+  });
 }
+
 
 // ─── The pointer ───────────────────────────────────────────────────────────────
 

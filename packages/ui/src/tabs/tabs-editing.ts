@@ -15,6 +15,7 @@
 
 import { uiAttr, uiString, format } from '../shared/i18n';
 import './tabs-strings';
+import '@pdxui/design/components/tabs.css';
 import { menuSplit, reorderStep, placeAt, placeDropped } from './tabs-edit';
 import { tabName } from './tabs-dom';
 
@@ -88,7 +89,7 @@ export function createTabsEditing(h: TabsEditingHost): TabsEditing {
         strip.style.removeProperty('padding-inline-end');
         if (!bar || h.vertical()) return;
         const own = parseFloat(getComputedStyle(strip).paddingInlineEnd) || 0;
-        strip.style.paddingInlineEnd = `${own + bar.getBoundingClientRect().width}px`;
+        strip.style.paddingInlineEnd = `${own + bar.offsetWidth}px`;
     }
 
     function buildAdd(): HTMLButtonElement {
@@ -191,17 +192,20 @@ export function createTabsEditing(h: TabsEditingHost): TabsEditing {
             const style = getComputedStyle(strip);
             const gap = parseFloat(style.columnGap) || 0;
             const pad = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
-            const widths = tabs.map(t => t.getBoundingClientRect().width);
+            // The available room and the bar are in layout pixels. Keep
+            // fractional tab widths, undoing the rendered scale of the strip.
+            const scale = strip.offsetWidth && strip.getBoundingClientRect().width / strip.offsetWidth || 1;
+            const widths = tabs.map(t => t.getBoundingClientRect().width / scale);
             const active = tabs.findIndex(t => t.getAttribute('data-tab') === h.active());
             const split = (room: number) => menuSplit(widths, gap, room, active);
             // The menu's button takes room of its own: a strip that overflows is measured again with
             // it showing, and the bar's reserve grown by it.
             let hidden = split(strip.clientWidth - pad);
             if (hidden.size > 0 && more) {
-                const before = bar?.getBoundingClientRect().width ?? 0;
+                const before = bar?.offsetWidth ?? 0;
                 more.hidden = false;
                 reserve();
-                const grown = (bar?.getBoundingClientRect().width ?? 0) - before;
+                const grown = (bar?.offsetWidth ?? 0) - before;
                 hidden = split(strip.clientWidth - pad - grown);
             }
             tabs.forEach((t, i) => { if (hidden.has(i)) t.setAttribute('data-tab-overflow', ''); });

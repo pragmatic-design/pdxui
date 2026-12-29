@@ -1,0 +1,43 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Check a retail number</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Enter the body to calculate the last digit, or paste a complete number to verify it. Try adding an incorrect digit to see the label disappear.</p>
+    <div class="formats">
+      @for (options as option; track option.kind) {
+        <button type="button" class="pdx-outline" :aria-pressed="choice.kind === option.kind ? 'true' : 'false'"
+                @click="pick(option)">{{ option.title }}</button>
+      }
+    </div>
+    <div class="counter">
+      <label>
+        <span>{{ choice.title }} · {{ choice.body.length }} or {{ choice.body.length + 1 }} digits</span>
+        <input class="pdx-input" inputmode="numeric" dir="ltr" type="text" ::value="number" />
+      </label>
+      <pdx-barcode :value="number" :format="choice.kind"></pdx-barcode>
+    </div>
+  </section>
+</template>
+
+<script>
+const options = [
+  { kind: 'ean13', title: 'EAN-13', body: '400638133393' },
+  { kind: 'ean8', title: 'EAN-8', body: '9638507' },
+  { kind: 'upca', title: 'UPC-A', body: '03600029145' },
+];
+let choice = $signal(options[0]);
+let number = $signal(options[0].body);
+function pick(option) {
+  choice = option;
+  number = option.body;
+}
+</script>
+
+<style scoped>
+  section, label { display: grid; gap: var(--pdx-space-sm); }
+  p, h2 { margin: 0; }
+  .formats, .counter { display: flex; flex-wrap: wrap; gap: var(--pdx-space-sm); align-items: center; }
+  .counter { gap: var(--pdx-space-lg); min-block-size: 11rem; }
+  label { max-inline-size: 100%; }
+  input { font-variant-numeric: tabular-nums; letter-spacing: 0.1em; inline-size: min(100%, 16rem); }
+  button[aria-pressed="true"] { background: var(--pdx-color-primary-soft); color: var(--pdx-color-primary-ink); border-color: var(--pdx-color-primary); }
+</style>

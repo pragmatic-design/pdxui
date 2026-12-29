@@ -38,5 +38,6 @@ async function importFile(e) {
 </script>
 
 <style scoped>
-  .pick { display: inline-flex; align-items: center; gap: var(--pdx-space-xs); font-size: var(--pdx-text-sm); }
+  .pick { display: inline-flex; flex-wrap: wrap; min-width: 0; align-items: center; gap: var(--pdx-space-xs); font-size: var(--pdx-text-sm); }
+  .pick input { max-width: 100%; }
 </style>

@@ -49,7 +49,7 @@ function surface(tag: string): { props: Set<string>; events: Set<string> } {
 /** Attributes every element takes, and what the template language adds. */
 const GLOBAL = /^(class|style|id|slot|key|ref|role|title|tabindex|hidden|part|lang|dir|name|value|disabled|placeholder|type|href|src|alt|for|autofocus|inert|draggable|data-[\w-]+|aria-[\w-]+|show|if|class\.[\w-]+|style\.[\w-]+)$/;
 /** DOM events a listener on any element may take. */
-const DOM_EVENT = /^(click|dblclick|input|change|submit|keydown|keyup|keypress|focus|blur|focusin|focusout|mouseenter|mouseleave|mouseover|mouseout|mousedown|mouseup|pointerdown|pointerup|pointermove|contextmenu|scroll|wheel|touchstart|touchend|dragstart|dragend|drop|dragover|load|error|toggle|close|cancel|resize)$/;
+const DOM_EVENT = /^(click|dblclick|input|change|submit|keydown|keyup|keypress|focus|blur|focusin|focusout|mouseenter|mouseleave|mouseover|mouseout|mousedown|mouseup|pointerdown|pointerup|pointermove|contextmenu|scroll|wheel|touchstart|touchend|dragstart|dragend|drop|dragover|paste|load|error|toggle|close|cancel|resize)$/;
 
 interface Finding { page: string; tag: string; attr: string }
 
@@ -120,6 +120,27 @@ describe('the component pages', () => {
             }
         }
         expect(empty, 'these components have no example').toEqual([]);
+    });
+
+    it('files Pivot Grid with the data skill alongside Data Grid', () => {
+        for (const name of ['data-grid', 'pivot-grid']) {
+            const file = 'pdx-' + name + '.md';
+            expect(readFileSync(join(SKILLS, 'pdxui-data', 'references', file), 'utf8')).toContain('<pdx-' + name);
+        }
+    });
+
+    it('keeps examples that a component borrows from another gallery, once per page', () => {
+        for (const [component, headings] of [
+            ['diagram', ['Import a Mermaid flowchart', 'How the storefront loads']],
+            ['whiteboard', ['Planning whiteboard']],
+            ['data-grid', ['Frozen Columns', 'Command Column']],
+        ] as const) {
+            const file = join(SKILLS, 'pdxui-data', 'references', `pdx-${component}.md`);
+            const examples = readFileSync(file, 'utf8').replace(/\r\n/g, '\n').split('#### Examples')[1];
+            for (const heading of headings) {
+                expect(examples.split(`**${heading}**`).length - 1, component + ' ' + heading).toBe(1);
+            }
+        }
     });
 
     it('NO example binds a prop or listens to an event its component does not have', () => {

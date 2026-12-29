@@ -17,7 +17,8 @@ function getTooltip(): HTMLDivElement {
         box-shadow: 0 2px 8px rgba(0,0,0,0.15);
         transition: opacity 0.15s, transform 0.1s;
         opacity: 0; transform: translateY(2px);
-        max-width: 280px;
+        box-sizing: border-box; width: max-content;
+        max-width: min(280px, 100vw - 16px); overflow-wrap: anywhere;
     `;
     document.body.appendChild(_tooltip);
     return _tooltip;
@@ -50,6 +51,7 @@ export function showTooltip(info: TooltipInfo, theme: ChartTheme, container: HTM
     const tipW = el.offsetWidth || 150;
     const tipH = el.offsetHeight || 60;
     if (left + tipW > window.innerWidth - 8) left = rect.left + info.x - tipW - 12;
+    left = Math.max(8, Math.min(left, window.innerWidth - tipW - 8));
     if (top + tipH > window.innerHeight - 8) top = window.innerHeight - tipH - 8;
     if (top < 8) top = 8;
 

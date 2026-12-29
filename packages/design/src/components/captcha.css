@@ -1,0 +1,75 @@
+pdx-captcha {
+    display: block;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    color: var(--pdx-color-text);
+    font-size: var(--pdx-text-sm);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+pdx-captcha [data-part=panel] {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--pdx-space-sm);
+    padding: var(--pdx-space-md);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-lg);
+    background: var(--pdx-color-surface);
+}
+pdx-captcha [data-part=surface],
+pdx-captcha [data-part=surface] > div,
+pdx-captcha [data-part=message] > span {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    border: 0;
+}
+pdx-captcha [data-part=message],
+pdx-captcha [data-part=actions] {
+    display: flex;
+    align-items: center;
+    gap: var(--pdx-space-sm);
+    color: inherit;
+    border: 0;
+    font: inherit;
+    letter-spacing: inherit;
+}
+pdx-captcha [data-part=icon] svg {
+    display: block;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    color: var(--pdx-color-primary-ink);
+}
+pdx-captcha [data-part=actions] { flex-wrap: wrap; }
+pdx-captcha [data-part=actions] > button {
+    box-sizing: border-box;
+    min-block-size: 2.5rem;
+    max-inline-size: 100%;
+    padding: var(--pdx-space-xs) var(--pdx-space-md);
+    border-radius: var(--pdx-radius-md);
+    border: 1px solid var(--pdx-color-border);
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    background: var(--pdx-color-surface);
+    cursor: pointer;
+}
+pdx-captcha [data-part=actions] > [data-part=primary] {
+    color: var(--pdx-color-primary-ink);
+    background: var(--pdx-color-primary-soft);
+}
+pdx-captcha [data-part=actions] > button:enabled:hover { border-color: currentColor; }
+pdx-captcha [data-part=actions] > button:disabled { opacity: 0.55; cursor: default; }
+pdx-captcha [data-part=actions] > button:focus-visible {
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: 1px;
+}
+pdx-captcha [data-part=surface] { overflow: auto; }
+pdx-captcha [data-part=surface]:empty,
+pdx-captcha [data-part=actions]:empty { display: none; }
+@media (pointer: coarse) {
+    pdx-captcha [data-part=actions] > button { min-block-size: 44px; }
+}

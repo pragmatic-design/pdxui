@@ -43,8 +43,7 @@ export function $n(value: number, format?: string | Intl.NumberFormatOptions): s
  * `$n` without the named formats: the cached `Intl.NumberFormat` for the current locale. What `$t`
  * writes a number in a message with, so a translation does not bring the named-format registry along.
  */
-export function formatNumber(value: number, options?: Intl.NumberFormatOptions): string {
-    const loc = locale();  // reactive read
+export function formatNumber(value: number, options?: Intl.NumberFormatOptions, loc = locale()): string {
     const key = cacheKey(loc, options);
 
     let fmt = numberCache.get(key);
@@ -68,8 +67,11 @@ export function formatNumber(value: number, options?: Intl.NumberFormatOptions):
  * $d('2026-03-29', 'short')                 // a format named in initI18n or defineFormats (#1619)
  */
 export function $d(value: Date | string | number, format?: string | Intl.DateTimeFormatOptions): string {
-    const loc = locale();  // reactive read
     const options = typeof format === 'string' ? dateFormatOptions(format) : format;
+    return formatDate(value, options, locale());
+}
+
+export function formatDate(value: Date | string | number, options: Intl.DateTimeFormatOptions | undefined, loc: string): string {
     const key = cacheKey(loc, options);
 
     let fmt = dateCache.get(key);
@@ -95,7 +97,10 @@ type RelativeTimeUnit = Intl.RelativeTimeFormatUnit;
  * $r(3, 'hour')   // "in 3 hours" (en) / "tra 3 ore" (it)
  */
 export function $r(value: number, unit: RelativeTimeUnit): string {
-    const loc = locale();  // reactive read
+    return formatRelative(value, unit, locale());
+}
+
+export function formatRelative(value: number, unit: RelativeTimeUnit, loc: string): string {
     const key = `${loc}:rel`;
 
     let fmt = relativeCache.get(key);

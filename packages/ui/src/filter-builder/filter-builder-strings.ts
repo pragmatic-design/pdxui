@@ -9,6 +9,7 @@ registerComponentStrings('filter-builder', {
     clearAll: 'Clear all', removeFilter: 'Remove filter: {filter}', editFilter: 'Edit filter: {filter}',
     selectField: 'Select field...', addFilter: '+ Add Filter', dialog: 'Add filter',
     // Saved filters (#1621): the menu, its empty list, the name form and the overwrite question.
+    savedReload: 'Reload the page to use saved filters',
     saved: 'Saved filters', savedEmpty: 'No saved filters', saveAs: 'Save as…', save: 'Save', cancel: 'Cancel',
     name: 'Filter name', renameShort: 'Rename', rename: 'Rename {name}', deleteShort: 'Delete', delete: 'Delete {name}',
     overwrite: '“{name}” already exists. Overwrite it?', overwriteYes: 'Overwrite',

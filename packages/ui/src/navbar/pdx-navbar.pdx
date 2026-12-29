@@ -1,4 +1,7 @@
-<template><slot></slot></template>
+<template>
+  <slot></slot>
+  <nav class="pdx-navbar-drawer" data-part="drawer" :id="menuId" :aria-label="navName()"></nav>
+</template>
 
 <script>
 /**
@@ -39,8 +42,9 @@ import '@pdxui/design/components/navbar.css';
 @state compact = !!compact;
 @state collapsed = isCollapsed;
 @state menu-open = mobileOpen;
-// Every element is built by the script, a frame after mount (#1284).
-@part(external) bar, brand, toggle, nav, item, actions, drawer;
+// Only the drawer itself is in the template. The bar is built a frame after mount.
+@part drawer;
+@part(external) bar, brand, toggle, nav, item, actions;
 /** Brand text */
 @prop brand: string = '';
 /** Brand icon name */
@@ -164,8 +168,11 @@ onNextFrame(() => {
   const name = navName();
   el.setAttribute('role', 'banner');
 
-  // Capture any existing children (actions area) before restructuring
-  const existingChildren = Array.from(el.childNodes);
+  // A drawer appended after moving an empty slot into the bar would itself be projected
+  // as a late action. The template owns it from the start, beside the slot.
+  drawerEl = el.querySelector<HTMLElement>(':scope > [data-part="drawer"]');
+  if (!drawerEl) return;
+  const existingChildren = Array.from(el.childNodes).filter(child => child !== drawerEl);
 
   const barEl = document.createElement('div');
   barEl.className = 'pdx-navbar-bar';
@@ -228,17 +235,8 @@ onNextFrame(() => {
     barEl.appendChild(actionsEl);
   }
 
-  el.appendChild(barEl);
-
-  // Mobile drawer: the same navigation, so the same landmark and name. Only one of
-  // the two is ever displayed.
-  drawerEl = document.createElement('nav');
-  drawerEl.className = 'pdx-navbar-drawer';
-  drawerEl.setAttribute('data-part', 'drawer');
-  drawerEl.id = menuId;
-  drawerEl.setAttribute('aria-label', name);
+  el.insertBefore(barEl, drawerEl);
   buildNavItems(list, drawerEl);
-  el.appendChild(drawerEl);
 
   if (typeof ResizeObserver !== 'undefined') {
     resizeObserver = new ResizeObserver(() => fit());
@@ -260,7 +258,7 @@ $effect(() => {
     if (!alive) return;
     const navEl = el.querySelector('.pdx-navbar-nav') as HTMLElement | null;
     if (navEl) { navEl.innerHTML = ''; buildNavItems(list, navEl); navEl.setAttribute('aria-label', name); }
-    if (drawerEl) { drawerEl.innerHTML = ''; buildNavItems(list, drawerEl); drawerEl.setAttribute('aria-label', name); }
+    if (drawerEl) { drawerEl.innerHTML = ''; buildNavItems(list, drawerEl); }
     // New items need a new measure: expanded first, then collapse again if they overflow.
     setCollapsed(false);
     fit();

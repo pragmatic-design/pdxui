@@ -1,0 +1,218 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Ticket sync</h2>
+    <p class="pdx-txt-small pdx-ink-muted">This example combines the two services with persistence and conflict recovery. Work offline, queue two edits and reload this page. Reconnect to send them in order. Open another tab to try live updates.</p>
+    <div class="workspace" data-ticket>
+      <div class="demo-row controls">
+        <strong>SUP-104</strong>
+        <span class="pdx-txt-small">{{ !online() ? 'Browser offline' : paused() ? 'Demo offline' : 'Browser online' }}</span>
+        <pdx-button variant="outline" size="sm" :disabled="busy || !online()" @click="toggleConnection()">{{ paused() ? 'Reconnect' : 'Work offline' }}</pdx-button>
+      </div>
+      <div class="pair">
+        <div class="tile" data-confirmed>
+          <div class="meta pdx-txt-small">Confirmed · Revision {{ ticket.revision }}</div>
+          <strong>{{ ticket.value }}</strong>
+        </div>
+        <div class="tile" data-queued>
+          <div class="meta pdx-txt-small">Pending · {{ queue.length }}</div>
+          @if (queue.length) {
+            <ol>
+              @for (queue as edit; track edit.id) {
+                <li>{{ edit.title }}</li>
+              }
+            </ol>
+          } @else {
+            <span>Queue empty</span>
+          }
+        </div>
+      </div>
+      <div class="editor">
+        <pdx-form-field label="New ticket title">
+          <pdx-input placeholder="Describe the issue" ::value="draft" :disabled="busy" />
+        </pdx-form-field>
+        <pdx-button :disabled="busy || !draft.trim()" @click="save()">{{ connected ? 'Save edit' : 'Queue edit' }}</pdx-button>
+      </div>
+      <div class="demo-row controls pdx-txt-small">
+        <pdx-switch label="Reject next save" ::checked="reject" :disabled="!connected || busy || !!refused()" />
+        <output data-log aria-live="polite">{{ message }}</output>
+      </div>
+      @if (refused()) {
+        <div class="tile" data-rejected>
+          <strong>Rejected edit</strong>
+          <span>{{ refused() }}</span>
+          <div class="demo-row">
+            <pdx-button variant="outline" size="sm" :disabled="busy || !!draft" @click="recover()">Restore in empty field</pdx-button>
+            <pdx-button variant="ghost" size="sm" @click="dismiss()">Discard rejected edit</pdx-button>
+          </div>
+        </div>
+      }
+      <div class="stream">
+        <div class="demo-row controls">
+          <strong>Live updates</strong>
+          <pdx-button variant="outline" size="sm" :disabled="!connected" @click="listening = !listening">{{ listening ? 'Pause feed' : 'Resume feed' }}</pdx-button>
+        </div>
+        <div class="demo-row pdx-txt-small">
+          <span>{{ !connected ? 'Disconnected' : listening ? 'Listening' : 'Paused' }}</span>
+          <span>Applied <strong data-updates>{{ applied() }}</strong></span>
+          <span>Ignored <strong data-ignored>{{ ignored }}</strong></span>
+        </div>
+        <div class="demo-row">
+          <pdx-button variant="outline" size="sm" :disabled="!connected || !listening" @click="inject(0)">Send duplicate</pdx-button>
+          <pdx-button variant="outline" size="sm" :disabled="!connected || !listening" @click="inject(1)">Send older event</pdx-button>
+        </div>
+      </div>
+    </div>
+    <p class="pdx-txt-small pdx-ink-muted">Sample data only. Local storage simulates a shared server. The queue uses IndexedDB when available. Clearing site data removes both.</p>
+  </section>
+</template>
+
+<script>
+import { createOutbox, createRevisionFeed, effect, onDestroy, onMount, signal, useOnline, useStorage } from '@pdxui/core';
+import type { HttpRequest } from '@pdxui/core';
+
+type Ticket = { revision: number; title: string; recent: string[] };
+type Edit = { id: string; title: string };
+const initial: Ticket = { revision: 1, title: 'Retry invoice export', recent: [] };
+const server = useStorage('sample-ticket-104', initial);
+const cached = useStorage('sample-ticket-cache', server(), 'session');
+const paused = useStorage('sample-ticket-offline', false, 'session');
+const online = useOnline();
+const feed = createRevisionFeed(cached().revision, cached().title);
+const applied = signal(0);
+const connected = $derived(online() && !paused());
+const ticket = $derived(feed.current());
+let draft = $signal('');
+let reject = $signal(false);
+let busy = $signal(false);
+let listening = $signal(true);
+let ignored = $signal(0);
+let message = $signal('Ready');
+let replayed = 0;
+const refused = useStorage('sample-ticket-rejected', '', 'session');
+
+function dismiss() {
+  refused.set('');
+  message = 'Ready';
+}
+function recover() {
+  if (draft) return;
+  draft = refused();
+  dismiss();
+}
+
+// Only the transport is simulated. The middleware persists and replays the actual requests.
+async function transport(request: HttpRequest) {
+  const previous = server.peek();
+  if (request.method === 'PUT') {
+    const edit = request.body as Edit;
+    if (reject) {
+      reject = false;
+      throw new Error('Rejected');
+    }
+    if (!previous.recent.includes(edit.id)) {
+      server.set({ title: edit.title, revision: previous.revision + 1, recent: [...previous.recent.slice(-49), edit.id] });
+    }
+  }
+  return { status: 200, statusText: 'OK', ok: true, url: request.url, headers: new Headers(), data: server.peek() };
+}
+
+const box = createOutbox({
+  transport,
+  persist: true,
+  dbName: 'sample-ticket-outbox',
+  isOnline: () => !paused.peek(),
+  onReplay: (request, result) => {
+    if (result instanceof Error) {
+      refused.set((request.body as Edit).title);
+      message = 'Rejected · review and retry';
+    } else {
+      replayed++;
+      message = 'Replayed ' + replayed + (replayed === 1 ? ' edit' : ' edits');
+    }
+  },
+});
+const queue = $derived(box.pending().map(item => item.body as Edit));
+
+function receive(next: Ticket, accept: (id: number, title: string) => boolean) {
+  if (accept(next.revision, next.title)) {
+    cached.set(next);
+    applied.set(n => n + 1);
+  }
+}
+
+$effect(() => {
+  if (!connected || !listening) return;
+  return feed.connect(accept => effect(() => receive(server(), accept)));
+});
+
+function inject(offset: number) {
+  if (!feed.accept(ticket.revision - offset, 'Obsolete title')) ignored++;
+}
+
+async function sync() {
+  if (busy) return;
+  busy = true;
+  try {
+    await box.sync();
+    if (connected) receive(server.peek(), feed.accept);
+    if (refused()) {
+      message = 'Rejected · review and retry';
+    } else if (!replayed) message = connected ? 'Up to date' : 'Waiting for connection';
+    replayed = 0;
+  } catch {
+    message = 'Could not refresh the ticket queue';
+  } finally {
+    busy = false;
+  }
+}
+
+async function save() {
+  if (busy || !draft.trim()) return;
+  busy = true;
+  try {
+    const edit = { id: crypto.randomUUID(), title: draft.trim() };
+    const receipt = await box.send<Ticket>('PUT', '/tickets/104', edit);
+    if (receipt.queued === false) receive(receipt.data, feed.accept);
+    message = receipt.queued ? 'Queued · awaiting confirmation' : 'Saved';
+    draft = '';
+  } catch {
+    message = 'Rejected · review and retry';
+  } finally {
+    busy = false;
+  }
+}
+
+function toggleConnection() {
+  paused.set(!paused());
+  void sync();
+}
+onMount(() => { void sync(); });
+onDestroy(feed.dispose);
+</script>
+
+<style scoped>
+  .workspace, .stream, .tile { display: grid; gap: var(--pdx-space-md); grid-template-columns: minmax(0, 1fr); }
+  .workspace {
+    max-inline-size: 44rem;
+    margin-block: var(--pdx-space-md);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-lg);
+    padding: var(--pdx-space-md);
+    background: var(--pdx-color-surface);
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+  }
+  .pair, .editor { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pdx-space-sm); }
+  .workspace .demo-row { margin: 0; padding: 0; gap: var(--pdx-space-sm); }
+  .editor > pdx-form-field { margin-block-end: 0; }
+  .editor { align-items: end; }
+  .tile { background: var(--pdx-color-inset); padding: var(--pdx-space-md); border-radius: var(--pdx-radius-md); gap: var(--pdx-space-xs); align-content: start; }
+  .meta { color: var(--pdx-color-primary-ink); }
+  .controls { justify-content: space-between; }
+  .stream { border-block-start: 1px solid var(--pdx-color-border); padding-block-start: var(--pdx-space-md); gap: var(--pdx-space-sm); }
+  ol { padding-inline-start: var(--pdx-space-lg); margin: 0; }
+  @container (min-width: 28rem) {
+    .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .editor { grid-template-columns: minmax(0, 1fr) auto; }
+  }
+</style>

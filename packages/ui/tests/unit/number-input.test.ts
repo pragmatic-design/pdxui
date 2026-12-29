@@ -5,7 +5,7 @@
 // as a native number input does for its spin buttons.
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import { required } from '@pdxui/core';
+import { required, defineFormats } from '@pdxui/core';
 import '../../src/number-input/pdx-number-input.pdx';
 import '../../src/inline-edit/full';
 
@@ -54,6 +54,66 @@ function commits(el: HTMLElement): () => number {
 }
 
 beforeEach(() => { document.body.innerHTML = ''; });
+
+describe('number input in the active numbering system', () => {
+    it('reformats an unchanged amount on a locale switch without emitting a new value', async () => {
+        const { el, input } = await mountNumber({ value: '1234.56', locale: 'it-IT', precision: '2' });
+        await frames();
+        const changes = record(el, 'value-change');
+        expect(input.value).toBe(new Intl.NumberFormat('it-IT').format(1234.56));
+        el.setAttribute('locale', 'ar-EG');
+        await frames();
+        expect(input.value).toBe('١٬٢٣٤٫٥٦');
+        expect(el.value).toBe(1234.56);
+        expect(changes).toEqual([]);
+    });
+
+    it('selects only the integer on focus for a localised zero', async () => {
+        const { input } = await mountNumber({ value: '0', locale: 'ar-EG', precision: '2' });
+        await frames();
+        input.focus();
+        await frames();
+        expect(input.value.slice(input.selectionStart!, input.selectionEnd!)).toBe('٠');
+    });
+
+    it('can replace an existing decimal, while rejecting a second one', async () => {
+        const { input } = await mountNumber({ locale: 'it-IT', precision: '2' });
+        input.value = '1.234,56';
+        const comma = () => input.dispatchEvent(new KeyboardEvent('keydown', { key: ',', cancelable: true, bubbles: true }));
+        input.setSelectionRange(6, 6);
+        expect(comma()).toBe(false);
+        input.setSelectionRange(5, 6);
+        expect(comma()).toBe(true);
+    });
+
+    it('keeps percentages as ratios on input, blur and caret stepping', async () => {
+        defineFormats({ numberFormats: { testRatio: { style: 'percent', maximumFractionDigits: 1 } } });
+        const { el, input } = await mountNumber({ locale: 'en-US', format: 'testRatio' });
+        type(input, '12.3%');
+        expect(el.value).toBe(0.123);
+        input.dispatchEvent(new FocusEvent('blur'));
+        expect(input.value).toBe('12.3%');
+        input.setSelectionRange(2, 2);
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', cancelable: true, bubbles: true }));
+        expect(el.value).toBe(0.133);
+        expect(input.value).toBe('13.3%');
+    });
+
+    it.each(['ar-EG', 'fa-IR', 'bn-BD', 'de-DE', 'en-IN', 'fr-FR'])('reads its own digits and separators in %s', async locale => {
+        const { el, input } = await mountNumber({ locale, precision: '2' });
+        const display = new Intl.NumberFormat(locale).format(12345.67);
+        type(input, display);
+        expect(el.value, display).toBe(12345.67);
+    });
+
+    it('accepts a decimal separator after the locale grouping separator', async () => {
+        const { input } = await mountNumber({ locale: 'it-IT', precision: '2' });
+        input.value = '1.234';
+        const event = new KeyboardEvent('keydown', { key: ',', cancelable: true, bubbles: true });
+        input.dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(false);
+    });
+});
 
 describe('pdx-number-input writes a typed value to its model', () => {
     it('typing then blur announces the typed value once, and reflects it', async () => {

@@ -16,7 +16,7 @@
  *        - <input type="radio" class="pdx-radio [.pdx-radio-{size}] [.pdx-radio-error]">
  *        - <span class="pdx-radio-content"> with .pdx-radio-label / .pdx-radio-desc
  *      The accessible name comes from the `label` prop (the text inside the <label> wrapper).
- *  - CSS: packages/design/src/surfaces/forms.css
+ *  - CSS: packages/design/src/surfaces/choices.css
  *      .pdx-choice-group → display:flex; flex-direction:column (vertical); gap.
  *      [orientation=horizontal] → flex-direction:row; flex-wrap:wrap (@variant, #286).
  *      .pdx-radio → appearance:none; ~1.25rem; border-radius:50%; cursor:pointer; border 2px;
@@ -71,7 +71,7 @@ export const radioGroup: ComponentManifest = {
         },
     ],
 
-    // ── Dim. 1: the mathematical contract (universal, derived from forms.css) ──
+    // ── Dim. 1: the mathematical contract (universal, derived from choices.css) ──
     contracts: {
         scenarios: {
             'radio-group-basic': {

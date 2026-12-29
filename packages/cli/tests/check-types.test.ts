@@ -65,6 +65,26 @@ describe('pdx check --types', () => {
         expect(exitSpy, 'a type error must fail the check').toHaveBeenCalledWith(1);
     }, 60_000);
 
+    it('checks a button argument against an imported action in the same TS program', async () => {
+        writeFileSync(join(root, 'src', 'actions.ts'), 'export const save = { execute(dto: { id: number }) { return dto.id; } };');
+        writeFileSync(join(root, 'src', 'widget.pdx'), [
+            '<template>',
+            '<pdx-button :action="save" :action-arg="draft" />',
+            '<pdx-button :action="save" :action-arg="{ id: 1 }" />',
+            '<pdx-button :action="save" />',
+            '</template>',
+            '<script>',
+            "import { save } from './actions';",
+            "const draft = { id: 'bad' };",
+            '</script>',
+        ].join('\n'));
+        const { findings } = await check(true);
+        expect(findings.filter(f => f.code === 'PDX_TS')).toEqual([
+            expect.objectContaining({ severity: 'error', line: 2, tsCode: 2345 }),
+            expect.objectContaining({ severity: 'error', line: 4, tsCode: 2345 }),
+        ]);
+    }, 60_000);
+
     it('without --types, the check is unchanged', async () => {
         const { findings } = await check(false);
         expect(findings.filter(f => f.code === 'PDX_TS')).toEqual([]);

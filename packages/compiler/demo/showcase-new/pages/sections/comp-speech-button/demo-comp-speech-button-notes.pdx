@@ -1,0 +1,23 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Leave a handover note</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Try the sample with Dictate, then Finish. To use your microphone instead, enable browser recognition and press Dictate. Your browser may send audio to its speech service. You can always type.</p>
+    <pdx-switch label="Use browser recognition" ::checked="nativeMode"></pdx-switch>
+    <pdx-textarea id="speech-note" aria-label="Handover note" :rows="3" :maxlength="140" show-count placeholder="Add instructions for the next shift"></pdx-textarea>
+    <div class="demo-row">
+      <pdx-speech-button for="speech-note" language="en-GB" continuous :provider="nativeMode ? null : sample"></pdx-speech-button>
+    </div>
+  </section>
+</template>
+
+<script>
+import { sampleSpeech } from './sample.pdx';
+
+let nativeMode = $signal(false);
+const sample = sampleSpeech('Leave the key ', 'at reception', 'Leave the key at reception.');
+</script>
+
+<style scoped>
+  section { display: grid; gap: var(--pdx-space-sm); }
+  p, h2 { margin: 0; }
+</style>

@@ -175,6 +175,18 @@ button.pdx-date-picker-icon:focus-visible {
     padding-top: 0;
 }
 
+/* The panel supplies the gutter for the outermost days' focus rings.
+   Let them paint into it even when the standalone calendar can scroll. */
+.pdx-date-picker-main > pdx-calendar:has(> .pdx-calendar-inline) {
+    overflow: visible;
+}
+
+/* Keep the desktop popover's day spacing independent of the standalone
+   calendar's compact minimum. The mobile sheet sizes to the viewport below. */
+.pdx-date-picker-panel .pdx-calendar {
+    min-width: 280px;
+}
+
 /* Calendar inside panel: remove its own border (panel provides the container) */
 .pdx-date-picker-panel .pdx-calendar-inline {
     border: none;

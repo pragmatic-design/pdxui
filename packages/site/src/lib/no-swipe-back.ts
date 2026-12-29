@@ -43,9 +43,13 @@ export function installDragClickGuard(): void {
   }, true);
 
   window.addEventListener('pointerup', () => { pressed = false; }, true);
+  window.addEventListener('pointercancel', () => { pressed = false; dragged = false; }, true);
 
   // Capture phase: runs BEFORE the links' @click handlers → stops them upstream.
   window.addEventListener('click', (e) => {
+    // A drag can end without a click (e.g. the target was replaced). The
+    // next keyboard or assistive activation has no pointer click count.
+    if (!e.detail) return;
     if (dragged) { e.preventDefault(); e.stopPropagation(); }
     dragged = false;
   }, true);

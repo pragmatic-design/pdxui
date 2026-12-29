@@ -1,0 +1,13 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Workflow Editor</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">Draw a decision, test each outcome and save a draft. The editor checks the path before handing a definition to your application.</p>
+    <app-demo-comp-workflow-editor-basic class="demo-section"></app-demo-comp-workflow-editor-basic>
+    <app-demo-comp-workflow-editor-draft class="demo-section"></app-demo-comp-workflow-editor-draft>
+  </div>
+</template>
+
+<script>
+@page '/components/workflow-editor';
+@title 'Workflow Editor — PDX Components';
+</script>

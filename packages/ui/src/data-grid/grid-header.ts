@@ -5,11 +5,22 @@
 
 import { generatedId } from '@pdxui/core';
 import type { GridContext, AnyColumn } from './grid-context';
-import { applyColAlign, applyColSize, GRID_WIDGET, canFilter, canResize, canReorder } from './grid-context';
+import { gridBox, applyColAlign, applyColSize, applyTrackSize, GRID_WIDGET, canFilter, canResize, canReorder } from './grid-context';
+import { openGridMenu, closeGridMenu } from './grid-menu';
+import { gridIcons } from './grid-tools';
 import { isColumnFiltered } from './grid-filter-fields';
-import { openPanel, filterPopoverPart } from './grid-parts';
+import { openColumnFilter } from './grid-parts';
 import { t } from './grid-i18n';
 import { uiAttr } from '../shared/i18n';
+
+// Kept outside the context exposed to rendering callbacks.
+const resizing = new WeakMap<GridContext, () => void>();
+
+export function cancelResize(gc: GridContext): void {
+    resizing.get(gc)?.();
+    const header = gc.getHeaderEl?.();
+    if (header) closeGridMenu(header);
+}
 
 /**
  * Leading spacer cells (row-detail chevron + selection checkbox) shared by both header modes.
@@ -33,8 +44,7 @@ function buildLeadingCells(gc: GridContext, target: HTMLElement, rowSpan = 1, la
     };
     // Expand column spacer (for row detail chevrons)
     if (gc.isExpandable()) {
-        const expandSpacer = document.createElement('div');
-        expandSpacer.className = 'pdx-dg-th pdx-dg-expand-cell';
+        const expandSpacer = gridBox('th pdx-dg-expand-cell');
         if (!layoutOnly) {
             asHeader(expandSpacer);
             uiAttr(expandSpacer, 'aria-label', () => t('detail.column'));
@@ -44,8 +54,7 @@ function buildLeadingCells(gc: GridContext, target: HTMLElement, rowSpan = 1, la
 
     // Selection checkbox header
     if (gc.getSelectionMode() !== 'none') {
-        const checkCell = document.createElement('div');
-        checkCell.className = 'pdx-dg-th pdx-dg-checkbox';
+        const checkCell = gridBox('th pdx-dg-checkbox');
         if (layoutOnly) {
             target.appendChild(checkCell);
             return;
@@ -68,13 +77,35 @@ function buildLeadingCells(gc: GridContext, target: HTMLElement, rowSpan = 1, la
     }
 }
 
+/** Read both tracks at pointer-down. Preview and commit use the same clamped
+ * displacement. Only the commit changes saved state or notifies the app. */
+function divider(gc: GridContext, field: string, peer: string, width: number) {
+    const cols = gc.grid?.columns.peek();
+    const a = cols?.find(c => c.field === field);
+    const b = cols?.find(c => c.field === peer);
+    const cell = gc.getHeaderEl?.()?.querySelector<HTMLElement>('[role="columnheader"][data-field="' + CSS.escape(peer) + '"]');
+    if (!a || !b || !cell) return null;
+    const other = cell.getBoundingClientRect().width;
+    // A fitted label is allowed to truncate on a manual resize. Otherwise the
+    // first drag cannot grow a neighbour until the fitted column is widened.
+    const lo = Math.max((a.resizeMinWidth ?? a.minWidth) - width, other - b.maxWidth);
+    const hi = Math.min(a.maxWidth - width, other - (b.resizeMinWidth ?? b.minWidth));
+    return (delta: number, commit: boolean) => {
+        const d = Math.max(lo, Math.min(hi, delta));
+        if (commit) {
+            if (d) gc.grid?.resize(field, width + d, { field: peer, width: other - d });
+        } else {
+            gc.previewWidths?.(new Map([[field, width + d], [peer, other - d]]));
+        }
+    };
+}
+
 /** Build a single leaf column header cell (sort caret, filter icon, resize handle, drag reorder). */
-function buildColumnTh(gc: GridContext, col: AnyColumn, root: HTMLElement): HTMLElement {
+function buildColumnTh(gc: GridContext, col: AnyColumn, root: HTMLElement, next?: AnyColumn): HTMLElement {
     // Drag reorder state (per-th; shared cleanup queries `root`)
     let dragField: string | null = null;
 
-    const th = document.createElement('div');
-    th.className = 'pdx-dg-th';
+    const th = gridBox('th');
     th.dataset.part = 'column-header';
     if (col.sortable) th.classList.add('pdx-dg-th-sortable');
     applyColAlign(th, col);
@@ -161,18 +192,7 @@ function buildColumnTh(gc: GridContext, col: AnyColumn, root: HTMLElement): HTML
         const sortWrap = document.createElement('span');
         sortWrap.className = 'pdx-dg-sort';
         sortWrap.setAttribute('aria-hidden', 'true');
-        if (col.sortDir) sortWrap.classList.add('sorted');
-
-        const caretUp = document.createElement('span');
-        caretUp.className = 'pdx-dg-sort-caret pdx-dg-sort-caret-up';
-        if (col.sortDir === 'asc') caretUp.classList.add('active');
-
-        const caretDown = document.createElement('span');
-        caretDown.className = 'pdx-dg-sort-caret pdx-dg-sort-caret-down';
-        if (col.sortDir === 'desc') caretDown.classList.add('active');
-
-        sortWrap.appendChild(caretUp);
-        sortWrap.appendChild(caretDown);
+        if (col.sortDir) sortWrap.dataset.sort = col.sortDir;
         sortBtn.appendChild(sortWrap);
         th.appendChild(sortBtn);
 
@@ -206,54 +226,177 @@ function buildColumnTh(gc: GridContext, col: AnyColumn, root: HTMLElement): HTML
     }
 
     // Filter icon (funnel) — show unless inline filter row is active (redundant)
-    if (canFilter(col) && col.type !== 'boolean' && !gc.hasFilterRow()) {
+    if (canFilter(col) && !gc.hasFilterRow()) {
         const filterBtn = document.createElement('button');
         filterBtn.type = 'button';   // not submit: a grid inside a form would submit it
         filterBtn.className = 'pdx-dg-filter-icon';
         if (isColumnFiltered(gc, col.field)) filterBtn.classList.add('active');
         filterBtn.setAttribute('aria-label', t('filter.forColumn').replace('{column}', String(col.header ?? '')));
         // Inline SVG filter funnel — tiny, no pdx-icon overhead
-        filterBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>';
+        filterBtn.innerHTML = gridIcons.funnel;
         filterBtn.addEventListener('click', (e) => {
             e.stopPropagation(); // Don't trigger sort
             // The FUNNEL is the anchor, not the header cell: anchored to the cell, the popover
             // would open at the column's left edge, a column's width away from what was clicked.
             // The column menu passes its own button.
-            void openPanel(gc, filterBtn, filterPopoverPart, (m, current) => m.openFilterPopover(gc, col, filterBtn, current));
+            void openColumnFilter(gc, col, filterBtn, e.detail > 0);
         });
         th.appendChild(filterBtn);
     }
 
     // Resize handle
-    if (canResize(col)) {
-        const handle = document.createElement('div');
-        handle.className = 'pdx-dg-resize-handle';
+    const fit = gc.fitResize?.();
+    if (canResize(col) && (!fit || (next && canResize(next)))) {
+        const handle = gridBox('resize-handle');
+        if (fit) handle.dataset.part = 'divider';
+        function measure() {
+            const width = th.getBoundingClientRect().width;
+            // Read the current bounds once. A previous resize can change the model
+            // without replacing the header, so the closure's widths can be stale.
+            const pair = fit && next ? divider(gc, col.field, next.field, width) : null;
+            if (fit && !pair) return;
+            // A sticky track grows towards the scrolling area, regardless of writing direction.
+            const frozen = !fit && col.frozen;
+            const direction = frozen ? (frozen === 'right' ? -1 : 1) : getComputedStyle(th).direction === 'rtl' ? -1 : 1;
+            const surface = root.parentElement;
+            const tracks = () => root.querySelectorAll<HTMLElement>('[role="columnheader"][data-field]');
+            let growth = Infinity;
+            if (frozen && surface) {
+                // Count each field once, excluding group labels and layout placeholders.
+                // Keep one scrolling column visible, up to a third of the viewport.
+                let used = 0;
+                let middle = 0;
+                for (const cell of tracks()) {
+                    if (cell.style.left || cell.style.right) used += cell.getBoundingClientRect().width;
+                    else middle ||= cell.offsetWidth;
+                }
+                const space = surface.clientWidth;
+                if (middle) growth = Math.max(0, space - used - Math.min(middle, space / 3));
+            }
+            return { width, pair, surface, frozen, tracks, direction, growth };
+        }
+        const target = sortBtn ?? th.querySelector('button') ?? th;
+        if (target === th) target.tabIndex = 0;
+        target.setAttribute('aria-keyshortcuts', 'Alt+Shift+ArrowLeft Alt+Shift+ArrowRight Shift+F10');
+        th.addEventListener('keydown', e => {
+            if (!e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey || resizing.has(gc)
+                || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+            const metrics = measure();
+            if (!metrics) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const delta = metrics.direction * (e.key === 'ArrowRight' ? 10 : -10);
+            if (metrics.pair) metrics.pair(delta, true);
+            else gc.grid?.resize(col.field, metrics.width + Math.min(delta, metrics.growth));
+        });
         handle.addEventListener('pointerdown', (e) => {
+            if (resizing.has(gc) || e.button !== 0 || !e.isPrimary) return;
             e.stopPropagation();
             e.preventDefault();
-            const startX = e.clientX;
-            const startWidth = th.getBoundingClientRect().width;
+            const metrics = measure();
+            if (!metrics) return;
+            const { width, pair, surface, frozen, tracks, direction, growth } = metrics;
+            const style = document.body.style;
+            const { cursor, userSelect } = style;
             handle.classList.add('active');
-            document.body.style.cursor = 'col-resize';
-            document.body.style.userSelect = 'none';
+            style.cursor = 'col-resize';
+            style.userSelect = 'none';
 
-            const onMove = (ev: PointerEvent) => {
-                gc.grid?.resize(col.field, startWidth + (ev.clientX - startX));
+            // The header can be replaced during a drag. Capture on the stable
+            // scroll container once movement begins, preserving double-click.
+            const controller = new AbortController();
+            const { signal } = controller;
+            let frame = 0;
+            let x = e.clientX;
+            let preview = false;
+            const flush = () => {
+                frame = 0;
+                const delta = direction * (x - e.clientX);
+                if (pair) pair(delta, false);
+                else gc.grid?.resize(col.field, width + Math.min(delta, growth));
             };
-            const onUp = () => {
+            const stop = () => {
+                controller.abort();
+                cancelAnimationFrame(frame);
+                if (preview || pair) gc.previewWidths?.(null);
+                if (surface?.hasPointerCapture(e.pointerId)) surface.releasePointerCapture(e.pointerId);
                 handle.classList.remove('active');
-                document.body.style.cursor = '';
-                document.body.style.userSelect = '';
-                document.removeEventListener('pointermove', onMove);
-                document.removeEventListener('pointerup', onUp);
+                style.cursor = cursor;
+                style.userSelect = userSelect;
+                resizing.delete(gc);
             };
-            document.addEventListener('pointermove', onMove);
-            document.addEventListener('pointerup', onUp);
+            resizing.set(gc, stop);
+            document.addEventListener('pointermove', ev => {
+                if (ev.pointerId !== e.pointerId || ev.clientX === x) return;
+                if (!surface?.hasPointerCapture(e.pointerId)) surface?.setPointerCapture(e.pointerId);
+                // Measure only once. Flex siblings before this edge must not absorb
+                // the drag until release, or the last edge never moves (#1493).
+                if (!pair && !preview && !frozen) {
+                    const widths = new Map<string, number>();
+                    for (const cell of tracks()) {
+                        if (cell === th) break;
+                        if (cell.style.flexGrow) widths.set(cell.dataset.field!, cell.getBoundingClientRect().width);
+                    }
+                    if (widths.size) gc.previewWidths?.(widths);
+                    preview = true;
+                }
+                x = ev.clientX;
+                if (!frame) frame = requestAnimationFrame(flush);
+            }, { signal });
+            const end = (ev: PointerEvent) => {
+                if (ev.pointerId !== e.pointerId) return;
+                if (ev.type === 'lostpointercapture' && ev.target !== surface && surface?.hasPointerCapture(e.pointerId)) return;
+                const commit = ev.type === 'pointerup' && (frame || x !== ev.clientX);
+                stop();
+                if (pair) {
+                    if (ev.type === 'pointerup' && ev.clientX !== e.clientX) pair(direction * (ev.clientX - e.clientX), true);
+                } else if (commit) {
+                    x = ev.clientX;
+                    flush();
+                }
+            };
+            for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
+                document.addEventListener(type, end, { signal });
+            }
+            window.addEventListener('blur', stop, { signal });
         });
-        // A double click returns the column to auto: its flex and its starting basis (#1493).
-        handle.addEventListener('dblclick', (e) => {
+        const reset = () => {
+            if (fit && next) gc.grid?.resetWidths(col.field, next.field);
+            else gc.grid?.resetWidth(col.field);
+        };
+        handle.title = t('width.hint');
+        handle.addEventListener('dblclick', e => {
             e.stopPropagation();
-            gc.grid?.resetWidth(col.field);
+            reset();
+        });
+        const menu = (e: Event) => {
+            e.preventDefault();
+            e.stopPropagation();
+            cancelResize(gc);
+            const anchor = e instanceof KeyboardEvent && e.target instanceof HTMLElement ? e.target : th;
+            openGridMenu(anchor, [
+                { label: t(fit ? 'width.pair' : 'width.one'), select: reset },
+                { label: t('width.all'), select: () => gc.grid?.resetWidths() },
+            ], {
+                label: t('width.menu'),
+                menuClass: 'pdx-dg-col-menu',
+                itemClass: 'pdx-dg-col-menu-item',
+                place: menu => {
+                    const rect = handle.getBoundingClientRect();
+                    const x = getComputedStyle(th).direction === 'rtl' ? rect.left - menu.offsetWidth : rect.right;
+                    menu.style.left = Math.max(0, Math.min(x, innerWidth - menu.offsetWidth)) + 'px';
+                    menu.style.top = Math.max(0, Math.min(rect.bottom, innerHeight - menu.offsetHeight)) + 'px';
+                },
+            });
+        };
+        handle.addEventListener('contextmenu', menu);
+        handle.addEventListener('click', e => {
+            // Neither click of a double-click on the divider should sort the header.
+            e.stopPropagation();
+            if ('pointerType' in e && e.pointerType === 'touch') menu(e);
+        });
+        th.addEventListener('keydown', e => {
+            if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) menu(e);
         });
         th.appendChild(handle);
     }
@@ -263,37 +406,30 @@ function buildColumnTh(gc: GridContext, col: AnyColumn, root: HTMLElement): HTML
 
 /** Flat single-row header (original behaviour — every column is top-level). */
 function buildFlatHeader(gc: GridContext, cols: AnyColumn[]): HTMLElement {
-    const header = document.createElement('div');
-    header.className = 'pdx-dg-header';
+    const header = gridBox('header', 'row');
     header.dataset.part = 'header';
-    header.setAttribute('role', 'row');
 
     buildLeadingCells(gc, header);
 
-    for (const col of cols.filter(c => c.visible)) {
-        header.appendChild(buildColumnTh(gc, col, header));
+    const visible = cols.filter(c => c.visible);
+    for (const [i, col] of visible.entries()) {
+        header.appendChild(buildColumnTh(gc, col, header, visible[i + 1]));
     }
     return header;
 }
 
 /** Group label cell spanning its leaf columns (aria-colspan). Width = Σ leaf widths. */
 function buildGroupCell(header: string, leafCols: AnyColumn[]): HTMLElement {
-    const cell = document.createElement('div');
-    cell.className = 'pdx-dg-th pdx-dg-th-group';
-    cell.setAttribute('role', 'columnheader');
+    const cell = gridBox('th pdx-dg-th-group', 'columnheader');
     cell.setAttribute('aria-colspan', String(leafCols.length));
 
-    const totalFlex = leafCols.reduce((a, c) => a + (c.flex || 0), 0);
-    const totalWidth = leafCols.reduce((a, c) => a + c.width, 0);
-    const totalMin = leafCols.reduce((a, c) => a + c.minWidth, 0);
-    if (totalFlex > 0) {
-        cell.style.flex = `${totalFlex} 1 ${totalWidth}px`;
-        cell.style.minWidth = `${totalMin}px`;
-    } else {
-        cell.style.width = `${totalWidth}px`;
-        cell.style.minWidth = `${totalMin}px`;
-        cell.style.flexShrink = '0';
+    let flex = 0, width = 0, min = 0;
+    for (const col of leafCols) {
+        flex += col.flex;
+        width += col.width;
+        min += col.minWidth;
     }
+    applyTrackSize(cell, flex, width, min);
 
     const label = document.createElement('span');
     label.className = 'pdx-dg-th-label';
@@ -305,16 +441,11 @@ function buildGroupCell(header: string, leafCols: AnyColumn[]): HTMLElement {
 
 /** Two-row header: group labels on top, leaf headers below. Top-level columns span both rows. */
 function buildGroupedHeader(gc: GridContext, cols: AnyColumn[]): HTMLElement {
-    const container = document.createElement('div');
-    container.className = 'pdx-dg-header pdx-dg-header-grouped';
+    const container = gridBox('header pdx-dg-header-grouped');
 
-    const topRow = document.createElement('div');
-    topRow.className = 'pdx-dg-header-row pdx-dg-header-top';
-    topRow.setAttribute('role', 'row');
+    const topRow = gridBox('header-row pdx-dg-header-top', 'row');
 
-    const leafRow = document.createElement('div');
-    leafRow.className = 'pdx-dg-header-row pdx-dg-header-leaf';
-    leafRow.setAttribute('role', 'row');
+    const leafRow = gridBox('header-row pdx-dg-header-leaf', 'row');
 
     // Leading spacers in BOTH rows → columns stay aligned across the two levels.
     buildLeadingCells(gc, topRow, 2);
@@ -330,24 +461,24 @@ function buildGroupedHeader(gc: GridContext, cols: AnyColumn[]): HTMLElement {
         else runs.push({ id: gid, header: col.group ?? null, cols: [col] });
     }
 
+    let index = 0;
     for (const run of runs) {
         if (run.id === null) {
             // Top-level column: real header cell spans both rows; a placeholder keeps the
             // leaf row aligned to the same column width.
             const col = run.cols[0];
-            const th = buildColumnTh(gc, col, container);
+            const th = buildColumnTh(gc, col, container, visibleCols[++index]);
             th.classList.add('pdx-dg-th-span');
             th.setAttribute('aria-rowspan', '2');   // the placeholder below it is layout only
             topRow.appendChild(th);
 
-            const ph = document.createElement('div');
-            ph.className = 'pdx-dg-th pdx-dg-th-leaf-placeholder';
+            const ph = gridBox('th pdx-dg-th-leaf-placeholder');
             applyColSize(ph, col);
             leafRow.appendChild(ph);
         } else {
             topRow.appendChild(buildGroupCell(run.header ?? '', run.cols));
             for (const col of run.cols) {
-                leafRow.appendChild(buildColumnTh(gc, col, container));
+                leafRow.appendChild(buildColumnTh(gc, col, container, visibleCols[++index]));
             }
         }
     }
@@ -372,6 +503,7 @@ export function buildHeader(gc: GridContext, cols: AnyColumn[]): HTMLElement {
  * control is found again in the new header by its column and its class.
  */
 export function replaceHeader(current: HTMLElement, next: HTMLElement): void {
+    closeGridMenu(current);
     const parent = current.parentElement;
     if (!parent) return;
     const active = document.activeElement as HTMLElement | null;

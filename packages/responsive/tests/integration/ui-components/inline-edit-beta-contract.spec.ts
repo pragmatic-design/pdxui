@@ -74,7 +74,7 @@ test('its parts: the root, the display, the editor, and in action mode the save 
     await expect(page.locator('#f [data-part="cancel"]')).toBeVisible();
 });
 
-test('the design CSS draws its states from the host: dimmed disabled, no pointer readonly, wider while editing', async ({ page }) => {
+test('the design CSS draws its states from the host: dimmed disabled, no pointer readonly, stable text editor', async ({ page }) => {
     await mount(page, `
         <pdx-inline-edit data-k="plain" value="Ada"></pdx-inline-edit>
         <pdx-inline-edit data-k="disabled" value="Ada" disabled></pdx-inline-edit>
@@ -86,11 +86,50 @@ test('the design CSS draws its states from the host: dimmed disabled, no pointer
     expect(await opacity('plain')).toBe(1);
     expect(await cursor('readonly')).toBe('default');
     expect(await cursor('plain')).toBe('pointer');
+    const host = page.locator('#f [data-k="edit"]');
+    const before = await host.boundingBox();
     await page.locator('#f [data-k="edit"] [data-part="display"]').click();
     await expect(page.locator('#f [data-k="edit"] [data-part="editor"] input')).toBeVisible();
-    const minWidth = await page.locator('#f [data-k="edit"]').evaluate((e) => getComputedStyle(e).minWidth);
-    expect(minWidth).toBe('200px');
+    expect(await host.boundingBox()).toEqual(before);
 });
+
+for (const attrs of ['save-on="action"', 'type="date"', 'type="datetime"']) {
+    test(`the editor retains its 200px minimum with ${attrs}`, async ({ page }) => {
+        await mount(page, `<pdx-inline-edit ${attrs}></pdx-inline-edit>`);
+        const host = page.locator('#f pdx-inline-edit');
+        await host.locator('[data-part="display"]').click();
+        await expect(host.locator('[data-part="editor"] input')).toBeVisible();
+        // A responsive minimum can compute to min(200px, 100%). Measure
+        // the used width under pressure as well as an unconstrained edit.
+        if (attrs === 'save-on="action"') await expect(host).toHaveCSS('min-width', '200px');
+        await host.evaluate(el => { el.style.width = '1px'; });
+        expect((await host.boundingBox())!.width).toBeGreaterThanOrEqual(200);
+    });
+}
+
+for (const type of ['date', 'datetime', 'number', 'currency']) {
+    for (const width of [400, 144]) {
+        test(`${type} reserves room before editing and fits a ${width}px column`, async ({ page }) => {
+            await mount(page, `<div style="width:${width}px"><pdx-inline-edit type="${type}"></pdx-inline-edit></div>`);
+            const host = page.locator('#f pdx-inline-edit');
+            const display = host.locator('[data-part="display"]');
+            const before = await host.boundingBox();
+            const numeric = type === 'number' || type === 'currency';
+            const minimum = numeric
+                ? await page.evaluate(() => 10 * parseFloat(getComputedStyle(document.documentElement).fontSize))
+                : 200;
+            expect(before!.width).toBeGreaterThanOrEqual(Math.min(width, minimum));
+            expect(before!.width).toBeLessThanOrEqual(width);
+            expect((await display.boundingBox())!.width).toBe(before!.width);
+            await display.click();
+            const input = host.locator('[data-part="editor"] > :is(input, pdx-number-input)');
+            await expect(input).toBeVisible();
+            expect(await host.boundingBox()).toEqual(before);
+            expect((await input.boundingBox())!.width).toBe(before!.width);
+            expect(await host.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+        });
+    }
+}
 
 test('its methods are exposed on the host, and Cancel emits the declared pdx-cancel', async ({ page }) => {
     await mount(page, '<pdx-inline-edit value="Ada" label="Name"></pdx-inline-edit>');

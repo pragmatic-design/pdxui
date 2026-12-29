@@ -28,6 +28,38 @@ const flagsIn = (root: Element) => [...root.querySelectorAll('pdx-flag')];
 /** A flag's region: a property, which `:region=` binds, not an attribute. Null when there is no flag. */
 const region = (f: Element | null | undefined) => f ? (f as HTMLElement & { region: string }).region : null;
 
+describe('pdx-localized-input, language rail', () => {
+    it('keeps regional codes distinct and navigates on the vertical axis', async () => {
+        const el = await field({ cultures: ['en-GB', 'en-US', 'ar'], value: { 'en-GB': 'Colour' } }, { layout: 'rail', multiline: '' });
+        const list = el.querySelector('[role=tablist]')!;
+        expect(list.getAttribute('aria-orientation')).toBe('vertical');
+        const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+        expect(tabs.map(t => t.textContent?.trim())).toEqual(['EN-GB', 'EN-US', 'AR']);
+        expect(tabs[0].getAttribute('aria-label')).toMatch(/^EN-GB · .*English/);
+        expect(tabs[1].getAttribute('aria-label')).toMatch(/missing/);
+        const key = async (target: HTMLElement, key: string) => {
+            target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+            await tick();
+        };
+        await key(tabs[0], 'ArrowRight');
+        expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+        await key(tabs[0], 'ArrowUp');
+        expect(tabs[2].getAttribute('aria-selected')).toBe('true');
+        expect(el.querySelector('[role=tabpanel]:not([hidden]) textarea')?.getAttribute('dir')).toBe('rtl');
+        await key(tabs[2], 'ArrowDown');
+        expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+    });
+
+    it('uses the regular horizontal tabs when a single line leaves no room for a rail', async () => {
+        const el = await field({ cultures: ['en', 'fr'] }, { layout: 'rail' });
+        const tabs = el.querySelectorAll('[role=tab]');
+        expect(tabs[0].textContent).toContain('English');
+        tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+        await tick();
+        expect(tabs[1].getAttribute('aria-selected')).toBe('true');
+    });
+});
+
 describe('pdx-localized-input, flags', () => {
     it('pdx-flag is registered with the field: the compiler imports the tag it renders', async () => {
         await field({ cultures: ['it-IT'] }, { flags: '' });

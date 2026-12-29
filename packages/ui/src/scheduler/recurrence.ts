@@ -126,9 +126,12 @@ function firstPeriod(rule: RRule, start: string, from: string): number {
  * The occurrences of series `s` that meet `range` (instants, `to` exclusive), in its wall time in
  * `timeZone`, written as its start and end are. The first is the event itself; EXDATE takes out the
  * occurrences it names; COUNT counts the ones taken out too, as RFC 5545 has it. A rule that is not
- * one, or uses a part this expander does not do, gives the event alone.
+ * one, or uses a part this expander does not do, gives the event alone. A preview can set
+ * `range.limit` to stop after that many visible occurrences (after exclusions).
  */
-export function expandSeries(s: Series, range: { from: number; to: number }, timeZone: string): { start: string; end: string }[] {
+export function expandSeries(s: Series, range: { from: number; to: number; limit?: number }, timeZone: string): { start: string; end: string }[] {
+    const limit = Math.floor(range.limit ?? Infinity);
+    if (!(limit > 0) || range.to <= range.from) return [];
     const startMs = eventInstant(s.start, timeZone);
     const allDay = DATE_ONLY.test(s.start);
     const first = zonedParts(startMs, timeZone);
@@ -158,7 +161,7 @@ export function expandSeries(s: Series, range: { from: number; to: number }, tim
         counted++;
         if (rule.count !== null && counted > rule.count) return false;
         if (!excluded.has(o.ms)) keep(o);
-        return true;
+        return out.length < limit && counted !== rule.count;
     };
     if (!take(first.date)) return out;
     const from = zonedParts(range.from, timeZone).date;

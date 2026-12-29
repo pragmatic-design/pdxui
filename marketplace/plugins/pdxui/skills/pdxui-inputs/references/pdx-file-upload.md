@@ -2,16 +2,23 @@
 
 Drag-and-drop or browse to upload; an image can be edited before it is added.
 
+**Review before sending.** Set `show-preview` to let people inspect a pending
+file in its row. The viewer is loaded on first use. Opening a preview never
+starts an upload. Leave `auto` off if the user must approve files before
+calling `uploadAll()`. For a detached viewer bind the File to `pdx-file-preview`.
+
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
 | `accept` | `accept` | string | `''` | Accepted file types (the input accept attribute). |
 | `multiple` | `multiple` | boolean | `false` | Allow selecting more than one. |
+| `showPreview` | `showpreview` | boolean | `false` | Offer an inline preview before upload. The pane loads only on first use. |
 | `maxSize` | `maxsize` | number | `0` | Maximum file size in bytes. |
 | `maxFiles` | `maxfiles` | number | `0` | Maximum number of files. |
 | `disabled` | `disabled` | boolean | `false` | Disables interaction and dims the control. |
 | `label` | `label` | string | `''` | The dropzone's text and name. Empty: the file-upload.drop component string. |
 | `name` | `name` | string | `''` | Form field name, submitted with the form. |
 | `auto` | `auto` | boolean | `false` | Upload immediately on selection. |
+| `concurrency` | `concurrency` | number | `3` | Maximum simultaneous file sends. Positive integer, defaults to three. |
 | `action` | `action` | string | `''` | URL to upload files to. |
 | `uploader` | — | FileUploader \| null | `null` | Uploads each file in place of the POST to `action`: `(file, { relativePath, onProgress, signal })` returning a promise. A rejection with an `Error` shows its message on the row. A property, not an attribute. |
 | `pasteable` | `pasteable` | boolean | `true` | Files pasted while the focus is in the component (a screenshot, say) are added as a drop's are. |
@@ -27,17 +34,18 @@ Drag-and-drop or browse to upload; an image can be edited before it is added.
 | `addFiles(files)` | Put files through the checks a drop goes through: each refusal emits `pdx-error` and is shown in the list. A file picked in a folder (`webkitRelativePath`) keeps its path. |
 | `removeFile(index)` | Remove the file at this index, aborting its upload when one is running, and move focus off the row it deletes. |
 | `uploadAll()` | Start uploading every file still pending; those uploading, done or failed are left alone. |
+| `retryFile(index)` | Retry only the failed file at this index. Pending, running and successful files are untouched. |
 | `clear()` | Clears the value. |
 
 **Events:** `pdx-error` → `detail: { file: File; error: string; relativePath: string; files?: File[] }` — Fired when an error occurs.; `pdx-progress` → `detail: { file: File; percent: number; relativePath: string }` — Fired on `pdx-progress`.; `pdx-remove` → `detail: { file: File; index: number; relativePath: string }` — Fired when an item is removed.; `pdx-select` → `detail: { files: File[]; relativePaths: string[] }` — Fired when an item is selected.; `pdx-success` → `detail: { file: File; response: unknown; relativePath: string }` — Fired on `pdx-success`.; `pdx-upload` → `detail: { file: File; relativePath: string }` — Fired on `pdx-upload`.; `value-change` → `detail: { value: File[] }` — Fired when the component writes `value`. Does not bubble.
 
-**Renders:** roles `button` · `list` · `listitem` · `progressbar` · `status`
+**Renders:** roles `button` · `list` · `listitem` · `progressbar` · `region` · `status`
 
 **Slot:** `file` — Renders one file in the list: a snippet `file(file, status, progress)`.; `dropzone` — Renders the drop area's content in place of its icon, label and hint: a snippet `dropzone(dragging, disabled, directory)`, drawn again while a file is over the area, and with `directory` true when it takes folders. The area around it — its button role, keyboard, drop and paste handling and the `dropzone` part — stays the component's.
 
 **States:** `:state(disabled)` — `disabled` is set.; `:state(dragover)` — A drag is over the drop zone.
 
-**Parts:** `[data-part="root"]` — The frame: the drop zone, the refusals and the list.; `[data-part="dropzone"]` — The `role="button"` area a file is dropped on, or clicked to browse.; `[data-part="list"]` — The `role="list"` of the files it holds; busy while one uploads.; `[data-part="file"]` — A file of the list.; `[data-part="remove"]` — A file's remove button.; `[data-part="progress"]` — A file's `role="progressbar"`, while it uploads.; `[data-part="editDialog"]` — With `edit`, the dialog an image is edited in before it is added.; `[data-part="editor"]` — The `pdx-image-editor` in it.; `[data-part="editCancel"]` — Its Cancel button: the picked image is added as it is.; `[data-part="editApply"]` — Its Apply button: the edited image is added in its place.
+**Parts:** `[data-part="root"]` — The frame: the drop zone, the refusals and the list.; `[data-part="dropzone"]` — The `role="button"` area a file is dropped on, or clicked to browse.; `[data-part="list"]` — The `role="list"` of the files it holds; busy while one uploads.; `[data-part="file"]` — A file of the list.; `[data-part="previewToggle"]` — With show-preview, the button to inspect the local file.; `[data-part="preview"]` — The open attachment pane.; `[data-part="remove"]` — A file's remove button.; `[data-part="progress"]` — A file's `role="progressbar"`, while it uploads.; `[data-part="editDialog"]` — With `edit`, the dialog an image is edited in before it is added.; `[data-part="editor"]` — The `pdx-image-editor` in it.; `[data-part="editCancel"]` — Its Cancel button: the picked image is added as it is.; `[data-part="editApply"]` — Its Apply button: the edited image is added in its place.
 
 **Tokens:** `--pdx-file-upload-bg`; `--pdx-file-upload-bg-dragover`; `--pdx-file-upload-border-color`; `--pdx-file-upload-border-color-dragover`. Set one at `:root`, on a subtree, or on the element itself.
 
@@ -73,10 +81,104 @@ function onSelect(e) {
 }
 ```
 
-**After a drop** — What the field shows once files are in it: images with their thumbnail, any other file with its type, each with its size and a remove button; and a file the checks refuse, said under the zone and not added. The page puts four files in it as a drop would (`addFiles()`), one over the 1 MB limit. Uploading draws a progress bar on each file while it sends to `action`; this static site has no server to send to.
+**Upload in batches** — Two files can send at once. Try three samples or drop your own files. The local receiver interrupts the first sample after four bytes. Remove a row to cancel that file.
 
 ```html
-<pdx-file-upload multiple max-size="1048576" label="Attachments" :ref="zone"></pdx-file-upload>
+<div class="demo-row">
+  <pdx-button size="sm" @click="sample()">Try three files</pdx-button>
+  <pdx-button size="sm" variant="outline" @click="cancel()">Cancel all</pdx-button>
+</div>
+<pdx-file-upload multiple auto concurrency="2" max-size="1048576" label="Local transfer · up to 1 MB" :uploader="send" :ref="zone" @pdx-remove="removed($event)" />
+<div class="demo-row">
+  <output data-sends aria-live="polite">{{ active }} active · {{ completed }} delivered</output>
+  @if (stopped) {
+    <pdx-button size="sm" variant="outline" @click="resume()">Resume from byte 4</pdx-button>
+  }
+</div>
+<div class="pdx-txt-small pdx-ink-muted" data-receipt>{{ receipt }}</div>
+```
+
+```js
+import { createChunkTransfer } from '@pdxui/core';
+
+let zone = $signal(null);
+let active = $signal(0);
+let completed = $signal(0);
+let stopped = $signal(false);
+let receipt = $signal('Files stay in this tab.');
+let first: File | null = null;
+const jobs = new WeakMap();
+
+function cancel() {
+  zone.clear();
+  first = null;
+  stopped = false;
+  completed = 0;
+  receipt = 'Queue cleared';
+}
+
+function sample() {
+  cancel();
+  first = new File(['ABCDEFGHIJKL'], 'brief.txt');
+  receipt = 'Waiting for acknowledgements';
+  zone.addFiles([first, new File(['123456789012'], 'costs.csv'), new File(['abcdefghijkl'], 'notes.txt')]);
+}
+
+function removed(event) {
+  if (event.detail.file === first) {
+    first = null;
+    stopped = false;
+    receipt = 'Sample removed';
+  }
+}
+
+function resume() {
+  stopped = false;
+  zone.retryFile(zone.value.indexOf(first));
+}
+
+async function send(file, { signal, onProgress }) {
+  let job = jobs.get(file);
+  if (!job) {
+    job = createChunkTransfer(file.size, { chunkSize: Math.max(4, Math.ceil(file.size / 4)) });
+    jobs.set(file, job);
+  }
+  const restart = job.loaded();
+  active++;
+  try {
+    await job.run(async ({ start, end }) => {
+      onProgress(Math.round(start * 100 / file.size));
+      // Simulated transport latency. Drop its timer and listener on cancellation.
+      await new Promise<void>((resolve, reject) => {
+        function abort() { clearTimeout(timer); reject(signal.reason); }
+        const timer = setTimeout(() => {
+          signal.removeEventListener('abort', abort);
+          resolve();
+        }, 350);
+        signal.addEventListener('abort', abort, { once: true });
+      });
+      signal.throwIfAborted();
+      if (first === file && !restart && start === 4) {
+        stopped = true;
+        receipt = 'brief.txt · 4 of 12 bytes confirmed';
+        throw new Error('Connection interrupted. Resume the remaining 8 bytes.');
+      }
+      const bytes = await file.slice(start, end).arrayBuffer();
+      return start + bytes.byteLength;
+    }, signal);
+    signal.throwIfAborted();
+    completed++;
+    if (file === first) receipt = 'brief.txt · 12 of 12 bytes confirmed · resumed at ' + restart;
+  } finally {
+    active--;
+  }
+}
+```
+
+**After a drop** — Choose Preview beside a photo or the visit notes. Press Escape to close the pane. Files stay on this device. The fourth file exceeds the 1 MB upload limit and is rejected before it reaches the list.
+
+```html
+<pdx-file-upload multiple show-preview max-size="1048576" label="Attachments" :ref="zone"></pdx-file-upload>
 ```
 
 ```js
@@ -96,7 +198,7 @@ onMount(() => {
     zone.addFiles([
       picture('mountains.svg', '#bfdbfe', '#475569'),
       picture('sunset.svg', '#fed7aa', '#7c2d12'),
-      new File(['%PDF-1.4 invoice'], 'invoice-2026-11.pdf', { type: 'application/pdf' }),
+      new File(['South entrance\nCheck lighting and replace the old sign before Friday.'], 'visit.txt', { type: 'text/plain' }),
       new File([new Uint8Array(3 * 1024 * 1024)], 'site-visit.mp4', { type: 'video/mp4' }),
     ]);
   });

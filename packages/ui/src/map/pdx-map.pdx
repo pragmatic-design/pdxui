@@ -1,0 +1,180 @@
+<template>
+  <div data-part="controls">
+    @if (creditLine && hasPoints) {
+      <button type="button" data-part="toggle" :aria-expanded="String(showing)" @click="togglePanel()">
+        {{ text(showing ? 'hide' : 'show') }} · {{ creditLine.name }}
+      </button>
+    }
+    @if (showing && layer?.zoom) {
+      <button type="button" :aria-label="text('out')" @click="zoom(0.5)">−</button>
+      <button type="button" :aria-label="text('in')" @click="zoom(2)">+</button>
+    }
+    @if (showing && layer?.fit) {
+      <button type="button" @click="fit()">{{ text('fit') }}</button>
+    }
+  </div>
+  @if (problem) { <span role="alert">{{ text('failed') }}</span> }
+  @if (pending || (showing && !layer)) {
+    <span role="status">{{ text('loading') }}</span>
+  }
+  @if (showing && creditLine) {
+    <div data-part="map" role="region" :aria-label="label || text('map')">
+      <div data-part="surface" :ref="surface" :style="'block-size:' + pixels + 'px'"></div>
+      <small data-part="attribution">
+        @if (creditLine.href) {
+          <a :href="creditLine.href" target="_blank" rel="noopener noreferrer">{{ creditLine.attribution }}</a>
+        } @else { {{ creditLine.attribution }} }
+      </small>
+    </div>
+  }
+  @if (failure) {
+    <div role="alert">{{ text('data') }} <button type="button" @click="reload()">{{ text('retry') }}</button></div>
+  } @else if (!rows.length && !pending) {
+    <span role="status">{{ text('empty') }}</span>
+  }
+  @if (rows.length) {
+    <div data-part="list" role="group" :aria-label="text('places')">
+      @for (pageRows as row; track row.item.id) {
+        <button type="button" :data-place="row.item.id" :aria-pressed="String(row.item.id === selected)" @click="select(row.item.id)">
+          <span data-part="number" aria-hidden="true">{{ row.number }}</span>
+          <span>
+            <strong dir="auto">{{ row.item.label }}</strong>
+            @if (row.item.description) { <small dir="auto">{{ row.item.description }}</small> }
+          </span>
+        </button>
+      }
+    </div>
+    @if (pageCount > 1) {
+      <div data-part="pages">
+        <button type="button" :disabled="page === 0" @click="page--">{{ text('previous') }}</button>
+        <span role="status" dir="ltr">{{ page + 1 }} / {{ pageCount }}</span>
+        <button type="button" :disabled="page + 1 >= pageCount" @click="page++">{{ text('next') }}</button>
+      </div>
+    }
+    @if (choice) { @render detail?.(choice.item) }
+  }
+</template>
+
+<script>
+/**
+ * A location directory with an optional, consent-gated map. The list works before map activation.
+ * @csspart controls - Provider choice and camera controls.
+ * @csspart toggle - Open or close the named provider.
+ * @csspart map - The map and its visible attribution.
+ * @csspart surface - Sized map area.
+ * @csspart attribution - Provider credit.
+ * @csspart list - Places on the current list page.
+ * @csspart number - Position in the directory.
+ * @csspart pages - List navigation.
+ */
+import type { DataSource } from '@pdxui/core';
+import type { MapLocation, MapPoint, MapProvider, MapLayer } from './places';
+import { credit, places } from './places';
+import { connectMap } from './connect';
+import { text } from './map-strings';
+import '@pdxui/design/components/map.css';
+
+@part controls, toggle, map, surface, attribution, list, number, pages;
+@expose showMap, hideMap, select, fit, zoom;
+/** Stable id, label, optional description, lat and lng in decimal degrees. */
+@prop items: MapLocation[] = [];
+/** Follow the current page of a DataSource in preference to items. */
+@prop source: DataSource<MapLocation> | null = null;
+/** Enable OpenStreetMap by name. No provider is contacted until the user opens the map. */
+@prop provider: 'openstreetmap' | null = null;
+/** An application-owned XYZ source or map adapter takes precedence over provider. */
+@prop adapter: Exclude<MapProvider, string> | null = null;
+@prop label: string = '';
+@prop height: number = 360;
+/** Number of visible list entries. The map uses the entire loaded page. */
+@prop pageSize: number = 12;
+/** Synchronize list, marker and detail by id. */
+@model selected: string = '';
+@slot detail?: (item: MapLocation);
+@event 'pdx-select': { item: MapLocation };
+@event 'pdx-error': { error: unknown };
+
+let approved = $signal<MapProvider | null>(null);
+let problem = $signal(false);
+let layer = $signal<MapLayer | null>(null);
+let surface = $signal<HTMLElement | null>(null);
+let page = $signal(0);
+const rows = $derived(places(source ? source.data() : items));
+const pending = $derived(source?.isLoading());
+const failure = $derived(source?.error());
+const choice = $derived(rows.find(row => row.item.id === selected));
+const limit = $derived(Number.isFinite(pageSize) && pageSize >= 1 ? Math.floor(pageSize) : 12);
+const pageCount = $derived(Math.ceil(rows.length / limit));
+const pageRows = $derived(rows.slice(page * limit, (page + 1) * limit));
+const hasPoints = $derived(rows.some(row => row.located));
+const points = $derived(rows.filter(row => row.located).map(point));
+const currentProvider = $derived(adapter ?? provider);
+const creditLine = $derived(credit(currentProvider));
+const showing = $derived(!!approved && approved === currentProvider && hasPoints);
+const pixels = $derived(Number.isFinite(height) && height > 0 ? Math.max(160, height) : 360);
+
+// The provider needs positions and labels, never an application's entire record.
+function point(row: { item: MapLocation; number: number }): MapPoint {
+  const { id, label, lat, lng } = row.item;
+  return { id, label, lat: lat!, lng: lng!, number: row.number };
+}
+function reload() { source?.refresh(); }
+function togglePanel() { if (showing) hideMap(); else showMap(); }
+/** Open only after the user has agreed to contact the current provider. */
+function showMap() {
+  if (!creditLine || !hasPoints) return;
+  problem = false;
+  approved = currentProvider;
+}
+/** Revoke this activation and release the current provider. */
+function hideMap() { approved = null; }
+/** Show all loaded pins. */
+function fit() { control(view => view.fit?.()); }
+/** Zoom around the centre by a positive scale factor. */
+function zoom(factor: number) {
+  if (Number.isFinite(factor) && factor > 0) control(view => view.zoom?.(factor));
+}
+function control(action: (view: MapLayer) => void) {
+  const view = layer;
+  if (!view || !showing) return;
+  try { action(view); }
+  catch (error) { fail(error); }
+}
+function fail(error: unknown) {
+  if (!approved) return;
+  hideMap();
+  problem = true;
+  pdxError({ error });
+}
+function choose(id: string) {
+  const row = rows.find(entry => entry.item.id === id);
+  if (!row) return false;
+  page = Math.floor((row.number - 1) / limit);
+  selected = id;
+  pdxSelect({ item: row.item });
+  return row.located;
+}
+/** Select an entry, reveal it in the list and centre its marker when available. */
+function select(id: string) {
+  if (choose(id)) control(view => view.reveal?.(id));
+}
+
+$effect(() => {
+  // A shorter result can invalidate the page even when there is no selection.
+  const current = rows.find(row => row.item.id === selected);
+  const count = limit;
+  page = current ? Math.floor((current.number - 1) / count) : 0;
+});
+$effect(() => {
+  if (approved && !showing) hideMap();
+});
+$effect(() => {
+  const el = surface;
+  const config = approved;
+  if (!showing || !config || !el) return;
+  return connectMap(el, config, choose, view => { layer = view; }, fail);
+});
+$effect(() => {
+  control(view => view.update(points, choice?.located ? selected : ''));
+});
+</script>

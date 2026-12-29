@@ -1,0 +1,31 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Copy a product link</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Switch products and copy again. The address follows the selection and the previous confirmation clears.</p>
+    <div class="products">
+      <button type="button" class="pdx-outline" :aria-pressed="product === 'mug' ? 'true' : 'false'" @click="product = 'mug'">Studio mug</button>
+      <button type="button" class="pdx-outline" :aria-pressed="product === 'lamp' ? 'true' : 'false'" @click="product = 'lamp'">Desk lamp</button>
+    </div>
+    <div class="preview">
+      <img :src="'/demo-images/' + product + '.svg'" alt="" />
+      <div>
+        <h3 class="pdx-txt-heading">{{ product === 'mug' ? 'Studio mug' : 'Desk lamp' }}</h3>
+        <p class="pdx-ink-muted">{{ product === 'mug' ? 'Stoneware · €24' : 'Brushed brass · €85' }}</p>
+        <pdx-share :url="'https://example.org/shop/' + product" :channels="['copy']" variant="primary"></pdx-share>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script>
+let product = $signal('mug');
+</script>
+
+<style scoped>
+  section, .preview div { display: grid; gap: var(--pdx-space-sm); }
+  p, h2, h3 { margin: 0; }
+  .products, .preview { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-sm); }
+  .products [aria-pressed="true"] { background: var(--pdx-color-primary-soft); color: var(--pdx-color-primary-ink); }
+  .preview { gap: var(--pdx-space-lg); margin-block-start: var(--pdx-space-sm); }
+  img { inline-size: min(100%, 12rem); border-radius: var(--pdx-radius-md); }
+</style>

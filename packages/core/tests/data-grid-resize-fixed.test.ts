@@ -70,3 +70,19 @@ describe('a resized column is fixed', () => {
         expect(grid.saveState().fixedColumns).toEqual([]);
     });
 });
+
+it('resolves weighted and content tracks and restores their definitions after resizing', () => {
+    const grid = useDataGrid({ source: DATA, columns: [
+        { field: 'n', width: 'content' }, { field: 'role', width: '2*' }, { field: 'when', width: '*' },
+    ] });
+    grid.fitMinWidth('n', 115);
+    expect(col(grid, 'n')).toMatchObject({ width: 115, flex: 0 });
+    expect(col(grid, 'role')).toMatchObject({ width: 0, flex: 2 });
+    expect(col(grid, 'when')).toMatchObject({ width: 0, flex: 1 });
+    grid.resize('role', 200);
+    grid.resize('n', 140);
+    grid.resetWidths();
+    expect(grid.saveState().columnWidths).toEqual({});
+    expect(col(grid, 'n')).toMatchObject({ width: 115, flex: 0 });
+    expect(col(grid, 'role')).toMatchObject({ width: 0, flex: 2 });
+});

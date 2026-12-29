@@ -181,9 +181,33 @@ function writeLabel(el: HTMLElement, text: string): void {
 }
 
 let disposeEntries: (() => void) | undefined;
+let iconObserver: IntersectionObserver | undefined;
+let namedIcons = 0;
+
+// The first rows and flyouts are immediate. A long menu can otherwise queue
+// dozens of icon modules ahead of the page's own scripts on a cold load.
+function nameIcon(icon: HTMLElement, name: string, flyout: boolean) {
+  if (flyout || ++namedIcons <= 12 || typeof IntersectionObserver === 'undefined') {
+    icon.setAttribute('name', name);
+    return;
+  }
+  icon.dataset.pendingIcon = name;
+  iconObserver ??= new IntersectionObserver((entries, observer) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting || !target.isConnected) continue;
+      observer.unobserve(target);
+      const el = target as HTMLElement;
+      el.setAttribute('name', el.dataset.pendingIcon!);
+      delete el.dataset.pendingIcon;
+    }
+  }, { rootMargin: '120px' });
+  iconObserver.observe(icon);
+}
 
 /** Draw the entries into the <nav>, and say so when a filter left none. */
 function drawEntries(nav: HTMLElement): void {
+  iconObserver?.disconnect();
+  namedIcons = 0;
   disposeEntries?.();
   disposeEntries = collectDisposers(() => drawList(nav))[1];
 }
@@ -402,7 +426,7 @@ function buildItems(list: NavMenuItem[], container: HTMLElement, level: number, 
           if (!customElements.get('pdx-icon')) void import('../icon/pdx-icon.pdx');
           const icon = document.createElement('pdx-icon');
           icon.className = 'pdx-nav-icon';
-          icon.setAttribute('name', entry.icon);
+          nameIcon(icon, entry.icon, labels);
           icon.setAttribute('size', '18');
           if (set) icon.setAttribute('set', set);
           el.appendChild(icon);
@@ -616,6 +640,7 @@ onNextFrame(() => {
 
 // Teardown on destroy only: the flyout is on <body> and would outlive the menu.
 onDestroy(() => {
+  iconObserver?.disconnect();
   flyout.close(false);
   disposeEntries?.();
 });

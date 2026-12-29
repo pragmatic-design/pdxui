@@ -243,8 +243,7 @@ export const dataGrid: ComponentManifest = {
                 }`,
         },
         {
-            // A 100px column, the width the relation-picker demo needs: the funnel is invisible
-            // at rest, and if it kept its 18px "Code" would render "C…".
+            // A 100px column, the width the relation-picker demo needs, must still fit Code and its funnel.
             // `Code` has an explicit width, `Name` does not — with every column fixed the grid
             // shares the leftover space out, and the narrow one would not stay narrow.
             id: 'data-grid-narrow-column',
@@ -623,8 +622,7 @@ export const dataGrid: ComponentManifest = {
                     },
                 ],
             },
-            // The funnel is invisible until the header is hovered or focused, and then it lies over
-            // the cell (#1607): it never takes the label's room, which would truncate.
+            // The funnel keeps its own space. Hover and focus reveal it without moving the label.
             'data-grid-narrow-column': {
                 standalone: [
                     {

@@ -130,3 +130,57 @@ const solutions = [
 let open = $signal('');
 ```
 
+**A full-width panel for a travel journal** — Open Routes to load the forest illustration. The panel spans the navigation bar. On a phone the same links expand below the button. Scroll past the cover or share the coast walk.
+
+```html
+<div class="paper">
+  <header>
+    <strong class="pdx-txt-heading">Daybreak</strong>
+    <span class="pdx-txt-small pdx-ink-muted">Field journal · Issue 08</span>
+  </header>
+  <pdx-navigation-menu label="Field journal" panel-width="full" ::value="open">
+    <pdx-navigation-menu-item label="Latest" href="#coast-walk"></pdx-navigation-menu-item>
+    <pdx-navigation-menu-item label="Routes" value="routes">
+      @snippet panel() {
+        <div class="shelf">
+          <div>
+            <strong>By the water</strong>
+            <a class="pdx-txt-body" href="#coast-walk">Coast walk</a>
+            <a class="pdx-txt-body" href="#ferry-notes">Ferry notes</a>
+          </div>
+          <div>
+            <strong>In the woods</strong>
+            <a class="pdx-txt-body" href="#pine-trail">Pine trail</a>
+            <a class="pdx-txt-body" href="#field-kit">Field kit</a>
+          </div>
+          <a class="pdx-txt-body feature" href="#pine-trail">
+            @if (open === 'routes') {
+              <img src="/demo-images/forest.svg" width="160" height="90" alt="" />
+            }
+            Explore the forest
+          </a>
+        </div>
+      }
+    </pdx-navigation-menu-item>
+    <pdx-navigation-menu-item label="Field kit" href="#field-kit"></pdx-navigation-menu-item>
+  </pdx-navigation-menu>
+  <article id="coast-walk">
+    <div class="cover"><img src="/demo-images/ocean.svg" alt="" attach:parallax="48" /></div>
+    <h3 class="pdx-txt-title">Coast walk</h3>
+    <p>Follow the sea wall from the old lighthouse to the ferry landing. Allow two hours for the round trip.</p>
+    <pdx-share url="https://example.org/journal/coast" subject="Coast walk" label="Share Coast walk"></pdx-share>
+    <h4 id="ferry-notes">Ferry notes</h4>
+    <p>The morning ferry calls at the island first. Bring a bike to explore the far shore.</p>
+    <h4 id="pine-trail">Pine trail</h4>
+    <p>The trail starts behind the harbour and winds through a grove of umbrella pines.</p>
+    <h4 id="field-kit">Field kit</h4>
+    <p>Pack a windbreaker, water and a notebook for sketching the boats.</p>
+  </article>
+</div>
+```
+
+```js
+import { parallax } from '@pdxui/core/motion';
+let open = $signal('');
+```
+

@@ -6,6 +6,12 @@
 
 import { overlayStack } from '@pdxui/core';
 
+// The production CSS preload keeps its import callback on the stylesheet link.
+// Keep that callback outside the opening dialog's scope so it cannot retain the host.
+export function loadFloating() {
+    return import('./dialog-floating');
+}
+
 export interface ModelessOptions {
     panel: HTMLElement;
     backdrop: HTMLElement;

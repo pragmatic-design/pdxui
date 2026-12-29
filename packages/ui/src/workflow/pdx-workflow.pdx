@@ -1,0 +1,180 @@
+<template>
+  @if (fault || rejected) {
+    <div role="alert">
+      {{ fault ? text('loadError') : text('invalid') }}
+      @if (fault) { <button type="button" @click="source?.refresh()">{{ text('retryLoad') }}</button> }
+    </div>
+  }
+  @if (pending) { <div role="status">{{ text('loading') }}</div> }
+  @if (!graph) { <div role="status">{{ text('empty') }}</div> }
+  @if (partial && !fault && !pending) {
+    <div role="status">{{ text('partial') }}</div>
+  }
+  @if (trace && !fault && !partial) {
+    <div data-part="status" role="status" :data-state="trace.status">
+      <strong>{{ state.session?.plan.steps.get(trace.current)?.label }}</strong>
+      <span>{{ text(trace.status) }}</span>
+    </div>
+  }
+  <div data-part="canvas" :ref="canvas" :hidden="!trace || !!fault || partial"
+    :style="'block-size:' + Math.max(100, height) + 'px'"></div>
+  @if (trace && !fault && !partial) {
+    <div data-part="controls">
+      <button type="button" :aria-label="text('smaller')" @click="zoom(0.8)">−</button>
+      <button type="button" @click="fit()">{{ text('fit') }}</button>
+      <button type="button" :aria-label="text('larger')" @click="zoom(1.25)">+</button>
+      <button type="button" @click="locate()">{{ text('locate') }}</button>
+    </div>
+    @if (inspected) {
+      <div data-part="detail">
+        <strong>{{ inspected.label }}</strong>
+        <span>{{ text('visits') }} · {{ trace.visits.get(inspected.id) ?? 0 }}</span>
+        @for (choices as choice; track choice.id) {
+          <button type="button" @click="inspect(choice.to)">
+            {{ choice.label || text('next') }} → {{ state.session?.plan.steps.get(choice.to)?.label }}
+          </button>
+        }
+      </div>
+    }
+    @if (history && records.length) {
+      <div data-part="history">
+        <div class="pdx-wf-seek">
+          <button type="button" :aria-label="text('previous')" :disabled="!run.count" @click="seek(run.count - 1)" :innerHTML="GLYPH_CHEVRON_LEFT"></button>
+          <input type="range" min="0" :max="records.length" :value="run.count" :aria-label="text('history')" @input="slide($event)" />
+          <button type="button" :aria-label="text('next')" :disabled="run.count >= records.length" @click="seek(run.count + 1)" :innerHTML="GLYPH_CHEVRON_RIGHT"></button>
+          <span>{{ run.count }} / {{ records.length }}</span>
+          <button type="button" :aria-pressed="String(position === -1)" @click="seek(-1)">{{ text('latest') }}</button>
+        </div>
+        <ol :aria-label="text('history')">
+          @for (rows as row; track row.id) {
+            <li>
+              <button type="button" :aria-current="row.index === run.count ? 'true' : null" @click="seek(row.index)">
+                <span>{{ row.index }}</span>
+                <strong>{{ row.title }}</strong>
+                @if (row.note) { <span>{{ row.note }}</span> }
+                @if (row.at) { <span>{{ row.at }}</span> }
+              </button>
+            </li>
+          }
+        </ol>
+      </div>
+    }
+  }
+</template>
+
+<script>
+/**
+ * Follow a workflow run, inspect steps and replay an ordered log without loading an editor.
+ * @csspart canvas - The diagram viewport.
+ * @csspart status - Active step and run status.
+ * @csspart controls - Camera controls.
+ * @csspart detail - Inspected step and possible transitions.
+ * @csspart history - Playback controls and events near the cursor.
+ */
+import type { DataSource } from '@pdxui/core';
+import type { DiagramDocument } from '../diagram/document';
+import type { DiagramView, DiagramViewOptions } from '../diagram/view';
+import { WorkflowTraceError, type WorkflowEvent } from '../diagram/workflow';
+import { revealDiagramNode } from '../diagram/camera';
+import { inspectRun, prepare, workflowSurface } from './surface';
+import { uiString } from '../shared/i18n';
+import './workflow-strings';
+import { GLYPH_CHEVRON_LEFT, GLYPH_CHEVRON_RIGHT } from '../shared/glyph-data';
+import '@pdxui/design/components/workflow.css';
+
+@part canvas, status, controls, detail, history;
+@expose seek, locate, zoom, fit;
+/** Saved version of the process diagram. */
+@prop graph: DiagramDocument | string | null = null;
+/** Immutable event list, in execution order. */
+@prop events: WorkflowEvent[] = [];
+/** Complete run in execution order. Takes precedence over events. */
+@prop source: DataSource<WorkflowEvent> | null = null;
+/** Number of events to show. Use -1 to follow incoming events. */
+@model position: number = -1;
+/** Step to inspect independently of the current run. An empty ID follows the run. */
+@model selected: string = '';
+/** Accessible name of the workflow diagram. */
+@prop label: string = '';
+/** Height of the diagram viewport in CSS pixels. */
+@prop height: number = 300;
+/** Display playback controls and the five events nearest the cursor. */
+@prop history: boolean = true;
+/** Customize the SVG group of each step. The third argument draws the default shape. */
+@prop renderNode: DiagramViewOptions['renderNode'] = undefined;
+@event 'pdx-ready': { view: DiagramView };
+@event 'pdx-error': { error: unknown };
+
+let canvas = $signal<HTMLElement | null>(null);
+let surface = $signal<ReturnType<typeof workflowSurface> | null>(null);
+const state = $derived(prepare(graph));
+const local = $derived(source?.localRows?.());
+const records = $derived(source ? local ?? source.data() : events);
+const fault = $derived(source?.error());
+const pending = $derived(!!source?.isLoading());
+const partial = $derived(!!source && !local && (
+  source.hasMore() || (source.total() < 0 && source.page() !== 1) || !!source.filter().length || !!source.search()
+));
+const run = $derived(inspectRun(partial || fault || (pending && !records.length) ? null : state.session, records, position));
+const trace = $derived(run.trace);
+const rejected = $derived(state.failure ?? run.failure);
+const inspected = $derived(state.session?.plan.steps.get(selected) ?? state.session?.plan.steps.get(trace?.current ?? ''));
+const choices = $derived(state.session?.plan.outgoing.get(inspected?.id ?? '') ?? []);
+const rows = $derived(trace && history ? historyRows() : []);
+
+function text(key: string) { return uiString('workflow', key); }
+function historyRows() {
+  const start = Math.max(0, Math.min(run.count - 3, records.length - 5));
+  const plan = state.session?.plan;
+  return records.slice(start, start + 5).map((event, index) => {
+    const edge = event?.via ? plan?.transitions.get(event.via) : undefined;
+    const title = edge ? edge.label || plan?.steps.get(edge.to)?.label : text(event?.type || 'invalid');
+    return { id: event?.id, index: start + index + 1, title, note: event?.note, at: event?.at };
+  });
+}
+function inspect(id: string) {
+  selected = id;
+  if (surface) revealDiagramNode(surface.view, id);
+}
+function slide(event: Event) { seek((event.target as HTMLInputElement).valueAsNumber); }
+/** Pause after a specific event count or resume live playback with -1. */
+function seek(count: number): void {
+  if (!Number.isInteger(count) || count < -1 || count > records.length) throw new RangeError('Invalid event count');
+  selected = '';
+  position = count;
+}
+/** Reveal the active step, retaining zoom. */
+function locate(): void {
+  selected = '';
+  if (trace && surface) revealDiagramNode(surface.view, trace.current);
+}
+/** Frame the entire workflow. */
+function fit(): void { surface?.view.fit(); }
+/** Zoom around the centre of the viewport. */
+function zoom(factor: number): void { surface?.view.zoom(factor); }
+
+$effect(() => {
+  const target = canvas;
+  const session = state.session;
+  if (!target || !session) return;
+  const mounted = workflowSurface(target, session, { label: label || text('label'), renderNode }, inspect);
+  surface = mounted;
+  pdxReady({ view: mounted.view });
+  return () => { mounted.dispose(); surface = null; };
+});
+$effect(() => {
+  if (surface && trace && inspected) surface.reflect(trace, inspected.id);
+});
+let lastError: unknown;
+let lastEvent: string | undefined;
+$effect(() => {
+  const error = fault ?? rejected?.error;
+  const event = error instanceof WorkflowTraceError ? records[error.index]?.id : undefined;
+  const repeated = error === lastError || (error instanceof WorkflowTraceError
+    && lastError instanceof WorkflowTraceError && error.index >= 0
+    && error.code === lastError.code && error.index === lastError.index && event === lastEvent);
+  lastError = error;
+  lastEvent = event;
+  if (!repeated && (fault || rejected)) pdxError({ error });
+});
+</script>

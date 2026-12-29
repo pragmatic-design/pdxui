@@ -115,6 +115,7 @@ Severity is the catalogue's (`error`, `warn`, `info`). Codes marked *(design)* a
 | `PDX_DEFER_UNKNOWN_TRIGGER` | error | A `@defer` trigger the runtime does not know (`@defer (viewprt)`). | `@defer`, [template.md](template.md) |
 | `PDX_OVERLAY_NOT_DEFERRED` | warn | A `@page` renders a closed overlay outside a `@defer` (CD-D4). *(design)* | `@defer`, `@page`, [template.md](template.md) |
 | `PDX_HYDRATE_UNKNOWN_TRIGGER` | error | A `@hydrate` trigger the runtime does not know (`@hydrate (visible)`), or a `; prefetch` in one. | `@hydrate`, [template.md](template.md) |
+| `PDX_DUP_SHORTCUT` | warn | Repeated key filter on the same element. | [template.md](template.md) |
 | `PDX_HANDLER_SIGNAL` | warn | A bare signal handler returns its callback without calling it. | [template.md](template.md) |
 | `PDX_TWO_WAY_MEMBER` | error | A signal member has no two-way setter. | [template.md](template.md) |
 | `PDX_EVENT_MODIFIER` | error | Unsupported or incompatible event modifiers. | [template.md](template.md) |
@@ -162,6 +163,7 @@ Severity is the catalogue's (`error`, `warn`, `info`). Codes marked *(design)* a
 | `PDX_FETCH_METHOD` | error | `@fetch` with a method other than GET. | `@fetch`, [data.md](data.md) |
 | `PDX_FETCH_TYPE_COLON` | error | `@fetch` with its type written after `:`. | `@fetch`, [data.md](data.md) |
 | `PDX_FETCH_UNKNOWN_OPTION` | error | `@fetch` with an option `resource()` does not take. | `@fetch`, [data.md](data.md) |
+| `PDX_ACTION_ARG_TYPE` | error | A button omits a required primitive argument or passes the wrong type to an `@action`. | `@action`, [data.md](data.md) |
 | `PDX_AGENT_ACTION_UNBOUND` | error | An `@action` offered to agents (`with { agent }`) that no control of the template runs. | `@action`, [data.md](data.md) |
 | `PDX_ACTION_UNKNOWN_OPTION` | error | `@action … with { … }` holding an option `mutation()` does not take, or a `concurrency` that is not a policy. | `@action`, [data.md](data.md) |
 | `PDX_FETCH_NO_ERROR_UI` | info | An `@fetch` whose error state the template never shows. | `@fetch`, [data.md](data.md) |

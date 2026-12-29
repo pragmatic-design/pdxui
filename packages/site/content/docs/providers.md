@@ -102,12 +102,33 @@ Paths are absolute and use `/`: the root is `/`, and a folder's children are `/<
 | `remove(paths)` | yes | Removes each entry, a folder with everything in it. |
 | `upload(path, file, { onProgress, signal })` | yes | Puts the file in a folder under its own name, and returns the new entry. `signal` aborts it. |
 | `replace(path, file, { onProgress, signal })` | no | Gives the file at `path` the new content and type; its path and name stay, and it returns the entry as it is now. An aborted replace keeps the old content. Without it, a component saves a copy. |
-| `download(path)` | yes | The file's content as a `Blob`, or a URL it can be fetched from. |
-| `thumbnail(path, size)` | no | A URL of a picture of the file. Without it, a component shows an icon. |
+| `download(path, options?)` | yes | The file's content as a `Blob`, or a URL it can be fetched from. |
+| `thumbnail(path, size, signal?)` | no | A URL of a picture of the file. Without it, a component shows an icon. |
+
+With `show-preview` the [file manager](/components/pdx-file-manager) requests an image
+thumbnail first. Plain text, video and audio require a click. Text is displayed literally.
+For preview downloads, honour `options.signal` and `options.maxBytes` (64 KiB for text,
+16 MiB for images, PDF and media). The HTTP provider stops reading when the decoded
+body exceeds that limit. The pane also checks returned blobs from older providers.
+URLs for images and PDF remain under the provider's control. For text and media return
+a blob so the pane can check its size. Unknown formats show metadata only.
 
 An entry is `{ path, name, kind, size?, modified?, mime?, permissions? }`. `kind` is `file` or
-`folder`; `modified` is an ISO string; `permissions` is `{ write, delete }`, and when it is absent
-both are allowed. A component disables what an entry's permissions refuse.
+`folder`; `modified` is an ISO string; `permissions` is `{ write, delete, read? }`. Omitting
+permissions allows all three. Existing read-only files with `write: false`
+and `delete: false` can still be opened.
+
+Set `read: false` when the user may see a file's name and metadata but cannot
+access its contents. File Manager skips thumbnails and downloads, disables
+Open and Copy and excludes the whole selection from Choose if it includes
+a restricted file. On permission changes call `refresh()` to update the
+listing and discard stale previews. The flag applies to files. To hide
+metadata or restrict folder navigation, filter the provider's listing.
+
+Enforce access on the server for every operation, including thumbnails,
+downloads and copies of folders containing restricted files. The in-memory
+provider checks downloads and copies locally. A listing cannot revoke bytes
+or URLs already delivered to the browser.
 
 Every provider refuses the same way: it rejects with a `FileProviderError` whose `code` says why, so a
 component can tell the user.
@@ -120,6 +141,83 @@ component can tell the user.
 | `invalid` | A name that is empty, `.`, `..` or holds a `/`. |
 
 A change that is refused changes nothing: a `move` of three entries where one is locked moves none.
+
+### Pick files in a dialog
+
+Copy the `file-picker` block with `npx pdx add file-picker`. Pass the same
+`provider` as the editor and an initial `path`. The built-in button opens
+a modal with a fresh selection. Use `filter="image/*"` for a single cover,
+or `multiple filter=".txt,.csv"` to attach documents. Add `preview` for a
+reading pane. The folder tree is visible by default. Set `:show-tree="false"`
+to hide it. Pass `manage` to enable file and folder changes on your provider.
+Changes take effect immediately, even if the user later cancels the selection.
+Without a provider the example uses an editable in-memory library.
+The app receives `@pdx-pick` with `$event.detail.entries` when
+the user confirms. Cancel and Escape preserve the last confirmed choice.
+A filter only controls which files are listed. The provider enforces access.
+See the [File Manager demo](/components/pdx-file-manager) and
+[Image Editor](/components/pdx-image-editor).
+
+### Preview an attachment
+
+Use `show-preview` on [File Upload](/components/pdx-file-upload) to check
+the selected file before sending it. The preview works without an upload URL.
+On a review screen, use [File Preview](/components/pdx-file-preview) separately
+to place the document beside the fields the reviewer needs to check.
+
+```pdx
+<template>
+  <pdx-file-upload label="Delivery note" ::value="notes" />
+  <pdx-file-preview :file="notes[0] ?? null" />
+</template>
+
+<script>
+let notes = $signal<File[]>([]);
+</script>
+```
+
+For a stored document bind `:entry="selected" :provider="files"` instead.
+A local `file` takes precedence. Selecting another file or removing the viewer
+cancels pending provider reads, stops playback and releases object URLs the
+viewer created. If you supply a local image's `thumbnail` URL, release it
+yourself when done.
+
+The viewer renders text, CSV, TSV, Markdown, JSON, XML, YAML, CSS and source
+files as literal text. It never executes a script or turns Markdown into HTML.
+When the server supplies no media type or `application/octet-stream`, the
+extension identifies common text files such as `.ts`, `.py` and `.sql`.
+Text is limited to 64 KiB and 2,048 lines. Files containing a null character
+are rejected. Stored text needs an explicit click on Preview.
+
+The browser handles audio and video playback. PDFs open in a new tab by
+default. To keep the reader on the page, supply a `pdfView` snippet. This adds a
+Preview button for local files and for providers returning a Blob. A provider
+that returns a URL still gets an external link. Closing the preview releases
+the embedded viewer. The PDF engine loads its decoder on the first preview.
+
+```pdx
+<template>
+  <pdx-file-upload label="Contract" accept=".pdf" ::value="documents" />
+  <pdx-file-preview :file="documents[0] ?? null">
+    @snippet pdfView(source, name, onError) {
+      @defer (immediate) {
+        <pdx-pdf-viewer :engine="engine" :src="source" :filename="name" :label="name" @pdx-error="onError()" />
+      }
+    }
+  </pdx-file-preview>
+</template>
+
+<script>
+import { createPdfjsEngine } from '@pdxui/pdf/pdfjs';
+const engine = createPdfjsEngine();
+let documents = $signal<File[]>([]);
+</script>
+```
+
+The download limits above also
+apply to local files. Listen for `pdx-preview-error` to distinguish a failed
+read, size limit, unsupported response or decoding error. Dismissing a
+preview does not report an error.
 
 ### Over HTTP
 
@@ -194,7 +292,9 @@ link when `download` gives a URL; content is opened as a PDF, whatever its bytes
 type, size and date. The pane goes under the files where the file manager is narrow, beside them where
 it is wide. `download` gives a file's content with its type: a picture without one is not drawn. Upload opens the
 system's file picker, and files dropped anywhere on the list are uploaded too: both go through the
-provider's `upload`, into the folder shown, with one progress bar for the lot. A refusal is shown to
+provider's `upload`, into the folder shown, with one progress bar for the lot. Up to three
+files upload at once by default. Set `concurrency` to change the limit. The
+[transfer examples](/infra/transfers) also show how to resume a download. A refusal is shown to
 the user in words, by its `code`.
 
 ```html
@@ -210,6 +310,33 @@ folder; `selection-mode="single"` takes one entry at a time.
 ```
 
 After a change the provider made elsewhere, `refresh()` lists the folder again.
+
+### Editing a document with images
+
+Pass the same provider to [Rich Text](/components/pdx-rich-text) and the image
+picker. Choose **Image** and **Browse** to insert a stored file. The editor asks
+for an alternative description or an explicit decorative choice. For a photo that
+needs cropping, rotation or filters, use File Upload's `edit` tools before upload.
+The gallery's **Prepare an image** example writes the result to `/images`. Only
+the edited file goes to the store. A failed transfer leaves the document intact.
+Closing the picker cancels pending insertion even when a provider ignores its
+abort signal.
+
+### Adding an editor command
+
+Import the types and preset from `@pdxui/ui/rich-text/extensions`. Supplying
+`extensions` replaces the default kit, so include `MinimalKit`, `StarterKit`
+or `DocumentKit` if you want its commands and history. Give the extension
+and command distinct names that the editor does not already use.
+
+A command checks its availability without changing anything when called without
+`dispatch`. With a dispatcher, make the edit in one transaction. Use the same
+command in the keymap. Put its name in the toolbar string to show the button,
+for example `toolbar="review | undo redo"`. The button's `label` is a key in
+the `rich-text` component strings. Register its default text and translate that
+key with your other [component strings](/docs/i18n). The shortcut label uses
+the same key. The **Review selected text** example shows a command that
+preserves the selection and participates in undo.
 
 ## PDF documents
 

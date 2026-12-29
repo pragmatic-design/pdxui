@@ -309,3 +309,116 @@ test('the API says version 2', async ({ page }) => {
     await expect(page.locator('[data-test="dashboard"]')).toBeVisible();
     expect(await page.evaluate(() => (window as unknown as { __PDX_DEVTOOLS__: Devtools }).__PDX_DEVTOOLS__.v)).toBe(2);
 });
+
+test('details measures a specific mounted host only when requested', async ({ page }) => {
+    await page.goto('/customers');
+    const grid = page.locator('[data-test="customers"] pdx-data-grid').first();
+    await expect(grid).toBeVisible();
+    const result = await grid.evaluate(el => {
+        type Details = { layout: { width: number; height: number; direction: string }; graph: unknown[] };
+        const tools = (window as unknown as { __PDX_DEVTOOLS__: { details(el: Element): Details; inspect(el: Element): unknown } }).__PDX_DEVTOOLS__;
+        const bounds = el.getBoundingClientRect();
+        let reads = 0;
+        const original = el.getBoundingClientRect;
+        el.getBoundingClientRect = () => { reads++; return original.call(el); };
+        try {
+            tools.inspect(el);
+            const before = reads;
+            const data = tools.details(el);
+            return { before, reads, layout: data.layout, count: data.graph.length, width: bounds.width, height: bounds.height };
+        } finally { el.getBoundingClientRect = original; }
+    });
+    expect(result.before).toBe(0);
+    expect(result.reads).toBe(1);
+    expect(result.layout.width).toBeGreaterThan(0);
+    expect(result.layout).toMatchObject({ width: result.width, height: result.height, direction: 'ltr' });
+    expect(result.count).toBeGreaterThan(0);
+});
+
+const INSPECTION = '/tests/fixtures/devtools/index.html';
+
+test('inspects one instance, compares updates and remeasures only on request', async ({ page }) => {
+    await page.goto(INSPECTION);
+    const add = page.getByRole('button', { name: 'Add one' });
+    await expect(add).toBeVisible();
+    await add.focus();
+    await page.keyboard.press('Control+Shift+D');
+    const panel = page.locator('#pdx-devtools');
+    await panel.locator('[data-filter]').fill('inspection-order');
+    const inspect = panel.getByRole('button', { name: 'Inspect app-inspection-order' });
+    await inspect.press('Enter');
+    const results = panel.locator('[data-results]');
+    await expect(results).toContainText('/state/customer/name');
+    await expect(results).toContainText('***');
+    await expect(panel).not.toContainText('hidden-test-value');
+    await panel.locator('[data-path-filter]').fill('Avery');
+    await expect(results).not.toContainText('/state/count');
+    await panel.getByRole('button', { name: 'Dependencies' }).click();
+    await expect(results).toContainText(/count.*total/);
+    await panel.getByRole('button', { name: 'Layout' }).click();
+    await expect(results).toContainText('240 ×');
+    const host = page.locator('app-inspection-order');
+    const overflow = await host.evaluate(el => el.scrollWidth - el.clientWidth);
+    expect(overflow).toBeGreaterThan(0);
+    await expect(results).toContainText(overflow + ' px');
+    await add.click();
+    await host.evaluate(el => { el.style.width = '380px'; });
+    await expect(page.locator('output')).toHaveText('36');
+    await expect(results).toContainText('240 ×');
+    await panel.getByRole('button', { name: 'Refresh snapshot' }).click();
+    await expect(results).toContainText('380 ×');
+    await expect(results).toContainText('Previous bounds');
+    await panel.getByRole('button', { name: 'Changes' }).click();
+    await expect(results).toContainText(/\/deriveds\/total.*24.*36/);
+    await expect(results).not.toContainText('Avery');
+    await page.keyboard.press('Escape');
+    await expect(inspect).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect(add).toBeFocused();
+});
+
+test('records only the requested event window on a narrow RTL page', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto(INSPECTION);
+    const add = page.getByRole('button', { name: 'Add one' });
+    await expect(add).toBeVisible();
+    await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
+    await page.keyboard.press('Control+Shift+D');
+    const panel = page.locator('#pdx-devtools');
+    await panel.getByRole('button', { name: 'Events', exact: true }).click();
+    await panel.getByRole('button', { name: 'Record events' }).click();
+    await add.click();
+    const events = panel.locator('[data-event]');
+    await expect(events.first()).toBeVisible();
+    await expect(panel).toContainText('signal:change');
+    await expect(panel).not.toContainText('hidden-test-value');
+    await panel.getByRole('button', { name: 'Stop recording' }).click();
+    const count = await events.count();
+    await add.click();
+    await expect(page.locator('output')).toHaveText('48');
+    await panel.locator('[data-filter]').fill('signal');
+    await expect(events).toHaveCount(count);
+    expect(await panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+    await panel.getByRole('button', { name: 'Clear events' }).click();
+    await expect(events).toHaveCount(0);
+});
+
+test('keeps the dimensions in width-height order and distinguishes current overflow from old values in RTL', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto(INSPECTION);
+    await expect(page.locator('app-inspection-order output')).toHaveText('24');
+    await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
+    await page.keyboard.press('Control+Shift+D');
+    const panel = page.locator('#pdx-devtools');
+    await panel.getByRole('button', { name: 'Inspect app-inspection-order' }).click();
+    await panel.getByRole('button', { name: 'Layout' }).click();
+    const box = panel.locator('.box-model strong');
+    await expect(box).toHaveText(/^240 × /);
+    expect(await box.evaluate(el => getComputedStyle(el).direction)).toBe('ltr');
+    const overflow = panel.locator('[data-results] .warning').first();
+    expect(await overflow.evaluate(el => getComputedStyle(el).textDecorationLine)).toBe('none');
+    const rows = await panel.locator('.toolbar button').evaluateAll(buttons =>
+        new Set(buttons.map(b => b.getBoundingClientRect().top)).size);
+    expect(rows).toBe(1);
+});

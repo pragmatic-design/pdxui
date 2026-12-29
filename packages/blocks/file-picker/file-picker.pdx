@@ -1,0 +1,66 @@
+<template>
+  <button type="button" class="pdx-outline" aria-haspopup="dialog" @click="openPicker">{{ caption }}</button>
+  @defer (when (opened)) {
+    <pdx-dialog ::open="opened" :title="caption" size="xl">
+      @if (opened) {
+        <pdx-file-manager class="picker-window" :provider="provider ?? sample" :path="path" :filter="filter" pick
+          :selection-mode="multiple ? 'multiple' : 'single'" :show-tree="showTree" :manage="manage || !provider"
+          :show-preview="preview" @pdx-pick="confirmPick($event)" />
+      }
+      <button slot="footer" type="button" class="pdx-ghost" @click="opened = false">{{ cancel }}</button>
+    </pdx-dialog>
+  }
+</template>
+
+<script>
+import type { FileEntry, FileProvider } from '@pdxui/ui/file-provider';
+import { createMemoryFileProvider } from '@pdxui/ui/file-provider/memory';
+
+/** Pass the same provider as the editor. Omit it for the gallery's example folder. */
+@prop provider: FileProvider | null = null;
+@prop path: string = '/';
+@prop filter: string = '';
+@prop multiple: boolean = false;
+/** Show the folder navigator even when picking is read-only. */
+@prop showTree: boolean = true;
+/** Allow writes to your provider. Operations take effect immediately. The sample is editable. */
+@prop manage: boolean = false;
+@prop preview: boolean = false;
+@prop label: string = '';
+@event 'pdx-pick': { entries: FileEntry[] };
+
+let opened = $signal(false);
+function text(key: string, fallback: string) {
+  const value = $t('blocks.file-picker.' + key);
+  return value === 'blocks.file-picker.' + key ? fallback : value;
+}
+const caption = $derived(label || text('choose', 'Choose files'));
+const cancel = $derived(text('cancel', 'Cancel'));
+let sample = $signal<FileProvider | null>(null);
+function openPicker() {
+  if (!provider && !sample) sample = createMemoryFileProvider({ entries: [
+    { path: '/Documents/' },
+    { path: '/Documents/brief.txt', content: 'Spring issue', mime: 'text/plain' },
+    { path: '/draft.txt', content: 'Draft', mime: 'text/plain' },
+    { path: '/notes.txt', content: 'Notes', mime: 'text/plain' },
+  ] });
+  opened = true;
+}
+
+function confirmPick(event: CustomEvent<{ entries: FileEntry[] }>) {
+  event.stopPropagation();
+  opened = false;
+  pdxPick(event.detail);
+}
+</script>
+
+<style scoped>
+  /* Keep the centred dialog stationary between pointerdown and double click,
+     including when the preview grows from its empty state to an image. */
+  .picker-window {
+    block-size: min(56dvh, 32rem);
+    overflow: auto;
+    /* Leave room for the search field's outer focus ring at the scroll edges. */
+    padding: calc(var(--pdx-focus-width) + var(--pdx-focus-offset) + 1px);
+  }
+</style>

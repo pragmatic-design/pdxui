@@ -1,18 +1,18 @@
 <template>
   <section>
-    <h2 class="pdx-txt-heading section-heading">Compact Icon-Only</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Minimal toolbar for inline editors or table actions.</p>
-    <div class="demo-box">
-      <pdx-toolbar compact bordered label="Row actions">
-        <button class="pdx-ghost pdx-btn-xs" aria-label="Edit"><pdx-icon name="edit" size="13"></pdx-icon></button>
-        <button class="pdx-ghost pdx-btn-xs" aria-label="Copy"><pdx-icon name="copy" size="13"></pdx-icon></button>
-        <button class="pdx-ghost pdx-btn-xs" aria-label="Delete"><pdx-icon name="trash" size="13"></pdx-icon></button>
-        <span class="pdx-toolbar-sep"></span>
-        <button class="pdx-ghost pdx-btn-xs" aria-label="Search"><pdx-icon name="search" size="13"></pdx-icon></button>
-        <button class="pdx-ghost pdx-btn-xs" aria-label="Filter"><pdx-icon name="filter" size="13"></pdx-icon></button>
-        <span class="pdx-toolbar-sep"></span>
-        <button class="pdx-ghost pdx-btn-xs" aria-label="Download"><pdx-icon name="download" size="13"></pdx-icon></button>
-        <button class="pdx-ghost pdx-btn-xs" aria-label="Upload"><pdx-icon name="upload" size="13"></pdx-icon></button>
-      </pdx-toolbar>
+    <h2 class="pdx-txt-heading section-heading">Compact icon controls</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Adjust the reading size. The limits disable only the action that would exceed them.</p>
+    <pdx-toolbar compact bordered label="Reading size">
+      <button type="button" class="pdx-ghost pdx-btn-xs" aria-label="Smaller" :disabled="zoom <= 75" @click="zoom -= 25"><pdx-icon name="minus"></pdx-icon></button>
+      <output>{{ zoom }}%</output>
+      <button type="button" class="pdx-ghost pdx-btn-xs" aria-label="Larger" :disabled="zoom >= 200" @click="zoom += 25"><pdx-icon name="plus"></pdx-icon></button>
+      <span class="pdx-toolbar-sep"></span>
+      <button type="button" class="pdx-ghost pdx-btn-xs" aria-label="Reset size" :disabled="zoom === 100" @click="zoom = 100"><pdx-icon name="undo"></pdx-icon></button>
+    </pdx-toolbar>
+    <p :style="'font-size:' + zoom + '%'">A quiet place to read.</p>
   </section>
 </template>
+
+<script>
+let zoom = $signal(100);
+</script>

@@ -69,11 +69,15 @@ function onSubmit(e) {
 
 ```html
 <div class="demo-container">
-  <pdx-form-template :schema="sectionedSchema"></pdx-form-template>
+  <pdx-form-template :schema="sectionedSchema" @pdx-submit="e => saved = e.detail.values"></pdx-form-template>
+  @if (saved) {
+    <output>Saved {{ saved.first }} {{ saved.last }} · {{ saved.company || 'No company' }}</output>
+  }
 </div>
 ```
 
 ```js
+let saved = $signal<Record<string, string> | null>(null);
 const sectionedSchema = {
   layout: 'grid', columns: 12,
   sections: [
@@ -81,7 +85,7 @@ const sectionedSchema = {
     { name: 'work', label: 'Work', collapsible: true },
   ],
   fields: [
-    { name: 'first', label: 'First Name', type: 'text', section: 'personal', size: 6 },
+    { name: 'first', label: 'First Name', type: 'text', required: true, validators: [{ type: 'required' }], section: 'personal', size: 6 },
     { name: 'last', label: 'Last Name', type: 'text', section: 'personal', size: 6 },
     { name: 'company', label: 'Company', type: 'text', section: 'work', size: 6 },
     { name: 'title', label: 'Job Title', type: 'text', section: 'work', size: 6 },

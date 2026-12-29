@@ -1,10 +1,13 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading">Heatmap</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Grid-based intensity. Values mapped to color gradient (light → primary).</p>
+    <p class="pdx-txt-small pdx-ink-muted">Use the arrows to compare visits by day and hour. Use Space, Enter or a tap to pin a reading. Choose it again to clear it.
+      Tuesday at 10am has no report. Monday at 9am has a confirmed zero.</p>
 
     <div class="demo-area">
-      <pdx-chart type="heatmap" :data="heatmapData" :x-field="'hour'" :y-field="'day'" height="280px" :legend="false"></pdx-chart>
+      <pdx-chart type="heatmap" title="Visits by day and hour" :data="heatmapData" x-field="hour" y-field="day" value-field="visits"
+        height="280px" :legend="false" selectable="single" @selection-change="pin($event.currentTarget.data, $event.detail.value)"></pdx-chart>
+      <output>{{ reading }}</output>
     </div>
 
   </section>
@@ -13,13 +16,21 @@
 <script>
 const heatmapData = buildHeatmap();
 
+const prompt = 'Choose a reading to compare with the rest of the week.';
+let reading = $signal(prompt);
+
+function pin(rows: typeof heatmapData, marks: { index: number }[]) {
+  const cell = rows[marks[0]?.index];
+  reading = cell ? cell.day + ' · ' + cell.hour + ' · ' + cell.visits + ' visits' : prompt;
+}
+
 function buildHeatmap() {
   const dList = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const hList = ['9am', '10am', '11am', '12pm', '1pm', '2pm', '3pm', '4pm', '5pm'];
   const out = [];
   for (let di = 0; di < dList.length; di++) {
     for (let hi = 0; hi < hList.length; hi++) {
-      out.push({ hour: hList[hi], day: dList[di], visits: Math.floor(Math.random() * 100) });
+      out.push({ hour: hList[hi], day: dList[di], visits: di === 1 && hi === 1 ? null : (di * 13 + hi * 37) % 101 });
     }
   }
   return out;

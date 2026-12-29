@@ -1,0 +1,200 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Motion playground</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Compare two delivery routes on one clock. Edit B, save it as the reference A and try a different pace. Drag the timeline to inspect a frame. Export B to reuse both moving labels in your app.</p>
+    <div class="tracks">
+      <div class="track" data-reference>
+        <strong>A · Reference</strong>
+        <span class="pdx-ink-muted">{{ reference.duration }} ms · {{ reference.easing }} · {{ reference.iterations }} × {{ reference.direction }}</span>
+        <div class="lane"><b>01</b></div>
+        <div class="lane"><b>02</b></div>
+      </div>
+      <div class="track" data-current>
+        <strong>B · Your route</strong>
+        <span class="pdx-ink-muted">{{ config.duration }} ms · {{ config.easing }} · {{ config.iterations }} × {{ config.direction }}</span>
+        <div class="lane"><b class="parcel">01</b></div>
+        <div class="lane"><b>02</b></div>
+      </div>
+    </div>
+    <div class="demo-row">
+      <pdx-button variant="primary" @click="play()">Play</pdx-button>
+      <pdx-button variant="outline" :disabled="!player" @click="pause()">Pause</pdx-button>
+      <pdx-button variant="outline" :disabled="!player" @click="reverse()">Reverse</pdx-button>
+      <pdx-button variant="ghost" :disabled="!player" @click="reset()">Reset</pdx-button>
+      <output aria-live="polite">{{ message }}</output>
+    </div>
+    <label class="timeline">Timeline · {{ position }} / {{ total }} ms
+      <input type="range" min="0" :max="total" ::value="position" @input="seek($event)" aria-label="Timeline" />
+    </label>
+    <div class="settings" @input="reset()" @change="reset()">
+      <label>Duration · {{ duration }} ms<input type="range" min="200" max="4000" step="100" ::value="duration" aria-label="Duration" /></label>
+      <label>Delay · {{ delay }} ms<input type="range" min="0" max="1200" step="50" ::value="delay" aria-label="Delay" /></label>
+      <label>Stagger · {{ stagger }} ms<input type="range" min="0" max="800" step="50" ::value="stagger" aria-label="Stagger" /></label>
+      <label>Repetitions · {{ passes }}<input type="range" min="1" max="5" ::value="passes" aria-label="Repetitions" /></label>
+      <label>Midpoint · {{ middle }}%<input type="range" min="0" max="100" step="5" ::value="middle" aria-label="Midpoint" /></label>
+      <label>End · {{ end }}%<input type="range" min="0" max="100" step="5" ::value="end" aria-label="End" /></label>
+      <label>Curve
+        <select class="pdx-input" ::value="curve">
+          <option value="linear">Linear</option><option value="ease-in">Ease in</option>
+          <option value="ease-out">Ease out</option><option value="ease-in-out">Ease in and out</option>
+        </select>
+      </label>
+      <label>Direction
+        <select class="pdx-input" ::value="direction">
+          <option value="normal">Forward</option><option value="reverse">Backward</option>
+          <option value="alternate">Alternate</option><option value="alternate-reverse">Alternate backward</option>
+        </select>
+      </label>
+    </div>
+    <div class="demo-row">
+      <pdx-button variant="outline" @click="pin()">Use B as reference</pdx-button>
+      <pdx-button variant="primary" @click="download()">Download B as .pdx</pdx-button>
+    </div>
+    <details class="export">
+      <summary>Source for B</summary>
+      <pre><code>{{ source }}</code></pre>
+    </details>
+  </section>
+</template>
+
+<script>
+import { onDestroy, saveBlob } from '@pdxui/core';
+import { animateSequence } from '@pdxui/core/motion';
+@host host;
+
+let duration = $signal(1800);
+let delay = $signal(0);
+let stagger = $signal(200);
+let passes = $signal(2);
+let middle = $signal(65);
+let end = $signal(100);
+let curve = $signal('ease-in-out');
+let direction = $signal('alternate');
+let player = $signal(null);
+let message = $signal('Ready');
+let position = $signal(0);
+
+function settings(ms, wait, gap, count, mid, to, easing, way) {
+  return {
+    frames: [0, mid, to].map(p => ({ transform: 'translateX(' + p * 3 + '%)' })),
+    duration: Number(ms), delay: Number(wait), stagger: Number(gap),
+    iterations: Number(count), easing, direction: way,
+  };
+}
+let reference = $signal(settings(1800, 0, 0, 2, 50, 100, 'linear', 'alternate'));
+const config = $derived(settings(duration, delay, stagger, passes, middle, end, curve, direction));
+function lengthOf(plan) { return plan.delay + plan.stagger + plan.duration * plan.iterations; }
+const total = $derived(Math.max(lengthOf(reference), lengthOf(config)));
+
+function clips(selector, plan) {
+  return Array.from(host.querySelectorAll(selector), (target, index) => ({
+    ...plan, target, at: index * plan.stagger,
+  }));
+}
+function start() {
+  const group = animateSequence([...clips('[data-reference] b', reference), ...clips('[data-current] b', config)]);
+  if (!group) { message = 'Playback unavailable or reduced motion enabled.'; return null; }
+  player = group;
+  group.finished.then(reason => {
+    if (player !== group) return;
+    cancelAnimationFrame(frame);
+    player = null;
+    position = 0;
+    message = reason === 'finished' ? 'Finished' : 'Stopped';
+  });
+  return group;
+}
+let frame = 0;
+function follow() {
+  cancelAnimationFrame(frame);
+  function tick() {
+    if (!player) return;
+    position = Math.round(player.currentTime ?? 0);
+    frame = requestAnimationFrame(tick);
+  }
+  frame = requestAnimationFrame(tick);
+}
+function play() {
+  if (player) player.play();
+  else if (!start()) return;
+  follow();
+  message = 'Playing';
+}
+function pause() {
+  cancelAnimationFrame(frame);
+  player?.pause();
+  position = Math.round(player?.currentTime ?? 0);
+  message = 'Paused';
+}
+function reverse() {
+  const group = player;
+  group?.reverse();
+  follow();
+  message = 'Direction reversed';
+}
+function reset() {
+  if (frame) cancelAnimationFrame(frame);
+  player?.cancel();
+  player = null;
+  position = 0;
+  message = 'Ready';
+}
+function seek(event) {
+  const group = player ?? start();
+  if (!group) { position = 0; return; }
+  cancelAnimationFrame(frame);
+  group.pause();
+  position = Number(event.target.value);
+  group.seek(position);
+  message = 'Paused';
+}
+function pin() { reset(); reference = config; }
+onDestroy(reset);
+
+const source = $derived(exportSource(config));
+function exportSource(plan) {
+  return [
+    '<template>',
+    '  <section>',
+    '    <div class="lane"><b>01</b></div>',
+    '    <div class="lane"><b>02</b></div>',
+    '    <button type="button" @click="play()">Play</button>',
+    '  </section>',
+    '</template>',
+    '<script>',
+    "import { onDestroy } from '@pdxui/core';",
+    "import { animateSequence } from '@pdxui/core/motion';",
+    '@host host;',
+    'const plan = ' + JSON.stringify(plan, null, 2) + ';',
+    'let player = null;',
+    'function play() {',
+    '  player?.cancel();',
+    "  const labels = host.querySelectorAll('.lane b');",
+    '  player = animateSequence(Array.from(labels, (target, index) => ({',
+    '    ...plan, target, at: index * plan.stagger,',
+    '  })));',
+    '}',
+    'onDestroy(() => player?.cancel());',
+    '</scr' + 'ipt>',
+    '<style scoped>',
+    '.lane { direction: ltr; }',
+    '.lane b { display: block; width: 25%; text-align: center; }',
+    '</style>',
+  ].join('\n');
+}
+function download() { saveBlob(new Blob([source], { type: 'text/plain' }), 'delivery-route.pdx'); }
+</script>
+
+<style scoped>
+  .tracks, .settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--pdx-space-md); margin-block: var(--pdx-space-lg); }
+  .track { display: grid; gap: var(--pdx-space-xs); }
+  .track span { font-size: .875rem; }
+  .lane { background: var(--pdx-color-primary-soft); border-radius: var(--pdx-radius-md); padding: var(--pdx-space-xs); direction: ltr; }
+  .lane b { display: block; width: 25%; padding-block: var(--pdx-space-xs); text-align: center; background: var(--pdx-color-primary); color: var(--pdx-color-primary-text); border-radius: var(--pdx-radius-md); }
+  [data-reference] .lane b { background: var(--pdx-color-bg); color: var(--pdx-color-primary-ink); }
+  label { display: grid; gap: var(--pdx-space-xs); min-inline-size: 0; font-variant-numeric: tabular-nums; }
+  input { inline-size: 100%; margin: 0; min-block-size: 2rem; accent-color: var(--pdx-color-primary); }
+  .timeline, .export { margin-block-start: var(--pdx-space-md); }
+  summary { cursor: pointer; }
+  pre { overflow: auto; padding: var(--pdx-space-md); background: var(--pdx-color-bg); }
+</style>

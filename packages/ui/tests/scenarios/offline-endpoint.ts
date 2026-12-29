@@ -82,6 +82,16 @@ export function offlineEndpoint(): Plugin {
                 const [pathname] = url.split('?');
                 const method = (req.method ?? 'GET').toUpperCase();
 
+                if (pathname === '/download') {
+                    // Hold the rest until the client aborts. Send a large enough first
+                    // part for a measurable percentage without allocating the whole file.
+                    res.writeHead(200, {
+                        'Content-Length': 32 * 1024 * 1024, 'Content-Type': 'application/octet-stream',
+                    });
+                    res.write(Buffer.alloc(1024 * 1024));
+                    res.setTimeout(10000, () => res.destroy());
+                    return;
+                }
                 const log = /^\/log\/([^/]+)\/?$/.exec(pathname);
                 if (log) {
                     const run = decodeURIComponent(log[1]);
@@ -106,7 +116,8 @@ export function offlineEndpoint(): Plugin {
                         const list = entriesFor(run);
                         const entry: ReceivedRequest = { seq: list.length + 1, method, path, body };
                         list.push(entry);
-                        json(res, 200, { ok: true, seq: entry.seq });
+                        if (path === '/conflict') json(res, 409, { version: 3 });
+                        else json(res, 200, { ok: true, seq: entry.seq });
                     });
                     return;
                 }

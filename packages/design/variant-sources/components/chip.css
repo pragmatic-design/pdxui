@@ -196,8 +196,8 @@
     padding: 0;
     opacity: 0.6;
     transition: all var(--pdx-transition);
-    margin-left: 0.1rem;
-    margin-right: -0.2rem;
+    margin-inline-start: 0.1rem;
+    margin-inline-end: -0.2rem;
 }
 
 /* Focused: the mark at full strength — at 0.6 the outline fades with it — and its ring inside the
@@ -225,7 +225,7 @@
     height: 1rem;
     border-radius: 50%;
     flex-shrink: 0;
-    margin-left: -0.15rem;
+    margin-inline-start: -0.15rem;
 }
 
 /* ===== Group ===== */

@@ -1,19 +1,17 @@
 // What a click lands on (#1620): one hit-test per kind of mark, pure functions of the geometry the
-// series are drawn with — barSlot, computeSlices, funnelLayout, the line's pixels, the heatmap's grid —
+// series are drawn with — barSlot, computeSlices, the line's pixels, the radar's vertices —
 // so the mark a click hits is the mark drawn there. The engine picks the one its chart type draws.
 
 import type { ChartArea, DataPoint, PointHit, Series } from './types';
 import type { Scale } from './scales';
 import type { LinePx } from '../series/line';
 import type { PieSlice } from '../series/pie';
-import type { FunnelStage } from '../series/funnel';
-import type { HeatmapCell } from '../series/heatmap';
 import { barSlot } from '../series/bar';
 
 /** How far from a line's point a click still lands on it, in CSS pixels. */
 const POINT_REACH = 20;
 
-const hitOf = (series: string, p: DataPoint): PointHit => ({ series, index: p.index, value: p.y, datum: p.raw });
+export const hitOf = (series: string, p: DataPoint): PointHit => ({ series, index: p.index, value: p.y, datum: p.raw });
 
 /**
  * The bar under (mx, my). Grouped, the bar whose slot holds mx, anywhere in its column (a short bar is
@@ -56,45 +54,22 @@ export function sliceAt(
     return slice ? hitOf(series, slice.point) : null;
 }
 
-/** The funnel stage under (mx, my): within its height, and within its width at that height. */
-export function funnelAt(stages: FunnelStage[], series: string, mx: number, my: number): PointHit | null {
-    for (const s of stages) {
-        if (my < s.y || my > s.y + s.height) continue;
-        const t = (my - s.y) / (s.height || 1);
-        const half = (s.topW + (s.botW - s.topW) * t) / 2;
-        return Math.abs(mx - s.cx) <= half ? hitOf(series, s.point) : null;
-    }
-    return null;
-}
-
 /** The point of any line within reach of (mx, my), the closest one. `lines` are [series name, its pixels]. */
 export function nearestPoint(
     lines: readonly (readonly [string, readonly LinePx[]])[], mx: number, my: number,
 ): PointHit | null {
     let best: PointHit | null = null;
-    let bestDist = POINT_REACH;
+    let bestDist = POINT_REACH * POINT_REACH;
     for (const [name, pixels] of lines) {
         for (const px of pixels) {
-            const d = Math.hypot(px.x - mx, px.y - my);
+            const dx = px.x - mx;
+            if (Math.abs(dx) > POINT_REACH) continue;
+            const dy = px.y - my;
+            const d = dx * dx + dy * dy;
             if (d <= bestDist) { bestDist = d; best = hitOf(name, px.point); }
         }
     }
     return best;
-}
-
-/**
- * The heatmap cell under (mx, my), as the record it was drawn from: cells are parsed one per record,
- * in order, so a cell's index is its record's. Its series is the value field.
- */
-export function heatCellAt(
-    cells: HeatmapCell[], xLabels: string[], yLabels: string[], area: ChartArea,
-    data: Record<string, unknown>[], valueField: string, mx: number, my: number,
-): PointHit | null {
-    const xi = Math.floor((mx - area.x) / (area.width / (xLabels.length || 1)));
-    const yi = Math.floor((my - area.y) / (area.height / (yLabels.length || 1)));
-    if (xi < 0 || yi < 0 || xi >= xLabels.length || yi >= yLabels.length) return null;
-    const index = cells.findIndex(c => c.x === xLabels[xi] && c.y === yLabels[yi]);
-    return index < 0 ? null : { series: valueField, index, value: cells[index].value, datum: data[index] };
 }
 
 /** The category of a category axis under mx: what a candlestick's column is. */

@@ -28,6 +28,8 @@
     <!-- ═══ Fields ═══ -->
     <app-demo-comp-tree-fields class="demo-section"></app-demo-comp-tree-fields>
 
+    <app-demo-comp-tree-organization class="demo-section"></app-demo-comp-tree-organization>
+
     <!-- ═══ Disabled ═══ -->
     <app-demo-comp-tree-disabled class="demo-section"></app-demo-comp-tree-disabled>
 

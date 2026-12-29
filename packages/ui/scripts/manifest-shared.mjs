@@ -245,18 +245,33 @@ export function scanSlots(text) {
  */
 function interfacesIn(sourceFile) {
     const out = [];
-    for (const st of sourceFile.statements) {
-        if (!ts.isInterfaceDeclaration(st)) continue;
+    const declarations = sourceFile.statements.filter(ts.isInterfaceDeclaration);
+    const local = new Map(declarations.map(st => [st.name.text, st]));
+    // Follow local, concrete bases only. An imported or generic base would need
+    // type resolution and substitution before its fields could be published.
+    function collect(st, fields, seen) {
+        if (seen.has(st)) return;
+        seen.add(st);
+        for (const clause of st.heritageClauses ?? []) {
+            for (const type of clause.types) {
+                if (!ts.isIdentifier(type.expression)) continue;
+                const base = local.get(type.expression.text);
+                if (base && !base.typeParameters?.length) collect(base, fields, seen);
+            }
+        }
+        for (const m of st.members) {
+            if (!ts.isPropertySignature(m) || !m.name) continue;
+            const name = m.name.getText(sourceFile);
+            const optional = m.questionToken ? '?' : '';
+            const type = m.type ? m.type.getText(sourceFile).replace(/\s+/g, ' ') : 'unknown';
+            fields.set(name, `${name}${optional}: ${type}`);
+        }
+    }
+    for (const st of declarations) {
         if (!st.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword)) continue;
-        const fields = st.members
-            .filter(m => ts.isPropertySignature(m) && m.name)
-            .map(m => {
-                const name = m.name.getText(sourceFile);
-                const optional = m.questionToken ? '?' : '';
-                const type = m.type ? m.type.getText(sourceFile).replace(/\s+/g, ' ') : 'unknown';
-                return `${name}${optional}: ${type}`;
-            });
-        if (fields.length) out.push({ name: st.name.getText(sourceFile), fields });
+        const fields = new Map();
+        collect(st, fields, new Set());
+        if (fields.size) out.push({ name: st.name.getText(sourceFile), fields: [...fields.values()] });
     }
     return out;
 }

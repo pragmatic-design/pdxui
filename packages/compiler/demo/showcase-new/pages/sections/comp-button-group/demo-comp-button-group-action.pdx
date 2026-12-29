@@ -1,27 +1,33 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">Action Group</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Visual grouping only, no selection logic: each button does its own action.</p>
+    <p class="pdx-txt-small pdx-ink-muted">Align the preview, save a position and try another. Cancel restores the last saved position. Use a toggle group instead for a persistent selection.</p>
 
     <div class="demo-row">
       <pdx-button-group>
-        <pdx-button variant="secondary">Left</pdx-button>
-        <pdx-button variant="secondary">Center</pdx-button>
-        <pdx-button variant="secondary">Right</pdx-button>
+        <pdx-button variant="secondary" @click="alignment = 'left'">Left</pdx-button>
+        <pdx-button variant="secondary" @click="alignment = 'center'">Center</pdx-button>
+        <pdx-button variant="secondary" @click="alignment = 'right'">Right</pdx-button>
       </pdx-button-group>
     </div>
-
+    <output :style="'text-align:' + alignment">Quarterly update</output>
     <div class="demo-row">
       <pdx-button-group>
-        <pdx-button variant="primary">Save</pdx-button>
-        <pdx-button variant="outline">Cancel</pdx-button>
+        <pdx-button variant="primary" @click="saved = alignment">Save</pdx-button>
+        <pdx-button variant="outline" @click="alignment = saved">Cancel</pdx-button>
       </pdx-button-group>
     </div>
 
   </section>
 </template>
 
+<script>
+let alignment = $signal('left');
+let saved = $signal('left');
+</script>
+
 <style scoped>
+  output { display: block; padding-block: var(--pdx-space-md); }
   /* Moved here from the page's scoped block: a scoped style stops at nested components (#152). */
   .demo-row { gap: var(--pdx-space-sm); }
 </style>

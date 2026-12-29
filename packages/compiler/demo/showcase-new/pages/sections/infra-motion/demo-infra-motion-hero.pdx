@@ -1,0 +1,31 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Set the depth of a cover image</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Scroll the page past the cover. Change the travel distance or choose a negative value to reverse it. The headline stays on the page, independent of the image.</p>
+    <div class="cover">
+      <img src="/demo-images/ocean.svg" alt="" attach:parallax="Number(distance)" />
+      <h3 class="pdx-txt-title">The last ferry home</h3>
+    </div>
+    <div class="controls">
+      <label>Travel in pixels <input type="range" min="-80" max="80" step="4" ::value="distance" /></label>
+      <output>{{ distance }} px</output>
+      <button class="pdx-outline" type="button" @click="distance = 0">Stop movement</button>
+    </div>
+  </section>
+</template>
+
+<script>
+import { parallax } from '@pdxui/core/motion';
+let distance = $signal(56);
+</script>
+
+<style scoped>
+  section { display: grid; gap: var(--pdx-space-sm); }
+  p, h2, h3 { margin: 0; }
+  .cover { display: flex; position: relative; align-items: flex-end; overflow: clip; min-block-size: 15rem; border-radius: var(--pdx-radius-lg); padding: var(--pdx-space-lg); }
+  img { position: absolute; inset: -40px 0; width: 100%; height: calc(100% + 80px); object-fit: cover; }
+  h3 { position: relative; padding: var(--pdx-space-md); border-radius: var(--pdx-radius-md); color: var(--pdx-color-text); background: var(--pdx-color-bg); }
+  .controls, label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-sm); }
+  input { max-width: 100%; accent-color: var(--pdx-color-primary); }
+  output { min-inline-size: 6ch; font-variant-numeric: tabular-nums; }
+</style>

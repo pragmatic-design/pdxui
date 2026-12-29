@@ -1,0 +1,58 @@
+/* Link and button variants use the same design surface, including before hydration. */
+pdx-share { display: block; min-inline-size: 0; }
+.pdx-share-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--pdx-space-sm);
+}
+.pdx-share-actions > [data-part="action"] {
+    gap: var(--pdx-space-xs);
+    max-inline-size: 100%;
+    text-decoration: none;
+}
+.pdx-share-actions > [data-part="action"] > [data-part="icon"] { display: inline-flex; flex: none; }
+.pdx-share-actions > [data-part="action"] > [data-part="icon"] svg { inline-size: 1.15em; block-size: 1.15em; }
+.pdx-share-actions > [data-part="status"] { font-size: var(--pdx-text-sm); }
+.pdx-share-actions > [data-part="status"]:empty { position: absolute; inset: 0 auto auto 0; }
+.pdx-share-actions > [data-part="address"] {
+    flex: 1 1 14rem;
+    min-inline-size: 0;
+    padding: var(--pdx-space-sm);
+    border-radius: var(--pdx-radius-md);
+    border: 1px solid var(--pdx-color-border);
+    color: var(--pdx-color-text);
+    background: var(--pdx-color-inset);
+    font: inherit;
+}
+@media (pointer: coarse) {
+    .pdx-share-actions > [data-part="action"] { min-block-size: 44px; min-inline-size: 44px; }
+}
+/* The article defines the sticky range. A narrow card keeps the actions above it. */
+pdx-share:has(> .pdx-share-layout[data-side]) { container-type: inline-size; }
+.pdx-share-layout[data-side] {
+    display: grid;
+    gap: var(--pdx-space-md);
+    grid-template-columns: minmax(0, 1fr);
+}
+.pdx-share-layout > [data-part=content]:empty { display: none; }
+@container (min-width: 32rem) {
+    .pdx-share-layout[data-side] {
+        grid-template-columns: fit-content(11rem) minmax(0, 1fr);
+        align-items: start;
+    }
+    .pdx-share-layout[data-side=end] { grid-template-columns: minmax(0, 1fr) fit-content(11rem); }
+    .pdx-share-layout[data-side=end] > [data-part=content] { order: -1; }
+    .pdx-share-layout[data-side] > .pdx-share-actions {
+        position: sticky;
+        inset-block-start: var(--pdx-share-offset, var(--pdx-space-sm));
+        flex-flow: column nowrap;
+        max-block-size: min(var(--pdx-share-max-height, 100dvh), calc(100dvh - var(--pdx-share-offset, var(--pdx-space-sm)) - var(--pdx-space-md)));
+        overflow: auto;
+        padding: calc(var(--pdx-focus-width) + var(--pdx-focus-offset));
+        box-sizing: border-box;
+        overflow-wrap: anywhere;
+    }
+    .pdx-share-layout[data-side] > .pdx-share-actions > * { flex: none; }
+    .pdx-share-layout[data-side] > .pdx-share-actions > input { inline-size: 9rem; }
+}

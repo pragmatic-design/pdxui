@@ -15,13 +15,14 @@
 // its group, or its place for header rows) and the focus is put back after a rebuild when the grid
 // had it. Cells were tabindex -1 and the arrows did nothing unless `editable` was set.
 
-import type { GridContext, AnyColumn } from './grid-context';
+import type { GridContext, WindowedGrid, AnyColumn } from './grid-context';
 import { GRID_WIDGET, NAV_SKIP } from './grid-context';
 import { startCellEdit, startPinnedEdit } from './grid-edit';
 import { getFieldValue } from '@pdxui/core';
 import { treeKey } from './grid-tree';
 import { copyFromGrid } from './grid-copy';
 import { rangeKey, bindRangePointer } from './grid-range';
+import { gridMove } from '../shared/grid-move';
 import { historyKey } from './grid-history';
 
 /** A tree row's id from its `data-row-id`, which spells it as a string. */
@@ -152,7 +153,7 @@ export function applyRoving(gc: GridContext, grid: HTMLElement): void {
 }
 
 /** Keyboard navigation and focus tracking on the grid element. Call once per grid element. */
-export function setupGridNav(gc: GridContext, grid: HTMLElement): void {
+export function setupGridNav(gc: WindowedGrid, grid: HTMLElement): void {
     function moveTo(rows: HTMLElement[], r: number, col: number): void {
         const cells = cellsOf(rows[r]);
         const target = targetOf(cells[Math.max(0, Math.min(col, cells.length - 1))]);
@@ -199,13 +200,12 @@ export function setupGridNav(gc: GridContext, grid: HTMLElement): void {
         const t = e.target as HTMLElement;
         const cell = cellOfTarget(grid, t);
         if (!cell || (t !== cell && !t.hasAttribute(GRID_WIDGET))) return;
-        const rows = navRows(grid);
+        let rows = navRows(grid);
         const row = cell.closest('[role="row"]') as HTMLElement;
         const r = rows.indexOf(row);
         if (r < 0) return;
         const c = cellsOf(row).indexOf(cell);
         const want = gc.nav?.col ?? c;
-        const last = rows.length - 1;
         // Ctrl+C / Cmd+C (#1671): the selected rows, else this cell. Text the reader selected with the
         // mouse is theirs to copy, so a live text selection leaves the keystroke to the browser.
         if ((e.key === 'c' || e.key === 'C') && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey
@@ -220,13 +220,23 @@ export function setupGridNav(gc: GridContext, grid: HTMLElement): void {
         // A rectangle of cells (#1672): Shift+Arrow, Shift+Home/End and Ctrl+A are the range's. The
         // focus it moves updates the tab stop through `focusin`, as any focus does.
         if (rangeKey(gc, grid, e, cell)) return;
+        if (gc.revealRow && (e.ctrlKey || e.metaKey) && (e.key === 'Home' || e.key === 'End')) {
+            gc.revealRow(e.key);
+            rows = navRows(grid);
+        }
         // A tree row (#1670): Right opens it, Left closes it or goes to its parent, on the tree column.
         if (gc.tree && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
             const id = treeIdOf(gc, row.getAttribute('data-row-id'));
             const result = treeKey(gc, e.key, id, cell.getAttribute('data-field') ?? '');
             if (result.kind === 'handled') { e.preventDefault(); return; }
             if (result.kind === 'parent') {
-                const p = rows.findIndex(x => x.getAttribute('data-row-id') === String(result.id));
+                const parent = (x: HTMLElement) => x.dataset.rowId === String(result.id);
+                let p = rows.findIndex(parent);
+                if (p < 0 && gc.revealRow) {
+                    gc.revealRow('parent', result.id);
+                    rows = navRows(grid);
+                    p = rows.findIndex(parent);
+                }
                 if (p >= 0) {
                     e.preventDefault();
                     gc.nav = { key: rowKey(rows[p], p), index: p, col: c, pending: true };
@@ -236,17 +246,9 @@ export function setupGridNav(gc: GridContext, grid: HTMLElement): void {
                 }
             }
         }
-        let move: [row: number, col: number, keepCol: boolean];
-        switch (e.key) {
-            case 'ArrowRight': move = [r, c + 1, false]; break;
-            case 'ArrowLeft': move = [r, c - 1, false]; break;
-            case 'ArrowDown': move = [Math.min(r + 1, last), want, true]; break;
-            case 'ArrowUp': move = [Math.max(r - 1, 0), want, true]; break;
-            case 'PageDown': move = [Math.min(r + 10, last), want, true]; break;
-            case 'PageUp': move = [Math.max(r - 10, 0), want, true]; break;
-            case 'Home': move = e.ctrlKey ? [0, 0, false] : [r, 0, false]; break;
-            case 'End': move = e.ctrlKey ? [last, cellsOf(rows[last]).length - 1, false] : [r, cellsOf(row).length - 1, false]; break;
-            case 'Enter': case 'F2': {
+        const move = gridMove(e, r, c, rows.length - 1, i => cellsOf(rows[i]).length - 1, want);
+        if (!move) {
+            if (e.key === 'Enter' || e.key === 'F2') {
                 // Editing starts from an editable data cell, and only in an editable grid.
                 if (gc.editMode() === 'none' || t !== cell || cell.getAttribute('role') !== 'gridcell') return;
                 const field = cell.getAttribute('data-field');
@@ -271,7 +273,7 @@ export function setupGridNav(gc: GridContext, grid: HTMLElement): void {
                 gc.forceUpdate();
                 return;
             }
-            default: return;
+            return;
         }
         e.preventDefault();
         const [toRow, toCol, keepCol] = move;

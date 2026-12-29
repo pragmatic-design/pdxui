@@ -30,6 +30,19 @@ beforeAll(async () => {
     };
 });
 
+it('reports each component once and keeps nested renders and later pages separate', () => {
+    const { html, component, renderToStringWithReport } = api;
+    component('ctx-first', { render: () => html`<i>first</i>` });
+    component('ctx-second', { render: () => html`<i>second</i>` });
+    const page = renderToStringWithReport(() => {
+        const inner = renderToStringWithReport(() => html`<ctx-second></ctx-second>`);
+        expect(inner.tags).toEqual(['ctx-second']);
+        return html`<ctx-first></ctx-first><ctx-first></ctx-first>`;
+    });
+    expect(page.tags).toEqual(['ctx-first']);
+    expect(renderToStringWithReport(() => html`<p>next</p>`).tags).toEqual([]);
+});
+
 describe('provide and inject on the server', () => {
     it('a component injects what an ancestor component provides, in its own template and through a slot', () => {
         const { html, component, context, provide, inject, renderToStringWithReport } = api;

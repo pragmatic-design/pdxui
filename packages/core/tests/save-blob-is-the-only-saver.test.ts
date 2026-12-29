@@ -16,7 +16,7 @@ import { globSync } from 'node:fs';
 const ROOT = join(__dirname, '..', '..');
 
 /** The one implementation, by path. Anything else that saves a file is a copy of it. */
-const THE_SAVER = 'core/src/http/upload.ts';
+const THE_SAVER = 'core/src/http/save-blob.ts';
 
 function sources(): string[] {
     return globSync('{core,ui,router,design}/src/**/*.ts', { cwd: ROOT })

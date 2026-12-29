@@ -52,16 +52,18 @@
     background: var(--pdx-color-warning-ink);
 }
 
-.pdx-localized-stack {
-    display: flex;
-    flex-direction: column;
-    gap: var(--pdx-space-sm);
-}
-
 .pdx-localized-row {
     display: flex;
     flex-direction: column;
     gap: var(--pdx-space-2xs);
+}
+
+.pdx-localized-dialog .pdx-localized-input[data-layout="stacked"] {
+    gap: var(--pdx-space-md);
+}
+
+.pdx-localized-dialog .pdx-localized-row {
+    gap: var(--pdx-space-xs);
 }
 
 .pdx-localized-row-label {
@@ -82,6 +84,69 @@
 .pdx-localized-flag-space {
     flex-shrink: 0;
     width: calc(16px * 4 / 3);
+}
+
+/* The textarea sets the height. A long language list scrolls within it,
+   keeping the tablist first for keyboard users and last on the inline axis. */
+.pdx-localized-input[data-layout="rail"] {
+    flex-direction: row;
+    align-items: stretch;
+}
+.pdx-localized-input[data-layout="rail"] > .pdx-localized-panel {
+    flex: 1;
+    min-inline-size: 0;
+}
+.pdx-localized-input[data-layout="rail"] textarea {
+    display: block;
+    inline-size: 100%;
+    min-block-size: 6rem;
+    resize: vertical;
+}
+.pdx-localized-input[data-layout="rail"] > .pdx-localized-tabs {
+    order: 1;
+    contain: size;
+    flex: 0 0 3.5rem;
+    flex-flow: column nowrap;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding: var(--pdx-space-2xs);
+    background: var(--pdx-color-inset);
+    border-radius: var(--pdx-radius-md);
+}
+.pdx-localized-input[data-layout="rail"] .pdx-localized-tab {
+    position: relative;
+    flex: none;
+    flex-direction: column;
+    justify-content: center;
+    min-block-size: 2.75rem;
+    padding-inline: var(--pdx-space-2xs);
+    overflow-wrap: anywhere;
+    font-size: var(--pdx-text-xs);
+    font-weight: var(--pdx-weight-semibold);
+    outline-offset: -3px;
+}
+.pdx-localized-input[data-layout="rail"] .pdx-localized-tab[aria-selected="true"] {
+    background: var(--pdx-color-surface);
+    border-color: var(--pdx-color-border);
+    border-inline-start: 3px solid var(--pdx-color-primary-ink);
+}
+.pdx-localized-input[data-layout="rail"] .pdx-localized-marker {
+    position: absolute;
+    inset-block-start: var(--pdx-space-2xs);
+    inset-inline-end: var(--pdx-space-2xs);
+}
+
+/* Only the text turns. Keep the flag, missing marker and hit target upright.
+   The label gets its direction from its own language, independently of the page. */
+:state(rotated) > .pdx-localized-input > .pdx-localized-tabs > .pdx-localized-tab {
+    padding-block: var(--pdx-space-sm);
+    gap: var(--pdx-space-xs);
+    font-size: var(--pdx-text-sm);
+}
+:state(rotated) > .pdx-localized-input > .pdx-localized-tabs .pdx-localized-tab-label {
+    writing-mode: vertical-rl;
+    white-space: nowrap;
+    line-height: var(--pdx-line-tight);
 }
 
 /* ===== layout="flag": one field, its prefix the active culture's flag ===== */

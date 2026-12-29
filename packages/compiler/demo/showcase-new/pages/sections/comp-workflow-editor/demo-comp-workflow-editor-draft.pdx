@@ -1,0 +1,59 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Repair a refund policy</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Two choices have the same name. Save the incomplete draft, follow the warning and rename the second outcome to Escalate. Publish the corrected version, then restore the draft. The published copy stays independent.</p>
+    <div class="pdx-flex pdx-flex-wrap pdx-gap-sm">
+      <pdx-button variant="outline" :disabled="!saved" @click="restore()">Restore draft</pdx-button>
+      <pdx-button variant="outline" @click="reset()">Start over</pdx-button>
+    </div>
+    <pdx-workflow-editor label="Refund policy" :editor="draft" :height="260"
+      @pdx-save="saveDraft($event.detail.json)" @pdx-publish="publish($event.detail.json)" />
+    <p class="pdx-txt-small" role="status">{{ status }}</p>
+    @if (version) {
+      <strong>Published policy</strong>
+      <pdx-workflow label="Published refund policy" :graph="version" :height="190" />
+    }
+  </section>
+</template>
+
+<script>
+import { createWorkflowEditor } from '@pdxui/ui/diagram/authoring';
+
+function initial() {
+  const policy = createWorkflowEditor();
+  const review = policy.append('Eligibility', { shape: 'diamond' });
+  policy.append('Refund', { from: review, choice: 'Eligible', at: { x: 312, y: -56 } });
+  policy.append('Manual review', { from: review, choice: 'Eligible', at: { x: 312, y: 92 } });
+  policy.diagram.select([review]);
+  return policy;
+}
+
+let draft = $signal(initial());
+let saved = $signal('');
+let version = $signal('');
+let status = $signal('Draft and published versions live on this page only.');
+
+function saveDraft(json: string) {
+  saved = json;
+  status = 'Draft saved in memory.';
+}
+function restore() {
+  draft = createWorkflowEditor(saved);
+  status = 'Draft restored with a fresh undo history.';
+}
+function publish(json: string) {
+  version = json;
+  status = 'Published a validated copy on this page.';
+}
+function reset() {
+  draft = initial();
+  saved = '';
+  version = '';
+  status = 'Original policy restored.';
+}
+</script>
+
+<style scoped>
+  section { display: grid; min-inline-size: 0; gap: var(--pdx-space-sm); }
+  h2, p { margin: 0; }
+</style>

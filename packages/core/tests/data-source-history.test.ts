@@ -12,6 +12,23 @@ const ROWS: Row[] = [
     { id: 1, name: 'Alpha' }, { id: 2, name: 'Bravo' }, { id: 3, name: 'Charlie' },
 ];
 
+it('undoes a saved ancestor edit outside the filtered local view without adding or removing it', async () => {
+    const source = createDataSource({ data: ROWS, pageSize: 0, history: true });
+    source.setFilter([{ field: 'name', operator: 'eq', value: 'Bravo' }]);
+    await vi.waitFor(() => expect(source.data()).toHaveLength(1));
+    source.patch(1, { name: 'Renamed' });
+    await source.sync();
+    const names = () => source.localRows?.()?.map(r => r.name);
+    expect(names()).toEqual(['Renamed', 'Bravo', 'Charlie']);
+    source.history!.undo();
+    expect(names()).toEqual(['Alpha', 'Bravo', 'Charlie']);
+    expect(source.changes().updated).toEqual([ROWS[0]]);
+    source.history!.redo();
+    expect(names()).toEqual(['Renamed', 'Bravo', 'Charlie']);
+    expect(source.data()).toEqual([ROWS[1]]);
+    source.dispose();
+});
+
 function transportOf() {
     const rows = ROWS.map(r => ({ ...r }));
     return {

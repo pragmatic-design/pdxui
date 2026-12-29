@@ -1,0 +1,28 @@
+import { registerComponentStrings } from '@pdxui/core';
+
+registerComponentStrings('gantt', {
+    label: 'Project schedule', tasks: 'Tasks', timeline: 'Working days', progress: 'Progress',
+    duration: 'Workdays', start: 'Start', finish: 'Finish', milestone: 'Milestone', critical: 'Critical',
+    zoomIn: 'Zoom in', zoomOut: 'Zoom out', undo: 'Undo', redo: 'Redo', close: 'Close',
+    predecessors: 'Dependencies', add: 'Add dependency', remove: 'Remove', type: 'Link type',
+    lag: 'Lag in workdays', search: 'Find predecessor', empty: 'No tasks', loading: 'Loading',
+    editLink: 'Edit dependency', duplicate: 'These tasks are already linked.',
+    connect: 'Drag between circular points to link tasks, or choose two points.',
+    chooseEnd: 'Choose a point on another task. Press Escape to cancel.',
+    short: 'At least one workday is required', starts: 'Allowed start',
+    predecessor: 'Blocked by a predecessor', successor: 'No room for dependent tasks',
+    outside: 'Outside the working calendar', deadline: 'After the deadline',
+    missingParent: 'Unknown parent: {id}', cycle: 'Cycle in hierarchy',
+    invalidOrder: 'Invalid task order', missingTask: 'Unknown task',
+    invalid: 'Check the calendar, task hierarchy and dependencies.', retry: 'Retry',
+    rejected: 'Change refused. Check the dates, duration and dependencies.',
+    failure: 'Could not load or save changes.', save: 'Save changes', baseline: 'Baseline',
+    earlier: 'Move earlier', later: 'Move later', apply: 'Apply', resource: 'Resource',
+    FS: 'Finish to start', SS: 'Start to start', FF: 'Finish to finish', SF: 'Start to finish',
+    instructions: 'Select a task to inspect it. Use Alt and the left or right arrow to move one working day.',
+    newTask: 'New task', create: 'Create', cancel: 'Cancel', name: 'Task name', rename: 'Rename task',
+    reorder: 'Reorder', rowHint: 'Drag among siblings or use Up and Down. Click to change parent.',
+    rowUp: 'Move row up', rowDown: 'Move row down', parent: 'New parent', root: 'Top level',
+    findParent: 'Find parent', changeParent: 'Change parent', choose: 'Choose a parent',
+    inspect: 'Task details', subtask: 'Add subtask', complete: 'Mark complete', childOf: 'Parent',
+});

@@ -11,14 +11,11 @@ import type { HeatmapData } from './build-series';
 import type { LinePx } from '../series/line';
 import type { PieSlice } from '../series/pie';
 import type { CandlePoint } from '../series/candlestick';
-import { barAt, sliceAt, funnelAt, nearestPoint, heatCellAt, categoryAt, radarPointAt } from './marks';
+import { barAt, hitOf, sliceAt, nearestPoint, categoryAt, radarPointAt } from './marks';
 import { barSlot } from '../series/bar';
-import { funnelLayout } from '../series/funnel';
 import { sankeyOf, sankeyAt, sankeyKeyOrder, type SankeyNode } from '../series/sankey';
-import { drawSankeyHover, sankeyColour } from '../series/sankey-draw';
-import { bulletOf, bulletAt, bulletBand, bulletFieldsOf } from '../series/bullet';
-import { treemapOf, treemapAt, treemapTree, treemapFocus, treemapVisible, treemapFieldsOf } from '../series/treemap';
-import { treemapColour } from '../series/treemap-draw';
+import { bulletOf, bulletAt } from '../series/bullet';
+import { treemapOf, treemapAt, treemapTree, treemapVisible, treemapFieldsOf } from '../series/treemap';
 
 /** What the engine drew last: the plot, its series and scales, and where each mark is. */
 export interface ChartGeometry {
@@ -52,7 +49,7 @@ export function pointAt(g: ChartGeometry, mx: number, my: number): PointHit | nu
     const area = g.area;
     const single = g.series[0]?.name ?? '';
     if (type === 'pie' || type === 'doughnut') return sliceAt(g.pieSlices, area, type === 'doughnut', single, mx, my);
-    if (type === 'funnel') return g.series[0] ? funnelAt(funnelLayout(g.series[0].data, area), single, mx, my) : null;
+    if (type === 'funnel' || type === 'heatmap') return g.config.special?.hit(g, area, mx, my) ?? null;
     if (type === 'sankey') {
         // A click selects a node; a link only shows its flow on the hover.
         const layout = sankeyOf(g.config, area);
@@ -71,9 +68,11 @@ export function pointAt(g: ChartGeometry, mx: number, my: number): PointHit | nu
         const hit = layout && treemapAt(layout, mx, my);
         return hit ? pointInfo(g, '', hit.top) : null;
     }
-    if (type === 'heatmap' && g.heatmapData) {
-        const h = g.heatmapData;
-        return heatCellAt(h.cells, h.xLabels, h.yLabels, area, g.config.data, g.heatmapValueField, mx, my);
+    if (g.config.distribution === 'histogram') {
+        const bins = g.series[0];
+        if (!bins || !visibleIn(g, bins) || my < area.y || my > area.y + area.height) return null;
+        const i = categoryAt(bins.data.length, area, mx);
+        return i === null ? null : hitOf(single, bins.data[i]);
     }
     if (type === 'candlestick') {
         const i = categoryAt(g.candleData.length, area, mx);
@@ -108,9 +107,13 @@ export function pointInfo(g: ChartGeometry, series: string, index: number): Poin
         const c = g.candleData.find(k => k.index === index);
         return c ? { series: '', index, value: { open: c.open, high: c.high, low: c.low, close: c.close }, datum } : null;
     }
-    if (g.config.type === 'heatmap') return { series: g.heatmapValueField, index, value: datum[g.heatmapValueField], datum };
+    if (g.config.type === 'heatmap') {
+        const cell = g.heatmapData?.cells[index];
+        return cell ? { series: g.heatmapValueField, index, value: cell.value, datum } : null;
+    }
     const s = g.series.find(k => k.name === series);
-    const p = s?.data.find(k => k.index === index);
+    const candidate = s?.data[index];
+    const p = candidate?.index === index ? candidate : s?.data.find(k => k.index === index);
     return s && p ? { series: s.name, index, value: p.y, datum } : null;
 }
 
@@ -134,69 +137,9 @@ export interface MarkHover {
  * ("Budget: 80") or link ("Salary → Budget: 60"). Null off every mark.
  */
 export function markHover(g: ChartGeometry, mx: number, my: number, theme: ChartTheme): MarkHover | null {
-    if (g.config.type === 'bullet') return bulletHover(g, mx, my);
-    if (g.config.type === 'treemap') return treemapHover(g, mx, my, theme);
-    if (g.config.type !== 'sankey') {
-        const info = pieHover(g, mx, my);
-        return info && { info };
-    }
-    const layout = g.area ? sankeyOf(g.config, g.area) : null;
-    const hit = layout && sankeyAt(layout, mx, my);
-    if (!layout || !hit) return null;
-    const [name, value, from] = hit.kind === 'node'
-        ? [hit.node.name, hit.node.value, hit.node]
-        : [`${hit.link.source.name} → ${hit.link.target.name}`, hit.link.value, hit.link.source];
-    const series = { name, data: [], color: sankeyColour(from, theme.palette) };
-    return {
-        info: { x: mx, y: my, label: '', points: [{ series, point: { x: name, y: value, raw: {}, index: from.index }, px: mx, py: my }] },
-        overlay: (r, theme) => drawSankeyHover(r, layout, hit, theme),
-    };
-}
-
-/**
- * A treemap's tooltip (#1676): the deepest rectangle under the pointer, its path from the level shown
- * as the label, and its value with its share of the focus ("Paris: 15 (30%)"). It names what a
- * rectangle too small for its label does not.
- */
-function treemapHover(g: ChartGeometry, mx: number, my: number, theme: ChartTheme): MarkHover | null {
-    const layout = g.area ? treemapOf(g.config, g.area) : null;
-    const hit = layout && treemapAt(layout, mx, my);
-    if (!hit) return null;
-    const path = g.config.treemap?.path ?? [];
-    const focus = treemapFocus(treemapTree(g.config.data ?? [], treemapFieldsOf(g.config)), path);
-    const share = focus.value ? hit.node.value / focus.value : 0;
-    const colour = treemapColour(hit, theme);
-    return {
-        info: {
-            x: mx, y: my, label: hit.node.path.slice(path.length).join(' › '),
-            points: [{
-                series: { name: hit.node.name, data: [], color: colour }, point: { x: hit.node.name, y: hit.node.value, raw: hit.node.raw, index: hit.top },
-                px: mx, py: my, text: (nf) => `${nf.number(hit.node.value)} (${nf.percent(share)})`,
-            }],
-        },
-    };
-}
-
-/** A bullet's tooltip (#1675): its label, its measure, its target and the band the measure is in. */
-function bulletHover(g: ChartGeometry, mx: number, my: number): MarkHover | null {
-    const layout = g.area ? bulletOf(g.config, g.area) : null;
-    const hit = layout && bulletAt(layout, mx, my);
-    const series = g.series[0];
-    if (!hit || !series) return null;
-    const f = bulletFieldsOf(g.config);
-    const point = series.data.find(p => p.index === hit.row.index);
-    if (!point) return null;
-    const plain = { data: [], color: 'currentColor' };
-    const band = bulletBand(hit.row);
-    const points: TooltipInfo['points'] = [{ series, point, px: mx, py: my }];
-    if (hit.row.target !== null) points.push({ series: { ...plain, name: f.target }, point: { ...point, y: hit.row.target }, px: mx, py: my });
-    if (band) {
-        points.push({
-            series: { ...plain, name: f.ranges }, point, px: mx, py: my,
-            text: (nf) => (band.to === null ? `> ${nf.number(band.from)}` : `${nf.number(band.from)}–${nf.number(band.to)}`),
-        });
-    }
-    return { info: { x: mx, y: my, label: hit.row.label, points } };
+    if (g.config.special) return g.config.special.hover(g, mx, my, theme);
+    const info = pieHover(g, mx, my);
+    return info && { info };
 }
 
 /**
@@ -236,13 +179,18 @@ export function cartesianHover(g: ChartGeometry, mx: number, my: number): Toolti
             // Line: find closest point
             const cache = g.pixelCache.get(s.name);
             if (!cache?.length) continue;
-            let closest = cache[0];
-            let minDist = Math.abs(cache[0].x - mx);
-            for (let i = 1; i < cache.length; i++) {
-                const d = Math.abs(cache[i].x - mx);
-                if (d < minDist) { minDist = d; closest = cache[i]; }
+            // The Pareto line uses the same evenly spaced slots as the bars.
+            const rank = g.config.distribution === 'pareto' ? categoryAt(cache.length, area, mx) : null;
+            let closest = cache[rank ?? 0];
+            if (rank == null) {
+                let minDist = Math.abs(cache[0].x - mx);
+                for (let i = 1; i < cache.length; i++) {
+                    const d = Math.abs(cache[i].x - mx);
+                    if (d < minDist) { minDist = d; closest = cache[i]; }
+                }
             }
-            info.points.push({ series: s, point: closest.point, px: closest.x, py: closest.y });
+            info.points.push({ series: s, point: closest.point, px: closest.x, py: closest.y,
+                text: g.config.distribution === 'pareto' ? nf => nf.percent(closest.point.y / 100) : undefined });
             if (!info.label) info.label = String(closest.point.x);
         }
     }
@@ -288,6 +236,16 @@ export function legendHitAt(hits: readonly LegendHit[], mx: number, my: number):
  */
 export function focusTarget(g: ChartGeometry, index: number): { mark: boolean; x: number; y: number } | null {
     const area = g.area!;
+    if (g.config.type === 'funnel') return g.config.special?.funnelFocus(area, index) ?? null;
+    if (g.config.type === 'heatmap') {
+        const h = g.heatmapData;
+        const cell = h?.cells[index];
+        return h && cell ? {
+            mark: true,
+            x: area.x + (cell.col + 0.5) * area.width / h.xLabels.length,
+            y: area.y + (cell.row + 0.5) * area.height / h.yLabels.length,
+        } : null;
+    }
     if (isPieType(g)) {
         const slice = g.pieSlices[index];
         if (!slice) return null;

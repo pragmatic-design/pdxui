@@ -1,0 +1,45 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Review a delivery folder</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Open the dispatch note. The first request fails on purpose. Try again, then inspect
+      the restricted invoice and the archive. Watch which selections actually read data.
+    </p>
+    <div class="demo-row">
+      @for (documents as doc; track doc.path) {
+        <pdx-button :variant="current.path === doc.path ? 'primary' : 'outline'" @click="current = doc">{{ doc.name }}</pdx-button>
+      }
+    </div>
+    <pdx-file-preview :provider="provider" :entry="current" />
+    <output>Content requests: {{ reads }}</output>
+  </section>
+</template>
+
+<script>
+import { createMemoryFileProvider } from '@pdxui/ui/file-provider/memory';
+import type { FileEntry, FileProvider } from '@pdxui/ui/file-provider';
+
+const documents: FileEntry[] = [
+  { path: '/dispatch.txt', name: 'dispatch.txt', kind: 'file', mime: 'text/plain' },
+  { path: '/invoice.pdf', name: 'invoice.pdf', kind: 'file', mime: 'application/pdf', permissions: { read: false, write: false, delete: false } },
+  { path: '/photos.zip', name: 'photos.zip', kind: 'file', mime: 'application/zip' },
+];
+let current = $signal(documents[0]);
+let reads = $signal(0);
+const storage = createMemoryFileProvider({
+  entries: [{ path: '/dispatch.txt', content: 'Dispatch approved · 24 cartons ready for pickup.', mime: 'text/plain' }],
+});
+const provider: FileProvider = {
+  ...storage,
+  async download(path, options) {
+    reads += 1;
+    if (reads === 1) throw new Error('Temporary outage');
+    return storage.download(path, options);
+  },
+};
+</script>
+
+<style scoped>
+  section { display: grid; gap: var(--pdx-space-sm); }
+  output { font-size: var(--pdx-text-sm); color: var(--pdx-color-muted); }
+</style>

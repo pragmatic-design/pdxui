@@ -1,0 +1,14 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Knowledge Graph 3D</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">Orbit a collection of notes, trace the sources behind an answer and switch to a map or list without losing your place. The 3D view loads only when you open it.</p>
+    <app-demo-comp-knowledge-graph-3d-basic class="demo-section"></app-demo-comp-knowledge-graph-3d-basic>
+    <app-demo-comp-knowledge-graph-3d-source class="demo-section"></app-demo-comp-knowledge-graph-3d-source>
+    <app-demo-comp-knowledge-graph-3d-large class="demo-section"></app-demo-comp-knowledge-graph-3d-large>
+  </div>
+</template>
+
+<script>
+@page '/components/knowledge-graph-3d';
+@title 'Knowledge Graph 3D — PDX Components';
+</script>

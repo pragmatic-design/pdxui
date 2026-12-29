@@ -39,8 +39,8 @@
       <button class="pdx-dg-fp-add-cond" type="button" :style="second ? 'display:none' : ''" @click="second = true">{{ uiString('shared', 'addCondition') }}</button>
       <div :style="second ? '' : 'display:none'">
         <div class="pdx-dg-fp-logic">
-          <button :class="'pdx-dg-fp-logic-btn' + (logic === 'and' ? ' active' : '')" @click="setLogic('and')">{{ uiString('shared', 'and') }}</button>
-          <button :class="'pdx-dg-fp-logic-btn' + (logic === 'or' ? ' active' : '')" @click="setLogic('or')">{{ uiString('shared', 'or') }}</button>
+          <button class="pdx-dg-fp-logic-btn" :aria-pressed="logic === 'and' ? 'true' : 'false'" @click="setLogic('and')">{{ uiString('shared', 'and') }}</button>
+          <button class="pdx-dg-fp-logic-btn" :aria-pressed="logic === 'or' ? 'true' : 'false'" @click="setLogic('or')">{{ uiString('shared', 'or') }}</button>
         </div>
         @render condition(2)
         <button class="pdx-dg-fp-add-cond" type="button" @click="removeSecond()">{{ uiString('shared', 'removeCondition') }}</button>

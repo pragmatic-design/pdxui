@@ -11,6 +11,8 @@
 
     <app-demo-comp-listbox-multiple class="demo-section"></app-demo-comp-listbox-multiple>
 
+    <app-demo-comp-listbox-custom class="demo-section"></app-demo-comp-listbox-custom>
+
     <app-demo-comp-listbox-form class="demo-section"></app-demo-comp-listbox-form>
 
     <app-demo-comp-listbox-virtual class="demo-section"></app-demo-comp-listbox-virtual>

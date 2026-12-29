@@ -3,16 +3,14 @@
 // their rows their own way. A function of the config and the theme (#1657), out of the engine.
 
 import type { ChartTheme, DataPoint, Series } from './types';
-import type { ChartConfig } from './config';
+import { binLabel, heatFields, pointValue, type ChartConfig } from './config';
 import type { LegendItem } from './legend';
 import { seriesColor } from './theme';
 import { computeSlices, type PieSlice } from '../series/pie';
 import { parseCandleData, type CandlePoint } from '../series/candlestick';
-import { parseHeatmapData, type HeatmapCell } from '../series/heatmap';
+import type { HeatmapData } from '../series/heatmap';
 import { bulletFieldsOf, bulletRows } from '../series/bullet';
-
-/** A heatmap's grid: its cells, its labels and its value range. */
-export interface HeatmapData { cells: HeatmapCell[]; xLabels: string[]; yLabels: string[]; min: number; max: number }
+export type { HeatmapData } from '../series/heatmap';
 
 /** What the rows make. A candlestick's and a heatmap's data are there only for that type. */
 export interface BuiltSeries {
@@ -32,6 +30,15 @@ export interface BuiltSeries {
 export function buildSeries(config: ChartConfig, theme: ChartTheme, previousLegend: readonly LegendItem[]): BuiltSeries | null {
     const { type, data, xField, series: seriesConfigs } = config;
     if (!data?.length && type !== 'gauge') return null;
+
+    // Rows describe coordinates, not Cartesian series. Keep only the matrix.
+    if (type === 'heatmap' && config.special) {
+        const { x, y, value } = heatFields(config);
+        return {
+            series: [], seriesAxisIndex: [], legendItems: [],
+            heatmap: { data: config.special.parseHeatmapData(data, x, y, value), valueField: value },
+        };
+    }
 
     // A sankey's and a treemap's rows are links and nested nodes, not points (#1674, #1676): one
     // series, named '' as their marks are, and no legend. Their layouts are series/sankey.ts's and
@@ -53,17 +60,18 @@ export function buildSeries(config: ChartConfig, theme: ChartTheme, previousLege
     // Non-numeric values (null/undefined/NaN/strings): they do NOT become false
     // zeros that distort the series. With stacked, the sum per
     // index needs alignment → fallback 0; otherwise the point is skipped.
-    const stackedMode = !!config.stacked;
+    const stackedMode = !!config.stacked && type !== 'funnel';
     const toPoints = (rows: Record<string, unknown>[], field: string): DataPoint[] => {
         const out: DataPoint[] = [];
         for (let idx = 0; idx < rows.length; idx++) {
             const raw = rows[idx][field];
-            const n = raw == null || raw === '' ? NaN : Number(raw);
-            if (Number.isNaN(n)) {
+            const n = pointValue(raw);
+            if (!Number.isFinite(n)) {
                 if (stackedMode) out.push({ x: rows[idx][xKey], y: 0, raw: rows[idx], index: idx });
                 continue;
             }
-            out.push({ x: rows[idx][xKey], y: n, raw: rows[idx], index: idx });
+            const x = config.distribution === 'histogram' && !xField ? binLabel(rows[idx]) : rows[idx][xKey];
+            out.push({ x, y: n, raw: rows[idx], index: idx });
         }
         return out;
     };
@@ -129,14 +137,6 @@ export function buildSeries(config: ChartConfig, theme: ChartTheme, previousLege
         built.candleData = parseCandleData(data, candleX);
     }
 
-    // Heatmap: parse grid data
-    if (type === 'heatmap' && data.length) {
-        const keys = Object.keys(data[0]);
-        const heatX = xField || keys[0];
-        const yKeys = Array.isArray(config.yField) ? config.yField : [config.yField || keys[1]];
-        const valField = keys.find(k => k !== heatX && !yKeys.includes(k) && typeof data[0][k] === 'number') || keys[2];
-        built.heatmap = { data: parseHeatmapData(data, heatX, yKeys[0], valField), valueField: valField };
-    }
     return built;
 }
 

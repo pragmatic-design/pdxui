@@ -4,7 +4,7 @@
       :aria-expanded="expanded ? 'true' : 'false'" :aria-controls="contentId">
       {{ label }}<span class="pdx-navigation-menu-chevron" data-part="chevron" aria-hidden="true"></span>
     </button>
-    <div class="pdx-navigation-menu-content" data-part="content" :id="contentId" :hidden="!expanded">
+    <div class="pdx-navigation-menu-content" data-part="content" :id="contentId" :hidden="interactive && !expanded">
       @render panel?.()
     </div>
   } @else {
@@ -21,7 +21,7 @@
 // It draws an entry and nothing more: which panel is open, the delays, the keys and the shared
 // viewport are the menu's, which writes `expanded` here. With no `panel` the entry is a plain link,
 // marked `aria-current="page"` while it is the page in front of you.
-import { generatedId, locationPath, sanitizeUrl } from '@pdxui/core';
+import { generatedId, locationPath, onMount, sanitizeUrl } from '@pdxui/core';
 
 // Its look is in the menu's sheet, which the menu imports. Its conditions are states of the host.
 @state expanded = !!expanded;
@@ -39,6 +39,11 @@ import { generatedId, locationPath, sanitizeUrl } from '@pdxui/core';
 @slot panel?: ();
 
 @host host { role="listitem" }
+
+// The generated page also serves readers without scripts. CSS keeps the same
+// collapsed geometry before hydration when the browser can run the menu.
+let interactive = $signal(false);
+onMount(() => { interactive = true; });
 
 const uid = generatedId('pdx-nmi');
 const triggerId = `${uid}-trigger`;

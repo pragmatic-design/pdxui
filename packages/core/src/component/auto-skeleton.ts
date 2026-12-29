@@ -33,7 +33,12 @@ const SKELETON_ATTR = 'data-pdx-skeleton';
 const ANIMATIONS = new Set(['pulse', 'wave', 'none']);
 
 /** What an element showed before its skeleton: its own child nodes, in order. */
-const originals = new WeakMap<HTMLElement, Node[]>();
+const originals = new WeakMap<HTMLElement, {
+    kept: Node[];
+    attributes: (string | null)[];
+    colors: { value: string; priority: string }[];
+}>();
+const BUSY_ATTRS = [SKELETON_ATTR, 'aria-busy', 'data-pdx-busy'] as const;
 
 /** The shapes' look, as custom properties on the host the stylesheet reads. */
 const COLOR_PROPS = ['--pdx-skeleton-color', '--pdx-skeleton-highlight'] as const;
@@ -60,8 +65,6 @@ export function showSkeleton(
     const skipSelector = options?.skip;
 
     injectSkeletonStyles();
-    el.style.setProperty(COLOR_PROPS[0], options?.color ?? '#e0e0e0');
-    el.style.setProperty(COLOR_PROPS[1], options?.highlightColor ?? '#f0f0f0');
 
     // Measure and build every shape while the originals are still laid out, then swap.
     const kept = Array.from(el.childNodes);
@@ -74,27 +77,52 @@ export function showSkeleton(
         for (const node of kept) {
             // A skipped child is shown as itself, and is put back where it was.
             if (node.nodeType === Node.ELEMENT_NODE && skipSelector && (node as HTMLElement).matches(skipSelector)) shapes.push(node);
-            else shapes.push(skeletonFor(node, look));
+            else {
+                const shape = skeletonFor(node, look);
+                if (shape instanceof HTMLElement) {
+                    shape.inert = true;
+                    shape.setAttribute('aria-hidden', 'true');
+                }
+                shapes.push(shape);
+            }
         }
     }
 
-    originals.set(el, kept);
+    const attributes = BUSY_ATTRS.map(name => el.getAttribute(name));
+    const colors = COLOR_PROPS.map(prop => ({
+        value: el.style.getPropertyValue(prop), priority: el.style.getPropertyPriority(prop),
+    }));
+    originals.set(el, { kept, attributes, colors });
+    if (options?.color) el.style.setProperty(COLOR_PROPS[0], options.color);
+    if (options?.highlightColor) el.style.setProperty(COLOR_PROPS[1], options.highlightColor);
+    el.setAttribute('data-pdx-busy', 'own');
+    el.setAttribute('aria-busy', 'true');
     el.setAttribute(SKELETON_ATTR, '');
     el.replaceChildren(...shapes);
 
-    return () => hideSkeleton(el);
+    return () => {
+        if (originals.get(el)?.kept === kept) hideSkeleton(el);
+    };
 }
 
 /**
  * Restore original content from skeleton.
  */
 export function hideSkeleton(el: HTMLElement): void {
-    const kept = originals.get(el);
-    if (!kept) return;
+    const state = originals.get(el);
+    if (!state) return;
     originals.delete(el);
-    el.replaceChildren(...kept);
-    el.removeAttribute(SKELETON_ATTR);
-    for (const prop of COLOR_PROPS) el.style.removeProperty(prop);
+    el.replaceChildren(...state.kept);
+    BUSY_ATTRS.forEach((name, i) => {
+        const value = state.attributes[i];
+        if (value === null) el.removeAttribute(name);
+        else el.setAttribute(name, value);
+    });
+    COLOR_PROPS.forEach((prop, i) => {
+        const { value, priority } = state.colors[i];
+        if (value) el.style.setProperty(prop, value, priority);
+        else el.style.removeProperty(prop);
+    });
 }
 
 // ─── Internal helpers ─────────────────────────────────────────
@@ -150,6 +178,7 @@ function skeletonFor(node: Node, look: Look): Node {
 function createSkeletonRect(w: number, h: number, look: Look): HTMLElement {
     const shape = document.createElement('div');
     shape.className = `pdx-skeleton pdx-skeleton-${look.animation}`;
+    shape.setAttribute('aria-hidden', 'true');
     shape.style.width = `${w}px`;
     shape.style.height = `${h}px`;
     // A style PROPERTY, not a declaration in a string: a value that is not a radius is dropped.
@@ -168,9 +197,13 @@ function injectSkeletonStyles(): void {
     const style = document.createElement('style');
     style.id = 'pdx-skeleton-styles';
     style.textContent = `
-        .pdx-skeleton { background: var(--pdx-skeleton-color, #e0e0e0); }
-        .pdx-skeleton-pulse { animation: pdx-skeleton-pulse 1.5s ease-in-out infinite; }
-        .pdx-skeleton-wave { background: linear-gradient(90deg, var(--pdx-skeleton-color, #e0e0e0) 25%, var(--pdx-skeleton-highlight, #f0f0f0) 50%, var(--pdx-skeleton-color, #e0e0e0) 75%); background-size: 200% 100%; animation: pdx-skeleton-wave 1.5s ease-in-out infinite; }
+        [data-pdx-skeleton] .pdx-skeleton { background: var(--pdx-skeleton-color, #e0e0e0); }
+        [data-pdx-skeleton] .pdx-skeleton-pulse { animation: pdx-skeleton-pulse 1.5s ease-in-out infinite; }
+        [data-pdx-skeleton] .pdx-skeleton-wave { background: linear-gradient(90deg, var(--pdx-skeleton-color, #e0e0e0) 25%, var(--pdx-skeleton-highlight, #f0f0f0) 50%, var(--pdx-skeleton-color, #e0e0e0) 75%); background-size: 200% 100%; animation: pdx-skeleton-wave 1.5s ease-in-out infinite; }
+        [data-pdx-skeleton] .pdx-skeleton-none { animation: none; }
+        @media (prefers-reduced-motion: reduce) {
+            [data-pdx-skeleton] .pdx-skeleton { animation: none; }
+        }
         @keyframes pdx-skeleton-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
         @keyframes pdx-skeleton-wave { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
     `;

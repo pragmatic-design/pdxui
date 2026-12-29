@@ -2,7 +2,8 @@
 // Renders only visible rows + overscan based on scrollTop and fixed row height.
 // No external virtualizer dependency — direct DOM manipulation.
 
-import type { GridContext, AnyColumn } from './grid-context';
+import { gridBox } from './grid-context';
+import type { WindowedGrid, AnyColumn } from './grid-context';
 import { collectDisposers } from '@pdxui/core';
 import { renderRow } from './grid-body';
 import { retainRow } from './grid-delegate';
@@ -14,7 +15,7 @@ export interface VirtualScrollState {
 }
 
 export function setupVirtualScroll(
-    gc: GridContext,
+    gc: WindowedGrid,
     bodyEl: HTMLElement,
     requestedRowHeight: number,
     maxHeight: number,
@@ -43,8 +44,7 @@ export function setupVirtualScroll(
     bodyEl.style.position = 'relative';
 
     // Spacer for total height
-    const spacer = document.createElement('div');
-    spacer.className = 'pdx-dg-virtual-spacer';
+    const spacer = gridBox('virtual-spacer');
     spacer.style.pointerEvents = 'none';
     bodyEl.appendChild(spacer);
 
@@ -142,6 +142,13 @@ export function setupVirtualScroll(
         gc.afterRender?.();
     }
 
+    gc.revealRow = (where, id) => {
+        const index = where === 'parent' ? getRows().findIndex(r => r[gc.getIdField()] === id) : 0;
+        if (index < 0) return;
+        bodyEl.scrollTop = where === 'End' ? bodyEl.scrollHeight : index * rowHeight;
+        render();
+    };
+
     // Initial render
     render();
 
@@ -176,6 +183,7 @@ export function setupVirtualScroll(
         update: () => forceRender(),
         updateRows: () => forceRender(true),
         dispose: () => {
+            gc.revealRow = undefined;
             bodyEl.removeEventListener('scroll', onScroll);
             if (frame) cancelAnimationFrame(frame);
             frame = 0;

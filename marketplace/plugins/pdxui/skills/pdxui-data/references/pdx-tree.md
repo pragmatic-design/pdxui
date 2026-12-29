@@ -22,6 +22,8 @@ hierarchy → `pdx-tree-select`; a path is chosen through columns → `pdx-casca
 row. It shares the
 `loadChildren(node) => Promise<Node[]>` shape with `pdx-tree-select` and `pdx-cascader`.
 
+For a complete employee directory, use `createHierarchy` from `@pdxui/core` with `id`, `parent` and `label` selectors. Bind `roots` to `pdx-tree`, share the selected ID with a chart, and use `path(id)` for the chain of managers and `find(query, limit)` for name search. A root has a null or undefined parent. Unknown parents, cycles and duplicate IDs throw a RangeError. For partial data use the tree’s lazy loading instead.
+
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
 | `nodes` | — | T[] | `[]` | The roots. Children are read from `childrenField`. |
@@ -134,11 +136,12 @@ const permissions = [
 ];
 ```
 
-**Children fetched when asked for** — `loadChildren` is called the first time a branch opens, and the branch's arrow turns into a spinning ring while it waits. The second server here fails on purpose: the branch stays askable, and `pdx-load-error` fires rather than the tree emptying itself.
+**Children fetched when asked for** — `loadChildren` is called the first time a branch opens, and the branch's arrow turns into a spinning ring while it waits. The first request to cache-01 fails. Open it again to retry. The `pdx-load-error` event identifies the branch that failed.
 
 ```html
 <div class="demo-stack">
-  <pdx-tree label="Servers" :nodes="servers" :loadChildren="fetchChildren"></pdx-tree>
+  <pdx-tree label="Servers" :nodes="servers" :loadChildren="fetchChildren" @pdx-load-error="failure = $event.detail.id + ': ' + $event.detail.error.message"></pdx-tree>
+  @if (failure) { <p role="alert">{{ failure }}. Open the branch to retry.</p> }
 </div>
 ```
 
@@ -148,12 +151,22 @@ const permissions = [
 const servers = [
   { id: 'web-01', label: 'web-01', isBranch: true },
   { id: 'db-01', label: 'db-01', isBranch: true },
-  { id: 'cache-01', label: 'cache-01 (this one fails)', isBranch: true },
+  { id: 'cache-01', label: 'cache-01', isBranch: true },
 ];
+
+let failure = $signal('');
+let unavailable = true;
 
 const fetchChildren = (node) => new Promise((resolve, reject) => {
   setTimeout(() => {
-    if (node.id === 'cache-01') { reject(new Error('host unreachable')); return; }
+    if (node.id === 'cache-01') {
+      if (unavailable) {
+        unavailable = false;
+        reject(new Error('host unreachable'));
+        return;
+      }
+      failure = '';
+    }
     resolve([
       { id: node.id + '-sda', label: '/dev/sda — 40 GB' },
       { id: node.id + '-sdb', label: '/dev/sdb — 200 GB' },
@@ -223,6 +236,88 @@ const org = [
     ]
   },
 ];
+```
+
+**Organization chart** — Follow a reporting line, find a colleague or switch to the full outline. Both views keep the same person selected.
+
+```html
+<div class="tools">
+  <pdx-search-input aria-label="Find a colleague" placeholder="Search by name"
+    :value="query" @value-change="query = $event.detail.value"></pdx-search-input>
+  <pdx-segmented label="Directory view" size="sm" :options="views" ::value="view"></pdx-segmented>
+</div>
+@if (query.trim()) {
+  <div class="matches">
+    @for (matches as person; track person.id) {
+      <pdx-button variant="outline" size="sm" @click="visit(person.id)">{{ person.label }}</pdx-button>
+    }
+    @if (!matches.length) { <span>No matches</span> }
+  </div>
+}
+<p class="pdx-txt-small" role="status">{{ active.label }} · {{ active.row.role }} · {{ active.children.length }} direct reports</p>
+@if (view === 'outline') {
+  <pdx-tree label="Reporting lines" selection-mode="single" default-expand-all
+    :nodes="directory.roots" :selected="[active.id]" @pdx-select="select($event.detail.selected)"></pdx-tree>
+} @else {
+  <div class="org">
+    @for (managers as manager; track manager.id) {
+      <button type="button" class="person manager" @click="visit(manager.id)">{{ manager.label }}</button>
+    }
+    <div class="person active">
+      <pdx-avatar :name="active.label" size="sm"></pdx-avatar>
+      <strong>{{ active.label }}</strong>
+      <span>{{ active.row.role }}</span>
+      @if (active.children.length) {
+        <button type="button" class="toggle" :aria-expanded="expanded ? 'true' : 'false'"
+          @click="expanded = !expanded">{{ expanded ? 'Hide reports' : 'Show reports' }}</button>
+      }
+    </div>
+    @if (expanded && active.children.length) {
+      <div class="reports">
+        @for (active.children as person; track person.id) {
+          <button type="button" class="person report" @click="visit(person.id)">
+            <pdx-avatar :name="person.label" size="sm"></pdx-avatar>
+            <strong>{{ person.label }}</strong>
+            <span>{{ person.row.role }}</span>
+          </button>
+        }
+      </div>
+    }
+  </div>
+}
+```
+
+```js
+import { createHierarchy } from '@pdxui/core';
+
+const staff = [
+  { id: 'm', name: 'Mira Patel', role: 'Product', manager: 's' },
+  { id: 's', name: 'Sam Carter', role: 'Director', manager: null },
+  { id: 'e', name: 'Elena Ruiz', role: 'Operations', manager: 's' },
+  { id: 'n', name: 'Noor Ali', role: 'Engineering', manager: 's' },
+  { id: 'k', name: 'Ken Ito', role: 'Research', manager: 'm' },
+  { id: 'd', name: 'Dara Fox', role: 'Design', manager: 'm' },
+  { id: 'r', name: 'Ren Lim', role: 'Logistics', manager: 'e' },
+  { id: 'v', name: 'Vera Rossi', role: 'Platform', manager: 'n' },
+];
+const directory = createHierarchy(staff, { id: p => p.id, label: p => p.name, parent: p => p.manager });
+const views = [{ value: 'chart', label: 'Chart' }, { value: 'outline', label: 'Outline' }];
+let view = $signal('chart');
+let query = $signal('');
+let current = $signal(directory.roots[0].id);
+let expanded = $signal(true);
+const active = $derived(directory.get(current)!);
+const managers = $derived(directory.path(current).slice(0, -1));
+const matches = $derived(directory.find(query, 8));
+
+function select(ids: string[]) {
+  if (ids.length) visit(ids[0]);
+}
+function visit(id: string) {
+  current = id;
+  expanded = true;
+  query = '';
+}
 ```
 
 **Disabled** — Still readable, and out of the tab order.

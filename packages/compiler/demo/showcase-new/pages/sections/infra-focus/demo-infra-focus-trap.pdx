@@ -3,11 +3,11 @@
     <h3>Focus Trap</h3>
     <p class="desc">Tab cycles within the box. Siblings get aria-hidden.</p>
     <button class="pdx-primary" @click="activateTrap" data-test="activate-trap">Activate Trap</button>
-    <div class="trap-box" :class="trapActive ? 'active' : ''" data-test="trap-container" :ref="trapContainer">
+    <div @keydown.escape="deactivateTrap" class="trap-box" :class="trapActive ? 'active' : ''" data-test="trap-container" :ref="trapContainer">
       <input class="pdx-input" placeholder="Name" data-test="trap-input-1" />
       <input class="pdx-input" placeholder="Email" data-test="trap-input-2" />
       <div class="row">
-        <button class="pdx-ghost" data-test="trap-cancel">Cancel</button>
+        <button class="pdx-ghost" @click="deactivateTrap" data-test="trap-cancel">Cancel</button>
         <button class="pdx-primary" @click="deactivateTrap" data-test="trap-save">Save & Deactivate</button>
       </div>
     </div>
@@ -16,7 +16,7 @@
 </template>
 
 <script>
-import { focusTrap } from '@pdxui/core';
+import { focusTrap, onDestroy } from '@pdxui/core';
 
 let trapActive = $signal(false);
 let trapLog = $signal('');
@@ -26,13 +26,16 @@ let trapContainer = $signal(null);
 
 function activateTrap() {
     const container = trapContainer;
-    if (!container) return;
+    if (!container || trapActive) return;
     trapActive = true;
-    trapDispose = focusTrap(container, { initialFocus: 'first', restoreFocus: true });
+    trapDispose = focusTrap(container, { initialFocus: 'first', restoreFocus: true, escapeDeactivates: false });
     trapLog = 'Trap activated — Tab cycles within the box';
 }
 
+onDestroy(() => trapDispose?.());
+
 function deactivateTrap() {
+    if (!trapActive) return;
     trapDispose?.();
     trapDispose = null;
     trapActive = false;

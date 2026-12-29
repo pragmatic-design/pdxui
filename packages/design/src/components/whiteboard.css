@@ -1,0 +1,28 @@
+pdx-whiteboard { container-type: inline-size; }
+.pdx-whiteboard-area { position: relative; }
+/* Keep the pattern on the drawing surface. A late background reset on its host
+   can change the paper colour without clearing the dots. */
+pdx-whiteboard [data-part="canvas"] > svg:active { cursor: grabbing; }
+pdx-whiteboard [data-part="canvas"] > svg {
+    cursor: grab;
+    background-image: radial-gradient(circle, var(--pdx-color-border) 1px, transparent 1px);
+    background-size: 18px 18px;
+}
+pdx-whiteboard:has([data-part="controls"] [aria-pressed="true"]) [data-part="canvas"] > svg { cursor: crosshair; }
+pdx-whiteboard [data-part="overview"] {
+    color: inherit;
+    position: absolute;
+    inset-inline-end: var(--pdx-space-sm);
+    inset-block-end: var(--pdx-space-sm);
+    inline-size: 96px;
+    block-size: 64px;
+    background: var(--pdx-color-surface);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-sm);
+}
+@container (max-width: 540px) {
+    pdx-whiteboard [data-part="overview"] {
+        position: static;
+        margin: var(--pdx-space-xs) auto 0;
+    }
+}

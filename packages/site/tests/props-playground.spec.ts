@@ -6,7 +6,7 @@
  * And the source carries no child text such as "badge", which the badge would ignore — it renders
  * its value, and has no slot to put children in.
  */
-import { test, expect, type Page } from './fixture';
+import { test, expect, hydrated, type Page } from './fixture';
 import { LIBRARY_TAGS } from './library-tags';
 
 const control = (page: Page, name: string) =>
@@ -15,18 +15,21 @@ const source = (page: Page) => page.locator('.pp-source app-code');
 
 test('the badge playground seeds its value field with what the preview shows', async ({ page }) => {
     await page.goto('/components/pdx-badge', { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Open playground' }).click();
     await expect(page.locator('.pp-stage pdx-badge')).toHaveText('5');
     await expect(control(page, 'value').locator('input')).toHaveValue('5');
 });
 
 test('the source of a component without a default slot has no child text', async ({ page }) => {
     await page.goto('/components/pdx-badge', { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Open playground' }).click();
     await expect(source(page)).toContainText('<pdx-badge value="5"></pdx-badge>');
 });
 
 test('every seed names a prop the component has: the avatar is seeded through alt', async ({ page }) => {
     // A seed of `name`, a prop pdx-avatar does not have, would give preview "?", field empty.
     await page.goto('/components/pdx-avatar', { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Open playground' }).click();
     await expect(control(page, 'alt').locator('input')).toHaveValue('Ada Lovelace');
     await expect(page.locator('.pp-stage pdx-avatar')).toHaveText('AL');
 });
@@ -34,6 +37,7 @@ test('every seed names a prop the component has: the avatar is seeded through al
 test('the bulk-actions playground starts with a selection, since at 0 the bar is hidden', async ({ page }) => {
     // The bar hides at count 0, as documented; an unseeded playground would show nothing.
     await page.goto('/components/pdx-bulk-actions', { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Open playground' }).click();
     await expect(page.locator('.pp-stage .pdx-bulk-actions')).toBeVisible();
     await expect(page.locator('.pp-stage .pdx-bulk-count')).toHaveText('3 selected');
 });
@@ -42,6 +46,7 @@ test('the segmented playground shows its seeded options: an array prop has no co
     // buildLive applies the seed, not only the props that have a control: `options` (an array) has
     // none, and without it the playground renders an empty radiogroup with no name.
     await page.goto('/components/pdx-segmented', { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Open playground' }).click();
     const group = page.locator('.pp-stage').getByRole('radiogroup', { name: 'View' });
     await expect(group.getByRole('radio')).toHaveCount(3);
     await expect(group.getByRole('radio', { name: 'Week' })).toHaveAttribute('aria-checked', 'true');
@@ -56,6 +61,7 @@ test('the form playground gives pdx-form the Form it requires, and its source bi
     // the form warned in dev (#1941): the warning is a dev diagnostic, out of this build, and what is
     // measured here is its cause. The Form is given before the element is connected.
     await page.goto('/components/pdx-form', { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Open playground' }).click();
     const form = page.locator('.pp-stage > pdx-form');
     await expect.poll(() => form.evaluate((el) =>
         typeof (el as HTMLElement & { form?: { getValues?: unknown } }).form?.getValues)).toBe('function');
@@ -74,12 +80,14 @@ test.describe('every props playground draws something', () => {
     for (const tag of LIBRARY_TAGS) {
         test(tag, async ({ page }) => {
             await page.goto(`/components/${tag}`, { waitUntil: 'networkidle' });
+            if (!NO_PLAYGROUND.includes(tag)) await page.getByRole('button', { name: 'Open playground' }).click();
             const playground = page.locator('app-props-playground');
-            if (await playground.count() === 0) {
-                expect(NO_PLAYGROUND, `${tag}'s page has no props playground`).toContain(tag);
+            if (NO_PLAYGROUND.includes(tag)) {
+                await expect(playground).toHaveCount(0);
+                await expect(page.getByRole('button', { name: 'Open playground' })).toHaveCount(0);
                 return;
             }
-            expect(NO_PLAYGROUND, `${tag} has a playground: take it out of NO_PLAYGROUND`).not.toContain(tag);
+            await expect(playground).toHaveCount(1);
             const live = page.locator(`.pp-stage > ${tag}`);
             await live.waitFor({ state: 'attached' });
             // What the stage draws: the live element, and for an overlay the trigger that opens it
@@ -113,6 +121,7 @@ test.describe('every props playground draws something', () => {
 // them, the live element starts closed, and opening it moves nothing on the page.
 test('the edit-drawer playground opens its drawer from an Open button, and Escape closes it', async ({ page }) => {
     await page.goto('/components/pdx-edit-drawer', { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Open playground' }).click();
     const stage = page.locator('.pp-stage');
     const open = stage.getByRole('button', { name: 'Open' });
     await expect(open).toBeVisible();
@@ -142,6 +151,7 @@ test('the edit-drawer playground opens its drawer from an Open button, and Escap
 
 test('the tooltip playground shows its tooltip when its anchor is hovered', async ({ page }) => {
     await page.goto('/components/pdx-tooltip', { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Open playground' }).click();
     const anchor = page.locator('.pp-stage').getByRole('button', { name: 'Point at me' });
     await expect(anchor).toBeVisible();
     await anchor.hover();
@@ -153,6 +163,7 @@ test.describe('an overlay playground opens from its trigger, with no open contro
         'pdx-tooltip', 'pdx-popover', 'pdx-dropdown-menu', 'pdx-context-menu', 'pdx-block-ui', 'pdx-toast']) {
         test(tag, async ({ page }) => {
             await page.goto(`/components/${tag}`, { waitUntil: 'networkidle' });
+            if (!NO_PLAYGROUND.includes(tag)) await page.getByRole('button', { name: 'Open playground' }).click();
             await expect(page.locator(`.pp-stage > ${tag}`)).toBeAttached();
             await expect(control(page, 'open'), `${tag} shows an open control`).toHaveCount(0);
             // The trigger: a button in the stage, or the labelled area a context menu or a block opens on.
@@ -164,6 +175,18 @@ test.describe('an overlay playground opens from its trigger, with no open contro
 test('the source of a component with a default slot keeps its content', async ({ page }) => {
     // The control: a button's children ARE its label, and must stay in the source and the preview.
     await page.goto('/components/pdx-button', { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Open playground' }).click();
     await expect(page.locator('.pp-stage pdx-button button')).toHaveText('button');
     await expect(source(page)).toContainText('>button</pdx-button>');
+});
+
+test('a shared gallery offers only the playground of the requested component', async ({ page }) => {
+    for (const tag of ['pdx-navigation-menu-item', 'pdx-navigation-menu']) {
+        await page.goto('/components/' + tag, { waitUntil: 'domcontentloaded' });
+        await hydrated(page);
+        await expect(page.locator('app-playground-panel')).toHaveCount(1);
+        await expect(page.locator('app-playground-panel')).toHaveJSProperty('tag', tag);
+        await page.getByRole('button', { name: 'Open playground' }).click();
+        await expect(page.locator('.pp-stage > ' + tag)).toHaveCount(1);
+    }
 });

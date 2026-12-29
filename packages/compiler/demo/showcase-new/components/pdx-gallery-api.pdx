@@ -1,0 +1,32 @@
+<template>
+  <div class="gallery-api">
+    <button type="button" class="launch" :aria-expanded="expanded ? 'true' : 'false'" @click="expanded = !expanded">{{ expanded ? 'Close API' : 'API & TypeScript' }}</button>
+    @if (expanded) {
+      @defer (immediate) {
+        <app-api-details :tag="tag"></app-api-details>
+      } @loading {
+        <p role="status">Loading API…</p>
+      } @error (error, retry) {
+        <p role="alert">Could not load the API. <button type="button" @click="retry">Retry</button></p>
+      }
+    }
+  </div>
+</template>
+
+<script>
+@prop tag: string = '';
+let expanded = $signal(false);
+$watch(tag, () => { expanded = false; });
+</script>
+
+<style scoped>
+.gallery-api { margin-block-end: 1.25rem; min-inline-size: 0; }
+.launch {
+  font: inherit; font-size: var(--pdx-text-sm); font-weight: var(--pdx-weight-semibold);
+  color: var(--pdx-color-primary-ink); cursor: pointer; background: var(--pdx-color-primary-soft);
+  padding: .65rem 1rem; border: 0; border-radius: var(--pdx-radius-md);
+}
+.launch:hover { box-shadow: var(--pdx-shadow-md); }
+.launch:focus-visible { outline: 2px solid var(--pdx-color-focus); outline-offset: 3px; }
+app-api-details { display: block; min-inline-size: 0; margin-block-start: 1rem; }
+</style>

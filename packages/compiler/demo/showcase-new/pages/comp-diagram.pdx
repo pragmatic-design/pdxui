@@ -1,0 +1,16 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Diagram</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">Embed a process on a page or let people edit the steps and connections. For a reporting hierarchy that lays itself out, use Organization chart.</p>
+    <app-demo-comp-diagram-basic class="demo-section"></app-demo-comp-diagram-basic>
+    <app-demo-comp-diagram-edit class="demo-section"></app-demo-comp-diagram-edit>
+    <app-demo-comp-diagram-ports class="demo-section"></app-demo-comp-diagram-ports>
+    <app-demo-infra-drag-mermaid class="demo-section"></app-demo-infra-drag-mermaid>
+    <app-demo-infra-drag-architecture class="demo-section"></app-demo-infra-drag-architecture>
+  </div>
+</template>
+
+<script>
+@page '/components/diagram';
+@title 'Diagram — PDX Components';
+</script>

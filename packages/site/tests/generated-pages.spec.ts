@@ -20,6 +20,29 @@ const page = (path: string) => readFileSync(join(dist, path.replace(/^\//, ''), 
 const firstHeading = (slug: string) =>
     readFileSync(fileURLToPath(new URL(`../content/docs/${slug}.md`, import.meta.url)), 'utf8').match(/^## (.+)$/m)![1].replace(/`/g, '');
 
+test('the landing page counts UI tags from the manifest without loading the catalogue', () => {
+    const manifest = JSON.parse(readFileSync(fileURLToPath(new URL('../../ui/custom-elements.json', import.meta.url)), 'utf8'));
+    const count = manifest.modules.flatMap((m: { declarations: { tagName: string }[] }) => m.declarations).length;
+    expect(count).toBeGreaterThan(100);
+    const html = page('/');
+    expect(html.slice(html.indexOf('<body'))).toContain(`${count} UI components`);
+    for (const meta of ['name="description"', 'property="og:description"']) {
+        const description = html.split('<meta ' + meta + ' content="')[1]?.split('"')[0];
+        expect(description, meta).toContain(`${count} UI components`);
+    }
+});
+
+test('every component link in llms.txt has its own static page and canonical address', () => {
+    const index = readFileSync(join(dist, 'llms.txt'), 'utf8');
+    const paths = Array.from(index.matchAll(/^- \[pdx-[\w-]+\]\((\/components\/[\w-]+)\)/gm), match => match[1]);
+    expect(paths).toEqual(expect.arrayContaining(['/components/pdx-button', '/components/pdx-link', '/components/pdx-router-outlet']));
+    const missing = paths.filter(path => !existsSync(join(dist, path, 'index.html')));
+    expect(missing).toEqual([]);
+    for (const path of paths) {
+        expect(page(path).includes(`<link rel="canonical" href="https://pdxui.com${path}"`), path).toBe(true);
+    }
+});
+
 test('a page is written for every doc, component and design topic', () => {
     const docs = readdirSync(fileURLToPath(new URL('../content/docs/', import.meta.url))).filter((f) => f.endsWith('.md'));
     expect(docs.length, 'no docs found: the folder this test reads has moved').toBeGreaterThan(10);
@@ -27,6 +50,17 @@ test('a page is written for every doc, component and design topic', () => {
     expect(missing, 'docs with no page of their own').toEqual([]);
     for (const p of ['components/pdx-button', 'components/pdx-data-grid', 'design/buttons', 'playground', 'integrations', 'search']) {
         expect(existsSync(join(dist, p, 'index.html')), `${p} has no page`).toBe(true);
+    }
+});
+
+test('every service example link has one target before hydration, including deferred examples', () => {
+    const topics = readdirSync(join(dist, 'infra'), { withFileTypes: true }).filter(entry => entry.isDirectory());
+    expect(topics.length).toBeGreaterThan(0);
+    for (const { name } of topics) {
+        const html = page('/infra/' + name);
+        const links = Array.from(html.matchAll(/href="#(sec-[\w-]+)"/g), match => match[1]);
+        expect(links.length, name).toBeGreaterThan(0);
+        for (const id of links) expect(html.split(`id="${id}"`).length - 1, name + '#' + id).toBe(1);
     }
 });
 

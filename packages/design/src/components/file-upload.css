@@ -97,6 +97,31 @@ pdx-file-upload { display: block; }
     border-color: var(--pdx-color-success);
 }
 
+/* The optional attachment opens on its own line. Keep the name and controls visible. */
+.pdx-file-item:has(> [data-part="previewToggle"]) {
+    flex-wrap: wrap;
+    container-type: inline-size;
+}
+.pdx-file-item [data-part="previewToggle"] {
+    min-block-size: 2.75rem;
+    max-inline-size: 100%;
+    padding-inline: var(--pdx-space-sm);
+    overflow-wrap: anywhere;
+}
+.pdx-file-item [data-part="previewToggle"][aria-expanded="true"] {
+    background: var(--pdx-color-primary-soft);
+    color: var(--pdx-color-primary-ink);
+}
+.pdx-file-item:has(> [data-part="previewToggle"]) > .pdx-file-remove {
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+}
+@container (max-width: 14rem) {
+    .pdx-file-item:has(> [data-part="previewToggle"]) > .pdx-file-info {
+        flex-basis: calc(100% - 4rem);
+    }
+}
+
 /* Thumbnail & Icon */
 .pdx-file-thumb {
     width: 40px;

@@ -1,0 +1,69 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">A full-width panel for a travel journal</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Open Routes to load the forest illustration. The panel spans the navigation bar. On a phone the same links expand below the button. Scroll past the cover or share the coast walk.</p>
+    <div class="paper">
+      <header>
+        <strong class="pdx-txt-heading">Daybreak</strong>
+        <span class="pdx-txt-small pdx-ink-muted">Field journal · Issue 08</span>
+      </header>
+      <pdx-navigation-menu label="Field journal" panel-width="full" ::value="open">
+        <pdx-navigation-menu-item label="Latest" href="#coast-walk"></pdx-navigation-menu-item>
+        <pdx-navigation-menu-item label="Routes" value="routes">
+          @snippet panel() {
+            <div class="shelf">
+              <div>
+                <strong>By the water</strong>
+                <a class="pdx-txt-body" href="#coast-walk">Coast walk</a>
+                <a class="pdx-txt-body" href="#ferry-notes">Ferry notes</a>
+              </div>
+              <div>
+                <strong>In the woods</strong>
+                <a class="pdx-txt-body" href="#pine-trail">Pine trail</a>
+                <a class="pdx-txt-body" href="#field-kit">Field kit</a>
+              </div>
+              <a class="pdx-txt-body feature" href="#pine-trail">
+                @if (open === 'routes') {
+                  <img src="/demo-images/forest.svg" width="160" height="90" alt="" />
+                }
+                Explore the forest
+              </a>
+            </div>
+          }
+        </pdx-navigation-menu-item>
+        <pdx-navigation-menu-item label="Field kit" href="#field-kit"></pdx-navigation-menu-item>
+      </pdx-navigation-menu>
+      <article id="coast-walk">
+        <div class="cover"><img src="/demo-images/ocean.svg" alt="" attach:parallax="48" /></div>
+        <h3 class="pdx-txt-title">Coast walk</h3>
+        <p>Follow the sea wall from the old lighthouse to the ferry landing. Allow two hours for the round trip.</p>
+        <pdx-share url="https://example.org/journal/coast" subject="Coast walk" label="Share Coast walk"></pdx-share>
+        <h4 id="ferry-notes">Ferry notes</h4>
+        <p>The morning ferry calls at the island first. Bring a bike to explore the far shore.</p>
+        <h4 id="pine-trail">Pine trail</h4>
+        <p>The trail starts behind the harbour and winds through a grove of umbrella pines.</p>
+        <h4 id="field-kit">Field kit</h4>
+        <p>Pack a windbreaker, water and a notebook for sketching the boats.</p>
+      </article>
+    </div>
+  </section>
+</template>
+
+<script>
+import { parallax } from '@pdxui/core/motion';
+let open = $signal('');
+</script>
+
+<style scoped>
+  section, article, .shelf > div, .feature { display: grid; gap: var(--pdx-space-sm); }
+  p, h2, h3, h4 { margin: 0; }
+  .paper { min-inline-size: 0; padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-lg); background: var(--pdx-color-bg); }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--pdx-space-xs); padding-block-end: var(--pdx-space-md); border-block-end: 1px solid var(--pdx-color-border); }
+  .shelf { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: var(--pdx-space-md); align-items: start; }
+  .shelf a { color: var(--pdx-color-text); text-underline-offset: .2em; }
+  .feature img { width: 100%; height: 6rem; object-fit: cover; border-radius: var(--pdx-radius-md); }
+  .cover { position: relative; overflow: clip; height: 14rem; border-radius: var(--pdx-radius-md); }
+  .cover img { position: absolute; inset: -24px 0; width: 100%; height: calc(100% + 48px); object-fit: cover; }
+  h4, pdx-share { margin-block-start: var(--pdx-space-sm); }
+  article, h4 { scroll-margin-block-start: 6rem; }
+</style>

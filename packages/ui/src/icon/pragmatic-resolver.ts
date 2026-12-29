@@ -4,7 +4,7 @@
 // with the same icon asks once. A name outside the set draws nothing; pdx-icon says so in development,
 // once per name, as it does for any set (#1017).
 //
-// The table of where each icon is, 365 loaders, is itself loaded the first time such a name is drawn
+// The table of where each icon is is itself loaded the first time such a name is drawn
 // (#1975). A name a template writes is imported by the compiler and one a component draws by the
 // component, so a page that draws only those never asks for it; it travelled with pdx-icon, about 6 KB
 // gzip on every route that draws an icon. A name from data pays one more round trip, once per page.
@@ -27,6 +27,7 @@ function loaders(): Promise<Loaders> {
 export function pragmaticIcon(name: string): string | Promise<string> {
     const svg = definedIcon(name);
     if (svg !== undefined) return svg;
+    // Only share in-flight work. The SVG map owns successes and names from data can be unbounded.
     let pending = loading.get(name);
     if (!pending) {
         pending = loaders().then((all) => {
@@ -34,9 +35,7 @@ export function pragmaticIcon(name: string): string | Promise<string> {
             const load = Object.hasOwn(all, name) ? all[name] : undefined;
             if (!load) return '';
             return load().then((m) => { defineIcon(name, m.default); return m.default; });
-        });
-        // A load that failed (the network) is forgotten, so the next draw of the name asks again.
-        pending.catch(() => loading.delete(name));
+        }).finally(() => loading.delete(name));
         loading.set(name, pending);
     }
     return pending;

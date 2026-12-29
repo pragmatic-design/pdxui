@@ -1,0 +1,44 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">A walk through Milan</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Choose a stop below. Opening the map requests visible tiles from OpenStreetMap. Drag to pan, pinch or use Ctrl / ⌘ + wheel to zoom. With the map focused, use arrows, +, − and Home.</p>
+    <pdx-map label="Milan landmarks" provider="openstreetmap" :items="stops" ::selected="current"></pdx-map>
+    <aside>
+      <div>
+        <span class="pdx-txt-small">Selected stop</span>
+        <strong>{{ stop.label }}</strong>
+      </div>
+      <a class="pdx-ink-inherit" :href="directions" target="_blank" rel="noopener noreferrer">Walking directions in Google Maps ↗</a>
+    </aside>
+  </section>
+</template>
+
+<script>
+const stops = [
+  { id: 'duomo', label: 'Duomo di Milano', description: 'Cathedral square', lat: 45.46417, lng: 9.19139 },
+  { id: 'castle', label: 'Castello Sforzesco', description: 'Castle courtyard', lat: 45.47, lng: 9.17861 },
+  { id: 'brera', label: 'Pinacoteca di Brera', description: 'Art gallery', lat: 45.47194, lng: 9.18806 },
+];
+let current = $signal('duomo');
+const stop = $derived(stops.find(item => item.id === current) ?? stops[0]);
+const directions = $derived('https://www.google.com/maps/dir/?api=1&destination='
+  + encodeURIComponent(stop.lat + ',' + stop.lng) + '&travelmode=walking');
+</script>
+
+<style scoped>
+  section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pdx-space-sm); }
+  p, h2 { margin: 0; }
+  aside {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--pdx-space-sm);
+    border-radius: var(--pdx-radius-lg);
+    padding: var(--pdx-space-md);
+    background: var(--pdx-color-primary-soft);
+    color: var(--pdx-color-primary-ink);
+  }
+  strong { display: block; font-size: var(--pdx-text-lg); }
+  a { text-decoration: underline; }
+</style>

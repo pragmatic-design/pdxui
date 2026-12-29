@@ -11,6 +11,14 @@ import { registerComponentStrings, getComponentString } from '@pdxui/core';
 import type { FilterOperator } from '@pdxui/core';
 
 registerComponentStrings('data-grid', {
+    // A load that failed (#1916): what the error state says, and its button, which loads again.
+    'error.title': 'The data could not be loaded.',
+    'error.retry': 'Retry',
+    'filter.operatorMenu': '{column} filter operator',
+    'filter.blanks': '(Blanks)',
+    'filter.all': 'All',
+    'filter.yes': 'Yes',
+    'filter.no': 'No',
     'filter.contains': 'Contains',
     'filter.eq': 'Equals',
     'filter.neq': 'Not equals',

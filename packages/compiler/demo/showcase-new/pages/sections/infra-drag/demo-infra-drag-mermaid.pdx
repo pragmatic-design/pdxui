@@ -1,0 +1,90 @@
+<template>
+  <section>
+    <h3 class="pdx-txt-heading">Import a Mermaid flowchart</h3>
+    <p class="pdx-txt-small pdx-ink-muted">Try a branching order flow. Drag the decision to see all three connections follow it. Select a step to remove it, then export the remaining branches.</p>
+    <div class="workspace">
+      <div class="source">
+        <pdx-textarea rows="6" aria-label="Flowchart source" ::value="source" :disabled="busy"></pdx-textarea>
+        <div class="actions">
+          <pdx-button size="sm" :disabled="busy" @click="loadFlow()">Import flowchart</pdx-button>
+          <pdx-button size="sm" variant="outline" :disabled="!editor || busy" @click="exportFlow()">Export flowchart</pdx-button>
+        </div>
+        @if (error) {
+          <p role="alert" class="pdx-txt-small">{{ error }}</p>
+        }
+        <p class="pdx-txt-small pdx-ink-muted">Import replaces the diagram only on success. Export updates the text with shapes, labels and connections. Positions are recalculated on import.</p>
+      </div>
+      @if (editor) {
+        <div class="preview">
+          <div class="board" attach:edit="editor"></div>
+          <div class="actions">
+            <pdx-button size="sm" variant="outline" :disabled="!editor?.selection().length" @click="editor?.remove()">Delete selected</pdx-button>
+            <pdx-button size="sm" variant="ghost" :disabled="!editor?.history.canUndo()" @click="editor?.history.undo()">Undo</pdx-button>
+            <pdx-button size="sm" variant="ghost" :disabled="!editor?.history.canRedo()" @click="editor?.history.redo()">Redo</pdx-button>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+</template>
+
+<script>
+import { createDiagramEditor, attachDiagramEditor, diagramTouch, type DiagramEditor } from '@pdxui/ui/diagram/editor';
+import type { FlowchartDirection } from '@pdxui/ui/diagram/mermaid';
+
+let source = $signal('flowchart TD\n  Order([Order]) --> Paid{Paid?}\n  Paid -->|Yes| Ship[Ship]\n  Paid -->|No| Hold[Hold]');
+let editor = $signal<DiagramEditor | undefined>(undefined);
+let busy = $signal(false);
+let error = $signal('');
+let direction: FlowchartDirection = 'TD';
+
+function edit(host: Element, read: () => DiagramEditor | undefined) {
+  const active = read();
+  if (!active) return;
+  const surface = attachDiagramEditor(host as HTMLElement, active, {
+    label: 'Imported flowchart', step: 8, padding: 32, tools: [diagramTouch()],
+  });
+  return () => surface.dispose();
+}
+
+async function loadFlow() {
+  if (busy) return;
+  busy = true;
+  try {
+    const { readMermaidFlowchart } = await import('@pdxui/ui/diagram/mermaid');
+    const flow = readMermaidFlowchart(source);
+    editor = createDiagramEditor(flow.document);
+    direction = flow.direction;
+    error = '';
+  } catch (reason) {
+    error = reason instanceof Error ? reason.message : 'Could not import the flowchart.';
+  } finally {
+    busy = false;
+  }
+}
+
+async function exportFlow() {
+  if (!editor || busy) return;
+  try {
+    const { writeMermaidFlowchart } = await import('@pdxui/ui/diagram/mermaid');
+    source = writeMermaidFlowchart(editor.document(), direction);
+    error = '';
+  } catch (reason) {
+    error = reason instanceof Error ? reason.message : 'Could not export the flowchart.';
+  }
+}
+</script>
+
+<style scoped>
+  section, .source, .preview { display: grid; align-content: start; gap: var(--pdx-space-sm); min-inline-size: 0; }
+  h3, p { margin: 0; }
+  .workspace { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--pdx-space-md); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--pdx-space-xs); }
+  .board {
+    block-size: clamp(320px, 52vw, 432px);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-lg);
+    background: radial-gradient(var(--pdx-color-border) 1px, transparent 1px) center / 16px 16px;
+  }
+  [role="alert"] { color: var(--pdx-color-danger-ink); overflow-wrap: anywhere; }
+</style>

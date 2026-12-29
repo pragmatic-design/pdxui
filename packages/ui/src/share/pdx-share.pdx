@@ -1,0 +1,116 @@
+<template>
+  <div class="pdx-share-layout" :data-side="placement === 'inline' ? null : placement">
+    <div data-part="root" class="pdx-share-actions" role="group" :aria-label="label || message('label')">
+      @if (permalink) {
+        @for (choices as choice; track choice.channel) {
+          @if (choice.href) {
+            <a data-part="action" :class="'pdx-' + variant" :size="size"
+               :href="choice.href" :target="choice.channel === 'email' ? null : '_blank'"
+               rel="noopener noreferrer" :aria-label="choice.label" :title="iconOnly ? choice.label : null"
+               @click="pdxShare({ channel: choice.channel, result: 'link' })">
+              <span data-part="icon" aria-hidden="true" :innerHTML="choice.svg"></span>
+              @if (!iconOnly) {<span data-part="label">{{ choice.label }}</span>}
+            </a>
+          } @else {
+            <button type="button" data-part="action" :class="'pdx-' + variant" :size="size"
+                    :aria-label="choice.label" :title="iconOnly ? choice.label : null"
+                    :disabled="!ready" :aria-disabled="busy ? 'true' : null" @click="run(choice.channel)">
+              <span data-part="icon" aria-hidden="true" :innerHTML="choice.svg"></span>
+              @if (!iconOnly) {<span data-part="label">{{ choice.label }}</span>}
+            </button>
+          }
+        }
+        @if (manual) {
+          <input data-part="address" type="text" readonly :value="permalink" :aria-label="message('copy')" @focus="e => e.target.select()" />
+        }
+      }
+      <span data-part="status" aria-live="polite">{{ !permalink ? message('invalid') : result ? message(result) : '' }}</span>
+    </div>
+    <div data-part="content"><slot></slot></div>
+  </div>
+</template>
+
+<script>
+/**
+ * Share a public permalink through a native sheet, the clipboard or ordinary links.
+ * Email and social links work in server-rendered HTML before hydration.
+ */
+import { canonicalShareUrl, shareContent, shareHref, onDestroy, onMount } from '@pdxui/core';
+import type { ShareAction, ShareChannel, ShareContent, ShareResult } from '@pdxui/core';
+import { uiString } from '../shared/i18n';
+import { shareIcons } from './share-icons';
+import './share-strings';
+import '@pdxui/design/surfaces/buttons.css';
+import '@pdxui/design/components/share.css';
+
+type Feedback = ShareResult | 'failed';
+/** The absolute public HTTP(S) permalink. Fragments and unlisted query keys are removed. */
+@prop url: string = '';
+/** Public query keys identifying the article, e.g. ['p']. Other parameters remain private. */
+@prop publicQuery: string[] = [];
+/** Article title or email subject. */
+@prop subject: string = '';
+/** Short public excerpt for channels that accept a message. */
+@prop text: string = '';
+/** Channels in display order. Pass an array with one entry for a single action. */
+@prop channels: ShareChannel[] = ['native', 'copy', 'email'];
+/** Put the actions beside the slotted article on wide layouts. */
+@prop placement: 'inline' | 'start' | 'end' = 'inline';
+/** Accessible name of the group. */
+@prop label: string = '';
+/** Keep accessible names while hiding the visible labels. */
+@prop iconOnly: boolean = false;
+@prop variant: 'primary' | 'secondary' | 'outline' | 'ghost' | 'link' = 'outline';
+@prop size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md';
+/** A link was activated or a browser action finished. A link does not confirm publication. */
+@event 'pdx-share': { channel: ShareChannel; result: ShareResult | 'link' };
+/** A browser action failed. A read-only address is offered for manual copying. */
+@event 'pdx-error': { channel: ShareAction; error: Error };
+@part root, action, icon, label, address, status, content;
+
+function message(key: string) { return uiString('share', key); }
+const permalink = $derived(canonicalShareUrl(url, publicQuery));
+const article = $derived({ url, title: subject, text, publicQuery });
+const choices = $derived(options(channels, article));
+
+function options(order: ShareChannel[], data: ShareContent) {
+  return [...new Set<ShareChannel>(Array.isArray(order) ? order : [])]
+    .filter(channel => Object.hasOwn(shareIcons, channel))
+    .map(channel => ({
+      channel,
+      label: shareIcons[channel].name || message(channel),
+      svg: shareIcons[channel].svg,
+      href: channel === 'native' || channel === 'copy' ? null : shareHref(channel, data),
+    }));
+}
+
+let ready = $signal(false);
+let request = $signal<ShareContent | null>(null);
+let feedback = $signal<Feedback | null>(null);
+const busy = $derived(request === article && !feedback);
+const result = $derived(request === article ? feedback : null);
+const manual = $derived(result === 'failed' || result === 'unavailable' ||
+  (!ready && choices.length > 0 && !choices.some(choice => choice.href)));
+
+onMount(() => { ready = true; });
+onDestroy(() => { ready = false; });
+
+async function run(channel: ShareChannel) {
+  if (!ready || busy || (channel !== 'native' && channel !== 'copy')) return;
+  const data = article;
+  request = data;
+  feedback = null;
+  let outcome: ShareResult;
+  try {
+    outcome = await shareContent(channel, data);
+  } catch (error) {
+    if (!ready || article !== data) return;
+    feedback = 'failed';
+    pdxError({ channel, error: error instanceof Error ? error : new Error(String(error)) });
+    return;
+  }
+  if (!ready || article !== data) return;
+  feedback = outcome;
+  pdxShare({ channel, result: outcome });
+}
+</script>

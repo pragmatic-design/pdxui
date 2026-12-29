@@ -15,6 +15,8 @@
 // a check that is wrong once and loud is a check people learn to skip.
 
 import ts from 'typescript';
+import type { TemplateNode } from '../parser/template';
+import { templateChildren } from './validate-overlay-defer';
 import type { SFCDescriptor } from '../parser/sfc';
 import type { ScriptAnalysis } from './script-analyzer-types';
 import type { ValidationWarning } from './validate';
@@ -176,8 +178,29 @@ function withoutNegations(selector: string): string {
 }
 
 /** CD-C2: a `.pdx-*` class in a selector that neither the template nor the script writes. */
-function checkStyles(descriptor: SFCDescriptor, source: string): ValidationWarning[] {
+function checkStyles(descriptor: SFCDescriptor, source: string, ast: TemplateNode[]): ValidationWarning[] {
     const own = new Set<string>();
+    // The runtime puts the named transition and phase classes on the author's own element.
+    // Read the parsed modifiers so comments and a standalone @move do not opt a template in.
+    if (descriptor.styles?.length && descriptor.template?.content.includes('@transition')) {
+        const collect = (nodes: TemplateNode[]) => {
+            for (const node of nodes) {
+                if (node.type === 'if' || node.type === 'for') {
+                    for (const phase of ['enter', 'exit'] as const) {
+                        const name = node.transition?.[phase];
+                        if (!name) continue;
+                        own.add(`pdx-${name}`);
+                        own.add(`pdx-${phase}-from`);
+                        own.add(`pdx-${phase}-active`);
+                    }
+                }
+                const { now, deferred } = templateChildren(node);
+                now.forEach(collect);
+                deferred.forEach(collect);
+            }
+        };
+        collect(ast);
+    }
     for (const text of [descriptor.template?.content ?? '', descriptor.script?.content ?? '']) {
         // Match: a pdx-* token anywhere the app writes it (class="…", :class, classList.add('…')).
         for (const m of text.matchAll(/\bpdx-[a-zA-Z0-9_-]+/g)) own.add(m[0]);
@@ -215,6 +238,6 @@ function checkStyles(descriptor: SFCDescriptor, source: string): ValidationWarni
  * analyzer's result, for the declared props; `source` is the whole file, because block offsets
  * point into it and the lines reported are the file's.
  */
-export function validateDesign(descriptor: SFCDescriptor, analysis: ScriptAnalysis | null, source: string): ValidationWarning[] {
-    return [...checkScript(descriptor, analysis, source), ...checkStyles(descriptor, source)];
+export function validateDesign(descriptor: SFCDescriptor, analysis: ScriptAnalysis | null, source: string, ast: TemplateNode[]): ValidationWarning[] {
+    return [...checkScript(descriptor, analysis, source), ...checkStyles(descriptor, source, ast)];
 }

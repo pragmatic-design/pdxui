@@ -2,9 +2,18 @@
 
 A site's horizontal navigation whose items open panels of links: a mega menu.
 
+Use `pdx-navigation-menu` for public destinations. Give it a label and
+use `pdx-navigation-menu-item` with an href or a panel snippet. The default
+fits a panel to its contents. Set `panel-width="full"` on the menu to span
+the bar. Narrow screens use inline disclosures. Bind `::value="open"`
+to the open key, initially an empty string. Give the panel a stable value
+and keep its links in the generated HTML. Condition just expensive media
+on the selected key, so mobile readers pay for the image only on opening.
+
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
 | `label` | `label` | string | `''` | The navigation's accessible name; empty, the `<nav>` has none. |
+| `panelWidth` | `panelwidth` | 'content' \| 'full' | `'content'` | Fit desktop panels to their content or span the entire navigation bar. |
 | `openDelay` | `opendelay` | number | `150` | How long, in ms, the pointer rests on a trigger before its panel opens. |
 | `closeDelay` | `closedelay` | number | `300` | How long, in ms, the pointer may be away before a panel it opened closes. |
 | `value` | `value` | string | `''` | The current value. |
@@ -19,7 +28,7 @@ A site's horizontal navigation whose items open panels of links: a mega menu.
 
 **Renders:** roles `list`
 
-**States:** `:state(open)` — Matched with `:state(open)`.; `:state(narrow)` — Matched with `:state(narrow)`.
+**States:** `:state(open)` — Matched with `:state(open)`.; `:state(narrow)` — Matched with `:state(narrow)`.; `:state(full)` — Matched with `:state(full)`.
 
 **Parts:** `[data-part="nav"]` — The element reached as `[data-part="nav"]`.; `[data-part="list"]` — The element reached as `[data-part="list"]`.; `[data-part="indicator"]` — The element reached as `[data-part="indicator"]`.; `[data-part="viewport"]` — The element reached as `[data-part="viewport"]`.
 
@@ -135,6 +144,60 @@ const solutions = [
 ```
 
 ```js
+let open = $signal('');
+```
+
+**A full-width panel for a travel journal** — Open Routes to load the forest illustration. The panel spans the navigation bar. On a phone the same links expand below the button. Scroll past the cover or share the coast walk.
+
+```html
+<div class="paper">
+  <header>
+    <strong class="pdx-txt-heading">Daybreak</strong>
+    <span class="pdx-txt-small pdx-ink-muted">Field journal · Issue 08</span>
+  </header>
+  <pdx-navigation-menu label="Field journal" panel-width="full" ::value="open">
+    <pdx-navigation-menu-item label="Latest" href="#coast-walk"></pdx-navigation-menu-item>
+    <pdx-navigation-menu-item label="Routes" value="routes">
+      @snippet panel() {
+        <div class="shelf">
+          <div>
+            <strong>By the water</strong>
+            <a class="pdx-txt-body" href="#coast-walk">Coast walk</a>
+            <a class="pdx-txt-body" href="#ferry-notes">Ferry notes</a>
+          </div>
+          <div>
+            <strong>In the woods</strong>
+            <a class="pdx-txt-body" href="#pine-trail">Pine trail</a>
+            <a class="pdx-txt-body" href="#field-kit">Field kit</a>
+          </div>
+          <a class="pdx-txt-body feature" href="#pine-trail">
+            @if (open === 'routes') {
+              <img src="/demo-images/forest.svg" width="160" height="90" alt="" />
+            }
+            Explore the forest
+          </a>
+        </div>
+      }
+    </pdx-navigation-menu-item>
+    <pdx-navigation-menu-item label="Field kit" href="#field-kit"></pdx-navigation-menu-item>
+  </pdx-navigation-menu>
+  <article id="coast-walk">
+    <div class="cover"><img src="/demo-images/ocean.svg" alt="" attach:parallax="48" /></div>
+    <h3 class="pdx-txt-title">Coast walk</h3>
+    <p>Follow the sea wall from the old lighthouse to the ferry landing. Allow two hours for the round trip.</p>
+    <pdx-share url="https://example.org/journal/coast" subject="Coast walk" label="Share Coast walk"></pdx-share>
+    <h4 id="ferry-notes">Ferry notes</h4>
+    <p>The morning ferry calls at the island first. Bring a bike to explore the far shore.</p>
+    <h4 id="pine-trail">Pine trail</h4>
+    <p>The trail starts behind the harbour and winds through a grove of umbrella pines.</p>
+    <h4 id="field-kit">Field kit</h4>
+    <p>Pack a windbreaker, water and a notebook for sketching the boats.</p>
+  </article>
+</div>
+```
+
+```js
+import { parallax } from '@pdxui/core/motion';
 let open = $signal('');
 ```
 

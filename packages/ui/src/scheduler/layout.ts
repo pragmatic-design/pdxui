@@ -28,8 +28,15 @@ function placementOrder(a: Interval, b: Interval): number {
     return a.start - b.start || (b.end - b.start) - (a.end - a.start) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 }
 
-function normalised(items: readonly Interval[]): Interval[] {
-    return items.map((i) => (i.end > i.start ? i : { ...i, end: i.start + 1 })).sort(placementOrder);
+function normalised(items: readonly Interval[], minLength = 0): Interval[] {
+    const sorted = items.map((i) => (i.end > i.start ? i : { ...i, end: i.start + 1 })).sort(placementOrder);
+    // Keep ties ordered by actual duration even if their hit targets need the same height.
+    if (minLength > 0) {
+        for (const [index, i] of sorted.entries()) {
+            if (i.end < i.start + minLength) sorted[index] = { ...i, end: i.start + minLength };
+        }
+    }
+    return sorted;
 }
 
 /** Each interval in the first lane that is free at its start. Returns them in placement order. */
@@ -62,7 +69,7 @@ export interface ColumnPlacement {
  * group that shares the column's width; each takes the first column free at its start, and widens to
  * the right over the columns no event of the group uses while it lasts.
  */
-export function layoutColumns(items: readonly Interval[]): ColumnPlacement[] {
+export function layoutColumns(items: readonly Interval[], minLength = 0): ColumnPlacement[] {
     const out: ColumnPlacement[] = [];
     let group: { i: Interval; column: number }[] = [];
     let groupEnd = -Infinity;
@@ -76,13 +83,10 @@ export function layoutColumns(items: readonly Interval[]): ColumnPlacement[] {
         group = [];
         groupEnd = -Infinity;
     };
-    for (const i of normalised(items)) {
+    for (const { i, lane } of placeInLanes(normalised(items, minLength))) {
         // An event that starts once every event of the group has ended begins a new group.
         if (group.length && i.start >= groupEnd) flush();
-        const used = group.filter((g) => g.i.end > i.start).map((g) => g.column);
-        let column = 0;
-        while (used.includes(column)) column++;
-        group.push({ i, column });
+        group.push({ i, column: lane });
         groupEnd = Math.max(groupEnd, i.end);
     }
     if (group.length) flush();

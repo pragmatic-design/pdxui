@@ -16,7 +16,7 @@ to make visible.
 
 ## @pdxui/core
 
-541 value exports.
+587 value exports.
 
 ### `__adoptStyles`
 
@@ -137,7 +137,7 @@ Pre-compile static HTML into a cached template. Faster than html`` for fully sta
 ```ts
 import { __view } from '@pdxui/core';
 
-function __view(tag: string, options: ComponentOptions<P, E, M, V>, features: ComponentFeatures = {}): void
+function __view<P extends PropMap, E extends EventMap, M extends ModelMap, V extends VariantMap>(tag: string, options: ComponentOptions<P, E, M, V>, features: ComponentFeatures = {}): void
 ```
 
 Compiler entry for a view with no props, models, typed slots or variant axes.
@@ -153,10 +153,11 @@ function $d(value: Date | string | number, format?: string | Intl.DateTimeFormat
 Format a date according to the current locale.
 Reactive: re-formats when locale changes.
 
-@example
+```
 $d(new Date())                      // "3/29/2026" (en) / "29/03/2026" (it)
 $d('2026-03-29', { dateStyle: 'long' })  // "March 29, 2026" (en)
 $d('2026-03-29', 'short')                 // a format named in initI18n or defineFormats (#1619)
+```
 
 ### `$n`
 
@@ -169,11 +170,12 @@ function $n(value: number, format?: string | Intl.NumberFormatOptions): string
 Format a number according to the current locale.
 Reactive: re-formats when locale changes.
 
-@example
+```
 $n(1234.5)                          // "1,234.5" (en) / "1.234,5" (it)
 $n(0.75, { style: 'percent' })      // "75%"
 $n(9.99, { style: 'currency', currency: 'EUR' }) // "9,99 EUR" (it)
 $n(9.99, 'money')                   // a format named in initI18n or defineFormats (#1619)
+```
 
 ### `$r`
 
@@ -186,9 +188,10 @@ function $r(value: number, unit: RelativeTimeUnit): string
 Format a relative time value according to the current locale.
 Reactive: re-formats when locale changes.
 
-@example
+```
 $r(-1, 'day')   // "1 day ago" (en) / "1 giorno fa" (it)
 $r(3, 'hour')   // "in 3 hours" (en) / "tra 3 ore" (it)
+```
 
 ### `$t`
 
@@ -201,10 +204,11 @@ function $t(key: PdxMessageKey, params?: Record<string, unknown>): string
 Translate a key with optional parameter interpolation and ICU plurals.
 Reads the reactive locale signal — any computed/$effect calling $t() re-runs on locale change.
 
-@example
+```
 $t('welcome')                       // simple
 $t('hello', { name: 'Alice' })      // interpolation
 $t('items', { count: 5 })           // ICU plural
+```
 
 ### `AbortError`
 
@@ -267,18 +271,19 @@ Usage:
 ```ts
 import { adaptiveValue } from '@pdxui/core';
 
-function adaptiveValue(adaptive: AdaptiveReturn, values: { desktop: T; mobile: T }): ReadonlySignal<T>
+function adaptiveValue<T>(adaptive: AdaptiveReturn, values: { desktop: T; mobile: T }): ReadonlySignal<T>
 ```
 
 Map a value based on adaptive mode.
 Returns a computed signal that switches between desktop/mobile values.
 
-@example
+```
 const placement = adaptiveValue(adaptive, {
     desktop: 'bottom-start',
     mobile: 'bottom',
 });
 // placement() → 'bottom-start' or 'bottom' based on mode
+```
 
 ### `addDays`
 
@@ -473,6 +478,30 @@ per-group aggregates and the footer summary row. Handles the enum forms AND the 
 normalizing the `'avg'` ↔ `'average'` alias (AggregateType uses `avg`, AggregateDescriptor uses
 `average`). `count` counts all values (including null); numeric aggregates ignore null/NaN.
 
+### `animateContent`
+
+```ts
+import { animateContent } from '@pdxui/core';
+
+function animateContent(el: Element, value: Motion): Animation | null
+```
+
+Play a transient effect. The content already holds its final state. A reduced
+motion preference skips playback or cancels an active animation, even if paused.
+Returns a native playback handle or null when no animation was started.
+
+### `animateSequence`
+
+```ts
+import { animateSequence } from '@pdxui/core';
+
+function animateSequence(clips: readonly MotionClip[], options?: { reverse?: boolean }): MotionSequence | null
+```
+
+Synchronise a group of native animations without a frame loop. The caller owns
+the final DOM state and cancels the group on replacement or unmount. Returns
+null for an empty sequence, unsupported animation or reduced motion.
+
 ### `animateSharedElement`
 
 ```ts
@@ -504,6 +533,16 @@ Usage:
   announce('Item added to cart');
   announce('Error: invalid email', 'assertive');
 
+### `applyParallax`
+
+```ts
+import { applyParallax } from '@pdxui/core';
+
+function applyParallax(layer: Element, options: number | ParallaxOptions): Dispose
+```
+
+Move a decorative child as its parent passes through view. Dispose to restore the original style.
+
 ### `applySafeArea`
 
 ```ts
@@ -530,7 +569,7 @@ Apply a theme by setting all its CSS variables on target (default: :root).
 ```ts
 import { arrayTransport } from '@pdxui/core';
 
-function arrayTransport(options: ArrayTransportOptions<T>): IDataTransport<T> & { replaceData(data: T[]): void }
+function arrayTransport<T extends Record<string, unknown>>(options: ArrayTransportOptions<T>): IDataTransport<T> & { replaceData(data: T[]): void; snapshot(): T[] }
 ```
 
 A {@link createDataSource} backend over an in-memory array: sorting, filtering, paging, grouping
@@ -576,12 +615,24 @@ A null for a name the platform defines and the component does not — `tabIndex`
 — is the plain element's "no value", `clearBoundProperty` (#1263): `el.tabIndex = null` coerces to 0,
 a tab stop. A prop the component declares is its own property, and takes the null by its own rule.
 
+### `assistantStream`
+
+```ts
+import { assistantStream } from '@pdxui/core';
+
+function assistantStream<T = never>(request: string | AssistantRequest, options: AssistantStreamOptions<T> = {}): AssistantProvider<T>
+```
+
+Adapt a streaming endpoint for createAssistant. A URL receives a JSON POST with { prompt }.
+Text completes at EOF. Event streams require a final data: [DONE] message, so a dropped
+connection cannot publish a pending command. Each reader belongs to one send.
+
 ### `attach`
 
 ```ts
 import { attach } from '@pdxui/core';
 
-function attach(el: Element, fn: Attachment<V>, value?: () => V): void
+function attach<V>(el: Element, fn: Attachment<V>, value?: () => V): void
 ```
 
 Run `fn(el, value)` as an attachment of `el`: now, again when `value()` changes (its previous
@@ -634,7 +685,7 @@ may have changed. Returns a Dispose function to remove listeners.
 ```ts
 import { awaitBlock } from '@pdxui/core';
 
-function awaitBlock(source: () => unknown, thenFn: (value: () => T) => Node | DocumentFragment, loadingFn: (() => Node | DocumentFragment | null) | null, errorFn: ((error: unknown, retry: () => void) => Node | DocumentFragment) | null, options: AwaitTiming = {}): DocumentFragment
+function awaitBlock<T = unknown>(source: () => unknown, thenFn: (value: () => T) => Node | DocumentFragment, loadingFn: (() => Node | DocumentFragment | null) | null, errorFn: ((error: unknown, retry: () => void) => Node | DocumentFragment) | null, options: AwaitTiming = {}): DocumentFragment
 ```
 
 The `@await` block. `source` is read reactively; the block shows:
@@ -727,7 +778,7 @@ Nested calls flush once, at the outermost exit.
 ```ts
 import { batchHandler } from '@pdxui/core';
 
-function batchHandler(handler: (...args: A) => R): (...args: A) => R
+function batchHandler<A extends unknown[], R>(handler: (...args: A) => R): (...args: A) => R
 ```
 
 `handler`, run inside `batch()` on every call: what a compiled template does with each of its
@@ -740,7 +791,8 @@ promise of an async handler, which is batched up to its first `await`.
 ```ts
 import { bindAttribute } from '@pdxui/core';
 
-function bindAttribute(el: Element, attr: string, value: unknown, mode?: 1 | BindGroup): void
+function bindAttribute(el: Element, attr: string, value: () => unknown, group?: BindGroup): void
+function bindAttribute(el: Element, attr: string, value: unknown, once: 1): void
 ```
 
 `:attr` that is an attribute — `aria-*`, `data-*`, a hyphenated name, `role` on SVG.
@@ -752,7 +804,8 @@ binding is added to it (#1275).
 ```ts
 import { bindAttributeOrProperty } from '@pdxui/core';
 
-function bindAttributeOrProperty(el: Element, attr: string, prop: string, value: unknown, mode?: 1 | BindGroup): void
+function bindAttributeOrProperty(el: Element, attr: string, prop: string, value: () => unknown, group?: BindGroup): void
+function bindAttributeOrProperty(el: Element, attr: string, prop: string, value: unknown, once: 1): void
 ```
 
 `:attr` on an element that may or may not have the property: asked at each write, as core's
@@ -846,7 +899,8 @@ it reads does not subscribe the render it sits in.
 ```ts
 import { bindNativeProperty } from '@pdxui/core';
 
-function bindNativeProperty(el: Element, attr: string, prop: string, value: unknown, mode?: 1 | BindGroup): void
+function bindNativeProperty(el: Element, attr: string, prop: string, value: () => unknown, group?: BindGroup): void
+function bindNativeProperty(el: Element, attr: string, prop: string, value: unknown, once: 1): void
 ```
 
 `:attr` that the element certainly has as a property (`disabled` on an <input>), bound as `attr`.
@@ -889,7 +943,8 @@ branch of an `@if`/`@else` does. A value that is not a signal is ignored. Both r
 ```ts
 import { bindStyleText } from '@pdxui/core';
 
-function bindStyleText(el: Element, value: unknown, mode?: 1 | BindGroup): void
+function bindStyleText(el: Element, value: () => unknown, group?: BindGroup): void
+function bindStyleText(el: Element, value: unknown, once: 1): void
 ```
 
 `:style="expr"` on a plain element, HTML or SVG (#1240): a string is the element's inline style,
@@ -935,7 +990,8 @@ everything, and `::value` was one-way on a component in a production build (#97)
 ```ts
 import { bindUrl } from '@pdxui/core';
 
-function bindUrl(el: Element, attr: string, prop: string | null, value: unknown, mode?: 1 | BindGroup): void
+function bindUrl(el: Element, attr: string, prop: string | null, value: () => unknown, group?: BindGroup): void
+function bindUrl(el: Element, attr: string, prop: string | null, value: unknown, once: 1): void
 ```
 
 `:href`, `:src`, `:action`, `:formaction`, `:poster`, `:xlink:href` (#1346): the value goes through
@@ -982,6 +1038,16 @@ function cancelPrefetches(except?: string): string[]
 Drop every queued prefetch except `except`'s. What is running finishes. Returns the keys dropped,
 so their owner can forget them and queue them again later.
 
+### `canonicalShareUrl`
+
+```ts
+import { canonicalShareUrl } from '@pdxui/core';
+
+function canonicalShareUrl(value: string, publicQuery?: readonly string[]): string | null
+```
+
+The absolute HTTP(S) permalink, excluding credentials, fragments and all but explicitly named query keys.
+
 ### `captureRect`
 
 ```ts
@@ -993,17 +1059,18 @@ function captureRect(el: HTMLElement): DOMRect
 Animate an element from one position/size to another (FLIP technique).
 Used for: list reorder, modal open from card, page transitions.
 
-@example
+```
 const first = captureRect(sourceEl);
 // ... DOM changes (move element, change route) ...
 animateSharedElement(targetEl, first, { duration: 400 });
+```
 
 ### `catchError`
 
 ```ts
 import { catchError } from '@pdxui/core';
 
-function catchError(handler: (error: unknown) => T): SignalOperator<T, T>
+function catchError<T>(handler: (error: unknown) => T): SignalOperator<T, T>
 ```
 
 Catch errors in the pipeline and recover with a fallback value.
@@ -1210,7 +1277,7 @@ element, with the event. Inside it, nothing happens.
 ```ts
 import { clientGroup } from '@pdxui/core';
 
-function clientGroup(items: T[], groups: GroupDescriptor[]): GroupResult<T>[]
+function clientGroup<T extends Record<string, unknown>>(items: T[], groups: GroupDescriptor[]): GroupResult<T>[]
 ```
 
 Group items by descriptors (recursive for multi-level).
@@ -1220,7 +1287,7 @@ Group items by descriptors (recursive for multi-level).
 ```ts
 import { clientSort } from '@pdxui/core';
 
-function clientSort(items: T[], sort: SortDescriptor[]): T[]
+function clientSort<T extends Record<string, unknown>>(items: T[], sort: SortDescriptor[]): T[]
 ```
 
 Sort items by multiple fields (stable sort).
@@ -1230,7 +1297,7 @@ Sort items by multiple fields (stable sort).
 ```ts
 import { collectDisposers } from '@pdxui/core';
 
-function collectDisposers(fn: () => T): [T, Dispose]
+function collectDisposers<T>(fn: () => T): [T, Dispose]
 ```
 
 Run `fn` while collecting every effect/disposer created within it; return the
@@ -1243,7 +1310,7 @@ whose own cleanups dispose their inner scopes recursively.
 ```ts
 import { columnsToFormFields } from '@pdxui/core';
 
-function columnsToFormFields(columns: ResolvedColumn<T>[]): FormFieldSchema[]
+function columnsToFormFields<T>(columns: ResolvedColumn<T>[]): FormFieldSchema[]
 ```
 
 Convert editable columns to form field schemas.
@@ -1273,12 +1340,25 @@ A plain string comparison, which is correct because `YYYY-MM-DD` is fixed-width 
 lexicographic order IS chronological order. Reach for this rather than `new Date(a) - new Date(b)`,
 which parses, allocates and drags a timezone in.
 
+### `compareMetric`
+
+```ts
+import { compareMetric } from '@pdxui/core';
+
+function compareMetric(input: MetricInput): MetricComparison
+```
+
+Compare a KPI with its previous reading and an independent goal. Returns a
+fractional change for Intl percent formatting. Keeps direction separate from
+whether a change is desirable. A missing reading never becomes zero.
+
 ### `component`
 
 ```ts
 import { component } from '@pdxui/core';
 
-function component(tag: string, options: ComponentOptions<P, E, M, V>): void
+function component<P extends PropMap, S extends Record<string, unknown>, E extends EventMap = Record<never, never>, M extends ModelMap = Record<never, never>, const V extends VariantMap = Record<never, never>>(tag: string, options: ComponentOptionsWithSetup<P, S, E, M, V>): void
+function component<P extends PropMap, E extends EventMap = Record<never, never>, M extends ModelMap = Record<never, never>, const V extends VariantMap = Record<never, never>>(tag: string, options: ComponentOptions<P, E, M, V>): void
 ```
 
 Define a function-based Web Component.
@@ -1332,7 +1412,7 @@ reader is notified whether a key changed, was added, or a whole locale was insta
 ```ts
 import { computed } from '@pdxui/core';
 
-function computed(fn: () => T, options?: ComputedOptions<T>): ReadonlySignal<T>
+function computed<T>(fn: () => T, options?: ComputedOptions<T>): ReadonlySignal<T>
 ```
 
 Derived signal — lazy recomputation with dirty flag + optional equality.
@@ -1346,7 +1426,7 @@ before it runs, and runs only if this computed — recomputed then — gives ano
 ```ts
 import { computeDiff } from '@pdxui/core';
 
-function computeDiff(original: T, updated: T): Partial<T> | null
+function computeDiff<T extends Record<string, unknown>>(original: T, updated: T): Partial<T> | null
 ```
 
 Compute the diff between original and updated. Returns null if identical.
@@ -1367,7 +1447,7 @@ Pure math — does NOT apply styles. Consumer applies x/y to the floating elemen
 ```ts
 import { concatSignal } from '@pdxui/core';
 
-function concatSignal(source: () => S, fetcher: (value: S, signal: AbortSignal) => Promise<T>): AsyncSignal<T>
+function concatSignal<S, T>(source: () => S, fetcher: (value: S, signal: AbortSignal) => Promise<T>): AsyncSignal<T>
 ```
 
 Queue async operations — each waits for the previous to complete.
@@ -1394,18 +1474,42 @@ Configure and set the default HTTP client from config.
 ```ts
 import { context } from '@pdxui/core';
 
-function context(name: string): Context<T>
+function context<T>(name: string): Context<T>
 ```
 
 A context token named `name`, for a value of type `T`. Declare it once, in a module, and import it
 where the value is provided and where it is injected: `export const CurrentUser = context<User>('current-user');`.
+
+### `createAssistant`
+
+```ts
+import { createAssistant } from '@pdxui/core';
+
+function createAssistant<T = never>(provider: AssistantProvider<T>): Assistant<T>
+```
+
+Own a single streamed reply. A newer prompt cancels the previous one. Only the last
+proposal of a completed reply is available for confirmation. Validate provider data
+in your adapter and authorize writes on the server. No transcript is persisted.
+
+### `createAudioCue`
+
+```ts
+import { createAudioCue } from '@pdxui/core';
+
+function createAudioCue(source: string | Blob): AudioCue
+```
+
+Create a silent-by-default cue from an app URL or a local file. No media is
+requested until the first enabled play. Call play directly in the gesture
+handler where possible and always keep a visible alternative.
 
 ### `createAuthStore`
 
 ```ts
 import { createAuthStore } from '@pdxui/core';
 
-function createAuthStore(options?: AuthStoreOptions<TUser>): AuthStore<TUser>
+function createAuthStore<TUser = Record<string, unknown>>(options?: AuthStoreOptions<TUser>): AuthStore<TUser>
 ```
 
 Session state: the access and refresh tokens, the decoded user, and reactive `isAuthenticated`.
@@ -1458,12 +1562,45 @@ cached value is still returned immediately and refreshed in the background.
 Most apps never call this — {@link getDefaultCache} is created on first use. Make your own to
 isolate a subsystem, or in a test that must not share state with another.
 
+### `createCaptcha`
+
+```ts
+import { createCaptcha } from '@pdxui/core';
+
+function createCaptcha(onState?: (next: CaptchaState) => void): Captcha
+```
+
+Manage one optional form challenge. No provider, network request or document access at creation.
+
+### `createChunkTransfer`
+
+```ts
+import { createChunkTransfer } from '@pdxui/core';
+
+function createChunkTransfer(total: number, options: { offset?: number; chunkSize?: number } = {}): ChunkTransfer
+```
+
+Transfer one version of a file in order. Only restore an offset confirmed by
+the destination. A failed or interrupted chunk may be repeated, so writes
+must be idempotent by file version and offset. The caller owns cancellation.
+
+### `createCodeReader`
+
+```ts
+import { createCodeReader } from '@pdxui/core';
+
+function createCodeReader(): CodeReader
+```
+
+One camera or file at a time. No media access or feature detection until scan().
+
 ### `createDataSource`
 
 ```ts
 import { createDataSource } from '@pdxui/core';
 
-function createDataSource(arg: T[] | DataSourceOptions<T>): DataSource<T>
+function createDataSource<T extends Record<string, unknown>>(data: T[]): DataSource<T>
+function createDataSource<T extends Record<string, unknown>>(options: DataSourceOptions<T>): DataSource<T>
 ```
 
 The reactive state behind a list: paging, sorting, filtering and grouping, over any transport.
@@ -1492,12 +1629,35 @@ the shared overlay stack so a confirm opened from a dialog lands ABOVE it rather
 Closing resolves; dismissing resolves too, with the dismissal value — an unresolved promise on
 Escape is a leaked await.
 
+### `createDictation`
+
+```ts
+import { createDictation } from '@pdxui/core';
+
+function createDictation(provider?: DictationProvider): Dictation
+```
+
+Optional speech input. Nothing listens until start() is called. The browser
+may use a remote service. Explain this before starting and keep typing available.
+
+### `createDraftSaver`
+
+```ts
+import { createDraftSaver } from '@pdxui/core';
+
+function createDraftSaver<T>(initial: T, write: (snapshot: T, signal: AbortSignal) => Promise<void>, equals: (a: T, b: T) => boolean = Object.is): DraftSaver<T>
+```
+
+Serialize whole-record writes across fields. Only the latest waiting snapshot is sent.
+A failed write stops the queue. Read error() and explicitly retry the current draft.
+The application owns validation, persistence and server revision checks.
+
 ### `createEditForm`
 
 ```ts
 import { createEditForm } from '@pdxui/core';
 
-function createEditForm(columns: ResolvedColumn<T>[], row: Record<string, unknown>): Form<Record<string, unknown>>
+function createEditForm<T>(columns: ResolvedColumn<T>[], row: Record<string, unknown>): Form<Record<string, unknown>>
 ```
 
 Create a Form instance from grid columns + row data for editing.
@@ -1507,7 +1667,7 @@ Create a Form instance from grid columns + row data for editing.
 ```ts
 import { createFieldArray } from '@pdxui/core';
 
-function createFieldArray(initialValues: T[]): FieldArray<T>
+function createFieldArray<T>(initialValues: T[]): FieldArray<T>
 ```
 
 A repeating group of fields — the "add another line" pattern.
@@ -1550,7 +1710,7 @@ list has written. Pick one per name; the comparison is in the recipe "Rows that 
 ```ts
 import { createForm } from '@pdxui/core';
 
-function createForm(config: FormConfig<T>): Form<T>
+function createForm<T extends Record<string, unknown>>(config: FormConfig<T>): Form<T>
 ```
 
 A form as reactive state: values, errors, touched flags, validity and submission, from an initial
@@ -1571,6 +1731,17 @@ debounced (300ms) for the same reason.
 In a `.pdx` file `@form user: { … }` (or `@form user: UserSchema`) compiles to this, and
 `<pdx-form :form>` shares it with the fields below it — which is what `provideForm`/`useForm` are
 for.
+
+### `createFormatter`
+
+```ts
+import { createFormatter } from '@pdxui/core';
+
+function createFormatter(language: string | (() => string)): LocaleFormatter
+```
+
+Format values for one locale without changing the app language. Pass a signal or getter
+for a reactive locale. The caller supplies the message text and the document's time zone.
 
 ### `createFormCoordinator`
 
@@ -1623,7 +1794,7 @@ Automatically generates initialValues, validators, and fieldConfig.
 ```ts
 import { createGlobalStore } from '@pdxui/core';
 
-function createGlobalStore(id: string, setupFn: (store: StoreLifecycle) => T, options?: GlobalStoreOptions): T
+function createGlobalStore<T>(id: string, setupFn: (store: StoreLifecycle) => T, options?: GlobalStoreOptions): T
 ```
 
 Create or retrieve a singleton global store.
@@ -1648,6 +1819,18 @@ function createGridFromConfig(config: DataGridConfig): GridFromConfig
 ```
 
 Create a DataSource + ColumnDef[] + component props from a JSON config.
+
+### `createHierarchy`
+
+```ts
+import { createHierarchy } from '@pdxui/core';
+
+function createHierarchy<T>(rows: Iterable<T>, options: HierarchyOptions<T>): Hierarchy<T>
+```
+
+Index a complete set of reporting relationships for navigation and search.
+Parents may follow children in the input. Reject missing parents, duplicate
+IDs and cycles instead of silently hiding a disconnected part of the tree.
 
 ### `createHistory`
 
@@ -1692,10 +1875,11 @@ function createI18nLoader(config: LoaderConfig): I18nLoader
 Create an i18n loader that auto-loads translations when locale changes.
 Returns a loader with manual load() and dispose() methods.
 
-@example
+```
 const loader = createI18nLoader({ mode: 'fetch', basePath: '/api/i18n' });
 // Auto-loads when locale changes via effect()
 // Manual: await loader.load('it');
+```
 
 ### `createLiveRegion`
 
@@ -1707,10 +1891,37 @@ function createLiveRegion(): LiveRegion
 
 Create or get the global live region for screen reader announcements.
 
-@example
+```
 const live = createLiveRegion();
 live.announce('Item deleted'); // polite (default)
 live.announce('Error: connection lost', 'assertive');
+```
+
+### `createLocalRecord`
+
+```ts
+import { createLocalRecord } from '@pdxui/core';
+
+function createLocalRecord<T extends object>(key: string, accepts: (value: unknown) => value is T): LocalRecord<T>
+```
+
+Open a versioned localStorage record. Call load before editing. A stale writer
+gets a conflict and can keep its draft until the user chooses to reload.
+Writes require Web Locks, and all writers must use this protocol. Use a
+dedicated key for small, non-sensitive JSON data. No listeners or timers.
+
+### `createLookupSource`
+
+```ts
+import { createLookupSource } from '@pdxui/core';
+
+function createLookupSource<T extends object, K extends string | number>(provider: LookupProvider<T, K>): LookupSource<T, K>
+```
+
+Create a remote lookup for a select or a custom picker. No request until
+search or resolve. The latest request of each kind wins. A new selection
+invalidates the old record immediately, including while its read is pending.
+Disposed automatically with the owning reactive scope.
 
 ### `createOptionsSource`
 
@@ -1729,6 +1940,42 @@ answers — concurrent calls share the in-flight promise rather than racing.
 `reload()` forces a refetch, `peek()` reads the cache without triggering one, and `cache: false`
 turns the whole thing into a plain loader for options that change per open.
 
+### `createOutbox`
+
+```ts
+import { createOutbox } from '@pdxui/core';
+
+function createOutbox(options: OutboxOptions = {}): Outbox
+```
+
+Send edits now or keep them for reconnect. Call sync() to load a persisted
+queue on startup. Give each account its own dbName. Inside a component
+disposal is automatic. Outside a scope the caller owns dispose().
+
+### `createPermissions`
+
+```ts
+import { createPermissions } from '@pdxui/core';
+
+function createPermissions(initial: string[] | PermissionChecker = []): PermissionScope
+```
+
+Create an isolated set of UI permissions. Create one per request when rendering on
+the server. Pass the scope to descendants by prop or context.
+
+### `createPivotUpdater`
+
+```ts
+import { createPivotUpdater } from '@pdxui/core';
+
+function createPivotUpdater<T>(): typeof pivotMatrix<T>
+```
+
+Make a live aggregator for one report over immutable records. Replacing a
+single record in its group preserves both axes and every unrelated cell.
+A new layout, changed keys, group filters or structural edits rebuild the
+index. Do not retain previous results as snapshots. Use pivotMatrix for that.
+
 ### `createPortal`
 
 ```ts
@@ -1740,17 +1987,40 @@ function createPortal(content: Node, target?: string | HTMLElement): PortalResul
 Create a portal: mount content into a target container (default: document.body).
 Returns the wrapper element and a dispose function.
 
+### `createQueryReport`
+
+```ts
+import { createQueryReport } from '@pdxui/core';
+
+function createQueryReport<T>(source: DataSource<T>, measure: keyof T & string): QueryReport<T>
+```
+
+Project one measure and row counts across all matching records in a DataSource.
+Bind the filter builder and grid to the original source. Grouping and drilling
+each issue a single read. The caller retains ownership of the source.
+
+### `createRevisionFeed`
+
+```ts
+import { createRevisionFeed } from '@pdxui/core';
+
+function createRevisionFeed<T>(revision: number, value: T): RevisionFeed<T>
+```
+
+Keep the newest snapshot for one record or ordered topic. Use a separate feed for
+each independent sequence. The transport owns retries and parsing. Return its
+cleanup from connect and dispose the feed when its owner leaves.
+
 ### `createSelection`
 
 ```ts
 import { createSelection } from '@pdxui/core';
 
-function createSelection(options?: SelectionOptions<K>): Selection<K>
+function createSelection<K = string>(options?: SelectionOptions<K>): Selection<K>
 ```
 
 Create a key-based selection model.
 
-@example
 ```ts
 const sel = createSelection<string>({ mode: 'multiple', behavior: 'toggle' });
 sel.select('item-1');
@@ -1770,7 +2040,7 @@ function createSlotManager(host: HTMLElement): SlotManager
 Create a slot manager for a compound component.
 Scans the host element for [slot="name"] children.
 
-@example
+```
 const slots = createSlotManager(hostEl);
 
 // Check if header slot is filled
@@ -1782,6 +2052,33 @@ const content = slots.renderSlot('footer', undefined, () => {
     el.textContent = 'Default footer';
     return el;
 });
+```
+
+### `createSpotlight`
+
+```ts
+import { createSpotlight } from '@pdxui/core';
+
+function createSpotlight(options: SpotlightOptions = {}): Spotlight
+```
+
+Highlight a live control without intercepting clicks, trapping focus or cloning the control.
+Resolve on demand after a virtual scroll. While open, a changed identity is checked again
+before drawing. The owner releases the overlay on disposal.
+
+### `createTaskPlan`
+
+```ts
+import { createTaskPlan } from '@pdxui/core';
+
+function createTaskPlan<T extends ScheduleTask>(options: TaskPlanOptions<T>): TaskPlan<T>
+```
+
+Edit a project shared between a task list and a timeline. Each edit is validated
+against the complete dependency graph before writing the changed task. Successors
+derive their dates from that task, so a cascade requires only one write.
+A remote source must return the prerequisites of the loaded tasks. Call its
+sync() to save and inspect its error() before leaving the editor.
 
 ### `createTheme`
 
@@ -1824,6 +2121,19 @@ Tokens become reactive signals that update when the theme changes.
 
 @param prefix - CSS variable prefix to discover (default: '--pdx-')
 @param target - Element to read from (default: document.documentElement)
+
+### `createTour`
+
+```ts
+import { createTour } from '@pdxui/core';
+
+function createTour<Step extends string>(steps: Record<Step, Readonly<Record<string, Step | null>>>, first: Step, checkpoint: Signal<string | null> = signal<string | null>(null)): Tour<Step>
+```
+
+Map the events accepted at each step to their destination. A null destination finishes
+the tour and clears the checkpoint. Calling start() again repeats the tour from the first step.
+Persist a separate completion flag for a one-time tour. Call advance only
+after the application has completed the action the guide describes.
 
 ### `createTransformable`
 
@@ -1969,6 +2279,18 @@ function dateFormatOptions(name: string): Intl.DateTimeFormatOptions | undefined
 The options of the date format named `name`, or undefined — said once in development
 (PDX_UNKNOWN_FORMAT) — when no date format has that name.
 
+### `dateInputFormat`
+
+```ts
+import { dateInputFormat } from '@pdxui/core';
+
+function dateInputFormat(language = locale()): DateInputFormat
+```
+
+Get a reusable numeric date parser and formatter for the given locale.
+The editable pattern uses Latin digits and a four-digit Gregorian year even
+where the display calendar differs. Use createFormatter for instants.
+
 ### `dayOfWeek`
 
 ```ts
@@ -1984,7 +2306,7 @@ function dayOfWeek(year: number, month: number, day: number): number
 ```ts
 import { debounce } from '@pdxui/core';
 
-function debounce(ms: number): SignalOperator<T, T>
+function debounce<T>(ms: number): SignalOperator<T, T>
 ```
 
 Debounce operator for pipe().
@@ -1994,7 +2316,7 @@ Debounce operator for pipe().
 ```ts
 import { debounced } from '@pdxui/core';
 
-function debounced(source: () => T, ms: number): ReadonlySignal<T> & { dispose: Dispose }
+function debounced<T>(source: () => T, ms: number): ReadonlySignal<T> & { dispose: Dispose }
 ```
 
 Create a debounced signal — value updates only after `ms` milliseconds of silence.
@@ -2080,7 +2402,8 @@ imported, so throwing here would make the whole module graph unimportable.
 ```ts
 import { defineComponent } from '@pdxui/core';
 
-function defineComponent(tag: string, options: ComponentOptions<P, E, M, V>, features: ComponentFeatures = {}): void
+function defineComponent<P extends PropMap, S extends Record<string, unknown>, E extends EventMap = Record<never, never>, M extends ModelMap = Record<never, never>, const V extends VariantMap = Record<never, never>>(tag: string, options: ComponentOptionsWithSetup<P, S, E, M, V>, features?: ComponentFeatures): void
+function defineComponent<P extends PropMap, E extends EventMap = Record<never, never>, M extends ModelMap = Record<never, never>, const V extends VariantMap = Record<never, never>>(tag: string, options: ComponentOptions<P, E, M, V>, features?: ComponentFeatures): void
 ```
 
 Define a component with the features given and no other (#1246): the definition a compiled `.pdx`
@@ -2104,7 +2427,7 @@ is replaced. Needs no locale: the format is applied in whatever locale formats i
 ```ts
 import { delayTransport } from '@pdxui/core';
 
-function delayTransport(options: DelayTransportOptions<T>): IDataTransport<T>
+function delayTransport<T extends Record<string, unknown>>(options: DelayTransportOptions<T>): IDataTransport<T>
 ```
 
 Wrap any transport with artificial delay for loading state demos/testing.
@@ -2190,11 +2513,12 @@ Discover child elements via DOM query.
 Alternative to provide/inject for simpler compound patterns
 where children are known by selector (e.g. slot-based composition).
 
-@example
+```
 const children = discoverChildren(() => containerEl, {
     selector: 'pdx-tab',
 });
 // children.items() — reactive list of matching elements
+```
 
 ### `dispatchGlobalError`
 
@@ -2225,7 +2549,7 @@ next `createGlobalStore(id, …)` creates it anew. Whether there was a store to 
 ```ts
 import { distinct } from '@pdxui/core';
 
-function distinct(source: () => T, equals?: (a: T, b: T) => boolean): DisposableSignal<T>
+function distinct<T>(source: () => T, equals?: (a: T, b: T) => boolean): DisposableSignal<T>
 ```
 
 Skip emissions when value hasn't changed.
@@ -2239,7 +2563,7 @@ Usage:
 ```ts
 import { distinctOp } from '@pdxui/core';
 
-function distinct(equals?: (a: T, b: T) => boolean): SignalOperator<T, T>
+function distinct<T>(equals?: (a: T, b: T) => boolean): SignalOperator<T, T>
 ```
 
 Skip duplicate values using equality check.
@@ -2254,7 +2578,7 @@ function downloadFile(url: string, options?: DownloadOptions): DownloadHandle
 
 Download a file with reactive progress tracking.
 Uses fetch + ReadableStream for download progress.
-Requires server to send Content-Length header for percentage.
+Percentage needs the decoded length. With content encoding, only loaded bytes are known.
 
 Usage:
   const handle = downloadFile('/api/export/report.pdf');
@@ -2281,7 +2605,7 @@ Reactively creates/destroys/caches elements when the tag changes.
 ```ts
 import { each } from '@pdxui/core';
 
-function each(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: T, index: number) => Node, options?: TransitionOptions): DocumentFragment
+function each<T>(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: T, index: number) => Node, options?: TransitionOptions): DocumentFragment
 ```
 
 Keyed list rendering with string key support.
@@ -2296,7 +2620,7 @@ Usage:
 ```ts
 import { eachDestructured } from '@pdxui/core';
 
-function eachDestructured(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: T, index: number) => Node, options?: TransitionOptions, empty?: ListEmpty): DocumentFragment
+function eachDestructured<T>(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: T, index: number) => Node, options?: TransitionOptions, empty?: ListEmpty): DocumentFragment
 ```
 
 {@link each}, as a destructured `@for` — `@for (rows as { id, label }; track id)` — compiles to:
@@ -2308,7 +2632,7 @@ a large append renders in slices, as a plain `@for`'s `eachRow` does (#242, #398
 ```ts
 import { eachRow } from '@pdxui/core';
 
-function eachRow(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: () => T, index: () => number) => Node, options?: TransitionOptions, empty?: ListEmpty): DocumentFragment
+function eachRow<T>(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: () => T, index: () => number) => Node, options?: TransitionOptions, empty?: ListEmpty): DocumentFragment
 ```
 
 Keyed list whose rows see their CURRENT item — what `@for` compiles to.
@@ -2324,7 +2648,7 @@ inside a binding (`${() => item().name}`) — a read while the row is built is a
 ```ts
 import { eachStatic } from '@pdxui/core';
 
-function eachStatic(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: () => T, index: () => number) => Node, options?: TransitionOptions, empty?: ListEmpty): DocumentFragment
+function eachStatic<T>(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: () => T, index: () => number) => Node, options?: TransitionOptions, empty?: ListEmpty): DocumentFragment
 ```
 
 {@link eachRow} with static rows (#1233) and value rows (#1237): what `@for` compiles to when the row
@@ -2338,7 +2662,7 @@ bindings written once, or a row with a block inside, is built again in its place
 ```ts
 import { eachVirtual } from '@pdxui/core';
 
-function eachVirtual(items: () => T[] | PagedSource<T> | null | undefined, key: string | ((item: T, index: number) => unknown), render: ((item: T, index: number) => Node) | ((item: () => T, index: () => number) => Node), options: VirtualListOptions = {}): DocumentFragment
+function eachVirtual<T>(items: () => T[] | PagedSource<T> | null | undefined, key: string | ((item: T, index: number) => unknown), render: ((item: T, index: number) => Node) | ((item: () => T, index: () => number) => Node), options: VirtualListOptions = {}): DocumentFragment
 ```
 
 Render a keyed list virtually inside the element it is placed in. Returns the nodes to place: two
@@ -2447,7 +2771,7 @@ Evaluate a visibility condition against current form values.
 ```ts
 import { event } from '@pdxui/core';
 
-function event(options?: { bubbles?: boolean; cancelable?: boolean }): EventSpec<D>
+function event<D = void>(options?: { bubbles?: boolean; cancelable?: boolean }): EventSpec<D>
 ```
 
 Declare an event: `event<number>()`; `event<void>({ bubbles: true })` for one ancestors hear;
@@ -2470,7 +2794,7 @@ event. One call where each handler spelled out both wrappers and the host's tag 
 ```ts
 import { exhaustSignal } from '@pdxui/core';
 
-function exhaustSignal(source: () => S, fetcher: (value: S, signal: AbortSignal) => Promise<T>): AsyncSignal<T>
+function exhaustSignal<S, T>(source: () => S, fetcher: (value: S, signal: AbortSignal) => Promise<T>): AsyncSignal<T>
 ```
 
 Ignore new triggers while the current operation is still running.
@@ -2516,7 +2840,7 @@ Called from component setup: ctx.expose({ showModal, close, isOpen })
 ```ts
 import { fakeTransport } from '@pdxui/core';
 
-function fakeTransport(options: FakeTransportOptions<T>): IDataTransport<T> & { /** Access the internal data for assertions. */ getData(): Promise<T[]> }
+function fakeTransport<T extends Record<string, unknown>>(options: FakeTransportOptions<T>): IDataTransport<T> & { /** Access the internal data for assertions. */ getData(): Promise<T[]> }
 ```
 
 {@link arrayTransport} with a simulated network in front: latency, jitter and a configurable error
@@ -2533,7 +2857,7 @@ call in ten, which is how you find out whether the error path was ever written.
 ```ts
 import { filter } from '@pdxui/core';
 
-function filter(predicate: (value: T) => boolean): SignalOperator<T, T>
+function filter<T>(predicate: (value: T) => boolean): SignalOperator<T, T>
 ```
 
 Filter operator for pipe(). Keeps last valid value when predicate fails.
@@ -2564,7 +2888,7 @@ Supports standard events (click, input) and CustomEvents.
 ```ts
 import { flattenTree } from '@pdxui/core';
 
-function flattenTree(rows: T[], view: TreeView<T>): TreeRow<T>[]
+function flattenTree<T>(rows: T[], view: TreeView<T>): TreeRow<T>[]
 ```
 
 The rows on screen, in order. `expanded` decides which children show; an active filter opens the
@@ -2748,6 +3072,16 @@ function formFieldValidators(field: FormFieldSchema): Validator<unknown>[]
 
 Build the synchronous rules of a schema field, including rows added after mount.
 
+### `formIssues`
+
+```ts
+import { formIssues } from '@pdxui/core';
+
+function formIssues(form: AnyRecordForm, names?: readonly string[]): { path: string; message: string }[]
+```
+
+Read the current field errors in form order, optionally restricted to fields or subtrees.
+
 ### `FormPdxElement`
 
 ```ts
@@ -2769,17 +3103,18 @@ function forwardSlots(source: HTMLElement, target: HTMLElement, slotNames: strin
 Forward slots from outer host to inner component.
 Used when a compound component wraps another compound component.
 
-@example
+```
 // <app-fancy-dialog> wraps <pdx-dialog>
 // Forward 'header' and 'footer' slots to inner dialog
 forwardSlots(outerHost, innerHost, ['header', 'footer']);
+```
 
 ### `fromCallback`
 
 ```ts
 import { fromCallback } from '@pdxui/core';
 
-function fromCallback(setup: (setter: (value: T) => void) => Dispose | void, initialValue?: T): ReadonlySignal<T | undefined> & { dispose: Dispose }
+function fromCallback<T>(setup: (setter: (value: T) => void) => Dispose | void, initialValue?: T): ReadonlySignal<T | undefined> & { dispose: Dispose }
 ```
 
 Convert a callback-based API into a signal.
@@ -2796,7 +3131,7 @@ Usage:
 ```ts
 import { fromEvent } from '@pdxui/core';
 
-function fromEvent(target: EventTarget | (() => EventTarget | null), eventName: string, options?: FromEventOptions<T> | ((event: Event) => T)): DisposableSignal<T>
+function fromEvent<T = Event>(target: EventTarget | (() => EventTarget | null), eventName: string, options?: FromEventOptions<T> | ((event: Event) => T)): DisposableSignal<T>
 ```
 
 Create a signal that updates on every DOM event.
@@ -2813,7 +3148,7 @@ Usage:
 ```ts
 import { fromEvents } from '@pdxui/core';
 
-function fromEvents(target: EventTarget | (() => EventTarget | null), eventNames: string[], options?: FromEventOptions<T>): DisposableSignal<T>
+function fromEvents<T = Event>(target: EventTarget | (() => EventTarget | null), eventNames: string[], options?: FromEventOptions<T>): DisposableSignal<T>
 ```
 
 Listen to multiple events on the same target, merged into one signal. The target is the element or,
@@ -2859,7 +3194,7 @@ Usage:
 ```ts
 import { fromPromise } from '@pdxui/core';
 
-function fromPromise(promise: Promise<T>, initialValue?: T): PromiseSignal<T>
+function fromPromise<T>(promise: Promise<T>, initialValue?: T): PromiseSignal<T>
 ```
 
 Convert a Promise into a reactive signal that speaks the async vocabulary.
@@ -2891,7 +3226,7 @@ Usage:
 ```ts
 import { fromTC39Computed } from '@pdxui/core';
 
-function fromTC39Computed(tc39: TC39Computed<T>): ReadonlySignal<T>
+function fromTC39Computed<T>(tc39: TC39Computed<T>): ReadonlySignal<T>
 ```
 
 Create a Pragmatic computed from a TC39-compatible Computed signal.
@@ -2901,7 +3236,7 @@ Create a Pragmatic computed from a TC39-compatible Computed signal.
 ```ts
 import { fromTC39State } from '@pdxui/core';
 
-function fromTC39State(tc39: TC39State<T>): Signal<T>
+function fromTC39State<T>(tc39: TC39State<T>): Signal<T>
 ```
 
 Create a Pragmatic signal from a TC39-compatible State signal.
@@ -2974,9 +3309,10 @@ function getComponentString(component: string, key: string, fallback?: string): 
 Get a reactive string for a component.
 Returns the override if set, otherwise the default.
 
-@example
+```
 const placeholder = getComponentString('select', 'placeholder');
 // In template: {{ placeholder() }}
+```
 
 ### `getComponentStrings`
 
@@ -3229,7 +3565,7 @@ Get the current color scheme.
 ```ts
 import { getStore } from '@pdxui/core';
 
-function getStore(id: string): T | undefined
+function getStore<T = unknown>(id: string): T | undefined
 ```
 
 Get a registered store by ID (for DevTools/testing).
@@ -3325,8 +3661,9 @@ its own words, which a page cannot change. Called in a component setup, it guard
 `createForm({ warnUnsaved: true })` installs it for a form; a page whose unsaved work is not a
 form — an editor, a canvas, a draft held in a store — calls it with its own test.
 
-@example
+```
 guardUnsavedWork(() => draft() !== saved());
+```
 
 ### `hasIconSet`
 
@@ -3373,12 +3710,26 @@ function hideSkeleton(el: HTMLElement): void
 
 Restore original content from skeleton.
 
+### `histogram`
+
+```ts
+import { histogram } from '@pdxui/core';
+
+function histogram(values: Iterable<number | null | undefined>, boundaries: readonly number[]): HistogramBin[]
+function histogram<T>(values: Iterable<T>, boundaries: readonly number[], measure: (row: T) => number | null | undefined): HistogramBin[]
+```
+
+Count finite observations in ascending intervals without sorting or copying the input.
+A value on a boundary goes to the interval on its right. Keep empty intervals
+so several distributions with the same boundaries align on one axis.
+Pass a third argument to read a number from each record without first mapping the collection.
+
 ### `hostClass`
 
 ```ts
 import { hostClass } from '@pdxui/core';
 
-function hostClass(read: (ctx: C) => unknown): HostBinder
+function hostClass<C>(read: (ctx: C) => unknown): HostBinder
 ```
 
 `:class` on the host: the object form toggles each class it names, a string adds its classes. A class
@@ -3393,7 +3744,7 @@ that holds several classes (#1210, pdx-button-group).
 ```ts
 import { hostStyle } from '@pdxui/core';
 
-function hostStyle(read: (ctx: C) => unknown): HostBinder
+function hostStyle<C>(read: (ctx: C) => unknown): HostBinder
 ```
 
 `:style` on the host: the object form sets each property it names (`String(value ?? '')`, so null
@@ -3435,7 +3786,7 @@ them apart for exactly this reason: a 503 is worth repeating, a cancellation is 
 ```ts
 import { httpResource } from '@pdxui/core';
 
-function httpResource(url: string | (() => string), options?: HttpResourceOptions<T>): Resource<T>
+function httpResource<T>(url: string | (() => string), options?: HttpResourceOptions<T>): Resource<T>
 ```
 
 Reactive HTTP data resource — fetches data from a URL with auto-refetch on param changes.
@@ -3497,7 +3848,7 @@ or inside one where nothing handed it a range (a block the client renders afresh
 ```ts
 import { inheritedForm } from '@pdxui/core';
 
-function inheritedForm(el: HTMLElement): Form<T>
+function inheritedForm<T extends Record<string, unknown>>(el: HTMLElement): Form<T>
 ```
 
 The form the element `el` sits under, read lazily: what a section's `@form f: Schema from parent;`
@@ -3534,7 +3885,7 @@ Initialize i18n with configuration. Called once (typically from app root).
 ```ts
 import { inject } from '@pdxui/core';
 
-function inject(token: Context<T>, host?: HTMLElement, ...fallback: [F] | []): T | F
+function inject<T, F = never>(token: Context<T>, host?: HTMLElement, ...fallback: [F] | []): T | F
 ```
 
 The value the nearest provider above `host` provides under `token`: a PDX provider, then any
@@ -3714,7 +4065,7 @@ Detect if a locale uses 12-hour clock.
 ```ts
 import { isDataSource } from '@pdxui/core';
 
-function isDataSource(value: unknown): value is DataSource<T & Record<string, unknown>>
+function isDataSource<T = unknown>(value: unknown): value is DataSource<T & Record<string, unknown>>
 ```
 
 Type guard: check if a value is a DataSource instance.
@@ -3908,7 +4259,8 @@ does not become a link that runs it.
 ```ts
 import { linkedSignal } from '@pdxui/core';
 
-function linkedSignal(optionsOrFn: LinkedSignalOptions<S, T> | (() => T)): Signal<T>
+function linkedSignal<S, T>(options: LinkedSignalOptions<S, T>): Signal<T>
+function linkedSignal<T>(computation: () => T): Signal<T>
 ```
 
 Create a writable derived signal.
@@ -3999,7 +4351,7 @@ Arrow keys are handled internally by each component's own focus group.
 ```ts
 import { map } from '@pdxui/core';
 
-function map(fn: (value: In) => Out): SignalOperator<In, Out>
+function map<In, Out>(fn: (value: In) => Out): SignalOperator<In, Out>
 ```
 
 Map operator for pipe(). Transforms each value.
@@ -4009,7 +4361,7 @@ Map operator for pipe(). Transforms each value.
 ```ts
 import { mapOptions } from '@pdxui/core';
 
-function mapOptions(records: T[], labelField = 'label', valueField = 'value'): SelectOption[]
+function mapOptions<T extends Record<string, unknown>>(records: T[], labelField = 'label', valueField = 'value'): SelectOption[]
 ```
 
 Map raw records to {label, value} options via field names (keeps the source row under `_raw`).
@@ -4029,7 +4381,7 @@ Create a comment marker for conditional/list boundaries.
 ```ts
 import { match } from '@pdxui/core';
 
-function match(value: () => T, cases: Record<string, () => Node | DocumentFragment> & { _?: () => Node | DocumentFragment }): DocumentFragment
+function match<T extends string | number>(value: () => T, cases: Record<string, () => Node | DocumentFragment> & { _?: () => Node | DocumentFragment }): DocumentFragment
 ```
 
 Switch/case rendering. Reactively renders the matching case.
@@ -4047,10 +4399,23 @@ Usage:
 ```ts
 import { matchesFilters } from '@pdxui/core';
 
-function matchesFilters(item: T, filters: (FilterDescriptor | CompositeFilter)[]): boolean
+function matchesFilters<T extends Record<string, unknown>>(item: T, filters: (FilterDescriptor | CompositeFilter)[]): boolean
 ```
 
 Match an array of filters (all must pass = implicit AND).
+
+### `matchesPrimaryShortcut`
+
+```ts
+import { matchesPrimaryShortcut } from '@pdxui/core';
+
+function matchesPrimaryShortcut(event: KeyboardEvent, key: string, insideEditor = false): boolean
+```
+
+Match Ctrl or Cmd and a key on a bubbling keydown, without taking ownership.
+Check availability first, then preventDefault to claim the shortcut for the
+nearest scope. Set insideEditor only for a shortcut owned by the active
+editor or dialog, such as closing the palette from its own search field.
 
 ### `max`
 
@@ -4100,7 +4465,7 @@ Measure the relative position between two elements.
 ```ts
 import { merged } from '@pdxui/core';
 
-function merged(...sources: T): ReadonlySignal<{ [K in keyof T]: ReturnType<T[K]> }>
+function merged<T extends readonly (() => unknown)[]>(...sources: T): ReadonlySignal<{ [K in keyof T]: ReturnType<T[K]> }>
 ```
 
 Combine multiple signal sources into one — re-emits whenever ANY source changes.
@@ -4140,10 +4505,21 @@ that is not a string at all.
 ```ts
 import { model } from '@pdxui/core';
 
-function model(defaultValue?: T | (() => T), options?: ModelOptions): ModelSpec<T>
+function model<T>(defaultValue: T | (() => T) | undefined, options: ModelOptions & { form: true }): FormModelSpec<T>
+function model<T>(defaultValue?: T | (() => T), options?: ModelOptions): ModelSpec<T>
 ```
 
 Declare a model: `model<string>('')`, `model<Item[]>(() => [])`, `model<string>('', { form: true })`.
+
+### `motion`
+
+```ts
+import { motion } from '@pdxui/core';
+
+const motion: Attachment<Motion | false | null | undefined>
+```
+
+Attach to any element with attach:motion. A new value or unmount interrupts playback.
 
 ### `mount`
 
@@ -4180,7 +4556,7 @@ subtree back in the document before it returns.
 ```ts
 import { mutation } from '@pdxui/core';
 
-function mutation(options: MutationOptions<TData, TInput>): Mutation<TData, TInput>
+function mutation<TData, TInput = void>(options: MutationOptions<TData, TInput>): Mutation<TData, TInput>
 ```
 
 A write as reactive state: `execute(input)` plus the `pending`, `data` and `error` a form needs to
@@ -4207,6 +4583,16 @@ Follow `href` with the router, when one has named itself; `false` when none has,
 its link do the browser's work. A component that draws links (`<pdx-app-shell>`) calls it on a
 click: where the Navigation API does not hand the click to the router, the link would reload the page.
 
+### `nextSort`
+
+```ts
+import { nextSort } from '@pdxui/core';
+
+function nextSort(current: readonly SortDescriptor[], field: string, dir?: SortDescriptor['dir'], append = false): SortDescriptor[]
+```
+
+Data Grid's sort cycle. Append keeps the other criteria in priority order.
+
 ### `numberFormatOptions`
 
 ```ts
@@ -4217,6 +4603,19 @@ function numberFormatOptions(name: string): Intl.NumberFormatOptions | undefined
 
 The options of the number format named `name`, or undefined — said once in development
 (PDX_UNKNOWN_FORMAT) — when no number format has that name.
+
+### `numberInputFormat`
+
+```ts
+import { numberInputFormat } from '@pdxui/core';
+
+function numberInputFormat(language = locale(), options?: Intl.NumberFormatOptions): NumberInputFormat
+```
+
+Read and write decimal, currency or percent input in a particular locale.
+Accepts plain numbers or the configured display affixes. The parser accepts
+ASCII digits as well as native digits, but never guesses a separator from
+another locale. Compact and exponential notations are for display only.
 
 ### `offerPart`
 
@@ -4245,7 +4644,7 @@ Error thrown when the device is offline and the request cannot be queued.
 ```ts
 import { offlineMiddleware } from '@pdxui/core';
 
-function offlineMiddleware(options: OfflineMiddlewareOptions = {}): HttpMiddleware
+function offlineMiddleware(options: OfflineMiddlewareOptions = {}): OfflineMiddleware
 ```
 
 Queues mutations made while offline and replays them, in order, on reconnect.
@@ -4258,7 +4657,8 @@ one.
 The queue is capped (50 by default) and drops the OLDEST when full — bounded memory beats a
 complete history, and a request from an hour ago is the one most likely to conflict. Requests are
 deep-cloned on the way in, so a caller mutating its own object afterwards cannot change what gets
-replayed. `persist: true` survives a reload via IndexedDB.
+replayed. Use structured-cloneable bodies. Unsupported bodies reject at enqueue time,
+before the request can appear in pending(). `persist: true` survives a reload via IndexedDB.
 
 Replayed requests carry their ORIGINAL headers, including a bearer token that may have expired by
 the time they are sent. `onReplay` is where you find out.
@@ -4351,7 +4751,7 @@ function onGlobalError(handler: GlobalErrorHandler): () => void
 ```
 
 Register a global error handler. Called for any error not caught by
-a local @try/@catch or <pdx-error-boundary>.
+a local @try/@catch or `<pdx-error-boundary>`.
 
 Return `true` from the handler to suppress the default console.error.
 Multiple handlers are called in registration order; if any returns true,
@@ -4555,7 +4955,7 @@ Global overlay stack — manages z-index, Escape dismiss, body scroll lock.
 ```ts
 import { pages } from '@pdxui/core';
 
-function pages(activePage: () => K, pageMap: Record<K, () => Node | DocumentFragment>): DocumentFragment
+function pages<K extends string>(activePage: () => K, pageMap: Record<K, () => Node | DocumentFragment>): DocumentFragment
 ```
 
 Render one page at a time, caching previous pages (keep-alive).
@@ -4570,7 +4970,7 @@ Pages are created lazily on first visit and hidden (not destroyed) when inactive
 ```ts
 import { pairwise } from '@pdxui/core';
 
-function pairwise(source: () => T): DisposableSignal<[T, T]>
+function pairwise<T>(source: () => T): DisposableSignal<[T, T]>
 ```
 
 Emit pairs of [previous, current] values.
@@ -4581,6 +4981,28 @@ Usage:
     const [prev, curr] = pair();
     console.log(`Delta: ${curr - prev}`);
   });
+
+### `parallax`
+
+```ts
+import { parallax } from '@pdxui/core';
+
+const parallax: Attachment<number | ParallaxOptions | false | null | undefined>
+```
+
+Attach to each decorative child. A false or null binding disables its motion.
+
+### `pareto`
+
+```ts
+import { pareto } from '@pdxui/core';
+
+function pareto<T, K extends string | number>(rows: Iterable<T>, category: (row: T) => K, weight?: (row: T) => number): ParetoRow<K>[]
+```
+
+Rank categories by total weight, breaking ties in first-seen order.
+Omit weight to count records. Plot value as bars and cumulative as a
+line on a second axis. Negative or nonfinite weights have no defined share.
 
 ### `parseISO`
 
@@ -4632,7 +5054,12 @@ Base class for PDX UI Web Components.
 ```ts
 import { pipe } from '@pdxui/core';
 
-function pipe(source: () => unknown, ...operators: SignalOperator<unknown, unknown>[]): DisposableSignal<unknown>
+function pipe<A>(source: () => A): ReadonlySignal<A>
+function pipe<A, B>(source: () => A, op1: SignalOperator<A, B>): DisposableSignal<B>
+function pipe<A, B, C>(source: () => A, op1: SignalOperator<A, B>, op2: SignalOperator<B, C>): DisposableSignal<C>
+function pipe<A, B, C, D>(source: () => A, op1: SignalOperator<A, B>, op2: SignalOperator<B, C>, op3: SignalOperator<C, D>): DisposableSignal<D>
+function pipe<A, B, C, D, E>(source: () => A, op1: SignalOperator<A, B>, op2: SignalOperator<B, C>, op3: SignalOperator<C, D>, op4: SignalOperator<D, E>): DisposableSignal<E>
+function pipe<A, B, C, D, E, F>(source: () => A, op1: SignalOperator<A, B>, op2: SignalOperator<B, C>, op3: SignalOperator<C, D>, op4: SignalOperator<D, E>, op5: SignalOperator<E, F>): DisposableSignal<F>
 ```
 
 Compose signal operators into a pipeline.
@@ -4644,6 +5071,45 @@ Usage:
     map(q => q.trim().toLowerCase()),
     filter(q => q.length > 2)
   );
+
+### `pivotMatrix`
+
+```ts
+import { pivotMatrix } from '@pdxui/core';
+
+function pivotMatrix<T>(input: readonly T[] | DataSource<T>, layout: PivotLayout<T>, having: (FilterDescriptor | CompositeFilter)[] = []): PivotMatrix<T>
+```
+
+Summarize the current DataSource view or a local array, without issuing a read.
+Use in a derived expression to follow edits, filters and page changes. Only
+occupied intersections and their margins are stored. Averages are weighted
+by observations at every level. The source remains owned by the caller.
+Optional having conditions use the measure column's sortKey as field.
+They select leaf row groups and recalculate all their ancestors and margins.
+
+### `pivotTable`
+
+```ts
+import { pivotTable } from '@pdxui/core';
+
+function pivotTable<T, R extends Key, C extends Key>(input: Iterable<T>, options: PivotOptions<T, R, C>): PivotResult<T, R, C>
+```
+
+Group a complete local dataset by two dimensions for a grid or CSV.
+Count records by default, or sum a measure. Margins use the original
+observations so averages are weighted correctly. Missing cells stay absent.
+
+### `pivotView`
+
+```ts
+import { pivotView } from '@pdxui/core';
+
+function pivotView<T>(matrix: PivotMatrix<T>, options: PivotViewOptions = {}): PivotView
+```
+
+Project a pivot onto Data Grid, CSV or a paged endpoint. Keep this view
+across scrolls and call slice for each viewport. Collapsing either axis
+reuses the same matrix. Keys for drill-down survive slicing and JSON.
 
 ### `placePart`
 
@@ -4700,7 +5166,7 @@ reason to use this rather than `document.body.appendChild`.
 ```ts
 import { previous } from '@pdxui/core';
 
-function previous(source: () => T): DisposableSignal<T | undefined>
+function previous<T>(source: () => T): DisposableSignal<T | undefined>
 ```
 
 Track the previous value of a signal.
@@ -4714,7 +5180,7 @@ Usage:
 ```ts
 import { processInSlices } from '@pdxui/core';
 
-function processInSlices(items: ArrayLike<T>, work: (item: T, index: number) => void, options: SliceOptions = {}): Promise<void>
+function processInSlices<T>(items: ArrayLike<T>, work: (item: T, index: number) => void, options: SliceOptions = {}): Promise<void>
 ```
 
 Call `work(item, index)` for every item, in order, yielding to input after each slice of about
@@ -4748,7 +5214,8 @@ Declare a prop: `prop<T>(default, { type?, iconName? })`, `prop.required<T>({ ty
 ```ts
 import { provide } from '@pdxui/core';
 
-function provide(token: Context<T>, value: T, host?: HTMLElement): void | (() => void)
+function provide<T>(token: Context<T>, value: T, host: HTMLElement): () => void
+function provide<T>(token: Context<T>, value: T, host?: HTMLElement): void
 ```
 
 Provide a value under `token` on an element (DOM-scoped): descendants inject it. Without an
@@ -4758,8 +5225,8 @@ that withdraws the value so descendants can resolve an outer provider again.
 It answers the Web Components context protocol's `context-request`, from any library: the
 request's `context` is compared with the token by identity. A request with `subscribe: true` is
 answered with the current value of a provided signal, and again on each change until it calls
-the `unsubscribe` it was given, or the host component is destroyed; a plain value is answered
-once, which the protocol allows. A request without `subscribe` gets the value as provided. A
+the `unsubscribe` it was given, the provider is withdrawn or replaced, or its host is destroyed. A plain value is answered
+once. A request without `subscribe` gets the value as provided. A
 provided signal is writable by whoever injects it.
 
 ### `provideFieldGroupPath`
@@ -4778,7 +5245,7 @@ Children use useFieldGroupPath() to build their full dotted path.
 ```ts
 import { provideForm } from '@pdxui/core';
 
-function provideForm(form: Form<T>, element?: HTMLElement): void
+function provideForm<T extends Record<string, unknown>>(form: Form<T>, element?: HTMLElement): void
 ```
 
 Provide a Form instance on a host element.
@@ -4840,7 +5307,7 @@ false when the same key is already queued or running.
 ```ts
 import { readAllPages } from '@pdxui/core';
 
-function readAllPages(readPage: (request: DataRequest) => Promise<DataResponse<T>>, request: DataRequest, pageSize: number = ALL_PAGE_SIZE): Promise<DataResponse<T>>
+function readAllPages<T>(readPage: (request: DataRequest) => Promise<DataResponse<T>>, request: DataRequest, pageSize: number = ALL_PAGE_SIZE): Promise<DataResponse<T>>
 ```
 
 Every row `request` selects, read from `readPage` one page at a time: the way a transport answers
@@ -4854,6 +5321,18 @@ at a page shorter than the size. The request `readPage` gets carries no `all`.
 ```ts
 read: (request) => request.all ? readAllPages(readOnePage, request) : readOnePage(request)
 ```
+
+### `readByteRange`
+
+```ts
+import { readByteRange } from '@pdxui/core';
+
+function readByteRange(url: string, range: TransferRange, etag: string): Promise<Blob>
+```
+
+Read one HTTP range of a known file. The endpoint must expose a strong
+ETag, Content-Range and identity bytes. Restart with fresh metadata on
+version change. Never append a full 200 response to a partial file.
 
 ### `recordDevtoolsNavigation`
 
@@ -4881,7 +5360,7 @@ Returns a map of element → bounding rect.
 ```ts
 import { ref } from '@pdxui/core';
 
-function ref(): Signal<T | null>
+function ref<T = HTMLElement>(): Signal<T | null>
 ```
 
 A signal for a DOM element, starting as `null`.
@@ -4889,6 +5368,18 @@ A signal for a DOM element, starting as `null`.
 The target of `:ref="el"` in a template: the element is assigned when it mounts, so reading it
 before that gives `null` rather than a stale node. Use it instead of `document.getElementById` —
 PDX renders into the light DOM, so ids are neither unique nor available when `onMount` runs.
+
+### `refreshAuthSession`
+
+```ts
+import { refreshAuthSession } from '@pdxui/core';
+
+function refreshAuthSession(store: AuthStore<unknown>, exchange: (refresh: string) => Promise<AuthTokens | null>): Promise<boolean>
+```
+
+Share one token exchange per store across concurrent requests. Return null from
+exchange for a definitive refusal, or throw for a transient failure. An omitted
+refresh token is retained. A replaced or cleared session ignores a late reply.
 
 ### `registerComponentStrings`
 
@@ -4901,13 +5392,14 @@ function registerComponentStrings(component: string, strings: ComponentStrings):
 Register default strings for a component.
 Called by component authors to set English defaults.
 
-@example
+```
 registerComponentStrings('select', {
     placeholder: 'Select...',
     noResults: 'No results found',
     clear: 'Clear selection',
     loading: 'Loading...',
 });
+```
 
 ### `registerContainerQueries`
 
@@ -4929,7 +5421,7 @@ function registerFormControl(tagName: string, config?: FormControlConfig): void
 ```
 
 Register a custom element as a form control.
-Once registered, pdx-form-template can render it via JSON schema. Inside <pdx-form :form> a
+Once registered, pdx-form-template can render it via JSON schema. Inside `<pdx-form :form>` a
 control binds its field through its model (`::value="f.x"`, #128).
 
 ### `registerFormFieldType`
@@ -4955,7 +5447,6 @@ function registerIconSet(name: string, resolver: IconResolver): void
 Register an icon set with a resolver function.
 The first registered set becomes the default.
 
-@example
 ```ts
 // Sync resolver (icons bundled)
 registerIconSet('lucide', (name) => lucideIcons[name]);
@@ -5037,17 +5528,17 @@ Render what `fn` returns — an html`` template, typically — to a string.
 ```ts
 import { renderToStringWithReport } from '@pdxui/core/server';
 
-function renderToStringWithReport(fn: () => unknown, i18n?: ServerI18n): { html: string; skipped: SkippedComponent[]; head: ServerHead }
+function renderToStringWithReport(fn: () => unknown, i18n?: ServerI18n): { html: string; skipped: SkippedComponent[]; head: ServerHead; tags: string[] }
 ```
 
-The same, with the components that rendered as empty hosts and why.
+Render the page and report its head, distinct component tags and any empty hosts with their reasons.
 
 ### `repeat`
 
 ```ts
 import { repeat } from '@pdxui/core';
 
-function repeat(items: (() => T[]), keyFn: (item: T, index: number) => unknown, renderFn: (item: T, index: number) => Node, options?: RepeatOptions): DocumentFragment
+function repeat<T>(items: (() => T[]), keyFn: (item: T, index: number) => unknown, renderFn: (item: T, index: number) => Node, options?: RepeatOptions): DocumentFragment
 ```
 
 Renders a reactive list with keyed reconciliation.
@@ -5063,7 +5554,7 @@ Renders a reactive list with keyed reconciliation.
 ```ts
 import { repeatWithSlot } from '@pdxui/core';
 
-function repeatWithSlot(items: () => T[], keyFn: (item: T, index: number) => unknown, slotFn: SlotFunction | undefined | null, renderFn: ((item: T, index: number) => Node) | null, defaultFn: (item: T, index: number) => Node, scopeMapper?: (item: T, index: number) => Record<string, unknown>, options?: RepeatOptions): DocumentFragment
+function repeatWithSlot<T>(items: () => T[], keyFn: (item: T, index: number) => unknown, slotFn: SlotFunction | undefined | null, renderFn: ((item: T, index: number) => Node) | null, defaultFn: (item: T, index: number) => Node, scopeMapper?: (item: T, index: number) => Record<string, unknown>, options?: RepeatOptions): DocumentFragment
 ```
 
 Renders a reactive keyed list using the best available renderer.
@@ -5149,7 +5640,7 @@ Handles both plain strings and structured ValidationMessage objects.
 ```ts
 import { resource } from '@pdxui/core';
 
-function resource(fetcher: ResourceFetcher<T>, options?: ResourceOptions<T>): Resource<T>
+function resource<T>(fetcher: ResourceFetcher<T>, options?: ResourceOptions<T>): Resource<T>
 ```
 
 An async value as reactive state: `data`, `error`, `state`, `pending` and `stale` you read like
@@ -5175,7 +5666,7 @@ In a `.pdx` file `@fetch users: 'GET /api/users'` compiles to this.
 ```ts
 import { resourceWhen } from '@pdxui/core';
 
-function resourceWhen(res: Resource<T>, handlers: ResourceHandlers<T>): DocumentFragment
+function resourceWhen<T>(res: Resource<T>, handlers: ResourceHandlers<T>): DocumentFragment
 ```
 
 Render one branch per resource state, and swap it when the state changes.
@@ -5194,7 +5685,7 @@ no data. A success is rendered whatever its value — `null`, `0`, `false`, and 
 ```ts
 import { responsive } from '@pdxui/core';
 
-function responsive(map: BreakpointMap<T>, base?: T): ReadonlySignal<T>
+function responsive<T>(map: BreakpointMap<T>, base?: T): ReadonlySignal<T>
 ```
 
 Creates a responsive signal that updates when viewport breakpoints change.
@@ -5255,7 +5746,7 @@ Called by router after navigation, with the same `content` element as {@link sav
 ```ts
 import { restTransport } from '@pdxui/core';
 
-function restTransport(options: RestTransportOptions<T>): IDataTransport<T>
+function restTransport<T extends Record<string, unknown>>(options: RestTransportOptions<T>): IDataTransport<T>
 ```
 
 A {@link createDataSource} backend that talks to a REST API: paging, sorting, filtering and CRUD
@@ -5303,7 +5794,7 @@ On by default in {@link createHttpClient}; pass `retry: false` there to turn it 
 ```ts
 import { retrySignal } from '@pdxui/core';
 
-function retrySignal(fetcher: (signal: AbortSignal) => Promise<T>, options?: RetryOptions): AsyncSignal<T> & { retry: () => void }
+function retrySignal<T>(fetcher: (signal: AbortSignal) => Promise<T>, options?: RetryOptions): AsyncSignal<T> & { retry: () => void }
 ```
 
 Retry a failing async operation with configurable backoff.
@@ -5371,6 +5862,19 @@ function rtlTransformX(value: number): number
 Transform a value for RTL context.
 Useful for: margin-left → margin-right, translateX(10) → translateX(-10).
 
+### `runCommandShortcut`
+
+```ts
+import { runCommandShortcut } from '@pdxui/core';
+
+function runCommandShortcut(event: KeyboardEvent, commands: readonly { primaryKey?: string; disabled?: boolean; action?: () => void }[]): boolean
+```
+
+Run the only enabled command matching Ctrl or Cmd and its `primaryKey`.
+Call from a panel's bubbling keydown with its current commands. The key is
+KeyboardEvent.key, e.g. 'Enter' or 'j'. Display labels never register keys.
+Returns true after claiming the event. An ambiguous key stays unclaimed.
+
 ### `safeHandler`
 
 ```ts
@@ -5388,7 +5892,7 @@ Used by the compiler to wrap @click, @input, etc.
 ```ts
 import { sample } from '@pdxui/core';
 
-function sample(source: () => T, notifier: () => unknown): DisposableSignal<T>
+function sample<T>(source: () => T, notifier: () => unknown): DisposableSignal<T>
 ```
 
 Sample the source signal only when the notifier changes.
@@ -5493,7 +5997,7 @@ outlet): when an ancestor of it scrolls, that container's offset is saved with t
 ```ts
 import { scan } from '@pdxui/core';
 
-function scan(source: () => T, reducer: (acc: R, value: T) => R, initialValue: R): DisposableSignal<R>
+function scan<T, R>(source: () => T, reducer: (acc: R, value: T) => R, initialValue: R): DisposableSignal<R>
 ```
 
 Accumulate values over time (like Array.reduce but reactive).
@@ -5501,6 +6005,19 @@ Accumulate values over time (like Array.reduce but reactive).
 Usage:
   const total = scan(() => clicks(), (acc, v) => acc + v, 0);
   // Every click adds to total
+
+### `scheduleTasks`
+
+```ts
+import { scheduleTasks } from '@pdxui/core';
+
+function scheduleTasks<T extends ScheduleTask>(tasks: readonly T[], workdays: readonly string[]): ScheduledTask<T>[]
+```
+
+Schedule whole workdays in dependency order, returning rows in input order.
+Supply a strictly increasing calendar of available ISO dates, omitting holidays.
+The entire edit fails on an invalid graph or if any task exceeds the calendar.
+The input is left untouched, so the caller can keep the previous valid plan.
 
 ### `screen`
 
@@ -5527,7 +6044,7 @@ Scroll to a target: CSS selector, element, or Y position.
 ```ts
 import { selector } from '@pdxui/core';
 
-function selector(source: () => T): Selector<T>
+function selector<T>(source: () => T): Selector<T>
 ```
 
 A selector over `source`, compared with `Object.is`.
@@ -5554,11 +6071,12 @@ Override strings for a component (e.g. for i18n).
 Merges with existing overrides — only overrides specified keys. An override wins over the
 defaults whenever they are registered, before or after it.
 
-@example
+```
 setComponentStrings('select', {
     placeholder: 'Seleziona...',
     noResults: 'Nessun risultato',
 });
+```
 
 ### `setDefaultCache`
 
@@ -5678,12 +6196,13 @@ function setLocaleStrings(locale: Record<string, ComponentStrings>): void
 
 Bulk set strings for multiple components at once (e.g. loading a locale file).
 
-@example
+```
 setLocaleStrings({
     select: { placeholder: 'Seleziona...', noResults: 'Nessun risultato' },
     datepicker: { today: 'Oggi', clear: 'Cancella' },
     dialog: { close: 'Chiudi' },
 });
+```
 
 ### `setLocationSource`
 
@@ -5757,10 +6276,11 @@ Called by the router on every navigation. An application does not call this.
 ```ts
 import { setScheme } from '@pdxui/core';
 
-function setScheme(scheme: 'light' | 'dark' | 'system'): void
+function setScheme(scheme: 'light' | 'dark' | 'system', options?: { persist?: boolean }): void
 ```
 
-Set the color scheme: 'light', 'dark', or 'system'.
+Set the color scheme: 'light', 'dark', or 'system'. With `{ persist: false }`
+the active scheme changes without writing or removing any saved choice.
 'light' and 'dark' set `pdx-scheme` on <html> and persist the choice to localStorage.
 'system' forgets the stored choice and follows `prefers-color-scheme`, live: the page turns dark
 when the OS does, with the page open, until 'light' or 'dark' is chosen. `getScheme()` and
@@ -5783,13 +6303,14 @@ level 2's registries and trace record in a development build only.
 ```ts
 import { setTheme } from '@pdxui/core';
 
-function setTheme(name: string): void
+function setTheme(name: string, options?: { persist?: boolean }): void
 ```
 
 Set the brand theme (e.g. 'material', 'fluent', 'cupertino').
 Sets `pdx-theme` attribute on <html>, persists to localStorage, and — under baseline-2024 or
 without the pdx() plugin — syncs behavior attributes (input-style, tab-style, card-style)
-from the theme's CSS custom properties.
+from the theme's CSS custom properties. Pass `{ persist: false }` when
+the app owns persistence, for example in a shared preference cookie.
 
 ### `setValidationLocale`
 
@@ -5808,7 +6329,7 @@ Return undefined to fall back to the message's fallback string.
 ```ts
 import { shallowStore } from '@pdxui/core';
 
-function shallowStore(initial: T): T
+function shallowStore<T extends object>(initial: T): T
 ```
 
 Create a SHALLOW reactive proxy — only top-level property changes are tracked.
@@ -5821,6 +6342,27 @@ Usage:
   data.items.push(x);       // NOT reactive — no proxy on nested
   data.meta = { total: 5 }; // reactive
   data.meta.total = 5;      // NOT reactive
+
+### `shareContent`
+
+```ts
+import { shareContent } from '@pdxui/core';
+
+function shareContent(action: ShareAction, content: ShareContent): Promise<ShareResult>
+```
+
+Run directly from a user gesture. Cancellation never writes to the clipboard.
+Permission and clipboard errors reject. A native handoff does not confirm publication.
+
+### `shareHref`
+
+```ts
+import { shareHref } from '@pdxui/core';
+
+function shareHref(channel: ShareLinkChannel, content: ShareContent): string | null
+```
+
+Build a composer link for an ordinary anchor, including in generated HTML. No browser API or network request.
 
 ### `shift`
 
@@ -5868,7 +6410,9 @@ Scans children and creates matching skeleton shapes:
 ```ts
 import { signal } from '@pdxui/core';
 
-function signal(initial: T, options?: SignalOptions<T>): Signal<T> | HistorySignal<T>
+function signal<T>(initial: T): Signal<T>
+function signal<T>(initial: T, options: SignalOptions<T> & { history: true }): HistorySignal<T>
+function signal<T>(initial: T, options: SignalOptions<T>): Signal<T>
 ```
 
 A value that tells its readers when it changes. The unit everything reactive in PDX is built from.
@@ -5906,7 +6450,7 @@ Constrain the floating element's max dimensions to available space.
 ```ts
 import { skip } from '@pdxui/core';
 
-function skip(count: number): SignalOperator<T, T>
+function skip<T>(count: number): SignalOperator<T, T>
 ```
 
 Skip the first N changes after initial value.
@@ -5927,7 +6471,7 @@ what a `<slot>` received, which the server wrote in the slot's place.
 ```ts
 import { skipUntil } from '@pdxui/core';
 
-function skipUntil(source: () => T, gate: () => unknown): DisposableSignal<T>
+function skipUntil<T>(source: () => T, gate: () => unknown): DisposableSignal<T>
 ```
 
 Ignore source emissions until the gate signal becomes truthy.
@@ -5940,7 +6484,7 @@ Usage:
 ```ts
 import { slot } from '@pdxui/core';
 
-function slot(): SlotSpec<F>
+function slot<F = () => Node>(): SlotSpec<F>
 ```
 
 Declare a slot: `slot<(o: Option) => Node>()`.
@@ -5960,7 +6504,7 @@ The projection a component whose template renders a <slot> is defined with.
 ```ts
 import { slotted } from '@pdxui/core';
 
-function slotted(block: T): T
+function slotted<T extends Node>(block: T): T
 ```
 
 A block the compiler writes among a component's children: projected as one unit, into the slot its
@@ -6063,7 +6607,7 @@ for a label that happens to be coloured, like a category or a tier.
 ```ts
 import { store } from '@pdxui/core';
 
-function store(initial: T): T
+function store<T extends object>(initial: T): T
 ```
 
 Create a deep reactive proxy around an object.
@@ -6089,7 +6633,7 @@ Returns a Dispose function to remove listeners.
 ```ts
 import { switchSignal } from '@pdxui/core';
 
-function switchSignal(source: () => S, fetcher: (value: S, signal: AbortSignal) => Promise<T>): AsyncSignal<T>
+function switchSignal<S, T>(source: () => S, fetcher: (value: S, signal: AbortSignal) => Promise<T>): AsyncSignal<T>
 ```
 
 Cancel the previous async operation when the source changes.
@@ -6110,7 +6654,7 @@ Usage:
 ```ts
 import { take } from '@pdxui/core';
 
-function take(count: number): SignalOperator<T, T>
+function take<T>(count: number): SignalOperator<T, T>
 ```
 
 Take only the first N emissions (changes), then freeze. Initial value doesn't count.
@@ -6132,7 +6676,7 @@ Undefined when there is none, and the navigation loads on its own.
 ```ts
 import { takeUntil } from '@pdxui/core';
 
-function takeUntil(source: () => T, stopper: () => unknown): DisposableSignal<T>
+function takeUntil<T>(source: () => T, stopper: () => unknown): DisposableSignal<T>
 ```
 
 Pass source emissions until the stopper becomes truthy, then freeze.
@@ -6145,7 +6689,7 @@ Usage:
 ```ts
 import { tap } from '@pdxui/core';
 
-function tap(fn: (value: T) => void): SignalOperator<T, T>
+function tap<T>(fn: (value: T) => void): SignalOperator<T, T>
 ```
 
 Debug: observe values flowing through the pipe without modifying them.
@@ -6155,7 +6699,7 @@ Debug: observe values flowing through the pipe without modifying them.
 ```ts
 import { templatePipe } from '@pdxui/core';
 
-function pipe(value: T, ...transforms: ((v: any) => any)[]): unknown
+function pipe<T>(value: T, ...transforms: ((v: any) => any)[]): unknown
 ```
 
 Value transformation chain. Applies transforms left-to-right.
@@ -6179,7 +6723,7 @@ Create a text node. SSR returns null-safe stub.
 ```ts
 import { throttle } from '@pdxui/core';
 
-function throttle(ms: number): SignalOperator<T, T>
+function throttle<T>(ms: number): SignalOperator<T, T>
 ```
 
 Throttle operator for pipe().
@@ -6189,7 +6733,7 @@ Throttle operator for pipe().
 ```ts
 import { throttled } from '@pdxui/core';
 
-function throttled(source: () => T, ms: number): ReadonlySignal<T> & { dispose: Dispose }
+function throttled<T>(source: () => T, ms: number): ReadonlySignal<T> & { dispose: Dispose }
 ```
 
 Create a throttled signal — value updates at most every `ms` milliseconds.
@@ -6234,7 +6778,7 @@ default client sets 30s.
 ```ts
 import { toAsync } from '@pdxui/core';
 
-function toAsync(source: () => T): AsyncIterable<T> & { dispose: Dispose }
+function toAsync<T>(source: () => T): AsyncIterable<T> & { dispose: Dispose }
 ```
 
 Convert a signal source into an async iterable.
@@ -6346,7 +6890,7 @@ Convert CalendarDate to ISO string (YYYY-MM-DD).
 ```ts
 import { toPromise } from '@pdxui/core';
 
-function toPromise(source: () => T, predicate?: (value: T) => boolean): Promise<T>
+function toPromise<T>(source: () => T, predicate?: (value: T) => boolean): Promise<T>
 ```
 
 Wait for a signal to match a condition, resolving as a Promise.
@@ -6362,7 +6906,7 @@ Usage:
 ```ts
 import { toTC39Computed } from '@pdxui/core';
 
-function toTC39Computed(comp: ReadonlySignal<T>): TC39Computed<T>
+function toTC39Computed<T>(comp: ReadonlySignal<T>): TC39Computed<T>
 ```
 
 Wrap a Pragmatic computed as a TC39-compatible Computed signal.
@@ -6372,7 +6916,7 @@ Wrap a Pragmatic computed as a TC39-compatible Computed signal.
 ```ts
 import { toTC39State } from '@pdxui/core';
 
-function toTC39State(sig: Signal<T>): TC39State<T>
+function toTC39State<T>(sig: Signal<T>): TC39State<T>
 ```
 
 Wrap a Pragmatic signal as a TC39-compatible State signal.
@@ -6402,7 +6946,7 @@ filter selects.
 ```ts
 import { trackUrgentLoad } from '@pdxui/core';
 
-function trackUrgentLoad(load: Promise<T>): Promise<T>
+function trackUrgentLoad<T>(load: Promise<T>): Promise<T>
 ```
 
 A load the visitor is waiting for: while it is in flight, no queued prefetch starts. It is never
@@ -6425,7 +6969,7 @@ gives focus back to where it was.
 ```ts
 import { tryUseForm } from '@pdxui/core';
 
-function tryUseForm(from?: HTMLElement): Form<T> | undefined
+function tryUseForm<T extends Record<string, unknown>>(from?: HTMLElement): Form<T> | undefined
 ```
 
 Try to inject the nearest Form. Returns undefined if none found.
@@ -6462,7 +7006,7 @@ Usage:
 ```ts
 import { tweenMulti } from '@pdxui/core';
 
-function tweenMulti(targets: Record<K, () => number>, config?: TweenConfig): TweenMultiSignal<K>
+function tweenMulti<K extends string>(targets: Record<K, () => number>, config?: TweenConfig): TweenMultiSignal<K>
 ```
 
 Animate multiple numeric values simultaneously.
@@ -6501,7 +7045,7 @@ Numeric path segments create arrays: `{ 'items.0.qty': 2 }` → `{ items: [{ qty
 ```ts
 import { untracked } from '@pdxui/core';
 
-function untracked(fn: () => T): T
+function untracked<T>(fn: () => T): T
 ```
 
 Read signals without tracking dependencies.
@@ -6564,7 +7108,7 @@ function useAdaptive(options?: AdaptiveOptions): AdaptiveReturn
 
 Determine adaptive mode based on viewport or container width.
 
-@example
+```
 const adaptive = useAdaptive({ breakpoint: 640 });
 
 // In template:
@@ -6573,6 +7117,7 @@ const adaptive = useAdaptive({ breakpoint: 640 });
 } @else {
   <pdx-popover>...</pdx-popover>
 }
+```
 
 ### `useAdoption`
 
@@ -6631,7 +7176,7 @@ Breakpoint thresholds are configurable.
 ```ts
 import { useDataGrid } from '@pdxui/core';
 
-function useDataGrid(options: DataGridOptions<T>): DataGrid<T>
+function useDataGrid<T extends Record<string, unknown>>(options: DataGridOptions<T>): DataGrid<T>
 ```
 
 Everything a data grid needs that is not markup: column state (width, order, visibility), sorting,
@@ -6660,7 +7205,8 @@ the same four lines to paint it, and a board whose cards do not move under the p
 
 Uses PointerEvent for unified touch/mouse/pen support.
 Features: axis constraint, bounds, ghost, auto-scroll, velocity,
-keyboard a11y (Alt+Arrow), long-press activation for touch.
+keyboard dragging (Space to lift, arrows to move, Enter or Space to drop, Escape to cancel),
+and long-press activation for touch.
 
 ### `useDropZone`
 
@@ -6707,7 +7253,7 @@ read it where it is used.
 ```ts
 import { useForm } from '@pdxui/core';
 
-function useForm(): Form<T>
+function useForm<T extends Record<string, unknown>>(): Form<T>
 ```
 
 Inject the nearest Form from an ancestor.
@@ -6854,7 +7400,7 @@ an effort rather than an accident. Only fires when the container is already scro
 ```ts
 import { useQuery } from '@pdxui/core';
 
-function useQuery(queryFn: ResourceFetcher<T>, options?: UseQueryOptions<T>): QueryResult<T>
+function useQuery<T>(queryFn: ResourceFetcher<T>, options?: UseQueryOptions<T>): QueryResult<T>
 ```
 
 Declarative data fetching with caching, retry, and auto-refetch.
@@ -6978,7 +7524,7 @@ that stay fixed relative to the visible area (not the scroll content).
 ```ts
 import { useSortable } from '@pdxui/core';
 
-function useSortable(el: () => HTMLElement | null, options: SortableOptions<T>): SortableReturn
+function useSortable<T = unknown>(el: () => HTMLElement | null, options: SortableOptions<T>): SortableReturn
 ```
 
 Drag-to-reorder within a list: pointer handling, the drop indicator, and the reordered result.
@@ -6995,7 +7541,7 @@ receiver `onReceive`.
 ```ts
 import { useStorage } from '@pdxui/core';
 
-function useStorage(key: string, defaultValue: T, storage: 'local' | 'session' = 'local'): Signal<T>
+function useStorage<T>(key: string, defaultValue: T, storage: 'local' | 'session' = 'local'): Signal<T>
 ```
 
 Reactive localStorage signal with automatic persistence and cross-tab sync.
@@ -7018,6 +7564,17 @@ Reactively set document.title. Updates whenever signal dependencies change.
 Usage:
   useTitle(() => `${count()} items — My App`);
 
+### `validateFormGroup`
+
+```ts
+import { validateFormGroup } from '@pdxui/core';
+
+function validateFormGroup(form: AnyRecordForm, names: readonly string[]): Promise<boolean>
+```
+
+Touch and validate the current fields under the given paths without simulating blur.
+A group includes its dotted descendants, including rows added since the previous check.
+
 ### `validateIcu`
 
 ```ts
@@ -7038,7 +7595,7 @@ Validate an ICU message. Catches the common authoring mistakes:
 ```ts
 import { validateSchema } from '@pdxui/core';
 
-function validateSchema(schema: StandardSchema<T>, values: unknown): Record<string, string>
+function validateSchema<T>(schema: StandardSchema<T>, values: unknown): Record<string, string>
 ```
 
 Run a Standard Schema and return field-keyed errors.
@@ -7095,7 +7652,8 @@ Polls every 50ms, throws after timeout (default 3000ms).
 ```ts
 import { watch } from '@pdxui/core';
 
-function watch(source: WatchSource<unknown> | WatchSource<unknown>[], callback: (newValue: unknown, oldValue: unknown) => void, options?: WatchOptions): Dispose
+function watch<T>(source: WatchSource<T>, callback: (newValue: T, oldValue: T) => void, options?: WatchOptions): Dispose
+function watch<T extends readonly unknown[]>(sources: { [K in keyof T]: WatchSource<T[K]> }, callback: (newValues: T, oldValues: T) => void, options?: WatchOptions): Dispose
 ```
 
 Watch a single reactive source and call back on changes.
@@ -7158,6 +7716,27 @@ component's context once its props are signals; `model` the model declared `{ fo
 names the component declares, of which `value` (a boolean model's checked value), `maxlength`, `required`,
 `error` and `disabled` are read when present. Lives here, not in `component()`, so an app with no
 form model carries none of it (#135).
+
+### `withSearchFilter`
+
+```ts
+import { withSearchFilter } from '@pdxui/core';
+
+function withSearchFilter(filters: (FilterDescriptor | CompositeFilter)[], term: string, fields: readonly string[]): (FilterDescriptor | CompositeFilter)[]
+```
+
+Add the same quick search as DataSource.setSearch, leaving the user's filters intact.
+
+### `writeClipboard`
+
+```ts
+import { writeClipboard } from '@pdxui/core';
+
+function writeClipboard(text: string, html?: string): Promise<void>
+```
+
+Write plain text and, where supported, an HTML representation in one clipboard item.
+Rejects if access is unavailable or denied. Use useClipboard for reactive feedback.
 
 ## @pdxui/router
 
@@ -7334,7 +7913,7 @@ A rejection that is not an Error is wrapped in one, so the reason is always an E
 ```ts
 import { loaderSource } from '@pdxui/router';
 
-function loaderSource(routePath: string | readonly string[]): LoaderSource<T>
+function loaderSource<T = unknown>(routePath: string | readonly string[]): LoaderSource<T>
 ```
 
 The loader of the route `routePath` (its pattern) as a source: the router's per-level state, read.
@@ -7561,20 +8140,20 @@ The patterns of the registered routes, in the order they were declared.
 ```ts
 import { setQuery } from '@pdxui/router';
 
-function setQuery(params: Record<string, string>): void
+function setQuery(params: Record<string, string>, mode: 'replace' | 'push' = 'replace'): void
 ```
 
-Set the entire query string reactively. Updates URL + signal.
+Replace all query keys. Use push for a committed search the user can return to with Back.
 
 ### `setQueryParam`
 
 ```ts
 import { setQueryParam } from '@pdxui/router';
 
-function setQueryParam(key: string, value: string | null): void
+function setQueryParam(key: string, value: string | null, mode: 'replace' | 'push' = 'replace'): void
 ```
 
-Set or remove a single query param. Pass null to remove.
+Set or remove a single query param. Pass null to remove. Choose push to add a history entry.
 
 ### `SSG_DATA_ID`
 

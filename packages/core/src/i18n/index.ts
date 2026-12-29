@@ -12,6 +12,10 @@ export type { PdxMessages, PdxMessageKey } from './translate';
 export { validateIcu } from './validate-icu';
 
 // Formatting
+export { numberInputFormat, type NumberInputFormat } from './number-input';
+export { dateInputFormat, type DateInputFormat } from './date-input';
+export { createFormatter } from './formatter';
+export type { LocaleFormatter } from './formatter';
 export { $n, $d, $r, clearFormatCache } from './format';
 export { defineFormats, numberFormatOptions, dateFormatOptions } from './named-formats';
 export type { NamedFormats } from './named-formats';

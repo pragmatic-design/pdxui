@@ -2,16 +2,27 @@
 
 Highlight the section you’re viewing.
 
-**No `target`, unlike `pdx-affix`.** `pdx-scroll-spy` watches the sections with an
-`IntersectionObserver` whose root is the viewport (`offset` trims its top edge), so it does not read
-which element scrolls; a `target` attribute on it does nothing.
+**Keep each reader together.** Put the navigation and its sections inside one
+`pdx-scroll-spy`. The component discovers sections added under its host after
+mount. For a separate navigation or article, provide a unique selector for
+the external elements. Avoid matching sections owned by another reader.
 
 ```html
-<pdx-scroll-spy link-selector="[data-spy-link]">…</pdx-scroll-spy>
+<pdx-scroll-spy :offset="0">
+  <nav aria-label="Recipe"><a data-spy-link href="#serve">Serve</a></nav>
+  <article id="serve" data-section="serve">Serve while warm.</article>
+</pdx-scroll-spy>
 ```
 
-A link's `href="#id"` works as the target selector as well as `data-spy-target`, which the prop
-table does not say: `updateLinks()` reads `href` first and falls back to `data-spy-target`.
+Use a fragment matching the section id. A link without an address can use
+`data-spy-target` instead. Read the active key from
+`@section-change` via `$event.detail.value`. The active link gains
+`aria-current="page"`.
+
+The nearest shared vertical scroll container is the observation root.
+Without one, the viewport is used. Set `offset` to the height covered by
+a sticky heading, or zero for an uncovered reader. There is no `target`
+prop. Link clicks respect reduced motion.
 
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
@@ -39,7 +50,7 @@ are checked against the manifest above._
 
 ```html
 <div class="spy-layout">
-  <pdx-scroll-spy>
+  <pdx-scroll-spy :offset="0">
     <nav class="spy-nav">
       <a href="#spy-intro" data-spy-link data-spy-target="spy-intro" class="spy-link">Introduction</a>
       <a href="#spy-install" data-spy-link data-spy-target="spy-install" class="spy-link">Installation</a>
@@ -47,7 +58,7 @@ are checked against the manifest above._
       <a href="#spy-api" data-spy-link data-spy-target="spy-api" class="spy-link">API Reference</a>
       <a href="#spy-faq" data-spy-link data-spy-target="spy-faq" class="spy-link">FAQ</a>
     </nav>
-    <div class="spy-content">
+    <div class="spy-content" role="region" aria-label="Documentation" tabindex="0">
       <div data-section="spy-intro" id="spy-intro" class="spy-section">
         <h3>Introduction</h3>
         <p>ScrollSpy observes which section is currently in the viewport and highlights the corresponding navigation link. This is useful for long documentation pages, landing pages, and single-page navigation.</p>
@@ -76,5 +87,38 @@ are checked against the manifest above._
     </div>
   </pdx-scroll-spy>
 </div>
+```
+
+**Follow a recipe** — Jump to a step or scroll with the keyboard. Add a serving note after the recipe is mounted. The two readers on this page keep independent navigation.
+
+```html
+<div class="demo-row">
+  <pdx-switch label="Add serving note" ::checked="serving" />
+  <output aria-live="polite">{{ active || 'Choose a step' }}</output>
+</div>
+<pdx-scroll-spy :offset="0" @section-change="event => active = event.detail.value">
+  <nav aria-label="Recipe steps">
+    @for (step as item; track item.id) {
+      <a data-spy-link :href="'#' + item.id">{{ item.title }}</a>
+    }
+  </nav>
+  <div class="directions" tabindex="0" role="region" aria-label="Recipe directions">
+    @for (step as item; track item.id) {
+      <article :id="item.id" :data-section="item.id"><h3>{{ item.title }}</h3><p>{{ item.text }}</p></article>
+    }
+  </div>
+</pdx-scroll-spy>
+```
+
+```js
+const steps = [
+  { id: 'prepare', title: 'Prep', text: 'Slice two ripe tomatoes. Tear fresh basil leaves and cut a small loaf into thick slices.' },
+  { id: 'toast', title: 'Toast', text: 'Toast both sides of the bread. Rub each slice with the cut side of a garlic clove.' },
+  { id: 'finish', title: 'Finish', text: 'Top the bread with tomatoes, basil, a pinch of salt and extra virgin olive oil.' },
+  { id: 'serve', title: 'Serve', text: 'Serve while the toast is warm and crisp. Add the tomatoes at the table for a large group.' },
+];
+let serving = $signal(false);
+let active = $signal('');
+const step = $derived(serving ? steps : steps.slice(0, 3));
 ```
 

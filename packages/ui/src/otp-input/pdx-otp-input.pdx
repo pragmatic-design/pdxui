@@ -14,6 +14,8 @@
  * @cssstate invalid - `error` is set; each cell is aria-invalid.
  * @cssstate disabled - `disabled` is set; each cell is disabled.
  *
+ * @cssprop --pdx-otp-radius - Cell radius. Use 50% for circles or 0 for square cells.
+ *
  * @alphaevent pdx-input
  * @alphadetail value $event.currentTarget.value
  */
@@ -88,21 +90,32 @@ function emitValue() {
   }
 }
 
-function handleInput(idx: number, e: Event) {
-  const cellEl = e.target as HTMLInputElement;
-  const char = cellEl.value.slice(-1);
-  if (numeric && char && !/^\d$/.test(char)) {
-    cellEl.value = cells[idx] || '';
+// Autofill can deliver the whole code in a single input event, without a paste.
+function distribute(start: number, text: string) {
+  const chars = numeric ? text.replace(/\D/g, '') : text;
+  if (!chars) {
+    inputs[start].value = cells[start];
     return;
   }
-  cells[idx] = char;
-  cellEl.value = char;
+  const end = Math.min(start + chars.length, cells.length);
+  for (let i = start; i < end; i++) inputs[i].value = cells[i] = chars[i - start];
   emitValue();
-  // Auto-advance
-  if (char && idx < inputs.length - 1) {
-    inputs[idx + 1].focus();
-    inputs[idx + 1].select();
+  inputs[end - 1].focus();
+}
+
+function handleInput(idx: number, e: Event) {
+  const text = inputs[idx].value;
+  // A single key at the end of an occupied cell replaces that digit.
+  const data = (e as InputEvent).data;
+  if (text.length > 1 && data?.length !== 1) return distribute(idx, text);
+  const char = data?.length === 1 ? data : text;
+  if (numeric && char && !/^\d$/.test(char)) {
+    inputs[idx].value = cells[idx];
+    return;
   }
+  inputs[idx].value = cells[idx] = char;
+  emitValue();
+  if (char && idx + 1 < inputs.length) inputs[idx + 1].focus();
 }
 
 function handleKeydown(idx: number, e: KeyboardEvent) {
@@ -119,29 +132,18 @@ function handleKeydown(idx: number, e: KeyboardEvent) {
       inputs[idx - 1].focus();
       emitValue();
     }
-  } else if (e.key === 'ArrowLeft' && idx > 0) {
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
     e.preventDefault();
-    inputs[idx - 1].focus();
-  } else if (e.key === 'ArrowRight' && idx < inputs.length - 1) {
-    e.preventDefault();
-    inputs[idx + 1].focus();
+    const forward = (e.key === 'ArrowLeft') === host.matches(':dir(rtl)');
+    inputs[idx + (forward ? 1 : -1)]?.focus();
   }
 }
 
 function handlePaste(e: ClipboardEvent) {
   e.preventDefault();
   const paste = (e.clipboardData?.getData('text') || '').trim();
-  const chars = numeric ? paste.replace(/\D/g, '') : paste;
-  const startIdx = inputs.indexOf(e.target as HTMLInputElement);
-  if (startIdx < 0) return;
-
-  for (let i = 0; i < chars.length && startIdx + i < cells.length; i++) {
-    cells[startIdx + i] = chars[i];
-    inputs[startIdx + i].value = chars[i];
-  }
-  emitValue();
-  const lastIdx = Math.min(startIdx + chars.length, inputs.length) - 1;
-  if (inputs[lastIdx]) inputs[lastIdx].focus();
+  const start = inputs.indexOf(e.target as HTMLInputElement);
+  if (start >= 0) distribute(start, paste);
 }
 
 function handleFocus(e: FocusEvent) {
@@ -197,7 +199,7 @@ $effect(() => {
       cellEl.setAttribute('data-part', 'cell');
       cellEl.type = isMask ? 'password' : 'text';
       cellEl.inputMode = isNumeric ? 'numeric' : 'text';
-      cellEl.maxLength = 2; // Allow typing to trigger input event
+      cellEl.maxLength = Math.max(2, len); // Native autofill respects maxlength.
       cellEl.setAttribute('autocomplete', fill);
       // "Digit 1 of 6": the position and the length.
       uiAttr(cellEl, 'aria-label', () => format(uiString('otp-input', 'digit'), { n: i + 1, total: len })); // an accessible name per cell (axe label)

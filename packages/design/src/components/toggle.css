@@ -125,6 +125,7 @@
 .pdx-toggle-group {
     display: inline-flex;
     gap: 0;
+    isolation: isolate;
 }
 
 /* CE wrapper transparent to flex layout */
@@ -137,21 +138,26 @@
     border-radius: 0;
 }
 
-/* First button gets left radius */
-.pdx-toggle-group > pdx-toggle:first-child .pdx-toggle-btn {
-    border-top-left-radius: var(--pdx-control-radius, var(--pdx-button-radius, var(--pdx-radius-md)));
-    border-bottom-left-radius: var(--pdx-control-radius, var(--pdx-button-radius, var(--pdx-radius-md)));
+/* The selected toggle owns both of its shared borders, even beside a later sibling. */
+.pdx-toggle-group .pdx-toggle-btn:is([aria-pressed="true"], [aria-checked="true"]) {
+    z-index: 1;
 }
 
-/* Last button gets right radius */
+/* First button gets the leading corners. */
+.pdx-toggle-group > pdx-toggle:first-child .pdx-toggle-btn {
+    border-start-start-radius: var(--pdx-control-radius, var(--pdx-button-radius, var(--pdx-radius-md)));
+    border-end-start-radius: var(--pdx-control-radius, var(--pdx-button-radius, var(--pdx-radius-md)));
+}
+
+/* Last button gets the trailing corners. */
 .pdx-toggle-group > pdx-toggle:last-child .pdx-toggle-btn {
-    border-top-right-radius: var(--pdx-control-radius, var(--pdx-button-radius, var(--pdx-radius-md)));
-    border-bottom-right-radius: var(--pdx-control-radius, var(--pdx-button-radius, var(--pdx-radius-md)));
+    border-start-end-radius: var(--pdx-control-radius, var(--pdx-button-radius, var(--pdx-radius-md)));
+    border-end-end-radius: var(--pdx-control-radius, var(--pdx-button-radius, var(--pdx-radius-md)));
 }
 
 /* Collapse adjacent borders — skip first */
 .pdx-toggle-group > pdx-toggle:not(:first-child) .pdx-toggle-btn {
-    margin-left: calc(-1 * var(--pdx-border-width));
+    margin-inline-start: calc(-1 * var(--pdx-border-width));
 }
 
 /* Inside a joined toggle, clear of its border, as a segmented control's: outside, the ring lies on
@@ -176,26 +182,26 @@
     }
 
     :where(pdx-toggle-group[orientation="vertical"]).pdx-toggle-group > pdx-toggle:first-child .pdx-toggle-btn {
-        border-top-left-radius: var(--pdx-control-radius, var(--pdx-button-radius, var(--pdx-radius-md)));
-        border-top-right-radius: var(--pdx-control-radius, var(--pdx-button-radius, var(--pdx-radius-md)));
+        border-start-start-radius: var(--pdx-control-radius, var(--pdx-button-radius, var(--pdx-radius-md)));
+        border-start-end-radius: var(--pdx-control-radius, var(--pdx-button-radius, var(--pdx-radius-md)));
     }
 
     :where(pdx-toggle-group[orientation="vertical"]).pdx-toggle-group > pdx-toggle:last-child .pdx-toggle-btn {
-        border-bottom-left-radius: var(--pdx-control-radius, var(--pdx-button-radius, var(--pdx-radius-md)));
-        border-bottom-right-radius: var(--pdx-control-radius, var(--pdx-button-radius, var(--pdx-radius-md)));
+        border-end-start-radius: var(--pdx-control-radius, var(--pdx-button-radius, var(--pdx-radius-md)));
+        border-end-end-radius: var(--pdx-control-radius, var(--pdx-button-radius, var(--pdx-radius-md)));
     }
 
-    /* The row's outer corners are inner ones in a column: the first toggle's bottom-left and the
-       last's top-right, which the row rules above round, go square. A lone toggle keeps all four. */
+    /* The row's outer corners are inner ones in a column: the first toggle's bottom leading corner and the
+       last's top trailing corner, which the row rules above round, go square. A lone toggle keeps all four. */
     :where(pdx-toggle-group[orientation="vertical"]).pdx-toggle-group > pdx-toggle:first-child:not(:last-child) .pdx-toggle-btn {
-        border-bottom-left-radius: 0;
+        border-end-start-radius: 0;
     }
 
     :where(pdx-toggle-group[orientation="vertical"]).pdx-toggle-group > pdx-toggle:last-child:not(:first-child) .pdx-toggle-btn {
-        border-top-right-radius: 0;
+        border-start-end-radius: 0;
     }
 
     :where(pdx-toggle-group[orientation="vertical"]).pdx-toggle-group > pdx-toggle:not(:first-child) .pdx-toggle-btn {
-        margin-left: 0;
+        margin-inline-start: 0;
         margin-top: calc(-1 * var(--pdx-border-width));
     }

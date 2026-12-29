@@ -3,21 +3,20 @@
 // grid-parts.ts (#1975); what the header and the filter row read about a column's filter is
 // grid-filter-fields.ts.
 
-import type { FilterOperator, CompositeFilter } from '@pdxui/core';
 import type { GridContext, AnyColumn } from './grid-context';
 import { t } from './grid-i18n';
+import '../button/pdx-button.pdx';
 import {
     openFilterPopoverFor, closeFilterPopover as closeSharedPopover,
-    stateToFilter, FILTER_BLANK, makeFilterDialog,
+    stateToFilter, makeFilterDialog, createEmptyState,
 } from '../shared/filter-popover';
 import type { FilterConditionState } from '../shared/filter-popover';
-import { getFieldOperators } from '../shared/filter-fields';
 import { colToFieldInfo } from './grid-filter-fields';
 
 // ─── Popover management ─────────────────────────────────────
 
-export function closeFilterPopover(): void {
-    closeSharedPopover();
+export function closeFilterPopover(gc?: GridContext): void {
+    closeSharedPopover(gc);
 }
 
 export async function openFilterPopover(
@@ -25,24 +24,10 @@ export async function openFilterPopover(
     col: AnyColumn,
     anchorEl: HTMLElement,
     current: () => boolean = () => true,
+    pointer = false,
 ): Promise<void> {
-    if (col.type === 'boolean') return;
-
     const fieldInfo = colToFieldInfo(col);
-    const ops = getFieldOperators(fieldInfo);
-    const defaultOp = ops[0]?.value ?? 'contains';
-
-    // Load existing filter state or create default
-    if (!gc.popoverFilters[col.field]) {
-        gc.popoverFilters[col.field] = {
-            op1: defaultOp as string,
-            val1: '',
-            logic: 'and',
-            op2: defaultOp as string,
-            val2: '',
-        };
-    }
-    const state = gc.popoverFilters[col.field] as unknown as FilterConditionState;
+    const state = gc.popoverFilters[col.field]?.state ?? createEmptyState(fieldInfo);
 
     // The page's popover: the `filterPopover(column, apply, clear)` snippet. One that draws nothing
     // for this column leaves it to the grid's own.
@@ -50,7 +35,12 @@ export async function openFilterPopover(
     if (custom && openCustomPopover(gc, col, anchorEl, custom)) return;
 
     const callbacks = {
-        onApply: (s: FilterConditionState) => { gc.popoverFilters[col.field] = s; applyPopoverFilters(gc); },
+        onApply: (s: FilterConditionState) => {
+            const filter = stateToFilter(col.field, s, fieldInfo.type);
+            if (filter) gc.popoverFilters[col.field] = { state: s, filter };
+            else delete gc.popoverFilters[col.field];
+            applyPopoverFilters(gc);
+        },
         onClear: () => { delete gc.popoverFilters[col.field]; applyPopoverFilters(gc); },
         onClose: () => {},
     };
@@ -58,19 +48,7 @@ export async function openFilterPopover(
     // always, to mark the column filtered — and the anchor may be gone by then.
     const opener = () => funnelOf(gc, col.field) ?? (anchorEl.isConnected ? anchorEl : null);
 
-    // Set/Excel filter: derive the distinct values from the data, then open the
-    // searchable checklist. (Blanks) maps null → FILTER_BLANK sentinel.
-    const src = gc.grid?.source as { distinctValues?: (f: string) => Promise<unknown[]> } | undefined;
-    if (col.def.filterSet && src?.distinctValues) {
-        const vals = await src.distinctValues(col.field);
-        if (!current()) return;
-        fieldInfo.options = vals.map(v => v == null
-            ? { label: t('filter.blanks'), value: FILTER_BLANK }
-            : { label: String(v), value: v });
-    }
-
-    // Delegate to shared filter popover
-    return openFilterPopoverFor(fieldInfo, state, anchorEl, callbacks, { opener, current });
+    return openFilterPopoverFor(fieldInfo, state, anchorEl, callbacks, { opener, current, owner: gc, pointer, source: gc.grid?.source });
 }
 
 /** A column's header filter button, as the header is now. */
@@ -135,13 +113,5 @@ function openCustomPopover(
 function applyPopoverFilters(gc: GridContext): void {
     if (!gc.grid) return;
 
-    const allFilters: ({ field: string; operator: FilterOperator; value: unknown } | CompositeFilter)[] = [];
-
-    for (const [field, rawState] of Object.entries(gc.popoverFilters)) {
-        const state = rawState as unknown as FilterConditionState;
-        const filter = stateToFilter(field, state);
-        if (filter) allFilters.push(filter);
-    }
-
-    gc.grid.source.setFilter(allFilters);
+    gc.grid.source.setFilter(Object.values(gc.popoverFilters).map(entry => entry.filter));
 }

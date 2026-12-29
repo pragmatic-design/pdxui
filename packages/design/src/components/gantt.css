@@ -1,0 +1,381 @@
+/* A single sheet owns both axes. Labels and dates stay pinned in the same scrollport. */
+pdx-gantt {
+    display: block;
+    min-inline-size: 0;
+    color: var(--pdx-color-text);
+    font-size: var(--pdx-text-sm);
+    font-variant-numeric: tabular-nums;
+    container-type: inline-size;
+}
+pdx-gantt .pdx-gantt-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--pdx-space-xs);
+    align-items: center;
+    margin-block: var(--pdx-space-sm);
+}
+pdx-gantt .pdx-gantt-tools strong { margin-inline-end: auto; }
+pdx-gantt :is(button, input, select) {
+    font: inherit;
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-sm);
+    background: var(--pdx-color-surface);
+    color: inherit;
+    min-block-size: max(2rem, var(--pdx-target-min));
+    min-inline-size: max(2rem, var(--pdx-target-min));
+    max-inline-size: 100%;
+    padding-inline: var(--pdx-space-sm);
+}
+pdx-gantt button { cursor: pointer; }
+pdx-gantt button:disabled { opacity: 0.55; cursor: default; }
+pdx-gantt button:enabled:hover { background: var(--pdx-color-primary-soft); color: var(--pdx-color-primary-ink); }
+pdx-gantt button:focus-visible {
+    outline: var(--pdx-focus-inset-width) solid currentColor;
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width) - 1px);
+}
+pdx-gantt [data-part="toolbar"] { position: relative; }
+pdx-gantt .pdx-gantt-compare::before,
+pdx-gantt .pdx-gantt-baseline {
+    border-block-start: 2px dashed currentColor;
+    color: var(--pdx-color-muted);
+}
+pdx-gantt .pdx-gantt-compare::before {
+    content: "";
+    display: inline-block;
+    inline-size: 1rem;
+    vertical-align: middle;
+    margin-inline-end: var(--pdx-space-xs);
+}
+pdx-gantt .pdx-gantt-compare[aria-pressed="true"],
+pdx-gantt [data-part="preview"] {
+    background: var(--pdx-color-primary-soft);
+    color: var(--pdx-color-primary-ink);
+}
+pdx-gantt [data-part="preview"] {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 5;
+    min-block-size: 100%;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--pdx-space-xs) var(--pdx-space-sm);
+    border-radius: var(--pdx-radius-sm);
+    padding: var(--pdx-space-xs) var(--pdx-space-sm);
+    font-size: var(--pdx-text-xs);
+    pointer-events: none;
+}
+pdx-gantt [data-part="preview"] strong {
+    max-inline-size: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+pdx-gantt [data-part="preview"][data-blocked] {
+    background: var(--pdx-color-danger-soft);
+    color: var(--pdx-color-danger-ink);
+}
+pdx-gantt .pdx-gantt-hint { margin-block: var(--pdx-space-sm); }
+pdx-gantt > pdx-context-menu { display: block; min-inline-size: 0; }
+pdx-gantt .pdx-gantt-primary {
+    background: var(--pdx-color-primary-soft);
+    color: var(--pdx-color-primary-ink);
+    font-weight: 600;
+}
+pdx-gantt .pdx-gantt-ghost {
+    position: absolute;
+    inset-block: 6px;
+    background: var(--pdx-color-primary-soft);
+    border: 2px dashed var(--pdx-color-primary-ink);
+    border-radius: var(--pdx-radius-sm);
+    pointer-events: none;
+}
+pdx-gantt .pdx-gantt-fields { align-items: end; gap: var(--pdx-space-sm); }
+pdx-gantt label { display: grid; gap: var(--pdx-space-xs); min-inline-size: 0; }
+pdx-gantt input[type="number"] { inline-size: 6rem; }
+pdx-gantt .pdx-gantt-panel {
+    padding: var(--pdx-space-md);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-md);
+    margin-block-start: var(--pdx-space-sm);
+}
+pdx-gantt [role="alert"] { color: var(--pdx-color-danger-ink); }
+pdx-gantt .pdx-gantt-critical { color: var(--pdx-color-primary-ink); font-weight: 600; }
+pdx-gantt .pdx-gantt-port {
+    --_rail: clamp(8rem, 32cqi, 15rem);
+    position: relative;
+    overflow: auto;
+    isolation: isolate;
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-md);
+    background: var(--pdx-color-surface);
+    scroll-padding-inline-start: var(--_rail);
+    scroll-padding-block-start: 40px;
+}
+pdx-gantt .pdx-gantt-sheet { inline-size: calc(var(--_rail) + var(--_span)); min-inline-size: 100%; }
+pdx-gantt .pdx-gantt-body { position: relative; }
+pdx-gantt :is(.pdx-gantt-head, .pdx-gantt-row) {
+    display: grid;
+    grid-template-columns: var(--_rail) 1fr;
+    position: absolute;
+    block-size: var(--_row);
+    inline-size: 100%;
+    border-block-end: 1px solid var(--pdx-color-border);
+}
+pdx-gantt .pdx-gantt-head {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 4;
+    block-size: 40px;
+    background: var(--pdx-color-surface);
+    font-weight: 600;
+}
+pdx-gantt .pdx-gantt-name {
+    display: flex;
+    align-items: center;
+    gap: var(--pdx-space-xs);
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 3;
+    background: var(--pdx-color-surface);
+    padding-inline: calc(6px + var(--_indent, 0) * 10px) 6px;
+    border-inline-end: 1px solid var(--pdx-color-border);
+}
+pdx-gantt .pdx-gantt-name:has([data-grip]) {
+    gap: 2px;
+    padding-inline: calc(3px + var(--_indent) * clamp(4px, 1.25cqi, 10px)) 3px;
+}
+pdx-gantt .pdx-gantt-name:has([data-grip]) [aria-expanded] {
+    min-inline-size: 28px;
+    padding-inline: 0;
+}
+pdx-gantt [data-grip] {
+    flex: none;
+    min-inline-size: 26px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    touch-action: none;
+    cursor: grab;
+    color: var(--pdx-color-muted);
+}
+pdx-gantt [data-row-drop] {
+    position: absolute;
+    z-index: 4;
+    pointer-events: none;
+    inline-size: 100%;
+    border-block-start: 2px solid var(--pdx-color-primary);
+}
+pdx-gantt [data-row-drop] bdi {
+    position: sticky;
+    inset-inline-start: var(--pdx-space-xs);
+    display: inline-block;
+    max-inline-size: var(--_rail);
+    padding: var(--pdx-space-xs) var(--pdx-space-sm);
+    border-radius: var(--pdx-radius-sm);
+    background: var(--pdx-color-primary-soft);
+    color: var(--pdx-color-primary-ink);
+    box-shadow: var(--pdx-shadow-sm);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transform: translateY(-100%);
+}
+pdx-gantt .pdx-gantt-title {
+    flex: 1;
+    text-align: start;
+    min-inline-size: 0;
+    overflow: hidden;
+    border: none;
+    padding-inline: 3px;
+    background: transparent;
+}
+pdx-gantt .pdx-gantt-title > * { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+pdx-gantt .pdx-gantt-title span { font-weight: 600; }
+pdx-gantt .pdx-gantt-title small { font-size: var(--pdx-text-xs); }
+pdx-gantt [data-selected] .pdx-gantt-name {
+    background: var(--pdx-color-primary-soft);
+    color: var(--pdx-color-primary-ink);
+}
+pdx-gantt :is(.pdx-gantt-track, .pdx-gantt-days) {
+    position: relative;
+    background: linear-gradient(to right, var(--pdx-color-border) 1px, transparent 1px) left top / var(--_day) 100%;
+}
+pdx-gantt :is(.pdx-gantt-track, .pdx-gantt-days):dir(rtl) { background-position: right top; }
+pdx-gantt .pdx-gantt-days span {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    block-size: 100%;
+    inline-size: var(--_day);
+    font-size: var(--pdx-text-xs);
+}
+pdx-gantt .pdx-gantt-baseline {
+    position: absolute;
+    inset-block-end: 3px;
+    block-size: 2px;
+}
+pdx-gantt [data-part="bar"] {
+    --_fill: var(--pdx-color-primary-soft);
+    --_ink: var(--pdx-color-primary-ink);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    overflow: hidden;
+    min-inline-size: 0;
+    white-space: nowrap;
+    block-size: max(34px, var(--pdx-target-min));
+    background: var(--_fill);
+    color: var(--_ink);
+    border: 1px solid currentColor;
+}
+pdx-gantt[editable] [data-part="bar"] { cursor: grab; touch-action: pan-y; }
+pdx-gantt [data-part="bar"]:active { cursor: grabbing; }
+pdx-gantt [data-part="bar"][aria-pressed="true"]:not(:focus-visible) { outline: 2px solid currentColor; outline-offset: 1px; }
+pdx-gantt [data-part="bar"]:focus-visible::after { visibility: hidden; }
+pdx-gantt [data-part="bar"] span:first-child { overflow: hidden; text-overflow: ellipsis; }
+pdx-gantt [data-part="bar"][data-critical] { border-inline-start-width: 4px; }
+pdx-gantt [data-part="bar"]::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-end: 0;
+    inline-size: var(--_done);
+    block-size: 4px;
+    background: currentColor;
+}
+pdx-gantt [data-part="bar"][data-milestone] {
+    min-block-size: 32px;
+    min-inline-size: 32px;
+    padding: 0;
+    background: transparent;
+    border: none;
+}
+pdx-gantt [data-milestone]::before {
+    content: "";
+    inline-size: 16px;
+    block-size: 16px;
+    margin-inline: auto;
+    transform: rotate(45deg);
+    background: currentColor;
+}
+pdx-gantt [data-part="bar"]:not([data-milestone]):has(~ [data-end], ~ [data-adjust]) {
+    container: gantt-label / inline-size;
+    padding-inline: 0;
+}
+@container gantt-label (min-width: 46px) {
+    pdx-gantt [data-part="bar"] span:first-child { margin-inline-start: 20px; }
+    pdx-gantt [data-part="bar"] span:last-child { margin-inline-end: 20px; }
+}
+@container gantt-label (max-width: 104px) {
+    pdx-gantt [data-part="bar"] span + span { display: none; }
+    pdx-gantt [data-part="bar"] span:first-child { margin-inline: 20px; }
+}
+@container gantt-label (max-width: 46px) {
+    pdx-gantt [data-part="bar"] span:first-child { display: none; }
+}
+pdx-gantt [data-adjust] {
+    position: absolute;
+    inset-block-start: 1px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    inline-size: 26px;
+    block-size: 26px;
+    cursor: ew-resize;
+    touch-action: none;
+    color: var(--pdx-color-primary-ink);
+}
+pdx-gantt [data-adjust]::before {
+    content: "";
+    background: var(--pdx-color-surface);
+    border: 2px solid currentColor;
+    border-radius: 3px;
+    inline-size: 7px;
+    block-size: 14px;
+}
+pdx-gantt [data-adjust="progress"] { inset-block-start: 29px; }
+pdx-gantt [data-adjust="progress"]::before {
+    inline-size: 12px;
+    block-size: 10px;
+    background: currentColor;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+pdx-gantt [data-adjust]:is(:hover, :active)::before { transform: scale(1.2); }
+pdx-gantt [data-adjust]:focus-visible {
+    background: var(--pdx-color-primary-soft);
+    border-radius: var(--pdx-radius-sm);
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+}
+pdx-gantt button[data-end] {
+    position: absolute;
+    inset-block-start: 15px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    min-inline-size: 0;
+    min-block-size: 0;
+    inline-size: 26px;
+    block-size: 26px;
+    border: 0;
+    border-radius: 50%;
+    padding: 0;
+    background: transparent;
+    color: var(--pdx-color-primary-ink);
+    touch-action: none;
+    cursor: crosshair;
+}
+pdx-gantt button[data-end]::after {
+    content: "";
+    inline-size: 10px;
+    block-size: 10px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    background: var(--pdx-color-surface);
+    box-shadow: 0 0 0 2px var(--pdx-color-surface);
+}
+pdx-gantt button[data-end]:is([aria-pressed="true"], [data-over], :hover, :focus-visible)::after {
+    background: currentColor;
+    transform: scale(1.25);
+}
+pdx-gantt [data-proposal] {
+    stroke: var(--pdx-color-primary-ink);
+    stroke-width: 2.5;
+    stroke-dasharray: 6 3;
+}
+pdx-gantt [data-part="links"] {
+    position: absolute;
+    inset-inline-start: var(--_rail);
+    inline-size: var(--_span);
+    pointer-events: none;
+    fill: none;
+    stroke: var(--pdx-color-text);
+    stroke-width: 1.5;
+    opacity: 0.7;
+}
+pdx-gantt [data-part="links"]:dir(rtl) { transform: scaleX(-1); }
+pdx-gantt [data-active] { stroke: var(--pdx-color-primary-ink); stroke-width: 2.5; }
+@container (max-width: 36rem) {
+    pdx-gantt .pdx-gantt-fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    pdx-gantt .pdx-gantt-fields input { inline-size: 100%; }
+    pdx-gantt .pdx-gantt-fields > button:only-of-type { grid-column: 1 / -1; }
+}
+
+@media (forced-colors: active) {
+    pdx-gantt [data-part="bar"]::after,
+    pdx-gantt [data-milestone]::before {
+        forced-color-adjust: none;
+        background: ButtonText;
+    }
+}

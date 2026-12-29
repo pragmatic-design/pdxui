@@ -47,6 +47,21 @@ const PALETTE_TOKENS = [
     '--pdx-chart-5', '--pdx-chart-6', '--pdx-chart-7', '--pdx-chart-8',
 ] as const;
 
+/** Raw CSS for the batch to resolve on the canvas itself, with the same palette guard as resolveTheme. */
+export function sparklineInk(el: Element, color: string): string {
+    if (color) return color.startsWith('--') ? readVar(el, color, FALLBACK_PALETTE[0]) : color;
+    const style = getComputedStyle(el);
+    let first = '';
+    let count = 0;
+    for (const token of PALETTE_TOKENS) {
+        const raw = style.getPropertyValue(token).trim();
+        if (!raw) continue;
+        first ||= raw;
+        if (++count === 3) return first;
+    }
+    return FALLBACK_PALETTE[0];
+}
+
 /**
  * Build chart theme from the nearest styled element's CSS tokens.
  *

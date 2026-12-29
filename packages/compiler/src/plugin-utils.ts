@@ -8,6 +8,8 @@ import { layoutChain, routeLayout } from './compiler/codegen-shared';
 import { DEFAULT_TAG_PREFIX, RESERVED_TAG_PREFIX } from './compiler/tag-prefix';
 import { tagPrefixFor } from './library-prefix';
 import { analyzeScript } from './compiler/script-analyzer';
+import { importedLocalNames } from './compiler/import-names';
+import { maskNonCode } from './compiler/tokenizer';
 import { parseSFC } from './parser/sfc';
 import { moduleDir } from './module-dir';
 import { jsQuote } from './compiler/js-literal';
@@ -334,6 +336,7 @@ export function scanForRoutes(rootDir: string, routes: ScannedRoute[],
 export interface BundleChunk {
     type: string;
     fileName?: string;
+    isEntry?: boolean;
     /** The module a chunk was created FOR, when it has one — a route's `.pdx`, here. */
     facadeModuleId?: string | null;
     /** Everything the chunk contains, for a route whose chunk got merged into a bigger one. */
@@ -359,8 +362,8 @@ export interface BundleChunk {
  *
  *   · only the routes asked for, `/` by default. `pdx({ preloadRoutes: […] })` for an app that
  *     lands somewhere else, and `[]` to turn it off;
- *   · the route's chunk and its STATIC imports, no deeper. A static import is fetched in the wave
- *     after the chunk that names it; a dynamic one is a thing the visitor may never reach.
+ *   · follow the full static graph even if Rollup does not hoist imports onto the page chunk.
+ *     Stop at dynamic imports, since the visitor may never open those controls.
  *
  * And the CSS those chunks import. Vite's dynamic-import helper waits for a chunk's stylesheets
  * before the import resolves, so the page cannot mount until they are in: found only once the entry
@@ -376,8 +379,9 @@ export function routePreloadFiles(
     paths: string[],
 ): string[] {
     const chunks = Object.values(bundle).filter((c) => c.type === 'chunk' && c.fileName);
-    const files: string[] = [];
-    const styles: string[] = [];
+    const byName = new Map(chunks.map(chunk => [chunk.fileName, chunk]));
+    const files = new Set<string>();
+    const styles = new Set<string>();
 
     for (const path of paths) {
         const route = routes.find((r) => r.path === path);
@@ -391,23 +395,75 @@ export function routePreloadFiles(
             ?? chunks.find((c) => c.moduleIds?.some((m) => normalizePath(m) === source));
         if (!own || own.fileName === undefined) continue;
 
-        for (const file of [own.fileName, ...(own.imports ?? [])]) {
-            // An import may name the entry, which is already in the page — its CSS too.
-            if (files.includes(file) || isEntry(bundle, file)) continue;
-            files.push(file);
-            const chunk = chunks.find((c) => c.fileName === file);
-            for (const css of chunk?.viteMetadata?.importedCss ?? []) {
-                if (!styles.includes(css)) styles.push(css);
-            }
+        // A Set visits new entries in insertion order. Keep direct imports first,
+        // visit shared dependencies once and terminate even on circular imports.
+        const pending = new Set([own.fileName]);
+        for (const file of pending) {
+            const chunk = byName.get(file);
+            if (!chunk || chunk.isEntry || files.has(file)) continue;
+            files.add(file);
+            for (const dep of chunk.imports ?? []) pending.add(dep);
+            for (const css of chunk.viteMetadata?.importedCss ?? []) styles.add(css);
         }
     }
     return [...files, ...styles];
 }
 
-/** True when the file is the bundle's own entry chunk, which `index.html` already loads. */
-function isEntry(bundle: Record<string, BundleChunk>, fileName: string): boolean {
-    const chunk = Object.values(bundle).find((c) => c.fileName === fileName);
-    return !!chunk && (chunk as { isEntry?: boolean }).isEntry === true;
+/**
+ * A loader can choose a different view at every URL of the same route.
+ * Follow static imports from hosts the server actually rendered. Never
+ * inspect user markup or follow the other branches of a dynamic import.
+ * Retain file names and stylesheet tags only, not Rollup's module graph.
+ */
+export function renderedStyles(
+    bundle: Record<string, BundleChunk>, registry: ReadonlyMap<string, string>,
+    routes: ReadonlyMap<string, string[]>, base: string, named: Set<string>,
+): (route: string, tags: readonly string[]) => string {
+    const bySource = new Map<string, string>();
+    const chunks = new Map<string, { deps: string[]; css: string[] }>();
+    const initial = new Set<string>();
+    for (const chunk of Object.values(bundle)) {
+        if (chunk.type !== 'chunk' || !chunk.fileName) continue;
+        const css = [...chunk.viteMetadata?.importedCss ?? []];
+        if (chunk.isEntry) {
+            for (const file of css) initial.add(file);
+            continue;
+        }
+        chunks.set(chunk.fileName, { deps: chunk.imports ?? [], css });
+        for (const id of chunk.moduleIds ?? []) bySource.set(normalizePath(id), chunk.fileName);
+        if (chunk.facadeModuleId) bySource.set(normalizePath(chunk.facadeModuleId), chunk.fileName);
+    }
+    const hosts = new Map<string, string>();
+    for (const [tag, id] of registry) {
+        const file = bySource.get(normalizePath(id));
+        if (file) hosts.set(tag, file);
+    }
+    const markup = new Map<string, string>();
+    for (const { css } of chunks.values()) for (const file of css) {
+        if (!initial.has(file) && !markup.has(file)) markup.set(file, pageTags(bundle, [file], base, named));
+    }
+    return (route, tags) => {
+        const seen = new Set<string>();
+        const included = new Set(routes.get(route));
+        let result = '';
+        function visit(file: string) {
+            const chunk = chunks.get(file);
+            if (!chunk || seen.has(file)) return;
+            seen.add(file);
+            for (const dep of chunk.deps) visit(dep);
+            for (const sheet of chunk.css) {
+                if (included.has(sheet)) continue;
+                included.add(sheet);
+                const style = markup.get(sheet);
+                if (style) result += '\n' + style;
+            }
+        }
+        for (const tag of tags) {
+            const file = hosts.get(tag);
+            if (file) visit(file);
+        }
+        return result;
+    };
 }
 
 /**
@@ -454,7 +510,7 @@ export function preloadedFiles(html: string, base: string): Set<string> {
 export function pageTags(bundle: Record<string, BundleChunk>, files: string[], base: string, named?: Set<string>): string {
     const scripts = preloadTags(files, base, named);
     const styles = files.filter((f) => f.endsWith('.css')).map((f) => {
-        const asset = Object.values(bundle).find((c) => c.fileName === f);
+        const asset = bundle[f]?.fileName === f ? bundle[f] : Object.values(bundle).find((c) => c.fileName === f);
         const source = asset?.source;
         const css = typeof source === 'string' ? source : source ? new TextDecoder().decode(source) : '';
         // `</style` ends the element in HTML; inside CSS it can only be in a string or a comment, where
@@ -482,23 +538,21 @@ export function injectStoreImports(
     const usePattern = /\buse([A-Z]\w*)\s*\(/g;
     const neededImports = new Map<string, string>(); // hookName → storePath
 
+    let header: string | undefined;
+    let bindings: Set<string> | undefined;
+    let executable: string | undefined;
     let match: RegExpExecArray | null;
     while ((match = usePattern.exec(code)) !== null) {
-        const hookName = `use${match[1]}`;
-        const storeName = match[1].charAt(0).toLowerCase() + match[1].slice(1); // useCart → cart
-
-        // Skip if already imported
-        if (code.includes(`import`) && code.includes(hookName)) {
-            // Check if it's actually imported (not just mentioned in a comment)
-            const importLine = code.split('\n').find(l =>
-                l.trimStart().startsWith('import') && l.includes(hookName)
-            );
-            if (importLine) continue;
-        }
-
-        // Check if this store name is registered
+        const hookName = 'use' + match[1];
+        const storeName = match[1].charAt(0).toLowerCase() + match[1].slice(1);
         const storeFile = registry.get(storeName);
         if (storeFile && storeFile !== currentFile) {
+            header ??= importHeader(code);
+            bindings ??= new Set(header.split('\n').flatMap(importedLocalNames));
+            if (bindings.has(hookName)) continue;
+            // Keep calls inside template expressions, ignoring examples printed as text.
+            executable ??= maskNonCode(code, true);
+            if (!executable.startsWith(hookName, match.index)) continue;
             const fromDir = dirname(currentFile);
             let rel = relative(fromDir, storeFile).replace(/\\/g, '/');
             if (!rel.startsWith('.')) rel = './' + rel;
@@ -508,25 +562,11 @@ export function injectStoreImports(
 
     if (neededImports.size === 0) return code;
 
-    // Inject imports after the last existing import line
-    const lines = code.split('\n');
-    let lastImportIdx = -1;
-    for (let i = 0; i < lines.length; i++) {
-        if (lines[i].trimStart().startsWith('import ')) lastImportIdx = i;
-    }
-
     const importLines = Array.from(neededImports.entries()).map(
         ([hook, path]) => `import { ${hook} } from ${jsQuote(path)};`
     );
 
-    if (lastImportIdx >= 0) {
-        lines.splice(lastImportIdx + 1, 0, ...importLines);
-    } else {
-        lines.unshift(...importLines);
-    }
-    onInsert?.(lastImportIdx + 1, importLines.length);
-
-    return lines.join('\n');
+    return insertAfterImports(code, header ?? '', importLines, onInsert);
 }
 
 /**
@@ -668,13 +708,14 @@ export function injectComponentImports(
     // Use resolved template if available (for <template src="..."> external files),
     // otherwise extract from original source
     // The library's languages, for a module that initialises i18n (#1684): with or without a template.
+    const header = importHeader(compiledCode);
     const localeLines = uiLocaleInstallLines(compiledCode, resolver);
     let templateContent: string;
     if (resolvedTemplate) {
         templateContent = resolvedTemplate;
     } else {
         const content = elementContent(originalSource, 'template');
-        if (content === null) return insertAfterImports(compiledCode, localeLines, onInsert);
+        if (content === null) return insertAfterImports(compiledCode, header, localeLines, onInsert);
         templateContent = content;
     }
     // A tag named in a comment is not a tag used.
@@ -712,35 +753,39 @@ export function injectComponentImports(
     // a `<table class="pdx-table">` needs its sheet as a `<pdx-select>` needs its module. Everything
     // the template names, `@defer` blocks included: a sheet is a few hundred bytes and paints at once.
     const sheets = resolver.classSheets;
-    const sheetImports = sheets ? classSheetImportLines(classSheetUse(templateContent, scriptContent, sheets), compiledCode) : [];
+    const sheetImports = sheets ? classSheetImportLines(classSheetUse(templateContent, scriptContent, sheets), header) : [];
 
     const imports = [
-        ...(resolver.size === 0 || usedTags.size === 0 ? [] : tagImportLines(resolver, usedTags, outsideDefer, scriptContent, compiledCode, currentFile, basicForms)),
+        ...(resolver.size === 0 || usedTags.size === 0 ? [] : tagImportLines(resolver, usedTags, outsideDefer, scriptContent, header, currentFile, basicForms)),
         ...sheetImports,
         ...localeLines,
     ];
-    return insertAfterImports(compiledCode, imports, onInsert);
+    return insertAfterImports(compiledCode, header, imports, onInsert);
 }
 
-/** `imports` put in after the last import line of `compiledCode`, or at its top when it has none. */
-function insertAfterImports(compiledCode: string, imports: string[], onInsert?: (line: number, count: number) => void): string {
-    if (imports.length === 0) return compiledCode;
-
-    // Inject after the last existing import line
-    const lines = compiledCode.split('\n');
-    let lastImportIdx = -1;
-    for (let i = 0; i < lines.length; i++) {
-        if (lines[i].trimStart().startsWith('import ')) lastImportIdx = i;
+/**
+ * assembleModule starts with one flattened import per line, then a blank line and
+ * the style imports. Stop at the body: a server template can contain whole lines
+ * of example code, including imports identical to ones we still need to add.
+ */
+function importHeader(code: string): string {
+    let end = 0;
+    for (let start = 0; start < code.length;) {
+        const newline = code.indexOf('\n', start);
+        const line = code.slice(start, newline < 0 ? code.length : newline).trim();
+        if (line && !/^import(?:\s|[{*'"])/.test(line)) break;
+        if (line) end = newline < 0 ? code.length : newline + 1;
+        if (newline < 0) break;
+        start = newline + 1;
     }
+    return code.slice(0, end);
+}
 
-    if (lastImportIdx >= 0) {
-        lines.splice(lastImportIdx + 1, 0, ...imports);
-    } else {
-        lines.unshift(...imports);
-    }
-    onInsert?.(lastImportIdx + 1, imports.length);
-
-    return lines.join('\n');
+function insertAfterImports(code: string, header: string, imports: string[], onInsert?: (line: number, count: number) => void): string {
+    if (!imports.length) return code;
+    const prefix = header && !header.endsWith('\n') ? header + '\n' : header;
+    onInsert?.(prefix.split('\n').length - 1, imports.length);
+    return prefix + imports.join('\n') + (header.length === code.length ? '' : '\n' + code.slice(header.length));
 }
 
 /**

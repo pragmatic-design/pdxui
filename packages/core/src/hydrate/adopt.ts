@@ -13,6 +13,7 @@
 // The first difference from what the template says throws a HydrationMismatch: the component then
 // renders as it would have without the server's markup (element.ts).
 
+import { batch } from '../reactivity/signal';
 import { templateTree, type TreeNode } from '../server/template-tree';
 import { isDeferredTemplate } from '../server/mode';
 import { attributeBinding, PH_EXTRACT } from '../renderer/template-plan';
@@ -47,12 +48,15 @@ export function hydrateChildren(container: Node, render: () => unknown, slots: R
     ownSlots = slots;
     leftSlots = [];
     try {
-        withHydration(() => {
+        // A compiled parent can assign props to an already mounted child.
+        // Flush its live effects after leaving adoption mode, or newly
+        // created rows receive empty deferred blocks instead of real DOM.
+        batch(() => withHydration(() => {
             // A compiled render takes over the container's children itself (hydrate/compiled.ts).
             const rendered = offerRange({ parent: container, at: container.firstChild, next: null }, render);
             const next = adoptValue(rendered, container, container.firstChild, null, null);
             if (next !== null) throw new HydrationMismatch(`markup left after the render: ${describe(next)}`);
-        });
+        }));
         return leftSlots;
     } finally {
         ownSlots = outer;

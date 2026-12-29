@@ -32,22 +32,22 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Vertical (Default)** — Scroll the content below. Overlay scrollbar appears on scroll/hover.
+**Vertical (Default)** — Review a release checklist without leaving the page. Tab into the list and use Home or End to jump between its first and last steps.
 
 ```html
 <div class="demo-container">
-  <pdx-scroll-area maxheight="250px" type="auto">
+  <pdx-scroll-area label="Release checklist" maxheight="250px" type="auto">
     <div class="scroll-content">
-      <h3>Section 1</h3>
-      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam.</p>
-      <h3>Section 2</h3>
-      <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident.</p>
-      <h3>Section 3</h3>
-      <p>Sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem.</p>
-      <h3>Section 4</h3>
-      <p>Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.</p>
-      <h3>Section 5</h3>
-      <p>Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit. At vero eos et accusamus et iusto odio dignissimos ducimus.</p>
+      <h3>1. Confirm the scope</h3>
+      <p>Compare the release notes with the changes to the product. Highlight anything customers need to do after upgrading.</p>
+      <h3>2. Test the upgrade</h3>
+      <p>Install the release in a copy of the workspace. Check an existing project and create a new one with the default settings.</p>
+      <h3>3. Walk the main flow</h3>
+      <p>Sign in, edit an order and download the receipt. Repeat with the keyboard and on a narrow screen.</p>
+      <h3>4. Prepare support</h3>
+      <p>Send the support team the upgrade instructions. Include a way to undo the change and a contact for urgent issues.</p>
+      <h3>5. Monitor the release</h3>
+      <p>Watch the first orders after deployment. Compare response times and error rates with the previous version before expanding the rollout.</p>
     </div>
   </pdx-scroll-area>
 </div>

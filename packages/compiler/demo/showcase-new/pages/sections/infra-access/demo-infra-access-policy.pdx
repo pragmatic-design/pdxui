@@ -1,0 +1,31 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Release a feature to a group</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Enable the preview for this account. The report appears in the menu, but exporting also requires a grant. Revoke it while the preview is open.</p>
+    <div class="demo-stack">
+      <pdx-switch label="Preview for this account" ::checked="preview" />
+      <pdx-switch label="May export reports" ::checked="granted" />
+      <div class="demo-row">
+        <pdx-badge variant="secondary" :value="preview ? 'Menu · Reports' : 'Menu · Home'" />
+        @if (preview) {
+          <pdx-button size="sm" :disabled="!canExport()" @click="exportReport()">Export report</pdx-button>
+        }
+        <output>{{ !preview ? 'Preview unavailable' : !canExport() ? 'Read only' : 'Exports · ' + exportsMade }}</output>
+      </div>
+      <p class="pdx-txt-small pdx-ink-muted">For an edition that never ships reports, guard a dynamic import with a build constant. A runtime switch keeps the feature available in the bundle.</p>
+    </div>
+  </section>
+</template>
+
+<script>
+import { createPermissions } from '@pdxui/core';
+
+let preview = $signal(false);
+let granted = $signal(false);
+let exportsMade = $signal(0);
+const grants = createPermissions(name => name === 'reports.export' && granted);
+const canExport = grants.hasPermission('reports.export');
+function exportReport() {
+  if (preview && canExport()) exportsMade++;
+}
+</script>

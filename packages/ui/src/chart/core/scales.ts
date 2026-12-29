@@ -88,21 +88,31 @@ function niceLinearTicks(min: number, max: number, count: number): number[] {
 
 // ─── Category Scale ────────────────────────────────
 
-export function categoryScale(categories: string[], range: [number, number]): Scale {
+export function categoryScale(categories: unknown[], range: [number, number], ranked = false): Scale {
     const [r0, r1] = range;
     const count = categories.length || 1;
     const step = (r1 - r0) / count;
+    // Keep the first occurrence of a repeated name, as indexOf does.
+    const positions = categories.length > 32 ? new Map<unknown, number>() : null;
+    if (positions) for (let i = categories.length - 1; i >= 0; i--) positions.set(categories[i], i);
 
     return {
         map(value: unknown): number {
-            const idx = categories.indexOf(String(value));
+            const key = ranked ? value : String(value);
+            const idx = positions ? positions.get(key) ?? 0 : categories.indexOf(key);
             return r0 + (idx >= 0 ? idx : 0) * step + step / 2;
         },
         invert(px: number): unknown {
             const idx = Math.round((px - r0 - step / 2) / step);
             return categories[Math.max(0, Math.min(idx, categories.length - 1))];
         },
-        ticks(): unknown[] {
+        ticks(count?: number): unknown[] {
+            // Reserve enough candidates for rotation and collision handling,
+            // without measuring thousands of labels that cannot fit.
+            if (count && count > 0 && categories.length > Math.max(64, count * 4)) {
+                const n = Math.max(64, Math.ceil(count * 4));
+                return Array.from({ length: n }, (_, i) => categories[Math.round(i * (categories.length - 1) / (n - 1))]);
+            }
             return categories;
         },
         format(value: unknown): string {

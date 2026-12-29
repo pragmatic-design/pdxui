@@ -1,0 +1,43 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Shared state and search</h1>
+    <p class="pdx-txt-body intro" data-service-problem>A shopper opens a search link, checks a product and goes Back. Results should stay in sync without a second request or a lost edit.</p>
+    <p class="pdx-txt-small pdx-ink-muted" data-service-choice>Use <code>store</code> for local choices, the URL for shareable filters and <code>useQuery</code> for server data. Add <code>mutation</code> when you want to show an edit before the server replies. Undo changes application data. Back restores a location.</p>
+    <details class="pdx-txt-small" data-service-guide>
+      <summary>API and lifecycle</summary>
+      <div data-service-api="store">
+        <p>Start with local catalogue filters and share a store between the toolbar and results. Keep unrelated queries outside it. Reset account-specific state on logout and release subscriptions.</p>
+        <code>store&lt;T extends object&gt;(initial: T): T</code>
+      </div>
+      <div data-service-api="createCache">
+        <p>Cache one list, then reuse a keyed entry for item details. Include filters in the key. Handle errors per query, dispose observers first and release a privately owned cache last.</p>
+        <code>createCache(config: CacheConfig = &#123;&#125;): Cache</code><br />
+        <code>useQuery&lt;T&gt;(queryFn: ResourceFetcher&lt;T&gt;, options?: UseQueryOptions&lt;T&gt;): QueryResult&lt;T&gt;</code>
+      </div>
+      <div data-service-api="currentQuery">
+        <p>Read the initial catalogue query and replace it while typing. Push a new entry for a committed navigation. Handle absent or invalid parameters and avoid writing them back on every read.</p>
+        <code>const currentQuery: ReadonlySignal&lt;Record&lt;string, string&gt;&gt;</code><br />
+        <code>setQuery(params: Record&lt;string, string&gt;, mode: 'replace' | 'push' = 'replace'): void</code><br />
+        <code>setQueryParam(key: string, value: string | null, mode: 'replace' | 'push' = 'replace'): void</code>
+      </div>
+      <div data-service-api="useQuery">
+        <p>Fetch one result and coordinate dependent details when a selection changes. Preserve a usable loading state and offer retry. Forward cancellation and dispose observers when leaving.</p>
+        <code>useQuery&lt;T&gt;(queryFn: ResourceFetcher&lt;T&gt;, options?: UseQueryOptions&lt;T&gt;): QueryResult&lt;T&gt;</code><br />
+        <code>resource&lt;T&gt;(fetcher: ResourceFetcher&lt;T&gt;, options?: ResourceOptions&lt;T&gt;): Resource&lt;T&gt;</code>
+      </div>
+      <div data-service-api="mutation">
+        <p>Show a tentative row update while saving. Remember the previous value for rollback, reconcile the response against the current row and release abandoned requests on close.</p>
+        <code>mutation&lt;TData, TInput = void&gt;(options: MutationOptions&lt;TData, TInput&gt;): Mutation&lt;TData, TInput&gt;</code><br />
+        <code>resource&lt;T&gt;(fetcher: ResourceFetcher&lt;T&gt;, options?: ResourceOptions&lt;T&gt;): Resource&lt;T&gt;</code>
+      </div>
+    </details>
+    <app-demo-infra-search-state class="demo-section"></app-demo-infra-search-state>
+    <app-demo-infra-search-catalogue class="demo-section"></app-demo-infra-search-catalogue>
+    <app-demo-infra-search-optimistic class="demo-section"></app-demo-infra-search-optimistic>
+  </div>
+</template>
+
+<script>
+@page '/infra/search';
+@title 'Shared state and search';
+</script>

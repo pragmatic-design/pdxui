@@ -120,7 +120,10 @@ export function analyzePdxFile(file, text, categories) {
     // The TypeScript modules beside it are the component's too, as gen-manifest reads a TypeScript
     // component's (#1210): what a moved component split out keeps the roles and contexts it had.
     const helpers = helperFiles(file).map(f => ts.createSourceFile(f, normalizeEol(readFileSync(f, 'utf-8')), ts.ScriptTarget.Latest, true));
-    const called = scanContexts([body, ...a.effects.map((e, n) => ts.createSourceFile(`${file}.effect${n}.ts`, e, ts.ScriptTarget.Latest, true)), ...helpers], propNames);
+    // A replacement-aware consumer resolves its context inside a computed expression.
+    const deriveds = a.deriveds.filter(d => d.expr.includes('inject') || d.expr.includes('provide'))
+        .map((d, n) => ts.createSourceFile(`${file}.derived${n}.ts`, `(${d.expr})`, ts.ScriptTarget.Latest, true));
+    const called = scanContexts([body, ...a.effects.map((e, n) => ts.createSourceFile(`${file}.effect${n}.ts`, e, ts.ScriptTarget.Latest, true)), ...deriveds, ...helpers], propNames);
     for (const token of called.provides) if (!provides.includes(token)) provides.push(token);
     for (const i of called.injects) if (!injects.some(x => x.token === i.token)) injects.push(i);
 
@@ -134,9 +137,9 @@ export function analyzePdxFile(file, text, categories) {
     // The host's own attributes, `@host { role="toolbar" }` or `:role="…"`, written back as markup: the
     // analysis takes the declaration out of the body, and the role on the host is the component's (#1210).
     const hostAttrs = (a.host ?? []).filter(h => h.value !== undefined).map(h => `${h.name}="${h.value}"`).join('\n');
-    // The `$effect` bodies without their comments, as the body is read: a comment that quotes a
+    // The `$effect` and mount bodies without their comments, as the body is read: a comment that quotes a
     // role is not one the component draws (#1425).
-    const effectsCode = a.effects.map((e, n) => withoutComments(ts.createSourceFile(`${file}.effect${n}.ts`, e, ts.ScriptTarget.Latest, true)));
+    const effectsCode = [...a.effects, ...a.lifecycle.onMount].map((e, n) => withoutComments(ts.createSourceFile(`${file}.effect${n}.ts`, e, ts.ScriptTarget.Latest, true)));
     return [assembleModule({
         file, tag, category: categories[tag] || { category: 'Other', order: 999 },
         tags, description: component.description, props,

@@ -169,27 +169,38 @@ let noSwipe = $signal(false);
 function openNoHandle() { noHandleOpen = true; }
 ```
 
-**Action Sheet Pattern** — iOS-style action list. Small detent, list of actions, cancel at bottom.
+**Action Sheet Pattern** — Preview a draft action. Delete asks for confirmation. Cancel or Escape keeps your previous choice.
 
 ```html
 <pdx-button variant="outline" @click="openAction">Show Actions</pdx-button>
 
+<p role="status">{{ choice }}</p>
+
 <pdx-bottom-sheet ::open="actionOpen" :detents="actionDetents" label="Actions">
-  <span slot="header"><strong>Choose Action</strong></span>
+  <span slot="header"><strong>Draft actions</strong></span>
   <div class="action-list">
-    <button class="action-item" @click="pickAction('Share')">
-      <span>📤</span> Share
+    <button type="button" class="action-item" @click="pickAction('Share')">
+      <pdx-icon name="share" aria-hidden="true"></pdx-icon> Share
     </button>
-    <button class="action-item" @click="pickAction('Copy Link')">
-      <span>🔗</span> Copy Link
+    <button type="button" class="action-item" @click="pickAction('Copy Link')">
+      <pdx-icon name="link" aria-hidden="true"></pdx-icon> Copy Link
     </button>
-    <button class="action-item" @click="pickAction('Edit')">
-      <span>✏️</span> Edit
-    </button>
-    <button class="action-item danger" @click="pickAction('Delete')">
-      <span>🗑️</span> Delete
+    <button type="button" class="action-item" @click="pickAction('Edit')">
+      <pdx-icon name="edit" aria-hidden="true"></pdx-icon> Edit
     </button>
   </div>
+  <div class="delete-group">
+    <button type="button" class="action-item danger" @click="confirming = true">
+      <pdx-icon name="trash" aria-hidden="true"></pdx-icon> Delete
+    </button>
+  </div>
+  <pdx-dialog ::open="confirming" title="Delete draft?" size="sm">
+    <p>This preview only records your choice. No file will be deleted.</p>
+    <span slot="footer">
+      <pdx-button variant="ghost" @click="confirming = false">Keep draft</pdx-button>
+      <pdx-button variant="danger" @click="confirmDelete()">Delete draft</pdx-button>
+    </span>
+  </pdx-dialog>
   <span slot="footer">
     <pdx-button variant="ghost" @click="closeAction" style="width:100%">Cancel</pdx-button>
   </span>
@@ -199,14 +210,22 @@ function openNoHandle() { noHandleOpen = true; }
 ```js
 // Action sheet
 let actionOpen = $signal(false);
+let confirming = $signal(false);
 
-const actionDetents = [0.35];
+let choice = $signal('');
+const actionDetents = [0.65, 0.9];
 
 function openAction() { actionOpen = true; }
 function closeAction() { actionOpen = false; }
 
-function pickAction(name) {
-    closeAction();
+function confirmDelete() {
+  confirming = false;
+  pickAction('Delete');
+}
+
+function pickAction(name: string) {
+  choice = 'Selected ' + name;
+  closeAction();
 }
 ```
 

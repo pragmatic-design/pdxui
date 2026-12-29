@@ -1,0 +1,71 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Shared release queue</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Move a story into Ready or change its position. The release count and Undo read
+      the same DataSource. The simulated server refuses the first save. Retry to keep
+      the order, then reload to check what was saved.
+    </p>
+    <pdx-kanban label="Release queue" :columns="columns" :source="source" order-field="rank">
+      @snippet error(problem, retry) {
+        <div class="queue-actions">
+          <span>{{ problem.message }}</span>
+          @if (source.hasChanges()) {
+            <pdx-button size="sm" @click="source.sync()">Retry save</pdx-button>
+            <pdx-button size="sm" variant="outline" @click="discard">Discard changes</pdx-button>
+          } @else {
+            <pdx-button size="sm" @click="retry()">Reload</pdx-button>
+          }
+        </div>
+      }
+    </pdx-kanban>
+    <div class="queue-actions">
+      <span class="pdx-txt-small" role="status">{{ ready }} ready · {{ state }}</span>
+      <pdx-button size="sm" variant="outline" :disabled="busy || !source.history?.canUndo()" @click="source.history?.undo()">Undo move</pdx-button>
+      <pdx-button size="sm" variant="outline" :disabled="busy || !source.history?.canRedo()" @click="source.history?.redo()">Redo move</pdx-button>
+      <pdx-button size="sm" variant="outline" :disabled="busy || source.hasChanges()" @click="source.refresh()">Reload queue</pdx-button>
+      <pdx-button size="sm" :disabled="busy || !source.hasChanges()" @click="source.sync()">Save queue</pdx-button>
+    </div>
+  </section>
+</template>
+
+<script>
+import { createDataSource, onDestroy } from '@pdxui/core';
+
+const columns = [{ key: 'draft', label: 'Draft' }, { key: 'ready', label: 'Ready' }];
+let records = [
+  { id: 'notes', title: 'Release notes', status: 'draft', rank: 20 },
+  { id: 'guide', title: 'Migration guide', status: 'draft', rank: 10 },
+  { id: 'news', title: 'Newsletter', status: 'ready', rank: 10 },
+];
+let locked = true;
+const source = createDataSource<typeof records[number]>({
+  pageSize: 0, history: true,
+  transport: {
+    read: async () => ({ data: records, total: records.length }),
+    update: async (story) => {
+      if (locked) {
+        locked = false;
+        throw new Error('Publishing was busy. Your moves are still pending.');
+      }
+      records = records.map(row => row.id === story.id ? story : row);
+      return story;
+    },
+  },
+});
+const ready = $derived(source.data().filter(row => row.status === 'ready').length);
+const busy = $derived(source.isLoading() || !!source.error());
+const state = $derived(source.isLoading() ? 'Working…' : source.hasChanges() ? 'Unsaved moves' : 'Saved');
+function discard() {
+  source.cancelChanges();
+  void source.refresh();
+}
+onDestroy(() => source.dispose());
+</script>
+
+<style scoped>
+  section { margin-block-end: var(--pdx-space-3xl); }
+  p { margin-block: var(--pdx-space-md); }
+  .queue-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-sm); margin-block-start: var(--pdx-space-md); }
+  .queue-actions span { margin-inline-end: auto; }
+</style>

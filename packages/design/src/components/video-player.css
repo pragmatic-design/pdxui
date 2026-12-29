@@ -1,0 +1,124 @@
+pdx-video-player {
+    display: block;
+    container-type: inline-size;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    font-size: var(--pdx-text-sm);
+    line-height: 1.5;
+    color: var(--pdx-color-text);
+    overflow-wrap: anywhere;
+}
+pdx-video-player :is(div, span, button, select, input, details, summary):not(:where(pdx-video-player [data-pdx-root] *, pdx-slider *, :is(button,input,select,textarea)[class*="pdx-"])) {
+    box-sizing: border-box;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    border: 0;
+    margin: 0;
+    padding: 0;
+}
+pdx-video-player [data-part=player] {
+    overflow: hidden;
+    background: var(--pdx-color-surface);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-lg);
+}
+pdx-video-player [data-part=stage] {
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 16 / 9;
+    background: radial-gradient(ellipse at 75% 15%, var(--pdx-color-primary-soft), transparent 70%),
+        linear-gradient(125deg, var(--pdx-color-surface), var(--pdx-color-border));
+}
+pdx-video-player [data-part=stage][data-external] { min-block-size: 200px; }
+pdx-video-player [data-part=screen] video { filter: var(--pdx-video-filter, none); }
+pdx-video-player [data-part=screen],
+pdx-video-player [data-part=surface],
+pdx-video-player [data-part=stage] :is(video, img, iframe) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+    border: 0;
+}
+pdx-video-player button:not(:where(pdx-video-player [data-pdx-root] *, pdx-slider *, :is(button,input,select,textarea)[class*="pdx-"])),
+pdx-video-player summary:not(:where(pdx-video-player [data-pdx-root] *, pdx-slider *, :is(button,input,select,textarea)[class*="pdx-"])),
+pdx-video-player select:not(:where(pdx-video-player [data-pdx-root] *, pdx-slider *, :is(button,input,select,textarea)[class*="pdx-"])) {
+    background: transparent;
+    cursor: pointer;
+}
+pdx-video-player [data-part=surface] {
+    display: grid;
+    place-items: center;
+    border-radius: 0;
+}
+pdx-video-player [data-part=start] {
+    display: grid;
+    place-items: center;
+    inline-size: clamp(2.75rem, 11cqi, 4.25rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    color: var(--pdx-color-primary-ink);
+    background: var(--pdx-color-surface);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--pdx-color-surface) 28%, transparent);
+}
+pdx-video-player [data-part=surface]:hover [data-part=start] { background: var(--pdx-color-primary-soft); }
+pdx-video-player svg { display: block; inline-size: 1.125rem; block-size: 1.125rem; }
+pdx-video-player [data-part=start] svg { inline-size: 42%; block-size: 42%; fill: currentColor; }
+pdx-video-player [data-part=controls] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--pdx-space-xs);
+    padding: 0 var(--pdx-space-sm) var(--pdx-space-sm);
+}
+pdx-video-player [data-part=controls] :is(button, select):not(:where(pdx-video-player [data-pdx-root] *, pdx-slider *, :is(button,input,select,textarea)[class*="pdx-"])) {
+    min-block-size: 2.25rem;
+    min-inline-size: 2.25rem;
+    border-radius: var(--pdx-radius-md);
+    background: var(--pdx-color-surface);
+}
+pdx-video-player [data-part=controls] button:not(:where(pdx-video-player [data-pdx-root] *, pdx-slider *, :is(button,input,select,textarea)[class*="pdx-"])) { display: grid; place-items: center; font-weight: var(--pdx-weight-semibold); }
+pdx-video-player :is([data-part=controls], details) button:hover:not(:where(pdx-video-player [data-pdx-root] *, pdx-slider *, :is(button,input,select,textarea)[class*="pdx-"])),
+pdx-video-player [data-part=controls] button[aria-pressed=true]:not(:where(pdx-video-player [data-pdx-root] *, pdx-slider *, :is(button,input,select,textarea)[class*="pdx-"])),
+pdx-video-player [data-part=controls] [data-part=playButton] {
+    background: var(--pdx-color-primary-soft);
+    color: var(--pdx-color-primary-ink);
+}
+pdx-video-player :is(button, input, select, summary):focus-visible:not(:where(pdx-video-player [data-pdx-root] *, pdx-slider *, :is(button,input,select,textarea)[class*="pdx-"])) {
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: 1px;
+}
+pdx-video-player input[type=range]:not(:where(pdx-video-player [data-pdx-root] *, pdx-slider *, :is(button,input,select,textarea)[class*="pdx-"])) {
+    accent-color: var(--pdx-color-primary);
+    min-inline-size: 0;
+    inline-size: 5rem;
+    block-size: 2rem;
+    direction: ltr;
+    cursor: pointer;
+}
+pdx-video-player input[data-part=timeline]:not(:where(pdx-video-player [data-pdx-root] *, pdx-slider *, :is(button,input,select,textarea)[class*="pdx-"])) { flex: 0 0 100%; }
+pdx-video-player [data-part=time] { font-variant-numeric: tabular-nums; margin-inline: var(--pdx-space-xs) auto; }
+pdx-video-player [data-part=status]:not(:empty) { display: block; padding: 0 var(--pdx-space-md) var(--pdx-space-sm); }
+pdx-video-player [data-part=transcript] { border-block-start: 1px solid var(--pdx-color-border); }
+pdx-video-player summary:not(:where(pdx-video-player [data-pdx-root] *, pdx-slider *, :is(button,input,select,textarea)[class*="pdx-"])) { padding: var(--pdx-space-sm) var(--pdx-space-md); font-weight: var(--pdx-weight-semibold); }
+pdx-video-player details button {
+    display: flex;
+    text-align: start;
+    inline-size: 100%;
+    gap: var(--pdx-space-md);
+    padding: var(--pdx-space-sm) var(--pdx-space-md);
+}
+pdx-video-player bdi { flex: none; white-space: nowrap; color: var(--pdx-color-primary-ink); font-variant-numeric: tabular-nums; }
+pdx-video-player:fullscreen { background: var(--pdx-color-surface); overflow: auto; }
+pdx-video-player:fullscreen [data-part=stage] { block-size: calc(100dvh - 8rem); aspect-ratio: auto; }
+@container (max-width: 32rem) {
+    pdx-video-player [data-part=controls] { gap: 0; }
+    pdx-video-player [data-part=controls] input[data-part=volume] { display: none; }
+    pdx-video-player [data-part=time] { font-size: var(--pdx-text-xs); }
+}
+@container (max-width: 20rem) {
+    pdx-video-player [data-part=time] { flex: 1 0 calc(100% - 4rem); text-align: end; }
+    pdx-video-player [data-part=controls] { justify-content: space-between; }
+}

@@ -5,10 +5,12 @@
     <pdx-button variant="outline" size="sm" @click="openFocus">Open (focus on email)</pdx-button>
     <pdx-dialog ::open="focusOpen" title="Login" size="sm" :initialfocus="focusSelector">
       <div class="form-fields">
-        <label class="pdx-txt-small pdx-ink-muted">Username</label>
-        <input type="text" class="pdx-input" placeholder="username" />
-        <label class="pdx-txt-small pdx-ink-muted">Email</label>
-        <input type="email" class="pdx-input focus-email" placeholder="email@example.com" />
+        <label class="pdx-txt-small pdx-ink-muted">Username
+          <input type="text" class="pdx-input" placeholder="username" />
+        </label>
+        <label class="pdx-txt-small pdx-ink-muted">Email
+          <input type="email" class="pdx-input focus-email" placeholder="email@example.com" />
+        </label>
       </div>
       <span slot="footer">
         <pdx-button variant="ghost" size="sm" @click="closeFocus">Cancel</pdx-button>
@@ -30,5 +32,5 @@ function closeFocus() { focusOpen = false; }
 <style scoped>
   /* Moved here from the page's scoped block: a scoped style stops at nested components (#152). */
   .form-fields { display: flex; flex-direction: column; gap: var(--pdx-space-sm); }
-  .form-fields label { margin-top: var(--pdx-space-xs); }
+  .form-fields label { display: grid; gap: var(--pdx-space-xs); }
 </style>

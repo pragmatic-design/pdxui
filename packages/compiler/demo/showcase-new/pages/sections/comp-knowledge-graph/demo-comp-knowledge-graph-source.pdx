@@ -1,0 +1,53 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Explore a research notebook</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Two data sources keep notes and links independent. Move a note with Shift and the arrow keys, add a backlink, then compare this month with the whole collection. Choose Show neighbours to narrow the map.</p>
+    <div class="pdx-flex pdx-flex-wrap pdx-gap-sm">
+      <pdx-button variant="outline" @click="toggle()">{{ recent ? 'All dates' : 'April only' }}</pdx-button>
+      <pdx-button variant="outline" @click="add()" :disabled="added">Add research backlink</pdx-button>
+    </div>
+    <pdx-knowledge-graph label="Field notebook" :source="notes" :link-source="links" :filter="period" selected="garden" :height="404">
+      @snippet detail(note) {
+        <small>{{ note.timestamp === undefined ? '' : new Date(note.timestamp).toLocaleDateString('en-GB', { timeZone: 'UTC' }) }}</small>
+      }
+    </pdx-knowledge-graph>
+  </section>
+</template>
+
+<script>
+import { createDataSource, onDestroy } from '@pdxui/core';
+import type { KnowledgeNode, KnowledgeLink } from '@pdxui/ui/knowledge-graph/model';
+
+const april = Date.UTC(2026, 3, 1);
+const notes = createDataSource<KnowledgeNode>({ pageSize: 0, data: [
+  { id: 'garden', label: 'Roof garden', group: 'Fieldwork', timestamp: april },
+  { id: 'rain', label: 'Rain capture', group: 'Water', timestamp: april + 86400000 },
+  { id: 'soil', label: 'Soil tests', group: 'Fieldwork', timestamp: april - 86400000 },
+  { id: 'bees', label: 'Pollinators', group: 'Wildlife', timestamp: april + 172800000 },
+  { id: 'pond', label: 'Courtyard pond', group: 'Water', timestamp: april + 259200000 },
+  { id: 'herbs', label: 'Edible plants', group: 'Wildlife', timestamp: april - 345600000 },
+  { id: 'hives', label: 'Urban hives', group: 'Wildlife', timestamp: april + 432000000 },
+] });
+const links = createDataSource<KnowledgeLink>({ pageSize: 0, data: [
+  { id: '1', from: 'garden', to: 'rain', label: 'Collects' },
+  { id: '2', from: 'soil', to: 'garden', label: 'Measured at' },
+  { id: '3', from: 'bees', to: 'garden', label: 'Visit' },
+  { id: '4', from: 'rain', to: 'pond', label: 'Feeds' },
+  { id: '5', from: 'garden', to: 'herbs', label: 'Includes' },
+  { id: '6', from: 'bees', to: 'hives', label: 'Nest in' },
+] });
+let added = $signal(false);
+let recent = $signal(false);
+const period = $derived(recent ? { since: april, until: Date.UTC(2026, 4, 1) - 1 } : {});
+function toggle() { recent = !recent; }
+function add() {
+  links.add({ id: '7', from: 'pond', to: 'garden', label: 'Research backlink' });
+  added = true;
+}
+onDestroy(() => { notes.dispose(); links.dispose(); });
+</script>
+
+<style scoped>
+  section { display: grid; min-inline-size: 0; gap: var(--pdx-space-sm); }
+  h2, p { margin: 0; }
+</style>

@@ -1,0 +1,28 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Explore 10,000 people</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Choose the hand or hold Space and drag to explore. Zoom out to see more teams, then
+      click the percentage to return to the selection. Find Person 9999 or press End on a card.
+      Switch to the outline on a small screen. Only a window of the directory is mounted.
+    </p>
+    @if (open) {
+      <pdx-org-chart label="Global directory" :items="rows"></pdx-org-chart>
+    } @else {
+      <pdx-button @click="open = true">Load 10,000 people</pdx-button>
+    }
+  </section>
+</template>
+
+<script>
+let open = $signal(false);
+const rows = $derived(open ? Array.from({ length: 10000 }, (_, i) => ({
+  id: String(i), name: 'Person ' + i,
+  manager: i ? String(Math.floor((i - 1) / 6)) : null,
+})) : []);
+</script>
+
+<style scoped>
+  section { margin-block-end: var(--pdx-space-3xl); }
+  p { margin-block: var(--pdx-space-md); }
+</style>

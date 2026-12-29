@@ -1,12 +1,19 @@
 /* ==========================================================================
    pdx-chart — the accessible layer around the canvas
    The legend is real buttons (aria-pressed = the series is shown), the host is focusable (the
-   arrow keys walk the points), and the data table is visually hidden (.pdx-sr-only).
+   arrow keys walk the points), and large tables open on demand.
    ========================================================================== */
 
 pdx-chart {
     gap: var(--pdx-space-xs);
 }
+
+pdx-chart-records { display: block; min-inline-size: 0; }
+pdx-chart-records summary { cursor: pointer; font-size: var(--pdx-text-sm); padding-block: var(--pdx-space-xs); }
+.pdx-chart-records { max-block-size: 18rem; overflow: auto; }
+.pdx-chart-records table { inline-size: 100%; border-collapse: collapse; font-size: var(--pdx-text-sm); font-variant-numeric: tabular-nums; }
+.pdx-chart-records :is(th, td) { text-align: start; padding: var(--pdx-space-xs) var(--pdx-space-sm); border-block-end: 1px solid var(--pdx-color-border); }
+.pdx-chart-records thead { position: sticky; inset-block-start: 0; background: var(--pdx-color-surface); }
 
 /* The title above the legend and the plot (#1527), as the canvas drew it: semibold, a step above the
    axis labels. The body holds the legend and the plot, spaced as the host spaces the title. */

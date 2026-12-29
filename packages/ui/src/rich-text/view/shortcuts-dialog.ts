@@ -5,6 +5,7 @@
 // gives the text its focus back at the selection it had, as the editor's popovers do.
 
 import '../../dialog/pdx-dialog.pdx';
+import '@pdxui/design/components/kbd.css';
 import { uiString } from '../../shared/i18n';
 import '../rich-text-strings';
 import type { ShortcutGroup } from '../state/plugin.js';

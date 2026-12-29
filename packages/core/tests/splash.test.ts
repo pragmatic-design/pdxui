@@ -37,6 +37,96 @@ describe('pdx-splash', () => {
         document.body.removeAttribute('aria-busy');
     });
 
+    it('leaves application busy state alone when there is no splash', async () => {
+        document.body.setAttribute('aria-busy', 'true');
+        await freshSplash();
+        await tick(); await frame();
+        expect(document.body.getAttribute('aria-busy')).toBe('true');
+    });
+
+    it('keeps a busy state owned by the app when it releases the splash', async () => {
+        const el = mountSplash();
+        el.dataset.keepBusy = '';
+        await freshSplash();
+        await tick(); await frame(); await frame();
+        expect(el.isConnected).toBe(false);
+        expect(document.body.getAttribute('aria-busy')).toBe('true');
+    });
+
+    it('waits for a delayed entry module while the document is interactive', async () => {
+        const el = mountSplash();
+        const ready = vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive');
+        const entries = vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
+            { domContentLoadedEventStart: 0 } as PerformanceNavigationTiming,
+        ]);
+        try {
+            const splash = await freshSplash();
+            await tick(); await frame();
+            expect(splash.isSplashUp()).toBe(true);
+            let finish!: () => void;
+            splash.splashReady(new Promise<void>(resolve => { finish = resolve; }));
+            document.dispatchEvent(new Event('DOMContentLoaded'));
+            await frame();
+            expect(splash.isSplashUp()).toBe(true);
+            finish();
+            await tick(); await frame(); await frame();
+            expect(el.isConnected).toBe(false);
+        } finally {
+            ready.mockRestore();
+            entries.mockRestore();
+        }
+    });
+
+    it('does not wait for an unrelated image if imported after DOMContentLoaded', async () => {
+        const el = mountSplash();
+        const ready = vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive');
+        const entries = vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
+            { domContentLoadedEventStart: 30 } as PerformanceNavigationTiming,
+        ]);
+        try {
+            await freshSplash();
+            await tick(); await frame(); await frame();
+            expect(el.isConnected).toBe(false);
+        } finally {
+            ready.mockRestore();
+            entries.mockRestore();
+        }
+    });
+
+    it('keeps the minimum interval busy and accepts conditions while it is still opaque', async () => {
+        const el = mountSplash();
+        vi.resetModules();
+        const splash = await splashAlone();
+        vi.useFakeTimers({ toFake: ['performance', 'setTimeout'] });
+        el.dataset.minDuration = '450';
+        try {
+            splash.startSplash();
+            await vi.advanceTimersByTimeAsync(200);
+            expect(splash.isSplashUp()).toBe(true);
+            expect(document.body.getAttribute('aria-busy')).toBe('true');
+            let finish!: () => void;
+            splash.splashReady(new Promise<void>(resolve => { finish = resolve; }));
+            await vi.advanceTimersByTimeAsync(300);
+            expect(splash.isSplashUp()).toBe(true);
+            finish();
+            await vi.advanceTimersByTimeAsync(0);
+            expect(splash.isSplashUp()).toBe(false);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('ignores a child transition and removes the splash only once', async () => {
+        const el = mountSplash('transition-property: opacity; transition-duration: 0.2s');
+        const child = el.appendChild(document.createElement('span'));
+        await freshSplash();
+        await tick(); await frame(); await frame();
+        child.dispatchEvent(new Event('transitionend', { bubbles: true }));
+        expect(el.isConnected).toBe(true);
+        el.dispatchEvent(new Event('transitionend'));
+        expect(el.isConnected).toBe(false);
+    });
+
     it('stays while a condition is pending, and leaves once it settles', async () => {
         mountSplash();
         const splash = await freshSplash();
@@ -125,8 +215,8 @@ describe('pdx-splash', () => {
         expect(el.isConnected).toBe(false);
     });
 
-    it('the design system\'s reduced-motion duration, 0.01ms, counts as none', async () => {
-        // adaptive.css: `transition-duration: 0.01ms !important` under prefers-reduced-motion.
+    it('a legacy reduced-motion duration of 0.01ms counts as none', async () => {
+        // Earlier versions of adaptive.css: `transition-duration: 0.01ms !important` under prefers-reduced-motion.
         const el = mountSplash('transition-property: opacity; transition-duration: 0.01ms');
         const splash = await freshSplash();
         splash.splashReady(Promise.resolve());

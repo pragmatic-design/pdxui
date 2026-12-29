@@ -3,13 +3,12 @@
 // auto-import, the LSP, the site, the skill catalogue and the certification registry read, so a field
 // lost on the way would be lost in all of them.
 //
-// The oracle for each moved tag is the declaration its TypeScript version had, recorded from the
-// manifest just before the move in tests/fixtures/ts-declarations/<tag>.json. A tag joins PORTED in
-// the pull request that moves it.
+// Keep the pre-change baseline immutable. Review post-port changes separately.
 
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { reviewedContract } from './reviewed-contract';
 
 const UI = join(__dirname, '..', '..');
 const read = (rel: string) => JSON.parse(readFileSync(join(UI, rel), 'utf-8'));
@@ -147,8 +146,8 @@ describe('a component moved to .pdx (#1210)', () => {
                 expect(module?.exports.map((e) => e.declaration.module)).toEqual([path]);
             });
 
-            it('declares what its TypeScript version declared, field by field', () => {
-                const recorded = read(`tests/fixtures/ts-declarations/${tag}.json`) as Declaration;
+            it('preserves the reviewed public contract, field by field', () => {
+                const recorded = reviewedContract(tag, read(`tests/fixtures/ts-declarations/${tag}.json`) as Declaration);
                 const now = module!.declarations.find((d) => d.tagName === tag)!;
                 const keys = [...new Set([...Object.keys(recorded), ...Object.keys(now)])].sort();
                 const differing = keys

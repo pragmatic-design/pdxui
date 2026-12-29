@@ -1,0 +1,51 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Check a delivery before signing</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Preview the four-page PDF here or open it in a new tab. Switch to the local copy
+      to check it before upload. The CSV stays plain text, including the angle brackets.
+    </p>
+    <div class="demo-row">
+      <button type="button" class="pdx-outline" :aria-pressed="String(!local && selected === report)" @click="choose(report)">Stored PDF</button>
+      <button type="button" class="pdx-outline" :aria-pressed="String(!!local)" @click="openCopy()">Local copy</button>
+      <button type="button" class="pdx-outline" :aria-pressed="String(!local && selected === sheet)" @click="choose(sheet)">Delivery CSV</button>
+    </div>
+    <pdx-file-preview :entry="selected" :file="local" :provider="storage">
+      @snippet pdfView(source, name, onError) {
+        @defer (immediate) {
+          <pdx-pdf-viewer :engine="engine" :src="source" :filename="name" :label="name" @pdx-error="onError()" />
+        }
+      }
+    </pdx-file-preview>
+  </section>
+</template>
+
+<script>
+import { createPdfjsEngine } from '@pdxui/pdf/pdfjs';
+import { createMemoryFileProvider } from '@pdxui/ui/file-provider/memory';
+import type { FileEntry } from '@pdxui/ui/file-provider';
+import { samplePdf } from '../comp-pdf-viewer/sample-pdf.pdx';
+
+const engine = createPdfjsEngine();
+const bytes = new Blob([new Uint8Array(samplePdf())], { type: 'application/pdf' });
+const report: FileEntry = { path: '/delivery.pdf', name: 'delivery.pdf', kind: 'file', mime: 'application/pdf' };
+const sheet: FileEntry = { path: '/items.csv', name: 'items.csv', kind: 'file', mime: 'text/csv' };
+const storage = createMemoryFileProvider({ entries: [
+  { path: report.path, content: bytes, mime: report.mime },
+  { path: sheet.path, content: 'Warehouse,Cartons,Status\nEast,24,<pending>\nNorth,12,Received', mime: sheet.mime },
+] });
+let local = $signal<File | null>(null);
+let selected = $signal(report);
+function openCopy() {
+  local = new File([bytes], report.name, { type: 'application/pdf' });
+}
+function choose(document: FileEntry) {
+  local = null;
+  selected = document;
+}
+</script>
+
+<style scoped>
+  section { display: grid; gap: var(--pdx-space-sm); grid-template-columns: minmax(0, 1fr); }
+  [aria-pressed="true"] { color: var(--pdx-color-primary-ink); background: var(--pdx-color-primary-soft); }
+</style>

@@ -7,6 +7,34 @@ Charts from your data.
 **Use it when** a dashboard or a detail page shows a trend, a comparison or a share. **Not when** it is a
 tiny inline trend in a table cell or a KPI card → `pdx-sparkline`.
 
+For raw samples, import `histogram` and `pareto` from `@pdxui/core`. Bind `histogram(rows, limits, row => row.ms)` to `type="histogram"` and `pareto(rows, row => row.kind)` to `type="pareto"`. A third argument to pareto weights the ranking. Both presets accept precomputed rows from a DataSource. Supply `series-names` to localize labels. Do the grouping before paging. The Pareto preset handles numeric ranks, the line and the 0–100% right axis. See Histogram and Pareto in the chart gallery.
+
+For a funnel, pass stages in process order. Width follows the largest count. The percentage
+in the tooltip compares the stage with the first available count. If that
+count is zero, the chart shows counts alone. A missing count skips a stage.
+A confirmed zero stays selectable as an empty circle. On small screens the
+chart shortens long labels or values to fit. Focus the chart and use Up and
+Down to read the full label and value, then Space to toggle the stage.
+
+Bind `::selection` with `selectable="multiple"` and give every stage a
+stable `key-field`. Filter a second view by the selected marks' indices in
+the current data. Compute step conversion **before** filtering that view,
+so hiding a row leaves the denominator intact. In **Conversion pipeline**,
+2,100 trials represent 50% of 4,200 sign-ups and 21% of 10,000 visitors.
+
+For a heatmap, set `x-field` and `y-field` to the column and row keys.
+Set `value-field` explicitly when you also have a numeric ID. Coordinates
+use the first appearance of each label. A finite reading of zero is a value.
+Missing, blank and invalid readings leave gaps. At repeated coordinates the
+last finite reading wins. The data table retains the original records.
+Arrows follow rows and columns, skipping gaps. Home and End reach the first
+and last populated cells. Enter or a tap reports the original record in
+`pdx-point-click`. Set `selectable="single"` to pin one reading or
+`selectable="multiple"` to compare cells. Click, Enter and Space toggle a
+cell. Each mark uses the value field as its series and the original row
+index. The outline preserves the colour scale. Use `before-selection` to
+veto a change. See **Visits by day and hour** under Specialized.
+
 **Pitfalls**
 - `series-config` is a JSON **string**, not an object. A malformed string is dropped in silence and the chart
   draws as if it were not there.
@@ -20,8 +48,8 @@ tiny inline trend in a table cell or a KPI card → `pdx-sparkline`.
 
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
-| `type` | `type` | string | `'line'` | Chart type: line, bar, area, pie, doughnut, scatter, gauge, radar, candlestick, heatmap, funnel, sankey, bullet |
-| `data` | — | unknown[] | `[]` | Data array (array of objects) |
+| `type` | `type` | string | `'line'` | Chart type: line, bar, histogram, pareto, area, pie, doughnut, scatter, gauge, radar, candlestick, heatmap, funnel, sankey, bullet, treemap |
+| `data` | — | unknown[] | `[]` | Rows to plot. For histogram and pareto, pass the bins or ranked rows from the matching core function. |
 | `xField` | `xfield` | string | `''` | X-axis field name (auto-detected if omitted) |
 | `yField` | `yfield` | string | `''` | Y-axis field name(s) — string or comma-separated |
 | `seriesNames` | `seriesnames` | string | `''` | Series display names (comma-separated) |
@@ -48,17 +76,18 @@ tiny inline trend in a table cell or a KPI card → `pdx-sparkline`.
 | `format` | `format` | string | `''` | Gauge: value format (e.g. "{value}%") |
 | `sourceField` | `sourcefield` | string | `''` | Sankey: the field a link's source node is read from. Empty: `source`. |
 | `targetField` | `targetfield` | string | `''` | Sankey: the field a link's target node is read from; bullet: the field a bullet's target is. Empty: `target`. |
-| `valueField` | `valuefield` | string | `''` | Sankey: the field a link's value is read from; treemap: a leaf's value. Empty: `value`. |
+| `valueField` | `valuefield` | string | `''` | Heatmap reading, Sankey link or treemap leaf. A heatmap infers a numeric field when omitted. |
 | `childrenField` | `childrenfield` | string | `''` | Treemap: the field a node's children are read from. Empty: `children`. |
 | `depth` | `depth` | number | `2` | Treemap: how many levels are drawn, nested, from the one shown down. |
 | `rangesField` | `rangesfield` | string | `''` | Bullet: the field a bullet's ranges are read from, an array of thresholds (e.g. [50, 75, 100]). Empty: `ranges`. |
 | `orientation` | `orientation` | 'horizontal' \| 'vertical' | `'horizontal'` | Bullet: horizontal bars, or vertical columns. |
 | `independentScales` | `independentscales` | boolean | `false` | Bullet: each bullet on its own maximum, rather than one scale for all. |
-| `source` | — | Record<string, unknown> \| null | `null` | DataSource binding (duck-typed) |
-| `selectable` | `selectable` | 'none' \| 'single' \| 'multiple' | `'none'` | Whether a click — or Space on the point the keyboard is on — selects a mark: `single` replaces the selection, `multiple` adds to it, and a selected mark is deselected. Bars, slices, funnel stages, sankey nodes, bullets and the points of a line, an area or a scatter. |
-| `selection` | — | { series: string; index: number }[] | `[]` | The selected marks, by series and record index. The others are drawn at 40 %; in `multiple` the selected are outlined. |
+| `source` | — | RowSource \| unknown[] \| null | `null` | A DataSource, an array, or a subscribed row provider. Takes precedence over data. |
+| `selectable` | `selectable` | 'none' \| 'single' \| 'multiple' | `'none'` | Whether a click — or Space on the point the keyboard is on — selects a mark: `single` replaces the selection, `multiple` adds to it, and a selected mark is deselected. Bars, slices, heatmap cells, funnel stages, sankey nodes, bullets and the points of a line, an area or a scatter. |
+| `keyField` | `keyfield` | string | `''` | Unique record field used to follow selected rows across sort and filter. Omit for positional selection. |
+| `selection` | — | { series: string; index: number }[] | `[]` | The selected marks, by series and record index. Heatmaps outline cells to preserve their colours. Other plots dim unselected marks. |
 
-**Events:** `pdx-drill` → `detail: { path: string[] }` — A treemap zoomed into a node (a click or Enter on it), or back out (its path): the names from the top level to the one shown, [] for the top.; `pdx-point-click` → `detail: { series: string; index: number; value: unknown; datum: unknown }` — A mark was clicked, or Enter was pressed on the point the keyboard is on: its series, its record's index, its value and the record.; `selection-change` → `detail: { value: { series: string; index: number }[] }` — Fired when the component writes `selection`. Does not bubble.
+**Events:** `before-drill` → `detail: { path: string[] }` — Proposed treemap path, including a return to the parent.; `before-legend` → `detail: { name: string; visible: boolean }` — Proposed legend change before hiding or showing a series or a slice.; `before-selection` → `detail: { selection: { series: string; index: number }[] }` — Proposed selection before a user toggle.; `before-zoom` → `detail: { start: number; end: number }` — Proposed row interval after wheel zoom or pan. The end is exclusive.; `pdx-drill` → `detail: { path: string[] }` — A treemap zoomed into a node (a click or Enter on it), or back out (its path): the names from the top level to the one shown, [] for the top.; `pdx-point-click` → `detail: { series: string; index: number; value: unknown; datum: unknown }` — A mark was clicked, or Enter was pressed on the point the keyboard is on: its series, its record's index, its value and the record.; `pdx-point-context` → `detail: { point: { series: string; index: number; value: unknown; datum: unknown }; x: number; y: number }` — Context menu request on a point. Prevent the native menu when opening your own.; `pdx-point-focus` → `detail: { series: string; index: number; value: unknown; datum: unknown } | null` — Keyboard reached another mark, or cleared focus (null).; `pdx-point-hover` → `detail: { series: string; index: number; value: unknown; datum: unknown } | null` — Pointer entered another mark, or left the marks (null). At most once per animation frame on move.; `pdx-range-change` → `detail: { start: number; end: number }` — Visible row interval accepted after a zoom or pan. The end is exclusive.; `selection-change` → `detail: { value: { series: string; index: number }[] }` — Fired when the component writes `selection`. Does not bubble.
 
 **Renders:** roles `figure` · `group`
 
@@ -263,16 +292,26 @@ const candleData = [
 ];
 ```
 
-**Heatmap** — Grid-based intensity. Values mapped to color gradient (light → primary).
+**Heatmap** — Use the arrows to compare visits by day and hour. Use Space, Enter or a tap to pin a reading. Choose it again to clear it. Tuesday at 10am has no report. Monday at 9am has a confirmed zero.
 
 ```html
 <div class="demo-area">
-  <pdx-chart type="heatmap" :data="heatmapData" :x-field="'hour'" :y-field="'day'" height="280px" :legend="false"></pdx-chart>
+  <pdx-chart type="heatmap" title="Visits by day and hour" :data="heatmapData" x-field="hour" y-field="day" value-field="visits"
+    height="280px" :legend="false" selectable="single" @selection-change="pin($event.currentTarget.data, $event.detail.value)"></pdx-chart>
+  <output>{{ reading }}</output>
 </div>
 ```
 
 ```js
 const heatmapData = buildHeatmap();
+
+const prompt = 'Choose a reading to compare with the rest of the week.';
+let reading = $signal(prompt);
+
+function pin(rows: typeof heatmapData, marks: { index: number }[]) {
+  const cell = rows[marks[0]?.index];
+  reading = cell ? cell.day + ' · ' + cell.hour + ' · ' + cell.visits + ' visits' : prompt;
+}
 
 function buildHeatmap() {
   const dList = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -280,18 +319,24 @@ function buildHeatmap() {
   const out = [];
   for (let di = 0; di < dList.length; di++) {
     for (let hi = 0; hi < hList.length; hi++) {
-      out.push({ hour: hList[hi], day: dList[di], visits: Math.floor(Math.random() * 100) });
+      out.push({ hour: hList[hi], day: dList[di], visits: di === 1 && hi === 1 ? null : (di * 13 + hi * 37) % 101 });
     }
   }
   return out;
 }
 ```
 
-**Funnel** — Conversion pipeline. Shows values and percentages relative to first stage.
+**Funnel** — Of the visitors who sign up, how many start a trial? Select Sign-ups and Trials with a tap, or use the arrow keys and Space. Compare each step with the previous stage and with all visitors.
 
 ```html
 <div class="demo-area">
-  <pdx-chart type="funnel" :data="funnelData" :x-field="'stage'" :y-field="'users'" :legend="false" height="300px"></pdx-chart>
+  <pdx-chart type="funnel" title="Conversion pipeline" :data="funnelData" x-field="stage" y-field="users"
+    key-field="stage" selectable="multiple" ::selection="stages" :legend="false" height="300px"></pdx-chart>
+  <div class="summary">
+    <output>{{ stages.length ? stages.length + ' of ' + rates.length + ' stages selected' : 'Showing all stages' }}</output>
+    <pdx-button variant="outline" size="sm" :disabled="!stages.length" @click="stages = []">Clear stages</pdx-button>
+  </div>
+  <pdx-data-grid label="Conversion rates" :data="visibleStages" :columns="columns" mobile-layout="cards"></pdx-data-grid>
 </div>
 ```
 
@@ -303,6 +348,23 @@ const funnelData = [
   { stage: 'Paid', users: 890 },
   { stage: 'Enterprise', users: 320 },
 ];
+const columns = [
+  { field: 'stage', header: 'Stage' },
+  { field: 'users', header: 'Accounts', type: 'number' },
+  { field: 'retained', header: 'From previous' },
+  { field: 'conversion', header: 'Share of visitors' },
+];
+function share(count: number, base: number) {
+  return base ? (100 * count / base).toFixed(1) + '%' : '—';
+}
+// Compare against the original pipeline even when the previous stage is hidden.
+const rates = funnelData.map((row, i) => ({
+  ...row, id: row.stage,
+  retained: share(row.users, funnelData[i - 1]?.users),
+  conversion: share(row.users, funnelData[0].users),
+}));
+let stages = $signal<{ series: string; index: number }[]>([]);
+const visibleStages = $derived(stages.length ? rates.filter((row, i) => stages.some(mark => mark.index === i)) : rates);
 ```
 
 **Sankey** — Flows between stages. Each row is a link: `source`, `target`, `value` (or the fields `source-field`, `target-field`, `value-field` name). Hover a node or a link to see its flow; click a node to select it.
@@ -516,6 +578,62 @@ const statusSeries = JSON.stringify([
   { field: 'done', name: 'Done', type: 'bar', color: 'success' },
   { field: 'failed', name: 'Failed', type: 'bar', color: 'danger' },
 ]);
+```
+
+**Histogram and Pareto** — How long did resources take on this page? Compare the duration distribution with the request types responsible for most requests. Only the browser's current timing buffer is read. A bar includes its lower bound and excludes its upper bound. The Pareto line shows the cumulative share. Names and URLs stay out of the report. Sample again after opening a playground.
+
+```html
+<div class="report-tools">
+  <pdx-segmented label="Resource report" size="sm" :value="mode" :options="modes" @value-change="choose($event.detail.value)" />
+  <pdx-button variant="outline" size="sm" @click="sample()">Sample again</pdx-button>
+</div>
+@if (observations.length) {
+  <p class="pdx-txt-small">{{ observations.length }} resource timings</p>
+  @if (mode === 'time') {
+    <pdx-chart type="histogram" title="Request duration (ms)" :data="durations"
+      series-names="Requests" height="280px" :legend="false"
+      @pdx-point-click="inspectTime($event.detail.datum)"></pdx-chart>
+  } @else {
+    <pdx-chart type="pareto" title="Requests by initiator" :data="ranking"
+      series-names="Requests,Cumulative %" height="280px"
+      @pdx-point-click="inspectType($event.detail.datum)"></pdx-chart>
+  }
+  <output>{{ detail || 'Select a bar or press Enter on a point for its share.' }}</output>
+} @else {
+  <p role="status">No resource timings are available. Load another resource and sample again.</p>
+}
+```
+
+```js
+import { histogram, pareto, onMount, type HistogramBin, type ParetoRow } from '@pdxui/core';
+
+const modes = [{ value: 'time', label: 'Histogram' }, { value: 'type', label: 'Pareto' }];
+let mode = $signal('time');
+let observations = $signal<{ ms: number; kind: string }[]>([]);
+let detail = $signal('');
+
+function sample() {
+  const entries = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
+  observations = entries.filter(entry => Number.isFinite(entry.duration))
+    .map(entry => ({ ms: entry.duration, kind: entry.initiatorType || 'other' }));
+  detail = '';
+}
+onMount(sample);
+
+const durations = $derived(histogram(observations, [50, 100, 150, 200], row => row.ms));
+const ranking = $derived(pareto(observations, row => row.kind));
+
+function choose(value: string) {
+  mode = value;
+  detail = '';
+}
+function inspectTime(bin: HistogramBin) {
+  const interval = bin.to === null ? bin.from + '+' : (bin.from ?? 0) + '–' + bin.to;
+  detail = interval + ' ms · ' + bin.count + ' requests · ' + (bin.count * 100 / observations.length).toFixed(1) + '%';
+}
+function inspectType(item: ParetoRow<string>) {
+  detail = item.key + ' · ' + item.value + ' requests · ' + item.cumulative.toFixed(1) + '% cumulative';
+}
 ```
 
 **Selection** — Click a bar — or reach one with the arrow keys and press Space — to select it; click it again to deselect. With `selectable="multiple"` several stay selected, outlined, and the others fade. The `selection` model filters the orders below; `pdx-point-click` reports every click (and Enter) with the bar's series, index, value and record.

@@ -37,6 +37,37 @@ function key(target: EventTarget, k: string): KeyboardEvent {
 afterEach(() => { document.body.innerHTML = ''; });
 
 describe('focusGroup with no onSelect', () => {
+    it('leaves composition, claimed keys and shortcut activation to their owners', () => {
+        const { container, items } = menu();
+        const onSelect = vi.fn();
+        const dispose = focusGroup(container, { onSelect });
+        items[0].focus();
+        for (const flags of [{ isComposing: true }, { ctrlKey: true }, { metaKey: true }, { altKey: true }]) {
+            const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, ...flags });
+            items[0].dispatchEvent(event);
+            expect(event.defaultPrevented).toBe(false);
+        }
+        const claimed = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });
+        claimed.preventDefault();
+        items[0].dispatchEvent(claimed);
+        expect(onSelect).not.toHaveBeenCalled();
+        dispose();
+    });
+
+    it('a stale active descendant that was disabled or moved out cannot run', () => {
+        const { container, items } = menu();
+        const onSelect = vi.fn();
+        const dispose = focusGroup(container, { activeDescendant: true, onSelect });
+        container.setAttribute('aria-activedescendant', items[0].id);
+        items[0].setAttribute('aria-disabled', 'true');
+        key(container, 'Enter');
+        items[0].removeAttribute('aria-disabled');
+        document.body.append(items[0]);
+        key(container, 'Enter');
+        expect(onSelect).not.toHaveBeenCalled();
+        dispose();
+    });
+
     it('Enter clicks the focused item', () => {
         const { container, items } = menu();
         const clicked = vi.fn();

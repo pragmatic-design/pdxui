@@ -1,0 +1,45 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Browser services</h1>
+    <p class="pdx-txt-body intro" data-service-problem>A support panel needs to know when to offer a retry, copy a report or pause while the user is away.</p>
+    <p class="pdx-txt-small pdx-ink-muted" data-service-choice>Use CSS for visual breakpoints. Use <code>useOnline</code>, <code>viewport</code> and <code>useIdle</code> when application behavior changes too. The same signals can drive several controls without wiring browser events in each one. Online status alone cannot confirm a save.</p>
+    <details class="pdx-txt-small" data-service-guide>
+      <summary>API and lifecycle</summary>
+      <div data-service-api="useOnline">
+        <p>Display a connectivity hint and reuse it for a queued handoff. Online status cannot guarantee a successful write. Keep a retry action and scope the subscription to the page.</p>
+        <code>useOnline(): ReadonlySignal&lt;boolean&gt;</code>
+      </div>
+      <div data-service-api="useStorage">
+        <p>Remember one preference, then share it with another panel. Choose session storage for tab-local settings. Keep a usable default when storage is unavailable and avoid storing secrets.</p>
+        <code>useStorage&lt;T&gt;(key: string, defaultValue: T, storage: 'local' | 'session' = 'local'): Signal&lt;T&gt;</code>
+      </div>
+      <div data-service-api="useClipboard">
+        <p>Copy a single value from a click, then expose feedback in a handoff panel. Await the write and leave selectable text on rejection. Keep feedback local to its owner.</p>
+        <code>useClipboard(options?: ClipboardOptions): ClipboardReturn</code><br />
+        <code>writeClipboard(text: string, html?: string): Promise&lt;void&gt;</code>
+      </div>
+      <div data-service-api="useIdle">
+        <p>Pause a dashboard after an idle period. In a handoff screen resume on activity and avoid starting a second refresh. Release idle listeners and timers with the view.</p>
+        <code>useIdle(options: IdleOptions): IdleHandle</code>
+      </div>
+      <div data-service-api="responsive">
+        <p>Choose a default layout before a breakpoint matches. Share the derived value across controls that change behaviour together. Keep purely visual spacing in CSS.</p>
+        <code>responsive&lt;T&gt;(map: BreakpointMap&lt;T&gt;, base?: T): ReadonlySignal&lt;T&gt;</code>
+      </div>
+      <div data-service-api="viewport">
+        <p>Use viewport signals for a panel that changes its interaction on a small screen. Provide an initial layout during server rendering and release view subscriptions on removal.</p>
+        <code>const viewport: Readonly&lt;ViewportSignals&gt;</code>
+      </div>
+    </details>
+    <app-demo-infra-browser-status class="demo-section"></app-demo-infra-browser-status>
+    <app-demo-infra-browser-storage class="demo-section"></app-demo-infra-browser-storage>
+    <app-demo-infra-browser-idle class="demo-section"></app-demo-infra-browser-idle>
+    <app-demo-infra-browser-handoff class="demo-section"></app-demo-infra-browser-handoff>
+    <app-demo-infra-browser-splash class="demo-section"></app-demo-infra-browser-splash>
+  </div>
+</template>
+
+<script>
+@page '/infra/browser';
+@title 'Browser services';
+</script>

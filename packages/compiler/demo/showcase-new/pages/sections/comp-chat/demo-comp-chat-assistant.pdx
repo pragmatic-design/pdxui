@@ -1,0 +1,61 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Review a booking change</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Ask about arrival time. This local assistant pauses after the first part of its reply. Finish the reply or drop the connection and try again. A new time needs your approval.</p>
+    <pdx-chat label="Booking assistant" :session="chat" :suggestions="prompts" :height="220">
+      @snippet tools() {
+        <pdx-badge :value="confirmed ? 'Confirmed for 2 pm' : 'Arrival at 3 pm'" />
+      }
+      @snippet proposal(offer) {
+        <div class="demo-row decision">
+          <pdx-button size="sm" @click="approve()">Confirm 2 pm</pdx-button>
+          <pdx-button size="sm" variant="outline" @click="chat.dismiss()">Keep 3 pm</pdx-button>
+        </div>
+      }
+    </pdx-chat>
+    @if (chat.state() === 'pending') {
+      <div class="demo-row">
+        <pdx-button size="sm" @click="packet(true)">Finish reply</pdx-button>
+        <pdx-button size="sm" variant="outline" @click="packet(false)">Drop connection</pdx-button>
+      </div>
+    }
+  </section>
+</template>
+
+<script>
+import { createChat } from '@pdxui/ui/chat/session';
+
+const prompts = ['Move my booking', 'When can I check in?'];
+let confirmed = $signal(false);
+let release: (ok: boolean) => void;
+function packet(ok: boolean) { release(ok); }
+
+const chat = createChat(async function* (prompt, signal) {
+  yield 'I found your Friday booking at Casa Alba.';
+  await new Promise<void>((resolve, reject) => {
+    function abort() { reject(signal.reason); }
+    if (signal.aborted) { abort(); return; }
+    signal.addEventListener('abort', abort, { once: true });
+    release = ok => {
+      signal.removeEventListener('abort', abort);
+      if (ok) resolve();
+      else reject(new Error('Connection interrupted'));
+    };
+  });
+  if (!confirmed && /move|early|earlier/i.test(prompt)) {
+    yield ' A room is free from 2 pm. Would you like the earlier check-in?';
+    yield { proposal: { hour: 14 } };
+  } else {
+    yield confirmed ? ' Your room will be ready at 2 pm.' : ' Your room will be ready at 3 pm.';
+  }
+});
+function approve() {
+  chat.confirm(offer => offer.hour === 14 && !confirmed, () => { confirmed = true; });
+}
+</script>
+
+<style scoped>
+  section { display: grid; gap: var(--pdx-space-sm); }
+  p, h2 { margin: 0; }
+  .decision { padding: var(--pdx-space-sm); }
+</style>

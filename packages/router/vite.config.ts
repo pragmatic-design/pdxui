@@ -9,6 +9,7 @@ export default defineConfig({
         lib: {
             entry: {
                 index: 'src/index.ts',
+                query: 'src/query.ts',
                 outlet: 'src/outlet.ts',
                 link: 'src/link.ts',
                 server: 'src/server.ts',

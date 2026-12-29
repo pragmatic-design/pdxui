@@ -1,0 +1,3 @@
+- Use `::items` to keep an array in board order. For shared changes and history pass `:source` with stable IDs, `pageSize: 0` and a numeric `order-field` (default `order`). Partial pages are read-only.
+- A drop edits column and rank together. Cancel `before-move` to prevent it. Persist both fields through the source and check its error after sync. A tie can update multiple ranks in one undo step.
+- Use `toolbar` and choose `column-actions`. Handle `column-command` with `changeKanbanColumns` from `@pdxui/ui/kanban/columns`. Validate occupancy and permissions on the server before closing a column.

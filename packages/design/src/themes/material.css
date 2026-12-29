@@ -106,6 +106,41 @@
         height: 4.5rem; min-height: 4.5rem; /* 72px — M3 xl */
     }
 
+/* A plain single-line input can share one grid area with its own native
+   label. Leave the text line reserved when empty. A placeholder of one
+   space gives :placeholder-shown without a second visible label. */
+[pdx-theme="material"] .pdx-floating-label > .pdx-form-field:has(> .pdx-form-field-input > pdx-input input[placeholder=" "]):not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+[pdx-theme="material"] .pdx-floating-label > .pdx-form-field:has(> .pdx-form-field-input > pdx-input input[placeholder=" "]) > :is(.pdx-field-label, .pdx-form-field-input):not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) {
+    grid-area: 1 / 1;
+}
+[pdx-theme="material"] .pdx-floating-label > .pdx-form-field:has(> .pdx-form-field-input > pdx-input input[placeholder=" "]) > .pdx-field-label:not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) {
+    align-self: start;
+    margin: .25rem var(--pdx-space-sm);
+    font-size: var(--pdx-text-xs);
+    line-height: 1rem;
+    z-index: 1;
+    cursor: text;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition-property: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+    [pdx-theme="material"] .pdx-floating-label > .pdx-form-field:has(> .pdx-form-field-input > pdx-input input[placeholder=" "]) > .pdx-field-label:not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) {
+        transition: transform var(--pdx-transition);
+    }
+}
+[pdx-theme="material"] .pdx-floating-label > .pdx-form-field:not(:focus-within):has(> .pdx-form-field-input > pdx-input input[placeholder=" "]:placeholder-shown) > .pdx-field-label:not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) {
+    transform: translateY(.875rem);
+}
+[pdx-theme="material"] .pdx-floating-label > .pdx-form-field > .pdx-form-field-input > pdx-input > .pdx-input-wrap:has(input[placeholder=" "]):not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) {
+    min-block-size: 3.75rem;
+    padding-block-start: 1.25rem;
+}
+
 /* M3 filled: primary/danger/success buttons inside group lose own border (group provides container). */
 [pdx-theme="material"] :is(.pdx-input-group, pdx-input-group) :where(pdx-button:is([variant="primary"],[variant="solid"],[variant="danger"],[variant="success"],[variant="warning"],[variant="info"])) > button[data-part="root"]:not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)), [pdx-theme="material"] :is(.pdx-input-group, pdx-input-group) button:is(.pdx-primary,.pdx-danger,.pdx-success,.pdx-warning,.pdx-info):not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) {
         border: none;
@@ -225,6 +260,11 @@
 [pdx-theme="material"] .pdx-tab:not(:where(pdx-tabs[variant="segmented"] .pdx-tab)):not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) { border: none; margin-bottom: 0; }
 [pdx-theme="material"] :is([data-tab-panel], [role="tabpanel"]):not(:where(pdx-tabs[variant="segmented"] > *)):not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) { border: none; border-radius: 0; padding: var(--pdx-space-lg) 0; }
 [pdx-theme="material"] .pdx-tab-indicator:not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) { display: block; }
+/* The animated indicator already marks the selected edge in a vertical strip. */
+[pdx-theme="material"] pdx-tabs[orientation="vertical"]:not([variant="pills"], [variant="segmented"]) > .pdx-tabs > .pdx-tab[aria-selected="true"]:not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) {
+    border-inline-start: none;
+    padding-inline-start: var(--pdx-space-md);
+}
 
 /* M3 primary tab — tonal state-layer bg + the 3dp indicator (top-rounded shape) */
 /* Not a pill or a segment, whose variant draws its own pair (#1090, #1779): this state layer left its

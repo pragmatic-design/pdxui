@@ -1,0 +1,29 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Review a YouTube reference</h2>
+    <p>Enter an eleven-character video ID. Loading runs YouTube’s script with access to this page and may send cookies to YouTube. Use the same play, seek, volume and speed controls as for a local file. If the API is blocked, use the controls inside the video. Frame sampling, cuts and export require a local file or a direct media URL.</p>
+    <label>YouTube video ID <input maxlength="11" ::value="id" @input="source = null" /></label>
+    <pdx-button size="sm" :disabled="!valid" @click="source = source ? null : youtubePlayer(id, 0, { loadSdk: true })">{{ source ? 'Close player' : 'Load from YouTube' }}</pdx-button>
+    @if (source) {
+      <pdx-video-player :ref="player" :provider="source" label="YouTube reference"></pdx-video-player>
+    }
+  </section>
+</template>
+
+<script>
+import { youtubePlayer } from '@pdxui/ui/video-player/providers';
+let id = $signal('');
+let source = $signal<ReturnType<typeof youtubePlayer> | null>(null);
+let player = $signal<(HTMLElement & { load(): void }) | null>(null);
+$effect(() => {
+  const target = player;
+  if (source && target) queueMicrotask(() => { if (target.isConnected) target.load(); });
+});
+const valid = $derived(/^[\w-]{11}$/.test(id));
+</script>
+
+<style scoped>
+  section { display: grid; gap: var(--pdx-space-sm); justify-items: start; grid-template-columns: minmax(0, 1fr); }
+  input { max-inline-size: 100%; }
+  pdx-video-player { inline-size: min(100%, 46rem); }
+</style>

@@ -34,6 +34,127 @@ async function select(page: Page, n: number, field: string): Promise<string[]> {
     return before;
 }
 
+async function showPage(page: Page, n: number) {
+    await page.locator(`[data-test="grid"] [data-page-key="page:${n}"]`).click();
+    await expect(cell(page, 0, 'reference')).toHaveText(n === 1 ? 'T-1000' : 'T-1010');
+}
+
+async function selectAcrossPages(page: Page) {
+    await openTickets(page);
+    await select(page, 1, 'status');
+    await showPage(page, 2);
+    await select(page, 1, 'status');
+    const ids = await page.locator('[data-test="grid"]').evaluate(el =>
+        (el as HTMLElement & { getSelectedIds(): number[] }).getSelectedIds());
+    expect(ids).toEqual([1, 11]);
+}
+
+test('Close includes the checked ticket on the previous page', async ({ page }) => {
+    await selectAcrossPages(page);
+    await barButton(page, /^close$/i).click();
+    await expect(cell(page, 0, 'status')).toHaveText('Closed');
+    await showPage(page, 1);
+    await expect(cell(page, 0, 'status')).toHaveText('Closed');
+});
+
+test('Undo restores the previous state of each ticket across pages', async ({ page }) => {
+    await selectAcrossPages(page);
+    await barButton(page, /change status/i).click();
+    await barButton(page, /^closed$/i).click();
+    await expect(cell(page, 0, 'status')).toHaveText('Closed');
+    await page.locator('.pdx-toast').getByRole('button', { name: /undo/i }).click();
+    await expect(cell(page, 0, 'status')).toHaveText('Waiting');
+    await showPage(page, 1);
+    await expect(cell(page, 0, 'status')).toHaveText('Open');
+});
+
+test('Archive removes all checked tickets across pages and Undo brings both back', async ({ page }) => {
+    await selectAcrossPages(page);
+    const total = page.locator('[data-test="total"]');
+    await barButton(page, /archive/i).click();
+    await expect(total).toContainText('34');
+    await page.locator('.pdx-toast').getByRole('button', { name: /undo/i }).click();
+    await expect(total).toContainText('36');
+});
+
+test('an earlier undo cannot overwrite a later status on the same row', async ({ page }) => {
+    await openTickets(page);
+    await select(page, 1, 'status');
+    await barButton(page, /change status/i).click();
+    await barButton(page, /^closed$/i).click();
+    await expect(cell(page, 0, 'status')).toHaveText('Closed');
+    await dataRows(page).first().locator('input[type="checkbox"]').check();
+    await barButton(page, /change status/i).click();
+    await barButton(page, /^waiting$/i).click();
+    await expect(cell(page, 0, 'status')).toHaveText('Waiting');
+    const reopened: string[] = [];
+    await page.exposeFunction('sawOpen', () => reopened.push('Open'));
+    await page.evaluate(() => {
+        const grid = document.querySelector('[data-test="grid"]')!;
+        new MutationObserver(() => {
+            if (grid.querySelector('[role="gridcell"][data-field="status"]')?.textContent?.trim() === 'Open') {
+                (window as Window & typeof globalThis & { sawOpen(): void }).sawOpen();
+            }
+        }).observe(grid, { childList: true, subtree: true, characterData: true });
+    });
+    const first = page.locator('.pdx-toast').filter({ hasText: /moved to closed/i });
+    await first.getByRole('button', { name: /undo/i }).click();
+    await expect(first).toHaveCount(0);
+    // The second undo still owns its write.
+    await page.locator('.pdx-toast').filter({ hasText: /moved to waiting/i })
+        .getByRole('button', { name: /undo/i }).click();
+    await expect(cell(page, 0, 'status')).toHaveText('Closed');
+    expect(reopened).toEqual([]);
+});
+
+test('finishing a bulk write leaves a new selection alone', async ({ page }) => {
+    await openTickets(page);
+    await select(page, 1, 'status');
+    await barButton(page, /change status/i).click();
+    await barButton(page, /^closed$/i).evaluate(button => {
+        (button as HTMLElement).click();
+        const grid = document.querySelector('[data-test="grid"]') as HTMLElement & { setSelectedIds(ids: number[]): void };
+        grid.setSelectedIds([2]);
+    });
+    await expect(cell(page, 0, 'status')).toHaveText('Closed');
+    await expect(page.locator('.pdx-toast').filter({ hasText: /moved to closed/i })).toBeVisible();
+    await expect(dataRows(page).nth(1).locator('input[type="checkbox"]')).toBeChecked();
+});
+
+test('deselecting during an inline save leaves no stale editor or failed callback', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', err => errors.push(err.message));
+    page.on('console', message => {
+        if (message.type() === 'error') errors.push(message.text());
+    });
+    await openTickets(page);
+    await select(page, 1, 'status');
+    const inline = page.locator('[data-test="inline-subject"]');
+    await inline.evaluate(el => {
+        el.dispatchEvent(new CustomEvent('value-change', { detail: { value: 'New subject' }, bubbles: true }));
+        const grid = document.querySelector('[data-test="grid"]') as HTMLElement & { clearSelection(): void };
+        grid.clearSelection();
+    });
+    await expect(cell(page, 0, 'subject')).toContainText('New subject');
+    await expect(inline).toBeHidden();
+    expect(errors).toEqual([]);
+});
+
+test('each Undo belongs to the write that produced its toast', async ({ page }) => {
+    await openTickets(page);
+    await select(page, 1, 'status');
+    await barButton(page, /change status/i).click();
+    await barButton(page, /^closed$/i).click();
+    await expect(cell(page, 0, 'status')).toHaveText('Closed');
+    await dataRows(page).nth(1).locator('input[type="checkbox"]').check();
+    await barButton(page, /change status/i).click();
+    await barButton(page, /^open$/i).click();
+    await expect(cell(page, 1, 'status')).toHaveText('Open');
+    await page.locator('.pdx-toast').filter({ hasText: /moved to closed/i }).getByRole('button', { name: /undo/i }).click();
+    await expect(cell(page, 0, 'status')).toHaveText('Open');
+    await expect(cell(page, 1, 'status')).toHaveText('Open');
+});
+
 test('a selection moves to a state, in one write, and the rows show it', async ({ page }) => {
     await openTickets(page);
     const before = await select(page, 3, 'status');

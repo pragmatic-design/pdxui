@@ -6,7 +6,7 @@
       <div class="phone-content">
         <p class="pdx-ink-muted pdx-txt-small phone-label" id="nav-label">{{ navLabel }}</p>
       </div>
-      <pdx-bottom-nav :items="navItems" activekey="home" @pdx-select="onNavSelect"></pdx-bottom-nav>
+      <pdx-bottom-nav :items="navItems" :active-key="active" @pdx-select="onNavSelect"></pdx-bottom-nav>
     </div>
   </section>
 </template>
@@ -20,11 +20,11 @@ const navItems = [
   { key: 'profile', label: 'Profile', icon: 'user' },
 ];
 
+let active = $signal('home');
 let navLabel = $signal('Home');
 
 function onNavSelect(e) {
-  const nav = e.target;
-  if (nav) nav.setAttribute('activekey', e.detail.key);
+  active = e.detail.key;
   navLabel = e.detail.item.label;
 }
 </script>

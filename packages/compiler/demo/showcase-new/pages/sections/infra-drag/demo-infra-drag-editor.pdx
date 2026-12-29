@@ -1,0 +1,102 @@
+<template>
+  <section>
+    <h3 class="pdx-txt-heading">Edit an order flow</h3>
+    <p class="pdx-txt-small pdx-ink-muted">Add a step. Drag a filled output to a hollow input, tap both ports or press Enter on each. Select a step to resize it from a corner. Escape cancels the gesture.</p>
+    <div class="workspace">
+      <div class="actions">
+        <pdx-button size="sm" @click="add()">Add step</pdx-button>
+        <pdx-button size="sm" variant="outline" :disabled="count !== 2" @click="connect()">Connect</pdx-button>
+        <pdx-button size="sm" variant="outline" :disabled="count < 2" @click="editor.align('middle')">Align centres</pdx-button>
+        <pdx-button size="sm" variant="outline" :disabled="count !== 1" @click="widen()">Widen</pdx-button>
+        <pdx-button size="sm" variant="outline" :disabled="!count" @click="editor.duplicate()">Duplicate</pdx-button>
+        <pdx-button size="sm" variant="outline" :disabled="!count" @click="editor.remove()">Delete</pdx-button>
+      </div>
+      <pdx-context-menu :items="actionsFor" @pdx-select="e => e.detail.item.run()">
+        <div class="scroll"><div class="board" attach:mountEditor></div></div>
+      </pdx-context-menu>
+      <div class="actions">
+        <pdx-button size="sm" variant="ghost" :disabled="!editor.history.canUndo()" @click="editor.history.undo()">Undo</pdx-button>
+        <pdx-button size="sm" variant="ghost" :disabled="!editor.history.canRedo()" @click="editor.history.redo()">Redo</pdx-button>
+        <pdx-switch label="Select several" ::checked="multiple" />
+        <pdx-button size="sm" variant="ghost" @click="surface?.zoom(0.8)">Zoom out</pdx-button>
+        <pdx-button size="sm" variant="ghost" @click="surface?.zoom(1.25)">Zoom in</pdx-button>
+        <pdx-button size="sm" variant="ghost" @click="surface?.fit()">Fit</pdx-button>
+      </div>
+    </div>
+    <output class="pdx-txt-small pdx-ink-muted">{{ count }} selected · {{ editor.document().nodes.length }} steps · {{ editor.document().links.length }} links</output>
+    <p class="pdx-txt-small pdx-ink-muted">Shift-click or turn on Select several to connect or align steps in order. Drag the background to pan. On touch, use two fingers to pan or pinch to zoom. Ctrl and the wheel zoom around the cursor. Right-click or press Shift+F10 for actions. Arrow keys move a focused step or corner. Ctrl+D duplicates and Ctrl+Z undoes.</p>
+  </section>
+</template>
+
+<script>
+import { viewport } from '@pdxui/core';
+import { createDiagramEditor, attachDiagramEditor, diagramConnect, diagramResize, diagramTouch, type DiagramSurface } from '@pdxui/ui/diagram/editor';
+
+// Choose the initial layout once. Rotating a phone must not reset the user's edits.
+const compact = viewport.width() < 520;
+const box = { width: compact ? 80 : 96, height: 48 };
+const spacing = compact ? 128 : 176;
+const editor = createDiagramEditor({
+  version: 1,
+  nodes: [
+    { ...box, id: 'order', label: 'Order', shape: 'pill', x: 0, y: 0 },
+    { ...box, id: 'check', label: 'Check', x: spacing, y: 0 },
+    { ...box, id: 'ship', label: 'Ship', shape: 'pill', x: spacing * 2, y: 0 },
+  ],
+  links: [
+    { id: 'submit', from: 'order', to: 'check', arrow: 'end' },
+    { id: 'deliver', from: 'check', to: 'ship', arrow: 'end', label: 'Paid' },
+  ],
+});
+let surface = $signal<DiagramSurface | undefined>(undefined);
+let multiple = $signal(false);
+let serial = 0;
+const count = $derived(editor.selection().length);
+
+function mountEditor(host: Element) {
+  surface = attachDiagramEditor(host as HTMLElement, editor, {
+    label: 'Order flow', step: 8, padding: compact ? 16 : 80, multiple: () => multiple,
+    tools: [diagramTouch(), diagramConnect(), diagramResize({ minWidth: 72, minHeight: 40 })],
+  });
+  return () => { surface?.dispose(); surface = undefined; };
+}
+
+function add() {
+  const centre = surface?.center();
+  if (!centre) return;
+  const offset = (serial % 4) * 24;
+  editor.addNode({ ...box, label: 'Step ' + (++serial), x: centre.x - box.width / 2 + offset, y: centre.y + 48 + offset });
+}
+
+function connect() {
+  const [from, to] = editor.selection();
+  editor.connect({ from, to, arrow: 'end' });
+}
+
+function widen() {
+  const node = editor.document().nodes.find(n => n.id === editor.selection()[0]);
+  if (node) editor.resize(node.id, node.width + 24, node.height);
+}
+
+function actionsFor(target: Element) {
+  if (!surface?.target(target)) return [{ key: 'add', label: 'Add step', run: add }];
+  const scope = editor.selection().length > 1 ? ' ' + editor.selection().length + ' steps' : '';
+  return [
+    { key: 'duplicate', label: 'Duplicate' + scope, run: () => editor.duplicate() },
+    { key: 'delete', label: 'Delete' + scope, run: () => editor.remove() },
+  ];
+}
+</script>
+
+<style scoped>
+  section { display: grid; gap: var(--pdx-space-sm); min-inline-size: 0; }
+  h3, p { margin: 0; }
+  .workspace { border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-lg); overflow: hidden; }
+  .scroll { overflow: auto; border-block: 1px solid var(--pdx-color-border); }
+  .board {
+    block-size: clamp(264px, 42vw, 352px);
+    background: radial-gradient(var(--pdx-color-border) 1px, transparent 1px) center / 16px 16px;
+  }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-xs); padding: var(--pdx-space-sm); }
+  pdx-switch { margin-inline-end: auto; }
+</style>

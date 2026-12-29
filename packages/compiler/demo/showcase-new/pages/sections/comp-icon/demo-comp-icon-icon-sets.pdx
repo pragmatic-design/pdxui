@@ -2,9 +2,7 @@
   <section>
     <h2 class="pdx-txt-heading section-heading">Multiple Icon Sets</h2>
     <p class="pdx-txt-small pdx-ink-muted">
-      Register more sets and use them side by side. The first registered is the default; <code>set</code> picks another
-      per icon. This page registers a small second set, <code>solid</code>, with filled shapes under the same three
-      names: the rows below ask for the same names from each set.
+      PDX ships the Pragmatic outline set. Choose a set per icon with <code>set</code> or change the application default with <code>setDefaultIconSet</code> after registration. The Solid example below defines three icons locally. Themes can change stroke weight independently.
     </p>
 
     <div class="multi-set-demo">
@@ -24,14 +22,37 @@
           <pdx-icon name="user" set="solid" size="lg"></pdx-icon>
         </div>
       </div>
+      <div class="set-example">
+        <label class="pdx-txt-caption">Icon preference
+          <select class="pdx-input" ::value="preference">
+            <option value="auto">Match theme</option>
+            <option value="pragmatic">Outline</option>
+            <option value="solid">Solid</option>
+          </select>
+        </label>
+        <div class="set-row">
+          <pdx-icon name="home" :set="chosen" label="Home" size="lg"></pdx-icon>
+          <pdx-icon name="settings" :set="chosen" label="Settings" size="lg"></pdx-icon>
+          <pdx-icon name="user" :set="chosen" label="Account" size="lg"></pdx-icon>
+          <span>{{ chosen }}</span>
+        </div>
+        <p class="pdx-txt-small pdx-ink-muted">Auto uses Solid in Material. The other rows keep their own sets.</p>
+      </div>
     </div>
-
+    <pre><code>{{ markup }}</code></pre>
+    <h3 class="pdx-txt-heading">Bring your own Lucide subset</h3>
+    <p>Supply a map of trusted SVG strings from your app. This adapter registers only your chosen names. You can also register your own set using the resolver in this example’s source.</p>
+    <pre><code>{{ lucide }}</code></pre>
   </section>
 </template>
 
 <script>
-import { registerIconSet } from '@pdxui/core';
+import { currentTheme, registerIconSet } from '@pdxui/core';
 
+let preference = $signal('auto');
+const chosen = $derived(preference === 'auto' ? (currentTheme() === 'material' ? 'solid' : 'pragmatic') : preference);
+const markup = $derived('<pdx-icon name="home" set="' + chosen + '" />');
+const lucide = "import { registerLucideIcons } from '@pdxui/ui/icon/lucide-icons';\nimport { setDefaultIconSet } from '@pdxui/core';\nimport svgMap from './my-icons';\n\nregisterLucideIcons(svgMap);\nsetDefaultIconSet('lucide');";
 const S = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"';
 const solidIcons = {
   home: `<svg ${S}><path d="M12 3 2 11h3v10h5v-6h4v6h5V11h3z"/></svg>`,
@@ -42,6 +63,7 @@ registerIconSet('solid', (name) => solidIcons[name] ?? '');
 </script>
 
 <style scoped>
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: var(--pdx-space-md); background: var(--pdx-color-surface); }
   .multi-set-demo {
     display: flex;
     flex-direction: column;

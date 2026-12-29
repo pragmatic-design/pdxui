@@ -248,6 +248,22 @@ export interface TimedOptions {
     startMinutes: number;
     endMinutes: number;
     slotMinutes: number;
+    /** Hit area in minutes, independent of the actual start, end and drag duration. */
+    minLength?: number;
+}
+
+/** Widen just the busy days, keeping the grid scrollable and every appointment reachable. */
+export function timedTracks(timed: Map<string, PlacedEvent[]>): string {
+    const widths: number[] = [];
+    let dense = false;
+    for (const events of timed.values()) {
+        let lanes = 1;
+        for (const event of events) lanes = Math.max(lanes, event.columns);
+        widths.push(lanes);
+        if (lanes > 2) dense = true;
+    }
+    return dense ? ';grid-template-columns:var(--_scheduler-time-width) ' +
+        widths.map(n => 'minmax(max(var(--_scheduler-column-min),' + n * 48 + 'px),1fr)').join(' ') : '';
 }
 
 /** The timed events of each column, laid out; every column has an entry, empty when nothing is there. */
@@ -273,7 +289,7 @@ export function placeTimed(events: readonly SchedulerEvent[], columns: readonly 
             pieces.push({ event: t.event, start, end: Math.max(end, start), before: t.start < from, after: t.end > to });
         }
         const byId = new Map(pieces.map((p) => [p.event.id, p]));
-        const layout = layoutColumns(pieces.map((p): Interval => ({ id: p.event.id, start: p.start, end: p.end })));
+        const layout = layoutColumns(pieces.map((p): Interval => ({ id: p.event.id, start: p.start, end: p.end })), o.minLength);
         out.set(column.key, layout.map((l) => {
             const p = byId.get(l.id) as (typeof pieces)[number];
             const fromSlot = (p.start - o.startMinutes) / o.slotMinutes;

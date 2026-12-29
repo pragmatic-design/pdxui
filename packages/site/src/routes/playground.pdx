@@ -9,7 +9,7 @@
     <div class="pg-grid">
       <div class="pg-pane">
         <span class="pg-label">Editor — .pdx</span>
-        <textarea class="pg-editor" spellcheck="false" :ref="editorRef" @input="onInput"></textarea>
+        <textarea class="pg-editor" spellcheck="false" :ref="editorRef" @focus="onEditorFocus" @input="onInput"></textarea>
       </div>
       <div class="pg-pane">
         <span class="pg-label">Preview</span>
@@ -29,7 +29,7 @@
 @title 'Playground — PDX';
 import { onMount, onDestroy } from '@pdxui/core';
 import { DEFAULT_SRC } from '../lib/playground-default';
-import { PG_FRAME_URL, PG_HEIGHT, PG_READY, PG_RUN, PG_STATUS, PG_THEME } from '../lib/playground-protocol';
+import { PG_EDIT, PG_FRAME_URL, PG_HEIGHT, PG_READY, PG_RUN, PG_STATUS, PG_THEME } from '../lib/playground-protocol';
 
 // The preview is a frame, a build of its own: the compiler and the whole of core, which the source
 // typed here may import from, load in it and never with the site's pages (playground-frame.ts).
@@ -60,7 +60,12 @@ function runBuild() {
   sendToFrame({ type: PG_RUN, src: _src, ...siteTheme() });
 }
 
+function onEditorFocus() {
+  sendToFrame({ type: PG_EDIT, changed: false });
+}
+
 function onInput(e) {
+  sendToFrame({ type: PG_EDIT, changed: true });
   _src = e.target.value;
   status = 'building…';
   clearTimeout(_timer);

@@ -7,7 +7,7 @@
         @value-change="moved(key, $event.detail.value)" @pdx-change-end="ended(key, $event.detail.value)"></pdx-slider>
       <span class="pdx-image-editor-value" data-part="adjustValue">{{ valueOf(key) }}</span>
       <button class="pdx-image-editor-tool" data-part="adjustReset" type="button" :disabled="valueOf(key) === 0"
-        :aria-label="format(said('resetAdjustment'), { name: said(key) })" @click="clear({ key })"><pdx-icon name="rotate-ccw" aria-hidden="true"></pdx-icon></button>
+        :aria-label="format(said('resetAdjustment'), { name: said(key) })" :title="format(said('resetAdjustment'), { name: said(key) })" @click="clear({ key })"><pdx-icon name="rotate-ccw" aria-hidden="true"></pdx-icon></button>
     </span>
   }
   <span class="pdx-image-editor-panel-end">

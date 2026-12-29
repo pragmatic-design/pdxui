@@ -1,0 +1,111 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Share a publishing desk</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Load Ada’s draft, start publishing and switch to Ben. His desk starts empty. Expire the session, then renew both views. The toolbar and the draft request share one exchange.</p>
+    <div class="desk">
+      <div class="demo-row">
+        <pdx-button size="sm" variant="outline" @click="signIn('Ada')">Ada · Editor</pdx-button>
+        <pdx-button size="sm" variant="outline" @click="signIn('Ben')">Ben · Reader</pdx-button>
+        <pdx-button size="sm" variant="ghost" :disabled="!auth.user()" @click="reset()">Sign out</pdx-button>
+      </div>
+      <div class="demo-row">
+        <pdx-badge :value="identity" />
+        <pdx-button size="sm" variant="outline" :disabled="!active" @click="expire()">Expire session</pdx-button>
+        <pdx-button size="sm" variant="outline" :disabled="!auth.user() || active" @click="renew()">Renew both views</pdx-button>
+        <span data-renewals>Exchanges · {{ exchanges }}</span>
+      </div>
+      <div class="document">
+        <strong data-draft>{{ draft || 'No draft loaded' }}</strong>
+        <div class="demo-row">
+          <pdx-button size="sm" variant="outline" :disabled="!active" @click="openDraft()">Load draft</pdx-button>
+          <pdx-button size="sm" :disabled="!canPublish() || !draft || reviewing" @click="review()">Publish draft</pdx-button>
+        </div>
+        @if (reviewing) {
+          <div class="demo-row">
+            <span>Publish this version?</span>
+            <pdx-button size="sm" @click="confirm()">Confirm publication</pdx-button>
+            <pdx-button size="sm" variant="ghost" @click="cancel()">Cancel</pdx-button>
+          </div>
+        }
+        <output aria-live="polite">{{ message }}</output>
+      </div>
+      <pdx-switch label="Server refuses publication" ::checked="refused" />
+      <p class="pdx-txt-small pdx-ink-muted">Try a refusal after choosing Publish. The draft stays editable. This example uses local fixtures and a simulated server. In an app, obtain tokens from your identity provider and send the command to an authorized endpoint.</p>
+    </div>
+  </section>
+</template>
+
+<script>
+import { createAuthStore, createCache, createPermissions, onDestroy, refreshAuthSession } from '@pdxui/core';
+
+const auth = createAuthStore();
+const cache = createCache({ gcInterval: 0 });
+const version = cache.keyVersion('draft');
+const active = $derived(auth.isAuthenticated());
+const identity = $derived(!auth.user() ? 'Signed out' : active ? auth.user().name : 'Session expired');
+function readDraft() {
+  version();
+  return cache.get('draft')?.data;
+}
+const draft = $derived(active ? readDraft() : null);
+const permissions = createPermissions(name => name === 'publish' && active && auth.user()?.role === 'editor');
+const canPublish = permissions.hasPermission('publish');
+let exchanges = $signal(0);
+let refused = $signal(false);
+let reviewing = $signal(false);
+let message = $signal('Choose an account');
+
+// Local test data only. No credentials are sent or stored.
+function fixture(name, expired = false) {
+  const role = name === 'Ada' ? 'editor' : 'reader';
+  const claims = { name, role, exp: expired ? 1 : undefined };
+  return { access: 'demo.' + btoa(JSON.stringify(claims)) + '.demo', refresh: name };
+}
+function reset() {
+  auth.clear();
+  cache.clear();
+  reviewing = false;
+  refused = false;
+  exchanges = 0;
+  message = 'Choose an account';
+}
+function signIn(name) {
+  reset();
+  auth.setTokens(fixture(name));
+  message = 'Ready to load';
+}
+function expire() {
+  if (!active) return;
+  const name = auth.user().name;
+  reset();
+  auth.setTokens(fixture(name, true));
+  message = 'Renew to continue';
+}
+async function exchange(name) {
+  exchanges++;
+  return fixture(name);
+}
+function renew() {
+  const requests = [refreshAuthSession(auth, exchange), refreshAuthSession(auth, exchange)];
+  Promise.all(requests).then(results => {
+    if (results.every(Boolean)) message = 'Both views renewed';
+  });
+}
+function openDraft() {
+  if (active) cache.set('draft', auth.user().name === 'Ada' ? 'Ada · Spring issue' : 'Ben · Travel notes');
+}
+function cancel() { reviewing = false; }
+function review() { if (draft && canPublish()) reviewing = true; }
+function confirm() {
+  if (!reviewing || !draft || !canPublish()) return;
+  cancel();
+  message = refused ? 'Server refused · draft kept' : 'Published ' + draft;
+}
+onDestroy(() => { auth.clear(); cache.dispose(); });
+</script>
+
+<style scoped>
+  .desk, .document { display: grid; gap: var(--pdx-space-md); min-inline-size: 0; }
+  .document { padding: var(--pdx-space-md); border-radius: var(--pdx-radius-md); border: 1px solid var(--pdx-color-border); }
+  .document output { overflow-wrap: anywhere; }
+</style>

@@ -9,8 +9,12 @@
     <!-- Basic -->
     <app-demo-comp-filter-builder-basic class="demo-section"></app-demo-comp-filter-builder-basic>
 
+    <app-demo-comp-filter-builder-query class="demo-section"></app-demo-comp-filter-builder-query>
+
     <!-- Same JSON for Grid + Filter -->
     <app-demo-comp-filter-builder-same-json class="demo-section"></app-demo-comp-filter-builder-same-json>
+
+    <app-demo-comp-filter-builder-panels class="demo-section"></app-demo-comp-filter-builder-panels>
 
     <!-- Saved filters -->
     <app-demo-comp-filter-builder-saved class="demo-section"></app-demo-comp-filter-builder-saved>

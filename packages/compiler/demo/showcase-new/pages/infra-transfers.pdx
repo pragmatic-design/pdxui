@@ -1,0 +1,29 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">File transfers</h1>
+    <p class="pdx-txt-body intro" data-service-problem>A user needs to download a report or resume an interrupted transfer without starting the whole file again.</p>
+    <p class="pdx-txt-small pdx-ink-muted" data-service-choice><strong>File Upload</strong> provides a picker, drop zone and file rows. Use its <code>action</code> for a multipart POST. Use <code>uploadFile</code> or <code>downloadFile</code> for your own controls. Add <code>createChunkTransfer</code> only when the destination confirms byte offsets.</p>
+    <details class="pdx-txt-small" data-service-guide>
+      <summary>API and lifecycle</summary>
+      <div data-service-api="createChunkTransfer">
+        <p>Upload a chosen file or plan chunks for a resumable File Manager transfer. Start from the acknowledged offset. On cancellation keep the server checkpoint and release the active request.</p>
+        <code>createChunkTransfer(total: number, options: &#123; offset?: number; chunkSize?: number &#125; = &#123;&#125;): ChunkTransfer</code><br />
+        <code>uploadFile(url: string, file: File | Blob, options?: UploadOptions): TransferHandle</code>
+      </div>
+      <div data-service-api="downloadFile">
+        <p>Download one report or request byte ranges with a matching ETag. If the file changed restart the transfer. Cancel abandoned requests and save the complete Blob only once.</p>
+        <code>downloadFile(url: string, options?: DownloadOptions): DownloadHandle</code><br />
+        <code>readByteRange(url: string, range: TransferRange, etag: string): Promise&lt;Blob&gt;</code><br />
+        <code>saveBlob(blob: Blob, filename: string): void</code>
+      </div>
+    </details>
+    <app-demo-infra-transfers-report class="demo-section"></app-demo-infra-transfers-report>
+    <app-demo-comp-file-upload-transfer class="demo-section"></app-demo-comp-file-upload-transfer>
+    <app-demo-comp-file-manager-transfer class="demo-section"></app-demo-comp-file-manager-transfer>
+  </div>
+</template>
+
+<script>
+@page '/infra/transfers';
+@title 'File transfers';
+</script>

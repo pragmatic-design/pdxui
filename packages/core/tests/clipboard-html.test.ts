@@ -48,3 +48,55 @@ describe('useClipboard copy with html (#1671)', () => {
         expect(calls.writeText).toEqual(['plain']);
     });
 });
+
+it('cut clears only after its own successful write, even on a repeated value', async () => {
+    stubClipboard();
+    const onClear = vi.fn(), onError = vi.fn();
+    const clipboard = useClipboard({ onError });
+    await clipboard.copy('keep this');
+    vi.mocked(navigator.clipboard.writeText).mockRejectedValueOnce(new DOMException('Denied', 'NotAllowedError'));
+    await clipboard.cut('keep this', onClear);
+    expect.soft(onClear).not.toHaveBeenCalled();
+    expect(onError).toHaveBeenCalledOnce();
+    await clipboard.cut('keep this', onClear);
+    expect(onClear).toHaveBeenCalledOnce();
+});
+
+it('reports missing clipboard access for copy, cut and paste without losing data', async () => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
+    const onError = vi.fn(), clear = vi.fn();
+    const clipboard = useClipboard({ onError });
+    expect.soft(clipboard.isSupported).toBe(false);
+    await clipboard.copy('a');
+    await clipboard.cut('a', clear);
+    expect(await clipboard.paste()).toBe('');
+    expect.soft(clear).not.toHaveBeenCalled();
+    expect(onError).toHaveBeenCalledTimes(3);
+});
+
+it('paste reports read denial separately from a successful write', async () => {
+    stubClipboard();
+    const failure = new DOMException('Denied', 'NotAllowedError');
+    const onError = vi.fn(), onPaste = vi.fn();
+    Object.assign(navigator.clipboard, { readText: vi.fn().mockRejectedValueOnce(failure).mockResolvedValue('new') });
+    const clipboard = useClipboard({ onError, onPaste });
+    await clipboard.copy('old');
+    expect(await clipboard.paste()).toBe('');
+    expect(onError).toHaveBeenCalledWith(failure);
+    expect(onPaste).not.toHaveBeenCalled();
+    expect(await clipboard.paste()).toBe('new');
+    expect(onPaste).toHaveBeenCalledWith('new');
+});
+
+it('pending stays set while another clipboard request is in flight', async () => {
+    stubClipboard();
+    let finish!: () => void;
+    vi.mocked(navigator.clipboard.writeText).mockReturnValueOnce(new Promise<void>(resolve => { finish = resolve; }));
+    const clipboard = useClipboard();
+    const first = clipboard.copy('one');
+    await clipboard.copy('two');
+    expect.soft(clipboard.isPending()).toBe(true);
+    finish();
+    await first;
+    expect(clipboard.isPending()).toBe(false);
+});

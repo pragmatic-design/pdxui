@@ -89,6 +89,17 @@ describe('overlayStack', () => {
         dispose();
     });
 
+    it('leaves Escape to an IME or to a child editor that already handled it', () => {
+        overlayStack.push('editor');
+        const dismiss = vi.fn();
+        overlayStack.onDismissTop(dismiss);
+        const handled = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+        handled.preventDefault();
+        document.dispatchEvent(handled);
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', isComposing: true }));
+        expect(dismiss).not.toHaveBeenCalled();
+    });
+
     it('Escape only dismisses topmost overlay', () => {
         overlayStack.push('bottom');
         const bottomDismiss = vi.fn();

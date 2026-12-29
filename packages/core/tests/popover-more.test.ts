@@ -232,6 +232,38 @@ describe('usePopover — triggers', () => {
 });
 
 describe('usePopover — dismissing', () => {
+    it('only listens on the document while both open and mounted', () => {
+        const add = vi.spyOn(document, 'addEventListener');
+        const remove = vi.spyOn(document, 'removeEventListener');
+        const p = usePopover();
+        const balance = () => ['pointerdown', 'keydown'].map(type =>
+            add.mock.calls.filter(([name]) => name === type).length -
+            remove.mock.calls.filter(([name]) => name === type).length);
+        try {
+            p.setContent(content);
+            expect(balance()).toEqual([0, 0]);
+            p.open();
+            expect(balance()).toEqual([1, 1]);
+            p.setContent(trigger);
+            expect(balance()).toEqual([1, 1]);
+            pointerdownOn(trigger);
+            expect(p.isOpen()).toBe(true);
+            p.close();
+            expect(balance()).toEqual([0, 0]);
+            p.setContent(null);
+            p.open();
+            expect(balance()).toEqual([0, 0]);
+            p.setContent(content);
+            expect(balance()).toEqual([1, 1]);
+            p.dispose();
+            expect(balance()).toEqual([0, 0]);
+        } finally {
+            add.mockRestore();
+            remove.mockRestore();
+            p.dispose();
+        }
+    });
+
     it('closes on a press outside', () => {
         const p = usePopover();
         p.setTrigger(trigger);

@@ -22,3 +22,7 @@
     </div>
   </section>
 </template>
+
+<style scoped>
+  .options-table { overflow-wrap: anywhere; }
+</style>

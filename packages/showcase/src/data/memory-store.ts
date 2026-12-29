@@ -7,7 +7,7 @@
 //
 // So it is a factory, and an entity is what is left: its type, its seed, and the two lines that
 // know how a new record is named.
-import { clientGroup, type CompositeFilter, type DataRequest, type DataResponse, type FilterDescriptor, type IDataTransport } from '@pdxui/core';
+import type { CompositeFilter, DataRequest, DataResponse, FilterDescriptor, IDataTransport } from '@pdxui/core';
 
 /** Any row this store can hold: an `id` is what a list, a detail and a delete all need. */
 export interface StoredRow extends Record<string, unknown> {
@@ -41,6 +41,8 @@ export interface MemoryStoreOptions<T extends StoredRow> {
 export interface BulkOutcome<T> {
     /** The rows as they are NOW, server-side. */
     changed: T[];
+    /** Restore fields still owned by this write, including rows outside the visible page. */
+    undo(): Promise<void>;
     /** The ones that did not move, each with the server's own words. */
     refused: { id: number; reason: string }[];
 }
@@ -61,7 +63,20 @@ const WRITE_LATENCY_MS = 120;
  */
 const REFUSED_LATENCY_MS = 600;
 
-const answerLikeAServer = (ms = WRITE_LATENCY_MS): Promise<void> => new Promise((r) => setTimeout(r, ms));
+function answerLikeAServer(ms = WRITE_LATENCY_MS, signal?: AbortSignal): Promise<void> {
+    return new Promise((resolve, reject) => {
+        signal?.throwIfAborted();
+        const timer = setTimeout(() => {
+            signal?.removeEventListener('abort', cancel);
+            resolve();
+        }, ms);
+        function cancel() {
+            clearTimeout(timer);
+            reject(signal?.reason);
+        }
+        signal?.addEventListener('abort', cancel, { once: true });
+    });
+}
 
 /** One filter, applied the way a server would apply it. */
 function matches<T extends StoredRow>(row: T, f: FilterDescriptor): boolean {
@@ -117,7 +132,11 @@ export interface MemoryStore<T extends StoredRow> {
      * `IDataTransport` has them optional: this store always answers them, and a caller that wraps
      * one (`employees.ts` bumps a version after it) should not have to prove it again.
      */
-    transport: IDataTransport<T> & Required<Pick<IDataTransport<T>, 'create' | 'update' | 'destroy'>>;
+    transport: IDataTransport<T> & Required<Pick<IDataTransport<T>, 'update' | 'destroy'>> & {
+        create(values: Partial<T>, signal?: AbortSignal): Promise<T>;
+        createMany(list: Partial<T>[]): Promise<T[]>;
+        destroyMany(ids: readonly number[]): Promise<T[]>;
+    };
     /** Back to the seed. A screen offers it, and a test that mutates needs it. */
     reset(): void;
     /** How many rows the store holds, whatever the current page shows. */
@@ -140,13 +159,6 @@ export interface MemoryStore<T extends StoredRow> {
      * stop demonstrating.
      */
     bulkUpdate(ids: number[], patch: Partial<T>): Promise<BulkOutcome<T>>;
-    /**
-     * Many records in ONE round trip — what an import is.
-     *
-     * A loop of `create()` is what an application writes when the server offers nothing better,
-     * and on 200 rows it is 200 round trips and 200 chances to end up half done.
-     */
-    createMany(list: Partial<T>[]): Promise<T[]>;
     /**
      * Refuse ONE row of the next bulk write: the lowest id in the request, so a test and a reader
      * both know which one before it happens.
@@ -171,16 +183,33 @@ export function createMemoryStore<T extends StoredRow>(options: MemoryStoreOptio
         return created;
     };
 
+    // Only bulk writes have undo. Track the last writer per field on the
+    // current record, so a deleted row or a reset retains no history here.
+    const owners = new WeakMap<T, Map<keyof T, symbol>>();
     const updateRow = (row: T): T => {
-        rows = rows.map((r) => (r.id === row.id ? { ...r, ...row } : r));
-        return rows.find((r) => r.id === row.id)!;
+        const index = rows.findIndex(r => r.id === row.id);
+        if (index < 0) throw new Error('This record no longer exists.');
+        const old = rows[index];
+        const next = { ...old, ...row };
+        const fields = owners.get(old);
+        if (fields) {
+            for (const key of fields.keys()) if (!Object.is(old[key], next[key])) fields.delete(key);
+            owners.set(next, fields);
+        }
+        rows = rows.slice();
+        rows[index] = next;
+        return next;
     };
 
-    const destroyRow = (row: T): void => {
+    const checkDestroy = (): void => {
         if (refuse) {
             refuse = false;
             throw new Error(options.refusal);
         }
+    };
+
+    const destroyRow = (row: T): void => {
+        checkDestroy();
         rows = rows.filter((r) => r.id !== row.id);
     };
 
@@ -205,14 +234,16 @@ export function createMemoryStore<T extends StoredRow>(options: MemoryStoreOptio
                 const total = result.length;
                 // Grouped over every row the filter kept, not over the page: a group's count is the
                 // list's, as `createArrayTransport` answers it.
-                const groups = request.group && request.group.length > 0 ? clientGroup(result, request.group) : undefined;
+                const group = request.group;
+                const groups = group?.length ? (await import('./group-rows')).clientGroup(result, group) : undefined;
                 const size = request.pageSize > 0 ? request.pageSize : total;
                 const start = (Math.max(1, request.page) - 1) * size;
                 return { data: result.slice(start, start + size), total, groups };
             },
 
-            async create(values: Partial<T>): Promise<T> {
-                await answerLikeAServer();
+            async create(values: Partial<T>, signal?: AbortSignal): Promise<T> {
+                await answerLikeAServer(WRITE_LATENCY_MS, signal);
+                signal?.throwIfAborted();
                 return createRow(values);
             },
 
@@ -228,31 +259,81 @@ export function createMemoryStore<T extends StoredRow>(options: MemoryStoreOptio
                 await answerLikeAServer(refuse ? REFUSED_LATENCY_MS : WRITE_LATENCY_MS);
                 destroyRow(row);
             },
+
+            async destroyMany(ids) {
+                const wanted = new Set(ids);
+                await answerLikeAServer(refuse ? REFUSED_LATENCY_MS : WRITE_LATENCY_MS);
+                checkDestroy();
+                const removed: T[] = [];
+                rows = rows.filter(row => {
+                    if (!wanted.has(row.id)) return true;
+                    removed.push(row);
+                    return false;
+                });
+                return removed;
+            },
+
+            async createMany(list) {
+                await answerLikeAServer();
+                const created = list.map(values => options.create(values, nextId++));
+                // As with repeated creates, the newest row comes first. Return ids in input order.
+                rows = created.slice().reverse().concat(rows);
+                return created;
+            },
         },
 
         async bulkUpdate(ids: number[], patch: Partial<T>): Promise<BulkOutcome<T>> {
             await answerLikeAServer();
-            // Sorted, so «the lowest id» is a promise the caller can rely on rather than an
-            // accident of the order the checkboxes were clicked in.
-            const wanted = [...ids].sort((a, b) => a - b);
-            const denied = refuseOneBulk ? wanted[0] : undefined;
+            const wanted = ids.length > 1 ? new Set(ids) : null;
+            const denied = refuseOneBulk ? ids.reduce((a, b) => Math.min(a, b), Infinity) : undefined;
             refuseOneBulk = false;
-
             const changed: T[] = [];
-            const refused: { id: number; reason: string }[] = [];
-            for (const id of wanted) {
-                const row = rows.find((r) => r.id === id);
-                if (!row) continue;
-                if (id === denied) { refused.push({ id, reason: options.bulkRefusal }); continue; }
-                changed.push(updateRow({ ...row, ...patch } as T));
+            const refused: BulkOutcome<T>['refused'] = [];
+            const operation = Symbol();
+            const before = new Map<number, { values: Partial<T>; owners?: Map<keyof T, symbol> }>();
+            const fields = Object.keys(patch) as (keyof T)[];
+            const next = rows.slice();
+            for (let i = 0; i < next.length; i++) {
+                const row = next[i];
+                if (wanted ? !wanted.has(row.id) : row.id !== ids[0]) continue;
+                if (row.id === denied) {
+                    refused.push({ id: row.id, reason: options.bulkRefusal });
+                    continue;
+                }
+                const previous: Partial<T> = {};
+                for (const field of fields) previous[field] = row[field];
+                const prior = owners.get(row);
+                before.set(row.id, { values: previous, owners: prior });
+                const versions = new Map(prior);
+                for (const key of fields) versions.set(key, operation);
+                next[i] = { ...row, ...patch };
+                owners.set(next[i], versions);
+                changed.push(next[i]);
             }
-            return { changed, refused };
-        },
-
-        async createMany(list: Partial<T>[]): Promise<T[]> {
-            await answerLikeAServer();
-            // In file order, which is the order the reader will look for them in.
-            return list.map((values) => createRow(values));
+            rows = next;
+            return {
+                changed, refused,
+                async undo() {
+                    await answerLikeAServer();
+                    rows = rows.map(row => {
+                        const prior = before.get(row.id);
+                        const versions = owners.get(row);
+                        if (!prior || !versions) return row;
+                        let restored: T | undefined;
+                        for (const key of fields) {
+                            if (versions.get(key) !== operation) continue;
+                            restored ??= { ...row };
+                            restored[key] = prior.values[key] as T[keyof T];
+                            const writer = prior.owners?.get(key);
+                            if (writer) versions.set(key, writer);
+                            else versions.delete(key);
+                        }
+                        if (restored) owners.set(restored, versions);
+                        return restored ?? row;
+                    });
+                    before.clear();
+                },
+            };
         },
 
         reset(): void { rows = options.seed(); nextId = rows.length + 1; refuse = false; refuseOneBulk = false; },

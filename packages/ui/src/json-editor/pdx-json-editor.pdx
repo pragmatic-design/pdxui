@@ -21,6 +21,7 @@
 // Usage:
 //   <pdx-json-editor :schema="schema" ::value="profile"></pdx-json-editor>
 //   el.addEventListener('value-change', e => save(e.detail.value));
+import { uiString } from '../shared/i18n';
 import { onDestroy } from '@pdxui/core';
 import { buildRoot, isEmpty, safeParse } from './json-editor-fields';
 import type { Ctrl, RootSchema } from './json-editor-fields';
@@ -36,6 +37,8 @@ import '../tag-input/pdx-tag-input.pdx'; // rendered by this component, and regi
 
 // A form submits the document as JSON under the host's `name`, and resets it (#135).
 @model value: unknown = null { form: () => (value === null || value === undefined ? null : JSON.stringify(value)) };
+/** Source mode keeps an invalid draft local until it parses and matches the root kind. */
+@prop mode: 'form' | 'source' = 'form';
 @prop schema: Record<string, unknown> | null = null;
 // Every element is built by the script.
 @part(external) entry, branch, dialog;
@@ -57,10 +60,13 @@ let root: Ctrl | null = null;
 // every keystroke would replace the field being typed in.
 let _reflected: unknown = undefined;
 let _builtSchema: unknown = undefined;
+let _builtMode = '';
+let draft: string | null = null;
 
 // Every edit writes the model (#482), and the write dispatches `value-change`.
 function emit(): void {
   if (!root) return;
+  draft = null;
   const v = root.read();
   const next = isEmpty(v) ? null : v;
   _reflected = next;
@@ -72,20 +78,31 @@ function emit(): void {
 // nothing — that marked the live build stale, and every edit after the first that came
 // through onEdit (a sub-modal's apply, a removed row, a library control) was dropped (#481).
 let _currentBuild = 0;
-onDestroy(() => { _currentBuild++; });
+let sourceOwner: AbortController | undefined;
+onDestroy(() => { _currentBuild++; sourceOwner?.abort(); });
 
 $effect(() => {
   const given = schema as RootSchema | null;
   const raw = value as unknown;
+  const source = mode === 'source';
+  if (typeof host.replaceChildren !== 'function') return;
   if (!given) {
+    sourceOwner?.abort();
+    draft = null;
     _currentBuild++;
     root = null;
     _builtSchema = null;
     host.replaceChildren();
     return;
   }
-  if (raw === _reflected && given === _builtSchema) return;
+  if (raw === _reflected && given === _builtSchema && mode === _builtMode) return;
+  sourceOwner?.abort();
+  sourceOwner = undefined;
+  if (raw !== _reflected || given !== _builtSchema) draft = null;
+  _builtMode = mode;
   _builtSchema = given;
+  _reflected = raw;
+  root = null;
   const data = typeof raw === 'string' ? safeParse(raw) : raw;
   // A build that is no longer current — a destroyed setup, or a later build — does nothing: not in
   // its frame, as `ctx.frame` did not run on a destroyed setup, and not when its root arrives, since
@@ -93,6 +110,25 @@ $effect(() => {
   // onNextFrame, which is for setup: this one is asked for at every change.
   const build = ++_currentBuild;
   const live = (): boolean => build === _currentBuild;
+  if (source) {
+    host.replaceChildren();
+    void import('./json-source').then(({ sourceView }) => {
+      if (!live()) return;
+      const initial = draft ?? JSON.stringify(data ?? (given.kind === 'list' ? [] : {}), null, 2);
+      sourceOwner = new AbortController();
+      const nodes = sourceView(given, initial, (text, parsed) => {
+        if (!live()) return;
+        draft = text;
+        if (parsed === undefined) return;
+        _reflected = parsed;
+        value = parsed;
+      }, sourceOwner.signal);
+      host.replaceChildren(...nodes);
+    }).catch(() => {
+      if (live()) host.textContent = uiString('json-editor', 'sourceFailed');
+    });
+    return;
+  }
   requestAnimationFrame(() => {
     if (!live()) return;
     host.innerHTML = '';

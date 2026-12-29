@@ -85,7 +85,10 @@ export function devAction(target: object, name: string, schema: unknown): void {
 export function devNameOwned(owner: object, result: unknown): void {
     const list = byOwner.get(owner);
     if (!list || !result || typeof result !== 'object') return;
-    for (const [name, value] of Object.entries(result as Record<string, unknown>)) {
+    for (const name of Object.keys(result)) {
+        const prop = Object.getOwnPropertyDescriptor(result, name);
+        if (!prop || !('value' in prop)) continue;
+        const value: unknown = prop.value;
         const entry = list.find((e) => e.target === value && e.name === undefined);
         if (entry) entry.name = name;
     }

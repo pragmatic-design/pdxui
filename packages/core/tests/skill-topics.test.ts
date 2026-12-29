@@ -68,6 +68,17 @@ describe('the topic skills', () => {
         expect(broken).toEqual([]);
     });
 
+    it('leads from the infrastructure skill to every service demo through its local guide', () => {
+        const infra = read(join(SKILLS, 'pdxui-infra', 'SKILL.md'));
+        const path = '../pdxui-data-layer/references/composables.md';
+        expect(links(infra)).toContain(path + '#shared-services');
+        const guide = read(join(SKILLS, 'pdxui-infra', path)).split('## Shared services\n')[1]?.split('\n## ')[0] ?? '';
+        const topics: { slug: string }[] = JSON.parse(read(join(__dirname, '../../compiler/demo/showcase-new/service-topics.json')));
+        expect(topics.length).toBeGreaterThanOrEqual(19);
+        const demos = links(guide).map(href => new URL(href).pathname).filter(path => path.startsWith('/infra/'));
+        expect(demos).toEqual(topics.map(topic => '/infra/' + topic.slug));
+    });
+
     it('the hub skill names every topic', () => {
         const hub = read(join(SKILLS, 'pdxui', 'SKILL.md'));
         expect(topics.filter(t => !hub.includes(`\`${t}\``))).toEqual([]);

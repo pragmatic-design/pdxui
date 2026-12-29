@@ -1,12 +1,13 @@
 <template>
   <section data-test="focus-group-h">
     <h3>Focus Group — Horizontal (Tabs)</h3>
-    <p class="desc">Click a tab first, then use Arrow Left/Right to navigate. Wraps around.</p>
-    <div class="group-row" :ref="horizontalRef" data-test="group-horizontal">
+    <p class="desc">Use the arrow keys to move focus, then press Enter or Space to activate a view. Focus wraps at both ends.</p>
+    <div class="group-row" role="tablist" aria-label="Workspace" :ref="horizontalRef" data-test="group-horizontal">
       @for (tabNames as tab; track tab) {
-        <div class="group-item" role="tab">{{ tab }}</div>
+        <button type="button" class="group-item" role="tab" :aria-selected="tab === current ? 'true' : 'false'" @click="current = tab">{{ tab }}</button>
       }
     </div>
+    <output>Active view · {{ current }}</output>
   </section>
 </template>
 
@@ -15,11 +16,12 @@ import { focusGroup, onMount } from '@pdxui/core';
 
 const tabNames = ['Dashboard', 'Users', 'Settings', 'Reports'];
 
+let current = $signal('Dashboard');
 let horizontalRef = $signal(null);
 
 onMount(() => {
     if (horizontalRef) {
-        focusGroup(horizontalRef, {
+        return focusGroup(horizontalRef, {
             selector: '[role="tab"]',
             orientation: 'horizontal',
             wrap: true,
@@ -29,13 +31,14 @@ onMount(() => {
 </script>
 
 <style scoped>
-  .group-row { display: flex; gap: 4px; }
+  .group-row { display: flex; flex-wrap: wrap; gap: 4px; }
 
   /* Moved here from the page's scoped block: a scoped style stops at nested components (#152). */
   h3 { font-size: 1rem; font-weight: 600; margin-bottom: 8px; }
   .desc { color: var(--pdx-color-muted); font-size: 0.875rem; }
   section { padding: 16px; border: 1px solid var(--pdx-color-border); border-radius: 8px; display: flex; flex-direction: column; gap: 8px; }
-  .group-item { padding: 8px 14px; border: 1px solid var(--pdx-color-border); border-radius: 4px; cursor: pointer; font-size: 0.875rem; transition: all 150ms; }
+  .group-item { background: var(--pdx-color-surface); color: inherit; padding: 8px 10px; border: 1px solid var(--pdx-color-border); border-radius: 4px; cursor: pointer; font-size: 0.875rem; transition: all 150ms; }
+  .group-item[aria-selected="true"] { border-color: var(--pdx-color-primary); }
   .group-item:focus { background: var(--pdx-color-primary); color: var(--pdx-color-primary-text); outline: none; border-color: var(--pdx-color-primary); }
   .group-item[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
 </style>

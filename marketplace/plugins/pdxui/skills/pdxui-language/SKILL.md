@@ -287,6 +287,7 @@ fixed to `{{ f(a) }}` by `pdx check --fix`.
 Use a declared function by name, or `@click="save()"` to call a function held in a signal.
 A handler can write a signal. For a field of a signal object, supply a getter and a setter
 that replaces the object. Combining `.passive` with `.prevent` raises `PDX_EVENT_MODIFIER`.
+- Route a key through one handler per element. Repeated key filters raise `PDX_DUP_SHORTCUT`. For Ctrl or Cmd shortcuts use `matchesPrimaryShortcut(event, key)` from `@pdxui/core` and claim the event with `preventDefault()` when the action is available.
 
 Event modifiers include `.prevent .stop .self .once .capture .passive`, plus key filters. The raw event
 is `$event`.
@@ -417,6 +418,10 @@ A component that draws a piece the parent decides — a row, an option, an empty
 <app-user-list :items="users">
   @snippet row(u, i) { <strong>{{ i + 1 }}.</strong> {{ u.name }} }
 </app-user-list>
+```
+
+```ts
+const users = [{ name: 'Ada' }, { name: 'Grace' }];
 ```
 
 `T` is inferred from `:items` (so `u.nmae` is an error where it is written); where nothing bound tells

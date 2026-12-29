@@ -193,6 +193,16 @@ describe("a snippet's parameters", () => {
         expect(found.map((f) => f.at)).toEqual(['nmae']);
     });
 
+    it('checks a button argument against the row inferred from single-quoted slot props', () => {
+        const script = USER + '\nconst save = { execute(id: number) { return id; } };';
+        const template = (arg: string) => `<app-list :items='users'>@snippet row(u, i) {
+            <pdx-button :action="save" :action-arg="${arg}" />
+        }</app-list>`;
+        const found = diagnose(script, template('u.name'), undefined, snippets);
+        expect(found.map(f => [f.code, f.at])).toEqual([['ts(2345)', 'u.name']]);
+        expect(diagnose(script, template('i'), undefined, snippets)).toEqual([]);
+    });
+
     it('of a signature with no generic are its types', () => {
         const found = diagnose(USER, '<app-pane>@snippet body(t) { <p>{{ t.toFixed(2) }}</p> }</app-pane>', undefined, snippets);
         expect(found.map((f) => f.at)).toEqual(['toFixed']);

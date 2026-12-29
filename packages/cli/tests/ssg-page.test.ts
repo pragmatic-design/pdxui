@@ -20,6 +20,13 @@ describe('a built page around a route', () => {
         + '<body class="app" aria-busy="true">\n<div id="pdx-splash" aria-hidden="true"><span>T</span></div>'
         + '<pdx-router-outlet></pdx-router-outlet>\n<script type="module" src="/assets/a.js"></script></body></html>';
 
+    it('retains the page’s own busy state when there is no compiler-owned splash', () => {
+        const busy = '<html><body aria-busy="true"><main></main></body></html>';
+        expect(generatedPage(bodyParts(busy)!, '<main>Ready</main>')).toContain('<body aria-busy="true">');
+        const existing = BUILT.replace('aria-hidden="true"', 'aria-hidden="true" data-keep-busy');
+        expect(generatedPage(bodyParts(existing)!, '<main>Ready</main>')).toContain('aria-busy="true"');
+    });
+
     it('is split at its body, the scripts apart from the markup', () => {
         const parts = bodyParts(BUILT)!;
         expect(parts.before.endsWith('<body class="app" aria-busy="true">')).toBe(true);

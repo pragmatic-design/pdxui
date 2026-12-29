@@ -1,0 +1,15 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Whiteboard</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">Collect ideas on a free canvas. Use a private board for quick sketches, or supply a document to keep changes and reconnect to a previous session.</p>
+    <app-demo-comp-whiteboard-basic class="demo-section"></app-demo-comp-whiteboard-basic>
+    <app-demo-comp-whiteboard-checkpoint class="demo-section"></app-demo-comp-whiteboard-checkpoint>
+    <app-demo-comp-whiteboard-media class="demo-section"></app-demo-comp-whiteboard-media>
+    <app-demo-infra-drag-whiteboard class="demo-section"></app-demo-infra-drag-whiteboard>
+  </div>
+</template>
+
+<script>
+@page '/components/whiteboard';
+@title 'Whiteboard — PDX Components';
+</script>

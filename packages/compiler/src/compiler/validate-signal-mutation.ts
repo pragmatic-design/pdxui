@@ -14,7 +14,8 @@ import type { TemplateNode, HtmlNode } from '../parser/template';
 import type { ScriptAnalysis } from './script-analyzer-types';
 import type { ValidationWarning, FixProposal } from './validate';
 import { parseableScript } from './validate-design';
-import { bindingNames } from './codegen-prefix';
+import { visitScopedHtml } from './scoped-html';
+import { removeHtmlComments } from '../text-scan';
 import { parseTs } from './parse-ts';
 
 /** Array, Map and Set methods that change the object they are called on. */
@@ -79,40 +80,9 @@ interface TemplateHandler {
     bound: Set<string>;
 }
 
-/**
- * Every event handler in the template, each with the names in scope where it is written: a `@for`
- * item and index, a `@let`, a slot's `let:` names, the error and retry names of `@catch` and `@error`.
- * Those are the template's own values, not the script's $signals, whatever their name.
- */
 function templateHandlers(ast: TemplateNode[]): TemplateHandler[] {
     const out: TemplateHandler[] = [];
-    const walk = (nodes: TemplateNode[] | undefined, outer: Set<string>): void => {
-        // A `@let` names its value for the rest of its block.
-        const bound = new Set(outer);
-        const plus = (...names: (string | undefined)[]): Set<string> => new Set([...bound, ...names.filter((n): n is string => !!n)]);
-        for (const node of nodes ?? []) {
-            switch (node.type) {
-                case 'html': if (!node.raw) out.push(...handlersIn(node, bound)); break;
-                case 'let': bound.add(node.name); break;
-                case 'for': walk(node.body, plus(...bindingNames(node.item), node.index)); walk(node.emptyBody, bound); break;
-                case 'snippet': walk(node.body, plus(...node.params)); break;
-                case 'render': walk(node.fallback, bound); break;
-                case 'try': walk(node.body, bound); walk(node.catchBody, plus(node.errorVar, node.retryVar)); break;
-                case 'await':
-                    walk(node.body, bound); walk(node.loading, bound);
-                    walk(node.errorBody, plus(node.errorVar, node.retryVar ?? 'retry'));
-                    break;
-                case 'if': case 'require': walk(node.body, bound); walk(node.elseBody, bound); break;
-                case 'switch': for (const c of node.cases) walk(c.body, bound); walk(node.defaultBody, bound); break;
-                case 'show': case 'portal': case 'hydrate': case 'custom-directive': walk(node.body, bound); break;
-                case 'defer':
-                    walk(node.body, bound); walk(node.placeholder, bound); walk(node.loading, bound);
-                    walk(node.error, plus(node.errorVar || 'err', node.retryVar ?? 'retry'));
-                    break;
-            }
-        }
-    };
-    walk(ast, new Set());
+    visitScopedHtml(ast, (node, bound) => out.push(...handlersIn(node, bound)));
     return out;
 }
 
@@ -122,7 +92,7 @@ function handlersIn(node: HtmlNode, bound: Set<string>): TemplateHandler[] {
     const base = node.loc.offset;
     const shifts = node.shifts ?? [];
     // A comment is not rendered: blanked to spaces, so every index still points where it did.
-    const markup = node.content.replace(/<!--[\s\S]*?-->/g, c => ' '.repeat(c.length));
+    const markup = removeHtmlComments(node.content, true);
     const out: TemplateHandler[] = [];
     // Match: an event attribute and its quoted handler, `@click="…"` or `@input.prevent='…'`, after the
     // space that separates it from the tag name or the attribute before it — as the codegen reads it.

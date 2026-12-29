@@ -1,0 +1,29 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Private screening</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Choose a video from your device. It stays in the browser. Closing the preview releases its temporary URL.</p>
+    <div class="tools">
+      <input type="file" accept="video/*" aria-label="Choose local video" @change="local = selectedVideo($event)" />
+      @if (local) { <pdx-button variant="outline" @click="local = null">Close preview</pdx-button> }
+    </div>
+    @if (local) {
+      <pdx-video-player :file="local" :label="local.name"></pdx-video-player>
+      <output>{{ local.name }}</output>
+    }
+  </section>
+</template>
+
+<script>
+import { selectedVideo } from './selection.pdx';
+
+let local = $signal<File | null>(null);
+</script>
+
+<style scoped>
+section { margin-block-end: var(--pdx-space-3xl); }
+p { margin-block: var(--pdx-space-sm) var(--pdx-space-md); }
+pdx-video-player { max-inline-size: 46rem; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-sm); margin-block: var(--pdx-space-md); }
+output { display: block; font-size: var(--pdx-text-sm); margin-block: var(--pdx-space-sm); font-variant-numeric: tabular-nums; }
+input { max-inline-size: 100%; }
+</style>

@@ -25,7 +25,7 @@ let verticalRef = $signal(null);
 onMount(() => {
     // Focus groups — use ref elements, guaranteed to be in the DOM at onMount
     if (verticalRef) {
-        focusGroup(verticalRef, {
+        return focusGroup(verticalRef, {
             selector: '[role="option"]',
             orientation: 'vertical',
             wrap: true,

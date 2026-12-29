@@ -39,7 +39,7 @@
 .pdx-drawer-backdrop:is([data-open], pdx-drawer:state(open) > *) {
     opacity: 1;
     visibility: visible;
-    transition: opacity var(--pdx-duration-base) ease-out, visibility 0ms;
+    transition: opacity var(--pdx-duration-base) ease-out;
 }
 
 /* ===== Base ===== */
@@ -98,7 +98,7 @@
 .pdx-drawer:is([data-open], pdx-drawer:state(open) > *),
 .pdx-drawer[position]:is([data-open], pdx-drawer:state(open) > *) {
     transform: none;
-    transition: transform var(--pdx-duration-base) var(--pdx-ease, ease), visibility 0ms;
+    transition: transform var(--pdx-duration-base) var(--pdx-ease, ease);
 }
 
 /* Right */
@@ -151,6 +151,11 @@
 .pdx-drawer[size="lg"] { --_drawer-width: 520px; }
 
 /* ===== Sections ===== */
+
+/* Reserve the drag axis only on the vertical drawer's handle. Content can still scroll. */
+.pdx-drawer:is([position="top"], [position="bottom"]) > .pdx-drawer-header {
+    touch-action: pan-x pinch-zoom;
+}
 
 .pdx-drawer-header {
     display: flex;

@@ -1,0 +1,31 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Keep a checkpoint</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Change a note with F2 or double-click it. Save a version, make another edit, then reopen the saved version. The checkpoint lives in this page.</p>
+    <div class="commands">
+      <pdx-button size="sm" @click="checkpoint = board.save()">Save version</pdx-button>
+      <pdx-button size="sm" variant="outline" :disabled="!checkpoint" @click="restore()">Restore version</pdx-button>
+      <output class="pdx-txt-small">{{ board.document().nodes.length }} items · {{ checkpoint ? 'Version available' : 'No version saved' }}</output>
+    </div>
+    <pdx-whiteboard label="Design brief" :board="board" :height="330" />
+  </section>
+</template>
+
+<script>
+import { createWhiteboard } from '@pdxui/ui/diagram/board';
+
+const _brief = createWhiteboard();
+_brief.addItem({ kind: 'note', label: 'Interview three readers', x: 0, y: 0, tone: 'info' });
+_brief.addItem({ kind: 'note', label: 'Sketch the home page', x: 212, y: 48, tone: 'success' });
+let board = $signal(createWhiteboard(_brief.document()));
+let checkpoint = $signal('');
+function restore() {
+  if (checkpoint) board = createWhiteboard(checkpoint);
+}
+</script>
+
+<style scoped>
+  section { display: grid; min-inline-size: 0; gap: var(--pdx-space-sm); }
+  h2, p { margin: 0; }
+  .commands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-xs); }
+</style>

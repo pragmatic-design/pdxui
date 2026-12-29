@@ -65,6 +65,9 @@ export function readModelOptions(declaration: string): { options: ModelOptions; 
         }
     }
     if (depth !== 0 || lastOpen <= 0) return null;
+    // The first object after the assignment is the default, even when empty
+    // or when all of its properties also happen to name model options.
+    if (text.slice(0, lastOpen).trimEnd().endsWith('=')) return null;
     const options: ModelOptions = { form: false };
     for (const entry of splitTopLevel(text.slice(lastOpen + 1, -1))) {
         // `form`, `form: <expression>`, `missing: <expression>`, `length: <expression>` or `attribute: <word>`.

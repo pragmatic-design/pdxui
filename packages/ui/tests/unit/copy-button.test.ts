@@ -81,6 +81,18 @@ describe('pdx-copy-button (#1678)', () => {
         expect(live(el).textContent).toBe('Copy failed');
     });
 
+    it('a delayed write cannot update an unmounted button', async () => {
+        const { el, button, events } = await mount({ value: 'later' });
+        let finish!: () => void;
+        write.mockReturnValueOnce(new Promise<void>(resolve => { finish = resolve; }));
+        button.click();
+        el.remove();
+        await settle();
+        finish();
+        await settle();
+        expect(events).toEqual([]);
+    });
+
     it('label and copied-label override the strings', async () => {
         const { el, button } = await mount({ value: 'x', label: 'Copy key', 'copied-label': 'Key copied' });
         expect(label(el)).toBe('Copy key');

@@ -12,10 +12,12 @@ import { join } from 'node:path';
 
 const SITE = join(__dirname, '..', '..', 'site');
 let lines: string[] = [];
+let intro: string;
 
 beforeAll(() => {
     execFileSync(process.execPath, [join(SITE, 'scripts', 'gen-llms.mjs')], { cwd: SITE, stdio: 'pipe' });
     const text = readFileSync(join(SITE, 'public', 'llms.txt'), 'utf-8').replace(/\r\n/g, '\n');
+    intro = text.split('## Docs')[0];
     const section = text.split('## Components\n')[1] ?? '';
     lines = section.split('\n').filter(l => l.trim());
 }, 60_000);
@@ -23,6 +25,12 @@ beforeAll(() => {
 describe('llms.txt — the component list', () => {
     it('has the components, so the checks below are not vacuous', () => {
         expect(lines.length).toBeGreaterThan(100);
+    });
+
+    it('reports the size of the published index and identifies both component packages', () => {
+        expect(intro).toContain(`${lines.length} components`);
+        expect(intro).toContain('@pdxui/ui');
+        expect(intro).toContain('@pdxui/router');
     });
 
     // Every component package, not only @pdxui/ui: the router's elements are known to the compiler

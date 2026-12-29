@@ -1,0 +1,51 @@
+<template>
+  <div class="frame" :ref="frame">
+    <article data-invoice :data-layout="size.isCompact() ? 'compact' : 'expanded'">
+      <header><strong>Invoice 402</strong><span class="pdx-txt-small pdx-ink-muted">{{ size.width() }} px</span></header>
+      <div class="totals">
+        <div class="amount">
+          <span class="pdx-txt-small">Due 24 June</span>
+          <output>{{ money.format(1250) }}</output>
+        </div>
+        @if (size.isCompact()) {
+          <button type="button" class="details" :aria-expanded="String(expanded)" @click="expanded = !expanded">{{ expanded ? 'Hide' : 'Show' }} breakdown</button>
+        }
+        @if (!size.isCompact() || expanded) {
+          <div class="lines pdx-txt-small">
+            <div>Design <bdi>{{ money.format(1000) }}</bdi></div>
+            <div><span>VAT (25%)</span> <bdi>{{ money.format(250) }}</bdi></div>
+          </div>
+        }
+      </div>
+      <label class="pdx-txt-small">Approval note
+        <input class="pdx-input" ::value="note" placeholder="Add a note">
+      </label>
+    </article>
+  </div>
+</template>
+
+<script>
+import { useContainerSize } from '@pdxui/core';
+
+@prop locale: string = 'en-US';
+@model note: string = '';
+let frame = $signal<HTMLElement | null>(null);
+let expanded = $signal(false);
+const size = useContainerSize(() => frame, { compact: 400 });
+const money = $derived(new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', useGrouping: true }));
+</script>
+
+<style scoped>
+  :host { display: block; min-inline-size: 0; }
+  .frame { container-type: inline-size; }
+  article { padding: 14px; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); background: var(--pdx-color-surface); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); overflow-wrap: anywhere; }
+  header, .lines div { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
+  .totals, label, .amount, .lines { display: grid; gap: 6px; min-inline-size: 0; }
+  .totals { align-items: center; padding-block: 10px; border-block: 1px solid var(--pdx-color-border); font-variant-numeric: tabular-nums; }
+  output { font-size: 1.35rem; font-weight: 650; }
+  .details { background: none; color: var(--pdx-color-primary-ink); font: inherit; border: none; padding: 0; min-block-size: 36px; text-align: start; cursor: pointer; text-decoration: underline; }
+  input { min-inline-size: 0; inline-size: 100%; box-sizing: border-box; }
+  @container (min-width: 400px) {
+    .totals { grid-template-columns: 1fr 1fr; gap: 20px; }
+  }
+</style>

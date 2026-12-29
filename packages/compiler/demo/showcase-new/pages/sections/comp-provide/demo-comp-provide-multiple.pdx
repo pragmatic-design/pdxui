@@ -2,7 +2,7 @@
   <section>
     <h2 class="pdx-txt-heading">Multiple Values</h2>
     <p class="pdx-txt-small pdx-ink-muted">
-      Pass a <code>Map</code> of token to value to <code>:values</code> to provide several at once.
+      Use one <code>Map</code> for a workspace’s settings. The button below reads three tokens from its own position in the tree.
     </p>
     <div class="demo-box">
       <pdx-provide :values="multiValues">
@@ -11,6 +11,8 @@
           locale: <strong>{{ config.locale }}</strong>,
           debug: <strong>{{ String(config.debug) }}</strong>
         </div>
+        <button type="button" class="pdx-outline" @click="readSettings">Read settings</button>
+        <output>{{ received }}</output>
       </pdx-provide>
     </div>
   </section>
@@ -18,11 +20,18 @@
 
 <script>
 import '@pdxui/ui/provide';
-import { context } from '@pdxui/core';
+import { context, inject } from '@pdxui/core';
 
 const Theme = context<string>('theme');
 const Locale = context<string>('locale');
 const Debug = context<boolean>('debug');
 const config = { theme: 'dark', locale: 'en', debug: false };
 const multiValues = new Map<unknown, unknown>([[Theme, config.theme], [Locale, config.locale], [Debug, config.debug]]);
+let received = $signal('');
+
+function readSettings(event: MouseEvent) {
+  const button = event.currentTarget as HTMLElement;
+  const debug = inject(Debug, button);
+  received = inject(Theme, button) + ' · ' + inject(Locale, button) + ' · debug ' + (debug ? 'on' : 'off');
+}
 </script>

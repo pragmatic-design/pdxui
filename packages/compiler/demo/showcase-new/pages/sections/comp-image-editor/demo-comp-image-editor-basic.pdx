@@ -7,7 +7,8 @@
       <code>edits</code> model, shown under the editor as the JSON you would store beside the file. Save exports
       the result as a PNG at most 800 pixels wide.
     </p>
-    <pdx-image-editor :src="photo" ::edits="edits" max-width="800" label="Landscape photo" :ref="editor" @pdx-save="saved($event.detail.blob)"></pdx-image-editor>
+    <pdx-switch label="Show tool names" ::checked="names" />
+    <pdx-image-editor :tool-labels="names" :src="photo" ::edits="edits" max-width="800" label="Landscape photo" :ref="editor" @pdx-save="saved($event.detail.blob)"></pdx-image-editor>
     <div class="demo-row">
       <button class="pdx-primary" size="sm" type="button" @click="editor?.save()">Save</button>
       @if (result) { <span class="pdx-txt-small">Exported {{ result }}</span> }
@@ -17,6 +18,7 @@
 </template>
 
 <script>
+let names = $signal(true);
 import { emptyEdits, type ImageEdits, type PdxImageEditorExposed } from '@pdxui/ui/image-editor';
 import { onMount } from '@pdxui/core';
 import { sampleImage } from './sample-image.pdx';

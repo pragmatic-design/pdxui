@@ -110,7 +110,13 @@ export function createAuthStore<TUser = Record<string, unknown>>(
         if (!claims?.exp) return;
         const delay = claims.exp * 1000 - Date.now();
         if (delay <= 0) return; // already expired: expired() sees it straight away
-        expiryTimer = setTimeout(() => { _expiryTick.set(v => v + 1); }, delay + 50);
+        // Delays larger than a signed 32-bit integer can fire immediately.
+        // Recheck long sessions in stages, including after a suspended tab wakes.
+        expiryTimer = setTimeout(() => {
+            expiryTimer = null;
+            if (expired(access)) _expiryTick.set(v => v + 1);
+            else armExpiryTimer();
+        }, Math.min(delay + 50, 0x7fffffff));
     }
 
     // Restore from storage (if configured + available).
@@ -150,7 +156,7 @@ export function createAuthStore<TUser = Record<string, unknown>>(
         }
     }
 
-    return {
+    const store: AuthStore<TUser> = {
         user: computed(() => _user()),
         isAuthenticated: computed(() => {
             _expiryTick(); // a dependency on time: re-evaluates at expiry
@@ -161,6 +167,7 @@ export function createAuthStore<TUser = Record<string, unknown>>(
         setTokens(tokens) {
             const user = userFrom(tokens.access);
             persist(tokens);
+            renewals?.delete(store);
             access = tokens.access;
             refresh = tokens.refresh ?? null;
             armExpiryTimer();
@@ -170,6 +177,7 @@ export function createAuthStore<TUser = Record<string, unknown>>(
             });
         },
         clear() {
+            renewals?.delete(store);
             access = null; refresh = null;
             if (expiryTimer) { clearTimeout(expiryTimer); expiryTimer = null; }
             try { persist(null); } finally { _user.set(null); }
@@ -186,4 +194,43 @@ export function createAuthStore<TUser = Record<string, unknown>>(
             return fetch(input, { ...init, headers });
         },
     };
+    return store;
+}
+
+// Allocate only for callers that opt in. setTokens and clear invalidate a pending
+// exchange even when the next login happens to receive the same credentials.
+let renewals: WeakMap<AuthStore<unknown>, Promise<boolean>> | undefined;
+
+/**
+ * Share one token exchange per store across concurrent requests. Return null from
+ * exchange for a definitive refusal, or throw for a transient failure. An omitted
+ * refresh token is retained. A replaced or cleared session ignores a late reply.
+ */
+export function refreshAuthSession(
+    store: AuthStore<unknown>,
+    exchange: (refresh: string) => Promise<AuthTokens | null>,
+): Promise<boolean> {
+    const refresh = store.getRefreshToken();
+    if (!refresh) return Promise.resolve(false);
+    const pending = renewals ??= new WeakMap<AuthStore<unknown>, Promise<boolean>>();
+    const previous = pending.get(store);
+    if (previous) return previous;
+    const access = store.getToken();
+    const current = () => pending.get(store) === job && store.getToken() === access && store.getRefreshToken() === refresh;
+    // Register the job before exchange can synchronously re-enter the store.
+    const job: Promise<boolean> = Promise.resolve().then(async () => {
+        if (!current()) return false;
+        const tokens = await exchange(refresh);
+        if (!current()) return false;
+        if (!tokens) {
+            store.clear();
+            return false;
+        }
+        store.setTokens({ access: tokens.access, refresh: tokens.refresh === undefined ? refresh : tokens.refresh });
+        return true;
+    }).finally(() => {
+        if (pending.get(store) === job) pending.delete(store);
+    });
+    pending.set(store, job);
+    return job;
 }

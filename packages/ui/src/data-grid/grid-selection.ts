@@ -1,7 +1,7 @@
 // Grid selection — checkbox column, select-all, shift-range, UI update.
 
 import type { GridContext } from './grid-context';
-import { GRID_WIDGET } from './grid-context';
+import { gridBox, GRID_WIDGET } from './grid-context';
 import { t } from './grid-i18n';
 import { pageScope, setSelectScope, type Scope } from './grid-select-scope';
 
@@ -16,9 +16,7 @@ let radioGroupSeq = 0;
  * (grid-delegate.ts); the paged and the virtual body build it here alike.
  */
 export function selectionCell(gc: GridContext, rowId: unknown, index: number): HTMLElement {
-    const cell = document.createElement('div');
-    cell.className = 'pdx-dg-td pdx-dg-checkbox';
-    cell.setAttribute('role', 'gridcell');
+    const cell = gridBox('td pdx-dg-checkbox', 'gridcell');
     const input = document.createElement('input');
     if (gc.getSelectionMode() === 'single') {
         input.type = 'radio';

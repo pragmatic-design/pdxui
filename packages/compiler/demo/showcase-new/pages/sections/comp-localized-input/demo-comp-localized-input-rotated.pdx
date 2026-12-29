@@ -1,0 +1,31 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Vertical language names and flags</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Turn the names with <code>rotated</code>. Flags stay upright. Switch to codes or hide the flags while editing the same translation.</p>
+    <div class="options">
+      <pdx-switch label="Rotate names" ::checked="rotate"></pdx-switch>
+      <pdx-switch label="Show flags" ::checked="showFlags"></pdx-switch>
+    </div>
+    <pdx-form-field label="Welcome message">
+      <pdx-localized-input layout="rail" multiline rows="14" label="Welcome message"
+        :rotated="rotate" :flags="showFlags" :regions="regions" :cultures="cultures"
+        ::value="message"></pdx-localized-input>
+    </pdx-form-field>
+  </section>
+</template>
+
+<script>
+const cultures = ['en', 'it', 'fr'];
+const regions = { en: 'GB', it: 'IT', fr: 'FR' };
+let rotate = $signal(true);
+let showFlags = $signal(true);
+let message = $signal<Record<string, string> | null>({
+  en: 'Welcome to Casa Alba!\n\nYour room will be ready from 3 pm. Follow the garden path to the blue door and ring the bell.\n\nBreakfast is served on the terrace from 8 to 10. Let us know if you would like a table in the shade.',
+  it: 'Benvenuti a Casa Alba!\n\nLa camera sarà pronta dalle 15. Seguite il vialetto del giardino fino alla porta blu e suonate il campanello.\n\nServiamo la colazione in terrazza dalle 8 alle 10. Se preferite un tavolo all’ombra, fatecelo sapere.',
+  fr: 'Bienvenue à Casa Alba !\n\nVotre chambre sera prête à partir de 15 h. Suivez le chemin du jardin jusqu’à la porte bleue et sonnez.\n\nLe petit-déjeuner est servi en terrasse de 8 h à 10 h. Dites-nous si vous préférez une table à l’ombre.',
+});
+</script>
+
+<style scoped>
+  .options { display: flex; flex-wrap: wrap; gap: var(--pdx-space-sm) var(--pdx-space-lg); margin-block: var(--pdx-space-md); }
+</style>

@@ -129,6 +129,57 @@ test('disabled: every field is disabled', async ({ page }) => {
     await expect(page.getByRole('textbox', { name: 'Title (italiano)' })).toBeDisabled();
 });
 
+test('rotated rail keeps flags upright, names readable and keyboard focus on the active language', async ({ page }) => {
+    await mount(page, `<pdx-localized-input layout="rail" rotated flags multiline rows="12" label="Description"
+        cultures='["en","it","ar","pt-BR","zh-Hant"]' regions='{"en":"GB","it":"IT"}' value='{"en":"Light"}'></pdx-localized-input>`);
+    const list = page.getByRole('tablist');
+    const tabs = list.getByRole('tab');
+    await expect(tabs.first()).toHaveText('English');
+    await expect(tabs.first()).toHaveAccessibleName('English');
+    await expect(tabs.nth(1)).toHaveAccessibleName(/italiano.*missing/);
+    await expect(tabs.nth(2).locator('pdx-flag')).toHaveCount(0);
+    await expect(tabs.nth(3).locator('pdx-flag')).toHaveJSProperty('region', 'BR');
+    const image = tabs.first().locator('img');
+    await expect(image).toBeVisible();
+    await expect(image).toHaveAttribute('aria-hidden', 'true');
+    for (const dir of ['ltr', 'rtl']) {
+        await list.evaluate((el, direction) => el.parentElement!.dir = direction, dir);
+        const label = tabs.first().getByText('English', { exact: true });
+        await expect(label).toHaveCSS('writing-mode', 'vertical-rl');
+        const text = (await label.boundingBox())!;
+        const flag = (await image.boundingBox())!;
+        expect(text.height).toBeGreaterThan(text.width);
+        expect(flag.width).toBeGreaterThan(flag.height);
+        expect(flag.y + flag.height).toBeLessThanOrEqual(text.y);
+        expect(await list.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    }
+    await tabs.first().focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(tabs.nth(1)).toBeFocused();
+    await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
+    const result = await new AxeBuilder({ page }).include('#f').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(result.violations.map(v => v.id)).toEqual([]);
+});
+
+test('the language rail scrolls to the focused culture without growing the editor', async ({ page }) => {
+    await mount(page, `<pdx-localized-input layout="rail" multiline rows="4" label="Description"
+        cultures='["en","it","fr","de","nl","en-US","en-GB","es","pt-BR","ar"]'></pdx-localized-input>`);
+    const list = page.getByRole('tablist');
+    const tabs = list.getByRole('tab');
+    await expect(list).toHaveAttribute('aria-orientation', 'vertical');
+    await tabs.first().focus();
+    await page.keyboard.press('End');
+    await expect(tabs.last()).toBeFocused();
+    await expect(tabs.last()).toBeInViewport();
+    await expect(page.getByRole('textbox')).toHaveAttribute('dir', 'rtl');
+    const size = await list.evaluate(el => [el.clientHeight, el.scrollHeight, el.scrollTop, el.scrollWidth - el.clientWidth]);
+    expect(size[0]).toBeLessThan(size[1]);
+    expect(size[2]).toBeGreaterThan(0);
+    expect(size[3]).toBeLessThanOrEqual(1);
+    const result = await new AxeBuilder({ page }).include('#f').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(result.violations.map(v => v.id)).toEqual([]);
+});
+
 test('axe finds nothing, in tabs and stacked', async ({ page }) => {
     const axe = async () => (await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
@@ -173,4 +224,13 @@ test('expandable: axe finds nothing on the field and on its open dialog', async 
     await page.getByRole('button', { name: 'All languages' }).click();
     await expect(page.getByRole('dialog', { name: 'Title' })).toBeVisible();
     expect(await axe()).toEqual([]);
+});
+
+test('flag layout carries its region flags into the live dialog', async ({ page }) => {
+    await mount(page, `<pdx-localized-input label="Title" layout="flag" expandable cultures='["en-GB","it-IT","ar"]'></pdx-localized-input>`);
+    await page.getByRole('button', { name: 'All languages' }).click();
+    const flags = page.getByRole('dialog').locator('.pdx-localized-row-label pdx-flag');
+    await expect(flags).toHaveCount(2);
+    await expect(flags.first()).toBeVisible();
+    await expect(flags.last()).toBeVisible();
 });

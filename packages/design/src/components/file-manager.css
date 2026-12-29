@@ -115,66 +115,14 @@ pdx-file-manager {
 /* With `show-preview`, the entry selected under the files: its picture (or its icon) beside its name,
    what it is, and a PDF's way to open it. Where the file manager is wide enough (its own width, not the
    screen's) the pane is a third column after the files, the picture above the text. */
-.pdx-file-manager-preview {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    justify-items: start;
-    gap: var(--pdx-space-2xs) var(--pdx-space-md);
-    min-width: 0;
+.pdx-file-manager-body > .pdx-file-manager-preview { grid-column: 1 / -1; }
+/* This sibling replaces the lazy preview if its module could not load. */
+.pdx-file-manager-body > [data-part=previewError] {
+    margin: 0;
     padding: var(--pdx-space-sm) var(--pdx-space-md);
     border: 1px solid var(--pdx-color-border);
     border-radius: var(--pdx-radius-md);
     background: var(--pdx-color-surface);
-}
-
-.pdx-file-manager-preview-image,
-.pdx-file-manager-preview-icon {
-    grid-row: span 4;
-}
-
-.pdx-file-manager-preview-image {
-    /* A box of its own: an SVG with no width of its own would take none in an `auto` column. */
-    display: block;
-    width: 6rem;
-    height: 4.5rem;
-    object-fit: contain;
-    border-radius: var(--pdx-radius-sm);
-}
-
-.pdx-file-manager-preview-icon {
-    font-size: var(--pdx-text-display);
-    color: var(--pdx-color-muted);
-}
-
-:where(.pdx-file-manager-preview-name, .pdx-file-manager-preview-details, .pdx-file-manager-preview-empty,
-    .pdx-file-manager-preview-error) {
-    margin: 0;
-    border: 0;
-    font-family: inherit;
-    letter-spacing: normal;
-    line-height: var(--pdx-line-normal);
-    overflow-wrap: anywhere;
-}
-
-.pdx-file-manager-preview-name {
-    font-weight: var(--pdx-weight-semibold);
-}
-
-.pdx-file-manager-preview-details,
-.pdx-file-manager-preview-empty,
-.pdx-file-manager-preview-error {
-    font-size: var(--pdx-text-sm);
-    color: var(--pdx-color-muted);
-}
-
-.pdx-file-manager-preview-empty {
-    grid-column: 1 / -1;
-}
-
-.pdx-file-manager-preview-open {
-    font-size: var(--pdx-text-sm);
 }
 
 @container pdx-file-manager (min-width: 56rem) {
@@ -186,7 +134,7 @@ pdx-file-manager {
         grid-template-columns: minmax(0, 1fr) minmax(12rem, 16rem);
     }
 
-    .pdx-file-manager-preview {
+    .pdx-file-manager-body .pdx-file-manager-preview {
         grid-column: auto;
         grid-template-columns: minmax(0, 1fr);
         justify-items: center;
@@ -197,18 +145,18 @@ pdx-file-manager {
         text-align: center;
     }
 
-    .pdx-file-manager-preview-image,
-    .pdx-file-manager-preview-icon {
+    .pdx-file-manager-body .pdx-file-manager-preview-image,
+    .pdx-file-manager-body .pdx-file-manager-preview-icon {
         grid-row: auto;
     }
 
-    .pdx-file-manager-preview-image {
+    .pdx-file-manager-body .pdx-file-manager-preview-image {
         width: 100%;
         height: auto;
         max-height: 14rem;
     }
 
-    .pdx-file-manager-preview-icon {
+    .pdx-file-manager-body .pdx-file-manager-preview-icon {
         font-size: var(--pdx-text-display);
     }
 }
@@ -469,9 +417,9 @@ pdx-file-manager {
     font-size: var(--pdx-text-sm);
 }
 
-/* A narrow screen: the toolbar wraps with the search on a line of its own; the details keep the
+/* A narrow file manager: the toolbar wraps with the search on a line of its own; the details keep the
    name and the size, and the date goes. */
-@media (max-width: 40rem) {
+@container pdx-file-manager (max-width: 40rem) {
     .pdx-file-manager-toolbar {
         flex-wrap: wrap;
     }

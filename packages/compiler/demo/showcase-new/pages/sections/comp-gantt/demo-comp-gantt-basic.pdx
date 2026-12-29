@@ -1,0 +1,40 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Product launch</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Drag the dotted grip beside Build above Design. The dates stay fixed. Click the
+      grip to move Build to the top level, or press Up and Down to reorder siblings.
+      Drag Brief one day later or focus its bar and press Alt + Right. Compare its new position
+      with the dashed line below it. Toggle Baseline to hide the original dates.
+      Select Design. Its end grip changes the number of working days and the triangle
+      changes progress. A resource label names the assignee. Reordering rows does not
+      change the assignee or allocate hours. Drag Design to see its allowed starts. Hold near an edge to scroll or press Escape to cancel.
+      Select Brief, then drag its finish point to the start of Build. You can also tap the
+      two points or focus each and press Enter. Choose Edit dependency and set a lag of 2.
+      Undo restores the previous link. A second Undo removes it.
+      Draw across empty days to create a task. Right-click a bar, press Shift+F10 or long-press
+      to add a subtask. Try making Brief depend on Design. The project rejects the cycle.
+    </p>
+    <pdx-gantt label="Launch plan" :tasks="tasks" :workdays="days" editable reorderable creatable context-menu></pdx-gantt>
+  </section>
+</template>
+
+<script>
+const days = ['2026-06-01', '2026-06-02', '2026-06-03', '2026-06-04', '2026-06-05',
+  '2026-06-08', '2026-06-09', '2026-06-10', '2026-06-11', '2026-06-12', '2026-06-15', '2026-06-16'];
+const tasks = [
+  { id: 'brief', title: 'Brief', resource: 'Product', duration: 2, progress: 85,
+    baselineStart: days[0], baselineFinish: days[1] },
+  { id: 'design', title: 'Design', parent: 'brief', resource: 'Studio', duration: 3,
+    after: ['brief'], progress: 40, baselineStart: days[2], baselineFinish: days[4] },
+  { id: 'build', title: 'Build', parent: 'brief', resource: 'Engineering', duration: 4,
+    links: [{ from: 'design', type: 'SS', lag: 1 }], progress: 15 },
+  { id: 'review', title: 'Review', resource: 'QA', duration: 2, after: ['design', 'build'] },
+  { id: 'ship', title: 'Release', duration: 0, milestone: true, after: ['review'] },
+];
+</script>
+
+<style scoped>
+  section { margin-block-end: var(--pdx-space-3xl); }
+  p { margin-block: var(--pdx-space-md); }
+</style>

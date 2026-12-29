@@ -124,6 +124,32 @@ console.log(doubled, helper());
 `;
 
 describe('the source map sends each setup statement to where it was written', () => {
+    it.each([false, true])('preserves mutations and locations across @raw blocks (production %s)', production => {
+        const source = `<template><p>{{ count }}</p></template>
+<script>
+
+const log = ['a'];
+@raw {
+    log.push('b');
+}
+let count = $signal(log.length);
+log.push('c');
+const saved = $store({ entries: log.slice() });
+window.result = [count, saved];
+</script>`;
+        const { code, map } = compile(source, 'checkpoint.pdx', [], undefined, { production });
+        expect(probe(source, code, map, [
+            ['const log =', 'const log ='],
+            ['let count =', 'const __count = signal('],
+            ["log.push('c')", "log.push('c')"],
+            ['const saved =', 'const saved = store('],
+        ])).toEqual([]);
+        expect(code.indexOf("log.push('b')")).toBeGreaterThan(-1);
+        expect(code.indexOf("log.push('b')")).toBeLessThan(code.indexOf('const __count'));
+        expect(code.indexOf('const __count')).toBeLessThan(code.indexOf("log.push('c')"));
+        expect(code.indexOf("log.push('c')")).toBeLessThan(code.indexOf('const saved'));
+    });
+
     it('a counter: the signal, the handler and its body, a top-level call', () => {
         const { code, map } = compile(COUNTER, 'counter.pdx');
         expect(probe(COUNTER, code, map, [

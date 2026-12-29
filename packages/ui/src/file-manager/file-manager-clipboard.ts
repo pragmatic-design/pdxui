@@ -17,6 +17,7 @@ export interface ClipboardHost {
     selected: () => string[];
     /** Whether the entry at `path` may leave its folder. */
     movable: (path: string) => boolean;
+    readable: (path: string) => boolean;
     /** Whether the provider copies: without its `copy` nothing is copied. */
     copies: () => boolean;
     /** The folder shown, where a paste goes. */
@@ -49,7 +50,7 @@ export function createClipboard(host: ClipboardHost): Clipboard {
 
     const canHold = (cut: boolean): boolean => {
         const paths = host.selected();
-        return paths.length > 0 && (cut ? paths.every(host.movable) : host.copies());
+        return paths.length > 0 && (cut ? paths.every(host.movable) : host.copies() && paths.every(host.readable));
     };
 
     const canPaste = (): boolean => {

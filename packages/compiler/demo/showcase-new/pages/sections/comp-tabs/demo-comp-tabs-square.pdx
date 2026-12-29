@@ -1,0 +1,18 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Square tabs, equal widths</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Full divides the available width equally. Set the corner radius to zero to meet a flat panel.</p>
+    <div style="--pdx-tab-radius:0">
+      <pdx-tabs full value="list" variant="segmented" label="View">
+        <div class="pdx-tabs" role="tablist">
+          <button class="pdx-tab" data-tab="list">List</button>
+          <button class="pdx-tab" data-tab="board">Board</button>
+          <button class="pdx-tab" data-tab="calendar">Calendar</button>
+        </div>
+        <div data-tab-panel="list"><p class="pdx-txt-small pdx-ink-muted">Tasks sorted by due date.</p></div>
+        <div data-tab-panel="board"><p class="pdx-txt-small pdx-ink-muted">The board view.</p></div>
+        <div data-tab-panel="calendar"><p class="pdx-txt-small pdx-ink-muted">The calendar view.</p></div>
+      </pdx-tabs>
+    </div>
+  </section>
+</template>

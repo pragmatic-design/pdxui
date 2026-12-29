@@ -62,10 +62,11 @@ are checked against the manifest above._
   </pdx-row>
 </div>
 
-<div class="controls">
-  <label class="pdx-txt-small">Sidebar span</label>
+<label class="controls pdx-txt-small">
+  Sidebar span
   <input type="range" min="1" max="8" ::value.number="sidebarSpan" />
-</div>
+  <span aria-hidden="true">{{ sidebarSpan }} / {{ contentSpan }}</span>
+</label>
 ```
 
 ```js

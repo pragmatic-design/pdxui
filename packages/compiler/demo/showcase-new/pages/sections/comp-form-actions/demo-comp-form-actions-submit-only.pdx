@@ -2,11 +2,20 @@
   <section>
     <h2 class="pdx-txt-heading section-heading">Submit only</h2>
     <p class="pdx-txt-small pdx-ink-muted">Set <code>reset-label="none"</code> to hide the reset button.</p>
-    <div class="demo-container">
-      <pdx-form-actions submit-label="Continue" reset-label="none"></pdx-form-actions>
-    </div>
+    <form class="demo-container" @submit.prevent="review = !review">
+      @if (review) {
+        <p>Review your order before checkout.</p>
+      } @else {
+        <p>Order summary · 2 seats</p>
+      }
+      <pdx-form-actions :submit-label="review ? 'Back to summary' : 'Continue'" reset-label="none"></pdx-form-actions>
+    </form>
   </section>
 </template>
+
+<script>
+let review = $signal(false);
+</script>
 
 <style scoped>
   /* Moved here from the page's scoped block: a scoped style stops at nested components (#152). */

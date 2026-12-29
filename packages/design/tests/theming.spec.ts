@@ -148,6 +148,25 @@ test.describe('density', () => {
 // WCAG Contrast ratios
 // ==========================================================================
 
+test('normal-sized primary button labels keep AA contrast on hover, including after a tap', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const button = page.locator('[data-test="btn-primary"]');
+    for (const theme of ['cupertino', 'glass', 'neumorphic']) {
+        await setHtmlAttr(page, 'pdx-theme', theme);
+        for (const scheme of ['light', 'dark']) {
+            await setHtmlAttr(page, 'pdx-scheme', scheme);
+            await button.hover();
+            await button.evaluate(async el => {
+                await Promise.all(el.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished));
+            });
+            const bg = await getColorRgba(page, 'btn-primary', 'background-color');
+            const fg = await getColorRgba(page, 'btn-primary', 'color');
+            const ratio = contrastRatio([bg[0], bg[1], bg[2]], [fg[0], fg[1], fg[2]]);
+            expect.soft(ratio, theme + '/' + scheme).toBeGreaterThanOrEqual(4.5);
+        }
+    }
+});
+
 test.describe('contrast (WCAG AA)', () => {
     const themes = ['neutral', 'pragmatic', 'corporate', 'playful'];
     const schemes: ('light' | 'dark')[] = ['light', 'dark'];

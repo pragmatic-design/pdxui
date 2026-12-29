@@ -4,6 +4,8 @@
 import ts from 'typescript';
 import { openingTagTexts, removeHtmlComments } from '../text-scan';
 import { parseTs } from './parse-ts';
+import type { TemplateNode } from '../parser/template';
+import { visitScopedHtml } from './scoped-html';
 
 const forms = /<(pdx-(?:auto-form|form-template|edit-drawer))(?=[\s/>])/gi;
 
@@ -61,9 +63,34 @@ function fixedInput(tag: string, inline: boolean): string | undefined {
     }
 }
 
-export function basicFormTags(markup: string, script: string): Set<string> | undefined {
+/** Escaped examples in a code block can spell both the binding and its declaration.
+ * Drop only text between complete tags in one parsed HTML node. A directive or interpolation
+ * splits that node, and a nested tag (including its bindings) ends the text. */
+function withoutCodeSamples(markup: string, ast: TemplateNode[]): string {
+    if (!markup.includes('<code')) return markup;
+    let start = 0;
+    const parts: string[] = [];
+    visitScopedHtml(ast, node => {
+        const offset = node.loc?.offset;
+        if (offset == null || node.shifts?.length || !node.content.includes('<code')) return;
+        const html = node.content;
+        let cursor = 0;
+        for (const tag of openingTagTexts(html)) {
+            cursor = html.indexOf(tag, cursor) + tag.length;
+            if (!/^<code[\s>]/.test(tag)) continue;
+            const end = html.indexOf('<', cursor);
+            if (end < 0 || !html.startsWith('</code>', end)) continue;
+            if (offset + cursor < start || !markup.startsWith(html.slice(cursor, end), offset + cursor)) continue;
+            parts.push(markup.slice(start, offset + cursor));
+            start = offset + end;
+        }
+    });
+    return parts.length ? parts.join(' ') + markup.slice(start) : markup;
+}
+
+export function basicFormTags(markup: string, script: string, ast: TemplateNode[]): Set<string> | undefined {
     if (!/<pdx-(?:auto-form|form-template|edit-drawer|inline-edit)\b/i.test(markup)) return;
-    const template = removeHtmlComments(markup);
+    const template = removeHtmlComments(withoutCodeSamples(markup, ast));
     const tags = openingTagTexts(template);
     const found = schemaTags(template, tags, script) ?? new Set<string>();
     const inline = tags.filter(t => /^<pdx-inline-edit(?=[\s/>])/.test(t));

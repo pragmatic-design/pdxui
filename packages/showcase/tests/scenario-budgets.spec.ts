@@ -23,6 +23,7 @@
  * each deferred panel is out of the dashboard's entry (L5).
  */
 import { test, expect } from './fixture';
+import { closeScenarioServer, serveSite } from './static-site';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
@@ -180,11 +181,20 @@ import { scenarioDist } from './scenarios-build';
  * carries gained their fixes. A form moves a row's cross-field, server and parse errors with it and
  * tracks a save by the field's signal; a transport's read takes an AbortSignal; an unused loader
  * prefetch expires. The 0.5 KB is not broken down by module.
+ *
+ * CRUD JS 48.7 → 51.7 including the optional error list. Same Vite, main c47bf62c
+ * 49,655 B, this tree with main's form and record binding 50,113 B, with its own
+ * 51,167 B plus 1,625 B on opting into navigation. The browser test separately
+ * caps the first validation and the extra download, so eager loading cannot pass.
+ *
+ * Measured again after the review fixes to the form, the router outlet and the row codegen:
+ * 51,347 B through validation and 1,629 B for navigation. The 180 B are not broken down by
+ * module, and the first cap, which had 33 B of room, moves from 51,200 to 51,500 B.
  */
 const BUDGET_KB: Record<string, { js: number; css: number }> = {
     hello: { js: 6.3, css: 0 },
     benchmark: { js: 10.5, css: 0 },
-    crud: { js: 48.7, css: 8.2 },
+    crud: { js: 51.7, css: 8.2 },
     dashboard: { js: 18.3, css: 10.6 },
 };
 /**
@@ -269,7 +279,7 @@ const NOT_IN_A_SMALL_APP = [
  * carries none of their code. Every call into them is behind DEV, and these say so where it counts.
  */
 const DEBUG_CODE = [
-    'subscriberCount', 'cycleDetections', 'signal:change', 'component:mount', 'list:reconcile', '__PDX_DEVTOOLS__', 'pdx.telemetry',
+    '[Accessor]', '[Truncated]', 'subscriberCount', 'cycleDetections', 'signal:change', 'component:mount', 'list:reconcile', '__PDX_DEVTOOLS__', 'pdx.telemetry',
     // HMR's (#1246, part 3a): a component's state saved and restored across a hot update, and the
     // registry of live instances it reaches them by — development only.
     '__pdx_saveState', '__pdx_restoreState',
@@ -307,7 +317,9 @@ for (const name of ['hello', 'benchmark']) {
         const found = modules.filter((m) => NOT_IN_A_SMALL_APP.some((p) => m.includes(p)));
         expect(found, `modules the ${name} app does not use`).toEqual([]);
     });
+}
 
+for (const name of ['hello', 'benchmark', 'crud']) {
     test(`the ${name} bundle carries no debug code (#1246)`, () => {
         const dir = join(scenarioDist(name), 'assets');
         const js = readdirSync(dir).filter((f) => f.endsWith('.js')).map((f) => readFileSync(join(dir, f), 'utf8')).join('\n');
@@ -340,6 +352,55 @@ test('the crud bundle carries the loader, the form and the action it is there to
     const modules = Object.values(chunksOf('crud')).flat();
     const missing = IN_CRUD.filter((p) => !modules.some((m) => m.includes(p)));
     expect(missing, 'constructs the crud page is made of, absent from its build').toEqual([]);
+});
+
+test('the crud page only downloads navigation on opting into a summary, even after an invalid submit', async ({ page }) => {
+    const dir = scenarioDist('crud');
+    const chunks = chunksOf('crud');
+    const summary = Object.keys(chunks).filter(file => chunks[file].some(m => m.endsWith('/form/form-summary.pdx')));
+    expect(summary).toHaveLength(1);
+    const { server, url } = await serveSite(dir);
+    try {
+        const requested: string[] = [];
+        page.on('request', request => {
+            if (request.resourceType() === 'script') requested.push(new URL(request.url()).pathname.slice(1));
+        });
+        await page.goto(url);
+        const form = page.locator('[data-test="crud-form"]');
+        await expect(page.locator('[data-test="rows"] li')).toHaveCount(100);
+        await form.locator('button[type="submit"]').click();
+        await expect(form.locator('[role="status"]')).toContainText('3');
+        expect(requested).not.toContain(summary[0]);
+        const bytes = () => [...new Set(requested)].reduce((n, file) => n + gzipSync(readFileSync(join(dir, file))).length, 0);
+        const plain = bytes();
+        // A slow chunk must leave the messages readable until navigation takes over.
+        let release!: () => void;
+        const held = new Promise<void>(resolve => { release = resolve; });
+        await page.route(url + '/' + summary[0], async route => {
+            await held;
+            await route.continue();
+        });
+        try {
+            await form.evaluate(el => el.setAttribute('summary', 'Fields to correct'));
+            const fallback = form.locator('[data-part="summary"] div');
+            await expect(fallback).toBeVisible();
+            expect((await fallback.innerText()).split('\n').filter(Boolean)).toHaveLength(3);
+        } finally {
+            release();
+        }
+        const buttons = form.locator('pdx-form-summary button');
+        await expect(buttons).toHaveCount(3);
+        await buttons.nth(1).click();
+        await expect(form.locator('[data-test="email"] input')).toBeFocused();
+        await form.locator('[data-test="email"] input').fill('ada@example.com');
+        await expect(buttons).toHaveCount(2);
+        expect(requested.filter(file => file === summary[0])).toHaveLength(1);
+        console.log('[crud] JS gzip through validation', plain, 'B, extra for navigation', bytes() - plain, 'B');
+        expect(plain).toBeLessThanOrEqual(51_500);
+        expect(bytes() - plain).toBeLessThanOrEqual(1700);
+    } finally {
+        await closeScenarioServer(server);
+    }
 });
 
 /** Each deferred panel of the dashboard, by the module of its component. */

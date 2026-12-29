@@ -1,0 +1,297 @@
+<template>
+  <div class="pdx-kg-tools" data-part="toolbar">
+    <input type="search" :aria-label="text('search')" :placeholder="text('search')" ::value="query" @keydown.escape="query = ''" />
+    <select :aria-label="text('all')" ::value="kind">
+      <option value="">{{ text('all') }}</option>
+      @for (option as name; track name) {
+        <option :value="name">{{ text(name) }}</option>
+      }
+    </select>
+    <div class="pdx-kg-switch">
+      @if (projection) {
+        <button type="button" data-command="scene" :aria-pressed="String(view === 'scene')" @click="view = 'scene'">{{ projection.label }}</button>
+      }
+      <button type="button" data-command="map" :aria-pressed="String(view === 'map')" @click="view = 'map'">{{ text('map') }}</button>
+      <button type="button" data-command="list" :aria-pressed="String(view === 'list')" @click="view = 'list'">{{ text('list') }}</button>
+    </div>
+  </div>
+  @if (query.trim()) {
+    <div class="pdx-kg-results" data-part="results">
+      @for (matches as hit; track hit.id) {
+        <button type="button" :data-result="hit.id" @click="select(hit.id)">{{ hit.label }}</button>
+      }
+      @if (!matches.length) { <span role="status">{{ text('noMatches') }}</span> }
+    </div>
+  }
+  @if (failure || loadError) {
+    <div role="alert">
+      {{ failure ? text('error') : loadError }}
+      @if (failure) { <button type="button" @click="retry()">{{ text('retry') }}</button> }
+    </div>
+  }
+  @if (centre) {
+    <div class="pdx-kg-results">
+      <strong>{{ centre.label }}</strong>
+      <label>{{ text('depth') }}
+        <select :value="String(depth)" @change="setDepth($event)">
+          @for (levels as level; track level) {
+            <option :value="String(level)" :selected="depth === level">{{ level }}</option>
+          }
+        </select>
+      </label>
+      <button type="button" @click="focusId = ''">{{ text('overview') }}</button>
+    </div>
+  }
+  <div class="pdx-kg-body">
+    <div class="pdx-kg-stage" :style="'block-size:' + Math.max(220, height) + 'px'">
+      <div :ref="canvas" data-part="canvas" :hidden="view === 'list'"></div>
+      @if (pending || !visible.nodes.length) {
+        <p class="pdx-kg-empty" role="status">{{ text(pending ? 'loading' : 'empty') }}</p>
+      }
+      @if (view !== 'list' && visible.nodes.length) {
+        <div class="pdx-kg-camera">
+          <button type="button" :aria-label="text('smaller')" @click="zoom(0.8)">−</button>
+          <button type="button" @click="fit()">{{ text('fit') }}</button>
+          <button type="button" :aria-label="text('larger')" @click="zoom(1.25)">+</button>
+          @if (active) {
+            <button type="button" @click="locate()">{{ text('locate') }}</button>
+          }
+        </div>
+      }
+      @if (view === 'list') {
+        <div class="pdx-kg-list" data-part="list">
+          @for (visible.nodes as row; track row.id) {
+            <button type="button" :data-record="row.id" :aria-pressed="String(row.id === active?.id)" @click="choose(row.id)">
+              <strong>{{ row.label }}</strong>
+              <span>{{ row.group || row.type || '' }}</span>
+            </button>
+          }
+        </div>
+      }
+    </div>
+    <div class="pdx-kg-detail" data-part="inspector">
+      @if (pinned) {
+        <div class="pdx-kg-trace" data-part="route">
+          <strong>{{ text('path') }} · {{ pinned.label }}</strong>
+          @if (!active || pinned.id === active.id) {
+            <span>{{ text('target') }}</span>
+          } @else if (trail) {
+            <ol>
+              @for (steps as step; track step.node.id) {
+                <li>
+                  @if (step.label) { <small>{{ step.label }}</small> }
+                  <button type="button" @click="select(step.node.id)">{{ step.node.label }}</button>
+                </li>
+              }
+            </ol>
+          } @else { <span>{{ text('noRoute') }}</span> }
+          <button type="button" data-command="clear" @click="start = ''">{{ text('clear') }}</button>
+        </div>
+      }
+      @if (active) {
+        <div role="status">
+          <strong>{{ active.label }}</strong>
+          @if (active.group || active.type) { <small>{{ active.group || active.type }}</small> }
+        </div>
+        @if (active.origin) { <span>{{ text('source') }} · {{ active.origin }}</span> }
+        @render detail?.(active)
+        <div class="pdx-kg-actions">
+          @if (!pinned) {
+            <button type="button" data-command="pin" @click="start = active.id">{{ text('pin') }}</button>
+          }
+          @if (centre?.id !== active.id) {
+            <button type="button" data-command="focus" @click="focusId = active.id">{{ text('focus') }}</button>
+          }
+          @if (load) {
+            <button type="button" data-command="expand" @click="expand()">{{ text(loading ? 'cancel' : 'expand') }}</button>
+          }
+        </div>
+        <strong>{{ text('related') }} · {{ neighbours.length }}</strong>
+        @if (!neighbours.length) { <span>{{ text('none') }}</span> }
+        @for (shown as item; track item.edge.id) {
+          <button type="button" class="pdx-kg-neighbour" data-command="neighbour" @click="select(item.node.id)">
+            <small>{{ text(item.direction) }} · {{ linkName(item.edge) }}</small>
+            <strong>{{ item.node.label }}</strong>
+          </button>
+        }
+        @if (shown.length < neighbours.length) {
+          <button type="button" @click="count += 12">{{ text('more') }}</button>
+        }
+      } @else {
+        <strong>{{ text('explore') }}</strong><p>{{ text('hint') }}</p>
+      }
+    </div>
+  </div>
+  <div class="pdx-kg-status" data-part="status">
+    <span>{{ text('notes') }} · {{ visible.nodes.length }}</span>
+    <span>{{ text('edges') }} · {{ visible.links.length }}</span>
+    @if (visible.truncated || partial) { <strong>{{ text('partial') }}</strong> }
+  </div>
+</template>
+
+<script>
+/**
+ * Follow backlinks and trace an answer to the notes and documents behind it.
+ * @csspart toolbar - Search, relationship filter and view switch.
+ * @csspart results - Matching notes, including those outside the visible slice.
+ * @csspart canvas - Interactive graph.
+ * @csspart list - Text alternative to the map.
+ * @csspart inspector - Selected note and related records.
+ * @csspart route - Ordered steps between two notes.
+ * @csspart status - Visible counts and partial-data indication.
+ */
+import type { DataSource } from '@pdxui/core';
+import type { KnowledgeNode, KnowledgeLink, KnowledgeGraph, KnowledgeLoader, KnowledgeFilter, KnowledgeProjection } from './model';
+import type { attachNoteMap } from './surface';
+import { createKnowledgeGraph, bindKnowledgeSources } from './model';
+import { matches as acceptsNote } from './queries';
+import { mountTool } from '../shared/mount-tool';
+import { rows, linkName, traceSteps, validCount } from './panel';
+import { text } from './knowledge-graph-strings';
+import '@pdxui/design/components/knowledge-graph.css';
+
+@part toolbar, results, canvas, list, inspector, route, status;
+@expose getGraph, fit, zoom, locate, select;
+/** Share selection and data across views. Overrides arrays, sources and selected. */
+@prop graph: KnowledgeGraph | null = null;
+@prop nodes: KnowledgeNode[] = [];
+@prop links: KnowledgeLink[] = [];
+/** Currently loaded notes. Takes precedence over nodes. */
+@prop source: DataSource<KnowledgeNode> | null = null;
+/** Currently loaded relations. Takes precedence over links. */
+@prop linkSource: DataSource<KnowledgeLink> | null = null;
+/** Load adjacent notes on explicit demand. */
+@prop load: KnowledgeLoader | null = null;
+/** Restrict the displayed neighbourhood and path queries. */
+@prop filter: KnowledgeFilter = {};
+@prop maxNodes: number = 160;
+@prop maxLinks: number = 420;
+@prop height: number = 420;
+@prop label: string = '';
+@model selected: string = '';
+@model focusId: string = '';
+@model depth: number = 1;
+/** Extra drawing mode, opened on demand. */
+@prop projection: KnowledgeProjection | null = null;
+@model view: 'map' | 'list' | 'scene' = 'map';
+@slot detail?: (node: KnowledgeNode);
+@event 'pdx-select': { node: KnowledgeNode };
+@event 'pdx-error': { error: unknown };
+
+const local = createKnowledgeGraph();
+const model = $derived(graph ?? local);
+const kinds: NonNullable<KnowledgeLink['kind']>[] = ['link', 'provenance', 'similarity'];
+const option = $derived(kinds.filter(name => !filter.kinds || filter.kinds.includes(name)));
+const levels = [1, 2, 3, 4, 5];
+let kind = $signal<NonNullable<KnowledgeLink['kind']> | ''>('');
+let query = $signal('');
+let start = $signal('');
+let count = $signal(12);
+let loadError = $signal('');
+let opened = $signal<'map' | 'scene' | ''>('');
+let canvas = $signal<HTMLElement | null>(null);
+let surface = $signal<ReturnType<typeof attachNoteMap> | null>(null);
+const failure = $derived(!graph && (source?.error() || linkSource?.error()));
+const pending = $derived(!graph && (source?.isLoading() || linkSource?.isLoading()));
+const partial = $derived(!graph && (source?.hasMore() || linkSource?.hasMore() || (source?.page() ?? 1) > 1 || (linkSource?.page() ?? 1) > 1));
+const conditions = $derived(kind && option.includes(kind) ? { ...filter, kinds: [kind] } : filter);
+$effect(() => {
+  if (kind && !option.includes(kind)) kind = '';
+});
+function matching(id: string | null) {
+  const node = id ? model.node(id) : undefined;
+  return node && acceptsNote(node, filter) ? node : undefined;
+}
+const centre = $derived(matching(focusId));
+const visible = $derived(model.view({ ...conditions, focus: centre?.id, depth: validCount(depth, 1),
+  maxNodes: validCount(maxNodes, 160), maxLinks: validCount(maxLinks, 420) }));
+const activeId = $derived(graph ? graph.selected() : selected);
+const active = $derived(matching(activeId));
+const loading = $derived(active ? model.loading(active.id) : false);
+const pinned = $derived(matching(start));
+const matches = $derived(query.trim() ? model.search(query, conditions, 12) : []);
+const neighbours = $derived(active ? rows(model, active.id, conditions) : []);
+const shown = $derived(neighbours.slice(0, count));
+const trail = $derived(pinned && active && pinned !== active ? model.path(pinned.id, active.id, conditions) : null);
+const steps = $derived(traceSteps(trail));
+
+$effect(() => {
+  if (!graph) return bindKnowledgeSources(local, source ?? nodes, linkSource ?? links);
+});
+function problem(error: unknown, extra?: KnowledgeProjection | null) {
+  loadError = extra?.unavailable ?? text('error');
+  if (extra) view = 'list';
+  pdxError({ error });
+}
+$effect(() => {
+  if (view === 'scene' && !projection) view = 'list';
+  if (view !== 'list') {
+    loadError = '';
+    opened = view;
+  } else if (opened === 'scene') opened = '';
+});
+$effect(() => {
+  const host = canvas;
+  const title = label || text('label');
+  if (!opened || !host || !host.ownerDocument?.createElementNS) return;
+  const extra = opened === 'scene' ? projection : null;
+  const failed = (error: unknown) => problem(error, extra);
+  const task: ReturnType<KnowledgeProjection['load']> = extra ? extra.load() : import('./surface');
+  return mountTool(task, module => {
+    const map = module.attachNoteMap(host, title, choose, failed);
+    surface = map;
+    return () => { map.dispose(); surface = null; };
+  }, failed);
+});
+let previous: string | undefined;
+$effect(() => {
+  const target = surface;
+  const data = visible;
+  const id = centre?.id;
+  if (target) {
+    target.update(data, id, id !== previous);
+    previous = id;
+  }
+});
+$effect(() => { surface?.highlight(active?.id ?? null, trail); });
+
+function choose(id: string) {
+  const node = matching(id);
+  if (!node) return;
+  if (graph) graph.select(id);
+  else selected = id;
+  count = 12;
+  query = '';
+  loadError = '';
+  pdxSelect({ node });
+  return true;
+}
+/** Inspect and reveal a note by ID. */
+function select(id: string): void {
+  if (!choose(id)) return;
+  if (!visible.nodes.some(node => node.id === id)) focusId = id;
+  else surface?.centre(id);
+}
+/** Shared model or the element's local index. */
+function getGraph(): KnowledgeGraph { return model; }
+/** Reset the camera around all displayed notes. */
+function fit(): void { surface?.fit(); }
+/** Zoom around the centre of the viewport. */
+function zoom(factor: number): void { surface?.zoom(factor); }
+/** Bring the selection back into view. */
+function locate(): void { if (active) select(active.id); }
+function setDepth(event: Event) { depth = Number((event.target as HTMLSelectElement).value); }
+function retry() {
+  if (source?.error()) source.refresh();
+  if (linkSource?.error()) linkSource.refresh();
+}
+async function expand() {
+  if (!active || !load) return;
+  const id = active.id;
+  const current = model;
+  if (current.loading(id)) return current.cancel(id);
+  loadError = '';
+  try { await current.expand(id, load); }
+  catch (error) { if (model === current) problem(error); }
+}
+</script>

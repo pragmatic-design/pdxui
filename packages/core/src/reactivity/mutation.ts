@@ -87,14 +87,12 @@ export interface Mutation<TData, TInput> {
     reset(): void;
 }
 
-interface Overlay {
-    apply: (base: unknown) => unknown;
-    settled: boolean;
-}
+type Overlay = (base: unknown) => unknown;
 interface OptimisticState {
     base?: CacheEntry;
     written?: CacheEntry;
-    overlays: Overlay[];
+    overlays: Set<Overlay>;
+    pending: number;
 }
 
 // Different actions may edit the same record. Only writes from this sequence
@@ -156,13 +154,16 @@ export function mutation<TData, TInput = void>(
     }
 
     // ── Optimistic overlays ──
-    function publish(key: string, state: OptimisticState): void {
+    function publish(key: string, state: OptimisticState, added?: Overlay): void {
         const { base, overlays } = state;
-        if (overlays.length === 0 && !base) {
+        if (!overlays.size && !base) {
             cache.remove(key);
         } else {
+            // While the cache still holds our write, it already includes
+            // every earlier overlay. Only a rollback needs to replay them.
             let value = base?.data;
-            for (const overlay of overlays) value = overlay.apply(value);
+            if (added) value = added(state.written?.data);
+            else for (const apply of overlays) value = apply(value);
             cache.set(key, value, base && {
                 tags: [...base.tags], fetchedAt: base.timestamp, staleTime: base.staleAt - base.timestamp,
             });
@@ -178,17 +179,19 @@ export function mutation<TData, TInput = void>(
         const entry = cache.get(opt.key);
         let state = states.get(opt.key);
         if (!state || state.written !== entry) {
-            state = { base: entry, overlays: [] };
+            state = { base: entry, written: entry, overlays: new Set(), pending: 0 };
             states.set(opt.key, state);
         }
-        const overlay: Overlay = { apply: value => opt.update(value, call.input), settled: false };
-        state.overlays.push(overlay);
+        const input = call.input;
+        const overlay: Overlay = value => opt.update(value, input);
+        state.overlays.add(overlay);
+        state.pending++;
         try {
-            publish(opt.key, state);
+            publish(opt.key, state, overlay);
             call.overlay = overlay;
         } catch (err) {
-            state.overlays.pop();
-            if (!state.overlays.length) states.delete(opt.key);
+            state.overlays.delete(overlay);
+            if (!--state.pending) states.delete(opt.key);
             reportUpdateError(err);
         }
     }
@@ -198,20 +201,17 @@ export function mutation<TData, TInput = void>(
         if (!opt || !call.overlay) return;
         const states = optimisticStates.get(cache);
         const state = states?.get(opt.key);
-        if (!state) return;
-        const index = state.overlays.indexOf(call.overlay);
-        if (index < 0) return;
+        if (!state?.overlays.has(call.overlay)) return;
         if (state.written !== cache.get(opt.key)) {
             states?.delete(opt.key);
             return;
         }
-        call.overlay.settled = true;
         if (failed) {
-            state.overlays.splice(index, 1);
+            state.overlays.delete(call.overlay);
             try { publish(opt.key, state); }
             catch (err) { reportUpdateError(err); }
         }
-        if (state.overlays.every(overlay => overlay.settled)) states?.delete(opt.key);
+        if (!--state.pending && states?.get(opt.key) === state) states.delete(opt.key);
     }
 
     // ── Calls ──

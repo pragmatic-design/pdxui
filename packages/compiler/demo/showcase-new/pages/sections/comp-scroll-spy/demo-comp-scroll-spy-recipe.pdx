@@ -1,0 +1,43 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Follow a recipe</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Jump to a step or scroll with the keyboard. Add a serving note after the recipe is mounted. The two readers on this page keep independent navigation.</p>
+    <div class="demo-row">
+      <pdx-switch label="Add serving note" ::checked="serving" />
+      <output aria-live="polite">{{ active || 'Choose a step' }}</output>
+    </div>
+    <pdx-scroll-spy :offset="0" @section-change="event => active = event.detail.value">
+      <nav aria-label="Recipe steps">
+        @for (step as item; track item.id) {
+          <a data-spy-link :href="'#' + item.id">{{ item.title }}</a>
+        }
+      </nav>
+      <div class="directions" tabindex="0" role="region" aria-label="Recipe directions">
+        @for (step as item; track item.id) {
+          <article :id="item.id" :data-section="item.id"><h3>{{ item.title }}</h3><p>{{ item.text }}</p></article>
+        }
+      </div>
+    </pdx-scroll-spy>
+  </section>
+</template>
+
+<script>
+const steps = [
+  { id: 'prepare', title: 'Prep', text: 'Slice two ripe tomatoes. Tear fresh basil leaves and cut a small loaf into thick slices.' },
+  { id: 'toast', title: 'Toast', text: 'Toast both sides of the bread. Rub each slice with the cut side of a garlic clove.' },
+  { id: 'finish', title: 'Finish', text: 'Top the bread with tomatoes, basil, a pinch of salt and extra virgin olive oil.' },
+  { id: 'serve', title: 'Serve', text: 'Serve while the toast is warm and crisp. Add the tomatoes at the table for a large group.' },
+];
+let serving = $signal(false);
+let active = $signal('');
+const step = $derived(serving ? steps : steps.slice(0, 3));
+</script>
+
+<style scoped>
+  nav { display: flex; gap: var(--pdx-space-xs); flex-wrap: wrap; margin-block: var(--pdx-space-sm); }
+  a { color: var(--pdx-color-text); padding: var(--pdx-space-sm); border-radius: var(--pdx-radius-md); }
+  a[aria-current] { color: var(--pdx-color-primary-ink); background: var(--pdx-color-primary-soft); }
+  .directions { block-size: 12rem; overflow: auto; border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); }
+  article { box-sizing: border-box; min-block-size: 100%; padding: var(--pdx-space-lg); }
+  h3 { margin-block: 0 var(--pdx-space-sm); }
+</style>

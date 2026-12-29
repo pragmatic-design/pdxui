@@ -46,7 +46,7 @@ import type { SourceMapJSON } from './compiler/sourcemap';
 import { PluginRunner } from './plugin-system';
 import type { CompilerPlugin } from './plugin-system';
 import { landingPreloadScript, scriptHash } from './landing-preload';
-import { discoverPragmaticAliases, scanForStores, scanForRoutes, scanRouteFile, isScannedFile, injectStoreImports, injectComponentImports, routePreloadFiles, preloadedFiles, preloadTags, pageTags, isRouterSeam, injectAfterHeadOpen, shortPath, type BundleChunk } from './plugin-utils';
+import { discoverPragmaticAliases, scanForStores, scanForRoutes, scanRouteFile, isScannedFile, injectStoreImports, injectComponentImports, routePreloadFiles, preloadedFiles, preloadTags, pageTags, renderedStyles, isRouterSeam, injectAfterHeadOpen, shortPath, type BundleChunk } from './plugin-utils';
 import { generateRouteTable, routerSeamModule, devRouteTableModule, buildSpecifier, devSpecifier, ROUTE_TABLE_ID } from './route-table';
 import { generateLoaderModule, LOADER_MODULE_PREFIX } from './loader-module';
 import { writeRouteTypes, ROUTE_TYPES_FILE } from './route-types';
@@ -330,6 +330,8 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
 
             // Auto-alias @pdxui/* packages from workspace
             let coreAliased = false;
+            const appRoot = resolve(userConfig.root ?? process.cwd());
+            let pdf = pdfOptimizeDeps(appRoot);
             if (autoAlias) {
                 const aliases = discoverPragmaticAliases();
                 coreAliased = '@pdxui/core' in aliases;
@@ -343,7 +345,13 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
                     };
                     // Dev: the package directories are added to Vite's own `fs.allow` in
                     // configResolved, not returned here — see there.
-                    if (!isBuild) aliasDirs = Object.values(aliases).map(p => dirname(p));
+                    if (!isBuild) {
+                        aliasDirs = Object.values(aliases).map(p => dirname(p));
+                        if (!pdf.include.length && aliases['@pdxui/pdf/pdfjs']) {
+                            pdf = pdfOptimizeDeps(appRoot, aliases['@pdxui/pdf/pdfjs']);
+                            if (pdf.alias) aliases['pdfjs-dist'] = pdf.alias;
+                        }
+                    }
                 }
             }
 
@@ -365,8 +373,6 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
             // Exclude .pdx.ts from esbuild dep optimization (rune syntax breaks esbuild); and what
             // @pdxui/pdf's worker needs of the dev server, without the app saying it (#1714); and the
             // devtools the plugin injects, which the dependency scan cannot see (#1957).
-            const appRoot = resolve(userConfig.root ?? process.cwd());
-            const pdf = pdfOptimizeDeps(appRoot);
             const devtoolsDeps = isBuild ? [] : devtoolsOptimizeDeps(appRoot, devtools, coreAliased);
             result.optimizeDeps = {
                 include: [...pdf.include, ...devtoolsDeps],
@@ -403,6 +409,11 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
         outputOptions(output) {
             if (!groupIcons || output.manualChunks || output.preserveModules || output.inlineDynamicImports
                 || output.file || (output.format && output.format !== 'es')) return;
+            // Vite already preloads the complete import graph for matched routes.
+            // Avoid repeating those imports in every page. Respect explicit Rollup policy.
+            if (preloadRoutes === 'matched' && output.hoistTransitiveImports === undefined) {
+                return { ...output, manualChunks: iconChunks(), hoistTransitiveImports: false };
+            }
             return { ...output, manualChunks: iconChunks() };
         },
 
@@ -468,7 +479,14 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
             }
         },
 
-        resolveId(id: string) {
+        resolveId(id: string, importer?: string) {
+            // Dynamic imports in a hoisted loader still belong to its page.
+            // Let Vite resolve them there, including plugin aliases and queries.
+            if (id.startsWith('.') && importer?.startsWith('\0' + LOADER_MODULE_PREFIX)) {
+                const tag = importer.slice(1 + LOADER_MODULE_PREFIX.length);
+                const route = scannedRoutes.find(r => r.tag === tag && r.loader);
+                if (route) return this.resolve(id, route.file, { skipSelf: true });
+            }
             if (id === ROUTE_TABLE_ID) return RESOLVED_ROUTE_TABLE_ID;
             if (id === VIRTUAL_ROUTES_DEV_ID) return RESOLVED_ROUTES_DEV_ID;
             if (id === VIRTUAL_DEVTOOLS_ID) return RESOLVED_DEVTOOLS_ID;
@@ -598,9 +616,11 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
                 // the page paints the route's content at once (#966).
                 if (hydrate) {
                     const bundle = ctx.bundle;
+                    const files = new Map(scannedRoutes.map(r => [r.path, routePreloadFiles(bundle, scannedRoutes, [r.path])]));
                     routePreloads = {
                         landing: tags,
-                        routes: new Map(scannedRoutes.map((r) => [r.path, pageTags(bundle, routePreloadFiles(bundle, scannedRoutes, [r.path]), viteBase, named)])),
+                        routes: new Map([...files].map(([path, assets]) => [path, pageTags(bundle, assets, viteBase, named)])),
+                        styles: renderedStyles(bundle, tagRegistry, files, viteBase, named),
                     };
                 }
             }
@@ -1224,7 +1244,7 @@ function compileModule(
     // A library component's values are styled by @pdxui/design's rules too (#986).
     allWarnings.push(...validateVariants(cachedAnalysis?.variants, descriptor.styles ?? [], source, cachedAnalysis?.customTag ?? tag));
     // The component-design rules one file can decide: CD-A1, A2, D3, C2.
-    allWarnings.push(...validateDesign(descriptor, cachedAnalysis, source));
+    allWarnings.push(...validateDesign(descriptor, cachedAnalysis, source, ast));
     // A name declared twice by runes or @prop: the output would keep one of them in silence.
     allWarnings.push(...validateDeclarations(descriptor, source));
     // A $signal's value changed in place: the signal is never set, and nothing updates.
@@ -1283,7 +1303,7 @@ function compileModule(
     // discovered while GENERATING, and without this PDX_REWRITE_FALLBACK would reach a console and
     // nothing else.
     const beforeCodegen = allWarnings.length;
-    const basicForms = options?.basicFormPathOf ? basicFormTags(templateContent, scriptContent) : undefined;
+    const basicForms = options?.basicFormPathOf ? basicFormTags(templateContent, scriptContent, ast) : undefined;
     const importPathOf = basicForms && options?.importPathOf
         ? (tag: string) => (basicForms.has(tag) && options.basicFormPathOf?.(tag)) || options.importPathOf!(tag)
         : options?.importPathOf;

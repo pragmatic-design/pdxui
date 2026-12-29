@@ -1,8 +1,28 @@
 // A demo section's Source is generated from the section's own file (#1604): what a reader copies is the
 // code that runs above it, and no hand-written copy is kept in step with it.
 
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
-import { sectionSource, withSource, demoSourcePlugin } from '../demo/showcase-new/demo-source.mjs';
+import { companionFiles, outerSections, sectionSource, withSource, demoSourcePlugin } from '../demo/showcase-new/demo-source.mjs';
+
+it('includes sibling stores, resolves a component without a store and skips missing modules', () => {
+    const id = fileURLToPath(new URL('../demo/showcase-new/pages/sections/comp-file-preview/demo-comp-file-preview-documents.pdx', import.meta.url));
+    expect(companionFiles(readFileSync(id, 'utf8'), id).get('../comp-pdf-viewer/sample-pdf.pdx.ts')?.content).toContain('samplePdf');
+    const files = companionFiles("<script>\nimport Doc from './demo-comp-file-preview-documents.pdx';\nimport { missing } from './missing.pdx';\n</script>\n<template>\n<section/>\n</template>", id);
+    expect(files.has('demo-comp-file-preview-documents.pdx')).toBe(true);
+    expect(files.has('../comp-pdf-viewer/sample-pdf.pdx.ts')).toBe(true);
+    expect(files.has('missing.pdx.ts')).toBe(false);
+});
+
+it('counts outer sections, ignores comments and leaves a nested view to its parent', () => {
+    expect(outerSections('<!-- <section> --><section><section></section></section><section></section>')).toHaveLength(2);
+    const transform = demoSourcePlugin().transform as (code: string, id: string) => unknown;
+    expect(transform('<template>\n<p>Child</p>\n</template>', '/app/pages/sections/comp-button/demo-child.pdx')).toBeNull();
+    const toast = "<template>\n<section><button>Go</button></section>\n</template>\n<script>\nimport { toast } from '@pdxui/ui/toast';\n</script>";
+    expect(sectionSource(toast)).toContain('<pdx-toast ');
+    expect(sectionSource(toast.replace('</section>', '<pdx-toast /></section>')).match(/<pdx-toast/g)).toHaveLength(1);
+});
 
 const SECTION = `<template>
   <section>
@@ -36,6 +56,13 @@ function codeOf(file: string): string {
 }
 
 describe('a section\'s Source', () => {
+    it('includes the shared toast host once when a section is copied in isolation', () => {
+        const action = readFileSync(new URL('../demo/showcase-new/pages/sections/comp-toast/demo-comp-toast-action.pdx', import.meta.url), 'utf8');
+        for (const input of [action, action.replace('</section>', '<pdx-toast></pdx-toast></section>')]) {
+            expect(sectionSource(input).match(/<pdx-toast\b/g)).toHaveLength(1);
+        }
+    });
+
     it('is the markup, the script and the style, without the heading or its description', () => {
         const source = sectionSource(SECTION);
         expect(source).toContain('<pdx-button variant="primary" @click="log">{{ label }}</pdx-button>');
@@ -104,6 +131,39 @@ describe('the section the build compiles', () => {
         expect(file).not.toContain('old copy');
     });
 
+    it('bundles a nested example component once with its parent and leaves its live preview alone', () => {
+        const dir = new URL('../demo/showcase-new/pages/sections/infra-container/', import.meta.url);
+        const parent = fileURLToPath(new URL('demo-infra-container-container-size.pdx', dir));
+        const child = fileURLToPath(new URL('demo-infra-container-invoice.pdx', dir));
+        const transform = demoSourcePlugin().transform as (code: string, id: string) => { code: string } | null;
+        const watched: string[] = [];
+        const output = transform.call({ addWatchFile: (file: string) => watched.push(file) }, readFileSync(parent, 'utf8'), parent);
+        expect(output?.code.match(/data-file="demo-infra-container-invoice.pdx"/g)).toHaveLength(1);
+        expect(watched).toContain(child);
+        expect(transform(readFileSync(child, 'utf8'), child)).toBeNull();
+    });
+
+    it('includes the worker read as text and started by URL under its actual file name', () => {
+        const path = fileURLToPath(new URL('../demo/showcase-new/pages/sections/comp-code-editor/demo-comp-code-editor-checks.pdx', import.meta.url));
+        const transform = demoSourcePlugin().transform as (code: string, id: string) => { code: string };
+        const watched: string[] = [];
+        const output = transform.call({ addWatchFile: (file: string) => watched.push(file) }, readFileSync(path, 'utf8'), path).code;
+        expect(output.match(/data-file="production.worker.ts"/g)).toHaveLength(1);
+        expect(output).toContain('self.onmessage =');
+        expect(watched.filter(file => file.endsWith('production.worker.ts'))).toHaveLength(1);
+    });
+
+    it('offers the local module a reader needs when copying a demo into an empty project', () => {
+        const path = fileURLToPath(new URL('../demo/showcase-new/pages/sections/comp-chip/demo-comp-chip-selectable.pdx', import.meta.url));
+        const transform = demoSourcePlugin().transform as (code: string, id: string) => { code: string };
+        const watched: string[] = [];
+        const output = transform.call({ addWatchFile: (file: string) => watched.push(file) }, readFileSync(path, 'utf8'), path).code;
+        expect(codeOf(output)).toContain("from './state.pdx'");
+        expect(output).toContain('data-file="state.pdx.ts"');
+        expect(output).toContain('&#64;store chipConsole');
+        expect(watched.some(file => file.endsWith('state.pdx.ts'))).toBe(true);
+    });
+
     it('is what the plugin serves for a section, and only for a section', () => {
         const plugin = demoSourcePlugin();
         const transform = plugin.transform as (code: string, id: string) => { code: string } | null;
@@ -111,4 +171,13 @@ describe('the section the build compiles', () => {
         expect(transform(SECTION, '/app/pages/comp-button.pdx')).toBeNull();
         expect(transform(SECTION, '/app/src/components/demo-thing.pdx')).toBeNull();
     });
+});
+
+it('keeps an inner labelled section inside its example and the source inside the outer section', () => {
+    const nested = SECTION.replace('<div class="row">', '<section aria-label="Errors"><div class="row">')
+        .replace('</div>', '</div></section>');
+    const generated = withSource(nested);
+    expect(codeOf(generated)).toContain('<section aria-label="Errors">');
+    expect(codeOf(generated)).not.toContain('Variants');
+    expect(generated.lastIndexOf('</details>')).toBeLessThan(generated.lastIndexOf('</section>'));
 });

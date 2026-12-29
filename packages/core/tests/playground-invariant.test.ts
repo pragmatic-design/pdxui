@@ -31,6 +31,9 @@ const GUARDED = [
     join(SITE, 'routes', 'playground.pdx'),
     join(SITE, 'lib', 'playground-compile.ts'),
     join(SITE, 'lib', 'playground-frame.ts'),
+    join(SITE, 'lib', 'playground-codegen.ts'),
+    join(SITE, 'lib', 'playground-default.ts'),
+    join(SITE, 'lib', 'pg-example.pdx'),
 ];
 
 /** Each file that listens for messages, and the window whose messages alone it accepts. */

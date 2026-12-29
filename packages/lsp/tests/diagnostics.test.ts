@@ -6,6 +6,15 @@ import { analyzeDocument } from '../src/utils/compiler-bridge';
 import { toDiagnostics } from '../src/capabilities/diagnostics';
 import { positionWarnings, validate } from '@pdxui/compiler';
 
+it('reports a mismatched button argument once at the binding', () => {
+    const file = '<template>\n  <pdx-button :action="save" :action-arg="false">Save</pdx-button>\n</template>\n'
+        + '<script>\n@action save(id: number) { await Promise.resolve(id); }\n</script>';
+    const warnings = analyzeDocument(file, 'save.pdx').warnings.filter(w => w.code === 'PDX_ACTION_ARG_TYPE');
+    expect(warnings).toEqual([expect.objectContaining({
+        line: 2, column: file.split('\n')[1].indexOf(':action-arg') + 1, severity: 'error',
+    })]);
+});
+
 const source = [
     '<template>',
     '  <span>{{ count }}</span>',   // line 1 — 'count' appears here first

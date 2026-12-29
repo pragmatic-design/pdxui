@@ -10,6 +10,18 @@ import type { ReadonlySignal, Dispose } from '../utils/types';
 
 const isBrowser = typeof document !== 'undefined';
 
+// Preserve the row's appearance outside its original ancestors.
+function clonePreview(row: HTMLElement) {
+    const rect = row.getBoundingClientRect();
+    const element = row.cloneNode(true) as HTMLElement;
+    inlineComputedStyle(row, element);
+    element.style.cssText += `;position:fixed;left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;box-sizing:border-box;margin:0;transform:none;pointer-events:none;z-index:10000;opacity:0.85;transition:none;animation:none;`;
+    return {
+        element,
+        move(dx: number, dy: number) { element.style.transform = `translate(${dx}px,${dy}px)`; },
+    };
+}
+
 /**
  * Write `from`'s computed style, and its descendants', inline on `to`, a deep clone of it.
  *
@@ -126,6 +138,9 @@ export interface SortableOptions<T = unknown> {
     items: () => T[];
     /** Called when an item is reordered. The consumer mutates the array. */
     onReorder: (fromIndex: number, toIndex: number) => void;
+    /** Return a detached pointer preview and position it from the delta in pixels.
+     * The sortable mounts it on body and removes it when the gesture ends. */
+    ghost?: (row: HTMLElement) => { element: HTMLElement; move(dx: number, dy: number): void };
     /** Layout axis. Default: 'vertical'. */
     axis?: 'vertical' | 'horizontal';
     /** CSS selector for the drag handle within each item. */
@@ -155,6 +170,9 @@ export interface SortableOptions<T = unknown> {
      * followed the pointer, and nothing happened at the end.
      */
     disabled?: () => boolean;
+    /** Within this list, target the whole neighbouring item instead of crossing
+     * its midpoint. Useful for timelines with unequal clip widths. Default: gap. */
+    dropTarget?: 'gap' | 'item';
     /** Minimum distance (px) before drag activates. Default: 5. */
     threshold?: number;
     /** Enable FLIP animation on reorder. Default: true. */
@@ -219,7 +237,7 @@ export function useSortable<T = unknown>(
 
     let container: HTMLElement | null = null;
     let dragEl: HTMLElement | null = null;
-    let ghostEl: HTMLElement | null = null;
+    let ghost: ReturnType<NonNullable<SortableOptions['ghost']>> | null = null;
     let pointerId = -1;
     let startX = 0;
     let startY = 0;
@@ -259,15 +277,19 @@ export function useSortable<T = unknown>(
     function measure(target: HTMLElement, rows: HTMLElement[]) {
         const start = origin(target);
         let ordered = true;
+        // A horizontal strip can run right to left. Use the measured order
+        // (also covers row-reverse), without reading computed style on moves.
+        let sign = 1;
         let previous = -Infinity;
-        const rects = rows.map(row => {
+        const rects = rows.map((row, i) => {
             const rect = row.getBoundingClientRect();
             const mid = middle(rect);
-            if (!(mid >= previous)) ordered = false;
+            if (!vertical && i === 1 && mid < previous) sign = -1;
+            if ((mid - previous) * sign < 0) ordered = false;
             previous = mid;
             return rect;
         });
-        return { target, rows, rects, ordered, start, offset: 0 };
+        return { target, rows, rects, ordered, sign, start, offset: 0 };
     }
 
     function middle(r: DOMRect): number {
@@ -275,17 +297,27 @@ export function useSortable<T = unknown>(
     }
 
     function insertion(layout: ReturnType<typeof measure>, x: number, y: number): number {
-        const { rects, offset, ordered } = layout;
+        const { rects, offset, ordered, sign } = layout;
         const point = (vertical ? y : x) + offset;
+        // Keep insertion indices for both modes so the preview and the
+        // committed result agree. Use the leading/trailing edge facing the
+        // lifted item. The same search works for a reversed horizontal strip.
+        const active = options.dropTarget === 'item' && layout === local ? _activeIndex.peek() : -1;
+        function boundary(i: number) {
+            const rect = rects[i];
+            if (active < 0 || i === active) return middle(rect);
+            const half = (vertical ? rect.height : rect.width) / 2;
+            return middle(rect) + (i < active ? half : -half) * sign;
+        }
         if (!ordered) {
-            for (let i = 0; i < rects.length; i++) if (point < middle(rects[i])) return i;
+            for (let i = 0; i < rects.length; i++) if ((point - boundary(i)) * sign < 0) return i;
             return rects.length;
         }
         let lo = 0;
         let hi = rects.length;
         while (lo < hi) {
             const at = (lo + hi) >>> 1;
-            if (point < middle(rects[at])) hi = at;
+            if ((point - boundary(at)) * sign < 0) hi = at;
             else lo = at + 1;
         }
         return lo;
@@ -420,10 +452,20 @@ export function useSortable<T = unknown>(
         // changed - so the indices this was holding describe nodes that are gone. Dropped rather
         // than acted on: `reorder` would otherwise move the wrong row back.
         if (liftedEl && !liftedEl.isConnected) endLift();
+        if (e.key === 'Tab' && liftedEl) {
+            say('cancelled', liftedAt);
+            endLift();
+            return;
+        }
+        // Ordinary typing in a large list must not scan the rows on every keystroke.
+        if (!liftedEl && e.key !== ' ' && e.key !== 'Enter') return;
 
         const children = getChildren();
         const from = children.findIndex(c => c === e.target || c.contains(e.target as Node));
         if (from < 0) return;
+        // A named grip leaves text fields and action buttons beside it their native keys.
+        if (options.handle && e.target !== children[from] &&
+            !children[from].querySelector(options.handle)?.contains(e.target as Node)) return;
 
         const forward = axis === 'vertical' ? 'ArrowDown' : 'ArrowRight';
         const backward = axis === 'vertical' ? 'ArrowUp' : 'ArrowLeft';
@@ -563,7 +605,7 @@ export function useSortable<T = unknown>(
 
         // Only the cards between the old and new insertion points change sides.
         const previous = hoverIndex < 0 ? foreignChildren.length : hoverIndex;
-        moveGap(foreignShift, foreignChildren, foreignChildren.length, previous, index, foreignSize);
+        moveGap(foreignShift, foreignChildren, foreignChildren.length, previous, index, foreignSize * foreign.sign);
         hoverIndex = index;
         // At the end nothing has moved: the line says where the item lands.
         if (axis === 'vertical' && index === foreignChildren.length) {
@@ -635,6 +677,8 @@ export function useSortable<T = unknown>(
         document.addEventListener('pointermove', onPointerMove);
         document.addEventListener('pointerup', onPointerUp);
         document.addEventListener('pointercancel', onPointerCancel);
+        // An overlay opened before the drag already listens on the document in bubble phase.
+        document.addEventListener('keydown', onPointerEscape, true);
         document.addEventListener('touchmove', preventScroll, { passive: false });
     }
 
@@ -668,15 +712,9 @@ export function useSortable<T = unknown>(
             activated = true;
             _isDragging.set(true);
 
-            // Create ghost. It carries the item's COMPUTED style: on <body> it is outside the
-            // ancestor a component's scoped CSS hangs on (`[data-pdx-…] .card`), and a bare clone
-            // there is the card's text with no box around it. The positioning is
-            // written after, so it wins over what was copied.
-            const rect = dragEl.getBoundingClientRect();
-            ghostEl = dragEl.cloneNode(true) as HTMLElement;
-            inlineComputedStyle(dragEl, ghostEl);
-            ghostEl.style.cssText += `;position:fixed;left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;box-sizing:border-box;margin:0;transform:none;pointer-events:none;z-index:10000;opacity:0.85;transition:none;animation:none;`;
-            document.body.appendChild(ghostEl);
+            ghost = (options.ghost ?? clonePreview)(dragEl);
+            ghost.element.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(ghost.element);
 
             // Hide original (keep space with visibility)
             originalOpacity = dragEl.style.opacity;
@@ -686,7 +724,7 @@ export function useSortable<T = unknown>(
         // Hit-test before writing the ghost. Moving a fixed clone by its
         // transform keeps pointer movement out of the layout pass.
         updateGap(lastX, lastY);
-        if (ghostEl) ghostEl.style.transform = `translate(${dx}px,${dy}px)`;
+        ghost?.move(dx, dy);
     }
 
     function refreshPosition(): void {
@@ -742,18 +780,14 @@ export function useSortable<T = unknown>(
         // which the measurement caught: 120px where 80px was the space that had opened.
         if (gapMode === 'preview' && dragEl && rects[active]) {
             const over = newOverIndex;
-            let offset = 0;
-            if (over > active && rects[over - 1]) offset = vertical
-                ? rects[over - 1].bottom - rects[active].bottom
-                : rects[over - 1].right - rects[active].right;
-            else if (over < active && rects[over]) offset = vertical
-                ? rects[over].top - rects[active].top
-                : rects[over].left - rects[active].left;
-            shiftRow(lastShift, dragEl, offset);
+            const after = over > active;
+            const target = rects[after ? over - 1 : over];
+            const edge = vertical ? (after ? 'bottom' : 'top') : after === (local.sign > 0) ? 'right' : 'left';
+            shiftRow(lastShift, dragEl, target ? target[edge] - rects[active][edge] : 0);
         }
 
         const size = vertical ? rects[active].height : rects[active].width;
-        moveGap(lastShift, children, active, previous < 0 ? active : previous, newOverIndex, size);
+        moveGap(lastShift, children, active, previous < 0 ? active : previous, newOverIndex, size * local.sign);
     }
 
     function teardownGesture(): void {
@@ -761,9 +795,10 @@ export function useSortable<T = unknown>(
         document.removeEventListener('pointermove', onPointerMove);
         document.removeEventListener('pointerup', onPointerUp);
         document.removeEventListener('pointercancel', onPointerCancel);
+        document.removeEventListener('keydown', onPointerEscape, true);
         document.removeEventListener('touchmove', preventScroll);
 
-        if (ghostEl) { ghostEl.remove(); ghostEl = null; }
+        if (ghost) { ghost.element.remove(); ghost = null; }
         if (dragEl && activated) dragEl.style.opacity = originalOpacity;
         clearLocalShifts();
         local = null;
@@ -789,6 +824,15 @@ export function useSortable<T = unknown>(
     // ghost, a half-transparent item and active document listeners are left behind.
     function onPointerCancel(e: PointerEvent): void {
         if (e.pointerId !== pointerId) return;
+        teardownGesture();
+    }
+
+    function onPointerEscape(e: KeyboardEvent): void {
+        if (e.key !== 'Escape' || e.isComposing || e.keyCode === 229) return;
+        if (activated) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
         teardownGesture();
     }
 

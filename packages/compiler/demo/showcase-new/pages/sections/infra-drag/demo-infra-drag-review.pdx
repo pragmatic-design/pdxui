@@ -1,0 +1,59 @@
+<template>
+  <section>
+    <h3 class="pdx-txt-heading">Review queue</h3>
+    <p class="pdx-txt-small pdx-ink-muted">Swipe a request to the left to approve it or to the right to defer it. Vertical movement scrolls the page. The buttons work with a keyboard.</p>
+    <div class="queue" :ref="card">
+      @if (done) {
+        <strong>All caught up</strong>
+      } @else {
+        <span class="pdx-txt-small pdx-ink-muted">{{ index + 1 }} / {{ requests.length }} · {{ layout() }}</span>
+        <strong>{{ requests[index] }}</strong>
+        @if (layout() === 'Detailed') {
+          <span class="pdx-txt-small">Submitted by the workspace team</span>
+        }
+      }
+    </div>
+    <div class="actions">
+      <pdx-button variant="primary" :disabled="done" @click="review('Approved')">Approve</pdx-button>
+      <pdx-button variant="outline" :disabled="done" @click="review('Deferred')">Defer</pdx-button>
+      <pdx-button variant="ghost" @click="reset()">Restart</pdx-button>
+    </div>
+    <output>{{ result }}</output>
+  </section>
+</template>
+
+<script>
+import { onSwipe, responsive, viewport } from '@pdxui/core';
+
+const requests = ['Add a seat', 'Extend the trial', 'Change plan'];
+const layout = responsive({ md: 'Detailed' }, 'Compact');
+let card = $signal<HTMLElement | null>(null);
+let index = $signal(0);
+let result = $signal('Ready');
+
+const done = $derived(index >= requests.length);
+const distance = $derived(Math.min(64, Math.round(viewport.width() * 0.12)));
+
+function review(decision: string) {
+  if (done) return;
+  result = decision + ' · ' + requests[index];
+  index++;
+}
+function reset() { index = 0; result = 'Ready'; }
+
+$effect(() => {
+  const panel = card;
+  const threshold = distance;
+  if (!panel) return;
+  const approve = onSwipe(panel, 'left', () => review('Approved'), { threshold });
+  const defer = onSwipe(panel, 'right', () => review('Deferred'), { threshold });
+  return () => { approve(); defer(); };
+});
+</script>
+
+<style scoped>
+  section { display: grid; gap: var(--pdx-space-sm); }
+  h3, p { margin: 0; }
+  .queue { touch-action: pan-y; user-select: none; display: grid; gap: var(--pdx-space-xs); padding: var(--pdx-space-lg); background: var(--pdx-color-surface); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--pdx-space-xs); }
+</style>

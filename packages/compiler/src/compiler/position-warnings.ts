@@ -278,6 +278,7 @@ function locate(w: ValidationWarning, source: string, read: (name: string) => nu
         case 'PDX_HANDLER_SIGNAL':
         case 'PDX_HANDLER_TARGET':
             return name ? read(name) : undefined;
+        case 'PDX_DUP_SHORTCUT':
         case 'PDX_EVENT_MODIFIER':
         case 'PDX_TWO_WAY_MEMBER':
         case 'PDX_DYNAMIC_ATTRIBUTE':

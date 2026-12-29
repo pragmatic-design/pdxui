@@ -71,7 +71,7 @@ describe('the track key of a @for row is written once', () => {
 
     it('outside the loop, the same text is not constant', () => {
         const out = render('<p>{{ label }}</p>');
-        expect(out).toMatch(/bindInterpolation\(__t\d+,\(\)=>ctx\.label\(\)\)/);
+        expect(out).toMatch(/bindInterpolation\(__t\d+,ctx\.label\)/);
     });
 });
 

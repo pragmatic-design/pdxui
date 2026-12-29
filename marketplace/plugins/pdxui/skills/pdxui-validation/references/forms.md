@@ -154,6 +154,17 @@ reaches the field. Never a value it did not validate: a field
 edited while the submit waits for an async validator (a «username is free» check) cancels that
 submit — the form stays where it is, the new value's errors show, and the next submit validates it.
 
+**Cancel obsolete checks.** A field in `asyncValidators` receives its value and an
+`AbortSignal`. Pass the signal to the request. The form cancels a superseded check,
+including on field removal, reset and disposal. A validator that only reads the
+value still works. An answer for an old value cannot approve a submit.
+
+For nested fields use the same path for validation, errors and navigation.
+The [order example](https://pdxui.com/components/pdx-form) lists each message from
+`form.errors()` as a button. It selects the panel containing the control named
+`customer.email` before focusing its input on the next frame. That example sets
+`:scroll-to-error="false"` because its summary handles navigation.
+
 **Give `<pdx-form>` its save** and the server's answer comes back to the fields:
 
 ```pdx
@@ -201,6 +212,16 @@ callback given to `onFieldSave` that returns its save's promise lets the form ho
 that field until the one in flight settles; then it sends the field's newest value, once. Two writes
 of one field never race, so the older can no longer land last. A callback that returns nothing is
 called on every debounce, as before.
+
+| Save mode | When to use it | Before leaving |
+| --- | --- | --- |
+| `onSubmit` | Several fields must pass validation together | Wait for the accepted write. Offer to stay after a conflict. |
+| `onBlur` | Commit a single field after editing | Include the focused field even if no blur ran. |
+| `onChange` | Debounced drafts | Wait for the queue, then compare the latest values with the stored record. |
+
+When a transport writes entire records, serialize writes **across** fields too.
+A successful edit to another field cannot clear a failed write. Keep the failed
+draft available for comparison with the server version before retry or discard.
 
 ### Retry an autosave
 
@@ -307,6 +328,53 @@ type ProfileValues = { name: string; phone: string };   // the page's form's val
 @form profile: ProfileValues from parent;
 </script>
 ```
+
+### Language tabs beside the text
+
+For one long translation, use [Localized Input](https://pdxui.com/components/pdx-localized-input)
+with `layout="rail"` and `multiline`. The current language comes first.
+The codes sit on the right in LTR and the left in RTL. Up, Down, Home and End
+switch languages. The editor keeps each language's writing direction and
+marks missing translations. A single-line field falls back to horizontal tabs.
+
+Add `rotated` to show language names vertically in place of codes. Use `flags`
+with either style. A region subtag or an explicit `regions` mapping chooses
+the flag. Bare language codes without a mapping keep their text alone.
+
+```pdx
+<template>
+  <pdx-localized-input layout="rail" multiline rotated flags rows="14" label="Description"
+    :regions="regions" :cultures="cultures" ::value="description"></pdx-localized-input>
+</template>
+
+<script>
+const cultures = ['en', 'it', 'ar'];
+const regions = { en: 'GB', it: 'IT', ar: 'EG' };
+let description = $signal<Record<string, string> | null>({ en: 'Table lamp', it: 'Lampada da tavolo' });
+</script>
+```
+
+For several fields per language, use [vertical Tabs](https://pdxui.com/components/pdx-tabs)
+with one panel per language. Keep the tablist first in the DOM for keyboard
+navigation and use CSS `order: 1` to place it at the inline end.
+
+### Review translated fields before saving
+
+The All languages dialog of `pdx-localized-input expandable` edits the live
+model. Escape closes it. To offer **Cancel**, open a separate dialog and bind
+a stacked localized input to a copy. On confirmation, focus the first missing
+language and compare the record version you opened with the latest version.
+If it changed, keep the draft available until the user chooses to reload.
+The [working example](https://pdxui.com/components/pdx-localized-input) uses immutable object
+identity for that version. A remote save also needs a server-side version check.
+
+### A floating label in Material
+
+For one plain text input, put `class="pdx-floating-label"` on
+`pdx-form-field` and `placeholder=" "` (one space) on the inner `pdx-input`.
+Keep the field's label. It names the input and floats when the field has
+focus or a value. Other themes keep the usual label above the control.
+Use the normal layout for prefixes, descriptions and multiple controls.
 
 ## External schema (and .NET integration)
 
@@ -459,6 +527,93 @@ import { guardUnsavedWork } from '@pdxui/core';
 guardUnsavedWork(() => draft() !== saved());
 ```
 
+### A section, a summary and one writer per record
+
+Use `validateFormGroup(form, ['contact'])` to check a step before leaving it. It touches
+the fields under that path, waits for asynchronous validators and leaves other steps
+alone. A dotted path selects its descendants, including current array rows.
+`<pdx-form-section fields="contact,delivery.city">` exposes the same check as
+`await section.validateSection()`. Checking a group does not simulate blur or schedule
+a blur save. Call `await form.validate()` before submitting the whole record.
+
+The parent owns `active`. With the default `validate="onSubmit"`, switching steps leaves
+the fields untouched. Use `validate="onLeave"` to show errors after a visible section
+becomes inactive. An initially hidden section skips this check. To keep the current step
+open until its fields pass, set `validate="blocking"` and call
+`if (await section.canLeave()) step++` in the parent's Next handler. Assigning `active`
+directly always follows the parent, so Back or Cancel can still leave without a check.
+
+Set `summary` on `pdx-form` to a heading in your app's language. The list brings
+errors in hidden tabs into view without changing tabs while the user types.
+A refused submit focuses the summary. Tab to a message and press Enter to open
+the enclosing PDX tabs and focus the field. Set `:scroll-to-error="false"` to
+leave focus in place. With no heading, the form keeps its usual first-error focus
+and polite count. Use the full path as the control's `name`.
+
+```pdx
+<template>
+  <pdx-form :form="order" summary="Fields to correct">
+    @snippet issueContent(path, message) { <strong>Email</strong> {{ message }} }
+    <pdx-form-field :field="order.email" label="Email" required>
+      <pdx-input type="email" name="email" ::value="order.email" />
+    </pdx-form-field>
+    <button type="submit">Continue</button>
+  </pdx-form>
+</template>
+<script>
+@form order: {
+  email: string { required, email }
+};
+</script>
+```
+
+A server rejection can include errors for specific fields and a general message.
+Only field messages become buttons. Use `@snippet issueContent(path, message)`
+inside the form to add context such as a row number to repeated messages.
+Keep the content inside the button non-interactive.
+
+For a separate list or a single step, `formIssues(form)` returns the current
+`{ path, message }` pairs in field registration order. Pass an array of paths as
+a second argument to include only those fields and their descendants.
+Import `focusFormField` from `@pdxui/ui/form` and pass the element that owns
+one form and the issue path. It looks up the current control on each click,
+including after a row moves.
+
+The [nested order](https://pdxui.com/components/pdx-form) uses a summary with an email and a multiline
+address in different tabs. In the [order workspace](https://pdxui.com/infra/forms), **Check shipping**
+validates only the current step. The summary remains available when switching tabs.
+
+If the built-in summary cannot focus a field it emits `pdx-reveal` with
+`$event.detail.path`. Open the drawer or mount the lazy panel, then call
+`focusFormField(root, path)`. It returns false if the field is unavailable. It cannot reach a control
+that has been removed from the DOM or is behind a disabled tab.
+
+If several fields write one document, share a `createDraftSaver` across their save
+callbacks. Give it the confirmed snapshot, an async writer and optionally an equality
+function (default `Object.is`). Submit immutable snapshots. The writer must reject
+on failure and should forward its abort signal to the transport.
+
+```ts
+import { createDraftSaver } from '@pdxui/core';
+
+const draft = createDraftSaver<string>('Original', async (title, signal) => {
+  const response = await fetch('/api/title', { method: 'PUT', body: title, signal });
+  if (!response.ok) throw new Error('Save failed');
+});
+```
+
+`await draft.save(title)` resolves to true only for the latest confirmed request.
+One write runs at a time and only the latest waiting edit is kept. A rejection
+stops the queue. Show `draft.error()` and let the user retry the current edit.
+Compare the live draft with `draft.saved()` to detect edits made during a request.
+Include `draft.saving()` in the leave guard. Call `draft.dispose()` on teardown
+and before switching records. Aborting cannot undo a write already accepted by a server.
+
+Try [Forms and drafts](https://pdxui.com/infra/forms) in two tabs. The demo keeps sample drafts in
+session storage and simulates a shared record with local storage. In an application,
+check revisions atomically on the server and keep a conflicting draft until the user
+decides which version to save.
+
 ## One form, several components
 
 A section that becomes its own `.pdx` does not need the form passed down as a prop — `<pdx-form>`
@@ -491,9 +646,10 @@ controls in a row.
 
 **Several forms, one submit** is the other shape, and a different tool: when the sections are
 genuinely separate forms — a wizard step, a master-detail screen — put a `createFormCoordinator()`
-above them and give each `<pdx-form>` a `name`. Each registers itself; the coordinator aggregates
-`dirty`, `valid` and `submitting`, and `submitAll()` validates everything **before** submitting
-anything, so a half-saved screen is not reachable through it.
+above them and give each `<pdx-form>` a distinct `name`. A form joins the group when it gets a
+name. Changing the name moves its registration to the new key. Clearing the name removes it from
+the group without resetting its fields. The coordinator aggregates `dirty`, `valid` and
+`submitting`. Its `submitAll()` validates every registered form **before** calling your save handler.
 
 ## In practice
 

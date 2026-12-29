@@ -1,0 +1,17 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Video editor</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">Trim a highlight or assemble a sequence from one recording. Edit directly on the frames and preview the cuts in order. The original stays intact.</p>
+    <app-demo-comp-video-editor-basic class="demo-section"></app-demo-comp-video-editor-basic>
+    <app-demo-comp-video-editor-sequence class="demo-section"></app-demo-comp-video-editor-sequence>
+    <app-demo-comp-video-editor-handoff class="demo-section"></app-demo-comp-video-editor-handoff>
+    <app-demo-comp-video-editor-local class="demo-section"></app-demo-comp-video-editor-local>
+    <app-demo-comp-video-player-external class="demo-section"></app-demo-comp-video-player-external>
+  </div>
+</template>
+
+<script>
+@page '/components/video-editor';
+@title 'Video editor — PDX Components';
+</script>
+

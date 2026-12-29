@@ -29,7 +29,7 @@ export interface ExposedMember {
  * - a function, a method with the parameters and the return type its declaration writes (#1004);
  * - a function written `@expose get name`, a read-only member of its return type (#1423).
  *
- * A constant is exposed as it is, and the .d.ts says nothing of it.
+ * A constant with an explicit object type retains its public API on the element.
  */
 export function exposedMembers(
     analysis: Pick<ScriptAnalysis, 'exposes' | 'signals' | 'deriveds'> & Partial<Pick<ScriptAnalysis, 'body' | 'exposeGetters'>>,
@@ -56,7 +56,15 @@ export function exposedMembers(
         if (decl) { out.push({ name, type: decl.type ?? 'unknown', readonly: derived !== undefined }); continue; }
         body ??= parseTs(analysis.body ?? '');
         const method = declaredMethod(name, body);
-        if (method) out.push({ name, ...method, readonly: true });
+        if (method) { out.push({ name, ...method, readonly: true }); continue; }
+        for (const statement of body.statements) {
+            if (!ts.isVariableStatement(statement) || !(statement.declarationList.flags & ts.NodeFlags.Const)) continue;
+            const item = statement.declarationList.declarations.find(d => ts.isIdentifier(d.name) && d.name.text === name);
+            if (item?.type && item.initializer && ts.isObjectLiteralExpression(item.initializer)) {
+                out.push({ name, type: item.type.getText(body), readonly: true });
+                break;
+            }
+        }
     }
     return out;
 }

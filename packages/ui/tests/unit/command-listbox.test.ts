@@ -40,6 +40,41 @@ const optionText = (o: Element | null) => o?.querySelector('.pdx-command-item-la
 beforeEach(cleanup);
 
 describe('the highlight is announced', () => {
+    it('moves and activates in displayed group order when contributions arrive interleaved', async () => {
+        const { el, input } = await openPalette([ITEMS[0], ITEMS[4], ITEMS[2], ITEMS[1]]);
+        const picked: string[] = [];
+        el.addEventListener('pdx-select', e => picked.push((e as CustomEvent).detail.id));
+        expect([...el.querySelectorAll('[role="option"]')].map(optionText))
+            .toEqual(['Go to Dashboard', 'Archive Project', 'Manage Team', 'Settings']);
+        key(input, 'ArrowDown');
+        await tick();
+        expect(optionText(active(el, input))).toBe('Manage Team');
+        key(input, 'ArrowUp');
+        key(input, 'ArrowUp');
+        await tick();
+        expect(optionText(active(el, input))).toBe('Settings');
+        key(input, 'Enter');
+        await tick();
+        expect(picked).toEqual(['settings']);
+    });
+
+    it('reconciles an open palette when its available commands change', async () => {
+        const { el, input } = await openPalette();
+        key(input, 'ArrowDown');
+        await tick();
+        expect(optionText(active(el, input))).toBe('Manage Team');
+        el.items = [ITEMS[1], ITEMS[4]];
+        await tick();
+        expect(optionText(active(el, input))).toBe('Manage Team');
+        el.items = [ITEMS[2], ITEMS[4]];
+        await tick();
+        expect(optionText(active(el, input))).toBe('Settings');
+        el.items = [ITEMS[2]];
+        await tick();
+        expect(active(el, input)).toBeNull();
+        expect(el.querySelector('[aria-selected="true"]')).toBeNull();
+    });
+
     it('opening points aria-activedescendant at the first command; ArrowDown twice at the third enabled one', async () => {
         const { el, input } = await openPalette();
         expect(optionText(active(el, input))).toBe('Go to Dashboard');

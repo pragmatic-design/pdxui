@@ -15,8 +15,8 @@
 // through it. With `straighten: 0` the two are one.
 
 import type { ImageEdits, ImageRect } from './image-editor-edits';
-
-export type Transform = [number, number, number, number, number, number];
+import { multiplyTransform, type Transform } from '../drawing/geometry';
+export { multiplyTransform, invertTransform, applyTransform, mapRect, type Transform } from '../drawing/geometry';
 
 export interface Size { width: number; height: number }
 
@@ -28,29 +28,6 @@ export interface OutputLimits {
 }
 
 const IDENTITY: Transform = [1, 0, 0, 1, 0, 0];
-
-/** `m` after `n`: the transform that applies `n` first, then `m`. */
-export function multiplyTransform(m: Transform, n: Transform): Transform {
-    return [
-        m[0] * n[0] + m[2] * n[1],
-        m[1] * n[0] + m[3] * n[1],
-        m[0] * n[2] + m[2] * n[3],
-        m[1] * n[2] + m[3] * n[3],
-        m[0] * n[4] + m[2] * n[5] + m[4],
-        m[1] * n[4] + m[3] * n[5] + m[5],
-    ];
-}
-
-/** The transform that undoes `t`: a point of the output back to the frame it came from. */
-export function invertTransform(t: Transform): Transform {
-    const [a, b, c, d, e, f] = t;
-    const det = a * d - b * c;
-    return [d / det, -b / det, -c / det, a / det, (c * f - d * e) / det, (b * e - a * f) / det];
-}
-
-export function applyTransform(t: Transform, x: number, y: number): [number, number] {
-    return [t[0] * x + t[2] * y + t[4], t[1] * x + t[3] * y + t[5]];
-}
 
 /** The region of the edit frame the output shows: the crop, or the whole frame. */
 function region(source: Size, edits: ImageEdits): ImageRect {
@@ -114,20 +91,6 @@ export function straightenTransform(source: Size, degrees: number): Transform {
 /** The transform the source is drawn through: the straighten, then `editTransform`. */
 export function sourceTransform(source: Size, edits: ImageEdits, out: Size): Transform {
     return multiplyTransform(editTransform(source, edits, out), straightenTransform(source, edits.straighten));
-}
-
-/** A rect of the edit frame in output pixels: the bounding box of its four corners. */
-export function mapRect(rect: ImageRect, t: Transform): ImageRect {
-    const corners = [
-        applyTransform(t, rect.x, rect.y),
-        applyTransform(t, rect.x + rect.width, rect.y),
-        applyTransform(t, rect.x, rect.y + rect.height),
-        applyTransform(t, rect.x + rect.width, rect.y + rect.height),
-    ];
-    const xs = corners.map(c => c[0]);
-    const ys = corners.map(c => c[1]);
-    const x = Math.min(...xs), y = Math.min(...ys);
-    return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
 }
 
 /**

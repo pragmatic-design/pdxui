@@ -8,6 +8,7 @@
     </p>
 
     <app-demo-comp-affix-live class="demo-section"></app-demo-comp-affix-live>
+    <app-demo-comp-affix-checkout class="demo-section"></app-demo-comp-affix-checkout>
 
     <section>
       <h2 class="pdx-txt-heading section-heading">Props</h2>

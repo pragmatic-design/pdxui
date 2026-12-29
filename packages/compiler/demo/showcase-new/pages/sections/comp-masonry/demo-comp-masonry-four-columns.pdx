@@ -1,24 +1,30 @@
 <template>
   <section>
-    <h2 class="pdx-txt-heading section-heading">4 Columns, Tighter Gap</h2>
-    <pdx-masonry :columns="4" gap="0.5rem">
-      <div class="masonry-card masonry-card-sm" style="height:80px">A</div>
-      <div class="masonry-card masonry-card-sm" style="height:130px">B</div>
-      <div class="masonry-card masonry-card-sm" style="height:90px">C</div>
-      <div class="masonry-card masonry-card-sm" style="height:150px">D</div>
-      <div class="masonry-card masonry-card-sm" style="height:100px">E</div>
-      <div class="masonry-card masonry-card-sm" style="height:170px">F</div>
-      <div class="masonry-card masonry-card-sm" style="height:110px">G</div>
-      <div class="masonry-card masonry-card-sm" style="height:140px">H</div>
-      <div class="masonry-card masonry-card-sm" style="height:120px">I</div>
-      <div class="masonry-card masonry-card-sm" style="height:160px">J</div>
-      <div class="masonry-card masonry-card-sm" style="height:85px">K</div>
-      <div class="masonry-card masonry-card-sm" style="height:145px">L</div>
+    <h2 class="pdx-txt-heading section-heading">Production board</h2>
+    <p>Change the density to compare all work orders with a shortlist. Clear the filter to restore the same order.</p>
+    <div class="demo-row">
+      <label>Columns <input type="range" min="1" max="4" ::value="columns" /></label>
+      <pdx-button variant="outline" size="sm" @click="shortlist = !shortlist">{{ shortlist ? 'Show all' : 'Shortlist' }}</pdx-button>
+      <output>{{ visible.length }} orders · Columns: {{ columns }}</output>
+    </div>
+    <pdx-masonry :columns="Number(columns)" gap="0.5rem">
+      @for (visible as order; track order.id) {
+        <div class="masonry-card" :style="'block-size:' + order.height + 'px'">{{ order.id }}</div>
+      }
     </pdx-masonry>
   </section>
 </template>
 
+<script>
+let columns = $signal(4);
+let shortlist = $signal(false);
+const orders = [80, 130, 90, 150, 100, 170, 110, 140, 120, 160, 85, 145]
+  .map((height, index) => ({ id: index + 1, height }));
+const visible = $derived(shortlist ? orders.filter(order => order.id % 3 === 0) : orders);
+</script>
+
 <style scoped>
+  .demo-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-sm); margin-block: var(--pdx-space-md); }
   /* Moved here from the page's scoped block: a scoped style stops at nested components (#152). */
   .masonry-card {
   background: var(--pdx-color-inset);
@@ -27,9 +33,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--pdx-text-lg);
+  font-size: var(--pdx-text-sm);
   font-weight: var(--pdx-weight-semibold);
   color: var(--pdx-color-muted);
 }
-  .masonry-card-sm { font-size: var(--pdx-text-sm); }
 </style>

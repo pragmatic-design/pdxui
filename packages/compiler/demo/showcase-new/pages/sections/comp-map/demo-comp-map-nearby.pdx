@@ -1,0 +1,35 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Find a pickup point</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Search by name or opening hours. The directory follows the filtered page of a DataSource. Even a counter without coordinates can accept a reservation.</p>
+    <pdx-input aria-label="Search pickup points" placeholder="Try park or Sunday" ::value="term"></pdx-input>
+    <pdx-map role="group" aria-label="Pickup points" label="Pickup points" :source="points" @pdx-select="reserve"></pdx-map>
+    <output>{{ receipt }}</output>
+  </section>
+</template>
+
+<script>
+import { createDataSource, onDestroy } from '@pdxui/core';
+const points = createDataSource({
+  data: [
+    { id: 'north', label: 'North station', description: 'Daily · 08:00–20:00' },
+    { id: 'park', label: 'Park entrance', description: 'Sunday · 09:00–15:00' },
+    { id: 'east', label: 'East gate', description: 'Weekdays · 08:00–18:00' },
+    { id: 'river', label: 'Riverside market', description: 'Saturday · 10:00–16:00' },
+  ],
+  pageSize: 0,
+});
+let term = $signal('');
+let receipt = $signal('');
+$effect(() => { points.setSearch(term, ['label', 'description']); });
+function reserve(e: CustomEvent) {
+  receipt = 'Pickup point for this order · ' + e.detail.item.label;
+}
+onDestroy(() => points.dispose());
+</script>
+
+<style scoped>
+  section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pdx-space-sm); }
+  p, h2 { margin: 0; }
+  output { min-block-size: 1.5em; color: var(--pdx-color-primary-ink); font-weight: 600; }
+</style>

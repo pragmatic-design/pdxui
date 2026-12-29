@@ -35,12 +35,23 @@ export function context<T>(name: string): Context<T> {
 
 // ─── Global Registry (fallback for app-wide providers) ──────────
 
-const globalRegistry = new Map<Context<unknown>, unknown>();
+interface Provider {
+    value: unknown;
+    // Allocated only for protocol consumers that subscribe to a signal.
+    subscriptions?: Set<() => void>;
+    destroy?: () => void;
+}
+
+function withdraw(entry?: Provider): void {
+    entry?.subscriptions?.forEach(stop => stop());
+}
+
+const globalRegistry = new Map<Context<unknown>, Provider>();
 
 // ─── Element-Scoped Providers ───────────────────────────────────
 
 /** Map of element → map of key → value. Providers register here. */
-const elementProviders = new WeakMap<HTMLElement, Map<Context<unknown>, { value: unknown }>>();
+const elementProviders = new WeakMap<HTMLElement, Map<Context<unknown>, Provider>>();
 
 /**
  * Provide a value under `token` on an element (DOM-scoped): descendants inject it. Without an
@@ -50,8 +61,8 @@ const elementProviders = new WeakMap<HTMLElement, Map<Context<unknown>, { value:
  * It answers the Web Components context protocol's `context-request`, from any library: the
  * request's `context` is compared with the token by identity. A request with `subscribe: true` is
  * answered with the current value of a provided signal, and again on each change until it calls
- * the `unsubscribe` it was given, or the host component is destroyed; a plain value is answered
- * once, which the protocol allows. A request without `subscribe` gets the value as provided. A
+ * the `unsubscribe` it was given, the provider is withdrawn or replaced, or its host is destroyed. A plain value is answered
+ * once. A request without `subscribe` gets the value as provided. A
  * provided signal is writable by whoever injects it.
  */
 export function provide<T>(token: Context<T>, value: T, host: HTMLElement): () => void;
@@ -63,14 +74,18 @@ export function provide<T>(token: Context<T>, value: T, host?: HTMLElement): voi
         let map = elementProviders.get(host);
         if (!map) { map = new Map(); elementProviders.set(host, map); }
         const entry = { value };
+        withdraw(map.get(token));
         map.set(token, entry);
         // Listen for context-request from descendants
         _ensureContextListener(host);
         return () => {
-            if (map.get(token) === entry) map.delete(token);
+            if (map.get(token) !== entry) return;
+            map.delete(token);
+            withdraw(entry);
         };
     } else {
-        globalRegistry.set(token, value);
+        withdraw(globalRegistry.get(token));
+        globalRegistry.set(token, { value });
         // The global listener answers from this registry, so it is installed with its first value
         // (#1246): before one there is nothing to answer, and an app that provides nothing globally
         // installs no listener.
@@ -94,6 +109,7 @@ export function inject<T, F = never>(token: Context<T>, host?: HTMLElement, ...f
 
 /** Clear all global providers (for testing). */
 export function clearProviders(): void {
+    globalRegistry.forEach(withdraw);
     globalRegistry.clear();
 }
 
@@ -109,18 +125,18 @@ function _parentOrHost(el: Element): HTMLElement | null {
 /**
  * The lookups that found no provider, element → tokens, kept until the microtask after the first one
  * (#1287). A miss walks every ancestor and sends the protocol's request; `pdx-form-actions` outside a
- * form asked five times at mount, 4 µs per instance. Within one synchronous mount the ancestors do not
- * change, so the next lookup of the same token from the same element skips both. A `provide` forgets
+ * form asked five times at mount, 4 µs per instance. A lookup from the same element under the same
+ * parent skips both within one synchronous mount. Moving the consumer invalidates its miss. A `provide` forgets
  * them at once, and the next task looks again: a handler sees a provider attached since. Strong
  * references, held for one microtask: the first miss into an empty map schedules the clear.
  */
-const misses = new Map<HTMLElement, Set<Context<unknown>>>();
+const misses = new Map<HTMLElement, Map<Context<unknown>, ParentNode | null>>();
 
 function rememberMiss(from: HTMLElement, key: Context<unknown>): void {
     const tokens = misses.get(from);
-    if (tokens) { tokens.add(key); return; }
+    if (tokens) { tokens.set(key, from.parentNode); return; }
     if (misses.size === 0) queueMicrotask(() => misses.clear());
-    misses.set(from, new Set([key]));
+    misses.set(from, new Map([[key, from.parentNode]]));
 }
 
 /**
@@ -128,7 +144,7 @@ function rememberMiss(from: HTMLElement, key: Context<unknown>): void {
  * to global.
  */
 function _resolve(key: Context<unknown>, from?: HTMLElement): unknown {
-    if (from && !misses.get(from)?.has(key)) {
+    if (from && misses.get(from)?.get(key) !== from.parentNode) {
         // 1. PDX providers on the ancestors (DOM-scoped, nearest wins) — shadow-crossing
         let el: HTMLElement | null = _parentOrHost(from);
         while (el) {
@@ -150,8 +166,7 @@ function _resolve(key: Context<unknown>, from?: HTMLElement): unknown {
         rememberMiss(from, key);
     }
     // 3. Global fallback
-    if (globalRegistry.has(key)) return globalRegistry.get(key);
-    return undefined;
+    return globalRegistry.get(key)?.value;
 }
 
 // ─── Internal: Context Protocol Listener ────────────────────────
@@ -176,7 +191,7 @@ function _ensureContextListener(element: HTMLElement): void {
         const entry = map?.get(key);
         if (!entry) return;
         e.stopPropagation();
-        _answer(req, entry.value, element);
+        _answer(req, entry, element);
     }) as EventListener);
 }
 
@@ -190,23 +205,39 @@ function _isSignal(value: unknown): value is Signal<unknown> {
  * passes each new value to the callback, read untracked so the callback's own reads do not
  * subscribe it; it ends on `unsubscribe`, or when the host component is destroyed.
  */
-function _answer(req: ContextRequestEvent, value: unknown, host?: HTMLElement): void {
+function _answer(req: ContextRequestEvent, entry: Provider, host?: HTMLElement): void {
+    const { value } = entry;
     if (!req.subscribe || !_isSignal(value)) {
         req.callback(value);
         return;
     }
-    let active = true;
-    // A consumer may unsubscribe inside the first answer, which runs before `effect` returns: the
-    // disposer is not there yet, so the flag stops the answers and the line after the effect ends it.
-    const subscription: { dispose?: () => void } = {};
-    const unsubscribe = () => { active = false; subscription.dispose?.(); };
-    subscription.dispose = effect(() => {
-        const current = value();
-        if (active) untracked(() => req.callback(current, unsubscribe));
-    });
-    if (!active) subscription.dispose();
-    const destroyCallbacks = (host as { _destroyCallbacks?: (() => void)[] } | undefined)?._destroyCallbacks;
-    if (Array.isArray(destroyCallbacks)) destroyCallbacks.push(unsubscribe);
+    // Register before the synchronous first answer, which may itself remove the provider.
+    // Keep only the callback, never the request event and its target subtree.
+    const { callback } = req;
+    const stops = entry.subscriptions ??= new Set();
+    const hooks = (host as { _destroyCallbacks?: (() => void)[] } | undefined)?._destroyCallbacks;
+    if (hooks && !stops.size) hooks.push(entry.destroy = withdraw.bind(null, entry));
+    let dispose: (() => void) | undefined;
+    function unsubscribe() {
+        if (!stops.delete(unsubscribe)) return;
+        if (hooks && !stops.size && entry.destroy) {
+            const index = hooks.indexOf(entry.destroy);
+            if (index >= 0) hooks.splice(index, 1);
+            entry.destroy = undefined;
+        }
+        dispose?.();
+    }
+    stops.add(unsubscribe);
+    try {
+        dispose = effect(() => {
+            const current = value();
+            if (stops.has(unsubscribe)) untracked(() => callback(current, unsubscribe));
+        });
+    } catch (error) {
+        unsubscribe();
+        throw error;
+    }
+    if (!stops.has(unsubscribe)) dispose();
 }
 
 // ─── W3C Context Protocol Types ─────────────────────────────────
@@ -230,9 +261,10 @@ export function installContextProtocol(): void {
 
     document.addEventListener('context-request', ((e: Event) => {
         const req = e as ContextRequestEvent;
-        if (!globalRegistry.has(req.context as Context<unknown>)) return;
+        const entry = globalRegistry.get(req.context as Context<unknown>);
+        if (!entry) return;
         e.stopPropagation();
-        _answer(req, globalRegistry.get(req.context as Context<unknown>));
+        _answer(req, entry);
     }) as EventListener);
 }
 

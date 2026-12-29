@@ -5,7 +5,7 @@
 import { dispatchGlobalError } from '../component/global-error';
 import { resource } from './resource';
 import { onDispose, currentScope, isScopeSuspended, onScopeSuspension } from './signal';
-import { getDefaultCache, requestInFlight } from './cache';
+import { getDefaultCache, requestInFlight, type Cache } from './cache';
 import type { ResourceOptions, ResourceFetcher, AsyncState } from './resource';
 import type { ReadonlySignal } from '../utils/types';
 import { DEV } from '../utils/env';
@@ -50,6 +50,8 @@ const onOnline = /* @__PURE__ */ sharedTrigger('online');
 export interface UseQueryOptions<T> {
     /** Cache key or reactive key function. */
     key: string | (() => string);
+    /** Set a cache per request or session to isolate readers that use the same key. */
+    cache?: Cache;
     /** How long data stays fresh (ms). Default: 30_000. */
     staleTime?: number;
     /** Max retry on error. Default: 3. */
@@ -124,9 +126,11 @@ export function useQuery<T>(
 ): QueryResult<T> {
     const opts = options ?? {} as UseQueryOptions<T>;
 
-    // Build resource options
+    // The resource and all refresh triggers must consult the same in-flight registry.
+    const cache = opts.cache ?? getDefaultCache();
     const resourceOpts: ResourceOptions<T> = {
         key: opts.key,
+        cache,
         staleTime: opts.staleTime ?? 30_000,
         retry: opts.retry ?? 3,
         tags: opts.tags,
@@ -145,7 +149,6 @@ export function useQuery<T>(
     // would start a request every period, none of them ever the one whose result got used.
     // In flight for the KEY, from the cache's registry of shared requests: not `pending()`, which is
     // this reader's own, and blind to another reader's request.
-    const cache = getDefaultCache();
     // A frozen page starts no request (#269): focus and reconnect do nothing while it is frozen, and
     // the polling pauses. A value that went stale meanwhile is refreshed on resume, by the resource.
     const scope = currentScope();

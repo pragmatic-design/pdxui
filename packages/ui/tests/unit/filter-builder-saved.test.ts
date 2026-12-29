@@ -154,3 +154,27 @@ describe('saved filters', () => {
         expect(names()).toEqual(['Open']);
     });
 });
+
+it('can dismiss a pending list and never surfaces a response from a previous key', async () => {
+    cleanup();
+    let finish!: (list: SavedFilter[]) => void;
+    const saved = (name: string): SavedFilter => ({ name, value: [], logic: 'and', savedAt: '2026-01-01' });
+    const el = await mountFB({ 'saved-key': 'first' }, [], {
+        list: key => key === 'first' ? new Promise(resolve => { finish = resolve; }) : Promise.resolve([saved(key)]),
+        save: async () => {}, remove: async () => {},
+    });
+    await openMenu(el);
+    expect(menu()).toBeTruthy();
+    menuButton(el)!.click();
+    expect(menu()).toBeNull();
+    el.setAttribute('saved-key', 'second');
+    await tick();
+    await openMenu(el);
+    expect(names()).toEqual(['second']);
+    finish([saved('old')]);
+    await tick();
+    expect(names()).toEqual(['second']);
+    el.setAttribute('saved-key', 'third');
+    await tick();
+    expect(menu()).toBeNull();
+});

@@ -1,0 +1,34 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Review a pricing change</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Compare the weekend fare with the original. Choose a line number, then use the arrows to move or N and P to jump between changes. Switch layouts to follow the same line. The code colours come from the same tokenizer as Code Editor. The stronger highlight marks changed characters.</p>
+    <pdx-diff-viewer :tokenize="scriptTokens" label="src/ferry/fare.ts" :original="original" :modified="updated" :context="2"></pdx-diff-viewer>
+  </section>
+</template>
+
+<script>
+import { scriptTokens } from '@pdxui/ui/code-editor/color';
+const original = `export function fare(passengers, weekend) {
+  const ticket = 18;
+  const subtotal = passengers * ticket;
+  const service = 3;
+  const total = subtotal + service;
+  return total;
+}
+`;
+const updated = `export function fare(passengers, weekend) {
+  const ticket = weekend ? 21 : 18;
+  const subtotal = passengers * ticket;
+  const service = 3;
+  const total = subtotal + service;
+  if (passengers >= 6) return total * 0.9;
+  return total;
+}
+`;
+</script>
+
+<style scoped>
+  section { display: grid; min-inline-size: 0; gap: var(--pdx-space-sm); }
+  h2, p { margin: 0; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-sm); }
+</style>

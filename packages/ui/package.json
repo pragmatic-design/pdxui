@@ -749,6 +749,261 @@
       "types": "./dist/image-editor/pdx-image-editor.d.ts",
       "import": "./dist/image-editor/pdx-image-editor.js"
     },
+    "./recurrence": {
+      "development": "./src/scheduler/recurrence.ts",
+      "types": "./dist/scheduler/recurrence.d.ts",
+      "import": "./dist/scheduler/recurrence.js"
+    },
+    "./rich-text/extensions": {
+      "development": "./src/rich-text/extension-api.ts",
+      "types": "./dist/rich-text/extension-api.d.ts",
+      "import": "./dist/rich-text/extension-api.js"
+    },
+    "./kanban/columns": {
+      "development": "./src/kanban/columns.ts",
+      "types": "./dist/kanban/columns.d.ts",
+      "import": "./dist/kanban/columns.js"
+    },
+    "./time-picker/dial": {
+      "development": "./src/time-picker/time-dial.ts",
+      "types": "./dist/time-picker/time-dial.d.ts",
+      "import": "./dist/time-picker/time-dial.js"
+    },
+    "./pivot-grid": {
+      "development": "./src/pivot-grid/pdx-pivot-grid.pdx",
+      "types": "./dist/pivot-grid/pdx-pivot-grid.d.ts",
+      "import": "./dist/pivot-grid/pdx-pivot-grid.js"
+    },
+    "./gantt": {
+      "development": "./src/gantt/pdx-gantt.pdx",
+      "types": "./dist/gantt/pdx-gantt.d.ts",
+      "import": "./dist/gantt/pdx-gantt.js"
+    },
+    "./org-chart": {
+      "development": "./src/org-chart/pdx-org-chart.pdx",
+      "types": "./dist/org-chart/pdx-org-chart.d.ts",
+      "import": "./dist/org-chart/pdx-org-chart.js"
+    },
+    "./file-preview": {
+      "development": "./src/file-preview/pdx-file-preview.pdx",
+      "types": "./dist/file-preview/pdx-file-preview.d.ts",
+      "import": "./dist/file-preview/pdx-file-preview.js"
+    },
+    "./drawing": {
+      "development": "./src/drawing/index.ts",
+      "types": "./dist/drawing/index.d.ts",
+      "import": "./dist/drawing/index.js"
+    },
+    "./diagram/document": {
+      "development": "./src/diagram/document.ts",
+      "types": "./dist/diagram/document.d.ts",
+      "import": "./dist/diagram/document.js"
+    },
+    "./diagram/view": {
+      "development": "./src/diagram/view.ts",
+      "types": "./dist/diagram/view.d.ts",
+      "import": "./dist/diagram/view.js"
+    },
+    "./diagram/editor": {
+      "development": "./src/diagram/editor.ts",
+      "types": "./dist/diagram/editor.d.ts",
+      "import": "./dist/diagram/editor.js"
+    },
+    "./diagram/mermaid": {
+      "development": "./src/diagram/mermaid.ts",
+      "types": "./dist/diagram/mermaid.d.ts",
+      "import": "./dist/diagram/mermaid.js"
+    },
+    "./diagram/board": {
+      "development": "./src/diagram/board.ts",
+      "types": "./dist/diagram/board.d.ts",
+      "import": "./dist/diagram/board.js"
+    },
+    "./diagram": {
+      "development": "./src/diagram/pdx-diagram.pdx",
+      "types": "./dist/diagram/pdx-diagram.d.ts",
+      "import": "./dist/diagram/pdx-diagram.js"
+    },
+    "./whiteboard": {
+      "development": "./src/whiteboard/pdx-whiteboard.pdx",
+      "types": "./dist/whiteboard/pdx-whiteboard.d.ts",
+      "import": "./dist/whiteboard/pdx-whiteboard.js"
+    },
+    "./diagram/workflow": {
+      "development": "./src/diagram/workflow.ts",
+      "types": "./dist/diagram/workflow.d.ts",
+      "import": "./dist/diagram/workflow.js"
+    },
+    "./workflow": {
+      "development": "./src/workflow/pdx-workflow.pdx",
+      "types": "./dist/workflow/pdx-workflow.d.ts",
+      "import": "./dist/workflow/pdx-workflow.js"
+    },
+    "./diagram/authoring": {
+      "development": "./src/diagram/authoring.ts",
+      "types": "./dist/diagram/authoring.d.ts",
+      "import": "./dist/diagram/authoring.js"
+    },
+    "./workflow-editor": {
+      "development": "./src/workflow-editor/pdx-workflow-editor.pdx",
+      "types": "./dist/workflow-editor/pdx-workflow-editor.d.ts",
+      "import": "./dist/workflow-editor/pdx-workflow-editor.js"
+    },
+    "./knowledge-graph/model": {
+      "development": "./src/knowledge-graph/model.ts",
+      "types": "./dist/knowledge-graph/model.d.ts",
+      "import": "./dist/knowledge-graph/model.js"
+    },
+    "./knowledge-graph": {
+      "development": "./src/knowledge-graph/pdx-knowledge-graph.pdx",
+      "types": "./dist/knowledge-graph/pdx-knowledge-graph.d.ts",
+      "import": "./dist/knowledge-graph/pdx-knowledge-graph.js"
+    },
+    "./knowledge-graph-3d": {
+      "development": "./src/knowledge-graph-3d/pdx-knowledge-graph-3d.pdx",
+      "types": "./dist/knowledge-graph-3d/pdx-knowledge-graph-3d.d.ts",
+      "import": "./dist/knowledge-graph-3d/pdx-knowledge-graph-3d.js"
+    },
+    "./code-editor": {
+      "development": "./src/code-editor/pdx-code-editor.pdx",
+      "types": "./dist/code-editor/pdx-code-editor.d.ts",
+      "import": "./dist/code-editor/pdx-code-editor.js"
+    },
+    "./code-editor/document": {
+      "development": "./src/code-editor/document.ts",
+      "types": "./dist/code-editor/document.d.ts",
+      "import": "./dist/code-editor/document.js"
+    },
+    "./code-editor/worker": {
+      "development": "./src/code-editor/worker.ts",
+      "types": "./dist/code-editor/worker.d.ts",
+      "import": "./dist/code-editor/worker.js"
+    },
+    "./block-editor": {
+      "development": "./src/block-editor/pdx-block-editor.pdx",
+      "types": "./dist/block-editor/pdx-block-editor.d.ts",
+      "import": "./dist/block-editor/pdx-block-editor.js"
+    },
+    "./block-editor/document": {
+      "development": "./src/block-editor/document.ts",
+      "types": "./dist/block-editor/document.d.ts",
+      "import": "./dist/block-editor/document.js"
+    },
+    "./diff-viewer/model": {
+      "development": "./src/diff-viewer/model.ts",
+      "types": "./dist/diff-viewer/model.d.ts",
+      "import": "./dist/diff-viewer/model.js"
+    },
+    "./diff-viewer": {
+      "development": "./src/diff-viewer/pdx-diff-viewer.pdx",
+      "types": "./dist/diff-viewer/pdx-diff-viewer.d.ts",
+      "import": "./dist/diff-viewer/pdx-diff-viewer.js"
+    },
+    "./chat": {
+      "development": "./src/chat/pdx-chat.pdx",
+      "types": "./dist/chat/pdx-chat.d.ts",
+      "import": "./dist/chat/pdx-chat.js"
+    },
+    "./chat/session": {
+      "development": "./src/chat/session.ts",
+      "types": "./dist/chat/session.d.ts",
+      "import": "./dist/chat/session.js"
+    },
+    "./speech-button": {
+      "development": "./src/speech-button/pdx-speech-button.pdx",
+      "types": "./dist/speech-button/pdx-speech-button.d.ts",
+      "import": "./dist/speech-button/pdx-speech-button.js"
+    },
+    "./context-menu/radial": {
+      "development": "./src/context-menu/radial.ts",
+      "types": "./dist/context-menu/radial.d.ts",
+      "import": "./dist/context-menu/radial.js"
+    },
+    "./share": {
+      "development": "./src/share/pdx-share.pdx",
+      "types": "./dist/share/pdx-share.d.ts",
+      "import": "./dist/share/pdx-share.js"
+    },
+    "./barcode": {
+      "development": "./src/barcode/pdx-barcode.pdx",
+      "types": "./dist/barcode/pdx-barcode.d.ts",
+      "import": "./dist/barcode/pdx-barcode.js"
+    },
+    "./qr-code": {
+      "development": "./src/qr-code/pdx-qr-code.pdx",
+      "types": "./dist/qr-code/pdx-qr-code.d.ts",
+      "import": "./dist/qr-code/pdx-qr-code.js"
+    },
+    "./code-scanner": {
+      "development": "./src/code-scanner/pdx-code-scanner.pdx",
+      "types": "./dist/code-scanner/pdx-code-scanner.d.ts",
+      "import": "./dist/code-scanner/pdx-code-scanner.js"
+    },
+    "./map": {
+      "development": "./src/map/pdx-map.pdx",
+      "types": "./dist/map/pdx-map.d.ts",
+      "import": "./dist/map/pdx-map.js"
+    },
+    "./color-gradient": {
+      "development": "./src/color-gradient/pdx-color-gradient.pdx",
+      "types": "./dist/color-gradient/pdx-color-gradient.d.ts",
+      "import": "./dist/color-gradient/pdx-color-gradient.js"
+    },
+    "./captcha": {
+      "development": "./src/captcha/pdx-captcha.pdx",
+      "types": "./dist/captcha/pdx-captcha.d.ts",
+      "import": "./dist/captcha/pdx-captcha.js"
+    },
+    "./video-editor": {
+      "development": "./src/video-editor/pdx-video-editor.pdx",
+      "types": "./dist/video-editor/pdx-video-editor.d.ts",
+      "import": "./dist/video-editor/pdx-video-editor.js"
+    },
+    "./video-player": {
+      "development": "./src/video-player/pdx-video-player.pdx",
+      "types": "./dist/video-player/pdx-video-player.d.ts",
+      "import": "./dist/video-player/pdx-video-player.js"
+    },
+    "./share/profiles": {
+      "development": "./src/share/profiles.ts",
+      "types": "./dist/share/profiles.d.ts",
+      "import": "./dist/share/profiles.js"
+    },
+    "./code-editor/color": {
+      "development": "./src/code-editor/color.ts",
+      "types": "./dist/code-editor/color.d.ts",
+      "import": "./dist/code-editor/color.js"
+    },
+    "./code-editor/json-color": {
+      "development": "./src/code-editor/json-color.ts",
+      "types": "./dist/code-editor/json-color.d.ts",
+      "import": "./dist/code-editor/json-color.js"
+    },
+    "./diagram/media": {
+      "development": "./src/diagram/media.ts",
+      "types": "./dist/diagram/media.d.ts",
+      "import": "./dist/diagram/media.js"
+    },
+    "./map/providers": {
+      "development": "./src/map/providers.ts",
+      "types": "./dist/map/providers.d.ts",
+      "import": "./dist/map/providers.js"
+    },
+    "./video-editor/sequence": {
+      "development": "./src/video-editor/sequence.ts",
+      "types": "./dist/video-editor/sequence.d.ts",
+      "import": "./dist/video-editor/sequence.js"
+    },
+    "./video-player/providers": {
+      "development": "./src/video-player/providers.ts",
+      "types": "./dist/video-player/providers.d.ts",
+      "import": "./dist/video-player/providers.js"
+    },
+    "./scheduler/planning": {
+      "development": "./src/scheduler/planning.ts",
+      "types": "./dist/scheduler/planning.d.ts",
+      "import": "./dist/scheduler/planning.js"
+    },
     "./form-template/basic": {
       "development": "./src/form-template/pdx-form-template.pdx",
       "types": "./dist/form-template/pdx-form-template.d.ts",

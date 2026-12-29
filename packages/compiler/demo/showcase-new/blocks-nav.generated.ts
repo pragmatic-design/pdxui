@@ -4,7 +4,9 @@ import type { NavItem } from './nav-items';
 /** The blocks' gallery: a page per category of the registry `pdx add` copies from. */
 export const blocksNav: NavItem[] = [
   { key: 'blocks', label: 'Blocks', icon: 'boxes', expanded: true, children: [
+    { key: '/blocks/legal', label: "Legal", icon: 'shield-check' },
     { key: '/blocks/navigation', label: "Navigation", icon: 'layout-dashboard' },
+    { key: '/blocks/public-sites', label: "Public sites", icon: 'layout-dashboard' },
     { key: '/blocks/records', label: "Records", icon: 'layout-dashboard' },
     { key: '/blocks/results', label: "Results", icon: 'layout-dashboard' },
     { key: '/blocks/sign-in-up', label: "Sign in & up", icon: 'layout-dashboard' },

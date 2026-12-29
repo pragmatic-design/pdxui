@@ -41,6 +41,7 @@
 
     <!-- ═══ DataSource (source prop) ═══ -->
     <app-demo-comp-select-datasource class="demo-section"></app-demo-comp-select-datasource>
+    <app-demo-comp-select-lookup class="demo-section"></app-demo-comp-select-lookup>
 
     <!-- ═══ Cascading Selects ═══ -->
     <app-demo-comp-select-cascading class="demo-section"></app-demo-comp-select-cascading>

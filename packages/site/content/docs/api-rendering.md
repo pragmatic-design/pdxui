@@ -7,7 +7,7 @@ parent: api
 
 # Rendering API
 
-Templates, lists, conditional and deferred blocks, error boundaries, portals, transitions, keyframes, springs, tweens, the virtualizer, rendering to a string for static generation, and what a .pdx compiled to hydrate calls. 112 exports, from `@pdxui/core` and `@pdxui/core/hydrate` and `@pdxui/core/server-dom` and `@pdxui/core/server`.
+Templates, lists, conditional and deferred blocks, error boundaries, portals, transitions, keyframes, springs, tweens, the virtualizer, rendering to a string for static generation, and what a .pdx compiled to hydrate calls. 117 exports, from `@pdxui/core` and `@pdxui/core/hydrate` and `@pdxui/core/server-dom` and `@pdxui/core/server`.
 
 Part of the [API reference](/docs/api), generated from the source by `packages/site/scripts/gen-api.mjs`.
 
@@ -173,6 +173,30 @@ const adoptWhen: BlockAdoption
 
 `@if` / `@else`: the branch the condition picks now.
 
+## `animateContent`
+
+```ts
+import { animateContent } from '@pdxui/core';
+
+function animateContent(el: Element, value: Motion): Animation | null
+```
+
+Play a transient effect. The content already holds its final state. A reduced
+motion preference skips playback or cancels an active animation, even if paused.
+Returns a native playback handle or null when no animation was started.
+
+## `animateSequence`
+
+```ts
+import { animateSequence } from '@pdxui/core';
+
+function animateSequence(clips: readonly MotionClip[], options?: { reverse?: boolean }): MotionSequence | null
+```
+
+Synchronise a group of native animations without a frame loop. The caller owns
+the final DOM state and cancels the group on replacement or unmount. Returns
+null for an empty sequence, unsupported animation or reduced motion.
+
 ## `animateSharedElement`
 
 ```ts
@@ -189,6 +213,16 @@ positions. That is how a thumbnail becomes a header image across a route change.
 
 Transform and opacity only — the properties the compositor can animate without layout — which is
 why it stays smooth where animating `top`/`left` would not.
+
+## `applyParallax`
+
+```ts
+import { applyParallax } from '@pdxui/core';
+
+function applyParallax(layer: Element, options: number | ParallaxOptions): Dispose
+```
+
+Move a decorative child as its parent passes through view. Dispose to restore the original style.
 
 ## `assignBoundProperty`
 
@@ -220,7 +254,7 @@ a tab stop. A prop the component declares is its own property, and takes the nul
 ```ts
 import { attach } from '@pdxui/core';
 
-function attach(el: Element, fn: Attachment<V>, value?: () => V): void
+function attach<V>(el: Element, fn: Attachment<V>, value?: () => V): void
 ```
 
 Run `fn(el, value)` as an attachment of `el`: now, again when `value()` changes (its previous
@@ -243,7 +277,7 @@ a block renders after the page loaded.
 ```ts
 import { awaitBlock } from '@pdxui/core';
 
-function awaitBlock(source: () => unknown, thenFn: (value: () => T) => Node | DocumentFragment, loadingFn: (() => Node | DocumentFragment | null) | null, errorFn: ((error: unknown, retry: () => void) => Node | DocumentFragment) | null, options: AwaitTiming = {}): DocumentFragment
+function awaitBlock<T = unknown>(source: () => unknown, thenFn: (value: () => T) => Node | DocumentFragment, loadingFn: (() => Node | DocumentFragment | null) | null, errorFn: ((error: unknown, retry: () => void) => Node | DocumentFragment) | null, options: AwaitTiming = {}): DocumentFragment
 ```
 
 The `@await` block. `source` is read reactively; the block shows:
@@ -306,7 +340,8 @@ class AwaitTimeoutError
 ```ts
 import { bindAttribute } from '@pdxui/core';
 
-function bindAttribute(el: Element, attr: string, value: unknown, mode?: 1 | BindGroup): void
+function bindAttribute(el: Element, attr: string, value: () => unknown, group?: BindGroup): void
+function bindAttribute(el: Element, attr: string, value: unknown, once: 1): void
 ```
 
 `:attr` that is an attribute — `aria-*`, `data-*`, a hyphenated name, `role` on SVG.
@@ -318,7 +353,8 @@ binding is added to it (#1275).
 ```ts
 import { bindAttributeOrProperty } from '@pdxui/core';
 
-function bindAttributeOrProperty(el: Element, attr: string, prop: string, value: unknown, mode?: 1 | BindGroup): void
+function bindAttributeOrProperty(el: Element, attr: string, prop: string, value: () => unknown, group?: BindGroup): void
+function bindAttributeOrProperty(el: Element, attr: string, prop: string, value: unknown, once: 1): void
 ```
 
 `:attr` on an element that may or may not have the property: asked at each write, as core's
@@ -390,7 +426,8 @@ it reads does not subscribe the render it sits in.
 ```ts
 import { bindNativeProperty } from '@pdxui/core';
 
-function bindNativeProperty(el: Element, attr: string, prop: string, value: unknown, mode?: 1 | BindGroup): void
+function bindNativeProperty(el: Element, attr: string, prop: string, value: () => unknown, group?: BindGroup): void
+function bindNativeProperty(el: Element, attr: string, prop: string, value: unknown, once: 1): void
 ```
 
 `:attr` that the element certainly has as a property (`disabled` on an <input>), bound as `attr`.
@@ -433,7 +470,8 @@ branch of an `@if`/`@else` does. A value that is not a signal is ignored. Both r
 ```ts
 import { bindStyleText } from '@pdxui/core';
 
-function bindStyleText(el: Element, value: unknown, mode?: 1 | BindGroup): void
+function bindStyleText(el: Element, value: () => unknown, group?: BindGroup): void
+function bindStyleText(el: Element, value: unknown, once: 1): void
 ```
 
 `:style="expr"` on a plain element, HTML or SVG (#1240): a string is the element's inline style,
@@ -479,7 +517,8 @@ everything, and `::value` was one-way on a component in a production build (#97)
 ```ts
 import { bindUrl } from '@pdxui/core';
 
-function bindUrl(el: Element, attr: string, prop: string | null, value: unknown, mode?: 1 | BindGroup): void
+function bindUrl(el: Element, attr: string, prop: string | null, value: () => unknown, group?: BindGroup): void
+function bindUrl(el: Element, attr: string, prop: string | null, value: unknown, once: 1): void
 ```
 
 `:href`, `:src`, `:action`, `:formaction`, `:poster`, `:xlink:href` (#1346): the value goes through
@@ -524,10 +563,11 @@ function captureRect(el: HTMLElement): DOMRect
 Animate an element from one position/size to another (FLIP technique).
 Used for: list reorder, modal open from card, page transitions.
 
-@example
+```
 const first = captureRect(sourceEl);
 // ... DOM changes (move element, change route) ...
 animateSharedElement(targetEl, first, { duration: 400 });
+```
 
 ## `checkNode`
 
@@ -687,7 +727,7 @@ Reactively creates/destroys/caches elements when the tag changes.
 ```ts
 import { each } from '@pdxui/core';
 
-function each(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: T, index: number) => Node, options?: TransitionOptions): DocumentFragment
+function each<T>(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: T, index: number) => Node, options?: TransitionOptions): DocumentFragment
 ```
 
 Keyed list rendering with string key support.
@@ -702,7 +742,7 @@ Usage:
 ```ts
 import { eachDestructured } from '@pdxui/core';
 
-function eachDestructured(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: T, index: number) => Node, options?: TransitionOptions, empty?: ListEmpty): DocumentFragment
+function eachDestructured<T>(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: T, index: number) => Node, options?: TransitionOptions, empty?: ListEmpty): DocumentFragment
 ```
 
 {@link each}, as a destructured `@for` — `@for (rows as { id, label }; track id)` — compiles to:
@@ -714,7 +754,7 @@ a large append renders in slices, as a plain `@for`'s `eachRow` does (#242, #398
 ```ts
 import { eachRow } from '@pdxui/core';
 
-function eachRow(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: () => T, index: () => number) => Node, options?: TransitionOptions, empty?: ListEmpty): DocumentFragment
+function eachRow<T>(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: () => T, index: () => number) => Node, options?: TransitionOptions, empty?: ListEmpty): DocumentFragment
 ```
 
 Keyed list whose rows see their CURRENT item — what `@for` compiles to.
@@ -730,7 +770,7 @@ inside a binding (`${() => item().name}`) — a read while the row is built is a
 ```ts
 import { eachStatic } from '@pdxui/core';
 
-function eachStatic(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: () => T, index: () => number) => Node, options?: TransitionOptions, empty?: ListEmpty): DocumentFragment
+function eachStatic<T>(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: () => T, index: () => number) => Node, options?: TransitionOptions, empty?: ListEmpty): DocumentFragment
 ```
 
 {@link eachRow} with static rows (#1233) and value rows (#1237): what `@for` compiles to when the row
@@ -744,7 +784,7 @@ bindings written once, or a row with a block inside, is built again in its place
 ```ts
 import { eachVirtual } from '@pdxui/core';
 
-function eachVirtual(items: () => T[] | PagedSource<T> | null | undefined, key: string | ((item: T, index: number) => unknown), render: ((item: T, index: number) => Node) | ((item: () => T, index: () => number) => Node), options: VirtualListOptions = {}): DocumentFragment
+function eachVirtual<T>(items: () => T[] | PagedSource<T> | null | undefined, key: string | ((item: T, index: number) => unknown), render: ((item: T, index: number) => Node) | ((item: () => T, index: () => number) => Node), options: VirtualListOptions = {}): DocumentFragment
 ```
 
 Render a keyed list virtually inside the element it is placed in. Returns the nodes to place: two
@@ -986,7 +1026,7 @@ Create a comment marker for conditional/list boundaries.
 ```ts
 import { match } from '@pdxui/core';
 
-function match(value: () => T, cases: Record<string, () => Node | DocumentFragment> & { _?: () => Node | DocumentFragment }): DocumentFragment
+function match<T extends string | number>(value: () => T, cases: Record<string, () => Node | DocumentFragment> & { _?: () => Node | DocumentFragment }): DocumentFragment
 ```
 
 Switch/case rendering. Reactively renders the matching case.
@@ -998,6 +1038,16 @@ Usage:
       inactive: () => html`<span class="red">Inactive</span>`,
       _: () => html`<span>Unknown</span>`,
   })}
+
+## `motion`
+
+```ts
+import { motion } from '@pdxui/core';
+
+const motion: Attachment<Motion | false | null | undefined>
+```
+
+Attach to any element with attach:motion. A new value or unmount interrupts playback.
 
 ## `offerPart`
 
@@ -1016,7 +1066,7 @@ hydration, or for a marker that is no value's place, nothing.
 ```ts
 import { pages } from '@pdxui/core';
 
-function pages(activePage: () => K, pageMap: Record<K, () => Node | DocumentFragment>): DocumentFragment
+function pages<K extends string>(activePage: () => K, pageMap: Record<K, () => Node | DocumentFragment>): DocumentFragment
 ```
 
 Render one page at a time, caching previous pages (keep-alive).
@@ -1025,6 +1075,16 @@ Pages are created lazily on first visit and hidden (not destroyed) when inactive
 @param activePage - Reactive function returning the current page key.
 @param pageMap - Map of page key → render function.
 @returns DocumentFragment with all cached pages (only active one is visible).
+
+## `parallax`
+
+```ts
+import { parallax } from '@pdxui/core';
+
+const parallax: Attachment<number | ParallaxOptions | false | null | undefined>
+```
+
+Attach to each decorative child. A false or null binding disables its motion.
 
 ## `partText`
 
@@ -1173,17 +1233,17 @@ Render what `fn` returns — an html`` template, typically — to a string.
 ```ts
 import { renderToStringWithReport } from '@pdxui/core/server';
 
-function renderToStringWithReport(fn: () => unknown, i18n?: ServerI18n): { html: string; skipped: SkippedComponent[]; head: ServerHead }
+function renderToStringWithReport(fn: () => unknown, i18n?: ServerI18n): { html: string; skipped: SkippedComponent[]; head: ServerHead; tags: string[] }
 ```
 
-The same, with the components that rendered as empty hosts and why.
+Render the page and report its head, distinct component tags and any empty hosts with their reasons.
 
 ## `repeat`
 
 ```ts
 import { repeat } from '@pdxui/core';
 
-function repeat(items: (() => T[]), keyFn: (item: T, index: number) => unknown, renderFn: (item: T, index: number) => Node, options?: RepeatOptions): DocumentFragment
+function repeat<T>(items: (() => T[]), keyFn: (item: T, index: number) => unknown, renderFn: (item: T, index: number) => Node, options?: RepeatOptions): DocumentFragment
 ```
 
 Renders a reactive list with keyed reconciliation.
@@ -1199,7 +1259,7 @@ Renders a reactive list with keyed reconciliation.
 ```ts
 import { repeatWithSlot } from '@pdxui/core';
 
-function repeatWithSlot(items: () => T[], keyFn: (item: T, index: number) => unknown, slotFn: SlotFunction | undefined | null, renderFn: ((item: T, index: number) => Node) | null, defaultFn: (item: T, index: number) => Node, scopeMapper?: (item: T, index: number) => Record<string, unknown>, options?: RepeatOptions): DocumentFragment
+function repeatWithSlot<T>(items: () => T[], keyFn: (item: T, index: number) => unknown, slotFn: SlotFunction | undefined | null, renderFn: ((item: T, index: number) => Node) | null, defaultFn: (item: T, index: number) => Node, scopeMapper?: (item: T, index: number) => Record<string, unknown>, options?: RepeatOptions): DocumentFragment
 ```
 
 Renders a reactive keyed list using the best available renderer.
@@ -1333,7 +1393,7 @@ Undefined when there is none, and the navigation loads on its own.
 ```ts
 import { templatePipe } from '@pdxui/core';
 
-function pipe(value: T, ...transforms: ((v: any) => any)[]): unknown
+function pipe<T>(value: T, ...transforms: ((v: any) => any)[]): unknown
 ```
 
 Value transformation chain. Applies transforms left-to-right.
@@ -1357,7 +1417,7 @@ Create a text node. SSR returns null-safe stub.
 ```ts
 import { trackUrgentLoad } from '@pdxui/core';
 
-function trackUrgentLoad(load: Promise<T>): Promise<T>
+function trackUrgentLoad<T>(load: Promise<T>): Promise<T>
 ```
 
 A load the visitor is waiting for: while it is in flight, no queued prefetch starts. It is never
@@ -1400,7 +1460,7 @@ Usage:
 ```ts
 import { tweenMulti } from '@pdxui/core';
 
-function tweenMulti(targets: Record<K, () => number>, config?: TweenConfig): TweenMultiSignal<K>
+function tweenMulti<K extends string>(targets: Record<K, () => number>, config?: TweenConfig): TweenMultiSignal<K>
 ```
 
 Animate multiple numeric values simultaneously.

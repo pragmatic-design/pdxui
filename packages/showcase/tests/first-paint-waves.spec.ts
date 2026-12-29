@@ -348,7 +348,7 @@ test('a cold first screen fetches its JavaScript in two waves, not three', async
         .toBeLessThanOrEqual(2);
 });
 
-test('the landing route\'s stylesheets do not wait for the entry', async ({ page }) => {
+test('the landing route\'s stylesheets follow critical CSS and start before the delayed entry arrives', async ({ page }) => {
     // Vite's dynamic-import helper waits for a chunk's CSS before the import resolves, so the first
     // page cannot mount until its stylesheets are in. Found only once the entry has run, they start a
     // round trip after it — and on slow 4G the first page was ready only when they arrived

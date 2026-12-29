@@ -1,0 +1,164 @@
+pdx-color-gradient {
+    display: block;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    font-size: var(--pdx-text-sm);
+    color: var(--pdx-color-text);
+    line-height: 1.5;
+}
+pdx-color-gradient :is([data-part=editor], [data-part=preview], [data-part=rail], [data-part=track],
+    [data-part=handle], [data-part=tools], [data-part=commands], [data-part=settings], [data-part=field], [data-part=field] > span,
+    [data-part=opacity], [data-part=angle], [role=alert]) {
+    border: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+}
+pdx-color-gradient [data-part=editor] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--pdx-space-sm);
+    overflow-wrap: anywhere;
+}
+pdx-color-gradient :is([data-part=preview], [data-part=track]) {
+    background: var(--pdx-gradient, none), repeating-conic-gradient(color-mix(in oklab, var(--pdx-color-text) 20%, transparent) 0 25%, transparent 0 50%) 0 0 / 16px 16px;
+    border-radius: var(--pdx-radius-lg);
+    box-shadow: inset 0 0 0 1px var(--pdx-color-border);
+}
+pdx-color-gradient [data-part=preview] { block-size: 7rem; }
+pdx-color-gradient [data-part=rail] {
+    position: relative;
+    margin: 0 1rem;
+    height: 3rem;
+}
+pdx-color-gradient [data-part=rail] > [data-part=track] {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+    border: 0;
+    padding: 0;
+}
+pdx-color-gradient [data-part=handle] {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 3rem;
+    border-radius: var(--pdx-radius-lg);
+    touch-action: none;
+    cursor: grab;
+}
+pdx-color-gradient [data-part=handle]::before {
+    content: "";
+    width: 1rem;
+    height: 1.875rem;
+    background: var(--pdx-stop, var(--pdx-color-surface));
+    border-radius: var(--pdx-radius-lg);
+    border: 2px solid var(--pdx-color-surface);
+    box-shadow: 0 0 0 1px var(--pdx-color-text), var(--pdx-shadow-md);
+}
+pdx-color-gradient [data-part=handle][data-active] { z-index: 1; }
+pdx-color-gradient [data-part=handle][data-active]::before {
+    height: 2.875rem;
+    box-shadow: 0 0 0 2px var(--pdx-color-text), 0 0 0 4px var(--pdx-color-surface), var(--pdx-shadow-md);
+}
+pdx-color-gradient [data-part=handle]:active { cursor: grabbing; }
+pdx-color-gradient [data-part=palette] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--pdx-space-xs);
+    border: 0;
+}
+pdx-color-gradient [data-part=palette] > button {
+    display: grid;
+    place-items: center;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    width: 2.5rem;
+    height: 2.5rem;
+    box-sizing: border-box;
+    background: transparent;
+    color: var(--pdx-color-text);
+    cursor: pointer;
+    padding: 0;
+}
+pdx-color-gradient [data-part=palette] > button[aria-pressed=true] { border-color: currentColor; }
+pdx-color-gradient [data-part=palette] > button::before {
+    content: "";
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--pdx-stop, var(--pdx-color-surface));
+    box-shadow: inset 0 0 0 1px var(--pdx-color-border);
+}
+pdx-color-gradient [data-part=commands] {
+    display: flex;
+    min-inline-size: 0;
+    flex-wrap: wrap;
+    gap: var(--pdx-space-xs);
+}
+pdx-color-gradient [data-part=tools] {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--pdx-space-xs);
+    flex-wrap: wrap;
+    align-items: center;
+    margin-block-start: var(--pdx-space-xs);
+}
+pdx-color-gradient :is([data-part=commands], [role=alert]) > button,
+pdx-color-gradient [data-part=position] {
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-lg);
+    background-color: var(--pdx-color-surface);
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    padding: var(--pdx-space-xs) var(--pdx-space-sm);
+    min-block-size: 2.5rem;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+}
+pdx-color-gradient [data-part=commands] > button:enabled,
+pdx-color-gradient [data-part=reset] { cursor: pointer; }
+pdx-color-gradient [data-part=commands] > button:enabled:hover {
+    color: var(--pdx-color-primary-ink);
+    background-color: var(--pdx-color-primary-soft);
+    border-color: currentColor;
+}
+pdx-color-gradient [data-part=commands] > button:disabled { opacity: 0.55; }
+pdx-color-gradient [data-part=settings] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr));
+    gap: var(--pdx-space-sm);
+    align-items: end;
+    font-variant-numeric: tabular-nums;
+}
+pdx-color-gradient [data-part=field] {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--pdx-space-xs);
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+}
+pdx-color-gradient [data-part=field] > input {
+    width: 100%;
+    min-width: 0;
+    min-height: calc(var(--pdx-control-min-height, var(--pdx-input-min-height)) * var(--pdx-density-factor, 1));
+    margin: 0;
+    accent-color: var(--pdx-color-primary);
+}
+pdx-color-gradient :is([data-part=commands] > button, [data-part=field] > input, [data-part=reset], [data-part=track], [data-part=swatch]):focus-visible {
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: 2px;
+}
+pdx-color-gradient [data-part=handle]:focus-visible {
+    z-index: 2;
+    /* The user's gradient can be any color, even the focus color itself. */
+    outline: 4px solid white;
+    outline-offset: 4px;
+    box-shadow: 0 0 0 4px black;
+}

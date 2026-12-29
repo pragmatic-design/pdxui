@@ -6,6 +6,9 @@
       Theme-reactive weight, optical size compensation, RTL mirroring, accessibility built-in.
     </p>
 
+    <!-- ═══ Multiple Icon Sets ═══ -->
+    <app-demo-comp-icon-icon-sets class="demo-section"></app-demo-comp-icon-icon-sets>
+
     <!-- ═══ Built-in Set ═══ -->
     <app-demo-comp-icon-built-in class="demo-section"></app-demo-comp-icon-built-in>
 
@@ -23,9 +26,6 @@
 
     <!-- ═══ Inline SVG & URL ═══ -->
     <app-demo-comp-icon-inline-svg class="demo-section"></app-demo-comp-icon-inline-svg>
-
-    <!-- ═══ Multiple Icon Sets ═══ -->
-    <app-demo-comp-icon-icon-sets class="demo-section"></app-demo-comp-icon-icon-sets>
 
     <!-- ═══ Right-to-left ═══ -->
     <app-demo-comp-icon-rtl class="demo-section"></app-demo-comp-icon-rtl>

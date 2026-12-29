@@ -1,63 +1,42 @@
 <template>
   <section>
-    <h2 class="pdx-txt-heading">Async Action — Form Submit Error</h2>
+    <h2 class="pdx-txt-heading">Recover from a rejected submission</h2>
     <p class="pdx-txt-small pdx-ink-muted">
-      Simulates a form submission that fails server-side validation.
-      The global error interceptor (<code>onGlobalError</code>) catches event handler errors.
+      Try the invalid address, then correct it and submit again. This local action
+      handles a validation error beside the field so the form stays editable.
+      A render boundary handles failures while displaying the page.
     </p>
-    <div class="demo-box">
-      @if (formState === 'idle') {
-        <div class="demo-widget">
-          <div class="pdx-txt-small"><strong>Email:</strong> not-an-email</div>
-          <button class="pdx-outline" size="sm" @click="submitForm">Submit Form</button>
-        </div>
+    <form class="demo-box pdx-form" novalidate @submit="submitContact">
+      <pdx-form-field label="Contact email">
+        <pdx-input type="email" name="contact" ::value="address" :disabled="save.pending()" />
+      </pdx-form-field>
+      <button class="pdx-primary" type="submit" :disabled="save.pending()">Submit form</button>
+      @if (save.error()) {
+        <p class="pdx-txt-small" role="alert" style="color: var(--pdx-color-danger-ink)">{{ save.error()?.message }}</p>
+      } @else if (save.data()) {
+        <p class="pdx-txt-small" role="status">Saved {{ save.data() }}</p>
       }
-      @if (formState === 'submitting') {
-        <div class="demo-widget state-loading">
-          <div class="demo-spinner"></div>
-          <span class="pdx-txt-small pdx-ink-muted">Submitting...</span>
-        </div>
-      }
-      @if (formState === 'error') {
-        <div class="demo-error demo-error-warning" role="alert">
-          <div class="demo-error-icon">&#9888;</div>
-          <div class="demo-error-msg">Form submission failed</div>
-          <div class="demo-error-detail">{{ formError }}</div>
-          <button class="pdx-outline retry-btn" size="sm" @click="resetForm">Fix and Retry</button>
-        </div>
-      }
-      @if (formState === 'success') {
-        <div class="demo-widget success-widget">
-          <div class="pdx-txt-small" style="color: var(--pdx-color-success-ink); font-weight: 600">&#10003; Form submitted</div>
-          <button class="pdx-outline" size="sm" style="margin-top: var(--pdx-space-xs)" @click="resetForm">Reset</button>
-        </div>
-      }
-    </div>
+    </form>
   </section>
 </template>
 
 <script>
-// ─── Form Submit Simulation ─────────────────────────────
+import { email } from '@pdxui/core';
 
-let formState = $signal('idle');
-let formError = $signal('');
-let formAttempts = $signal(0);
-
-function submitForm() {
-  formState = 'submitting';
-  formAttempts = formAttempts + 1;
-  setTimeout(() => {
-    if (formAttempts < 2) {
-      formError = 'ValidationError: "not-an-email" is not a valid email address';
-      formState = 'error';
-    } else {
-      formState = 'success';
-    }
-  }, 800);
+let address = $signal('not-an-email');
+const invalid = email();
+@action save(value: string) with { concurrency: 'drop' } {
+  if (!value || invalid(value)) throw new Error('Enter a valid email address.');
+  return value;
 }
 
-function resetForm() {
-  formState = 'idle';
-  formError = '';
+async function submitContact(event: SubmitEvent) {
+  event.preventDefault();
+  try {
+    await save.execute(address.trim());
+  } catch (error) {
+    // The action exposes a validation failure through error() for the alert.
+    if (!save.error() && !(error instanceof DOMException && error.name === 'AbortError')) throw error;
+  }
 }
 </script>

@@ -38,6 +38,7 @@ import { checkRouteFnReads } from './validate-route-fn-reads';
 import { parseTs, parseTsExpression } from './parse-ts';
 import { collectBlockBindings, isLiteralKey, scopeBindings } from './signal-rewrite-ast';
 import { checkUnknownEntities } from './validate-entities';
+import { checkActionArguments } from './validate-action-arguments';
 
 /**
  * Map a character offset inside a node's text to an absolute source {line, column}, given the
@@ -635,6 +636,7 @@ export function validate(
     // ─── Check 10e: invoker commands reach a target that answers them (#140) ──
 
     warnings.push(...checkCommands(ast, options?.methodsOf));
+    if (analysis.actions?.length) checkActionArguments(ast, analysis, warnings, offsetToLineColumn);
     warnings.push(...checkTwoWay(ast, options?.modelsOf));
     warnings.push(...checkRequiredProps(ast, options?.requiredPropsOf));
     warnings.push(...checkRequiredSlots(ast, options?.requiredSlotsOf));

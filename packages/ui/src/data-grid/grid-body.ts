@@ -1,7 +1,8 @@
 // Grid body — row rendering, cell value formatting, selection checkboxes.
 
+import { createLazy } from '../shared/lazy-tags';
 import type { GridContext, AnyColumn } from './grid-context';
-import { applyColAlign, applyColSize } from './grid-context';
+import { gridBox, trackCell } from './grid-context';
 import { selectionCell } from './grid-selection';
 import { getFieldValue, DEV, formField } from '@pdxui/core';
 import { renderExpandCell, renderDetailRow } from './grid-detail';
@@ -72,8 +73,7 @@ export function renderRow(
     virtual = false,
 ): HTMLElement {
     const row = rows[i];
-    const rowEl = document.createElement('div');
-    rowEl.className = 'pdx-dg-row';
+    const rowEl = gridBox('row');
     rowEl.dataset.part = 'row';
     // The consumer's own mark on the row. Before the selection and the drag
     // classes, so a `pdx-dg-row-selected` still wins where they overlap.
@@ -95,7 +95,7 @@ export function renderRow(
     }
 
     // A tree row's level, place and open state (#1670).
-    const treeRow = virtual ? undefined : gc.tree?.info.get(rowId);
+    const treeRow = gc.tree?.info.get(rowId);
     if (treeRow) applyTreeRowAria(rowEl, treeRow);
 
     // Selection highlight, and the state a screen reader reads
@@ -114,16 +114,9 @@ export function renderRow(
     if (gc.getSelectionMode() !== 'none') rowEl.appendChild(selectionCell(gc, rowId, i));
 
     for (const col of visibleCols) {
-        const td = document.createElement('div');
-        td.className = 'pdx-dg-td';
+        const td = trackCell(col);
         td.dataset.part = 'cell';
         if (col.def.command) td.classList.add('pdx-dg-td-command');
-        applyColAlign(td, col);
-        applyColSize(td, col);
-        td.setAttribute('role', 'gridcell');
-        td.setAttribute('data-field', col.field);
-        // What a card draws before the value, where no header is in view (#1614).
-        td.setAttribute('data-label', col.header);
 
         let value: unknown;
         if (col.def.compute) {
@@ -152,14 +145,13 @@ export function renderRow(
             td.classList.add('pdx-dg-cell-editing');
         } else if (isRowEditing && col.def.command) {
             // Command column during row edit — show Save/Cancel
-            const actions = document.createElement('div');
-            actions.className = 'pdx-dg-edit-actions';
-            const saveBtn = document.createElement('pdx-button');
+            const actions = gridBox('edit-actions');
+            const saveBtn = createLazy('pdx-button');
             saveBtn.setAttribute('size', 'xs');
             saveBtn.setAttribute('variant', 'primary');
             saveBtn.textContent = t('edit.save');
             onActivate(saveBtn, () => commitRowEdit(gc));
-            const cancelBtn = document.createElement('pdx-button');
+            const cancelBtn = createLazy('pdx-button');
             cancelBtn.setAttribute('size', 'xs');
             cancelBtn.setAttribute('variant', 'ghost');
             cancelBtn.textContent = t('edit.cancel');

@@ -10,6 +10,18 @@ It carries `aria-expanded`, `aria-controls` (the listbox) and, while the list is
 `aria-activedescendant` naming the highlighted option. The open list is `role="listbox"` with
 `role="option"` rows. A test finds a select by its name: `getByRole('combobox', { name: 'Country' })`.
 
+**Off-page selection.** Use `createLookupSource({ key, search, byId })` from
+`@pdxui/core` when an edit form stores an ID outside the results page. Pass
+each AbortSignal to the transport. Give each field its own lookup. Bind
+`<pdx-select searchable label="Customer" :lookup="customers" ::value="customerId" label-field="name" value-field="id" />`.
+Match value-field to the provider key. The select resolves the saved ID,
+requests suggestions only while open and preserves server ranking even
+for an ID or alias. No other search or selection handlers are needed.
+Use selected() to read the record. Check missing() separately from error()
+before saving. Multiple selection uses source or options. See Data and
+the Select order example for the complete provider.
+Use createOptionsSource for a small complete list.
+
 **Name it.** The `label` prop names it; so does the label of an enclosing `pdx-form-field`, a
 `pdx-label` right before it, or a `<label for>` the select's id. Without one, a searchable select is
 an unnamed combobox and a plain one is named by its current value.
@@ -39,6 +51,7 @@ paged table → `pdx-relation-picker`.
 |---|---|---|---|---|
 | `options` | — | T[] | `[]` | The selectable options. |
 | `source` | — | import('@pdxui/core').DataSource<T> \| null | `null` | DataSource instance — dedicated prop for data-driven select. Takes priority over options. |
+| `lookup` | — | import('@pdxui/core').LookupSource<T, string \| number> \| null | `null` | Single-record directory. Set value-field to the provider key and bind value to the saved ID. |
 | `labelField` | `labelfield` | string | `'label'` | Object field used as the option label. |
 | `valueField` | `valuefield` | string | `'value'` | Object field used as the option value. |
 | `placeholder` | `placeholder` | string | `''` | Placeholder text shown while empty. |
@@ -87,7 +100,7 @@ paged table → `pdx-relation-picker`.
 
 **Parts:** `[data-part="root"]` — The trigger: the frame, its border, background and the states' colours.; `[data-part="search"]` — The search field, while `searchable`: in the trigger, or atop the list with `search-position="dropdown"`.; `[data-part="tag"]` — A chosen option in the trigger, while `multiple`.; `[data-part="clear"]` — The clear button, while `clearable`, something is chosen and neither `disabled` nor `readonly`.; `[data-part="spinner"]` — The loading spinner, a `role="status"`, while loading.; `[data-part="popup"]` — The floating panel that holds the list.; `[data-part="list"]` — The `role="listbox"`.; `[data-part="option"]` — An option of the list.
 
-**Tokens:** `--pdx-input-border-color` — The trigger is the text input's frame, `.pdx-input-wrap`, and reads pdx-input's tokens (#761): its border at rest (the outlined input style).; `--pdx-input-border-color-focus` — The frame's border while focused (the outlined input style).; `--pdx-input-border-color-invalid` — The frame's border in the invalid state.; `--pdx-input-border-color-success` — The frame's border in the success state.; `--pdx-input-border-color-warning` — The frame's border in the warning state.; `--pdx-input-border-width` — The frame's bottom border, in the filled input style.; `--pdx-input-min-height` — The frame's height, at the md size.; `--pdx-select-caret-size`; `--pdx-select-caret-stroke`. Set one at `:root`, on a subtree, or on the element itself.
+**Tokens:** `--pdx-select-option-height` — Minimum option height, fixed for virtual lists. Touch targets keep their theme minimum.; `--pdx-input-border-color` — The trigger is the text input's frame, `.pdx-input-wrap`, and reads pdx-input's tokens (#761): its border at rest (the outlined input style).; `--pdx-input-border-color-focus` — The frame's border while focused (the outlined input style).; `--pdx-input-border-color-invalid` — The frame's border in the invalid state.; `--pdx-input-border-color-success` — The frame's border in the success state.; `--pdx-input-border-color-warning` — The frame's border in the warning state.; `--pdx-input-border-width` — The frame's bottom border, in the filled input style.; `--pdx-input-min-height` — The frame's height, at the md size.; `--pdx-select-caret-size`; `--pdx-select-caret-stroke`. Set one at `:root`, on a subtree, or on the element itself.
 
 **Form:** form-associated — inside a `<form>` it submits its value under its `name`, `form.reset()` restores the value it mounted with, and `required` / `error` set its validity.
 
@@ -300,6 +313,58 @@ const dsUsers = [
 ];
 
 const userDS = createDataSource({ data: dsUsers, idField: 'id' });
+```
+
+**Find the customer for an order** — Order 184 already belongs to Studio Alba, outside the first page of eight results. Search for Faro or enter 5042 and compare payment terms. Then remove that customer and pick a replacement. The two requests use a simulated directory of 10,000 accounts.
+
+```html
+<div class="order">
+  <pdx-form-field label="Order customer" hint="Search by customer name or ID">
+    <pdx-select searchable label="Order customer" :lookup="lookup" ::value="customerId"
+      label-field="name" value-field="id" placeholder="Find a customer" />
+  </pdx-form-field>
+  <output>
+    Order 184 · @if (customer) { {{ customer.name }} (#{{ customer.id }}) · {{ customer.terms }} }
+    @else { Choose a customer before submitting }
+  </output>
+  @if (lookup.missing()) {
+    <p role="alert">Account {{ customerId }} is no longer available. Choose another customer.</p>
+  }
+  @if (lookup.error()) {
+    <p role="alert">The directory could not be reached.</p>
+    <pdx-button variant="outline" @click="refresh()">Retry</pdx-button>
+  }
+  <div class="demo-row">
+    <pdx-button size="sm" variant="outline" :disabled="!customer" @click="removeCustomer()">Remove customer from directory</pdx-button>
+    <pdx-button size="sm" variant="ghost" @click="reset()">Reset directory</pdx-button>
+  </div>
+</div>
+```
+
+```js
+import { createLookupSource } from '@pdxui/core';
+import { customerDirectory } from './directory.pdx';
+
+const directory = customerDirectory();
+type Customer = { id: number; name: string; terms: string };
+const lookup = createLookupSource<Customer, number>(directory);
+let customerId = $signal(9999);
+const customer = $derived(lookup.selected());
+
+function refresh() {
+  void lookup.resolve(customerId);
+}
+
+function removeCustomer() {
+  directory.remove(customerId);
+  refresh();
+}
+
+function reset() {
+  directory.reset();
+  if (customerId === 9999) refresh();
+  else customerId = 9999;
+}
 ```
 
 **Cascading Selects** — Second select filters options based on the first select's value. Uses `$derived` to recompute the filtered array reactively.

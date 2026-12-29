@@ -60,7 +60,7 @@
 </template>
 
 <script>
-import { onMount } from '@pdxui/core';
+import { getTheme, onMount, setScheme, setTheme } from '@pdxui/core';
 import { followLink } from './lib/follow-link';
 import { readPreference, writePreference } from '../../../brand/preference';
 import { currentPath } from '@pdxui/router';
@@ -91,26 +91,26 @@ const themeItems = [
 const _browser = typeof window !== 'undefined';
 const _pref = _browser ? readPreference() : {};
 const _knownTheme = (t) => themeItems.some((i) => i.key === t) ? t : null;
-let theme = $signal(_browser ? (_knownTheme(_pref.theme) || localStorage.getItem('pdx-theme') || document.documentElement.getAttribute('pdx-theme') || 'pragmatic-gold') : 'pragmatic-gold');
+let theme = $signal(_browser ? (_knownTheme(_pref.theme) || _knownTheme(getTheme()) || 'pragmatic-gold') : 'pragmatic-gold');
 let scheme = $signal<'light' | 'dark'>(_browser && (_pref.scheme || document.documentElement.getAttribute('pdx-scheme')) === 'light' ? 'light' : 'dark');
 // Applied at once: the scheme depends on nothing below, and waiting for mount would paint the
 // page in the static one first.
-if (_browser) document.documentElement.setAttribute('pdx-scheme', scheme);
+if (_browser) setScheme(scheme, { persist: false });
 
 onMount(() => {
-  document.documentElement.setAttribute('pdx-theme', theme);
+  setTheme(theme, { persist: false });
 });
 
 function onTheme(e) {
   const t = e.target.value;
   theme = t;
-  document.documentElement.setAttribute('pdx-theme', t);
+  setTheme(t, { persist: false });
   writePreference({ theme: t });
 }
 
 function toggleScheme() {
   scheme = scheme === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('pdx-scheme', scheme);
+  setScheme(scheme, { persist: false });
   writePreference({ scheme });
 }
 

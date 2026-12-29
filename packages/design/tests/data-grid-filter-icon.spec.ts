@@ -1,10 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
-// The data-grid's header funnel takes room only while a filter is on (#1607).
-//
-// Shown for a moment — on hover, on focus inside the header — it lies over the cell, so nothing in
-// the header moves when it appears and a 100px column never truncates its header ("Code" → "C…").
-// While the column is filtered it stays shown, and then it takes its room like the caret does.
+// A filterable header reserves the same space for the funnel at rest, on hover
+// and after Apply, and leaves a short label its room in a 100px column.
 //
 // Two of those states cannot be driven from a manifest scenario: a `hover` state rule hovers the
 // element it measures, and an invisible funnel is a poor target; `.active` is set by the filter
@@ -26,10 +23,7 @@ async function mount(page: Page, iconClass = 'pdx-dg-filter-icon'): Promise<void
                 <div class="pdx-dg-th pdx-dg-th-sortable" role="columnheader" data-field="code" style="width: 100px">
                     <button class="pdx-dg-sort-btn" type="button">
                         <span class="pdx-dg-th-label">Code</span>
-                        <span class="pdx-dg-sort">
-                            <span class="pdx-dg-sort-caret pdx-dg-sort-caret-up"></span>
-                            <span class="pdx-dg-sort-caret pdx-dg-sort-caret-down"></span>
-                        </span>
+                        <span class="pdx-dg-sort" aria-hidden="true"></span>
                     </button>
                     <button class="${cls}" type="button" aria-label="Filter Code">
                         <svg width="14" height="14" viewBox="0 0 24 24"></svg>
@@ -46,17 +40,23 @@ const sortWidth = (page: Page) =>
 const opacity = (page: Page) =>
     page.locator(FUNNEL).evaluate((el) => parseFloat(getComputedStyle(el).opacity));
 
-test('at rest the funnel is invisible and out of the header\'s flow', async ({ page }) => {
+test('at rest the funnel is invisible but reserves a slot beside the label', async ({ page }) => {
     await mount(page);
     await expect(page.locator(FUNNEL)).toHaveCSS('opacity', '0');
-    await expect(page.locator(FUNNEL)).toHaveCSS('position', 'absolute');
+    const label = await page.locator('#dg-host .pdx-dg-th-label').boundingBox();
+    const funnel = await page.locator(FUNNEL).boundingBox();
+    expect(label!.x + label!.width).toBeLessThanOrEqual(funnel!.x);
 });
 
-test('the label keeps the whole cell: nothing is truncated', async ({ page }) => {
+// The room, not the text: how wide Code is depends on the font the machine resolves (36px in
+// Segoe UI, 38px in Inter at the header's size), and a label that does not fit is the component's
+// to handle, which widens the column to its header (data-grid-narrow-column measures that on the
+// real grid, in every theme). What the CSS owns is what the controls take: the padding, the caret
+// and the funnel's slot leave the label 36 of 100px.
+test('a 100px column leaves the label 36px beside its controls', async ({ page }) => {
     await mount(page);
-    const cut = await page.locator('#dg-host .pdx-dg-th-label')
-        .evaluate((el) => el.scrollWidth - el.clientWidth);
-    expect(cut, 'the header label is cut in a 100px column').toBeLessThanOrEqual(0.5);
+    const room = await page.locator('#dg-host .pdx-dg-th-label').evaluate((el) => el.clientWidth);
+    expect(room, 'the room the header leaves its label in a 100px column').toBeGreaterThanOrEqual(36);
 });
 
 test('hovering the header shows the funnel and takes no room from the sort button', async ({ page }) => {
@@ -68,13 +68,13 @@ test('hovering the header shows the funnel and takes no room from the sort butto
     expect(await sortWidth(page), 'the sort button shrank under the pointer').toBeCloseTo(before, 1);
 });
 
-test('a filtered column shows its funnel with nothing hovered, and gives it its room', async ({ page }) => {
+test('filtering shows the funnel at rest without changing the reserved space', async ({ page }) => {
     await mount(page);
     const unfiltered = await sortWidth(page);
     await mount(page, 'pdx-dg-filter-icon active');
     await expect(page.locator(FUNNEL)).toHaveCSS('opacity', '1');
-    // In the flow, positioned only to anchor its 24px tap square (adaptive.css, #1919).
-    await expect(page.locator(FUNNEL)).toHaveCSS('position', 'relative');
-    expect(unfiltered - await sortWidth(page), 'the funnel of a filtered column takes its 18px and the gap')
-        .toBeGreaterThanOrEqual(18);
+    const label = await page.locator('#dg-host .pdx-dg-th-label').boundingBox();
+    const funnel = await page.locator(FUNNEL).boundingBox();
+    expect(label!.x + label!.width).toBeLessThanOrEqual(funnel!.x);
+    expect(await sortWidth(page), 'applying the filter keeps the sort and label still').toBeCloseTo(unfiltered, 1);
 });

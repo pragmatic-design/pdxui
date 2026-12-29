@@ -10,6 +10,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { test, expect } from './fixture';
+import { staticRouteFiles } from './initial-links';
 import { dynamicAsset } from './dynamic-asset';
 import { SSG_REPORT, SSG_URL } from './ssg-site';
 import { sessionFile } from './session';
@@ -29,6 +30,16 @@ test.describe('the generated showcase', () => {
         expect(pages.flatMap((p) => p.skipped.map((s) => `${p.path}: <${s.tag}> ${s.reason}`))).toEqual([]);
         // The one route left out is the one no role may open: its guard is the build session's too.
         expect(skippedRoutes.map((r) => r.path)).toEqual(['/tickets/1/billing']);
+    });
+
+    test('the generated ticket page names every static script and stylesheet in its head', async ({ request }) => {
+        const html = await (await request.get(`${SSG_URL}/tickets`)).text();
+        const head = html.slice(0, html.indexOf('</head>'));
+        const manifest = JSON.parse(readFileSync(new URL('../dist-ssg/.vite/manifest.json', import.meta.url), 'utf8'));
+        const assets = staticRouteFiles(manifest, 'src/pages/tickets.pdx');
+        expect(assets.length).toBeGreaterThan(1);
+        const announced = new Set([...head.matchAll(/(?:src|href|data-pdx-route-css)="\/?(assets\/[^"]+)"/g)].map(m => m[1]));
+        expect(assets.filter(file => !announced.has(file))).toEqual([]);
     });
 
     test('1. a route\'s file holds its page before any script runs', async ({ request }) => {

@@ -35,6 +35,7 @@ describe('pdx-navbar mobile menu', () => {
         const t = toggle(el);
         const menu = document.getElementById(t.getAttribute('aria-controls') ?? '');
         expect(menu?.classList.contains('pdx-navbar-drawer')).toBe(true);
+        expect(menu?.parentElement, 'the empty actions slot must not capture the drawer').toBe(el);
         t.click();
         await tick(20);
         expect(t.getAttribute('aria-expanded')).toBe('true');

@@ -1,0 +1,138 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Search and return to results</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Search for lamp, select a product and go Back. The address holds the submitted search. The list and the detail panel read the same cache entry for five minutes. Back changes the search, not your basket.</p>
+    <div class="catalogue">
+      <div class="tools">
+        <pdx-form-field label="Product name">
+          <pdx-input :ref="field" :value="term" placeholder="Try lamp or desk" @keydown.enter="search()" />
+        </pdx-form-field>
+        <pdx-button size="sm" @click="search()">Search catalogue</pdx-button>
+        <pdx-button size="sm" variant="outline" @click="all()">Show all</pdx-button>
+      </div>
+      <div class="tools">
+        <pdx-switch label="Hold new requests" ::checked="hold" />
+        <span class="pdx-txt-small pdx-ink-muted">Local data · 2 readers · <span data-count>Requests {{ reads() }} · Cancelled {{ aborted() }}</span></span>
+      </div>
+      <div role="status" data-status>
+        @if (list.pending()) {
+          Loading {{ term || 'all products' }}…
+        } @else if (list.error()) {
+          {{ list.error()?.message }}
+        } @else {
+          Results for {{ term || 'all products' }}
+        }
+      </div>
+      @if (list.pending() && held) {
+        <div class="tools">
+          <pdx-button size="sm" @click="respond(true)">Return results</pdx-button>
+          <pdx-button size="sm" variant="outline" @click="respond(false)">Fail request</pdx-button>
+        </div>
+      }
+      @if (list.error() && !list.pending()) {
+        <pdx-button size="sm" @click="retry()">Retry search</pdx-button>
+      }
+      @if (list.data()) {
+        @if (list.stale()) {
+          <span class="pdx-txt-small" data-previous>Still showing {{ list.data()?.term || 'all products' }}</span>
+        }
+        <div class="pair">
+          <div class="items" data-products>
+            @for (product as item; track item.id) {
+              <button type="button" class="pdx-ghost" :aria-pressed="selected?.id === item.id ? 'true' : 'false'" @click="choose(item.id)">{{ item.name }}</button>
+            } @empty {
+              <span>No products found</span>
+            }
+          </div>
+          <div class="details" data-details>
+            @if (selected) {
+              <strong>{{ selected.name }}</strong>
+              <span>{{ selected.description }}</span>
+              <strong>€{{ selected.price }}</strong>
+            } @else {
+              <span>Choose another search</span>
+            }
+          </div>
+        </div>
+      }
+      <p class="pdx-txt-small pdx-ink-muted">Hold a new search to keep the previous results visible. Submit a different term to cancel, or fail the request and retry. Cached searches need no reply.</p>
+    </div>
+  </section>
+</template>
+
+<script>
+import { createCache, onDestroy, onMount, signal, store, untracked, useQuery } from '@pdxui/core';
+import { currentQuery, setQueryParam } from '@pdxui/router/query';
+
+const items = [
+  { id: 1, name: 'Luna lamp', price: 45, description: 'Warm light for reading' },
+  { id: 2, name: 'Arc lamp', price: 89, description: 'Adjustable brass arm' },
+  { id: 3, name: 'Oak desk', price: 290, description: 'Solid oak · 120 cm' },
+  { id: 4, name: 'Linen chair', price: 115, description: 'Natural linen and beech' },
+];
+const cache = createCache({ gcInterval: 0, maxEntries: 20 });
+const view = store({ id: 0 });
+let ready = $signal(false);
+let hold = $signal(false);
+let held = $signal<{ signal: AbortSignal; reply: (ok: boolean) => void } | null>(null);
+let field = $signal<{ value: string } | null>(null);
+const term = $derived((currentQuery().find || '').trim().toLowerCase());
+
+function search() { setQueryParam('find', field?.value.trim().toLowerCase() || null, 'push'); }
+function all() { if (field) field.value = ''; search(); }
+function choose(id) { view.id = id; }
+
+const reads = signal(0);
+const aborted = signal(0);
+
+// A local transport with an optional delay controlled by the reader.
+async function load({ signal }) {
+  const filter = term;
+  reads.set(n => n + 1);
+  if (untracked(() => hold)) {
+    await new Promise<void>((resolve, reject) => {
+      function stop() {
+        aborted.set(n => n + 1);
+        // The last reader of the previous search may leave after the next one starts.
+        if (untracked(() => held)?.signal === signal) held = null;
+        reject(signal.reason);
+      }
+      signal.addEventListener('abort', stop, { once: true });
+      function reply(ok) {
+        signal.removeEventListener('abort', stop);
+        held = null;
+        if (ok) resolve();
+        else reject(new Error('Catalogue unavailable'));
+      }
+      held = { signal, reply };
+    });
+  }
+  signal.throwIfAborted();
+  return { term: filter, rows: items.filter(item => item.name.toLowerCase().includes(filter)) };
+}
+
+function respond(ok) { held?.reply(ok); }
+const options = {
+  key: () => 'products:' + term, cache, enabled: () => ready,
+  staleTime: 300000, retry: 0, refetchOnFocus: false, refetchOnReconnect: false,
+};
+const list = useQuery(load, options);
+const detail = useQuery(load, options);
+const product = $derived(list.data()?.rows ?? []);
+const selected = $derived(detail.data()?.rows.find(row => row.id === view.id) ?? detail.data()?.rows[0]);
+function retry() { hold = false; void list.refetch(); }
+onMount(() => { ready = true; });
+onDestroy(() => { list.dispose(); detail.dispose(); cache.dispose(); });
+</script>
+
+<style scoped>
+  .catalogue, .items, .details, .pair { display: grid; min-inline-size: 0; gap: var(--pdx-space-sm); }
+  .catalogue { max-inline-size: 44rem; container-type: inline-size; overflow-wrap: anywhere; }
+  .tools { display: flex; flex-wrap: wrap; align-items: end; gap: var(--pdx-space-sm); }
+  .tools pdx-form-field { flex: 1 1 14rem; min-inline-size: 0; margin: 0; }
+  .items, .details { align-content: start; }
+  .items button { text-align: start; }
+  .items [aria-pressed="true"] { color: var(--pdx-color-primary-ink); background: var(--pdx-color-primary-soft); }
+  .details { padding: var(--pdx-space-md); background: var(--pdx-color-inset); border-radius: var(--pdx-radius-lg); }
+  @container (min-width: 29rem) { .pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+</style>
