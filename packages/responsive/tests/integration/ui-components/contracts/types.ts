@@ -295,6 +295,8 @@ export interface StateRule {
      * What a theme selects is the state, so the contract reads it as well as what it draws.
      */
     customState?: { host: string; name: string };
+    /** Require actual keyboard focus, including a painted focus indicator. */
+    keyboardFocus?: boolean;
     /** Properties that CHANGE in this state (relative to default) */
     changes: Partial<{
         opacity: NumericRule;

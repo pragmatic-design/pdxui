@@ -212,7 +212,9 @@ async function expectTabReachesAll(page: any, container: string): Promise<void> 
         if (!root) throw new Error(`tabReachesAll: ${sel} matches nothing`);
         // Match: what the tab order takes without a tabindex, or with a tabindex that is not negative.
         const interactive = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex^="-"])';
-        const rendered = (el: Element) => (el as HTMLElement).getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+        // The content of a closed <details> keeps its boxes and is skipped by the browser
+        // (`content-visibility: hidden`): Tab does not go there, and `checkVisibility` says so.
+        const rendered = (el: Element) => (el as HTMLElement).getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden' && el.checkVisibility();
         /** The custom element nearest above `el` inside the container: a custom element's tag has a dash. */
         const owner = (el: Element) => {
             for (let p = el.parentElement; p && p !== root; p = p.parentElement) if (p.localName.includes('-')) return p;

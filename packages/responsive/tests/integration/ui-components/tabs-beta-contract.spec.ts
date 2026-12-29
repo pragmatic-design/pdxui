@@ -105,3 +105,35 @@ test('the strip, each tab, each panel and the indicator are parts', async ({ pag
     expect(await page.locator('#f [data-part="panel"]').evaluateAll((els) => els.map((e) => e.getAttribute('role')))).toEqual(['tabpanel', 'tabpanel', 'tabpanel']);
     await expect(page.locator('#f [data-part="indicator"]')).toHaveCount(1);
 });
+
+test('a bordered line strip shares the frame and accepts square corners', async ({ page }) => {
+    await mount(page, TABS('bordered style="--pdx-tab-radius:0px"'));
+    const widths = await page.locator('#f pdx-tabs').evaluate(host => {
+        const tab = getComputedStyle(host.querySelector('[aria-selected=true]')!);
+        const panel = getComputedStyle(host.querySelector('[role=tabpanel]')!);
+        return [getComputedStyle(host).borderTopLeftRadius, tab.borderTopLeftRadius, tab.borderTopWidth,
+            panel.borderBottomWidth, panel.borderInlineStartWidth];
+    });
+    expect(widths).toEqual(['0px', '0px', '0px', '0px', '0px']);
+});
+
+for (const dir of ['ltr', 'rtl']) {
+    test(dir + ' vertical line tabs keep long labels on their side, even at double scale', async ({ page }) => {
+        await mount(page, '<div style="width:320px;zoom:2">' + TABS('bordered orientation="vertical" dir="' + dir + '"')
+            .replace('Alpha', 'AccountAndNotificationPreferences') + '</div>');
+        const tabs = page.locator('#f [role=tab]');
+        const geometry = await tabs.first().evaluate(el => {
+            const list = el.parentElement!;
+            const style = getComputedStyle(list);
+            return [style.borderInlineEndWidth, style.borderInlineStartWidth, getComputedStyle(el).borderTopLeftRadius,
+                list.scrollWidth <= list.clientWidth + 1, list.offsetWidth <= 150];
+        });
+        expect(geometry).toEqual(['1px', '0px', '0px', true, true]);
+        await tabs.first().focus();
+        for (const [key, index] of [['ArrowDown', 1], ['End', 2], ['Home', 0]] as const) {
+            await page.keyboard.press(key);
+            await expect(tabs.nth(index)).toBeFocused();
+            await expect(tabs.nth(index)).toHaveAttribute('aria-selected', 'true');
+        }
+    });
+}

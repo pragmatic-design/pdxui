@@ -180,10 +180,27 @@ const STATE_CHANGES: { [K in keyof StateChanges]: (before: MeasuredElement, afte
     },
 };
 
+/** The control's painted outline ('none' when it paints nothing), its box-shadow and `:focus-visible`. */
+async function readFocusRing(page: Page, selector: string): Promise<{ outline: string; boxShadow: string; focusVisible: boolean }> {
+    return page.locator(selector).first().evaluate(el => {
+        const css = getComputedStyle(el);
+        const painted = parseFloat(css.outlineWidth) > 0 && css.outlineStyle !== 'none' && css.outlineColor !== 'rgba(0, 0, 0, 0)';
+        return {
+            outline: painted ? `${css.outlineStyle} ${css.outlineWidth} ${css.outlineColor} ${css.outlineOffset}` : 'none',
+            boxShadow: css.boxShadow,
+            focusVisible: el.matches(':focus-visible'),
+        };
+    });
+}
+
 export async function assertState(page: Page, rule: StateRule) {
     const before = await measureElement(page, rule.selector);
     expect(before, `Element not found: ${rule.selector}`).not.toBeNull();
     const primary = rule.selector.split(',')[0].trim();
+    // The ring the control wears before keyboard focus: a resting elevation or inset shadow is
+    // not a focus indicator, so only a painted outline or shadow that focus changed counts.
+    const restingRing = rule.keyboardFocus ? await readFocusRing(page, primary) : null;
+    if (rule.keyboardFocus) await page.keyboard.press('Shift');
     switch (rule.trigger) {
         case 'hover': await page.locator(primary).first().hover({ force: true }); break;
         case 'focus': await page.locator(primary).first().focus(); break;
@@ -193,6 +210,16 @@ export async function assertState(page: Page, rule: StateRule) {
     await settle(page);
     const after = await measureElement(page, rule.selector);
     expect(after, `Element not found after state: ${rule.selector}`).not.toBeNull();
+    if (rule.keyboardFocus) {
+        const control = page.locator(primary).first();
+        await expect(control, rule.description).toBeFocused();
+        const focusedRing = await readFocusRing(page, primary);
+        const indicator = focusedRing.focusVisible && (
+            (focusedRing.outline !== 'none' && focusedRing.outline !== restingRing!.outline)
+            || (focusedRing.boxShadow !== 'none' && focusedRing.boxShadow !== restingRing!.boxShadow)
+        );
+        expect(indicator, `${rule.description} at ${primary}: resting ${JSON.stringify(restingRing)}, focused ${JSON.stringify(focusedRing)}`).toBe(true);
+    }
     if (rule.customState) {
         const { host, name } = rule.customState;
         const inState = await page.locator(host).first().evaluate((el, n) => el.matches(`:state(${n})`), name);

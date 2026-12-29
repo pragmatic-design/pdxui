@@ -9,7 +9,7 @@
  *            <div data-part="header"> <h3> title, <span data-part="count">
  *            <ul data-part="list" aria-labelledby="<title>">
  *              <li data-part="card" data-key tabindex="0|-1" aria-roledescription aria-describedby> × cards
- *                <div class="pdx-kanban-body"> · <pdx-dropdown-menu> with <button data-part="moveButton">
+ *                <div class="pdx-kanban-body"> · <button data-part="moveButton"> with an on-demand menu
  *            <p data-part="empty"> when the column has no card
  *  - CSS: packages/design/src/components/kanban.css
  *      .pdx-kanban → display: flex, columns side by side; .pdx-kanban-column → a fixed width

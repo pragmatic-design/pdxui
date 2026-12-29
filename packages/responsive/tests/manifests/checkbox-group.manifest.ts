@@ -16,7 +16,7 @@
  *        - <input type="checkbox" class="pdx-checkbox [.pdx-checkbox-{size}] [.pdx-checkbox-error]">
  *        - <span class="pdx-checkbox-content"> with .pdx-checkbox-label / .pdx-checkbox-desc
  *      The accessible name comes from the `label` prop (the text inside the <label> wrapper).
- *  - CSS: packages/design/src/surfaces/forms.css
+ *  - CSS: packages/design/src/surfaces/choices.css
  *      .pdx-choice-group → display:flex; flex-direction:column (vertical); gap.
  *      [orientation=horizontal] → flex-direction:row; flex-wrap:wrap (@variant, #286).
  *      .pdx-checkbox → appearance:none; ~1.25rem; cursor:pointer; border 2px;
@@ -69,7 +69,7 @@ export const checkboxGroup: ComponentManifest = {
         },
     ],
 
-    // ── Dim. 1: the mathematical contract (universal, derived from forms.css) ──
+    // ── Dim. 1: the mathematical contract (universal, derived from choices.css) ──
     contracts: {
         scenarios: {
             'checkbox-group-basic': {

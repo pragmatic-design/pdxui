@@ -51,3 +51,54 @@ test('in a form, the typed PIN is the entry under its name, once', async ({ page
     const entries = await page.evaluate(() => new FormData(document.getElementById('f') as HTMLFormElement).getAll('pin').map(String));
     expect(entries).toEqual(['4821']);
 });
+
+test('a single full-code edit fills every cell once and still allows keyboard replacement', async ({ page }) => {
+    await form(page, '<pdx-otp-input name="otp" length="6"></pdx-otp-input>');
+    const inputs = page.locator('#f pdx-otp-input input');
+    await page.locator('#f pdx-otp-input').evaluate(el => {
+        el.addEventListener('pdx-complete', e => {
+            el.setAttribute('data-completed', (el.getAttribute('data-completed') ?? '') + (e as CustomEvent).detail.value);
+        });
+    });
+    await inputs.first().fill('123456');
+    await expect(page.locator('#f pdx-otp-input')).toHaveAttribute('data-completed', '123456');
+    await expect(inputs.last()).toBeFocused();
+    await inputs.last().press('ArrowLeft');
+    await expect(inputs.nth(4)).toBeFocused();
+    await page.keyboard.type('8');
+    await expect(inputs.nth(4)).toHaveValue('8');
+    await expect(inputs.last()).toBeFocused();
+    await inputs.first().evaluate(input => {
+        const data = new DataTransfer();
+        data.setData('text/plain', '789-012');
+        input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    });
+    expect(await inputs.evaluateAll(nodes => nodes.map(n => (n as HTMLInputElement).value).join(''))).toBe('789012');
+    expect(await page.locator('#f').evaluate(f => new FormData(f as HTMLFormElement).get('otp'))).toBe('789012');
+});
+
+test('OTP arrows follow the physical direction of the cells in RTL', async ({ page }) => {
+    await form(page, '<pdx-otp-input dir="rtl" length="4"></pdx-otp-input>');
+    const inputs = page.locator('#f pdx-otp-input input');
+    await inputs.first().press('ArrowLeft');
+    await expect(inputs.nth(1)).toBeFocused({ timeout: 1500 });
+    await inputs.nth(1).press('ArrowRight');
+    await expect(inputs.first()).toBeFocused();
+});
+
+test('shape tokens leave the native switch travel and OTP cell dimensions intact', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
+    await form(page, '<pdx-otp-input length="4" style="--pdx-otp-radius:50%"></pdx-otp-input>' +
+        '<pdx-switch label="News" style="--pdx-switch-radius:3px"></pdx-switch>');
+    const cell = page.locator('#f pdx-otp-input input').first();
+    const toggle = page.locator('#f [role="switch"]');
+    expect(await cell.evaluate(el => el.clientHeight === el.clientWidth)).toBe(true);
+    expect(await cell.evaluate(el => getComputedStyle(el).borderRadius)).toBe('50%');
+    expect(await toggle.evaluate(el => getComputedStyle(el).borderRadius)).toBe('3px');
+    expect(await toggle.evaluate(el => getComputedStyle(el, '::before').borderRadius)).toBe('3px');
+    const position = () => toggle.evaluate(el => new DOMMatrix(getComputedStyle(el, '::before').transform).m41);
+    const off = await position();
+    await toggle.press('Space');
+    await expect(toggle).toBeChecked();
+    await expect.poll(position).toBeGreaterThan(off);
+});

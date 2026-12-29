@@ -13,7 +13,7 @@
  *      the class 'pdx-choice-group'; role="radiogroup" and [orientation] are host bindings (#286);
  *      aria-orientation; it passes name/size/disabled/error to the <pdx-radio> children.
  *      focusGroup() → arrows + Home/End + wrap (roving) over the <pdx-radio>s.
- *  - CSS: packages/design/src/surfaces/forms.css
+ *  - CSS: packages/design/src/surfaces/choices.css
  *      .pdx-radio → appearance:none; width/height 1.25rem; border-radius:50%; cursor:pointer;
  *                   border: 2px solid var(--pdx-color-border-strong);
  *      .pdx-radio:disabled → opacity: var(--pdx-opacity-disabled) (< 1); cursor: not-allowed;
@@ -71,7 +71,7 @@ export const radio: ComponentManifest = {
         },
     ],
 
-    // ── Dim. 1: the mathematical contract (universal, derived from forms.css) ──
+    // ── Dim. 1: the mathematical contract (universal, derived from choices.css) ──
     contracts: {
         scenarios: {
             'radio-basic': {

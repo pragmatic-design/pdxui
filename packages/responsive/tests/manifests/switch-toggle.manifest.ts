@@ -15,7 +15,7 @@
  *      onChange writes the `checked` model, which announces checked-change { value } (#480; gated on disabled/loading).
  *      No custom keydown handler: the native checkbox input is tabbable and toggles with Space → keyboard 'none'.
  *
- *  - CSS: packages/design/src/surfaces/forms.css (the "Toggle / Switch" block)
+ *  - CSS: packages/design/src/surfaces/choices.css (the "Toggle / Switch" block)
  *      .pdx-toggle      → appearance:none; width:2.75rem(44px); height:1.5rem(24px);
  *                         border-radius:full; cursor:pointer; flex-shrink:0.
  *      size="sm"       → 2rem x 1.125rem (32x18px), on the host (#629); natively .pdx-toggle-sm.

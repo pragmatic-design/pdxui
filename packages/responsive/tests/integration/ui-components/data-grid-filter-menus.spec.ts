@@ -87,3 +87,28 @@ test.describe('pdx-data-grid filter menus from the keyboard', () => {
         await expect(page.locator('.pdx-dg-filter-popover')).toContainText('City');
     });
 });
+
+for (const dir of ['ltr', 'rtl']) {
+    test(`a narrow filter still fits its operator and editable field in ${dir}`, async ({ page }) => {
+        await open(page, 'data-grid-select-filter');
+        const cell = page.locator(`${DG} .pdx-dg-filter-cell`).filter({ has: page.locator('.pdx-dg-filter-op-btn') }).first();
+        const btn = cell.getByRole('button', { name: 'Name filter: Contains' });
+        await expect(btn).toBeVisible();
+        await cell.evaluate((box, dir) => {
+            box.setAttribute('dir', dir);
+            box.style.cssText = 'width:96px;flex:0 0 96px';
+        }, dir);
+        const input = cell.locator('input').first();
+        await expect(input).toBeVisible();
+        const bounds = await cell.boundingBox();
+        const control = await input.boundingBox();
+        expect(control!.width).toBeGreaterThanOrEqual(44);
+        expect(control!.x).toBeGreaterThanOrEqual(bounds!.x);
+        expect(control!.x + control!.width).toBeLessThanOrEqual(bounds!.x + bounds!.width);
+        await input.fill('bob');
+        await cell.evaluate(box => box.style.cssText = 'width:240px;flex:0 0 240px');
+        await expect(input).toHaveValue('bob');
+        await expect(input).toBeFocused();
+        await expect(btn).toHaveAccessibleName('Name filter: Contains');
+    });
+}

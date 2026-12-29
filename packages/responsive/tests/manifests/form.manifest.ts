@@ -22,9 +22,9 @@
  *
  * The relevant PROPS / EVENTS:
  *   - props: form (Object, required), name, autocomplete, scrollToError, formClass, source,
- *     recordId. There is NO "layout" prop and no "disabled" prop on the component (the prompt assumed them):
+ *     recordId, loadingMode, save and the optional summary heading. There is NO "layout" prop and no "disabled" prop on the component (the prompt assumed them):
  *     verified in the source, props on lines 12-27. So no layout or disabled scenario is created.
- *   - events: 'pdx-submit' { values } (or {values,saved} with a DataSource), 'pdx-submit-error'.
+ *   - events: 'pdx-submit' { values } (or {values,saved} with a DataSource), 'pdx-submit-error' and 'pdx-reveal' { path } for unreachable fields.
  *     It does NOT emit a custom 'submit' event: it intercepts the native submit (@submit) and ALWAYS calls
  *     e.preventDefault() (lines 74-76). No public method is exposed (the setup's return exposes
  *     internal handlers to the render, not on ctx.el) → no method needs declaring.

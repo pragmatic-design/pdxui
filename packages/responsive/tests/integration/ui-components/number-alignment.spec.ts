@@ -55,6 +55,33 @@ test.describe('pdx-number-input', () => {
         expect(await page.locator('#f pdx-number-input input').evaluate((el) => (el as HTMLElement).style.textAlign)).toBe('');
     });
 
+    for (const controls of ['none', 'both']) {
+        test(`controls="${controls}": the sign follows the value as the container resizes and changes direction`, async ({ page }) => {
+            await mount(page, `<pdx-number-input value="-75.5" precision="2" allow-negative controls="${controls}" aria-label="Balance"></pdx-number-input>`);
+            const sign = page.locator('#f pdx-number-input [data-part="sign"]');
+            await expect(sign).toBeVisible();
+            for (const [width, dir] of [[480, 'ltr'], [230, 'ltr'], [230, 'rtl'], [480, 'rtl']] as const) {
+                const gap = await sign.evaluate(async (btn, { width, dir }) => {
+                    const frame = document.getElementById('f')!;
+                    frame.style.width = width + 'px';
+                    frame.dir = dir;
+                    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                    const input = frame.querySelector('input')!;
+                    const s = getComputedStyle(input);
+                    const c = document.createElement('canvas').getContext('2d')!;
+                    c.font = s.font;
+                    const text = c.measureText(input.value).width;
+                    const box = input.getBoundingClientRect();
+                    const offset = s.textAlign === 'center' ? (box.width + text) / 2 : parseFloat(s.paddingInlineEnd) + text;
+                    const edge = btn.getBoundingClientRect();
+                    return dir === 'rtl' ? edge.left - (box.left + offset) : box.right - offset - edge.right;
+                }, { width, dir });
+                expect.soft(gap, `${width} ${dir}`).toBeGreaterThanOrEqual(0);
+                expect.soft(gap, `${width} ${dir}`).toBeLessThan(8);
+            }
+        });
+    }
+
     test('with allow-negative the sign sits just before an end-aligned value', async ({ page }) => {
         await mount(page, '<pdx-number-input value="-75.5" precision="2" allow-negative aria-label="Balance"></pdx-number-input>');
         const sign = page.locator('#f pdx-number-input [data-part="sign"]');

@@ -43,6 +43,16 @@ declare global {
     interface Window {
         __offline: {
             run: string;
+            dispose(): void;
+            preference(): string;
+            savePreference(value: string): void;
+            network(): boolean;
+            resumeDownload(): Promise<{ checkpoint: number; text: string }>;
+            cancelDownload(): Promise<{ reason: string; status: string; loaded: number; total: number; percent: number }>;
+            live: null | {
+                snapshot(): { value: number; ticketReads: number; otherReads: number; updates: number; closed: boolean };
+                dispose(): void;
+            };
             post(path: string, body?: unknown): Promise<Outcome>;
             put(path: string, body?: unknown): Promise<Outcome>;
             get(path: string): Promise<Outcome>;
@@ -93,6 +103,144 @@ async function goOnline(page: Page): Promise<void> {
 }
 
 test.describe('offlineMiddleware, against a real network drop', () => {
+    test('resumes at the last confirmed byte after interruption', async ({ page }) => {
+        await openPage(page, harnessUrl(newRun('range')));
+        const requested: string[] = [];
+        await page.route('**/__offline/ranges', async route => {
+            const headers = route.request().headers();
+            expect(headers['if-range']).toBe('"report-1"');
+            const span = headers.range.slice(6);
+            const [start, end] = span.split('-').map(Number);
+            requested.push(span);
+            await route.fulfill({ status: 206, headers: { ETag: '"report-1"', 'Content-Range': 'bytes ' + span + '/8' },
+                body: 'abcdefgh'.slice(start, end + 1) });
+        });
+        expect(await page.evaluate(() => window.__offline.resumeDownload())).toEqual({ checkpoint: 3, text: 'abcdefgh' });
+        expect(requested).toEqual(['0-2', '3-5', '3-5', '6-7']);
+    });
+
+    test('a cancelled large download reports partial progress and a terminal outcome', async ({ page }) => {
+        await openPage(page, harnessUrl(newRun('download')));
+        const result = await page.evaluate(() => window.__offline.cancelDownload());
+        expect(result).toMatchObject({ reason: 'AbortError', status: 'error', total: 32 * 1024 * 1024 });
+        expect(result.loaded).toBeGreaterThan(0);
+        expect(result.percent).toBeGreaterThan(0);
+        expect(result.percent).toBeLessThan(100);
+    });
+
+    test('disposal during replay preserves the pending ticket for the next session', async ({ page, request }) => {
+        const run = newRun('interrupted');
+        const url = harnessUrl(run, { persist: true });
+        await openPage(page, url);
+        await goOffline(page);
+        for (const n of [1, 2]) {
+            const queued = await page.evaluate(id => window.__offline.post('/tickets', { n: id }), n);
+            expect(queued.offline).toBe(true);
+        }
+        // Stop the first fetch before it reaches the server. Wait for the lock to
+        // change hands so a transaction from the old session cannot race the reload.
+        await page.route('**/__offline/api/' + run + '/tickets', async route => {
+            await page.evaluate(() => window.__offline.dispose());
+            await route.abort();
+        }, { times: 1 });
+        const cancelled = page.waitForEvent('requestfailed', r => r.url().endsWith('/' + run + '/tickets'));
+        await goOnline(page);
+        await cancelled;
+        await page.evaluate(() => navigator.locks.request('pdx-offline:pdx-offline', () => undefined));
+        expect(await page.evaluate(() => window.__offline.replayed())).toEqual([]);
+        expect(trace(await received(request, run))).toEqual([]);
+        await openPage(page, url);
+        expect((await page.evaluate(() => window.__offline.get('/list'))).ok).toBe(true);
+        expect(trace(await received(request, run))).toEqual([
+            'POST /tickets {"n":1}', 'POST /tickets {"n":2}', 'GET /list null',
+        ]);
+        expect(await page.evaluate(() => window.__offline.persisted())).toEqual([]);
+    });
+
+    test('a replay conflict is reported once and does not strand later edits', async ({ page, request }) => {
+        const run = newRun('conflict');
+        await openPage(page, harnessUrl(run, { persist: true }));
+        await goOffline(page);
+        for (const path of ['/conflict', '/other']) await page.evaluate(p => window.__offline.post(p), path);
+        await goOnline(page);
+        await expect.poll(() => page.evaluate(() => window.__offline.replayed().map(r => r.ok))).toEqual([false, true]);
+        expect((await received(request, run)).map(r => r.path)).toEqual(['/conflict', '/other']);
+        expect(await page.evaluate(() => window.__offline.persisted())).toEqual([]);
+    });
+
+    test('a resumed feed drops stale revisions and refreshes only the affected query', async ({ page }) => {
+        const run = newRun('live');
+        const resumes: string[] = [];
+        await page.route('**/__offline/events/' + run, async route => {
+            resumes.push((await route.request().allHeaders())['last-event-id'] ?? '');
+            const ids = resumes.length === 1 ? [2] : [2, 1, 3];
+            await route.fulfill({ contentType: 'text/event-stream',
+                body: 'retry: 150\n' + ids.map(n => 'id: ' + n + '\ndata: update\n\n').join('') });
+        });
+        await openPage(page, harnessUrl(run) + '&feed');
+        const state = () => page.evaluate(() => window.__offline.live!.snapshot());
+        await expect.poll(state).toMatchObject({ value: 3, ticketReads: 3, updates: 2, otherReads: 1 });
+        expect(resumes.slice(0, 2)).toEqual(['', '2']);
+        await page.evaluate(() => window.__offline.live!.dispose());
+        expect((await state()).closed).toBe(true);
+    });
+
+    test('two tabs drain each persisted write once, in commit order', async ({ page, context, request }) => {
+        const run = newRun('two-tabs');
+        const other = await context.newPage();
+        for (const tab of [page, other]) await openPage(tab, harnessUrl(run, { persist: true }));
+        await goOffline(page);
+        for (const [i, tab] of [page, other, page].entries()) {
+            await expect.poll(() => tab.evaluate(() => window.__offline.network())).toBe(false);
+            expect((await tab.evaluate(n => window.__offline.post('/edit', { n }), i)).offline).toBe(true);
+        }
+        await goOnline(page);
+        for (const tab of [page, other]) {
+            await expect.poll(() => tab.evaluate(() => window.__offline.network())).toBe(true);
+            await tab.evaluate(() => navigator.locks.request('pdx-offline:pdx-offline', () => true));
+        }
+        await expect.poll(() => page.evaluate(() => window.__offline.persisted())).toEqual([]);
+        expect(trace(await received(request, run))).toEqual([
+            'POST /edit {"n":0}', 'POST /edit {"n":1}', 'POST /edit {"n":2}',
+        ]);
+        await other.close();
+    });
+
+    test('an unreachable service does not make the browser offline or enqueue a write', async ({ page }) => {
+        await openPage(page, harnessUrl(newRun('unavailable'), { retry: false }));
+        await page.route('**/__offline/api/**', route => route.abort('connectionrefused'));
+        expect((await page.evaluate(() => window.__offline.post('/save'))).ok).toBe(false);
+        expect(await page.evaluate(() => window.__offline.network())).toBe(true);
+        expect(await page.evaluate(() => window.__offline.queued())).toEqual([]);
+    });
+
+    test('clearing preferences in another tab resets the signal without resurrecting the key', async ({ page, context }) => {
+        const run = newRun('prefs');
+        const other = await context.newPage();
+        for (const tab of [page, other]) await openPage(tab, harnessUrl(run));
+        await other.evaluate(() => window.__offline.savePreference('dark'));
+        await expect.poll(() => page.evaluate(() => window.__offline.preference())).toBe('dark');
+        await other.evaluate(key => localStorage.removeItem(key), run);
+        await expect.poll(() => page.evaluate(() => window.__offline.preference())).toBe('system');
+        expect(await page.evaluate(key => localStorage.getItem(key), run)).toBeNull();
+        await other.close();
+    });
+
+    test('quota exceeded keeps edits usable in memory', async ({ page }) => {
+        const run = newRun('quota');
+        await page.addInitScript(key => {
+            const set = Storage.prototype.setItem;
+            Storage.prototype.setItem = function (k, v) {
+                if (k === key) throw new DOMException('Full', 'QuotaExceededError');
+                set.call(this, k, v);
+            };
+        }, run);
+        await openPage(page, harnessUrl(run));
+        await page.evaluate(() => window.__offline.savePreference('light'));
+        expect(await page.evaluate(() => window.__offline.preference())).toBe('light');
+        expect(await page.evaluate(key => localStorage.getItem(key), run)).toBeNull();
+    });
+
     test('the harness is actually offline — the control for everything below', async ({ page, request }) => {
         const run = newRun('control');
         await openPage(page, harnessUrl(run));

@@ -2,7 +2,7 @@
  * MANIFEST — pdx-fieldset
  *
  * Contracts written by inspecting the source (packages/ui/src/fieldset/pdx-fieldset.pdx) and the
- * CSS (packages/design/src/surfaces/forms.css, the "Fieldset / Legend" block, lines 383-462).
+ * CSS (packages/design/src/surfaces/fields.css, the "Fieldset / Legend" block).
  *
  * DOM structure (NATIVE, no custom role):
  *   <pdx-fieldset>                          ← host CE (light DOM)
@@ -29,7 +29,7 @@
  *   collapsible, the legend stays visible even when empty, because it holds the toggle. The scenario
  *   fieldset-collapsible, covered by axe.
  *
- * CLASSES VERIFIED in the source and in forms.css:
+ * CLASSES VERIFIED in the source and in fields.css:
  *   .pdx-fieldset  → border (border-width solid color-border), border-radius md, padding md.
  *                    The -filled and -plain variants ZERO the border (border:none) → the border and radius are
  *                    asserted ONLY in the bordered scenario. All universal, no theme-specific px.
@@ -183,7 +183,7 @@ export const fieldset: ComponentManifest = {
                 ],
             },
             // A disabled native fieldset disables the input: `.pdx-input:disabled` has cursor
-            // not-allowed and a reduced opacity; the legend fades with it (forms.css).
+            // not-allowed and a reduced opacity; the legend fades with it (fields.css).
             'fieldset-disabled': {
                 standalone: [
                     {

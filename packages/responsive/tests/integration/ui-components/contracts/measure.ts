@@ -4,12 +4,17 @@
  */
 import { expect, type ConsoleMessage, type Page, type Request, type Response } from '@playwright/test';
 import type { MeasuredElement } from './types';
+import { manifests } from './generated/manifests';
 // The one definition of which CSS tokens become HTML attributes. Imported rather than copied: a
 // second hand-maintained list would drift the moment core adds a behaviour token, and the failure
 // would be 36 screenshots with no explanation.
 import { BEHAVIOR_TOKEN_MAP } from '../../../../../core/src/component/style';
 
 const HOST = 'http://localhost:5220';
+const widths = new Map<string, number>();
+for (const { scenarios } of manifests) {
+    for (const { id, viewport } of scenarios) if (viewport) widths.set(id, viewport);
+}
 
 export interface GoToOptions {
     /** The colour scheme (light|dark) — applied as pdx-scheme */
@@ -103,6 +108,11 @@ export async function loadMarkup(page: Page, markup: string): Promise<void> {
 
 /** Navigate to a specific scenario + theme (+ optional scheme) on its generated tier page */
 export async function goToScenario(page: Page, scenario: string, theme: string, opts: GoToOptions) {
+    // Apply ScenarioDef.viewport before mounting. Component layout and
+    // initial breakpoints can depend on the very first resize observation.
+    const width = widths.get(scenario);
+    const size = page.viewportSize();
+    if (width && size && size.width !== width) await page.setViewportSize({ ...size, width });
     let url = `${HOST}/generated/${opts.page}.html?scenario=${scenario}&theme=${theme}`;
     if (opts.scheme) url += `&scheme=${opts.scheme}`;
     // `domcontentloaded`, then the ready flag — not `networkidle`.
