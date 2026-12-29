@@ -2,7 +2,7 @@
 // Every icon of the «pragmatic» set, by name: the import that loads it, for the resolver to call when
 // a name the page does not have yet is drawn.
 
-const frame = (body: string) => ({ default: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">" + body + '</svg>' });
+const frame = (body: string) => ({ default: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>' });
 
 export const PRAGMATIC_LOADERS: Record<string, () => Promise<{ default: string }>> = {
     "activity": () => import('./pragmatic/activity').then(({ body }) => frame(body)),
