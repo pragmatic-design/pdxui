@@ -16,7 +16,7 @@ export const PRINTING_CLASS = 'pdx-pdf-printing';
  * Draws every page of `doc` as the document has it into an image and prints them, one per sheet;
  * resolves when they are handed to the browser.
  */
-export async function printPdf(doc: PdfDocument): Promise<void> {
+export async function printPdf(doc: PdfDocument, current = () => true): Promise<void> {
     // A sheet a previous print left (its dialog never reported closing) goes first.
     document.querySelector('.pdx-pdf-print')?.remove();
     const sheet = document.createElement('div');
@@ -36,6 +36,10 @@ export async function printPdf(doc: PdfDocument): Promise<void> {
             img.alt = '';
             img.src = url;
             await img.decode();
+            if (!current()) {
+                for (const url of urls) URL.revokeObjectURL(url);
+                return;
+            }
             sheet.appendChild(img);
         }
     } catch (error) {

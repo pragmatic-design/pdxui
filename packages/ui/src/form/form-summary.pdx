@@ -1,0 +1,28 @@
+<template>
+  <ul>
+    @for (issues as issue; track issue.path) {
+      <li><button type="button" @click="reveal(issue.path)">
+        @render content?.(issue.path, issue.message) @else { {{ issue.message }} }
+      </button></li>
+    }
+  </ul>
+</template>
+
+<script>
+// Only a form that requests navigation needs list rendering and field lookup.
+@internal;
+import { formIssues } from '@pdxui/core';
+import { focusFormField } from './form-focus';
+
+@host el;
+@prop source: Record<string, unknown> | null = null;
+@slot content?: (path: string, message: string);
+@event missing: { path: string };
+
+const issues = $derived(source ? formIssues(source) : []);
+
+function reveal(path: string) {
+  const root = el.closest('pdx-form');
+  if (root && !focusFormField(root, path)) missing({ path });
+}
+</script>

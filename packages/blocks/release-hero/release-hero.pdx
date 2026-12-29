@@ -1,0 +1,50 @@
+<template>
+  <section>
+    <div class="cover" aria-hidden="true"><div class="book"><b>{{ title }}</b><span>{{ chosen.name }}</span></div></div>
+    <div class="details">
+      <p class="pdx-txt-small">{{ collection }}</p>
+      <h2>{{ title }}</h2>
+      <p>{{ description }}</p>
+      <fieldset>
+        <legend>{{ text('edition', 'Choose an edition') }}</legend>
+        @for (editions as edition; track edition.id) {
+          <button type="button" class="pdx-outline" :aria-pressed="String(edition.id === chosen.id)" @click="selected = edition.id">{{ edition.name }}</button>
+        }
+      </fieldset>
+      @if (chosen.href) {
+        <a class="pdx-primary" :href="chosen.href">{{ text('buy', 'Order') }} · {{ chosen.price }}</a>
+      }
+      <output>{{ chosen.delivery }}</output>
+    </div>
+  </section>
+</template>
+
+<script>
+interface Edition { id: string; name: string; price: string; delivery: string; href: string }
+@prop title: string = 'The island atlas';
+@prop collection: string = 'Field editions  /  Volume 07';
+@prop description: string = 'Thirty illustrated walks, from the harbour to the high ridge.';
+@prop editions: Edition[] = [
+  { id: 'paper', name: 'Hardback', price: '€32', delivery: 'Ships in three days', href: '/shop/atlas/print' },
+  { id: 'ebook', name: 'Digital', price: '€14', delivery: 'Download immediately', href: '/shop/atlas/digital' },
+];
+let selected = $signal('');
+const chosen = $derived(editions.find(item => item.id === selected) ?? editions[0] ?? { id: '', name: '', href: '', price: '', delivery: '' });
+function text(key: string, fallback: string) {
+  const value = $t('blocks.release-hero.' + key);
+  return value === 'blocks.release-hero.' + key ? fallback : value;
+}
+</script>
+
+<style scoped>
+  section { display: flex; flex-wrap: wrap; background: var(--pdx-color-surface); overflow-wrap: anywhere; }
+  .cover, .details { flex: 1 1 18rem; min-inline-size: 0; padding: clamp(1rem, 4vw, 3rem); }
+  .cover { display: grid; place-items: center; background: var(--pdx-color-primary-soft); }
+  .book { display: flex; flex-direction: column; justify-content: space-between; inline-size: min(12rem, 80%); aspect-ratio: 3 / 4; padding: 1rem; background: var(--pdx-color-primary); color: var(--pdx-color-primary-text); border-inline-start: .45rem double; box-shadow: .45rem .6rem 0 var(--pdx-color-border); }
+  .book b { font: var(--pdx-text-2xl)/1.1 Georgia, serif; }
+  h2 { font-size: var(--pdx-text-3xl); line-height: 1.1; margin: 0; }
+  fieldset { border: 0; padding: 0; min-inline-size: 0; margin: 1.5rem 0; }
+  button { margin: .4rem .3rem 0 0; }
+  button[aria-pressed=true] { border-color: var(--pdx-color-primary); background: var(--pdx-color-primary-soft); color: var(--pdx-color-primary-ink); }
+  output { display: block; margin-block-start: .6rem; font-size: var(--pdx-text-sm); }
+</style>

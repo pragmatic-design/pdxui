@@ -34,10 +34,10 @@
 //   </pdx-list>
 //
 // Its DOM is built by the script, a frame after mount, as the TypeScript version built it.
-import { eachRow, collectDisposers, untracked, onNextFrame, onDestroy } from '@pdxui/core';
+import { eachRow, collectDisposers, untracked, onNextFrame, onDestroy, inject } from '@pdxui/core';
 import type { DataSource } from '@pdxui/core';
 import { renderRow, renderLiveRow, markPositions, paintSelected, keyOf, pagedSource, type RowContext, type ListSelectionMode } from './list-rows';
-import { DataSourceContext } from '../data-source/data-source-context';
+import { DataSourceContext, trackSource } from '../data-source/data-source-context';
 import { uiString, uiText } from '../shared/i18n';
 import './list-strings';
 // The error alert's module is loaded when a load first fails (`showError`); only its type is here.
@@ -110,8 +110,6 @@ import '@pdxui/design/components/block-ui.css';
 @state virtual = !!virtual;
 // Every element is built by the script, a frame after mount (#1284).
 @part(external) list, item, empty, error, overlay;
-// The nearest `<pdx-data-source>`, when `source` is not set.
-@inject injectedDS from DataSourceContext = null;
 // While it loads the host is aria-busy, pdx-block-ui's own rule (#299).
 @host el { :aria-busy="loadingNow ? 'true' : null" }
 
@@ -122,8 +120,9 @@ let listEl: HTMLElement | null = null;
 let emptyEl: HTMLElement | null = null;
 let blockEl: HTMLElement | null = null;
 
+const resolved = $derived(source || inject(DataSourceContext, trackSource(el), null));
 function resolveDS(): DataSource<unknown> | null {
-  return (source as DataSource<unknown> | null) || (injectedDS as DataSource<unknown> | null);
+  return resolved as DataSource<unknown> | null;
 }
 
 function getDataItems(): unknown[] {

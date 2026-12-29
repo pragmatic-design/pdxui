@@ -1,0 +1,279 @@
+<template>
+  @if (item) {
+    @if (picture) {
+      <img class="pdx-file-manager-preview-image" data-part="previewImage" :src="picture" :alt="item.name" @error="imageError($event)" />
+    } @else {
+      <span class="pdx-file-manager-preview-icon" data-part="previewIcon" :innerHTML="symbols[kindOf(item)]" aria-hidden="true"></span>
+    }
+    <p class="pdx-file-manager-preview-name" data-part="previewName">{{ item.name }}</p>
+    <p class="pdx-file-manager-preview-details" data-part="previewDetails">{{ details() }}</p>
+    @if (link) {
+      <a class="pdx-file-manager-preview-open" data-part="previewOpen" :href="link" target="_blank" rel="noopener">{{ uiString('file-manager', 'openNewTab') }}</a>
+    } @else if (pdf) {
+      <button class="pdx-ghost pdx-file-manager-preview-open" data-part="previewOpen" type="button" @click="openPdf()">{{ uiString('file-manager', 'openNewTab') }}</button>
+    }
+    @if (pdf && pdfView) {
+      <button class="pdx-ghost" data-part="previewPdf" type="button" :aria-expanded="pdfOpen ? 'true' : 'false'" @click="togglePdf()">{{ uiString('file-manager', pdfOpen ? 'closePreview' : 'preview') }}</button>
+    }
+    @if (pdfOpen && pdf) {
+      @render pdfView?.(pdf, item.name, pdfError)
+    }
+    @if (canRead) {
+      <button class="pdx-ghost" data-part="previewRead" type="button" @click="readSelected()">{{ uiString('file-manager', 'preview') }}</button>
+    } @else if (plain !== null) {
+      <pre class="pdx-file-manager-preview-content" data-part="previewText" tabindex="0">{{ plain }}</pre>
+    } @else if (media) {
+      @if (item.mime?.startsWith('audio/')) {
+        <audio class="pdx-file-manager-preview-content" data-part="previewAudio" :src="media" @error="mediaError($event)" controls preload="metadata" :aria-label="item.name"></audio>
+      } @else {
+        <video class="pdx-file-manager-preview-content" data-part="previewVideo" :src="media" @error="mediaError($event)" controls preload="metadata" :aria-label="item.name"></video>
+      }
+    }
+    @if (!readable(item)) {
+      <p class="pdx-file-manager-preview-error" data-part="previewError" role="status">{{ uiString('file-manager', 'errorForbidden') }}</p>
+    } @else if (failed) {
+      <p class="pdx-file-manager-preview-error" data-part="previewError" role="status">{{ uiString('file-manager', 'previewNone') }}</p>
+    }
+  } @else {
+    <p class="pdx-file-manager-preview-empty" data-part="previewEmpty">{{ count > 1 ? format(uiString('file-manager', 'selectedCount'), { n: count }) : uiString('file-manager', 'previewEmpty') }}</p>
+  }
+</template>
+
+<script>
+/**
+ * Inspect a local file or a provider entry without uploading it or opening a file manager.
+ * @slot pdfView - Inline viewer for PDF bytes, mounted when the user requests it.
+ * @csspart previewImage - Image or thumbnail.
+ * @csspart previewIcon - File type icon.
+ * @csspart previewName - File name.
+ * @csspart previewDetails - Format, size and date when available.
+ * @csspart previewOpen - The link or button that opens a PDF.
+ * @csspart previewPdf - Expand or close the embedded PDF viewer.
+ * @csspart previewRead - Request the content or retry a failed read.
+ * @csspart previewText - Literal text.
+ * @csspart previewAudio - Audio player.
+ * @csspart previewVideo - Video player.
+ * @csspart previewError - Permission or content error.
+ * @csspart previewEmpty - No current entry.
+ */
+import { onDestroy } from '@pdxui/core';
+import { uiString, format } from '../shared/i18n';
+import '../file-manager/file-manager-strings';
+import '@pdxui/design/components/file-preview.css';
+import { resolveLocale } from '../shared/locale';
+import type { FileEntry, FileProvider } from '../shared/file-provider';
+import { canRead as readable, kindOf, modifiedLabel, sizeLabel } from '../file-manager/file-manager-entries';
+import { GLYPH_FILE, GLYPH_FILE_TEXT, GLYPH_FOLDER, GLYPH_IMAGE } from '../shared/glyph-data';
+
+const symbols = { file: GLYPH_FILE, pdf: GLYPH_FILE_TEXT, folder: GLYPH_FOLDER, image: GLYPH_IMAGE };
+
+/** Where the entry's content is read from. */
+@prop provider: FileProvider | null = null;
+/** The entry to show: the one selected, or null. */
+@prop entry: FileEntry | null = null;
+/** How many entries are selected: with more than one, the pane says how many. */
+@prop count: number = 0;
+/** A local attachment, in preference to a remote entry. */
+@prop file: File | null = null;
+/** Existing thumbnail for a local image. Its owner manages its lifetime. */
+@prop thumbnail: string = '';
+/** Offer inline viewing for local or downloaded PDF bytes. URL-only responses stay external. */
+@slot pdfView?: (source: Blob, name: string, onError: () => void);
+/** A read, size check or decoder failed. Cancelled reads are silent. */
+@event 'pdx-preview-error': { entry: FileEntry; reason: 'read' | 'limit' | 'decode' | 'format' };
+@part previewImage, previewIcon, previewName, previewDetails, previewOpen, previewPdf, previewRead, previewText, previewAudio, previewVideo, previewError, previewEmpty;
+@host host;
+
+function localEntry(file: File): FileEntry {
+  return { path: file.name, kind: 'file', name: file.name, size: file.size, mime: file.type };
+}
+const item = $derived(file ? localEntry(file) : entry);
+
+/** The size, in px, the provider's thumbnail is asked for: the pane's width at two device pixels. */
+const THUMBNAIL_SIZE = 480;
+
+/** The picture of the image shown, or null. */
+let picture = $signal<string | null>(null);
+/** The URL the provider gave for the PDF shown, a link; or null. */
+let link = $signal<string | null>(null);
+/** The PDF shown, when the provider gave its content rather than a URL; or null. */
+let pdf = $signal<Blob | null>(null);
+let pdfOpen = $signal(false);
+
+function togglePdf() {
+  failed = false;
+  pdfOpen = !pdfOpen;
+}
+
+function pdfError() {
+  if (!pdfOpen || !item) return;
+  pdfOpen = false;
+  failed = true;
+  pdxPreviewError({ entry: item, reason: 'decode' });
+}
+/** The content could not be read, or its picture drawn. */
+let failed = $signal(false);
+/** The object URLs this pane made for what is shown, revoked when it no longer is. */
+let owned: string[] = [];
+let request: AbortController | null = null;
+let plain = $signal<string | null>(null);
+let media = $signal<string | null>(null);
+let canRead = $signal(false);
+let shownKey: File | string = '';
+let shownThumb = '';
+let shownFrom: FileProvider | null = null;
+
+function fail(e: FileEntry, reason: 'read' | 'limit' | 'decode' | 'format') {
+  failed = true;
+  canRead = !!provider && !file && (reason === 'read' || reason === 'decode');
+  pdxPreviewError({ entry: e, reason });
+}
+
+function imageError(event: Event) {
+  if (!picture || (event.currentTarget as HTMLImageElement).getAttribute('src') !== picture) return;
+  release();
+  picture = null;
+  if (item) fail(item, 'decode');
+}
+
+function mediaError(event: Event) {
+  const player = event.currentTarget as HTMLMediaElement;
+  if (!media || player.getAttribute('src') !== media) return;
+  release();
+  media = null;
+  if (item) fail(item, 'decode');
+}
+
+function release(): void {
+  // A detached audio element can continue playing after its URL has been revoked.
+  const player = host.querySelector?.<HTMLMediaElement>('audio,video');
+  if (player?.hasAttribute('src')) {
+    player.pause();
+    player.removeAttribute('src');
+    player.load();
+  }
+  for (const url of owned) URL.revokeObjectURL(url);
+  owned = [];
+}
+
+/** A line of what the entry is: "Folder", or the file's type, size and date. */
+function details(): string {
+  const e = item as FileEntry;
+  const locale = resolveLocale(host);
+  const parts = e.kind === 'folder' ? [uiString('file-manager', 'folder')] : [e.mime ?? '', sizeLabel(e, locale)];
+  return [...parts, modifiedLabel(e, locale)].filter(Boolean).join(' · ');
+}
+
+// A link cannot point at a blob: (core's link policy refuses it, as an HTML blob opened in a tab would
+// run in this origin). The content is opened from a click instead, typed as a PDF by this pane, so the
+// browser shows it in its PDF viewer whatever the provider's bytes are. Made once, on the first click.
+function openPdf(): void {
+  if (owned.length === 0) owned.push(URL.createObjectURL(new Blob([pdf.peek() as Blob], { type: 'application/pdf' })));
+  window.open(owned[0], '_blank', 'noopener');
+}
+
+function readSelected(): void {
+  if (!canRead.peek() || !provider || !entry || !readable(entry)) return;
+  canRead = false;
+  failed = false;
+  void load(provider, entry);
+}
+
+// Trust an explicit media type over the extension. Source is always a text node.
+function isText(e: FileEntry) {
+  const type = e.mime?.split(';', 1)[0].trim().toLowerCase();
+  if (!type || type === 'application/octet-stream') {
+    return /\.(txt|md|markdown|csv|tsv|log|json|xml|ya?ml|css|[jt]sx?|py|sql)$/i.test(e.name);
+  }
+  return /^(text\/(plain|markdown|csv|tab-separated-values|css|javascript|typescript|xml|yaml)|application\/(json|xml|javascript|yaml|x-yaml))$/.test(type);
+}
+
+/** Check before requesting a known size and again for providers that ignore the byte limit. */
+async function load(from: FileProvider | null, e: FileEntry, file?: File): Promise<void> {
+  if (!file && !from) return;
+  const kind = kindOf(e);
+  const text = kind === 'file' && isText(e);
+  // A local media URL and the PDF slot take the File directly. Only text
+  // is buffered here. Keep the transport cap for all provider downloads.
+  const maxBytes = text ? 64 * 1024 : file ? Infinity : 16 * 1024 * 1024;
+  const controller = new AbortController();
+  request = controller;
+  const signal = controller.signal;
+  try {
+    const thumb = kind === 'image' && from?.thumbnail ? await from.thumbnail(e.path, THUMBNAIL_SIZE, signal) : null;
+    if (signal.aborted) return;
+    if (thumb) { picture = thumb; return; }
+    if ((e.size ?? 0) > maxBytes) { fail(e, 'limit'); return; }
+    const content = file ?? await from!.download(e.path, { signal, maxBytes });
+    if (signal.aborted) return;
+    if (typeof content !== 'string' && content.size > maxBytes) { fail(e, 'limit'); return; }
+    if (kind === 'pdf') {
+      if (typeof content === 'string') link = content; else pdf = content;
+      return;
+    }
+    if (typeof content === 'string') {
+      if (kind === 'image') picture = content;
+      else fail(e, 'format');
+      return;
+    }
+    if (text) {
+      const value = await content.text();
+      if (signal.aborted) return;
+      if (value.includes('\0')) { fail(e, 'format'); return; }
+      let lines = 1;
+      const breaks = /\r\n|[\n\r\u2028\u2029]/g;
+      while (breaks.test(value)) {
+        if (++lines > 2048) { fail(e, 'limit'); return; }
+      }
+      plain = value;
+      return;
+    }
+    const url = URL.createObjectURL(content);
+    owned.push(url);
+    if (kind === 'image') picture = url;
+    else media = url;
+  } catch {
+    // The pane reports unavailable content only while the same selection is active.
+    if (!signal.aborted) fail(e, 'read');
+  }
+}
+
+// The entry selected, or the provider, changed: what was shown goes, and the new one is read. The same
+// entry listed again (the same path, size and date, from the same provider) is not read twice.
+$effect(() => {
+  const local = file;
+  const thumb = local ? thumbnail : '';
+  const from = local ? null : provider;
+  const e = item;
+  const key = local ?? (e && from && readable(e) ? `${e.path}|${e.mime ?? ''}|${e.size ?? ''}|${e.modified ?? ''}` : '');
+  if (key === shownKey && from === shownFrom && thumb === shownThumb && key !== '') return;
+  shownThumb = thumb;
+  shownKey = key;
+  shownFrom = from;
+  request?.abort();
+  request = null;
+  plain = null;
+  release();
+  media = null;
+  canRead = false;
+  picture = null;
+  link = null;
+  pdfOpen = false;
+  pdf = null;
+  failed = false;
+  if (!e || !readable(e)) return;
+  const kind = kindOf(e);
+  if (local) {
+    if (kind === 'image' && thumb) picture = thumb;
+    else if (kind === 'image' || kind === 'pdf' || isText(e) || /^(audio|video)\//.test(e.mime ?? '')) {
+      void load(null, e, local);
+    }
+    return;
+  }
+  if (!from) return;
+  if (kind === 'image' || kind === 'pdf') void load(from, e);
+  else canRead = kind === 'file' && (isText(e) || /^(audio|video)\//.test(e.mime ?? ''));
+});
+
+onDestroy(() => { request?.abort(); release(); });
+</script>

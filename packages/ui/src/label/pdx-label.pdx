@@ -25,14 +25,14 @@
  */
 // pdx-label — Accessible form label with required/optional indicators.
 // Renders a .pdx-field-label with .pdx-field-hint and .pdx-field-description; required, optional and
-// disabled are states of the host, which forms.css draws beside the native .pdx-field-required classes.
+// disabled are states of the host, which fields.css draws beside the native .pdx-field-required classes.
 import { generatedId, onNextFrame } from '@pdxui/core';
 import { uiString } from '../shared/i18n';
 import '../shared/field-strings';
 // Its host's looks are in the CSS-only tier's forms sheet, which base.css does not carry (#1564).
-import '@pdxui/design/surfaces/forms.css';
+import '@pdxui/design/surfaces/fields.css';
 
-// The axis forms.css keys by (#627), reflected on the host; each value maps the class that draws
+// The axis fields.css keys by (#627), reflected on the host; each value maps the class that draws
 // the same label on a native <label>. `md` is the base look, which no class adds to.
 @variants {
   /** xs, sm, md (the default), lg or xl: the label's text size. */
@@ -47,7 +47,7 @@ import '@pdxui/design/surfaces/forms.css';
 @prop disabled: boolean = false;
 @prop hint: string = '';
 @prop description: string = '';
-// Its conditions are states of the host (#293), which forms.css draws; the <label> keeps only its
+// Its conditions are states of the host (#293), which fields.css draws; the <label> keeps only its
 // base class, the one a native label shares.
 @state required = !!required;
 @state optional = !!optional;

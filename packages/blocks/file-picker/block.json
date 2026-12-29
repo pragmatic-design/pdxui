@@ -1,0 +1,17 @@
+{
+  "name": "file-picker",
+  "title": "Choose files in a dialog",
+  "category": "Records",
+  "description": "Browse folders and choose files. The example uses an editable in-memory library. Pass a FileProvider, enable manage for immediate writes and handle pdx-pick for confirmed files.",
+  "files": [
+    "file-picker.pdx"
+  ],
+  "requires": {
+    "@pdxui/core": "1.0.0-beta.2",
+    "@pdxui/ui": "1.0.0-beta.3"
+  },
+  "components": [
+    "pdx-dialog",
+    "pdx-file-manager"
+  ]
+}

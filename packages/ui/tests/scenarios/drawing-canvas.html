@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Canvas redraw checks</title>
+<canvas tabindex="0" width="840" height="420" style="width: 420px; height: 210px" aria-label="Shipping network"></canvas>
+<output>Waiting</output>
+<script type="module">
+    import * as drawing from '@pdxui/ui/drawing';
+
+    const output = document.querySelector('output');
+    const canvas = document.querySelector('canvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const mirror = canvas.cloneNode().getContext('2d', { willReadFrequently: true });
+    const nodes = [
+        { id: 'a', x: 16, y: 30, width: 58, height: 28 },
+        { id: 'b', x: 134, y: 50, width: 48, height: 32 },
+        { id: 'c', x: 155, y: 70, width: 55, height: 40 },
+        { id: 'd', x: 270, y: 36, width: 48, height: 32 },
+        { id: 'e', x: 340, y: 120, width: 50, height: 38 },
+    ];
+    const links = [{ id: 'ab', from: 'a', to: 'b' }, { id: 'cd', from: 'c', to: 'd' }];
+    const colors = { a: '#234', b: '#e78228', c: '#236fa0b0', d: '#824', e: '#320' };
+    const painted = [];
+    function node(c, n) {
+        if (c !== mirror) painted.push(n.id);
+        c.shadowOffsetX = 4;
+        c.shadowOffsetY = 3;
+        c.shadowColor = '#1118';
+        c.fillStyle = colors[n.id];
+        c.fillRect(n.x, n.y, n.width, n.height);
+        c.strokeStyle = '#132639';
+        c.lineWidth = 3;
+        c.strokeRect(n.x, n.y, n.width, n.height);
+    }
+    function link(c, l) {
+        if (c !== mirror) painted.push(l.id);
+        const { start, end } = l;
+        const length = Math.hypot(end.x - start.x, end.y - start.y);
+        c.translate(start.x, start.y);
+        c.rotate(Math.atan2(end.y - start.y, end.x - start.x));
+        c.fillStyle = '#944';
+        c.fillRect(0, -2, length - 14, 4);
+        c.beginPath();
+        c.moveTo(length, 0);
+        c.lineTo(length - 14, -10);
+        c.lineTo(length - 14, 10);
+        c.fill();
+    }
+    const clear = ctx.clearRect.bind(ctx);
+    const dirty = [];
+    ctx.clearRect = (...args) => { dirty.push(args); clear(...args); };
+    const rows = [];
+    function record(label, scene) {
+        const { width, height } = canvas;
+        mirror.resetTransform();
+        mirror.clearRect(0, 0, width, height);
+        mirror.setTransform(ctx.getTransform());
+        for (const l of links) { mirror.save(); link(mirror, scene.link(l.id)); mirror.restore(); }
+        for (const n of nodes) { mirror.save(); node(mirror, scene.node(n.id)); mirror.restore(); }
+        const ref = mirror.getImageData(0, 0, width, height).data;
+        const pixels = ctx.getImageData(0, 0, width, height).data;
+        let errors = 0;
+        for (let i = 0; i < ref.length; i++) if (ref[i] !== pixels[i]) errors++;
+        rows.push({ label, errors, dirty: dirty.splice(0), painted: painted.splice(0) });
+    }
+    if (!drawing.drawCanvas) {
+        output.value = 'drawCanvas missing';
+    } else {
+        ctx.scale(2, 2);
+        const scene = drawing.drawCanvas(ctx, nodes, links, { node, link, padding: 18 });
+        record('initial', scene);
+        const drag = scene.begin(['b']);
+        drag.preview(32, 21);
+        record('overlap', scene);
+        drag.preview(-18, 12);
+        record('reverse', scene);
+        drag.cancel();
+        record('cancel', scene);
+        const group = scene.begin(['a', 'b']);
+        group.preview(-40, 4);
+        record('partial', scene);
+        const step = group.commit();
+        step.undo();
+        record('undo', scene);
+        step.redo();
+        record('redo', scene);
+        ctx.setTransform(1.35, 0.1, -0.1, 1.35, 30.75, 4.125);
+        scene.redraw();
+        record('zoom', scene);
+        const single = scene.begin(['e']);
+        single.preview(-250, 70);
+        record('separate', scene);
+        single.cancel();
+        record('restore', scene);
+        ctx.setTransform(2, 0, 0, 2, -500, 0);
+        const offscreen = scene.begin(['a']);
+        offscreen.preview(10, 0);
+        record('view change', scene);
+        offscreen.preview(20, 0);
+        record('offscreen', scene);
+        canvas.width = mirror.canvas.width = 700;
+        offscreen.preview(30, 0);
+        record('resize', scene);
+        offscreen.cancel();
+        output.value = JSON.stringify(rows);
+        ctx.setTransform(1.75, 0, 0, 1.75, 18, 12);
+        scene.redraw();
+        if (drawing.attachCanvasDrag) {
+            let focus = 'a';
+            const stop = drawing.attachCanvasDrag(ctx, scene, {
+                step: 4,
+                focused: () => focus,
+                select(id) { canvas.dataset.selected = focus = id; },
+                commit() { canvas.dataset.moves = String(1 + Number(canvas.dataset.moves ?? 0)); },
+            });
+            canvas.addEventListener('keydown', e => { if (e.key === 'Delete') stop(); });
+            canvas.setAttribute('data-ready', '');
+        }
+    }
+</script>
+</html>

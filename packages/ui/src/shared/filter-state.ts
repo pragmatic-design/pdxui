@@ -8,7 +8,8 @@
 import type { FilterDescriptor, CompositeFilter, FilterOperator } from '@pdxui/core';
 import { FILTER_BLANK, createEmptyState } from './filter-popover';
 import type { FilterConditionState } from './filter-popover';
-import type { FilterFieldInfo } from './filter-fields';
+import { filterLabel } from './filter-label';
+import { hasFilterList, type FilterFieldInfo } from './filter-fields';
 
 /** Encode a filter value back into the string the editor holds for it. */
 function valueToText(value: unknown, op: FilterOperator): string {
@@ -41,9 +42,23 @@ export function filterToState(
         return {
             op1: a.operator, val1: valueToText(a.value, a.operator),
             logic: filter.logic === 'or' ? 'or' : 'and',
-            op2: b ? b.operator : base.op2, val2: b ? valueToText(b.value, b.operator) : '',
+            hasSecond: !!b, op2: b ? b.operator : base.op2, val2: b ? valueToText(b.value, b.operator) : '',
         };
     }
     if (filter.field !== field.field) return null;
-    return { ...base, op1: filter.operator, val1: valueToText(filter.value, filter.operator) };
+    const state = { ...base, op1: filter.operator, val1: valueToText(filter.value, filter.operator) };
+    // A saved equality can open in a multi-select too. Preserve its typed
+    // value even when the displayed text includes a pipe or is empty.
+    if (!hasFilterList(field)) return state;
+    if (filter.operator === 'eq' || filter.operator === 'neq') {
+        const value = filter.value;
+        const label = field.options?.find(o => o.value === value)?.label ?? filterLabel(value, field);
+        state.selected = [{ value, label }];
+    } else if ((filter.operator === 'in' || filter.operator === 'notin') && Array.isArray(filter.value)) {
+        const labels = new Map(field.options?.map(o => [o.value, o.label]));
+        state.selected = filter.value.map(value => ({
+            value, label: labels.get(value) ?? filterLabel(value, field),
+        }));
+    }
+    return state;
 }

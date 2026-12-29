@@ -77,7 +77,7 @@
     @if (clearable && !disabled && !readonly && selectedValues.size > 0) {
       <button class="pdx-input-clear pdx-input-suffix-interactive" data-part="clear" type="button"
         :aria-label="uiString('select', 'clear')" tabindex="-1"
-        @click.stop="clearSelection()" :innerHTML="GLYPH_CLOSE"></button>
+        @click.stop="clear()" :innerHTML="GLYPH_CLOSE"></button>
     }
     @if (isLoading) {
       <span class="pdx-input-loading" data-part="spinner" role="status" :aria-label="uiString('select', 'loading')"></span>
@@ -100,20 +100,23 @@
       </div>
     }
     <span class="pdx-sr-only" role="status" aria-live="polite" aria-atomic="true">{{ statusText() }}</span>
+    <!-- Keep focus on the combobox so Escape still works after a multiple pick (#379). -->
     <div class="pdx-select-list" :class="{ virtual: useVirtual }"
       role="listbox" data-part="list"
       :aria-busy="isLoading ? 'true' : null"
       :id="listboxId"
       :aria-label="(label as string) || uiString('select', 'listbox')"
       :aria-multiselectable="multiple ? 'true' : null"
-      @mousedown="onListMousedown"
+      @mousedown="$event.preventDefault()"
       @scroll="onListScroll"
       :style="{ height: useVirtual ? '240px' : '' }">
       @if (useVirtual && popupOpen) {
-        <div aria-hidden="true" :style="{ height: displayItems.length * itemHeight + 'px' }"></div>
+        <div aria-hidden="true" :style="{ height: displayItems.length * itemHeight + 'px' }">
+          <div class="pdx-select-measure" :ref="measure"></div>
+        </div>
       }
       @if (displayItems.length === 0) {
-        <div class="pdx-select-empty">{{ uiString('select', 'noResults') }}</div>
+        <div class="pdx-select-empty">{{ emptyText() }}</div>
       } @else {
         <!-- One list for the three modes (`readRows`): the virtual window, the groups with their
              headers, or every option. In the virtual window only part of the options is in the DOM:
@@ -129,7 +132,7 @@
               :data-option-index="row.idx"
               :aria-selected="isItemSelected(row.opt.value) ? 'true' : 'false'"
               :style="row.style"
-              @click="onOptionClick($event, row.opt)"
+              @click.prevent.stop="selectItem(row.opt)"
               @mouseenter="activeIndex = row.idx">
               @if (multiple) {
                 <span class="pdx-select-check"><svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"></polyline></svg></span>
@@ -179,6 +182,7 @@
  * @cssstate loading - `loading` is set, or the DataSource is loading.
  * @cssstate multiple - `multiple` is set: the trigger holds tags.
  *
+ * @cssprop --pdx-select-option-height - Minimum option height, fixed for virtual lists. Touch targets keep their theme minimum.
  * @cssprop --pdx-input-border-color - The trigger is the text input's frame, `.pdx-input-wrap`, and reads pdx-input's tokens (#761): its border at rest (the outlined input style).
  * @cssprop --pdx-input-border-color-focus - The frame's border while focused (the outlined input style).
  * @cssprop --pdx-input-border-color-invalid - The frame's border in the invalid state.
@@ -198,10 +202,12 @@
 // `multiple` enables multi-select with chip tags.
 // Consumes DataSource or plain arrays. Virtual scroll auto-activates for >100 items.
 import { GLYPH_CLOSE } from '../shared/glyph-data';
-import { isDataSource, inject, generatedId, usePopover, overlayStack, effect, onNextFrame, onDestroy } from '@pdxui/core';
-import type { DataSource, PopoverPlacement } from '@pdxui/core';
+import { isDataSource, inject, generatedId, usePopover, overlayStack, effect, untracked, onMount, onNextFrame, onDestroy } from '@pdxui/core';
+import type { DataSource, LookupSource, PopoverPlacement } from '@pdxui/core';
 import { fixedWindow } from '../shared/fixed-window';
-import { DataSourceContext } from '../data-source/data-source-context';
+import { normaliseOptions, type NormalisedOption } from '../shared/options';
+import { DataSourceContext, trackSource } from '../data-source/data-source-context';
+import { explicitSource } from '../data-source/explicit-source';
 import { uiString, format } from '../shared/i18n';
 import './select-strings';
 // This component's styles travel with it, so an app ships the CSS of what it renders
@@ -213,30 +219,6 @@ import '@pdxui/design/components/caret.css';
 import '@pdxui/design/components/chip.css';
 // Its host's looks are in the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
 import '@pdxui/design/surfaces/inputs.css';
-
-// ─── Normalisation helpers ───────────────────────────────────
-
-interface NormalisedOption { label: string; value: unknown; _raw: unknown }
-
-function normaliseOptions(
-  raw: unknown[],
-  labelField: string,
-  valueField: string,
-): NormalisedOption[] {
-  if (!raw || raw.length === 0) return [];
-  const first = raw[0];
-  if (typeof first === 'string' || typeof first === 'number') {
-    return raw.map(v => ({ label: String(v), value: v, _raw: v }));
-  }
-  return raw.map(entry => {
-    const obj = entry as Record<string, unknown>;
-    return {
-      label: String(obj[labelField] ?? ''),
-      value: obj[valueField] ?? entry,
-      _raw: entry,
-    };
-  });
-}
 
 // A row of the list: a group's header, or an option with its index in the list and, in the virtual
 // window, the style that places it.
@@ -273,6 +255,8 @@ interface ListRow { key: string; header?: string; opt?: NormalisedOption; idx: n
 @prop options: T[] = [];
 /** DataSource instance — dedicated prop for data-driven select. Takes priority over options. */
 @prop source: DataSource<T> | null = null;
+/** Single-record directory. Set value-field to the provider key and bind value to the saved ID. */
+@prop lookup: LookupSource<T, string | number> | null = null;
 @prop labelField: string = 'label';
 @prop valueField: string = 'value';
 @prop placeholder: string = '';
@@ -334,120 +318,81 @@ const listboxId = uid + '-lb';
 let popupOpen = $signal(false);
 let query = $signal('');
 let activeIndex = $signal(-1);
-let selectedValues = $signal<Set<unknown>>(new Set());
 // Tracks whether user has typed in the search input (vs just opened)
 let userTyped = $signal(false);
 
 // ── The DataSource the options come from ──
-let searchDebounceTimer: any = null;
+let searchDebounceTimer: ReturnType<typeof setTimeout> | undefined;
+
+// An explicit source wins. A directory has exactly one saved ID, never a set of tags.
+const directory = $derived(!source && !multiple ? lookup : null);
 
 // Source prop, then the nearest provider, then a DataSource passed as options.
 // A local array needs neither a transport nor an asynchronous first read.
 function resolveSource(): DataSource<Record<string, unknown>> | null {
-  const src = source as unknown;
-  if (isDataSource(src)) return src;
-  if (src instanceof HTMLElement && 'source' in src && typeof src.source === 'function') {
-    const ds = src.source();
-    if (isDataSource(ds)) return ds;
-  }
-  const injected = inject(DataSourceContext, host, null);
+  const explicit = explicitSource(source);
+  if (explicit) return explicit;
+  const injected = inject(DataSourceContext, trackSource(host), null);
   if (isDataSource(injected)) return injected;
   const opts = options as unknown;
   return isDataSource(opts) ? opts : null;
 }
-const dsRef = $derived(resolveSource());
+const dsRef = $derived(directory ? null : resolveSource());
 
-function readFilteredItems(): NormalisedOption[] {
-  const ds = dsRef;
-  const lf = labelField || 'label';
-  const vf = valueField || 'value';
-  if (!ds) return normaliseOptions(Array.isArray(options) ? options : [], lf, vf);
-  return ds.data().map(entry => ({
-    label: String(entry[lf] ?? ''),
-    value: entry[vf] ?? entry,
-    _raw: entry,
-  }));
-}
-const filteredItems = $derived(readFilteredItems());
+// A suggestion page belongs to this open popup. The record belongs to the field.
+$effect(() => {
+  const api = directory;
+  if (!api || !popupOpen) return;
+  const text = query;
+  const delay = text ? debounce : 0;
+  return untracked(() => api.suggest(text, delay));
+});
+
+const filteredItems = $derived(normaliseOptions(directory ? directory.results() : dsRef ? dsRef.data() : options, labelField || 'label', valueField || 'value'));
 
 // Grouped items
-function readGroupedItems(): Map<string, NormalisedOption[]> | null {
-  const gf = groupField as string;
-  if (!gf) return null;
+function groupName(entry: NormalisedOption, field: string) {
+  return String((entry._raw as Record<string, unknown>)[field] ?? '');
+}
+function readFlatItems(): NormalisedOption[] {
+  const field = groupField;
+  if (!field) return filteredItems;
   const groups = new Map<string, NormalisedOption[]>();
   for (const entry of filteredItems) {
-    const raw = entry._raw as Record<string, unknown>;
-    const key = String(raw[gf] ?? '');
-    let bucket = groups.get(key);
-    if (!bucket) { bucket = []; groups.set(key, bucket); }
-    bucket.push(entry);
+    const key = groupName(entry, field);
+    const bucket = groups.get(key);
+    if (bucket) bucket.push(entry);
+    else groups.set(key, [entry]);
   }
-  return groups;
-}
-const groupedItems = $derived(readGroupedItems());
-
-// Flat list for keyboard nav (respects grouping order)
-function readFlatItems(): NormalisedOption[] {
-  const grouped = groupedItems;
-  if (!grouped) return filteredItems;
   const result: NormalisedOption[] = [];
-  for (const entries of grouped.values()) result.push(...entries);
+  for (const entries of groups.values()) for (const entry of entries) result.push(entry);
   return result;
 }
 const flatItems = $derived(readFlatItems());
 
-
-// ── Selection state ──
-// The value the component last wrote to its own model, so the sync below does not rebuild the
-// selection from it. A value, not a flag raised around the write: a template handler runs in a
-// batch, and the sync runs when the batch ends, after a flag would have been lowered.
-const NONE: unique symbol = Symbol('none');
-let ownValue: unknown = NONE;
-
-// Sync external value prop → internal selection (null/empty = clear).
-// One-way: parent sets el.value = x → selection updates (UI-01 prop reactivity).
-$effect(() => {
+// The model is the only selection state. Attribute strings still accept comma-separated tags.
+// Writes always keep the array so values can contain commas or be numbers.
+function readValues(): Set<unknown> {
   const v = value;
-  if (v === ownValue) return;
-  ownValue = NONE;
-  if (v === null || v === undefined || v === '') {
-    // pdx-ignore PDX_EFFECT_STATE: the selection is also what a pick, a removed tag and the clear button write; a value set from outside is one more writer
-    selectedValues = new Set();
-    return;
-  }
-  const mul = multiple;
-  if (mul && Array.isArray(v)) {
-    selectedValues = new Set(v);
-  } else if (mul && typeof v === 'string') {
-    // Multi value as comma-joined string (mirrors the hidden input format).
-    selectedValues = new Set(v.split(',').filter(s => s !== ''));
-  } else if (!mul) {
-    selectedValues = new Set([v]);
-  }
-});
-
-/**
- * Writes the user's selection to the model, which dispatches `value-change` (#481). Single →
- * the scalar value; multiple → the array. `ownValue` stops the sync above from rebuilding the
- * selection from this same write.
- */
-function reflectValue(): void {
-  const sel = selectedValues;
-  // Multiple: the ARRAY is written, not the comma-joined string — a join
-  // loses the type (numbers→strings on the round trip) and collides with
-  // values containing commas.
-  const next = multiple
-    ? Array.from(sel)
-    : (sel.size > 0 ? (sel.values().next().value ?? null) : null);
-  ownValue = next;
-  value = next;
+  if (v == null || v === '') return new Set();
+  if (!multiple) return new Set([v]);
+  return new Set(Array.isArray(v) ? v : typeof v === 'string' ? v.split(',').filter(Boolean) : []);
 }
+const selectedValues = $derived(readValues());
+
+$effect(() => {
+  const api = directory;
+  if (!api) return;
+  const v = value;
+  const id = typeof v === 'number' || (typeof v === 'string' && v !== '') ? v : null;
+  if (api.id.peek() !== id) untracked(() => api.resolve(id));
+});
 
 /** What a form submits (#135): the values when multiple, else the first, or an empty entry. */
 function formEntry(): unknown {
   const sel = selectedValues;
   if (multiple) return Array.from(sel);
-  return sel.size ? sel.values().next().value : '';
+  return value ?? '';
 }
 
 function readSelectedItems(): NormalisedOption[] {
@@ -465,13 +410,16 @@ const shownTags = $derived(readShownTags());
 const tagOverflow = $derived(selectedItems.length - shownTags.length);
 
 function readChosenItem(): NormalisedOption | null {
-  const sel = selectedValues;
-  if (sel.size === 0) return null;
-  const val = sel.values().next().value;
+  if (!selectedValues.size) return null;
+  const val = value;
+  if (directory) {
+    const item = directory.selected();
+    return item && directory.id() === val ? normaliseOptions([item], labelField, valueField)[0] : null;
+  }
   return flatItems.find(i => i.value === val) ?? null;
 }
 const chosenItem = $derived(readChosenItem());
-const selectedLabel = $derived(chosenItem?.label ?? (selectedValues.size ? String(selectedValues.values().next().value) : ''));
+const selectedLabel = $derived(chosenItem?.label ?? (!directory && selectedValues.size ? String(value) : ''));
 
 function isItemSelected(val: unknown): boolean {
   return selectedValues.has(val);
@@ -486,7 +434,7 @@ const inTrigger = $derived(!!searchable && (!!multiple || searchPosition !== 'dr
 /** The highlighted option's id, while the list is open: what a screen reader announces. */
 function activeId(): string | null {
   const idx = activeIndex;
-  return popupOpen && idx >= 0 ? uid + '-opt-' + idx : null;
+  return popupOpen && idx >= 0 && idx < displayItems.length ? uid + '-opt-' + idx : null;
 }
 
 /** Index of the first selected option in the list, or -1. */
@@ -497,11 +445,10 @@ function selectedIndex(): number {
 
 /** Open from the keyboard on an option: the selected one, else `fallback` (APG select-only). */
 function openOnOption(fallback: number): void {
-  openPopup();
+  show();
   if (!popupOpen) return;
   const sel = selectedIndex();
-  activeIndex = sel >= 0 ? sel : fallback;
-  scrollActiveIntoView();
+  highlight(sel >= 0 ? sel : fallback);
 }
 
 // A <label for="{host id}"> names the host, which is labelable because it is form-associated,
@@ -510,7 +457,7 @@ function openOnOption(fallback: number): void {
 // ElementInternals (#987), with no query on the document.
 onNextFrame(() => {
   const labelEl = host.labels[0];
-  const cb = host.querySelector('[role="combobox"]');
+  const cb = control();
   if (!labelEl || !cb || cb.hasAttribute('aria-labelledby') || cb.hasAttribute('aria-label')) return;
   if (!labelEl.id) labelEl.id = uid + '-label';
   cb.setAttribute('aria-labelledby', labelEl.id);
@@ -520,14 +467,13 @@ onNextFrame(() => {
 // Printable keys on a select that has no search field: the NEXT option starting with what was
 // typed, cycling when the same letter repeats (APG listbox). Closed and single, it picks that
 // option, as a native <select> does; open, or multiple, it moves the highlight.
-const TYPE_AHEAD_TIMEOUT = 500;        // focusGroup's and activeDescendant's default
 let typeBuffer = '';
-let typeTimer: ReturnType<typeof setTimeout> | null = null;
+let typeTimer: ReturnType<typeof setTimeout> | undefined;
 
 function typeAhead(char: string): void {
   typeBuffer += char.toLowerCase();
-  if (typeTimer) clearTimeout(typeTimer);
-  typeTimer = setTimeout(() => { typeBuffer = ''; typeTimer = null; }, TYPE_AHEAD_TIMEOUT);
+  clearTimeout(typeTimer);
+  typeTimer = setTimeout(() => { typeBuffer = ''; }, 500);
   const entries = displayItems;
   if (entries.length === 0) return;
   const current = popupOpen ? activeIndex : selectedIndex();
@@ -545,16 +491,14 @@ function typeAhead(char: string): void {
     if (!isItemSelected(entries[idx].value)) selectItem(entries[idx]);
     return;
   }
-  if (!popupOpen) openPopup();
-  activeIndex = idx;
-  scrollActiveIntoView();
+  if (!popupOpen) show();
+  highlight(idx);
 }
 
 // ── Open/close ──
-let popover: ReturnType<typeof usePopover> | null = null;
-let overlayId = '';
 
-function openPopup() {
+/** Open the popup. */
+function show() {
   if (disabled || readonly || popupOpen) return;
   firstVisible = 0;
   popupOpen = true;
@@ -569,7 +513,8 @@ function openPopup() {
   openChange({ value: true });
 }
 
-function closePopup() {
+/** Close the popup. */
+function close() {
   if (!popupOpen) return;
   popupOpen = false;
   // Only reset filter if user had typed a search query (avoids needless refetch). Read before
@@ -578,41 +523,36 @@ function closePopup() {
   query = '';
   if (dsRef && searched) {
     // A remote search still waiting for its debounce would put the filter back.
-    if (searchDebounceTimer) { clearTimeout(searchDebounceTimer); searchDebounceTimer = null; }
+    clearTimeout(searchDebounceTimer);
     dsRef!.setFilter([]);
   }
   openChange({ value: false });
 }
 
-function togglePopup() {
-  if (popupOpen) closePopup(); else openPopup();
+/** Open the popup when closed, close it when open. */
+function toggle() {
+  if (popupOpen) close(); else show();
 }
 
 // ── Selection actions ──
 function selectItem(entry: NormalisedOption) {
   if (multiple) {
-    const set = new Set(selectedValues);
-    if (set.has(entry.value)) set.delete(entry.value);
-    else set.add(entry.value);
-    selectedValues = set;
-    reflectValue();
+    if (selectedValues.has(entry.value)) removeTag(entry.value);
+    else value = [...selectedValues, entry.value];
   } else {
-    selectedValues = new Set([entry.value]);
-    reflectValue();
-    closePopup();
+    value = entry.value;
+    close();
   }
 }
 
 function removeTag(val: unknown) {
   const set = new Set(selectedValues);
   set.delete(val);
-  selectedValues = set;
-  reflectValue();
+  value = [...set];
 }
 
-function clearSelection() {
-  selectedValues = new Set();
-  reflectValue();
+function clear() {
+  value = multiple ? [] : null;
   pdxClear();
 }
 
@@ -621,35 +561,19 @@ function onSearchInput(e: Event) {
   const val = (e.target as HTMLInputElement).value;
   // Open first: opening empties the query, and a key typed in a field whose list was closed —
   // by Escape, with the focus left in it — would be dropped, the list showing every option.
-  if (!popupOpen) openPopup();
+  show();
   userTyped = true;
   query = val;
   activeIndex = -1;
   pdxSearch({ query: val });
 
-  if (dsRef) {
-    const lf = labelField as string || 'label';
-    const ds = dsRef!;
-
-    if (remote) {
-      // Remote mode: debounce server-side filter
-      if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
-      searchDebounceTimer = setTimeout(() => {
-        if (val) {
-          ds.setFilter([{ field: lf, operator: 'contains', value: val }]);
-        } else {
-          ds.setFilter([]);
-        }
-      }, debounce as number);
-    } else {
-      // Local DS: filter immediately
-      if (val) {
-        ds.setFilter([{ field: lf, operator: 'contains', value: val }]);
-      } else {
-        ds.setFilter([]);
-      }
-    }
-  }
+  const ds = dsRef;
+  if (!ds) return;
+  const field = labelField || 'label';
+  const filter = () => ds.setFilter(val ? [{ field, operator: 'contains', value: val }] : []);
+  clearTimeout(searchDebounceTimer);
+  if (remote) searchDebounceTimer = setTimeout(filter, debounce);
+  else filter();
 }
 
 /** The search field in the trigger opens the list as it takes focus, and selects what it shows. */
@@ -657,7 +581,7 @@ function onSearchFocus(e: Event) {
   // Open directly, not a faked click — onTriggerClick(new Event('click')) —
   // whose target is null, so every focus would throw on target.closest().
   // onTriggerClick is for real clicks, where target is set.
-  openPopup();
+  show();
   const inp = e.target as HTMLInputElement;
   if (inp.value) requestAnimationFrame(() => inp.select());
 }
@@ -665,7 +589,7 @@ function onSearchFocus(e: Event) {
 // Client-side filter for array mode
 function readDisplayItems(): NormalisedOption[] {
   const q = query.toLowerCase();
-  if (!q || dsRef) return flatItems;
+  if (!q || directory || dsRef) return flatItems;
   return flatItems.filter(i => i.label.toLowerCase().includes(q));
 }
 const displayItems = $derived(readDisplayItems());
@@ -694,10 +618,12 @@ function createOption() {
   query = '';
 }
 
+function emptyText() { return uiString('select', isLoading ? 'loading' : 'noResults'); }
+
 /** What the status region says while open: how many options there are. */
 function statusText(): string {
   const n = displayItems.length;
-  return popupOpen ? (n === 0 ? uiString('select', 'noResults') : format(uiString('select', 'optionsAvailable'), { n })) : '';
+  return popupOpen ? (n === 0 ? emptyText() : format(uiString('select', 'optionsAvailable'), { n })) : '';
 }
 
 // ── Keyboard ──
@@ -738,20 +664,21 @@ function onTriggerKeydown(e: KeyboardEvent) {
       if (popupOpen) {
         e.preventDefault();
         e.stopPropagation();
-        closePopup();
+        close();
       }
       break;
     case 'Home':
-      if (popupOpen) { e.preventDefault(); activeIndex = displayItems.length ? 0 : -1; scrollActiveIntoView(); }
-      break;
     case 'End':
-      if (popupOpen) { e.preventDefault(); activeIndex = displayItems.length - 1; scrollActiveIntoView(); }
+      if (popupOpen) {
+        e.preventDefault();
+        highlight(e.key === 'Home' && displayItems.length ? 0 : displayItems.length - 1);
+      }
       break;
     case 'Backspace':
       if (multiple && searchable && query === '') {
         // Remove last tag
         const sel = Array.from(selectedValues);
-        if (sel.length > 0) removeTag(sel[sel.length - 1]);
+        if (sel.length) removeTag(sel.at(-1));
       }
       break;
     default:
@@ -768,12 +695,11 @@ function moveActive(delta: number) {
   let idx = activeIndex + delta;
   if (idx < 0) idx = entries.length - 1;
   else if (idx >= entries.length) idx = 0;
-  activeIndex = idx;
-  scrollActiveIntoView();
+  highlight(idx);
 }
 
-function scrollActiveIntoView() {
-  const idx = activeIndex;
+function highlight(idx: number) {
+  activeIndex = idx;
   if (idx < 0) return;
   if (useVirtual) {
     // The target may be outside the mounted window. Move the viewport first,
@@ -793,28 +719,13 @@ function scrollActiveIntoView() {
   el?.scrollIntoView({ block: 'nearest' });
 }
 
-// A mousedown in the list would move focus out of the select — the options are not
-// focusable, so it lands on body — and Escape, handled by the trigger, would no longer close
-// a multiple list that stays open after a pick (#379). Focus stays on the trigger.
-function onListMousedown(e: Event) {
-  e.preventDefault();
-}
-
-function onOptionClick(e: Event, entry: NormalisedOption) {
-  e.preventDefault();
-  e.stopPropagation();
-  selectItem(entry);
-}
-
 // ── Popover setup ──
-// Popover setup: deferred to after mount (querySelector needs rendered DOM)
-let popoverDispose: (() => void) | null = null;
-queueMicrotask(() => {
+onMount(() => {
   const triggerEl = host.querySelector('.pdx-select-trigger') as HTMLElement;
   const dropdownEl = host.querySelector('.pdx-select-dropdown') as HTMLElement;
   if (!triggerEl || !dropdownEl) return;
 
-  popover = usePopover({
+  const popover = usePopover({
     matchWidth: true,
     trigger: 'manual',
     placement: 'bottom-start' as PopoverPlacement,
@@ -825,47 +736,28 @@ queueMicrotask(() => {
     dismissOnEscape: false, // handled by onTriggerKeydown
     container: host, // light DOM: trigger + content are siblings inside host CE
     onOpenChange: (isOpen) => {
-      if (!isOpen && popupOpen.peek()) closePopup();
+      if (!isOpen) close();
     },
   });
 
   popover.setTrigger(triggerEl);
   popover.setContent(dropdownEl);
 
-  // Sync popupOpen → popover + overlayStack
-  const disposeSync = effect(() => {
-    const isOpen = popupOpen;
-    if (!popover) return;
-    if (isOpen) {
-      popover.open();
-      // Measure once when opening. Touch targets and large fonts can make the
-      // option taller than the desktop estimate.
-      if (useVirtual.peek()) {
-        const option = dropdownEl.querySelector<HTMLElement>('[data-option-index]');
-        itemHeight = option?.offsetHeight || ITEM_HEIGHT;
-      }
-      overlayId = uid;
-      const zIndex = overlayStack.push(overlayId);
-      dropdownEl.style.zIndex = String(zIndex);
-
-      // Focus search input if searchable
-      requestAnimationFrame(() => {
-        const searchInput = host.querySelector('.pdx-select-search, .pdx-select-tag-search, .pdx-select-dropdown-search') as HTMLInputElement;
-        if (searchInput) searchInput.focus();
-      });
-    } else {
-      popover.close();
+  const stop = effect(() => {
+    if (!popupOpen) return;
+    popover.open();
+    dropdownEl.style.zIndex = String(overlayStack.push(uid));
+    // A close before the next frame must not focus the input and reopen the popup.
+    const frame = requestAnimationFrame(() => host.querySelector<HTMLInputElement>('[data-part="search"]')?.focus());
+    return () => {
+      cancelAnimationFrame(frame);
+      overlayStack.pop(uid);
       dropdownEl.style.zIndex = '';
-      if (overlayId) { overlayStack.pop(overlayId); overlayId = ''; }
-    }
+      popover.close();
+    };
   });
 
-  popoverDispose = () => {
-    disposeSync();
-    popover?.dispose();
-    popover = null;
-    if (overlayId) { overlayStack.pop(overlayId); overlayId = ''; }
-  };
+  return () => { stop(); popover.dispose(); };
 });
 
 // ── Virtual scroll (auto-activate for large lists) ──
@@ -876,6 +768,25 @@ const useVirtual = $derived(displayItems.length > VIRTUAL_THRESHOLD);
 
 let firstVisible = $signal(0);
 let itemHeight = $signal(ITEM_HEIGHT);
+// Only an open virtual list owns a probe. Unlike a rendered option it stays
+// mounted as the window moves, even when search switches in and out of it.
+let measure = $signal<HTMLElement | null>(null);
+$effect(() => {
+  const probe = measure;
+  if (!probe || typeof ResizeObserver === 'undefined') return;
+  const observer = new ResizeObserver(([entry]) => {
+    const height = entry.contentRect.height;
+    if (!height || height === itemHeight) return;
+    itemHeight = height;
+    if (activeIndex >= 0) highlight(activeIndex);
+    else {
+      const list = probe.closest('[role="listbox"]');
+      if (list) list.scrollTop = firstVisible * height;
+    }
+  });
+  observer.observe(probe);
+  return () => observer.disconnect();
+});
 /** Whether the mount's frame has passed: from then on a closed list holds its options (`readRows`). */
 let rowsDue = $signal(false);
 onNextFrame(() => { rowsDue = true; });
@@ -904,66 +815,52 @@ function readRows(): ListRow[] {
     const visible: ListRow[] = [];
     for (let idx = start; idx < end; idx++) {
       visible.push({ key: 'o:' + idx, opt: entries[idx], idx,
-        style: 'position:absolute;top:0;left:0;right:0;height:' + size + 'px;transform:translateY(' + idx * size + 'px)',
+        style: 'transform:translateY(' + idx * 100 + '%)',
       });
     }
     return visible;
   }
-  const grouped = groupedItems;
-  if (grouped) {
-    const out: ListRow[] = [];
-    let globalIdx = 0;
-    for (const [groupName, groupEntries] of grouped) {
-      out.push({ key: 'h:' + groupName, header: groupName, idx: -1, style: '' });
-      for (const entry of groupEntries) {
-        const idx = globalIdx++;
-        out.push({ key: 'o:' + idx, opt: entry, idx, style: '' });
-      }
+  const out: ListRow[] = [];
+  let previous: string | undefined;
+  const field = groupField;
+  for (let idx = 0; idx < entries.length; idx++) {
+    const opt = entries[idx];
+    if (field) {
+      // Filtering preserves group order. Advance the header only at the first visible match.
+      const header = groupName(opt, field);
+      if (header !== previous) out.push({ key: 'h:' + header, header, idx: -1, style: '' });
+      previous = header;
     }
-    return out;
+    out.push({ key: 'o:' + idx, opt, idx, style: '' });
   }
-  return entries.map((entry, idx) => ({ key: 'o:' + idx, opt: entry, idx, style: '' }));
+  return out;
 }
 const rows = $derived(readRows());
 
 // ── Click handling ──
 function onTriggerClick(e: Event) {
   const target = e.target as HTMLElement;
-  if (target.closest('.pdx-input-clear') || target.closest('.pdx-chip-remove')) return;
   // A click in the search field opens and never closes: its focus has just opened the list
   // (the click follows the focus), and a toggle here would close it again.
-  if (target.closest('.pdx-select-search')) { openPopup(); return; }
-  togglePopup();
+  if (target.matches('[data-part="search"]')) show();
+  else toggle();
 }
 
 // Computed loading: prop OR DataSource.isLoading
-function readLoading(): boolean {
-  if (loading) return true;
-  const ds = dsRef;
-  return ds ? ds.isLoading() : false;
-}
-const isLoading = $derived(readLoading());
+const isLoading = $derived(!!loading || !!directory?.pending() || !!dsRef?.isLoading());
 
-// Cleanup on disconnect: the popover, and the debounce and type-ahead timers.
+// Cancel pending filters and type-ahead on disconnect.
 onDestroy(() => {
-  popoverDispose?.();
-  if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
-  if (typeTimer) clearTimeout(typeTimer);
+  clearTimeout(searchDebounceTimer);
+  clearTimeout(typeTimer);
 });
 
 // ── The imperative API ──
 function selectedItem(): unknown {
-  const raws = selectedItems.map(i => i._raw);
-  if (multiple) return raws;
-  return raws.length > 0 ? raws[0] : null;
+  if (!multiple) return chosenItem?._raw ?? null;
+  return selectedItems.map(i => i._raw);
 }
-function focus() { (host.querySelector('input, textarea, [tabindex]:not([tabindex="-1"]), button') as HTMLElement | null)?.focus(); }
-function blur() { (host.querySelector('input, textarea, [tabindex]:not([tabindex="-1"]), button') as HTMLElement | null)?.blur(); }
-function clear() { clearSelection(); }
-/** Open the popup. */
-function show() { openPopup(); }
-/** Close the popup. */
-function close() { closePopup(); }
-/** Open the popup when closed, close it when open. */
-function toggle() { togglePopup(); }
+function control() { return host.querySelector<HTMLElement>('[role="combobox"]'); }
+function focus() { control()?.focus(); }
+function blur() { control()?.blur(); }
 </script>

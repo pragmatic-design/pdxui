@@ -10,11 +10,11 @@
 // expandable or selectable grid, empty, so the columns line up.
 
 import type { GridContext, AnyColumn } from './grid-context';
-import { applyColAlign, applyColSize } from './grid-context';
+import { gridBox, leadingCells, trackCell, isEditableColumn } from './grid-context';
 import { getFieldValue } from '@pdxui/core';
 import { renderCellNode } from './grid-cell';
 import { i18nMark } from './grid-chrome-strings';
-import { appendCellEditor, commitOnPointerOutside, isEditableColumn, startPinnedEdit } from './grid-edit';
+import { appendCellEditor, commitOnPointerOutside, startPinnedEdit } from './grid-edit';
 
 export type PinnedPlace = 'top' | 'bottom';
 
@@ -35,8 +35,7 @@ export function buildPinnedSection(
     const visibleCols = cols.filter(c => c.visible);
     const idField = gc.getIdField();
     rows.forEach((row, i) => {
-        const rowEl = document.createElement('div');
-        rowEl.className = 'pdx-dg-row pdx-dg-row-pinned';
+        const rowEl = gridBox('row pdx-dg-row-pinned');
         rowEl.dataset.part = 'pinned-row';
         const rowClass = gc.getRowClass?.(row, i);
         if (rowClass) rowEl.classList.add(...rowClass.split(' ').filter(Boolean));
@@ -47,18 +46,10 @@ export function buildPinnedSection(
         const id = row[idField];
         if (id != null) rowEl.setAttribute('data-pinned-id', String(id));
 
-        if (gc.isExpandable()) rowEl.appendChild(leadingCell('pdx-dg-expand-cell'));
-        if (gc.getSelectionMode() !== 'none') rowEl.appendChild(leadingCell('pdx-dg-checkbox'));
-
+        leadingCells(gc, rowEl);
         for (const col of visibleCols) {
-            const td = document.createElement('div');
-            td.className = 'pdx-dg-td';
+            const td = trackCell(col);
             td.dataset.part = 'cell';
-            applyColAlign(td, col);
-            applyColSize(td, col);
-            td.setAttribute('role', 'gridcell');
-            td.setAttribute('data-field', col.field);
-            td.setAttribute('data-label', col.header);
             const editing = gc.editingCell?.pinned;
             // A command column acts on a source row: a pinned row's stays empty.
             if (editing && editing.place === place && editing.index === i && gc.editingCell!.field === col.field && isEditableColumn(col)) {
@@ -88,14 +79,6 @@ export function buildPinnedSection(
         if (startPinnedEdit(gc, place, Number(rowEl.dataset.pinnedIndex), cell.dataset.field!)) e.stopPropagation();
     });
     return section;
-}
-
-/** An empty cell in the place of the expand chevron or the selection box: the columns line up. */
-function leadingCell(kind: string): HTMLElement {
-    const cell = document.createElement('div');
-    cell.className = `pdx-dg-td ${kind}`;
-    cell.setAttribute('role', 'gridcell');
-    return cell;
 }
 
 /**

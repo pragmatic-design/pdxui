@@ -1,0 +1,129 @@
+<template>
+  <button type="button" data-part="trigger" :disabled="disabled || stopping" @click="toggle()"
+    @keydown="onKey($event)" :aria-label="caption" :title="caption">
+    <span aria-hidden="true" :innerHTML="busy ? stopIcon : micIcon"></span>
+    @if (!compact) { {{ caption }} }
+  </button>
+  @if (busy) {
+    <button type="button" data-part="discard" :aria-label="text('cancel')" :title="text('cancel')"
+      @click="cancel()" @keydown="onKey($event)">
+      <span aria-hidden="true" :innerHTML="cancelIcon"></span>
+    </button>
+  }
+  <span role="status" data-part="status" aria-atomic="true">{{ feedback ? text(feedback) : '' }}</span>
+  @if (busy && voice && (voice.text() || voice.interim())) {
+    <span data-part="preview" dir="auto">{{ voice.text() }}<em>{{ voice.interim() }}</em></span>
+  }
+</template>
+
+<script>
+/**
+ * Start dictation on demand. Tell users that browser recognition may use a remote service.
+ * Keep a keyboard alternative available.
+ * @csspart trigger - Microphone or finish button.
+ * @csspart discard - Discards the current recording.
+ * @csspart status - Announcements, including denial and recovery.
+ * @csspart preview - Confirmed and tentative speech before insertion.
+ */
+import { createDictation, onDestroy, type Dictation, type DictationProvider } from '@pdxui/core';
+import { captureField } from './field';
+import { text } from './speech-strings';
+import micIcon from '../icon/pragmatic/mic';
+import stopIcon from '../icon/pragmatic/square';
+import cancelIcon from '../icon/pragmatic/x';
+import '@pdxui/design/components/speech-button.css';
+
+@host host;
+@part trigger, discard, status, preview;
+@expose cancel;
+/** Id of an input, textarea, pdx-input, pdx-textarea or pdx-chat. Omit for event-only use. */
+@prop for as htmlFor: string = '';
+/** BCP 47 language tag. Leave empty for the browser default. */
+@prop language: string = '';
+/** Listen across pauses where supported. */
+@prop continuous: boolean = false;
+@prop disabled: boolean = false;
+/** Hide the visible button label, keeping its accessible name. */
+@prop compact: boolean = false;
+@prop label: string = '';
+/** Optional app-owned recognizer instead of the browser engine. */
+@prop provider: DictationProvider | null = null;
+/** Cancel to handle the text in the app instead of inserting it. */
+@event(cancelable) 'pdx-transcript': { text: string };
+@event 'pdx-speech-error': { code: string };
+
+let voice = $signal<Dictation | null>(null);
+let feedback = $signal('');
+let selection: ReturnType<typeof captureField> = null;
+let source: { id: string; provider: DictationProvider | null; language: string; continuous: boolean } | null = null;
+const busy = $derived(voice !== null);
+const stopping = $derived(voice?.state() === 'stopping');
+const caption = $derived(busy ? text('stop') : label || text('start'));
+
+function release() {
+  selection?.release();
+  selection = null;
+  source = null;
+  const previous = voice;
+  voice = null;
+  previous?.dispose();
+}
+/** Discard dictation and stop listening without editing the field. */
+function cancel() {
+  if (!voice) return;
+  release();
+  feedback = 'cancelled';
+}
+function onKey(e: KeyboardEvent) {
+  if (e.key !== 'Escape' || !voice) return;
+  e.preventDefault();
+  e.stopPropagation();
+  cancel();
+}
+function error(code: string) {
+  feedback = code === 'not-allowed' || code === 'service-not-allowed' ? 'denied'
+    : code === 'no-speech' ? 'silent' : code === 'unsupported' ? 'unsupported' : 'failed';
+  pdxSpeechError({ code });
+}
+
+async function toggle() {
+  if (disabled) return;
+  if (voice) {
+    feedback = 'stopping';
+    voice.stop();
+    return;
+  }
+  const id = htmlFor;
+  const field = id ? captureField(host, id) : null;
+  if (id && !field) {
+    feedback = 'unavailable';
+    return;
+  }
+  source = { id, provider, language, continuous };
+  selection = field;
+  const session = createDictation(provider ?? undefined);
+  voice = session;
+  feedback = 'listening';
+  const result = await session.start({ language, continuous });
+  if (voice !== session) return;
+  if (!result) {
+    const code = session.error();
+    release();
+    if (code) error(code);
+    return;
+  }
+  const accepted = pdxTranscript({ text: result });
+  if (voice !== session) return;
+  try {
+    feedback = accepted && !disabled && id === htmlFor ? field?.insert(result) ?? 'complete' : 'cancelled';
+  } finally {
+    release();
+  }
+}
+
+$effect(() => {
+  if (voice && source && (disabled || source.id !== htmlFor || source.provider !== provider ||
+      source.language !== language || source.continuous !== continuous)) cancel();
+});
+onDestroy(release);
+</script>

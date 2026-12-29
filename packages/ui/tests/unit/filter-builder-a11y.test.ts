@@ -105,7 +105,7 @@ describe('the value popover', () => {
         expect(changes).toEqual([{ value: [{ field: 'category', operator: 'in', value: ['Books'] }] }]);
         const chips = el.querySelectorAll('.pdx-fb-chip');
         expect(chips).toHaveLength(1);
-        expect(document.activeElement).toBe(chips[0].querySelector('.pdx-fb-chip-remove'));
+        expect(document.activeElement).toBe(chips[0].querySelector('.pdx-fb-chip-label'));
     });
 });
 

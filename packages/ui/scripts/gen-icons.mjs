@@ -47,6 +47,8 @@ const GLYPHS = {
     PLUS: 'plus', MINUS: 'minus', DOWNLOAD: 'download', EXTERNAL_LINK: 'external-link',
     // pdx-copy-button's three states (#1678).
     COPY: 'copy', ALERT: 'alert-circle',
+    // File Preview needs these four decorations without loading the icon catalogue.
+    FILE: 'file', FILE_TEXT: 'file-text', FOLDER: 'folder', IMAGE: 'image',
 };
 
 /** An icon's SVG as a glyph: the class that sizes and strokes it (reset.css), hidden from assistive technology. */
@@ -57,18 +59,46 @@ function asGlyph(svg) {
 /** An icon name that is a safe file name and import specifier. */
 const NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+// A library component's direct import is already a complete SVG. Keep it
+// as one constant, otherwise the barrel would also expose each body for
+// the loader. This is a size hint only. App icons work through either path.
+function directIcons() {
+    const src = dirname(ICON_DIR);
+    const names = new Set();
+    for (const path of readdirSync(src, { recursive: true })) {
+        if (!/\.(?:pdx|ts)$/.test(path) || /^(?:flag|icon)[/\\]/.test(path)) continue;
+        const text = readFileSync(join(src, path), 'utf8');
+        for (const match of text.matchAll(/\bfrom\s+['"](?:\.\.\/)+icon\/pragmatic\/([\w-]+)['"]/g)) names.add(match[1]);
+        for (const match of text.matchAll(/<pdx-icon\b[^>]*?\sname=['"]([\w-]+)['"]/g)) names.add(match[1]);
+    }
+    return names;
+}
+
 /** The files the set generates, by path, from the icons by name. */
 export function iconFiles(svgs) {
     const names = Object.keys(svgs).sort();
     const bad = names.filter(n => !NAME.test(n));
     if (bad.length) throw new Error(`[gen-icons] icon names that are not kebab-case: ${bad.join(', ')}`);
     const files = new Map();
-    for (const name of names) {
-        files.set(join(MODULE_DIR, `${name}.ts`), `${HEADER}export default ${JSON.stringify(svgs[name])};\n`);
-    }
-    const entries = names.map(n => `    ${JSON.stringify(n)}: () => import('./pragmatic/${n}'),`).join('\n');
+    // A standalone import still gets the complete SVG. Dynamic imports
+    // destructure just the body, letting the bundler drop the repeated
+    // frame from each data-only leaf. Keep non-standard SVGs intact.
+    const direct = directIcons();
+    const head = svgs.check?.match(/^<svg [^>]+>/)?.[0];
+    const entries = names.map(name => {
+        const svg = svgs[name];
+        const framed = head && !direct.has(name) && svg.startsWith(head) && svg.endsWith('</svg>');
+        const value = framed
+            ? `export const body = ${JSON.stringify(svg.slice(head.length, -6))};\n`
+                + `export default ${JSON.stringify(head)} + body + '</svg>';`
+            : `export default ${JSON.stringify(svg)};`;
+        files.set(join(MODULE_DIR, `${name}.ts`), HEADER + value + '\n');
+        const load = `import('./pragmatic/${name}')`;
+        return `    ${JSON.stringify(name)}: () => ${load}${framed ? '.then(({ body }) => frame(body))' : ''},`;
+    }).join('\n');
     files.set(LOADERS, `${HEADER}// Every icon of the «pragmatic» set, by name: the import that loads it, for the resolver to call when\n`
         + `// a name the page does not have yet is drawn.\n\n`
+        + (head ? `const frame = (body: string) => ({ default: ${JSON.stringify(head)} + body + '</svg>' });\n\n` : '')
         + `export const PRAGMATIC_LOADERS: Record<string, () => Promise<{ default: string }>> = {\n${entries}\n};\n`);
     const glyphs = Object.entries(GLYPHS).map(([constant, icon]) => {
         if (!svgs[icon]) throw new Error(`[gen-icons] the glyph GLYPH_${constant} copies "${icon}", which the set does not have`);

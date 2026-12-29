@@ -1,0 +1,28 @@
+/* A label is an optical target. Preserve its white quiet zones in every theme. */
+pdx-barcode {
+    display: inline-block;
+    max-inline-size: 100%;
+    vertical-align: middle;
+    break-inside: avoid;
+}
+pdx-barcode [data-part="symbol"] {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+    forced-color-adjust: none;
+    direction: ltr;
+}
+pdx-barcode [data-part="caption"] {
+    white-space: pre;
+    letter-spacing: normal;
+    text-transform: none;
+}
+pdx-barcode [data-part="error"] { color: var(--pdx-color-danger-ink); }
+
+@media print {
+    pdx-barcode, pdx-barcode [data-part="symbol"] { max-inline-size: none; }
+    pdx-barcode [data-part="symbol"] {
+        inline-size: var(--barcode-print-width);
+        print-color-adjust: exact;
+    }
+}

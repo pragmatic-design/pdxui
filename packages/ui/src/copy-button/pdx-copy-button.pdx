@@ -20,8 +20,8 @@
  * @cssstate copied - The value was copied, for `feedback-ms`.
  * @cssstate error - The last copy failed, for `feedback-ms`.
  */
-// Composes core's useClipboard and pdx-button (#1678): it renders a pdx-button, it does not restyle one.
-import { useClipboard, onDestroy } from '@pdxui/core';
+// Composes core's writeClipboard and pdx-button (#1678): it renders a pdx-button, it does not restyle one.
+import { writeClipboard, onDestroy } from '@pdxui/core';
 import { uiString } from '../shared/i18n';
 import './copy-button-strings';
 import { GLYPH_COPY, GLYPH_CHECK, GLYPH_ALERT } from '../shared/glyph-data';
@@ -74,10 +74,7 @@ function show(next: 'copied' | 'error') {
   timer = setTimeout(() => { phase = 'idle'; }, feedbackMs);
 }
 
-const clipboard = useClipboard({
-  onCopy: (copiedValue) => { show('copied'); pdxCopy({ value: copiedValue }); },
-  onError: (failure) => { show('error'); pdxError({ error: failure }); },
-});
+let disposed = false;
 
 /** The text a click copies: `value`, or the text of the element `from` names. */
 function source(): string {
@@ -88,15 +85,20 @@ function source(): string {
   return target.textContent ?? '';
 }
 
-function copy() {
+async function copy() {
   if (disabled) return;
   try {
-    void clipboard.copy(source());
+    const text = source();
+    await writeClipboard(text);
+    if (disposed) return;
+    show('copied');
+    pdxCopy({ value: text });
   } catch (error) {
+    if (disposed) return;
     show('error');
     pdxError({ error: error instanceof Error ? error : new Error(String(error)) });
   }
 }
 
-onDestroy(() => clearTimeout(timer));
+onDestroy(() => { disposed = true; clearTimeout(timer); });
 </script>

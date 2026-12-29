@@ -114,12 +114,18 @@
     margin-block-end: 1.25rem;
 }
 
+/* Leave room for the handle and focus ring at both ends of a labelled track. */
+pdx-slider:not([orientation="vertical"]) > .pdx-slider-has-label {
+    width: auto;
+    margin-inline: 1rem;
+}
+
 /* Value label on thumb */
 .pdx-slider-label {
     position: absolute;
     bottom: calc(100% + 6px);
     left: 50%;
-    transform: translateX(-50%);
+    transform: translateX(var(--_slider-anchor, -50%));
     background: var(--pdx-color-text);
     color: var(--pdx-color-bg);
     font-size: var(--pdx-text-xs);

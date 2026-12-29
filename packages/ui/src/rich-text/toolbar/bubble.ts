@@ -26,7 +26,7 @@ export class BubbleToolbar {
     this.container.style.zIndex = '9999';
     document.body.appendChild(this.container);
 
-    const groups = parseToolbarConfig(config);
+    const groups = parseToolbarConfig(config, view.state.extensions);
     renderToolbar(groups, view, this.container);
   }
 

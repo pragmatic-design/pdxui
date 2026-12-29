@@ -45,6 +45,24 @@ describe('pdx-form save (#1888)', () => {
         expect(failures).toHaveLength(1);
     });
 
+    it('acknowledges a persisted edit even if the subsequent read fails', async () => {
+        const offline = new Error('refresh failed');
+        const update = vi.fn(async (row: { email: string }) => row);
+        const ds = createDataSource<{ email: string }>({
+            autoLoad: false, idField: 'email', transport: { update, read: async () => { throw offline; } },
+        });
+        try {
+            const { submit, submits, failures } = await mount(el => { el.source = ds; });
+            submit();
+            await vi.waitFor(() => expect(submits.length + failures.length).toBe(1));
+            expect(update).toHaveBeenCalledTimes(1);
+            expect(ds.error()).toBe(offline);
+            expect(ds.hasChanges()).toBe(false);
+            expect(failures).toEqual([]);
+            expect(submits).toHaveLength(1);
+        } finally { ds.dispose(); }
+    });
+
     it('a save that resolves fires pdx-submit after it, with the values, saved', async () => {
         let resolve!: () => void;
         const save = vi.fn(() => new Promise<void>((r) => { resolve = r; }));

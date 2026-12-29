@@ -12,6 +12,7 @@ pdx-transfer {
 
 .pdx-transfer {
     display: inline-flex;
+    max-inline-size: 100%;
     align-items: stretch;
     gap: var(--pdx-space-sm);
     font-family: var(--pdx-font-sans);

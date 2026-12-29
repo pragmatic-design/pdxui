@@ -138,6 +138,81 @@ export function computeExports(currentExports, manifestModules, exists = () => t
     if (!out[LOCALES_SUBPATH]) out[LOCALES_SUBPATH] = distConditions(LOCALES_SOURCE);
     if (!out[LOCALE_SUBPATH]) out[LOCALE_SUBPATH] = distConditions(LOCALE_SOURCE);
 
+    if (out['./time-picker'] && exists('./src/time-picker/time-dial.ts')) {
+        out['./time-picker/dial'] = distConditions('./src/time-picker/time-dial.ts');
+    }
+
+    if (out['./context-menu'] && exists('./src/context-menu/radial.ts')) {
+        out['./context-menu/radial'] = distConditions('./src/context-menu/radial.ts');
+    }
+
+    if (exists('./src/block-editor/document.ts')) {
+        out['./block-editor/document'] = distConditions('./src/block-editor/document.ts');
+    }
+    for (const part of ['document', 'worker', 'color', 'json-color']) {
+        const source = './src/code-editor/' + part + '.ts';
+        if (exists(source)) out['./code-editor/' + part] = distConditions(source);
+    }
+
+    if (exists('./src/diff-viewer/model.ts')) {
+        out['./diff-viewer/model'] = distConditions('./src/diff-viewer/model.ts');
+    }
+    if (exists('./src/share/profiles.ts')) {
+        out['./share/profiles'] = distConditions('./src/share/profiles.ts');
+    }
+    if (exists('./src/chat/session.ts')) {
+        out['./chat/session'] = distConditions('./src/chat/session.ts');
+    }
+    if (exists('./src/knowledge-graph/model.ts')) {
+        out['./knowledge-graph/model'] = distConditions('./src/knowledge-graph/model.ts');
+    }
+    if (exists('./src/drawing/index.ts')) {
+        out['./drawing'] = distConditions('./src/drawing/index.ts');
+    }
+    if (exists('./src/diagram/editor.ts')) {
+        out['./diagram/editor'] = distConditions('./src/diagram/editor.ts');
+    }
+    if (exists('./src/diagram/view.ts')) {
+        out['./diagram/view'] = distConditions('./src/diagram/view.ts');
+    }
+    if (exists('./src/diagram/document.ts')) {
+        out['./diagram/document'] = distConditions('./src/diagram/document.ts');
+    }
+    if (exists('./src/diagram/mermaid.ts')) {
+        out['./diagram/mermaid'] = distConditions('./src/diagram/mermaid.ts');
+    }
+    for (const part of ['video-editor/sequence', 'video-player/providers', 'scheduler/planning']) {
+        const source = './src/' + part + '.ts';
+        if (exists(source)) out['./' + part] = distConditions(source);
+    }
+    if (exists('./src/map/providers.ts')) {
+        out['./map/providers'] = distConditions('./src/map/providers.ts');
+    }
+    if (exists('./src/diagram/media.ts')) {
+        out['./diagram/media'] = distConditions('./src/diagram/media.ts');
+    }
+    if (exists('./src/diagram/board.ts')) {
+        out['./diagram/board'] = distConditions('./src/diagram/board.ts');
+    }
+    if (exists('./src/diagram/workflow.ts')) {
+        out['./diagram/workflow'] = distConditions('./src/diagram/workflow.ts');
+    }
+    if (exists('./src/diagram/authoring.ts')) {
+        out['./diagram/authoring'] = distConditions('./src/diagram/authoring.ts');
+    }
+    if (out['./kanban'] && exists('./src/kanban/columns.ts')) {
+        out['./kanban/columns'] = distConditions('./src/kanban/columns.ts');
+    }
+
+    if (out['./rich-text'] && exists('./src/rich-text/extension-api.ts')) {
+        out['./rich-text/extensions'] = distConditions('./src/rich-text/extension-api.ts');
+    }
+
+    // Share the scheduler’s date expansion without registering or importing its UI.
+    if (out['./scheduler'] && exists('./src/scheduler/recurrence.ts')) {
+        out['./recurrence'] = distConditions('./src/scheduler/recurrence.ts');
+    }
+
     // Each schema entry has a compiler-only subset and an unrestricted public entry.
     // Keep the public declaration attached to its component. Older resolvers index
     // targets in order and must still see the public entry last.

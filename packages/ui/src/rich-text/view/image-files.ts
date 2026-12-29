@@ -61,8 +61,10 @@ export async function uploadImage(provider: FileProvider, file: File, options?: 
     await provider.stat(IMAGE_FOLDER);
   } catch (error) {
     if (!(error instanceof FileProviderError && error.code === 'not-found')) throw error;
+    options?.signal?.throwIfAborted();
     await provider.createFolder(IMAGE_FOLDER);
   }
+  options?.signal?.throwIfAborted();
   return provider.upload(IMAGE_FOLDER, file, options);
 }
 
@@ -70,8 +72,10 @@ export async function uploadImage(provider: FileProvider, file: File, options?: 
  * The address the image at `path` loads from: the provider's URL, or its content as a `data:` URL when
  * it gives the content and that is within the limit. Null for content over the limit.
  */
-export async function imageSrc(provider: FileProvider, path: string): Promise<string | null> {
-  const content = await provider.download(path);
+export async function imageSrc(provider: FileProvider, path: string, signal?: AbortSignal): Promise<string | null> {
+  signal?.throwIfAborted();
+  const content = await provider.download(path, { signal });
+  signal?.throwIfAborted();
   if (typeof content === 'string') return content;
   return content.size > DATA_URL_LIMIT ? null : readDataURL(content);
 }
@@ -130,7 +134,7 @@ async function uploadPasted(host: ImageFilesHost, provider: FileProvider, file: 
       onProgress: ({ loaded, total }) => row.progress(total > 0 ? loaded / total : null),
     });
     if (controller.signal.aborted) return;
-    const src = await imageSrc(provider, entry.path);
+    const src = await imageSrc(provider, entry.path, controller.signal);
     if (controller.signal.aborted) return;
     if (src === null) {
       toast.error(fill(uiString('rich-text', 'imageTooLarge'), { name: file.name, size: LIMIT_TEXT }));

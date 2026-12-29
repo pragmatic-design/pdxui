@@ -1,0 +1,14 @@
+{
+  "name": "resource-library",
+  "title": "Resource library",
+  "category": "Public sites",
+  "description": "Filter guides and downloads on the page, with links visible before hydration. Replace the sample paths with your own URLs before publishing.",
+  "files": [
+    "resource-library.pdx"
+  ],
+  "requires": {
+    "@pdxui/core": "1.0.0-beta.2",
+    "@pdxui/ui": "1.0.0-beta.3"
+  },
+  "components": []
+}

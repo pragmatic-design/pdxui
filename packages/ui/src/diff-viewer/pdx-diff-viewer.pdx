@@ -1,0 +1,272 @@
+<template>
+  <div data-part="toolbar" class="pdx-dv-bar">
+    @if (files.length && !source) {
+      <select :aria-label="text('file')" :value="path" @change="pick($event)">
+        @for (files as documentFile; track documentFile.path) {
+          <option :value="documentFile.path">{{ documentFile.path }}</option>
+        }
+      </select>
+    } @else {
+      <strong dir="auto">{{ path || text('title') }}</strong>
+    }
+    <span class="pdx-dv-counts" dir="ltr">
+      <span data-kind="add" :title="text('add')">+{{ comparison.added }}</span>
+      <span data-kind="remove" :title="text('remove')">−{{ comparison.removed }}</span>
+    </span>
+    @render tools?.()
+    <div class="pdx-dv-modes" role="group" :aria-label="text('layout')">
+      <button type="button" data-command="unified" :aria-pressed="String(!split)" @click="layout = 'unified'">{{ text('unified') }}</button>
+      <button type="button" data-command="split" :aria-pressed="String(split)" @click="layout = 'split'">{{ text('split') }}</button>
+    </div>
+    <button type="button" data-command="find" :aria-pressed="String(searching)" :aria-label="text('find')" :title="text('find')" @click="toggleFind()"><span aria-hidden="true" :innerHTML="findIcon"></span></button>
+  </div>
+  @if (searching) {
+    <div class="pdx-dv-search" @keydown.escape="toggleFind()">
+      <input type="search" :aria-label="text('find')" :placeholder="text('find')" ::value="term" @keydown.enter="$event.preventDefault(); search($event.shiftKey)" />
+      <button type="button" :disabled="!term" @click="search(true)">{{ text('previous') }}</button>
+      <button type="button" :disabled="!term" @click="search(false)">{{ text('next') }}</button>
+      @if (missing && term) { <span role="status">{{ text('missing') }}</span> }
+    </div>
+  }
+  <div data-part="navigation" class="pdx-dv-nav">
+    <button type="button" data-command="all" :aria-pressed="String(all)" @click="toggleContext()">{{ text(all ? 'collapse' : 'all') }}</button>
+    @if (!source) {
+      <label><input type="checkbox" ::checked="ignoreWhitespace" />{{ text('spaces') }}</label>
+    }
+    <span role="status">{{ summary }}</span>
+    <button type="button" data-command="previous" :aria-label="text('prevChange')" :title="text('prevChange')" :disabled="!count" @click="previousChange()"><span aria-hidden="true" :innerHTML="upIcon"></span></button>
+    <button type="button" data-command="next" :aria-label="text('nextChange')" :title="text('nextChange')" :disabled="!count" @click="nextChange()"><span aria-hidden="true" :innerHTML="downIcon"></span></button>
+  </div>
+  @if (comparison.coarse) { <p role="status">{{ text('coarse') }}</p> }
+  @if (!count && !all) { <p data-part="empty">{{ text('empty') }}</p> }
+  @else {
+    <div data-part="sheet" dir="ltr" role="group" :aria-label="path || text('title')" :data-layout="split ? 'split' : 'unified'" @keydown="lineKeys($event)">
+      @if (split) {
+        <div class="pdx-dv-sides"><span>{{ text('before') }}</span><span>{{ text('after') }}</span></div>
+      }
+      @for (visible as row; track row.key) {
+        @if (row.hidden) {
+          <button type="button" data-part="fold" @click="expand(row.key, row.index)">{{ format(text('expand'), { count: row.hidden }) }}</button>
+        } @else {
+          <div data-part="row" :data-index="row.index" :data-selected="active === row.index ? '' : null">
+            @for (row.cells as cell, i; track i) {
+              <div class="pdx-dv-cell" :data-kind="cell.kind">
+                @if (cell.before) {
+                  <button type="button" data-side="before" :data-line="cell.before" :aria-label="lineName('before', cell.before)" :tabindex="tabStop('before', cell.before, row.index)" @click="goTo('before', cell.before)">{{ cell.before }}</button>
+                } @else { @if (!split) { <span></span> } }
+                @if (cell.after) {
+                  <button type="button" data-side="after" :data-line="cell.after" :aria-label="lineName('after', cell.after)" :tabindex="tabStop('after', cell.after, row.index)" @click="goTo('after', cell.after)">{{ cell.after }}</button>
+                } @else { @if (!split) { <span></span> } }
+                @if (cell.kind !== 'absent') {
+                  <span class="pdx-dv-sign" aria-hidden="true">{{ cell.sign }}</span>
+                  <span role="code" dir="ltr">@if (cell.sign) { <span class="pdx-sr-only">{{ text(cell.kind) }}</span> }@if (cell.colors) {@for (cell.colors[0] as run, k; track k) {<span :data-token="run.token">{{ run.text }}</span>}@if (cell.highlight) {<mark>@for (cell.colors[1] as run, k; track k) {<span :data-token="run.token">{{ run.text }}</span>}</mark>}@for (cell.colors[2] as run, k; track k) {<span :data-token="run.token">{{ run.text }}</span>}} @else {{{ cell.prefix }}@if (cell.highlight) {<mark>{{ cell.highlight }}</mark>}{{ cell.suffix }}}@if (cell.ending) {<small>{{ cell.ending === 'none' ? text('noBreak') : cell.ending }}</small>}</span>
+                }
+              </div>
+            }
+          </div>
+          @if (active === row.index && selected) { @render discussion?.(selected) }
+        }
+      }
+    </div>
+    @if (view.length > size) {
+      <div class="pdx-dv-pages">
+        <button type="button" :disabled="!start" @click="page(-1)">{{ text('previousPage') }}</button>
+        <span>{{ format(text('range'), { first: start + 1, last: start + visible.length, total: view.length }) }}</span>
+        <button type="button" :disabled="start + size >= view.length" @click="page(1)">{{ text('nextPage') }}</button>
+      </div>
+    }
+  }
+</template>
+
+<script>
+/**
+ * Review source changes by file, revision and original line number.
+ * @csspart toolbar - File, change counts, layout and search.
+ * @csspart navigation - Context, whitespace and change navigation.
+ * @csspart sheet - Current slice of the comparison.
+ * @csspart row - A single display row.
+ * @csspart fold - Expand an omitted run of unchanged lines.
+ * @csspart empty - Message for an unchanged file.
+ */
+import type { Tokenizer } from '../code-editor/scan';
+import { onMount, onDestroy } from '@pdxui/core';
+import { compareText, type TextDiff } from './compare';
+import { createDiffView, type DiffSide } from './view';
+import { findLine, reviewRows, type DiffFile, type ReviewLine } from './review';
+import { text } from './diff-viewer-strings';
+import { format } from '../shared/i18n';
+import findIcon from '../icon/pragmatic/search';
+import upIcon from '../icon/pragmatic/chevron-up';
+import downIcon from '../icon/pragmatic/chevron-down';
+import '@pdxui/design/components/diff-viewer.css';
+
+@host host;
+@part toolbar, navigation, sheet, row, fold, empty;
+@expose goTo, nextChange, previousChange;
+@expose get selection;
+@prop label: string = '';
+/** Optional literal runs for the visible rows. Import scriptTokens or jsonTokens only when needed. */
+@prop tokenize: Tokenizer | null = null;
+@prop original: string = '';
+@prop modified: string = '';
+/** A precomputed comparison from a server or worker takes precedence over files and strings. */
+@prop source: TextDiff | null = null;
+/** Only the file being reviewed is compared. Use unique paths. */
+@prop files: DiffFile[] = [];
+/** Path of the active file. An empty path selects the first. */
+@model file: string = '';
+/** auto responds to the width of the component. Use split or unified to override. */
+@model layout: string = 'auto';
+@model ignoreWhitespace: boolean = false;
+@prop context: number = 3;
+/** Maximum number of display rows per page, including folds. */
+@prop pageSize: number = 80;
+@slot tools?: ();
+@slot discussion?: (line: ReviewLine);
+@event 'pdx-line': ReviewLine;
+
+let wide = $signal(false);
+let observer: ResizeObserver | null = null;
+onMount(() => {
+  if (typeof ResizeObserver === 'undefined') return;
+  observer = new ResizeObserver(([entry]) => { wide = entry.contentRect.width >= 680; });
+  observer.observe(host);
+});
+onDestroy(() => observer?.disconnect());
+
+let all = $signal(false);
+let expanded = $signal<Set<string> | null>(null);
+let selected = $signal<ReviewLine | null>(null);
+let offset = $signal(0);
+let searching = $signal(false);
+let term = $signal('');
+let missing = $signal(false);
+
+const current = $derived(source ? null : files.find(item => item.path === file) ?? files[0]);
+const path = $derived(current?.path || label);
+const comparison = $derived(source ?? compareText(current?.before ?? original, current?.after ?? modified, { ignoreWhitespace }));
+const split = $derived(layout === 'split' || (layout === 'auto' && wide));
+const size = $derived(Number.isFinite(pageSize) ? Math.max(1, Math.floor(pageSize)) : 80);
+const view = $derived(createDiffView(comparison, { context: all ? Infinity : context, expanded: expanded ?? undefined, layout: split ? 'split' : 'unified' }));
+const count = $derived(view.changeRows.length);
+const active = $derived(selected ? view.locate(selected.side, selected.line) : -1);
+const start = $derived(Math.floor(Math.max(0, Math.min(view.length - 1, active < 0 ? offset : active)) / size) * size);
+const visible = $derived(reviewRows(comparison, view, start, size, split, tokenize));
+const stop = $derived(visible.find(row => !row.hidden && (active < 0 || row.index === active)));
+const changeIndex = $derived(changeAt(view.changeRows, active));
+const summary = $derived(changeSummary());
+
+$effect(() => {
+  comparison;
+  selected = null;
+  expanded = null;
+  offset = 0;
+  missing = false;
+});
+
+function pick(e: Event) { file = (e.currentTarget as HTMLSelectElement).value; }
+function selection(): ReviewLine | null { return selected; }
+function lineName(side: DiffSide, line: number) {
+  return format(text(side === 'before' ? 'oldLine' : 'newLine'), { line });
+}
+function tabStop(side: DiffSide, line: number, index: number) {
+  if (index !== stop?.index) return -1;
+  if (selected) return side === selected.side && line === selected.line ? 0 : -1;
+  return side === 'before' || !stop.cells[0]?.before ? 0 : -1;
+}
+function toggleContext() {
+  all = !all;
+  expanded = null;
+  offset = 0;
+  selected = null;
+}
+function page(delta: number) {
+  offset = Math.max(0, start + delta * size);
+  selected = null;
+}
+function expand(key: string, index: number) {
+  expanded = new Set(expanded).add(key);
+  offset = index;
+  selected = null;
+  queueMicrotask(() => host.querySelector<HTMLButtonElement>('[data-index="' + index + '"] button')?.focus());
+}
+function reveal(side: DiffSide, line: number, focus: boolean): boolean {
+  if (side !== 'before' && side !== 'after') return false;
+  const index = view.locate(side, line);
+  if (index < 0) return false;
+  const fold = view.slice(index, 1)[0];
+  if (!count) all = true;
+  else if (fold.hidden) expanded = new Set(expanded).add(fold.key);
+  const target = { path, side, line, text: comparison[side][line - 1] };
+  selected = target;
+  pdxLine(target);
+  queueMicrotask(() => {
+    if (!host.isConnected || selected !== target) return;
+    const button = host.querySelector<HTMLButtonElement>('[data-side="' + side + '"][data-line="' + line + '"]');
+    if (focus) button?.focus({ preventScroll: true });
+    button?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  });
+  return true;
+}
+/** Reveal a line in the original or updated file, including lines under a fold. */
+function goTo(side: DiffSide, line: number): boolean { return reveal(side, line, true); }
+function atRow(index: number, side: DiffSide = 'after') {
+  const row = view.slice(index, 1)[0];
+  if (!row) return;
+  if (row.hidden) { expand(row.key, index); return; }
+  if (row[side]) goTo(side, row[side]);
+  else if (row.after) goTo('after', row.after);
+  else if (row.before) goTo('before', row.before);
+}
+function changeAt(rows: readonly number[], index: number) {
+  let lo = 0, hi = rows.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (rows[mid] <= index) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo - 1;
+}
+function changeSummary() {
+  if (changeIndex < 0) return format(text(count === 1 ? 'one' : 'changes'), { count });
+  return format(text('position'), { position: changeIndex + 1, count });
+}
+function step(reverse: boolean) {
+  if (!count) return;
+  let index = changeIndex;
+  if (!reverse) index++;
+  else if (index >= 0) {
+    const change = comparison.changes[index];
+    const height = split ? Math.max(change.removed, change.added) : change.removed + change.added;
+    if (active < view.changeRows[index] + height) index--;
+  }
+  atRow(view.changeRows[(index + count) % count]);
+}
+/** Select the next change, wrapping at the end of the file. */
+function nextChange() { step(false); }
+/** Select the previous change, wrapping at the start of the file. */
+function previousChange() { step(true); }
+function lineKeys(e: KeyboardEvent) {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+  const button = e.target as HTMLElement;
+  const side = button.dataset.side as DiffSide;
+  if (!side) return;
+  const index = view.locate(side, Number(button.dataset.line));
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') atRow(index + (e.key === 'ArrowDown' ? 1 : -1), side);
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') atRow(index, e.key === 'ArrowLeft' ? 'before' : 'after');
+  else if (e.key === 'Home' || e.key === 'End') atRow(e.key === 'Home' ? 0 : view.length - 1, side);
+  else if (e.key === 'n' || e.key === 'p') step(e.key === 'p');
+  else return;
+  e.preventDefault();
+}
+function toggleFind() {
+  searching = !searching;
+  missing = false;
+  queueMicrotask(() => host.querySelector<HTMLElement>(searching ? 'input[type=search]' : '[data-command=find]')?.focus());
+}
+function search(reverse: boolean) {
+  const match = findLine(comparison, term, selected, reverse);
+  missing = !match;
+  if (match) reveal(match.side, match.line, false);
+}
+</script>

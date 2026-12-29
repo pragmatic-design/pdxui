@@ -42,7 +42,7 @@ import type { MarkRef, PointHit } from './core/types';
 import { dataTable, legendButton, figureName, renderBreadcrumb, placeLegend as placeLegendIn } from './chart-a11y';
 import { keyboardWalk } from './chart-keyboard';
 import { treemapTree, treemapVisible, treemapFieldsOf } from './series/treemap';
-import { chartConfig, rowsOf, type RowSource } from './chart-config';
+import { chartConfig, rowsOf, loadedPlots, loadPlots, type RowSource } from './chart-config';
 import { uiString } from '../shared/i18n';
 import './chart-strings';
 import { resolveLocale, appLocale } from '../shared/locale';
@@ -53,9 +53,9 @@ import { dataErrorSlot } from '../shared/data-error-slot';
 // and no more.
 import '@pdxui/design/components/chart.css';
 
-/** Chart type: line, bar, area, pie, doughnut, scatter, gauge, radar, candlestick, heatmap, funnel, sankey, bullet */
+/** Chart type: line, bar, histogram, pareto, area, pie, doughnut, scatter, gauge, radar, candlestick, heatmap, funnel, sankey, bullet, treemap */
 @prop type: string = 'line';
-/** Data array (array of objects) */
+/** Rows to plot. For histogram and pareto, pass the bins or ranked rows from the matching core function. */
 @prop data: unknown[] = [];
 /** X-axis field name (auto-detected if omitted) */
 @prop xField: string = '';
@@ -109,7 +109,7 @@ import '@pdxui/design/components/chart.css';
 @prop sourceField: string = '';
 /** Sankey: the field a link's target node is read from; bullet: the field a bullet's target is. Empty: `target`. */
 @prop targetField: string = '';
-/** Sankey: the field a link's value is read from; treemap: a leaf's value. Empty: `value`. */
+/** Heatmap reading, Sankey link or treemap leaf. A heatmap infers a numeric field when omitted. */
 @prop valueField: string = '';
 /** Treemap: the field a node's children are read from. Empty: `children`. */
 @prop childrenField: string = '';
@@ -121,20 +121,38 @@ import '@pdxui/design/components/chart.css';
 @prop orientation: 'horizontal' | 'vertical' = 'horizontal';
 /** Bullet: each bullet on its own maximum, rather than one scale for all. */
 @prop independentScales: boolean = false;
-/** DataSource binding (duck-typed) */
-@prop source: Record<string, unknown> | null = null;
+/** A DataSource, an array, or a subscribed row provider. Takes precedence over data. */
+@prop source: RowSource | unknown[] | null = null;
 /**
  * Whether a click — or Space on the point the keyboard is on — selects a mark: `single` replaces the
- * selection, `multiple` adds to it, and a selected mark is deselected. Bars, slices, funnel stages,
+ * selection, `multiple` adds to it, and a selected mark is deselected. Bars, slices, heatmap cells, funnel stages,
  * sankey nodes, bullets and the points of a line, an area or a scatter.
  */
 @prop selectable: 'none' | 'single' | 'multiple' = 'none';
-/** The selected marks, by series and record index. The others are drawn at 40 %; in `multiple` the selected are outlined. */
+/** Unique record field used to follow selected rows across sort and filter. Omit for positional selection. */
+@prop keyField: string = '';
+/** The selected marks, by series and record index. Heatmaps outline cells to preserve their colours. Other plots dim unselected marks. */
 @model selection: { series: string; index: number }[] = [];
 /** A mark was clicked, or Enter was pressed on the point the keyboard is on: its series, its record's index, its value and the record. */
 @event 'pdx-point-click': { series: string; index: number; value: unknown; datum: unknown };
 /** A treemap zoomed into a node (a click or Enter on it), or back out (its path): the names from the top level to the one shown, [] for the top. */
 @event 'pdx-drill': { path: string[] };
+/** Pointer entered another mark, or left the marks (null). At most once per animation frame on move. */
+@event 'pdx-point-hover': { series: string; index: number; value: unknown; datum: unknown } | null;
+/** Keyboard reached another mark, or cleared focus (null). */
+@event 'pdx-point-focus': { series: string; index: number; value: unknown; datum: unknown } | null;
+/** Context menu request on a point. Prevent the native menu when opening your own. */
+@event(cancelable) 'pdx-point-context': { point: { series: string; index: number; value: unknown; datum: unknown }; x: number; y: number };
+/** Proposed selection before a user toggle. */
+@event(cancelable) 'before-selection': { selection: { series: string; index: number }[] };
+/** Proposed legend change before hiding or showing a series or a slice. */
+@event(cancelable) 'before-legend': { name: string; visible: boolean };
+/** Proposed treemap path, including a return to the parent. */
+@event(cancelable) 'before-drill': { path: string[] };
+/** Proposed row interval after wheel zoom or pan. The end is exclusive. */
+@event(cancelable) 'before-zoom': { start: number; end: number };
+/** Visible row interval accepted after a zoom or pan. The end is exclusive. */
+@event 'pdx-range-change': { start: number; end: number };
 @part title, breadcrumb, body, legend, canvas;
 // The legend's and the breadcrumb's buttons are built by the script.
 @part(external) legend-item, swatch, crumb, error;
@@ -171,19 +189,58 @@ let alive = true;
 
 const q = (sel: string) => host.querySelector(sel) as HTMLElement | null;
 
+let tableVersion = 0;
 function renderTable(config: ChartConfig): void {
-  const holder = q('.pdx-chart-data');
-  if (!holder) return;
   table = chartDataTable(config, hiddenSeries, uiString('chart', 'category'));
   const sankey = config.type === 'sankey';
   stops = sankey ? sankeyNodeTable(config, { incoming: uiString('chart', 'incoming'), outgoing: uiString('chart', 'outgoing') }) : table;
-  holder.replaceChildren();
-  if (!table) { host.removeAttribute('aria-describedby'); return; }
+  if (config.zoom && engine?.range && !sankey) visibleStops(...engine.range());
+  renderSelection(config);
+}
+
+// Selection changes the spoken state, not the formatted readings or keyboard walk.
+function renderSelection(config: ChartConfig): void {
+  const holder = q('.pdx-chart-data');
+  if (!holder) return;
+  const version = ++tableVersion;
+  if (!table) {
+    holder.replaceChildren();
+    host.removeAttribute('aria-describedby');
+    return;
+  }
   const walked = navigableSeries(config, hiddenSeries);
   // The caption is the prop, not config.title: the canvas no longer draws the title of a chart that is not a gauge.
   // A sankey's rows are links and its marks nodes: no row says a selected node (the keyboard does).
-  holder.appendChild(dataTable(table, (title as string) || '', (selection as MarkRef[]) ?? [], walked.length === 1 && !sankey ? walked[0] : null));
-  host.setAttribute('aria-describedby', dataId);
+  const snapshot = { table, caption: (title as string) || '', selection: (selection as MarkRef[]) ?? [],
+    single: walked.length === 1 && config.type !== 'sankey' && config.type !== 'heatmap' ? walked[0] : null };
+  function completeTable() {
+    holder.classList.add('pdx-sr-only');
+    holder.replaceChildren(dataTable(snapshot.table, snapshot.caption, snapshot.selection, snapshot.single));
+    host.setAttribute('aria-describedby', dataId);
+  }
+  if (table.rows.length <= 500) { completeTable(); return; }
+
+  // Keep the entire walk available. A large DOM table is built a page at
+  // a time on request. If the optional pager fails, retain the full table.
+  host.removeAttribute('aria-describedby');
+  const current = holder.querySelector('pdx-chart-records');
+  if (current) { Object.assign(current, { snapshot }); return; }
+  holder.replaceChildren();
+  void import('./chart-records.pdx').then(() => {
+    if (!alive || tableVersion !== version) return;
+    holder.classList.remove('pdx-sr-only');
+    holder.append(Object.assign(document.createElement('pdx-chart-records'), { snapshot }));
+  }, () => {
+    if (alive && tableVersion === version) completeTable();
+  });
+}
+
+// A viewport changes the keyboard walk only. Do not rebuild thousands
+// of table cells on a wheel or remove the rows a screen reader is reading.
+function visibleStops(start: number, end: number): void {
+  if (table) stops = start || end < table.rows.length
+    ? { ...table, rows: table.rows.slice(start, end), indices: table.indices.slice(start, end) }
+    : table;
 }
 
 function renderLegend(config: ChartConfig): void {
@@ -197,6 +254,7 @@ function renderLegend(config: ChartConfig): void {
   for (const item of items) {
     legendEl.appendChild(legendButton(item, !hiddenSeries.has(item.name), (btn) => {
       const nowHidden = !hiddenSeries.has(item.name);
+      if (!beforeLegend({ name: item.name, visible: !nowHidden })) return;
       if (nowHidden) hiddenSeries.add(item.name); else hiddenSeries.delete(item.name);
       btn.setAttribute('aria-pressed', String(!nowHidden));
       engine?.setSeriesVisible?.(item.name, !nowHidden);
@@ -221,7 +279,7 @@ function canSelect(): boolean {
 function toggle(ref: MarkRef): boolean {
   if (!canSelect()) return false;
   const next = toggleMark((selection as MarkRef[]) ?? [], ref, selectable as Selectable);
-  if (!next) return false;
+  if (!next || !beforeSelection({ selection: next })) return false;
   selection = next;
   return true;
 }
@@ -246,6 +304,7 @@ let drillPath = $signal<string[]>([]);
 
 /** Show the treemap at `path`, said with `pdx-drill`; the keyboard starts again from the first rectangle. */
 function drill(path: string[]): void {
+  if (!beforeDrill({ path })) return;
   drillPath = path;
   clearFocus();
   pdxDrill({ path });
@@ -254,6 +313,7 @@ function drill(path: string[]): void {
 // The arrow keys walk the points, each announced (chart-keyboard.ts); the point they are on is held there.
 const { onKeydown, clearFocus, focusIndex } = keyboardWalk({
   host, stops: () => stops, engine: () => engine, config: () => buildConfig(), hiddenSeries,
+  focus: hit => pdxPointFocus(hit), context: (point, x, y) => pdxPointContext({ point, x, y }),
   selection: () => (selection as MarkRef[]) ?? [], canSelect, toggle, pointClicked, announce,
 });
 
@@ -263,7 +323,7 @@ $effect(() => {
   const multiple = (selectable as Selectable) === 'multiple';
   engine?.setSelection?.(marks, multiple);
   // The table reads every prop: untracked, or this effect would run on each of them.
-  if (engine) untracked(() => renderTable(buildConfig()));
+  if (engine) untracked(() => renderSelection(buildConfig()));
 });
 
 // A source takes precedence over inline data. A legacy subscription may mutate
@@ -271,7 +331,7 @@ $effect(() => {
 // plot, its accessible table and the number of points in the figure label.
 let snapshot = $signal<{ rows: unknown[] } | null>(null);
 $effect(() => {
-  const src = source as RowSource | unknown[] | null;
+  const src = source;
   if (!src) { snapshot = null; return; }
   const refresh = () => {
     const rows = rowsOf(src);
@@ -288,6 +348,40 @@ $effect(() => {
 function currentRows(): unknown[] {
   return snapshot?.rows ?? (Array.isArray(data) ? data as unknown[] : []);
 }
+
+// An explicit model supplied with new data takes precedence. Remember just
+// the picked keys so old result sets are not retained between requests.
+let previousRows: object | undefined;
+let previousMarks: MarkRef[] | undefined;
+let previousKeys: unknown[] = [];
+$effect(() => {
+  const field = keyField as string;
+  if (!field || type === 'sankey' || type === 'treemap') {
+    previousRows = previousMarks = undefined;
+    previousKeys = [];
+    return;
+  }
+  const rows = currentRows() as Record<string, unknown>[];
+  let marks = (selection as MarkRef[]) ?? [];
+  // A subscriber may reuse the same array. The snapshot changes on every notification.
+  const revision = snapshot ?? rows;
+  if (previousRows !== revision && previousMarks === marks && marks.length) {
+    const indices = new Map(rows.map((row, i) => [row[field], i] as const));
+    const next: MarkRef[] = [];
+    for (const [i, mark] of marks.entries()) {
+      const index = previousKeys[i] == null ? undefined : indices.get(previousKeys[i]);
+      if (index !== undefined) next.push({ series: mark.series, index });
+    }
+    if (next.length !== marks.length || next.some((m, i) => m.index !== marks[i].index)) {
+      marks = next;
+      selection = next;
+    }
+  }
+  previousRows = revision;
+  // Initial source reads can start empty. There are no previous keys to reconcile yet.
+  previousMarks = rows.length ? marks : undefined;
+  previousKeys = marks.map(m => rows[m.index]?.[field]);
+});
 
 /**
  * The figure's name: its title, its type and its number of points, or for a gauge its
@@ -310,6 +404,7 @@ function buildConfig(): ChartConfig {
     type: type as string, data: currentRows(), xField: xField as string, yField: yField as string,
     seriesNames: seriesNames as string, seriesConfig: seriesConfig as string,
     gauge: () => ({ title: title as string, min: min as number, max: max as number, value: value as number, format: format as string }),
+    heatValueField: valueField as string,
     sankey: () => ({ sourceField: sourceField as string, targetField: targetField as string, valueField: valueField as string }),
     treemap: () => ({ childrenField: childrenField as string, valueField: valueField as string, depth: depth as number, path: drillPath }),
     bullet: () => ({
@@ -328,26 +423,45 @@ function buildConfig(): ChartConfig {
 // A source whose load failed is not "no data": empty axes would say there is none. The shared alert
 // takes the legend's and the plot's place, with Retry, until a load answers.
 
-/** What the chart reads of a DataSource's state, duck-typed like the rest of `source`. */
-type LoadState = { error?: () => Error | null; isLoading?: () => boolean; refresh?: () => unknown };
 
 /** The error last shown: while a retry loads, the alert it was pressed in stays, with its focus. */
 let errorKept: Error | null = null;
 
 /** The error the alert shows: the source's, or while it loads again, the one already shown. */
 function loadError(): Error | null {
-  const src = source as LoadState | unknown[] | null;
+  const src = source;
   if (!src || Array.isArray(src)) return null;
   const loading = typeof src.isLoading === 'function' && src.isLoading();
   if (!loading) errorKept = typeof src.error === 'function' ? src.error() : null;
   return errorKept;
 }
 
-const errorNow = $derived(loadError());
+const needsPainter = $derived(type === 'gauge' || type === 'radar' || type === 'bullet'
+  || type === 'heatmap' || type === 'funnel' || type === 'sankey' || type === 'treemap');
+let painter = $signal<ChartConfig['special']>(loadedPlots);
+let paintError = $signal<Error | null>(null);
+let attempt = $signal(0);
+$effect(() => {
+  void attempt;
+  if (!needsPainter || painter) return;
+  let active = true;
+  loadPlots().then(module => {
+    if (active) painter = module;
+  }, cause => {
+    if (active) paintError = cause instanceof Error ? cause : new Error(String(cause));
+  });
+  return () => { active = false; };
+});
+const errorNow = $derived(needsPainter && !painter && paintError ? paintError : loadError());
 
 /** Retry: the source loads again, on the page, sort and filter it holds. */
 function retryLoad(): void {
-  const src = source as LoadState | unknown[] | null;
+  if (needsPainter && !painter && paintError) {
+    paintError = null;
+    attempt += 1;
+    return;
+  }
+  const src = source;
   if (src && !Array.isArray(src) && typeof src.refresh === 'function') void src.refresh();
 }
 
@@ -385,6 +499,7 @@ $effect(() => {
     xAxisName, yAxisName, yAxisRightName, legendPosition, xFormat, yFormat, yRightFormat, locale,
     appLocale(), currency, seriesConfig, zoom, selectable, min, max, value, format, sourceField, targetField, valueField, rangesField, orientation, independentScales,
     childrenField, depth, drillPath];
+  if (needsPainter && !painter) return;
 
   const frame = requestAnimationFrame(() => {
     if (!alive) return;
@@ -413,13 +528,23 @@ $effect(() => {
 
     if (!engine) {
       engine = new ChartEngine(canvasHost);
+      // Seed once, before the first draw. The model effect keeps the engine in sync.
+      engine.setSelection?.((selection as MarkRef[]) ?? [], (selectable as Selectable) === 'multiple');
       engine.onPointClick = pointClicked;
+      engine.onHover = hit => pdxPointHover(hit);
+      engine.onContext = (point, x, y) => pdxPointContext({ point, x, y });
+      engine.onRange = (start, end) => {
+        if (!beforeZoom({ start, end })) return false;
+        if (focusIndex() >= 0) clearFocus();
+        visibleStops(start, end);
+        pdxRangeChange({ start, end });
+        return true;
+      };
     }
 
     // The legend is the DOM one: the canvas neither draws nor reserves one.
     const config = buildConfig();
-    engine.update({ ...config, legend: false });
-    engine.setSelection?.((selection as MarkRef[]) ?? [], (selectable as Selectable) === 'multiple');
+    engine.update({ ...config, legend: false, special: needsPainter ? painter : undefined });
     // An update rebuilds the series, all visible: the legend's choices are reapplied.
     for (const name of hiddenSeries) engine.setSeriesVisible?.(name, false);
     renderLegend(config);

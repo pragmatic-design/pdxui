@@ -93,7 +93,7 @@ const SCENARIOS: [string, () => Promise<void>][] = [
     }],
     ['a text filter popover, with its second condition', async () => {
         const field: FilterFieldInfo = { field: 'name', label: 'Nome', type: 'text' };
-        openFilterPopoverFor(field, createEmptyState(field), anchor(), { onApply() {}, onClear() {}, onClose() {} });
+        await openFilterPopoverFor(field, { ...createEmptyState(field), hasSecond: true, val2: 'City' }, anchor(), { onApply() {}, onClear() {}, onClose() {} });
     }],
     ['a set filter popover, searchable', async () => {
         const field: FilterFieldInfo = { field: 'city', label: 'City', type: 'enum', setFilter: true,

@@ -1,0 +1,285 @@
+<template>
+  <div data-part="player" role="group" :aria-label="label || text('label')" @keydown="onKey($event)">
+    <div data-part="stage" :data-external="external ? '' : null">
+      <div data-part="screen" :ref="screen"></div>
+      @if (!external || !session) {
+        @if (cover && !ready) {
+          <img :src="cover" alt="" loading="lazy" />
+        }
+        <button data-part="surface" type="button" tabindex="-1" :aria-label="action" @click="toggle()">
+          @if (!playing && !ready) {
+            <span data-part="start" aria-hidden="true" :innerHTML="playIcon"></span>
+          }
+        </button>
+      }
+    </div>
+    @if (!external || !session || ready) {
+      <div data-part="controls">
+        @if (timeline && duration > 0 && !external && toolsReady) {
+          <pdx-video-editor class="pdx-player-trim" :player="host" :length="duration" :elapsed="position"
+            :src="src" :file="file" filmstrip ::value="selection" :ranges="ranges" />
+        }
+        <input data-part="timeline" type="range" min="0" :max="duration || 1" step="0.01"
+          :disabled="!duration" ::value.number="position" :aria-label="text('seek')" :aria-valuetext="clock"
+          @input="seek(inputValue($event))" />
+        <button type="button" data-part="playButton" :aria-label="action" :title="action" @click="toggle()">
+          <span aria-hidden="true" :innerHTML="playing ? pauseIcon : playIcon"></span>
+        </button>
+        <span data-part="time" dir="ltr">{{ clock }}</span>
+        <button type="button" data-part="mute" :aria-label="text(silent ? 'unmute' : 'mute')" @click="toggleMute()">
+          <span aria-hidden="true" :innerHTML="silent ? muteIcon : soundIcon"></span>
+        </button>
+        <input data-part="volume" type="range" min="0" max="1" step="0.05" :aria-label="text('volume')"
+          :value="silent ? 0 : level" @input="setVolume(inputValue($event))" />
+        <select data-part="speed" :aria-label="text('speed')" ::value.number="playbackRate">
+          @for (rates as step; track step) {
+            <option :value="step">{{ step }}×</option>
+          }
+        </select>
+        @if (lines.length) {
+          <button type="button" data-part="captions" :aria-label="text('captionsKey') + ' · ' + text('captions')" :aria-pressed="subtitles ? 'true' : 'false'"
+            @click="subtitles = !subtitles"><span aria-hidden="true">{{ text('captionsKey') }}</span></button>
+        }
+        <button type="button" data-part="expand" :aria-label="text('expand')" @click="toggleFullscreen()">
+          <span aria-hidden="true" :innerHTML="expandIcon"></span>
+        </button>
+      </div>
+    }
+    <span data-part="status" role="status">{{ message ? text(message) : '' }}</span>
+    @if (lines.length) {
+      <details data-part="transcript">
+        <summary>{{ text('transcript') }}</summary>
+        @for (lines as line; track line) {
+          <button type="button" @click="jump(line.start)">
+            <bdi>{{ videoClock(line.start) }}</bdi><span>{{ line.text }}</span>
+          </button>
+        }
+      </details>
+    }
+  </div>
+</template>
+
+<script>
+/**
+ * Start a local or remote video on request, with keyboard controls, captions and a timed transcript.
+ * @csspart player - Labelled player.
+ * @csspart stage - Video and poster.
+ * @csspart screen - Mounted decoder.
+ * @csspart surface - Pointer playback toggle.
+ * @csspart start - Central play icon.
+ * @csspart controls - Playback controls.
+ * @csspart timeline - Seek slider.
+ * @csspart playButton - Play or pause.
+ * @csspart time - Elapsed time and duration.
+ * @csspart volume - Volume slider.
+ * @csspart mute - Mute or unmute.
+ * @csspart speed - Playback rate.
+ * @csspart captions - Caption toggle.
+ * @csspart expand - Full screen toggle.
+ * @csspart status - Loading and error announcements.
+ * @csspart transcript - Transcript with seek buttons.
+ */
+import { onDestroy, sanitizeMediaUrl } from '@pdxui/core';
+import { openVideo, videoClock, validClip, type VideoCue, type VideoClip, type VideoFailure, type VideoProvider, type VideoSession, type VideoObserver } from './playback';
+import { text } from './video-strings';
+import playIcon from '../icon/pragmatic/play';
+import pauseIcon from '../icon/pragmatic/pause';
+import muteIcon from '../icon/pragmatic/volume-x';
+import expandIcon from '../icon/pragmatic/maximize';
+import '@pdxui/design/components/video-player.css';
+
+@host host {}
+@lazy pdx-video-editor;
+@part player, stage, screen, surface, start, controls, timeline, playButton, time, volume, mute, speed, captions, expand, status, transcript;
+@expose load, play, pause, seek, playClip;
+/** A URL. No media request is made until play, load or a seek. */
+@prop src: string = '';
+/** A local file or Blob takes precedence over src. */
+@prop file: Blob | null = null;
+/** On-demand playback adapter. A file takes priority, then provider, then src. */
+@prop provider: VideoProvider | null = null;
+@prop label: string = '';
+/** Optional cover image. May load before the video. */
+@prop poster: string = '';
+/** Timed plain text used both for native WebVTT cues and a clickable transcript. */
+@prop cues: VideoCue[] = [];
+@prop muted: boolean = false;
+/** Show a seekable filmstrip for a direct, finite video. Select range enables a single drag selection. */
+@prop timeline: boolean = false;
+/** Highlight saved intervals in seconds on the optional timeline. */
+@prop ranges: VideoClip[] = [];
+/** Active non-destructive selection, or null for ordinary playback. */
+@model selection: VideoClip | null = null;
+@event 'pdx-video-ready': { duration: number };
+@event 'pdx-video-time': { time: number };
+@event 'pdx-video-error': { reason: VideoFailure };
+@event 'pdx-video-end': {};
+@event 'pdx-clip-end': VideoClip;
+
+const soundIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6M19 6q6 6 0 12"/></svg>';
+const defaults = [0.5, 0.75, 1, 1.25, 1.5, 2];
+let rates = $signal(defaults);
+const external = $derived(!file && !!provider);
+let screen = $signal<HTMLElement | null>(null);
+let session = $signal<VideoSession | null>(null);
+let position = $signal(0);
+let duration = $signal(0);
+let playing = $signal(false);
+let ready = $signal(false);
+let silent = $signal(false);
+let level = $signal(1);
+let playbackRate = $signal(1);
+let subtitles = $signal(true);
+let message = $signal('');
+const cover = $derived(poster ? sanitizeMediaUrl(poster) : null);
+const action = $derived(text(playing ? 'pause' : 'play'));
+const clock = $derived(videoClock(position) + ' / ' + videoClock(duration));
+const lines = $derived((!external && Array.isArray(cues) ? cues : []).filter(c => c && validClip(c.start, c.end, Infinity) && typeof c.text === 'string'));
+
+// The standard seek input keeps working during download or on a chunk error.
+let toolsReady = $signal(false);
+$effect(() => {
+  if (!timeline || !duration || external || toolsReady) return;
+  let active = true;
+  void import('../video-editor/pdx-video-editor.pdx').then(() => {
+    if (active) toolsReady = true;
+  }, () => { if (active) message = 'timeline'; });
+  return () => { active = false; };
+});
+
+function reset() {
+  const prior = session;
+  session = null;
+  prior?.close();
+  rates = defaults;
+  duration = 0;
+  position = 0;
+  playing = false;
+  ready = false;
+  message = '';
+}
+
+function failure(reason: VideoFailure) {
+  if (reason === 'decode') reset();
+  message = reason === 'play' ? (external ? 'embedded' : 'blocked') : reason;
+  pdxVideoError({ reason });
+}
+
+function syncTime(seconds: number) {
+  position = seconds;
+  pdxVideoTime({ time: seconds });
+}
+
+/** Load metadata without starting playback. Repeat calls reuse the current source. */
+function load(): void {
+  if (!screen) return;
+  const source = file ?? provider ?? src;
+  if (session?.source === source) return;
+  reset();
+  message = 'loading';
+  const observer: VideoObserver = {
+    rate: value => { playbackRate = value; },
+    ready: (length, speeds) => {
+      if (speeds) {
+        rates = speeds;
+        if (!rates.includes(playbackRate)) playbackRate = 1;
+      }
+      duration = length;
+      ready = true;
+      message = '';
+      pdxVideoReady({ duration: length });
+    },
+    playing: value => { playing = value; if (value) message = ''; },
+    time: syncTime, failed: failure,
+    ended: clip => {
+      playing = false;
+      message = 'finished';
+      if (clip) pdxClipEnd(clip);
+      else pdxVideoEnd({});
+    },
+  };
+  const next = typeof source === 'object' && 'connect' in source
+    ? source.connect(screen, observer) : openVideo(screen, source, observer);
+  if (!next) return failure('source');
+  next.sync(label || text('label'), silent, level, playbackRate);
+  session = next;
+}
+
+/** Start or resume playback. Errors are reported through pdx-video-error. */
+async function play(): Promise<void> {
+  load();
+  if (!session) return;
+  message = ready ? '' : 'loading';
+  await session.play();
+}
+/** Pause without releasing the source. */
+function pause(): void { session?.pause(); }
+function toggle() { if (playing) pause(); else void play(); }
+/** Seek in seconds, leaving any preview interval. */
+function seek(seconds: number): void {
+  load();
+  session?.seek(seconds);
+}
+function jump(seconds: number) {
+  seek(seconds);
+  void play();
+}
+/** Preview a non-destructive interval in seconds after pdx-video-ready. */
+async function playClip(start: number, end: number): Promise<void> {
+  if (external || !session || !ready) throw new RangeError(text('metadata'));
+  if (!validClip(start, end, duration)) throw new RangeError(text('interval'));
+  message = '';
+  await session.play({ start, end });
+}
+function inputValue(event: Event) { return Number((event.target as HTMLInputElement).value); }
+function toggleMute() {
+  if (!level) setVolume(1);
+  else silent = !silent;
+}
+function setVolume(value: number) {
+  level = value;
+  silent = value === 0;
+}
+async function toggleFullscreen() {
+  try {
+    const doc = host.ownerDocument;
+    if (doc.fullscreenElement === host) await doc.exitFullscreen();
+    else await host.requestFullscreen();
+  } catch { failure('fullscreen'); }
+}
+
+function onKey(e: KeyboardEvent) {
+  if ((e.target as HTMLElement).closest('.pdx-player-trim')) return;
+  if (timeline && selection && e.key === 'Escape') { selection = null; e.preventDefault(); return; }
+  if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented || (e.target as HTMLElement).matches('input,select,summary')) return;
+  const key = e.key.toLowerCase();
+  if (key === 'arrowleft' || key === 'arrowright') seek(position + (key === 'arrowright' ? 5 : -5));
+  else if (key === 'k') toggle();
+  else if (key === 'm') toggleMute();
+  else if (key === 'f') void toggleFullscreen();
+  else if (key === 'c' && lines.length) subtitles = !subtitles;
+  else return;
+  e.preventDefault();
+  e.stopPropagation();
+}
+
+$effect(() => {
+  const source = file ?? provider ?? src;
+  if (session && session.source !== source) { reset(); selection = null; }
+});
+$effect(() => { silent = muted; });
+$effect(() => {
+  const current = session;
+  const show = subtitles;
+  const description = label || text('label');
+  const controls = lines;
+  const quiet = silent;
+  const gain = level;
+  const rate = playbackRate;
+  if (current) {
+    current.sync(description, quiet, gain, rate);
+    current.captions?.(controls, show, text('captions'));
+  }
+});
+onDestroy(reset);
+</script>

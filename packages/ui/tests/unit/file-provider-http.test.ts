@@ -180,3 +180,33 @@ describe('createHttpFileProvider', () => {
         expect(await provider.thumbnail!('/images/logo.png', 96)).toBe(`${BASE}/thumbnail?path=%2Fimages%2Flogo.png&size=96`);
     });
 });
+
+describe('preview download constraints', () => {
+    it('checks a buffered response when the transport offers no stream', async () => {
+        const response = new Response('1234567');
+        Object.defineProperty(response, 'body', { value: null });
+        vi.spyOn(response, 'blob').mockResolvedValue(new Blob(['1234567']));
+        const provider = createHttpFileProvider({ baseUrl: BASE, fetch: async () => response });
+        await expect(provider.download('/image.jpg', { maxBytes: 6 })).rejects.toBeInstanceOf(RangeError);
+    });
+
+    it('stops a chunked body over budget and never buffers the entire response', async () => {
+        const cancel = vi.fn();
+        const provider = createHttpFileProvider({ baseUrl: BASE, fetch: async () => new Response(new ReadableStream({
+            start(controller) { controller.enqueue(new Uint8Array(4)); controller.enqueue(new Uint8Array(3)); },
+            cancel,
+        })) });
+        await expect(provider.download('/image.jpg', { maxBytes: 6, signal: AbortSignal.timeout(1000) })).rejects.toBeInstanceOf(RangeError);
+        expect(cancel).toHaveBeenCalledOnce();
+    });
+
+    it('does not initiate a request if aborted while waiting for headers', async () => {
+        const fetch = vi.fn(async () => new Response('bytes'));
+        const controller = new AbortController();
+        const provider = createHttpFileProvider({ baseUrl: BASE, fetch });
+        const pending = provider.download('/note.txt', { signal: controller.signal });
+        controller.abort();
+        await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+        expect(fetch).not.toHaveBeenCalled();
+    });
+});

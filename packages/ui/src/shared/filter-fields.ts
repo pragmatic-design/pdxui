@@ -3,30 +3,20 @@
 // pdx-data-grid's inline filter row builds these when it mounts, and the popover is a chunk the grid
 // loads on demand.
 
-import type { FilterOperator, FilterOptionsLoader, FieldType } from '@pdxui/core';
-import { opsForType } from '@pdxui/core';
+import type { FilterOperator, FilterField } from '@pdxui/core';
+import { opsForType, RELATIVE_DATE_OPS } from '@pdxui/core';
 import { uiString, uiAttr } from './i18n';
 // The `shared` strings it names (the enum picker's placeholder), registered when it loads: with the
 // filter row, not later with the popover's chunk.
 import './shared-strings';
-import { createLazy, type LazyControl } from './lazy-tags';
+import { createLazy, type LazyControl, type LazyTag } from './lazy-tags';
 import { onControlValue } from './model-event';
+import { filterSearch } from './filter-search';
 import { operatorLabel } from './filter-strings';
 
-export interface FilterFieldInfo {
-    field: string;
-    label: string;
-    type: FieldType;
+/** Both editors accept the core schema. Grid columns may leave operators implicit. */
+export interface FilterFieldInfo extends Omit<FilterField, 'operators'> {
     operators?: FilterOperator[];
-    options?: { label: string; value: unknown }[];
-    /** Enum/lookup: allow multiple selected values (operator `in`/`notin`). */
-    multiple?: boolean;
-    /** Enum/lookup: type-to-search in the value editor. */
-    searchable?: boolean;
-    /** Enum/lookup: load options on demand (server-side autocomplete). */
-    optionsSource?: FilterOptionsLoader;
-    /** Set/Excel filter: searchable checklist of distinct values (+ select-all). */
-    setFilter?: boolean;
 }
 
 /** The checkbox list uses native inputs. A condition needs an operator and one typed value. */
@@ -34,9 +24,24 @@ export function hasFilterList(field: FilterFieldInfo): boolean {
     return !!(field.options?.length || field.optionsSource || field.setFilter);
 }
 
+/** Empty checks and relative dates use the operator alone. */
+export function isNoValueOp(op: FilterOperator): boolean {
+    return op === 'isnull' || op === 'isnotnull' || RELATIVE_DATE_OPS.includes(op);
+}
+
 export function filterInputTag(type: string) {
     return type === 'date' ? 'pdx-date-picker'
         : type === 'number' || type === 'currency' ? 'pdx-number-input' : 'pdx-input';
+}
+
+// Native radios keep arrow-key navigation and require no lazy text or select editor.
+export function simpleBoolean(field: FilterFieldInfo): boolean {
+    return field.type === 'boolean' && (!field.operators || (field.operators.length === 1 && field.operators[0] === 'eq'));
+}
+
+/** Use the same controls for speculative loading and for the actual dialog. */
+export function filterControls(field: FilterFieldInfo): LazyTag[] {
+    return hasFilterList(field) || simpleBoolean(field) ? [] : ['pdx-select', filterInputTag(field.type)];
 }
 
 export interface OperatorOption {
@@ -58,12 +63,13 @@ export function getFieldOperators(field: FilterFieldInfo): OperatorOption[] {
 }
 
 /** Enum/lookup editor backed by pdx-select (search + server-side options): several values, or one
- *  when the field says `multiple: false` (#1957). `currentValues` are pre-selected (as strings);
- *  `onChange` receives the string values, at most one in single mode. */
+ *  when the field says `multiple: false` (#1957). The control uses strings internally.
+ *  Preserve lookup keys across searches, including false, zero and strings like "1". */
 export function buildEnumSelect(
     field: FilterFieldInfo,
-    currentValues: string[],
-    onChange: (values: string[]) => void,
+    currentValues: unknown[],
+    onChange: (values: unknown[]) => void,
+    cleanup: (stop: () => void) => void,
 ): HTMLElement {
     const multiple = field.multiple !== false;
     const sel = createLazy<LazyControl>('pdx-select');
@@ -75,31 +81,44 @@ export function buildEnumSelect(
     // Compact trigger in narrow filter cells: collapse chips to "N selected".
     if (multiple) sel.maxTagCount = 0;
 
-    const toOpts = (items: { label: string; value: unknown }[]) =>
-        items.map(o => ({ label: o.label, value: String(o.value) }));
+    const key = (v: unknown) => typeof v === 'string' && !v.startsWith(':') ? v : ':' + typeof v + ':' + String(v);
+    let selected = currentValues;
+    const keys = new Map<string, unknown>();
+    function toOpts(items: { label: string; value: unknown }[]) {
+        keys.clear();
+        for (const value of selected) keys.set(key(value), value);
+        return items.map(({ label, value }) => {
+            const id = key(value);
+            keys.set(id, value);
+            return { label, value: id };
+        });
+    }
 
-    requestAnimationFrame(() => {
-        if (field.options && field.options.length) sel.options = toOpts(field.options);
-        if (currentValues.length) sel.value = multiple ? currentValues : currentValues[0];
+    if (field.options?.length) sel.options = toOpts(field.options);
+    const frame = requestAnimationFrame(() => {
+        if (selected.length) sel.value = multiple ? selected.map(key) : key(selected[0]);
     });
 
-    // Server-side: feed options from the loader on open + as the user types.
+    cleanup(() => cancelAnimationFrame(frame));
     if (field.optionsSource) {
-        const load = (q: string) => field.optionsSource!(q).then(items => { sel.options = toOpts(items); });
-        load('');
-        let t: ReturnType<typeof setTimeout> | null = null;
-        sel.addEventListener('pdx-search', (e) => {
-            if (t) clearTimeout(t);
-            const query = (e as CustomEvent<{ query?: string }>).detail?.query ?? '';
-            t = setTimeout(() => load(query), 200);
+        const lookup = filterSearch(sel, field.optionsSource, items => { sel.options = toOpts(items); });
+        const onSearch = (e: Event) => lookup.search((e as CustomEvent).detail?.query ?? '', true);
+        sel.addEventListener('pdx-search', onSearch);
+        cleanup(() => {
+            lookup.cancel();
+            sel.removeEventListener('pdx-search', onSearch);
         });
+        lookup.search('');
     }
 
     // Its model event, `value-change` (#481): the selected values, an array in multiple mode; one
     // value, or none, in single mode.
-    const values = (v: unknown): string[] =>
-        Array.isArray(v) ? v.map(String) : v == null || v === '' ? [] : [String(v)];
-    onControlValue(sel, 'pdx-change', (e) => (multiple ? e.detail?.values : e.detail?.value), (v) => onChange(values(v)));
-    sel.addEventListener('pdx-clear', () => onChange([]));
+    function update(v: unknown) {
+        const ids = Array.isArray(v) ? v : v == null || v === '' ? [] : [v];
+        selected = ids.map(id => keys.has(String(id)) ? keys.get(String(id)) : id);
+        onChange(selected);
+    }
+    onControlValue(sel, 'pdx-change', (e) => (multiple ? e.detail?.values : e.detail?.value), update);
+    sel.addEventListener('pdx-clear', () => update([]));
     return sel;
 }

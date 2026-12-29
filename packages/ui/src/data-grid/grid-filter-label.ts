@@ -1,7 +1,6 @@
 // What a filter chip says for a filter's value: the value as its column shows it (#1957).
 import type { AnyColumn } from './grid-context';
-import { t } from './grid-i18n';
-import { resolveLocale } from '../shared/locale';
+import { filterLabel } from '../shared/filter-label';
 
 /**
  * One value as the column says it: its `format` when it is a function, else the label of the
@@ -10,23 +9,24 @@ import { resolveLocale } from '../shared/locale';
  */
 function valueLabel(value: unknown, col: AnyColumn | undefined): string {
     if (value == null) return '';
-    const def = col?.def as { format?: unknown; filterOptions?: { label: string; value: unknown }[] } | undefined;
+    const def = col?.def;
     if (typeof def?.format === 'function') {
-        const label = (def.format as (v: unknown, r: Record<string, unknown>) => unknown)(value, {});
+        const label = def.format(value, {});
         return label == null ? '' : String(label);
     }
     const option = def?.filterOptions?.find((o) => o.value === value);
     if (option) return option.label;
-    if (typeof value === 'boolean') return t(value ? 'filter.yes' : 'filter.no');
-    if (value instanceof Date) return value.toLocaleDateString(resolveLocale(document.documentElement));
-    return String(value);
+    return filterLabel(value, def);
 }
 
 /**
  * A filter's value for its chip. A list — the value of `in` and `notin` — is each of its values,
  * labelled one by one and joined with a comma, never the codes `String()` would join.
  */
-export function filterValueLabel(value: unknown, col: AnyColumn | undefined): string {
-    if (Array.isArray(value)) return value.map((v) => valueLabel(v, col)).join(', ');
+export function filterValueLabel(value: unknown, col: AnyColumn | undefined, selected?: { value: unknown; label: string }[], range = false): string {
+    if (Array.isArray(value)) {
+        const labels = new Map(selected?.map(o => [o.value, o.label]));
+        return value.map(v => labels.get(v) ?? (v == null ? range ? '∞' : filterLabel(v) : valueLabel(v, col))).join(range ? ' – ' : ', ');
+    }
     return valueLabel(value, col);
 }

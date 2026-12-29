@@ -1,6 +1,68 @@
+@import "./form-field.css";
+
 /* Form system — pdx-form, pdx-form-actions, pdx-form-section, pdx-form-template */
 
 /* ─── pdx-form ──────────────────────────────────────── */
+/* Mask the controls in place, keeping labels, field groups and custom layouts at their real size. */
+:is(.pdx-form, .pdx-auto-form)[data-loading="skeleton"] :is(.pdx-form-field-input, button),
+.pdx-form[data-loading="skeleton"] > :is(input, select, textarea, pdx-input, pdx-select, pdx-textarea) {
+    border-radius: var(--pdx-radius-md);
+    background: var(--pdx-skeleton-bg);
+    color: transparent;
+    border-color: transparent;
+}
+:is(.pdx-form, .pdx-auto-form)[data-loading="skeleton"] :is(.pdx-form-field-input, button) > *,
+.pdx-form[data-loading="skeleton"] > :is(pdx-input, pdx-select, pdx-textarea) > * { visibility: hidden; }
+:is(.pdx-form, .pdx-auto-form)[data-loading="refresh"] {
+    box-shadow: inset 0 2px var(--pdx-color-primary);
+}
+@media (prefers-reduced-motion: no-preference) {
+    :is(.pdx-form, .pdx-auto-form)[data-loading="skeleton"] .pdx-form-field-input {
+        animation: pdx-skeleton-pulse 1.5s ease-in-out infinite;
+    }
+}
+
+.pdx-form-summary {
+    color: var(--pdx-color-danger-ink);
+    background: var(--pdx-color-danger-soft);
+    border-inline-start: var(--pdx-space-xs) solid currentColor;
+    border-radius: var(--pdx-radius-md);
+    padding: var(--pdx-space-md);
+    overflow-wrap: anywhere;
+}
+
+pdx-form-summary { display: block; }
+
+.pdx-form-summary :is(ul, div) {
+    margin: var(--pdx-space-xs) 0 0;
+    padding: 0;
+    list-style: none;
+    white-space: pre-line;
+}
+
+pdx-form-summary button {
+    border: 0;
+    padding: 0;
+    min-block-size: 2rem;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    text-align: start;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+}
+
+@media (pointer: coarse) {
+    pdx-form-summary button { min-block-size: 2.75rem; }
+}
+
+.pdx-form-summary:focus-visible,
+pdx-form-summary button:focus-visible {
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: var(--pdx-focus-offset);
+}
+
 .pdx-form {
     display: flex;
     flex-direction: column;
@@ -77,24 +139,9 @@
     color: var(--pdx-color-primary-ink);
 }
 
-/* ─── Warning message (yellow hint) ─────────────────── */
-.pdx-field-warning {
-    display: block;
-    font-size: var(--pdx-text-xs);
-    color: var(--pdx-color-warning-ink);
-    margin-top: var(--pdx-space-xs);
-}
-
-/* On native markup the wrapper's class; on <pdx-form-field> its state (#293). */
-.has-warning .pdx-input-wrap,
-.has-warning .pdx-checkbox,
-.has-warning .pdx-radio-input,
-:where(pdx-form-field):state(warning) :is(.pdx-input-wrap, .pdx-checkbox, .pdx-radio-input) {
-    border-color: var(--pdx-color-warning);
-}
-
 /* ─── pdx-field-group ──────────────────────────────── */
 .pdx-field-group {
+    min-inline-size: 0; /* A native fieldset otherwise keeps the min-content width of all nested controls. */
     border: 1px solid var(--pdx-color-border);
     border-radius: var(--pdx-radius-md);
     padding: var(--pdx-space-md) var(--pdx-space-lg) var(--pdx-space-lg);
@@ -361,16 +408,16 @@
 }
 
 .form-status-badge.active {
-    background: var(--pdx-color-primary);
-    color: white;
+    background: var(--pdx-color-primary-soft);
+    color: var(--pdx-color-primary-ink);
 }
 
 .form-status-badge.error {
-    background: var(--pdx-color-danger);
-    color: white;
+    background: var(--pdx-color-danger-soft);
+    color: var(--pdx-color-danger-ink);
 }
 
 .form-status-badge.success {
-    background: var(--pdx-color-success);
-    color: white;
+    background: var(--pdx-color-success-soft);
+    color: var(--pdx-color-success-ink);
 }

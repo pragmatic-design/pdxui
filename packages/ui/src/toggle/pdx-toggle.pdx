@@ -61,8 +61,7 @@ import '../toggle-group/pdx-toggle-group.pdx';
 
 @host el;
 
-// Imperative API: focus/blur/clear
-@expose focus, blur, clear;
+@expose click, focus, blur, clear;
 
 // Disabled: the click stops at the host, before the app's @click.
 $effect(() => guardDisabledClicks(el, () => !!disabled));
@@ -75,8 +74,11 @@ function toggle() {
   pressed = !pressed;
 }
 
-const FOCUSABLE = 'input, textarea, [tabindex]:not([tabindex="-1"]), button';
-function focus() { (el.querySelector(FOCUSABLE) as HTMLElement | null)?.focus(); }
-function blur() { (el.querySelector(FOCUSABLE) as HTMLElement | null)?.blur(); }
+/** Press the native toggle and update pressed when enabled. */
+function click(): void { el.querySelector('button')?.click(); }
+/** Move keyboard focus to the native button. */
+function focus(options?: FocusOptions): void { el.querySelector('button')?.focus(options); }
+/** Release focus from the native button. */
+function blur(): void { el.querySelector('button')?.blur(); }
 function clear() { pressed = false; }
 </script>

@@ -22,10 +22,10 @@
  * @cssstate overflow - The tabs do not fit in one row: the strip keeps one row and scrolls.
  * @cssstate actions - The bar after the strip is there: the strip and the bar share a row.
  * @cssstate collapsed - With `overflow="menu"`, some tabs are in the "More tabs" menu.
+ * @cssstate stretch - The strip fills its row with natural-sized tabs.
  * @cssstate full - `full` is set: the strip takes the width and its tabs share it equally.
  *
- * @cssprop --pdx-tab-radius - The radius of `pills` (the group's corners and each tab's) and of
- *   `segmented` (the group's outer corners). Unset, each keeps its default.
+ * @cssprop --pdx-tab-radius - Corner radius of line tabs, bordered or card frames, pills and segmented groups. Set 0px for square corners.
  *
  * @alphaevent pdx-change
  * @alphadetail value $event.detail.value
@@ -60,6 +60,7 @@ import '@pdxui/design/components/tabs.css';
 @state overflow = overflowing;
 @state actions = barShown;
 @state collapsed = collapsing;
+@state stretch = !!stretch;
 @state full = !!full;
 // Every part is on an element the page wrote or the script built: the template is a slot.
 @part(external) list, tab, panel, indicator, actions, add, more;
@@ -71,6 +72,8 @@ import '@pdxui/design/components/tabs.css';
 }
 /** The strip takes the full width and its tabs share it equally, in every variant. Horizontal strips only. */
 @prop full: boolean = false;
+/** Expand the horizontal strip while keeping the natural width of each tab. Full takes precedence. */
+@prop stretch: boolean = false;
 /** Orientation: horizontal (default) or vertical */
 @prop orientation: string = 'horizontal';
 /** Add border around entire tabs + panels */
@@ -361,16 +364,13 @@ function select(value: string) {
   // The parameter keeps the name the element's API records; it shadows the model here.
   activate(value);
 }
-function next() {
-  const vals = getTabs().map(t => t.getAttribute('data-tab') || '');
-  const i = vals.indexOf(activeValue);
-  if (i >= 0 && i < vals.length - 1) activate(vals[i + 1]);
+function step(offset: number) {
+  const tabs = getTabs();
+  const i = tabs.findIndex(t => t.getAttribute('data-tab') === activeValue);
+  if (i >= 0) activate(tabs[i + offset]?.getAttribute('data-tab') || '');
 }
-function prev() {
-  const vals = getTabs().map(t => t.getAttribute('data-tab') || '');
-  const i = vals.indexOf(activeValue);
-  if (i > 0) activate(vals[i - 1]);
-}
+function next() { step(1); }
+function prev() { step(-1); }
 function active(): string { return activeValue; }
 
 // loading → the active panel's aria-busy (A4); its host state is the @state above.

@@ -12,8 +12,7 @@ export function getOperatorsForColumn(col: AnyColumn) {
 
 /** Check if a column has an active popover filter. */
 export function isColumnFiltered(gc: GridContext, field: string): boolean {
-    const f = gc.popoverFilters[field];
-    return !!(f && f.val1);
+    return Object.hasOwn(gc.popoverFilters, field);
 }
 
 /** Convert AnyColumn to FilterFieldInfo for the shared module. */
@@ -28,5 +27,7 @@ export function colToFieldInfo(col: AnyColumn): FilterFieldInfo {
         searchable: col.def.filterSearchable,
         optionsSource: col.def.filterOptionsSource,
         setFilter: col.def.filterSet,
+        currency: col.def.currency,
+        format: typeof col.def.format === 'string' ? col.def.format : undefined,
     };
 }

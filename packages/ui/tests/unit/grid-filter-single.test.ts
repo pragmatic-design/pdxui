@@ -14,7 +14,7 @@ const ROWS = [
     { id: 2, status: 'waiting' },
     { id: 3, status: 'closed' },
 ];
-const STATUS = [{ label: 'Open', value: 'open' }, { label: 'Waiting', value: 'waiting' }, { label: 'Closed', value: 'closed' }];
+const STATUS = [{ label: 'Open', value: 'open' }, { label: 'Waiting', value: 'waiting' }, { label: 'Closed', value: 'closed' }, { label: 'All', value: 'all' }];
 
 async function mount(filterMultiple?: boolean): Promise<Grid> {
     const el = document.createElement('pdx-data-grid') as Grid;
@@ -70,4 +70,27 @@ describe('inline enum filter', () => {
         await tick(40);
         expect(el.grid.source.filter()).toEqual([{ field: 'status', operator: 'in', value: ['open', 'closed'] }]);
     });
+});
+
+it('retains the scalar types of lookup keys even on numeric columns', async () => {
+    const el = document.createElement('pdx-data-grid') as Grid;
+    el.columns = [{ field: 'id', type: 'number', filterOptions: [
+        { label: 'Number', value: 1 }, { label: 'Text', value: '1' }, { label: 'Zero', value: 0 },
+    ] }];
+    el.data = ROWS;
+    el.filterable = true;
+    document.body.appendChild(el);
+    const sel = await filterSelect(el) as Select & { options: { value: string }[] };
+    const keys = sel.options.map(o => o.value);
+    expect(new Set(keys).size).toBe(3);
+    choose(sel, keys);
+    await tick(40);
+    expect(el.grid.source.filter()).toEqual([{ field: 'id', operator: 'in', value: [1, '1', 0] }]);
+});
+
+it('treats a literal "all" as a lookup key', async () => {
+    const el = await mount(false);
+    choose(await filterSelect(el), 'all');
+    await tick(40);
+    expect(el.grid.source.filter()).toEqual([{ field: 'status', operator: 'eq', value: 'all' }]);
 });

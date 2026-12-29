@@ -61,6 +61,10 @@ export class ChartEngine {
     private multiple = false;
     /** Called with the mark a click lands on (#1620); pdx-chart dispatches `pdx-point-click`. */
     onPointClick: ((hit: PointHit) => void) | null = null;
+    onHover?: (hit: PointHit | null) => void;
+    onContext?: (hit: PointHit, x: number, y: number) => boolean;
+    onRange?: (start: number, end: number) => boolean;
+    private original: Series[] = [];
     private zoom: ZoomController | null = null;
     private zoomCleanup: (() => void) | null = null;
     private themeObs: MutationObserver | null = null;
@@ -101,10 +105,13 @@ export class ChartEngine {
                 if (item) { item.visible = !item.visible; this.afterToggle(); this.animate(); }
             },
             pointClicked: (hit) => this.onPointClick?.(hit),
+            hover: hit => this.onHover?.(hit),
+            context: (hit, x, y) => this.onContext?.(hit, x, y) ?? true,
         });
     }
 
     update(config: ChartConfig): void {
+        this.pointer.reset();
         this.config = config;
         this.theme = resolveTheme(this.container);
         this.numbers = chartNumbers(config.locale, config.currency);
@@ -115,14 +122,25 @@ export class ChartEngine {
         this.renderer.resize();
 
         // Zoom setup
-        if (config.zoom === 'inside' && !this.zoom) {
+        const zoomable = config.zoom === 'inside' && ['line', 'area', 'scatter', 'bar'].includes(config.type);
+        if (zoomable && !this.zoom) {
             this.zoom = createZoom();
-            this.zoomCleanup = this.zoom.attach(this.renderer.canvas, () => this.draw(1));
-        } else if (!config.zoom && this.zoom) {
+            this.zoomCleanup = this.zoom.attach(this.renderer.canvas, () => {
+                if (this.onRange?.(...this.range()) === false) return false;
+                this.pointer.reset();
+                this.series = this.getVisibleData(this.original);
+                this.draw(1);
+            });
+        } else if (!zoomable && this.zoom) {
             this.zoomCleanup?.();
             this.zoom = null;
             this.zoomCleanup = null;
         }
+
+        // Keep one viewport for layout, painting and hit-testing. A point's
+        // index always refers to the original row, including after a pan.
+        this.original = this.series;
+        this.series = this.getVisibleData(this.original);
 
         // Re-animating the whole chart on every update (streaming/subscribe) would cause
         // continuous redraws and interrupt the hover: the animation runs only on the first
@@ -131,7 +149,8 @@ export class ChartEngine {
             this._renderedOnce = true;
             this.animate();
         } else {
-            this.draw(1);
+            // A snapshot arriving during the entrance must not be animated backwards.
+            this.finishEntrance();
         }
     }
 
@@ -142,16 +161,14 @@ export class ChartEngine {
     /** The series of the config, from build-series.ts; with no rows, none — and the rest as it was. */
     private buildSeries(): void {
         const built = buildSeries(this.config, this.theme, this.legendItems);
+        this.heatmapData = built?.heatmap?.data ?? null;
+        this.heatmapValueField = built?.heatmap?.valueField ?? '';
         if (!built) { this.series = []; return; }
         this.series = built.series;
         this.seriesAxisIndex = built.seriesAxisIndex;
         this.legendItems = built.legendItems;
         if (this.config.type === 'pie' || this.config.type === 'doughnut') this.buildPieSlices();
         if (built.candleData) this.candleData = built.candleData;
-        if (built.heatmap) {
-            this.heatmapData = built.heatmap.data;
-            this.heatmapValueField = built.heatmap.valueField;
-        }
     }
 
     /** The slices the legend leaves on. */
@@ -159,12 +176,31 @@ export class ChartEngine {
         this.pieSlices = pieSlicesOf(this.series, this.theme.palette, this.legendItems);
     }
 
+    range(): [number, number] {
+        const length = this.config.data.length;
+        return this.zoom?.getVisibleRange(length) ?? [0, length];
+    }
+
     /** Get the visible data range (accounting for zoom). */
     private getVisibleData(series: Series[]): Series[] {
         if (!this.zoom || (this.zoom.state.start <= 0 && this.zoom.state.end >= 1)) return series;
+        const [start, end] = this.range();
+        const length = this.config.data.length;
         return series.map(s => {
-            const [start, end] = this.zoom!.getVisibleRange(s.data.length);
-            return { ...s, data: s.data.slice(start, end) };
+            const points = s.data;
+            if (points.length === length) return { ...s, data: points.slice(start, end) };
+            // Non-finite values leave gaps. Find the original row boundaries
+            // in the ordered points without rescanning the series on each pan.
+            function lowerBound(index: number) {
+                let left = 0, right = points.length;
+                while (left < right) {
+                    const mid = (left + right) >>> 1;
+                    if (points[mid].index < index) left = mid + 1;
+                    else right = mid;
+                }
+                return left;
+            }
+            return { ...s, data: points.slice(lowerBound(start), lowerBound(end)) };
         });
     }
 
@@ -173,7 +209,7 @@ export class ChartEngine {
         const scales = buildScales({
             config: this.config, series: this.series, legendItems: this.legendItems,
             seriesAxisIndex: this.seriesAxisIndex, candleData: this.candleData, area: this.area,
-            numbers: this.numbers, visible: (s) => this.getVisibleData(s),
+            numbers: this.numbers, visible: (s) => s,
         });
         if (scales.xScale) this.xScale = scales.xScale;
         if (scales.yScale) this.yScale = scales.yScale;
@@ -182,7 +218,15 @@ export class ChartEngine {
 
     // ─── Animation ─────────────────────────────────
 
+    private finishEntrance(): void {
+        if (this.animFrame) cancelAnimationFrame(this.animFrame);
+        this.animFrame = 0;
+        this.animProgress = 1;
+        this.draw(1);
+    }
+
     private animate(): void {
+        if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return this.finishEntrance();
         if (this.animFrame) cancelAnimationFrame(this.animFrame);
         this.animProgress = 0;
         const start = performance.now();
@@ -204,7 +248,7 @@ export class ChartEngine {
         if (!this.config) return;
 
         const isGauge = this.config.type === 'gauge';
-        if (!isGauge && !this.series.length) return;
+        if (!isGauge && !this.series.length && !this.heatmapData) return;
 
         const isPie = this.config.type === 'pie' || this.config.type === 'doughnut';
         const isRadar = this.config.type === 'radar';
@@ -270,7 +314,7 @@ export class ChartEngine {
         drawPlot(r, {
             ...this.geometry(), theme: this.theme, numbers: this.numbers, xFormatter: this.xFormatter,
             yFormatter: this.yFormatter, yRightFormatter: this.yRightFormatter, selection: this.selection,
-            multiple: this.multiple, visible: (s) => this.getVisibleData(s),
+            multiple: this.multiple, visible: (s) => s,
         }, this.pixelCache, animProgress);
     }
 
@@ -324,6 +368,10 @@ export class ChartEngine {
      * null hides it (pointer.ts). The keyboard's way to the tooltips, so they are not mouse-only.
      */
     focusPoint(index: number | null): void { this.pointer.focusPoint(index); }
+
+    heatStep(index: number, key: string): number {
+        return this.heatmapData && this.config.special ? this.config.special.heatStep(this.heatmapData, index, key) : -1;
+    }
 
     /** Download chart as PNG file. */
     exportPng(filename?: string): void { exportPng(this.renderer, filename); }

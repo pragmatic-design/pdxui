@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Drawing gestures</title>
+<style>
+    svg { width: 900px; display: block; margin: auto; }
+    g[data-node] * { touch-action: none; cursor: grab; }
+    rect { fill: #194681; }
+    text { fill: white; text-anchor: middle; font: 14px system-ui; }
+    path { stroke: currentColor; stroke-width: 2; }
+</style>
+<svg viewBox="0 0 600 260" aria-label="Order workflow">
+    <defs>
+        <marker id="arrow" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto">
+            <polygon points="0,0 6,3 0,6" />
+        </marker>
+    </defs>
+    <g id="scene" transform="translate(20 30) scale(1.1)">
+        <g marker-end="url(#arrow)">
+            <path data-link="ab" /><path data-link="bc" /><path data-link="cd" />
+        </g>
+        <g data-node="a" tabindex="0"><rect width="80" height="40" /><text x="40" y="25">Draft</text></g>
+        <g data-node="b" tabindex="0"><rect width="80" height="40" /><text x="40" y="25">Review</text></g>
+        <g data-node="c" tabindex="0"><rect width="80" height="40" /><text x="40" y="25">Ship</text></g>
+        <g data-node="d" tabindex="0"><rect width="80" height="40" /><text x="40" y="25">Paid</text></g>
+    </g>
+</svg>
+<button id="undo">Undo</button>
+<button id="redo">Redo</button>
+<button id="stop">Stop</button>
+<output>0</output>
+<script type="module">
+    import { drawSvg, attachDrawingDrag } from '@pdxui/ui/drawing';
+    import { createHistory } from '@pdxui/core';
+    const root = document.querySelector('#scene');
+    const history = createHistory();
+    const scene = drawSvg(root,
+        ['a', 'b', 'c', 'd'].map((id, i) => ({ id, x: i * 130, y: 60, width: 80, height: 40 })),
+        ['ab', 'bc', 'cd'].map(id => ({ id, from: id[0], to: id[1] })),
+    );
+    const stop = attachDrawingDrag(root, scene, {
+        step: 10,
+        group: (id, event) => event.shiftKey && id === 'b' ? ['b', 'c'] : [id],
+        commit(entry) {
+            history.push(entry);
+            document.querySelector('output').textContent = String(history.size());
+        },
+    });
+    document.querySelector('#undo').onclick = () => history.undo();
+    document.querySelector('#redo').onclick = () => history.redo();
+    document.querySelector('#stop').onclick = stop;
+    root.setAttribute('data-ready', '');
+</script>
+</html>

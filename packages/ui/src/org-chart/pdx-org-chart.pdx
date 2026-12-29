@@ -1,0 +1,482 @@
+<template>
+  <div class="pdx-org-tools" data-part="toolbar">
+    @if (searchable) {
+      <input type="search" :aria-label="text('search')" :placeholder="text('search')" ::value="query" />
+    }
+    <button type="button" :aria-pressed="String(!list)" @click="view = 'chart'">{{ text('chart') }}</button>
+    <button type="button" :aria-pressed="String(list)" @click="view = 'outline'">{{ text('outline') }}</button>
+    @if (!list) {
+      <button type="button" @click="turn()">{{ text(horizontal ? 'vertical' : 'horizontal') }}</button>
+      <button class="pdx-org-hand" type="button" :aria-label="text('pan')" :title="text('panHint')"
+        :aria-pressed="String(hand)" :innerHTML="handIcon" @click="hand = !hand"></button>
+      <button type="button" :aria-label="text('smaller')" :disabled="board.scale <= minScale" @click="zoomBy(-1)">−</button>
+      <button type="button" :aria-label="Math.round(board.scale * 100) + '% · ' + text('fit')" @click="fit()">{{ Math.round(board.scale * 100) }}%</button>
+      <button type="button" :aria-label="text('larger')" :disabled="board.scale >= 1.6" @click="zoomBy(1)">+</button>
+    }
+    @if (exportable) {
+      <button type="button" :disabled="!records.length" @click="download()">{{ text('export') }}</button>
+    }
+  </div>
+  @if (searchable && query.trim()) {
+    <div class="pdx-org-tools">
+      @for (matches as match; track match.id) {
+        <button type="button" @click="reveal(match.id)">{{ match.label }}</button>
+      }
+      @if (!matches.length) { <span role="status">{{ text('none') }}</span> }
+    </div>
+  }
+  @if (problem || failure || rejected) {
+    <div role="alert">
+      {{ failure ? text('failed') : problem ? text('invalid') : text('refused') }}
+      @if (failure && source) { <button type="button" @click="retry()">{{ text('retry') }}</button> }
+    </div>
+  }
+  @if (pending || (!records.length && !failure)) {
+    <div role="status">{{ pending ? text('loading') : text('empty') }}</div>
+  }
+  @if (moving != null) {
+    <div class="pdx-org-tools" role="status">
+      <strong>{{ text('moving') }} {{ tree.get(moving)?.label }}</strong>
+      <button type="button" @click="move(moving, null)">{{ text('root') }}</button>
+      <button type="button" @click="cancel()">{{ text('cancel') }}</button>
+    </div>
+  }
+  @if (creating && creatable && editable) {
+    <div class="pdx-org-tools" role="group" :aria-label="text('add')" @keydown="draftKey($event)">
+      @if (parent != null) { <strong>{{ tree.get(parent)?.label }}</strong> }
+      <label>{{ text('name') }}<input type="text" :ref="nameField" ::value="newName" /></label>
+      <label>{{ text('role') }}<input type="text" ::value="newRole" /></label>
+      <button type="button" :disabled="!newName.trim()" @click="insert()">{{ text('create') }}</button>
+      <button type="button" @click="cancel()">{{ text('cancel') }}</button>
+    </div>
+  }
+  <pdx-context-menu :items="commands" :disabled="!contextMenu" @pdx-select="choose($event.detail.item)">
+    <div class="pdx-org-port" :data-pan="hand && !list ? '' : null" :ref="port" data-part="viewport" role="tree" dir="ltr"
+      :aria-label="label || text('label')" :aria-busy="String(pending)"
+      :tabindex="onscreen ? -1 : 0" :style="'height:' + Math.max(180, height) + 'px'"
+      @scroll="scroll()" @keydown="key($event)">
+      <div class="pdx-org-sheet" :style="board.sheet" role="presentation">
+        <div class="pdx-org-plane" :style="board.transform" role="presentation">
+          @if (!list) {
+            <svg data-part="links" aria-hidden="true">
+              @for (frame.branches as path; track path.id) { <path :d="preview?.id === path.id ? preview.outgoing + path.rail : path.path"></path> }
+              @for (frame.edges as path; track path.id) { <path :d="preview?.id === path.id ? preview.incoming : path.path"></path> }
+            </svg>
+          }
+          @for (frame.nodes as card; track card.node.id) {
+            <div class="pdx-org-card" role="treeitem" data-part="node" :dir="rtl ? 'rtl' : 'ltr'"
+              :data-person="card.node.id" :data-outline="list ? '' : null" :data-drop="hover === card.node.id ? '' : null"
+              :data-dragging="preview?.id === card.node.id ? '' : null"
+              :style="board.place(card) + (preview?.id === card.node.id ? ';transform:translate(' + preview.dx + 'px,' + preview.dy + 'px)' : '')" :tabindex="active?.node.id === card.node.id ? 0 : -1"
+              :aria-selected="String(active?.node.id === card.node.id)"
+              :aria-expanded="card.node.children.length ? String(!closed.has(card.node.id)) : null"
+              :aria-level="card.depth + 1" :aria-posinset="card.position" :aria-setsize="card.siblings"
+              @click="activate(card.node.id)">
+              @if (card.node.children.length) {
+                <button class="pdx-org-fold" type="button" tabindex="-1"
+                  :aria-label="text(closed.has(card.node.id) ? 'expand' : 'collapse') + ' ' + card.node.label"
+                  @click.stop="fold(card.node.id)">{{ closed.has(card.node.id) ? '+' : '−' }}</button>
+              }
+              <div class="pdx-org-person">
+                @render person?.(card.node.row) @else {
+                  <span class="pdx-org-initials" aria-hidden="true">{{ initials(card.node.label) }}</span>
+                  <span class="pdx-org-copy">
+                    <strong>{{ card.node.label }}</strong>
+                    @if (card.node.row.role) { <small>{{ card.node.row.role }}</small> }
+                  </span>
+                }
+              </div>
+              @if (editable) {
+                <button class="pdx-org-grip" type="button" tabindex="-1" :aria-label="text('move') + ' ' + card.node.label"
+                  @click.stop="gripClick(card.node.id)" @pointerdown="grab($event, card.node.id)"
+                  @pointermove="drag($event)" @pointerup="drop($event)" @pointercancel="endDrag($event)" @lostpointercapture="endDrag($event)">⠿</button>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </pdx-context-menu>
+  <div class="pdx-org-tools" data-part="actions">
+    @if (active) {
+      <button type="button" :aria-label="active.node.label + ' · ' + text('locate')" @click="reveal(active.node.id)">{{ active.node.label }}</button>
+      <span role="status">{{ text('reports') }} · {{ active.node.children.length }}</span>
+    }
+    @if (editable && !problem) {
+      @if (creatable) {
+        <button type="button" @click="begin(active?.node.id ?? null)">{{ text(active ? 'add' : 'newRoot') }}</button>
+      }
+      @if (active) { <button type="button" @click="startMove(active.node.id)">{{ text('move') }}</button> }
+      @if (history) {
+        <button type="button" :disabled="!history.canUndo()" @click="undo()">{{ text('undo') }}</button>
+        <button type="button" :disabled="!history.canRedo()" @click="redo()">{{ text('redo') }}</button>
+      }
+      @if (source) {
+        <button type="button" :disabled="pending || !source.hasChanges()" @click="source.sync()">{{ text('save') }}</button>
+      }
+    }
+    @if (source?.hasMore()) {
+      <button type="button" :disabled="pending" @click="source.loadMore()">{{ text('more') }}</button>
+    }
+  </div>
+</template>
+
+<script>
+/**
+ * Browse reporting lines in a chart or outline and edit them through one history.
+ * @csspart toolbar - Search and view controls.
+ * @csspart viewport - Native scroll area for the active view.
+ * @csspart node - One visible person.
+ * @csspart links - Reporting lines in chart view.
+ * @csspart actions - Selected person, commands and remote paging.
+ */
+import { createHistory, saveBlob, toCsv, type DataSource } from '@pdxui/core';
+import handIcon from '../icon/pragmatic/hand';
+import { scrollPan } from './scroll-pan';
+import { minScale, arrange, directory, previewLinks, stage, transfer, type OrgPerson } from './org-model';
+import { recordId } from '../shared/record-id';
+import { uiString } from '../shared/i18n';
+import '../context-menu/pdx-context-menu.pdx';
+import './org-strings';
+import '@pdxui/design/components/org-chart.css';
+
+@host host;
+@part toolbar, viewport, node, links, actions;
+@expose reveal, move, undo, redo, exportCsv;
+/** Stable IDs and optional manager IDs. Use ::items for two-way edits. */
+@model items: OrgPerson[] = [];
+/** Shared directory. Supply managers before or alongside their reports. */
+@prop source: DataSource<OrgPerson> | null = null;
+@model selected: string = '';
+@model collapsed: string[] = [];
+@model view: 'chart' | 'outline' = 'chart';
+@model orientation: 'vertical' | 'horizontal' = 'vertical';
+/** Zero fits the chart down to the minimum readable scale. */
+@model zoom: number = 0;
+@prop label: string = '';
+@prop height: number = 440;
+@prop searchable: boolean = true;
+@prop editable: boolean = false;
+@prop creatable: boolean = false;
+@prop contextMenu: boolean = false;
+@prop exportable: boolean = false;
+@prop createId: () => string = recordId;
+/** Applied after cycle detection to all reporting line changes. */
+@prop canMove: ((person: OrgPerson, manager: OrgPerson | null) => boolean) | null = null;
+@slot person?: (person: OrgPerson);
+@event 'pdx-move': { person: OrgPerson; previous: string | null };
+@event 'pdx-create': { person: OrgPerson };
+@event 'pdx-reject': { id: string; error: unknown };
+
+let port = $signal<HTMLElement | null>(null);
+let nameField = $signal<HTMLInputElement | null>(null);
+let query = $signal('');
+let left = $signal(0);
+let top = $signal(0);
+let width = $signal(760);
+let visibleHeight = $signal(440);
+let hand = $signal(false);
+let rtl = $signal(false);
+let rejected = $signal(false);
+let moving = $signal<string | null>(null);
+let hover = $signal<string | null>(null);
+let preview = $signal<ReturnType<typeof previewLinks> | null>(null);
+let creating = $signal(false);
+let parent = $signal<string | null>(null);
+let newName = $signal('');
+let newRole = $signal('');
+let localWrite: OrgPerson[] | undefined;
+const local = createHistory();
+const history = $derived(source ? source.history : local);
+const pending = $derived(!!source?.isLoading());
+const failure = $derived(source?.error());
+const records = $derived(source ? source.localRows?.() ?? source.data() : items);
+const model = $derived(readTree());
+const problem = $derived(model.invalid);
+const tree = $derived(model.tree);
+const matches = $derived(tree.find(query, 8));
+const closed = $derived(new Set(collapsed));
+const horizontal = $derived(orientation === 'horizontal');
+const list = $derived(view === 'outline');
+const scene = $derived(arrange(tree, collapsed, horizontal, rtl));
+const board = $derived(stage(scene, list, width, visibleHeight, zoom));
+const frame = $derived(board.window(left, top));
+const active = $derived(scene.get(selected) ?? scene.outline[0]);
+const onscreen = $derived(frame.nodes.some(c => c.node.id === active?.node.id));
+function text(key: string) { return uiString('org-chart', key); }
+function initials(name: string) { return name.trim().split(/\s+/).slice(0, 2).map(s => Array.from(s)[0]).join('').toUpperCase(); }
+function readTree() {
+  try {
+    return { tree: directory(records), invalid: false };
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    return { tree: directory([]), invalid: true };
+  }
+}
+function scroll() {
+  if (port) { left = port.scrollLeft; top = port.scrollTop; }
+}
+$effect(() => {
+  const el = port;
+  if (!el || typeof ResizeObserver === 'undefined') return;
+  const measure = () => {
+    width = el.clientWidth;
+    visibleHeight = el.clientHeight;
+    rtl = getComputedStyle(host).direction === 'rtl';
+  };
+  const observer = new ResizeObserver(measure);
+  observer.observe(el);
+  const direction = new MutationObserver(measure);
+  for (let p: HTMLElement | null = host; p; p = p.parentElement) {
+    direction.observe(p, { attributes: true, attributeFilter: ['dir'] });
+  }
+  measure();
+  return () => { observer.disconnect(); direction.disconnect(); };
+});
+function center(focus = false) {
+  queueMicrotask(() => {
+    if (!active || !port?.isConnected) return;
+    const point = board.center(active);
+    port.scrollLeft = point.x;
+    port.scrollTop = point.y;
+    scroll();
+    if (focus) queueMicrotask(() => {
+      const current = port?.querySelector<HTMLElement>('[aria-selected="true"]');
+      current?.focus({ preventScroll: true });
+    });
+  });
+}
+// Zoom around the area being explored, even when the selected person is far away.
+let anchor: { x: number; y: number; left: number; top: number } | undefined;
+$watch(board, () => {
+  const point = anchor;
+  anchor = undefined;
+  if (!point) { center(); return; }
+  queueMicrotask(() => {
+    if (!port) return;
+    port.scrollLeft = board.dx + point.x * board.scale - point.left;
+    port.scrollTop = board.dy + point.y * board.scale - point.top;
+    scroll();
+  });
+});
+$effect(() => {
+  if (!port || list) return;
+  return scrollPan(port, host, () => { hand = false; }, () => { if (active) activate(active.node.id); },
+    (factor, x, y) => zoomAt(board.scale * factor, x, y));
+});
+$watch(selected, () => center());
+function turn() { orientation = horizontal ? 'vertical' : 'horizontal'; }
+function fit() {
+  if (zoom) zoom = 0;
+  else center();
+}
+function zoomBy(delta: number) {
+  zoomAt(Math.round((board.scale + delta * 0.15) * 100) / 100, width / 2, visibleHeight / 2);
+}
+function zoomAt(scale: number, left: number, top: number) {
+  const next = Math.max(minScale, Math.min(1.6, scale));
+  if (next === board.scale) return;
+  if (port) anchor = {
+    x: (port.scrollLeft + left - board.dx) / board.scale,
+    y: (port.scrollTop + top - board.dy) / board.scale, left, top,
+  };
+  zoom = next;
+}
+function openPath(id: string) {
+  if (!collapsed.length) return;
+  const ancestors = new Set(tree.path(id).slice(0, -1).map(node => node.id));
+  const next = collapsed.filter(key => !ancestors.has(key));
+  if (next.length !== collapsed.length) collapsed = next;
+}
+/** Select, open ancestors, centre the node and return keyboard focus to it. */
+function reveal(id: string) {
+  if (!tree.get(id)) return;
+  query = '';
+  openPath(id);
+  selected = id;
+  center(true);
+}
+function fold(id: string) {
+  collapsed = closed.has(id) ? collapsed.filter(k => k !== id) : [...collapsed, id];
+  reveal(id);
+}
+function activate(id: string) {
+  if (moving != null) move(moving, id);
+  else reveal(id);
+}
+function key(e: KeyboardEvent) {
+  if (!active || e.isComposing) return;
+  const { node, index } = active;
+  const right = rtl ? 'ArrowLeft' : 'ArrowRight';
+  const leftKey = rtl ? 'ArrowRight' : 'ArrowLeft';
+  let next;
+  if (e.key === 'Home') next = scene.outline[0];
+  else if (e.key === 'End') next = scene.outline.at(-1);
+  else if (e.key === 'ArrowDown') next = scene.outline[index + 1];
+  else if (e.key === 'ArrowUp') next = scene.outline[index - 1];
+  else if (e.key === right) {
+    if (node.children.length && closed.has(node.id)) fold(node.id);
+    else if (node.children.length) next = scene.outline[index + 1];
+  } else if (e.key === leftKey) {
+    if (node.children.length && !closed.has(node.id)) fold(node.id);
+    else if (active.parent != null) next = scene.get(active.parent);
+  } else if (e.key === 'Escape') cancel();
+  else if (e.key === 'Enter' || (list && e.key === ' ')) activate(node.id);
+  else return;
+  e.preventDefault();
+  if (next) reveal(next.node.id);
+}
+function cancel() {
+  creating = false;
+  moving = null;
+  rejected = false;
+  endDrag();
+}
+function reset() {
+  cancel();
+  local.clear();
+  query = '';
+}
+$watch(items, (next) => { if (!source && next !== localWrite) reset(); });
+$watch(source, () => reset());
+function setRow(id: string, value?: OrgPerson) {
+  const next = items.slice();
+  const i = next.findIndex(row => row.id === id);
+  if (value) {
+    if (i < 0) next.push(value);
+    else next[i] = value;
+  } else if (i >= 0) next.splice(i, 1);
+  localWrite = next;
+  items = next;
+}
+function write(row: OrgPerson, previous?: OrgPerson) {
+  if (source) {
+    if (previous) source.patch(row.id, { manager: row.manager });
+    else source.add(row);
+  } else {
+    setRow(row.id, row);
+    local.push({ undo: () => setRow(row.id, previous), redo: () => setRow(row.id, row) });
+  }
+}
+function refuse(id: string, error: unknown) {
+  if (!(error instanceof RangeError)) throw error;
+  rejected = true;
+  pdxReject({ id, error });
+}
+/** Change a reporting line, preserving the moved person's descendants. */
+function move(id: string, manager: string | null) {
+  if (!editable || problem || pending) return;
+  try {
+    const row = transfer(tree, id, manager, canMove);
+    if (row) {
+      const old = tree.get(id)!.row;
+      write(row, old);
+      pdxMove({ person: row, previous: old.manager ?? null });
+    }
+    cancel();
+    reveal(id);
+  } catch (error) { refuse(id, error); }
+}
+// Only the synthetic click following pointer capture belongs to the drag.
+function gripClick(id: string) {
+  if (!dragged) startMove(id);
+  dragged = false;
+}
+function startMove(id: string) {
+  if (!editable) return;
+  cancel();
+  moving = id;
+  reveal(id);
+}
+function begin(manager: string | null) {
+  if (!editable || !creatable || pending) return;
+  cancel();
+  parent = manager;
+  newName = '';
+  newRole = '';
+  creating = true;
+  queueMicrotask(() => nameField?.focus());
+}
+function draftKey(e: KeyboardEvent) {
+  if (e.isComposing || e.target instanceof HTMLButtonElement) return;
+  if (e.key === 'Escape') { e.preventDefault(); cancel(); center(true); }
+  if (e.key === 'Enter') { e.preventDefault(); insert(); }
+}
+function insert() {
+  if (!creating || !editable || !creatable || !newName.trim() || pending) return;
+  const id = createId();
+  if (!id || tree.get(id) || (parent != null && !tree.get(parent))) {
+    refuse(id, new RangeError(text('invalid')));
+    return;
+  }
+  const row = { id, name: newName.trim(), role: newRole.trim(), manager: parent };
+  write(row);
+  cancel();
+  reveal(id);
+  pdxCreate({ person: row });
+}
+/** Undo the latest edit using the directory history. */
+function undo() { if (editable) { cancel(); history?.undo(); } }
+/** Replay a previously undone edit. */
+function redo() { if (editable) { cancel(); history?.redo(); } }
+function retry() { if (source?.hasChanges()) source.sync(); else source?.refresh(); }
+function commands(target: Element) {
+  const id = target.closest('[data-person]')?.getAttribute('data-person');
+  if (id == null || !tree.get(id)) return [];
+  const menu = [{ key: 'inspect', label: text('inspect') }];
+  if (editable) {
+    if (creatable) menu.push({ key: 'add', label: text('add') });
+    const key = moving == null ? 'move' : 'moveHere';
+    menu.push({ key, label: text(key) });
+  }
+  return menu.map(entry => ({ ...entry, id, owner: tree }));
+}
+function choose(item: { id: string; key: string; owner: unknown }) {
+  if (!contextMenu || item.owner !== tree) return;
+  if (item.key === 'add') begin(item.id);
+  else if (item.key === 'move') startMove(item.id);
+  else if (item.key === 'moveHere' && moving != null) move(moving, item.id);
+  else reveal(item.id);
+}
+let gesture: { id: string; pointer: number; x: number; y: number } | null = null;
+let dragged = false;
+function grab(e: PointerEvent, id: string) {
+  if (gesture || !editable || !e.isPrimary || e.button !== 0) return;
+  dragged = false;
+  (e.currentTarget as HTMLElement).focus({ preventScroll: true });
+  gesture = { id, pointer: e.pointerId, x: e.clientX, y: e.clientY };
+  (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+}
+function drag(e: PointerEvent) {
+  if (!gesture || gesture.pointer !== e.pointerId) return;
+  const dx = e.clientX - gesture.x;
+  const dy = e.clientY - gesture.y;
+  if (!dragged && Math.hypot(dx, dy) < 6) return;
+  const card = scene.get(gesture.id);
+  if (!card) { endDrag(); return; }
+  dragged = true;
+  const target = document.elementFromPoint(e.clientX, e.clientY);
+  const id = target && port?.contains(target) ? target.closest('[data-person]')?.getAttribute('data-person') : null;
+  hover = id && id !== gesture.id ? id : null;
+  preview = previewLinks(card, dx / board.scale, dy / board.scale, horizontal, rtl, hover ? scene.get(hover) : undefined);
+}
+function endDrag(e?: PointerEvent) {
+  if (e && gesture?.pointer !== e.pointerId) return;
+  gesture = null; hover = null; preview = null;
+}
+function drop(e: PointerEvent) {
+  if (!gesture || gesture.pointer !== e.pointerId) return;
+  if (dragged) drag(e);
+  if (!gesture) return;
+  const id = gesture.id;
+  const target = hover;
+  endDrag();
+  if (target != null) move(id, target);
+}
+/** Export the loaded directory, including people in folded branches. */
+function exportCsv() {
+  return toCsv(records, [{ field: 'id' }, { field: 'name', header: text('name') },
+    { field: 'role', header: text('role') }, { field: 'manager', header: text('manager') }]);
+}
+function download() { saveBlob(new Blob([exportCsv()], { type: 'text/csv;charset=utf-8' }), 'directory.csv'); }
+</script>

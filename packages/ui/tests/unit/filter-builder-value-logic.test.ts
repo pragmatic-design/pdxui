@@ -6,7 +6,7 @@
 //
 // `logic` matters because an array handed to `setFilter` is an implicit AND (`matchesFilters` in
 // core/data/data-utils.ts): OR has to be expressed as a CompositeFilter, which the builder builds.
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { cleanup, mount, tick } from './helpers';
 import '../../src/filter-builder/pdx-filter-builder.pdx';
 
@@ -38,6 +38,39 @@ const chips = (el: HTMLElement): string[] =>
 beforeEach(cleanup);
 
 describe('pdx-filter-builder value', () => {
+    it.each(['distinct', 'search'])('reports a %s failure once on the builder without bubbling', async kind => {
+        const error = new Error('offline');
+        const el = await mountFB({ value: [{ field: 'name', operator: 'eq', value: 'ada' }] });
+        el.source = { ...fakeSource(), distinctValues: async () => { throw error; } };
+        el.fields = [{ ...FIELDS[0], operators: ['eq'], ...(kind === 'distinct'
+            ? { setFilter: true } : { optionsSource: async () => { throw error; } }) }];
+        const seen: CustomEvent[] = [];
+        el.addEventListener('pdx-load-error', (e: CustomEvent) => seen.push(e));
+        await tick();
+        el.querySelector('.pdx-fb-chip-label').click();
+        await vi.waitFor(() => expect(seen).toHaveLength(1));
+        expect(seen[0].target).toBe(el);
+        expect(seen[0].bubbles).toBe(false);
+        expect(seen[0].detail).toEqual({ error });
+    });
+
+    it('publishes the reduced model once when the schema drops a filtered field', async () => {
+        const source = fakeSource();
+        const keep = { field: 'name', operator: 'contains', value: 'ada' };
+        const el = await mountFB({ source, value: [keep, { field: 'age', operator: 'gt', value: 30 }] });
+        const seen: unknown[] = [];
+        el.addEventListener('value-change', (e: CustomEvent) => seen.push(e.detail));
+        el.fields = [FIELDS[0]];
+        await tick();
+        expect(source.calls.at(-1)).toEqual([keep]);
+        expect(el.value).toEqual([keep]);
+        expect(seen).toEqual([{ value: [keep] }]);
+        el.fields = FIELDS;
+        await tick();
+        expect(el.value).toEqual([keep]);
+        expect(seen).toHaveLength(1);
+    });
+
     it('shows nothing when given nothing', async () => {
         // The control: a seeder that seeds unconditionally would satisfy every other test here.
         expect(chips(await mountFB())).toEqual([]);

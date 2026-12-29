@@ -91,32 +91,6 @@
     [pdx-show="mobile"]  { display: none !important; }
 }
 
-/* ==========================================================================
-   D3. Toast positioning (#32)
-   ========================================================================== */
-
-.pdx-toast-container {
-    position: fixed;
-    z-index: var(--pdx-z-toast);
-    padding: var(--pdx-space-md);
-    display: flex;
-    flex-direction: column;
-    gap: var(--pdx-space-sm);
-    pointer-events: none;
-    max-width: 24rem;
-}
-
-/* Keyed on pdx-toast's `position` (#631); on native markup the container's `position` attribute. */
-@variant pdx-toast position(top-right)    { :scope > [data-part="root"] { top: 0; right: 0; } }
-@variant pdx-toast position(top-left)     { :scope > [data-part="root"] { top: 0; left: 0; } }
-@variant pdx-toast position(bottom-right) { :scope > [data-part="root"] { bottom: 0; right: 0; } }
-@variant pdx-toast position(bottom-left)  { :scope > [data-part="root"] { bottom: 0; left: 0; } }
-@variant pdx-toast position(top-center)   { :scope > [data-part="root"] { top: 0; left: 50%; transform: translateX(-50%); } }
-
-.pdx-toast-container > * {
-    pointer-events: auto;
-}
-
 /* Card padding scales down on small viewports */
 @media (max-width: 480px) {
     .pdx-surface-card {
@@ -136,7 +110,7 @@
    ========================================================================== */
 
 @media (pointer: coarse) {
-    @variant pdx-button variant(primary, secondary, ghost, danger, success, warning, info) {
+    @variant pdx-button variant(primary, secondary, outline, ghost, danger, success, warning, info) {
         :scope > :is(button, a, [role="button"])[data-part="root"] {
             min-height: var(--pdx-target-min);
             min-width: var(--pdx-target-min);
@@ -192,9 +166,7 @@
     .pdx-nav-actions > :is(button, a, [role="button"])) {
     position: relative;
 }
-/* Positioned by their own sheet, absolute, so they keep it: the column filter (data-grid.css, which
-   makes its in-flow states relative for the same reason), the app shell's rail toggle, and the
-   number field's sign, placed beside the number's text (inputs.css). */
+/* The column filter, the rail toggle and the number sign are positioned by their own sheets. */
 :is(.pdx-toast-close, .pdx-input-clear, .pdx-fieldset-toggle, .pdx-field-group-toggle, .pdx-form-section-toggle, .pdx-time-toggle,
     .pdx-chip-remove, .pdx-banner-close, .pdx-fb-chip-remove, .pdx-dg-toolbar-chip-remove, .pdx-dg-toolbar-chip-remove-all,
     .pdx-dg-tree-toggle, [data-tab-close], .pdx-date-picker-icon, .pdx-breadcrumb-ellipsis, .pdx-carousel-dot,
@@ -256,7 +228,10 @@
     *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
+        /* Even a token duration transitions inherited visibility on descendants
+           for one frame, so focus() misses a newly opened modal. */
+        transition-duration: 0s !important;
+        transition-delay: 0s !important;
     }
 }
 

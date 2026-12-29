@@ -60,16 +60,3 @@ export function numberFormat(locale: string, options?: Intl.NumberFormatOptions)
     }
     return f;
 }
-
-/**
- * The decimal and grouping separators of `locale`, read from Intl rather than from a list of
- * languages: the number input used to know five ("de", "it", "fr", "es", "pt") and read a comma as
- * a thousands separator everywhere else.
- */
-export function numberSeparators(locale: string): { decimal: string; group: string } {
-    const parts = numberFormat(locale).formatToParts(12345.6);
-    return {
-        decimal: parts.find(p => p.type === 'decimal')?.value ?? '.',
-        group: parts.find(p => p.type === 'group')?.value ?? '',
-    };
-}

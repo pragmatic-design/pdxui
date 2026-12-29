@@ -1,0 +1,311 @@
+<template>
+  <div class="pdx-ce-tools" data-part="toolbar">
+    <strong>{{ label || text('code') }}</strong>
+    @render tools?.()
+    <div class="pdx-ce-actions">
+      <button type="button" data-command="find" :aria-label="text('find')" :title="text('find')" :aria-pressed="String(searching)" @click="toggleFind()"><span aria-hidden="true" :innerHTML="findIcon"></span></button>
+      <button type="button" data-command="undo" :aria-label="text('undo')" :title="text('undo')" :disabled="readonly || !current.canUndo()" @click="undo()"><span aria-hidden="true" :innerHTML="undoIcon"></span></button>
+      <button type="button" data-command="redo" :aria-label="text('redo')" :title="text('redo')" :disabled="readonly || !current.canRedo()" @click="redo()"><span aria-hidden="true" :innerHTML="redoIcon"></span></button>
+    </div>
+  </div>
+  @if (searching) {
+    <div class="pdx-ce-find" @keydown.escape="closeFind()">
+      <input type="search" data-field="find" :ref="findInput" :aria-label="text('find')" :placeholder="text('find')"
+        ::value="term" @keydown.enter="$event.preventDefault(); findNext($event.shiftKey)" />
+      <button type="button" data-command="previous" :disabled="!term" @click="findNext(true)">{{ text('previous') }}</button>
+      <button type="button" data-command="next" :disabled="!term" @click="findNext(false)">{{ text('next') }}</button>
+      @if (!readonly) {
+        <input type="text" data-field="replacement" :aria-label="text('with')" :placeholder="text('with')" ::value="replacement" />
+        <button type="button" data-command="replace" :disabled="!term" @click="substitute(false)">{{ text('replace') }}</button>
+        <button type="button" data-command="all" :disabled="!term" @click="substitute(true)">{{ text('all') }}</button>
+      }
+      @if (missing && term) { <span role="status">{{ text('missing') }}</span> }
+    </div>
+  }
+  <div class="pdx-code-port" data-part="viewport" :ref="port" :style="'block-size:' + Math.max(100, height) + 'px'" dir="ltr">
+    <div class="pdx-code-sheet">
+      <div class="pdx-code-band">
+        <div data-part="gutter" aria-hidden="true" :hidden="!lineNumbers"></div>
+        <div class="pdx-ce-body">
+          <pre class="pdx-ce-paint" aria-hidden="true" hidden></pre>
+          <textarea data-part="input" :aria-label="label || text('code')" wrap="off" spellcheck="false"
+            autocomplete="off" autocorrect="off" autocapitalize="off" :readonly="readonly || !ready"
+            @input="scheduleHints($event)" @keydown="keypress($event)"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pdx-ce-status" data-part="status">
+    @if (readonly) { <span>{{ text('readonly') }}</span> }
+    <span>{{ format(text('lines'), { count: current.lineCount() }) }}</span>
+    <button type="button" data-command="go" :aria-expanded="String(jumping)" :title="text('go')" @click="toggleJump()">
+      {{ format(text('cursor'), { line: cursor.line, column: cursor.column }) }}
+    </button>
+    @if (jumping) {
+      <input type="number" :ref="lineInput" min="1" :max="current.lineCount()" :aria-label="text('go')"
+        @keydown.enter="$event.preventDefault(); jump()" @keydown.escape="closeJump()" />
+      <button type="button" @click="jump()">{{ text('go') }}</button>
+    }
+  </div>
+  @if (failed) {
+    <div class="pdx-ce-notice" role="alert">
+      {{ text(failed) }}
+      <button type="button" @click="attempt++">{{ text('retry') }}</button>
+    </div>
+  }
+  @if (diagnostics.length) {
+    <div class="pdx-ce-issues" data-part="issues" :aria-label="text('issues')" role="group">
+      @for (diagnostics as issue, i; track i) {
+        <button type="button" :data-severity="issue.severity || 'error'" @click="reveal(issue)">
+          <strong>{{ current.position(issue.from).line }}</strong> {{ issue.message }}
+        </button>
+      }
+    </div>
+  }
+</template>
+
+<script>
+/**
+ * Edit source files with a continuous line viewport, find and replace, undo and optional diagnostics.
+ * @csspart toolbar - File label, application commands and editing controls.
+ * @csspart viewport - Continuous scroll area.
+ * @csspart input - Native editing surface for the visible lines.
+ * @csspart gutter - Line numbers.
+ * @csspart status - Position and go-to-line controls.
+ * @csspart issues - Navigable diagnostics from the application.
+ */
+import { onMount, onDestroy, untracked } from '@pdxui/core';
+import { createCodeDocument, type CodeDocument, type CodeEdit, type CodeAnalyzer, type CodeCompletion, type CodeIssue } from './document';
+import type { CodeInput } from './native';
+import { mountTool } from '../shared/mount-tool';
+import { text } from './code-editor-strings';
+import findIcon from '../icon/pragmatic/search';
+import undoIcon from '../icon/pragmatic/undo';
+import redoIcon from '../icon/pragmatic/redo';
+import { format } from '../shared/i18n';
+import '@pdxui/design/components/code-editor.css';
+
+@part toolbar, viewport, input, gutter, status, issues;
+@expose getDocument, goTo, focusEditor, undo, redo;
+/** Short source text with two-way binding. For large files use file instead. */
+@model value: string = '';
+/** A shared document takes precedence over value. Edits publish patches without serializing the file. */
+@prop file: CodeDocument | null = null;
+@prop label: string = '';
+@prop height: number = 320;
+/** Lexical colour hints for visible lines. Does not run the source. */
+@prop language: 'text' | 'json' | 'javascript' | 'typescript' | 'python' | 'sql' = 'text';
+@prop readonly: boolean = false;
+@prop lineNumbers: boolean = true;
+/** Optional checks after a pause in editing. The signal aborts on changes or unmount. */
+@prop analyze: CodeAnalyzer | null = null;
+/** Ctrl+Space suggestions, optionally supplied by the application. */
+@prop complete: CodeCompletion | null = null;
+/** Open contextual completions as the user types. Ctrl+Space always works. */
+@prop autoSuggest: boolean = false;
+@slot tools?: ();
+@event 'pdx-edit': { edit: CodeEdit; version: number };
+@event 'pdx-error': { error: unknown };
+
+let bound = file;
+let last = file ? '' : value;
+let current = $signal<CodeDocument>(file ?? createCodeDocument(last));
+let revision = current.version.peek();
+let input = $signal<HTMLTextAreaElement | null>(null);
+let port = $signal<HTMLElement | null>(null);
+let surface: CodeInput | null = null;
+let ready = $signal(false);
+let mounted = $signal(false);
+let searching = $signal(false);
+let term = $signal('');
+let replacement = $signal('');
+let missing = $signal(false);
+let jumping = $signal(false);
+let findInput = $signal<HTMLInputElement | null>(null);
+let lineInput = $signal<HTMLInputElement | null>(null);
+let diagnostics = $signal<readonly CodeIssue[]>([]);
+let failed = $signal('');
+let attempt = $signal(0);
+const cursor = $derived(current.position(current.selection().head));
+
+$effect(() => {
+  const external = file;
+  const incoming = external ? '' : value;
+  if (external === bound && incoming === last) return;
+  bound = external;
+  last = incoming;
+  const fresh = external ?? createCodeDocument(incoming);
+  revision = fresh.version.peek();
+  diagnostics = [];
+  current = fresh;
+});
+$effect(() => {
+  const doc = current;
+  const version = doc.version();
+  if (version === revision) return;
+  revision = version;
+  const edit = doc.lastEdit.peek();
+  if (!bound) {
+    last = doc.serialize();
+    value = last;
+  }
+  if (edit) pdxEdit({ edit, version });
+});
+// References can bind inside the template fragment before adoption by the page.
+onMount(() => { mounted = true; });
+function problem(kind: string, error: unknown) {
+  failed = kind;
+  pdxError({ error });
+}
+$effect(() => {
+  const host = port;
+  const field = input;
+  const mode = language;
+  const doc = current;
+  attempt;
+  if (!mounted || !host || !field) return;
+  ready = false;
+  failed = '';
+  const grammar = mode === 'text' ? null : mode === 'json' ? import('./json-color') : import('./color');
+  return mountTool(Promise.all([import('./native'), grammar]), ([module, syntax]) => {
+    const view = module.attachCodeInput(host, doc, field, mode, syntax?.colorCode);
+    surface = view;
+    ready = true;
+    return () => { view.dispose(); surface = null; };
+  }, error => problem('load', error));
+});
+$effect(() => {
+  const provider = analyze;
+  const doc = current;
+  attempt;
+  diagnostics = [];
+  if (!mounted || !provider) return;
+  return mountTool(import('./analysis'), module =>
+    module.watchCode(doc, provider, results => {
+      if (untracked(() => failed) === 'analysis') failed = '';
+      diagnostics = results;
+    }, error => problem('analysis', error)), error => problem('analysis', error));
+});
+$effect(() => {
+  if (searching && findInput) findInput.focus();
+});
+$effect(() => {
+  if (jumping && lineInput) lineInput.focus();
+});
+
+/** Read the editor's current document and selection. */
+function getDocument(): CodeDocument { return current; }
+/** Return keyboard focus to the current selection. */
+function focusEditor(): void { surface?.focus(); }
+/** Move to a one-based line and column. */
+function goTo(line: number, column: number = 1): void {
+  current.select(current.offset(line, column));
+  focusEditor();
+}
+/** Restore the previous edit and its selection. */
+function undo(): boolean { return !readonly && current.undo(); }
+/** Reapply an undone edit. */
+function redo(): boolean { return !readonly && current.redo(); }
+function reveal(issue: CodeIssue) {
+  current.select(issue.from, issue.to);
+  focusEditor();
+}
+function toggleFind() {
+  if (searching) closeFind();
+  else { searching = true; missing = false; }
+}
+function closeFind() { searching = false; focusEditor(); }
+function toggleJump() {
+  if (jumping) closeJump();
+  else jumping = true;
+}
+function closeJump() { jumping = false; focusEditor(); }
+function jump() {
+  const line = lineInput?.valueAsNumber;
+  if (!line || !Number.isInteger(line) || line < 1 || line > current.lineCount()) return;
+  jumping = false;
+  goTo(line);
+}
+let dismiss: (() => void) | null = null;
+let hintTimer: ReturnType<typeof setTimeout> | undefined;
+function clearHints() {
+  clearTimeout(hintTimer);
+  dismiss?.();
+  dismiss = null;
+}
+onDestroy(clearHints);
+$effect(() => {
+  current.version();
+  // The input listener runs before the document commits. Close suggestions for
+  // the old version without cancelling the new keystroke's debounce.
+  dismiss?.();
+  dismiss = null;
+});
+$effect(() => {
+  current;
+  readonly;
+  language;
+  complete;
+  autoSuggest;
+  clearHints();
+});
+function scheduleHints(event: InputEvent) {
+  if (!autoSuggest || event.isComposing || readonly || !input || !/[\w.$]$/.test(event.data ?? '')) return;
+  const field = input;
+  queueMicrotask(() => {
+    clearHints();
+    if (field.isConnected) hintTimer = setTimeout(() => hints(false, true), 120);
+  });
+}
+function hints(signature: boolean, automatic = false) {
+  clearHints();
+  const field = input;
+  const doc = current;
+  if (!field || readonly || field.ownerDocument.activeElement !== field) return;
+  const version = doc.version.peek();
+  dismiss = mountTool(import('./suggest'), module => {
+    if (field.ownerDocument.activeElement !== field || doc.version.peek() !== version) return () => {};
+    return module.suggest(field, doc, language, complete, text('noHints'), error => problem('analysis', error), signature, automatic);
+  }, error => problem('load', error));
+}
+function keypress(e: KeyboardEvent) {
+  if (e.isComposing || e.altKey || !(e.ctrlKey || e.metaKey)) return;
+  const key = e.key.toLowerCase();
+  if (key === ' ' && input && !readonly) {
+    e.preventDefault();
+    hints(e.shiftKey);
+  } else if (key === 'f') {
+    e.preventDefault();
+    searching = true;
+    findInput?.focus();
+  } else if (key === 'g') {
+    e.preventDefault();
+    jumping = true;
+    lineInput?.focus();
+  }
+}
+function findNext(back: boolean) {
+  if (!term) return;
+  const { anchor, head } = current.selection();
+  const content = current.slice();
+  const end = Math.max(anchor, head);
+  const start = Math.min(anchor, head) - 1;
+  let at = back ? (start < 0 ? -1 : content.lastIndexOf(term, start)) : content.indexOf(term, end);
+  if (at < 0) at = back ? content.lastIndexOf(term) : content.indexOf(term);
+  missing = at < 0;
+  if (at >= 0) current.select(at, at + term.length);
+}
+function substitute(all: boolean) {
+  if (readonly || !term) return;
+  if (all) {
+    const source = current.slice();
+    missing = !source.includes(term);
+    if (!missing) current.replace(0, source.length, source.replaceAll(term, () => replacement));
+    return;
+  }
+  const { anchor, head } = current.selection();
+  const start = Math.min(anchor, head), end = Math.max(anchor, head);
+  if (current.slice(start, end) === term) current.replace(start, end, replacement);
+  findNext(false);
+}
+</script>

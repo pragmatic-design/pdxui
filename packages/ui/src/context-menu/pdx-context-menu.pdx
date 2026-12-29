@@ -14,15 +14,16 @@
 // Items support icons, shortcuts, submenus, checkbox/radio, disabled, danger.
 // Dynamic items: pass a function to generate items based on the clicked target.
 //
-// The panel and the area's listeners are built by the script, a frame after mount, as the
-// TypeScript version built them.
-import { focusGroup, onNextFrame, onDestroy } from '@pdxui/core';
+// Listen from mount so a keyboard invocation before the first paint is handled.
+import { focusGroup, onMount, onDestroy } from '@pdxui/core';
 import type { Dispose } from '@pdxui/core';
 import type { MenuItem } from '../menu/menu-types';
+import type { radialMenu } from './radial';
 import { sanitizeSVG } from '../shared/sanitize';
 import { uiString, uiAttr } from '../shared/i18n';
 import './context-menu-strings';
 import { warnMisshapenMenuItem } from '../shared/menu-item-shape';
+import { contextTrigger } from '../shared/context-trigger';
 import { onPressOutside } from '../shared/press-outside';
 // Its items are `.pdx-menu-item`, drawn by menu.css: without it they would be styled only where some
 // other component had brought the sheet.
@@ -46,8 +47,10 @@ function loadIcon(): void {
 @part(external) root, item, separator, label;
 // The item a snippet receives is the app's, an element of `items` (#651): the editor infers `T`.
 @generic T extends { key?: string; label?: string; type?: string };
-/** Menu items (static array or function returning items) */
-@prop items: T[] = [];
+/** Menu items or a resolver called with the invocation target. Return an empty array from the resolver to omit the menu. */
+@prop items: T[] | ((target: Element) => T[]) = [];
+/** Pass radialMenu for a ring of 3–6 short actions. The usual list handles complex items and tight spaces. */
+@prop layout: typeof radialMenu | null = null;
 /** Disabled — prevents context menu from opening */
 @prop disabled: boolean = false;
 /** Min width of the menu panel */
@@ -67,10 +70,13 @@ let panelEl: HTMLElement | null = null;
 let outsideDispose: (() => void) | null = null;
 let escHandler: ((e: KeyboardEvent) => void) | null = null;
 let focusDispose: Dispose | null = null;
-let scrollHandler: (() => void) | null = null;
+let clearLayout: Dispose | null = null;
+let scrollHandler: ((e: Event) => void) | null = null;
 // The element focused inside the trigger area when the menu opened from the keyboard. Closing
 // hides the focused item, and focus would fall to <body>; it goes back here instead.
-let opener: HTMLElement | null = null;
+let opener: HTMLElement | SVGElement | null = null;
+let stopTrigger: Dispose | undefined;
+let placeFrame = 0;
 
 // ─── Build menu items into container ─────────────────
 function buildMenuItems(list: MenuItem[], container: HTMLElement): void {
@@ -165,8 +171,21 @@ function buildMenuItems(list: MenuItem[], container: HTMLElement): void {
 }
 
 // ─── Open at cursor position ─────────────────────────
-function openAt(clientX: number, clientY: number): void {
-  if (!panelEl) return;
+function openAt(clientX: number, clientY: number, target: Element = host, anchor?: DOMRect): void {
+  if (!stopTrigger) return;
+  const source = items as T[] | ((el: Element) => T[]);
+  const list = typeof source === 'function' ? source(target) : source;
+  if (!Array.isArray(list) || (typeof source === 'function' && !list.length)) { close(); return; }
+  // Many targets never open. Allocate once, only after the app accepts the target.
+  if (!panelEl) {
+    panelEl = document.createElement('div');
+    panelEl.className = 'pdx-context-menu-panel pdx-menu';
+    panelEl.dataset.part = 'root';
+    panelEl.setAttribute('role', 'menu');
+    uiAttr(panelEl, 'aria-label', () => uiString('context-menu', 'label'));
+    panelEl.style.display = 'none';
+    document.body.appendChild(panelEl);
+  }
   // Already open — a second right-click, a show() at another point: the menu moves, and is
   // still the same opening, so nothing is announced and the opener is kept.
   const wasOpen = opened.peek();
@@ -176,48 +195,69 @@ function openAt(clientX: number, clientY: number): void {
     // Where the focus goes back when the menu closes from inside: what had it now — a
     // focusable element in the area, or an invoker outside it (`command="--show"`).
     const focused = document.activeElement;
-    opener = focused instanceof HTMLElement && focused !== document.body ? focused : null;
+    opener = (focused instanceof HTMLElement || focused instanceof SVGElement) && focused !== document.body ? focused : null;
   }
   opened = true;
 
-  const list = items as unknown as MenuItem[];
-  buildMenuItems(list, panelEl);
+  buildMenuItems(list as unknown as MenuItem[], panelEl);
+  panelEl.dir = getComputedStyle(target).direction;
 
   panelEl.style.display = '';
   panelEl.style.position = 'fixed';
   panelEl.style.zIndex = '1020';
-  panelEl.style.minWidth = (minWidth as number) + 'px';
+  panelEl.style.minWidth = 'min(' + Number(minWidth) + 'px, 100vw - 8px)';
+  panelEl.style.maxWidth = 'calc(100vw - 8px)';
+  panelEl.style.maxHeight = 'calc(100dvh - 8px)';
+  panelEl.style.overflow = 'auto';
 
   // Position at cursor, then flip if overflows viewport
   panelEl.style.visibility = 'hidden';
   panelEl.style.left = clientX + 'px';
   panelEl.style.top = clientY + 'px';
 
-  requestAnimationFrame(() => {
-    if (!panelEl) return;
-    const rect = panelEl.getBoundingClientRect();
+  // Focusing the invoker can start a smooth scroll that outlives Shift+F10.
+  // A keyboard invocation belongs to that element, even while it moves.
+  function position(panel: HTMLElement): boolean {
     let finalX = clientX;
     let finalY = clientY;
+    if (anchor) {
+      const box = target.getBoundingClientRect();
+      if (!target.isConnected || box.bottom < 0 || box.top > window.innerHeight
+          || box.right < 0 || box.left > window.innerWidth) return false;
+      finalX += box.left - anchor.left;
+      finalY += box.top - anchor.top;
+    }
+    clearLayout?.();
+    clearLayout = item ? null : layout.peek()?.(panel, finalX, finalY) ?? null;
+    if (clearLayout) return true;
+    const rect = panel.getBoundingClientRect();
 
     if (finalX + rect.width > window.innerWidth) finalX = window.innerWidth - rect.width - 4;
     if (finalY + rect.height > window.innerHeight) finalY = window.innerHeight - rect.height - 4;
     if (finalX < 0) finalX = 4;
     if (finalY < 0) finalY = 4;
 
-    panelEl.style.left = finalX + 'px';
-    panelEl.style.top = finalY + 'px';
+    panel.style.left = finalX + 'px';
+    panel.style.top = finalY + 'px';
+    return true;
+  }
+
+  placeFrame = requestAnimationFrame(() => {
+    if (!panelEl || !opened.peek()) return;
+    if (!position(panelEl)) { close(); return; }
     panelEl.style.visibility = '';
 
     // Focus first item
-    const first = panelEl.querySelector('[role="menuitem"]:not(:disabled)') as HTMLElement;
-    if (first) first.focus();
+    const selector = '[role^="menuitem"]:not(:disabled)';
+    const first = panelEl.querySelector<HTMLElement>(selector);
+    first?.focus({ preventScroll: true });
 
     // Focus group for keyboard nav
     if (focusDispose) focusDispose();
     focusDispose = focusGroup(panelEl, {
       orientation: 'vertical',
       wrap: true,
-      selector: '[role="menuitem"]:not(:disabled), [role="menuitemcheckbox"]:not(:disabled), [role="menuitemradio"]:not(:disabled)',
+      selector,
     });
   });
 
@@ -227,14 +267,24 @@ function openAt(clientX: number, clientY: number): void {
     outside: () => close(),
   });
 
-  // Scroll/resize → close (cursor-following menu loses context after scroll)
-  scrollHandler = () => close();
+  scrollHandler = (e: Event) => {
+    if (e.target instanceof Node && panelEl?.contains(e.target)) return;
+    // A scroll queued before the right click can arrive before the first paint.
+    // Keep that opening only if the pointer still hits its original target.
+    if (!anchor && e.type === 'scroll' && panelEl?.style.visibility === 'hidden'
+        && target.contains(document.elementFromPoint(clientX, clientY))) return;
+    if (anchor && e.type === 'scroll' && panelEl && e.target instanceof Node
+        && e.target.contains(target) && position(panelEl)) return;
+    close();
+  };
   window.addEventListener('scroll', scrollHandler, { capture: true, passive: true });
   window.addEventListener('resize', scrollHandler, { passive: true });
 
   // Escape → close
   escHandler = (ev: KeyboardEvent) => {
     if (ev.key === 'Escape') { ev.preventDefault(); close(); }
+    // Move back to the opener before the browser follows its natural Tab order.
+    else if (ev.key === 'Tab' && panelEl?.contains(document.activeElement)) close();
   };
   document.addEventListener('keydown', escHandler, true);
 
@@ -246,6 +296,8 @@ function openAt(clientX: number, clientY: number): void {
 
 /** The listeners an opening adds: press outside, scroll and resize, Escape, the arrow keys. */
 function removeListeners(): void {
+  cancelAnimationFrame(placeFrame);
+  clearLayout?.(); clearLayout = null;
   outsideDispose?.(); outsideDispose = null;
   if (escHandler) { document.removeEventListener('keydown', escHandler, true); escHandler = null; }
   if (scrollHandler) { window.removeEventListener('scroll', scrollHandler, true); window.removeEventListener('resize', scrollHandler); scrollHandler = null; }
@@ -280,6 +332,8 @@ function toggle(clientX?: number, clientY?: number) { if (opened.peek()) close()
 function isOpen() { return opened as boolean; }
 
 function destroy(): void {
+  stopTrigger?.();
+  stopTrigger = undefined;
   close();
   if (panelEl) {
     panelEl.remove();
@@ -288,62 +342,12 @@ function destroy(): void {
 }
 
 // ─── Build ───────────────────────────────────────────
-// Once, a frame after mount. The handlers below read `disabled` at event time, so a change of it
+// The handlers below read `disabled` at event time, so a change of it
 // takes effect without tearing the panel down.
-onNextFrame(() => {
+onMount(() => {
   host.style.display = 'contents';
 
-  // Create panel (appended to body for correct z-index)
-  panelEl = document.createElement('div');
-  panelEl.className = 'pdx-context-menu-panel pdx-menu';
-  panelEl.dataset.part = 'root';
-  panelEl.setAttribute('role', 'menu');
-  uiAttr(panelEl, 'aria-label', () => uiString('context-menu', 'label'));
-  panelEl.style.display = 'none';
-  document.body.appendChild(panelEl);
-
-  // Right-click handler — reads disabled at event time, not closure time
-  host.addEventListener('contextmenu', (e: Event) => {
-    if (disabled) return;
-    const me = e as MouseEvent;
-    me.preventDefault();
-    // Open, or — already open — move to the new point.
-    openAt(me.clientX, me.clientY);
-  });
-
-  // Long-press for mobile (500ms)
-  let longPressTimer: number | null = null;
-  let longPressPos = { x: 0, y: 0 };
-  host.addEventListener('pointerdown', (e: Event) => {
-    if (disabled) return;
-    const pe = e as PointerEvent;
-    if (pe.pointerType !== 'touch') return;
-    longPressPos = { x: pe.clientX, y: pe.clientY };
-    longPressTimer = window.setTimeout(() => {
-      openAt(longPressPos.x, longPressPos.y);
-    }, 500);
-  });
-  host.addEventListener('pointerup', () => {
-    if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
-  });
-  host.addEventListener('pointermove', (e: Event) => {
-    const pe = e as PointerEvent;
-    if (longPressTimer && (Math.abs(pe.clientX - longPressPos.x) > 10 || Math.abs(pe.clientY - longPressPos.y) > 10)) {
-      clearTimeout(longPressTimer); longPressTimer = null;
-    }
-  });
-
-  // Keyboard triggers: Shift+F10 and the ContextMenu key, on a focusable element
-  // inside the area — an area with nothing focusable cannot be opened this way.
-  host.addEventListener('keydown', (e: Event) => {
-    if (disabled) return;
-    const ke = e as KeyboardEvent;
-    if ((ke.key === 'F10' && ke.shiftKey) || ke.key === 'ContextMenu') {
-      ke.preventDefault();
-      const rect = (ke.target as HTMLElement).getBoundingClientRect();
-      openAt(rect.left + rect.width / 2, rect.top + rect.height / 2);
-    }
-  });
+  stopTrigger = contextTrigger(host, () => !disabled, openAt);
 });
 
 // Teardown on destroy only (not on prop change).

@@ -320,7 +320,7 @@ pdx-scheduler {
     left: calc(var(--_scheduler-column, 0) / var(--_scheduler-columns, 1) * 100% + 1px);
     width: calc(var(--_scheduler-span, 1) / var(--_scheduler-columns, 1) * 100% - 3px);
     height: calc(var(--_scheduler-length, 1) * var(--_scheduler-slot-height) - 2px);
-    min-height: 1.25rem;
+    min-height: 24px;
     box-sizing: border-box;
     overflow: hidden;
     font-size: var(--pdx-text-xs);

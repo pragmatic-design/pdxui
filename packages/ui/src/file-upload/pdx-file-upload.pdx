@@ -61,9 +61,22 @@
                 <span class="pdx-file-status"><pdx-icon name="check" size="sm"></pdx-icon></span>
               }
             }
-            <button class="pdx-file-remove" data-part="remove" :aria-label="removeName(entry)"
+            @if (showPreview) {
+              <button type="button" class="pdx-ghost" data-part="previewToggle"
+                :aria-label="previewName(entry)" :aria-expanded="previewId === entry.id ? 'true' : 'false'"
+                :disabled="disabled" @click="togglePreview(entry.id)">{{ uiString('file-upload', 'preview') }}</button>
+            }
+            <button type="button" class="pdx-file-remove" data-part="remove" :aria-label="removeName(entry)"
               :disabled="disabled"
               @click="removeFile(i)" :innerHTML="GLYPH_CLOSE"></button>
+            @if (showPreview && previewId === entry.id) {
+              @if (previewFailed) {
+                <span role="status" class="pdx-file-error">{{ uiString('file-upload', 'unreadable') }}</span>
+              } @else {
+                <pdx-file-preview class="pdx-file-manager-preview" data-part="preview"
+                  role="region" :aria-label="previewName(entry)" :file="entry.file" :thumbnail="entry.preview || ''"></pdx-file-preview>
+              }
+            }
           </div>
         }
       </div>
@@ -94,6 +107,8 @@
  * @csspart dropzone - The `role="button"` area a file is dropped on, or clicked to browse.
  * @csspart list - The `role="list"` of the files it holds; busy while one uploads.
  * @csspart file - A file of the list.
+ * @csspart previewToggle - With show-preview, the button to inspect the local file.
+ * @csspart preview - The open attachment pane.
  * @csspart remove - A file's remove button.
  * @csspart progress - A file's `role="progressbar"`, while it uploads.
  * @csspart editDialog - With `edit`, the dialog an image is edited in before it is added.
@@ -119,6 +134,7 @@ import { resolveLocale } from '../shared/locale';
 import { admit, hintOf, isImage, sizeText } from './file-upload-checks';
 import type { Admission } from './file-upload-checks';
 import { createPreviews } from './file-upload-previews';
+import { uploadLimit } from '../shared/upload-limit';
 import { sendFile, sendThrough } from './file-upload-request';
 import type { FileUploader, RunningUpload } from './file-upload-request';
 import { pastedFiles, pickedArrivals, takeDrop } from './file-upload-sources';
@@ -154,9 +170,12 @@ export type { FileUploader, FileUploaderOptions } from './file-upload-request';
 @state disabled = !!disabled;
 @state dragover = dragging;
 // pdx-ignore PDX_PART_NAME_TAKEN: `file` is the theme's part on each row; the script's `file` is the snippet
-@part root, dropzone, list, file, remove, progress, editDialog, editor, editCancel, editApply;
+@part root, dropzone, list, file, previewToggle, preview, remove, progress, editDialog, editor, editCancel, editApply;
 @prop accept: string = '';
 @prop multiple: boolean = false;
+/** Offer an inline preview before upload. The pane loads only on first use. */
+@prop showPreview: boolean = false;
+@lazy pdx-file-preview;
 @prop maxSize: number = 0;
 @prop maxFiles: number = 0;
 @prop disabled: boolean = false;
@@ -164,6 +183,8 @@ export type { FileUploader, FileUploaderOptions } from './file-upload-request';
 @prop label: string = '';
 @prop name: string = '';
 @prop auto: boolean = false;
+/** Maximum simultaneous file sends. Positive integer, defaults to three. */
+@prop concurrency: number = 3;
 @prop action: string = '';
 /**
  * Uploads each file in place of the POST to `action`: `(file, { relativePath, onProgress, signal })`
@@ -192,7 +213,7 @@ export type { FileUploader, FileUploaderOptions } from './file-upload-request';
 // the inner input is kept out of the form, or a picked file would go twice.
 @host el { :name="name || null" }
 
-@expose addFiles, removeFile, uploadAll, clear;
+@expose addFiles, removeFile, uploadAll, retryFile, clear;
 
 /**
  * A file as the list holds it. An entry is never changed in place: a change is a new entry with
@@ -220,7 +241,8 @@ const busy = $derived((entries as FileEntry[]).some((entry) => entry.status === 
 // The locale is read from the host, which a server render has, never from `document` (#1524).
 const hint = $derived(hintOf(maxSize as number, accept as string, resolveLocale(el)));
 /** The running upload of each entry, by its id: aborted on remove, clear and destroy. */
-const uploads = new Map<string, RunningUpload>();
+const queued = new Map<string, FileEntry>();
+const uploads = new Map<string, RunningUpload | null>();
 
 /** A size as the list shows it: one decimal, in the app's locale. */
 function formatSize(bytes: number): string {
@@ -258,13 +280,27 @@ $effect(() => {
   const v = value as unknown;
   if (v === reflected) return;
   const files = Array.isArray(v) ? (v as File[]) : [];
-  const held = new Map(entries.peek().map((e) => [e.file, e]));
-  entries = files.map((f) => held.get(f) ?? makeEntry(f));
+  // Match occurrences in order. A File can appear twice and each row owns
+  // its own request and preview URL.
+  const held = new Map<File, FileEntry[]>();
+  const current = entries.peek();
+  for (let i = current.length - 1; i >= 0; i--) {
+    const entry = current[i];
+    const bucket = held.get(entry.file);
+    if (bucket) bucket.push(entry);
+    else held.set(entry.file, [entry]);
+  }
+  entries = files.map(file => held.get(file)?.pop() ?? makeEntry(file));
+  for (const bucket of held.values()) for (const removed of bucket) abortUpload(removed.id);
 });
 
 function abortUpload(id: string): void {
-  uploads.get(id)?.abort();
-  uploads.delete(id);
+  queued.delete(id);
+  const request = uploads.get(id);
+  if (uploads.delete(id)) {
+    request?.abort();
+    if (queued.size) queueMicrotask(drainUploads);
+  }
 }
 
 /**
@@ -368,13 +404,25 @@ function removeFile(index: number) {
  * Upload one entry, its row and the events following the transfer: through the `uploader` when there
  * is one, else a POST to `action`. A file from a folder goes under its path.
  */
-function uploadEntry(entry: FileEntry) {
+function drainUploads() {
+  const limit = uploadLimit(concurrency as number);
+  for (const [id, entry] of queued) {
+    if (uploads.size >= limit) break;
+    queued.delete(id);
+    startUpload(entry);
+  }
+}
+
+function startUpload(entry: FileEntry) {
   const through = uploader as FileUploader | null;
   const actionUrl = action as string;
-  if (!through && !actionUrl) return;
+  if (destroyed || (!through && !actionUrl)) return;
   const { id, file, relativePath } = entry;
-  patchEntry(id, { status: 'uploading' });
+  // Reserve the slot before listeners can enqueue another file or clear the list.
+  uploads.set(id, null);
+  patchEntry(id, { status: 'uploading', progress: 0, error: undefined });
   pdxUpload({ file, relativePath });
+  if (!uploads.has(id)) return;
   const progress = (percent: number) => {
     patchEntry(id, { progress: percent });
     pdxProgress({ file, percent, relativePath });
@@ -383,35 +431,60 @@ function uploadEntry(entry: FileEntry) {
     uploads.delete(id);
     patchEntry(id, { status: 'success', progress: 100 });
     pdxSuccess({ file, response, relativePath });
+    drainUploads();
   };
   const failed = (error: string) => {
     uploads.delete(id);
     patchEntry(id, { status: 'error', error });
     pdxError({ file, error, relativePath });
+    drainUploads();
   };
-  uploads.set(id, through
-    ? sendThrough(through, file, relativePath, {
-      progress, done,
-      failed: (message) => failed(message ?? uiString('file-upload', 'networkError')),
-    })
-    : sendFile(actionUrl, name as string || 'file', file, relativePath || file.name, {
-      progress, done,
-      failed: (status) => failed(status === null
-        ? uiString('file-upload', 'networkError')
-        : format(uiString('file-upload', 'uploadFailed'), { status })),
-    }));
+  try {
+    uploads.set(id, through
+      ? sendThrough(through, file, relativePath, {
+        progress, done,
+        failed: (message) => failed(message ?? uiString('file-upload', 'networkError')),
+      })
+      : sendFile(actionUrl, name as string || 'file', file, relativePath || file.name, {
+        progress, done,
+        failed: (status) => failed(status === null
+          ? uiString('file-upload', 'networkError')
+          : format(uiString('file-upload', 'uploadFailed'), { status })),
+      }));
+  } catch {
+    // XHR construction, open or send may throw before any event. Let the
+    // drain loop finish reserving slots before publishing a failed row.
+    queueMicrotask(() => {
+      if (uploads.has(id)) failed(uiString('file-upload', 'networkError'));
+    });
+  }
 }
 
 /** Start uploading every file still pending; those uploading, done or failed are left alone. */
 function uploadAll() {
   for (const entry of entries.peek()) {
-    if (entry.status === 'pending') uploadEntry(entry);
+    if (entry.status === 'pending') queued.set(entry.id, entry);
   }
+  drainUploads();
+}
+
+/** Retry only the failed file at this index. Pending, running and successful files are untouched. */
+function retryFile(index: number) {
+  const entry = entries.peek()[index];
+  if (!disabled && entry?.status === 'error') {
+    queued.set(entry.id, entry);
+    drainUploads();
+  }
+}
+
+function abortAll() {
+  queued.clear();
+  for (const id of uploads.keys()) abortUpload(id);
 }
 
 // Empties the list, aborting the uploads still running.
 function clear() {
-  for (const id of [...uploads.keys()]) abortUpload(id);
+  abortAll();
   const had = entries.peek().length > 0;
   entries = [];
   if (had) writeValue();
@@ -467,7 +540,30 @@ function onInputChange(e: Event) {
   input.value = '';
 }
 
+let previewId = $signal('');
+let previewFailed = $signal(false);
+
+function previewName(entry: FileEntry) {
+  return format(uiString('file-upload', 'previewName'), { name: entry.relativePath || entry.file.name });
+}
+function togglePreview(id: string) {
+  previewId = previewId === id ? '' : id;
+  previewFailed = false;
+  if (!previewId || customElements.get('pdx-file-preview')) return;
+  void import('../file-preview/pdx-file-preview.pdx').catch(() => {
+    if (previewId === id) previewFailed = true;
+  });
+}
+
 function onFileKeydown(e: KeyboardEvent, index: number) {
+  if (previewId && entries[index]?.id === previewId && e.key === 'Escape') {
+    e.preventDefault();
+    e.stopPropagation();
+    previewId = '';
+    (e.currentTarget as HTMLElement).querySelector<HTMLElement>('[data-part="previewToggle"]')?.focus();
+    return;
+  }
+  if ((e.target as Element).closest('[data-part="preview"]')) return;
   if (e.key === 'Delete' || e.key === 'Backspace') {
     e.preventDefault();
     removeFile(index);
@@ -487,7 +583,7 @@ let destroyed = false;
 // Abort every upload on destroy, and release every thumbnail's URL.
 onDestroy(() => {
   destroyed = true;
-  for (const id of [...uploads.keys()]) abortUpload(id);
+  abortAll();
   previews.release([]);
 });
 </script>

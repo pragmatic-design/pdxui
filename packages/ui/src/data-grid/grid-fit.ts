@@ -9,63 +9,46 @@
 // grid into a scroll. The core ignores it for a column
 // the reader resized: one narrowed by hand may cut.
 
-import type { AnyColumn, GridContext } from './grid-context';
+import { applyColSize, type AnyColumn, type GridContext } from './grid-context';
 
-/**
- * Whether `next` differs from `prev` only in the columns' least widths: the same columns in the
- * same order, every other property the same. What the measure below produces, and the one change
- * the grid applies to the cells it has drawn instead of drawing them again: a second full render
- * right after the first paint took the rows a reader held out of the document.
- */
-export function onlyLeastWidthsChanged(prev: AnyColumn[], next: AnyColumn[]): boolean {
-    if (prev.length !== next.length) return false;
-    let changed = false;
-    for (let i = 0; i < next.length; i++) {
-        const a = prev[i];
-        const b = next[i];
-        const keys = Object.keys(b) as (keyof AnyColumn)[];
-        if (keys.length !== Object.keys(a).length) return false;
-        for (const key of keys) {
-            if (key === 'minWidth') changed ||= a.minWidth !== b.minWidth;
-            else if (!Object.is(a[key], b[key])) return false;
-        }
-    }
-    return changed;
-}
-
-/**
- * Whether two column lists draw the same body cells (#1957): every resolved key equal but the sort,
- * which only the header draws. A sort changes the columns at once and the rows when they arrive;
- * the body is drawn again for the rows, not for the caret.
- */
-export function sameBodyColumns(prev: AnyColumn[], next: AnyColumn[]): boolean {
+/** Compare resolved columns except for the properties drawn elsewhere. */
+export function sameColumnsExcept(prev: AnyColumn[], next: AnyColumn[], ignore: string[]): boolean {
     if (prev === next) return true;
     if (prev.length !== next.length) return false;
-    for (let i = 0; i < next.length; i++) {
+    return next.every((b, i) => {
         const a = prev[i];
-        const b = next[i];
         const keys = Object.keys(b) as (keyof AnyColumn)[];
-        if (keys.length !== Object.keys(a).length) return false;
-        for (const key of keys) {
-            if (key === 'sortDir' || key === 'sortIndex') continue;
-            if (!Object.is(a[key], b[key])) return false;
-        }
-    }
-    return true;
+        return keys.length === Object.keys(a).length &&
+            keys.every(key => Object.is(a[key], b[key]) || ignore.includes(key));
+    });
 }
 
-/**
- * Write each column's least width on the cells already drawn — its header, its row cells, its
- * summary cell: those `applyColSize` sized, which carry the column's `data-field` and a `min-width`.
- * `root` is the grid's `.pdx-dg-root`; a grid nested in a detail row is another root, left alone.
- */
-export function applyLeastWidths(root: HTMLElement, cols: AnyColumn[]): void {
-    for (const col of cols) {
-        if (!col.visible) continue;
-        const min = `${col.minWidth}px`;
+/** Update only changed columns. Compare with the last paint, since several
+ * columns may change between frames. Exclude grids nested in a detail row. */
+export function applyWidths(root: HTMLElement, prev: AnyColumn[], cols: AnyColumn[]): void {
+    cols.forEach((col, i) => {
+        const old = prev[i];
+        if (!col.visible || (old.width === col.width && old.flex === col.flex && old.minWidth === col.minWidth)) return;
         for (const el of root.querySelectorAll<HTMLElement>(`[data-field="${CSS.escape(col.field)}"]`)) {
-            if (el.style.minWidth && el.closest('.pdx-dg-root') === root) el.style.minWidth = min;
+            if (el.style.minWidth && el.closest('.pdx-dg-root') === root) applyColSize(el, col);
         }
+    });
+}
+
+/** When the grid scrolls, every flex track is already at its minimum. Compute
+ * each inset once for the whole column, including cells rendered later. */
+export function pinColumns(root: HTMLElement, cols: AnyColumn[]): void {
+    const pins = cols.filter(c => c.visible && c.frozen);
+    if (!pins.length) return;
+    if (root.matches(':dir(rtl)')) pins.reverse();
+    for (const side of ['left', 'right']) {
+        let offset = 0;
+        for (const col of pins) {
+            if (col.frozen !== side) continue;
+            root.style.setProperty('--dg-pin-' + col.field, offset + 'px');
+            offset += col.flex ? col.minWidth : Math.max(col.minWidth, col.width);
+        }
+        pins.reverse();
     }
 }
 
@@ -81,6 +64,10 @@ function overflow(text: HTMLElement): number {
 export function fitContentMins(gc: GridContext, header: HTMLElement, body: HTMLElement): void {
     const grid = gc.grid;
     if (!grid) return;
+    // scrollWidth rounds to integers and can miss the fraction that triggers an
+    // ellipsis. Share a range across plain headers. A flex track needs its floor
+    // before a later shrink, a fixed track only when the text already overflows.
+    let range: Range | undefined;
     for (const col of grid.columns.peek()) {
         if (!col.visible) continue;
         const sel = `[data-field="${CSS.escape(col.field)}"]`;
@@ -88,8 +75,15 @@ export function fitContentMins(gc: GridContext, header: HTMLElement, body: HTMLE
         const th = header.querySelector<HTMLElement>(`[role="columnheader"]${sel}`);
         const label = th?.querySelector<HTMLElement>('.pdx-dg-th-label');
         if (th && label) {
-            const over = overflow(label);
-            if (over > 0.5) need = th.getBoundingClientRect().width + over;
+            if (label.childElementCount === 0) {
+                range ??= header.ownerDocument.createRange();
+                range.selectNodeContents(label);
+                const extra = range.getBoundingClientRect().width - label.getBoundingClientRect().width;
+                if (col.flex || extra > 0) need = Math.ceil(th.getBoundingClientRect().width + extra);
+            } else {
+                const over = overflow(label);
+                if (over > 0.5) need = th.getBoundingClientRect().width + over;
+            }
         }
         let cellNeed = 0;
         for (const text of body.querySelectorAll<HTMLElement>(`[role="gridcell"]${sel} .pdx-dg-td-text`)) {
@@ -102,7 +96,9 @@ export function fitContentMins(gc: GridContext, header: HTMLElement, body: HTMLE
         // A number or a date is never cut (#1929): a cut amount is a wrong amount, where a cut name can
         // still be read on hover. Its column grows to its widest value, past the width it declares; a
         // text column's cells count up to that width, and the rest is cut with the ellipsis.
-        need = Math.max(need, WHOLE_VALUE_TYPES.has(col.type) ? cellNeed : Math.min(cellNeed, col.width));
+        // A star has a zero basis. Long text must not turn it into a content track.
+        const limit = WHOLE_VALUE_TYPES.has(col.type) || col.def.width === 'content' ? col.maxWidth : col.width;
+        need = Math.min(col.maxWidth, Math.max(need, Math.min(cellNeed, limit)));
         if (need > col.minWidth + 0.5) grid.fitMinWidth(col.field, need);
     }
 }

@@ -23,7 +23,7 @@ export interface ImageSource {
    * Fill the tab's panel, the first time the tab is chosen; `insert` puts the image in and closes, and
    * is false for an address the image may not load from; `cancel` closes without inserting.
    */
-  render(panel: HTMLElement, insert: (image: ImageInput) => boolean, cancel: () => void): void;
+  render(panel: HTMLElement, insert: (image: ImageInput) => boolean, cancel: () => void, signal: AbortSignal): void;
 }
 
 export interface ImagePopoverOptions {
@@ -33,11 +33,13 @@ export interface ImagePopoverOptions {
 
 /** Open the image popover at the editor's selection. */
 export function openImagePopover(editor: EditorHandle, options: ImagePopoverOptions = {}): void {
+  const controller = new AbortController();
   openEditorPopover(editor, {
     className: 'pdx-rt-image-popover',
-    onClose: options.onClose,
+    onClose() { controller.abort(); options.onClose?.(); },
     build(content, close) {
       const insert = (image: ImageInput): boolean => {
+        if (controller.signal.aborted) return false;
         const done = insertImageBlock(image)(editor.state, (tr) => editor.dispatch(tr));
         if (done) close();
         return done;
@@ -51,7 +53,7 @@ export function openImagePopover(editor: EditorHandle, options: ImagePopoverOpti
       }
       content.append(popoverTabs([
         { label: str('imageFromUrl'), render: (panel) => panel.append(form.element) },
-        ...sources.map((source) => ({ label: source.label, render: (panel: HTMLElement) => source.render(panel, insert, () => close()) })),
+        ...sources.map((source) => ({ label: source.label, render: (panel: HTMLElement) => source.render(panel, insert, () => close(), controller.signal) })),
       ]));
       return form.focus;
     },

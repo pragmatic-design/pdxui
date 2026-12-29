@@ -8,9 +8,9 @@
 // name: the import can land in a library's dist, which Vite pre-bundles, and only a `.css` specifier
 // reaches the page from there (see the compiler's class-sheet-imports.ts).
 //
-// A class is mapped to every sheet whose selectors name it, wherever it stands in the selector: three
-// classes are named by two sheets each (`.pdx-badge` by the buttons, for a badge inside a button, and
-// by the feedback sheet that draws it), and importing both is the cost of a map that is never short.
+// Within the native tier, a class can belong to multiple sheets. For example, a badge needs
+// the feedback sheet and the buttons sheet for its placement within a button. Component-owned
+// classes that also work on plain HTML are drawn from their public families below.
 //
 //   node packages/design/scripts/gen-class-sheets.mjs           write the map
 //   node packages/design/scripts/gen-class-sheets.mjs --check   exit 1 if it is not current
@@ -44,10 +44,27 @@ export function selectorsOf(css) {
 /** class → the entries whose selectors name it, sorted, from the tier's sheets. */
 export function classSheets(src = SRC) {
     const map = new Map();
-    for (const { file, entry } of tierSheets(src)) {
+    // These components also expose classes on plain HTML. Include only their own
+    // families. For example chip.css mentions .pdx-primary in combination with a
+    // chip, but a primary button alone must never import the chip stylesheet.
+    const families = {
+        'form-field': /^pdx-field-warning$/,
+        pagination: /^pdx-(?:pagination|page|stepper|step)(?:-|$)/,
+        tabs: /^pdx-tabs?(?:-|$)/,
+    };
+    const shared = [
+        'accordion', 'banner', 'chip', 'dialog', 'drawer', 'empty-state', 'form-field', 'kbd',
+        'menu', 'pagination', 'popover', 'progress', 'segmented', 'tabs', 'toast', 'toolbar',
+    ].map(name => ({
+        file: join(src, 'components', `${name}.css`),
+        entry: `@pdxui/design/components/${name}.css`,
+        include: families[name] ?? new RegExp(`^pdx-${name}(?:-|$)`),
+    }));
+    for (const { file, entry, include } of [...tierSheets(src), ...shared]) {
         for (const selector of selectorsOf(readFileSync(file, 'utf8'))) {
             // Match: a class of the design system in a selector. Groups: [1]=the class
             for (const m of selector.matchAll(/\.(pdx-[\w-]+)/g)) {
+                if (include && !include.test(m[1])) continue;
                 const entries = map.get(m[1]) ?? new Set();
                 entries.add(entry);
                 map.set(m[1], entries);

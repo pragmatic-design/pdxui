@@ -5,6 +5,7 @@
 // and the visible data columns, in their order. After each render its cells are marked: aria-selected,
 // and an edge class on the cells along its border, which draw the outline.
 
+import { trackGridRange } from '../shared/grid-pointer';
 import type { GridContext, AnyColumn } from './grid-context';
 
 export interface CellRef { rowId: unknown; field: string }
@@ -149,7 +150,6 @@ export function rangeKey(gc: GridContext, grid: HTMLElement, e: KeyboardEvent, c
  * anchor. While dragging, the grid takes `data-ranging`, which stops the browser selecting text.
  */
 export function bindRangePointer(gc: GridContext, grid: HTMLElement): void {
-    let dragging = false;
     const refOf = (target: EventTarget | null): CellRef | null => {
         const cell = (target as Element | null)?.closest?.('.pdx-dg-body [role="gridcell"][data-field]') as HTMLElement | null;
         if (!cell || !grid.contains(cell)) return null;
@@ -158,26 +158,17 @@ export function bindRangePointer(gc: GridContext, grid: HTMLElement): void {
         return rowId === undefined || !field ? null : { rowId, field };
     };
     grid.addEventListener('pointerdown', (e) => {
-        if (!gc.isCellSelection() || e.button !== 0) return;
+        if (!gc.isCellSelection() || e.button !== 0 || (e.pointerType && !e.isPrimary)) return;
         const ref = refOf(e.target);
         if (!ref) return;
         if (e.shiftKey && gc.range) setRange(gc, grid, { anchor: gc.range.anchor, focus: ref });
         else setRange(gc, grid, { anchor: ref, focus: ref });
-        dragging = true;
-        grid.setAttribute('data-ranging', '');
-        const stop = () => {
-            dragging = false;
-            grid.removeAttribute('data-ranging');
-            document.removeEventListener('pointerup', stop);
-        };
-        document.addEventListener('pointerup', stop);
-    });
-    grid.addEventListener('pointerover', (e) => {
-        if (!dragging || !gc.range) return;
-        const ref = refOf(e.target);
-        if (!ref) return;
-        if (ref.rowId === gc.range.focus.rowId && ref.field === gc.range.focus.field) return;
-        setRange(gc, grid, { anchor: gc.range.anchor, focus: ref });
+        gc.endRange?.();
+        gc.endRange = trackGridRange(grid, e.pointerId, event => {
+            if (!gc.range) return;
+            const next = refOf(event.target);
+            if (!next || (next.rowId === gc.range.focus.rowId && next.field === gc.range.focus.field)) return;
+            setRange(gc, grid, { anchor: gc.range.anchor, focus: next });
+        });
     });
 }
-

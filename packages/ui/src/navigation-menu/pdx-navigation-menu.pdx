@@ -40,9 +40,12 @@ import '@pdxui/design/components/navigation-menu.css';
 @state open = !!value;
 // Under md, the items stacked: hover opens nothing there.
 @state narrow;
+@state full = panelWidth === 'full';
 @part nav, list, indicator, viewport;
 /** The navigation's accessible name; empty, the `<nav>` has none. */
 @prop label: string = '';
+/** Fit desktop panels to their content or span the entire navigation bar. */
+@prop panelWidth: 'content' | 'full' = 'content';
 /** How long, in ms, the pointer rests on a trigger before its panel opens. */
 @prop openDelay: number = 150;
 /** How long, in ms, the pointer may be away before a panel it opened closes. */
@@ -127,7 +130,15 @@ function close(): void {
 }
 
 function focusInto(item: Item): void {
-  requestAnimationFrame(() => contentOf(item)?.querySelector<HTMLElement>(FOCUSABLE)?.focus());
+  // Let the expanded binding run, without waiting a frame or taking focus back
+  // if another control has already been selected.
+  const owner = item.ownerDocument;
+  const from = owner.activeElement;
+  queueMicrotask(() => {
+    if (item.isConnected && value.peek() === keyOf(item) && owner.activeElement === from) {
+      contentOf(item)?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+    }
+  });
 }
 
 // The open item is the one whose key is the model; an item learns it from its `expanded` attribute.
@@ -155,6 +166,7 @@ function place(): void {
   if (resize && observed !== item) {
     resize.disconnect();
     if (item && panel) {
+      if (nav) resize.observe(nav, { box: 'border-box' });
       resize.observe(item, { box: 'border-box' });
       resize.observe(panel, { box: 'border-box' });
     }
@@ -170,7 +182,8 @@ function place(): void {
   // never past the window's start: the panel may be wider than the bar.
   const margin = 8;
   const room = document.documentElement.clientWidth - margin;
-  const x = Math.max(margin - bar.left, Math.min(t.left - bar.left, room - bar.left - p.width));
+  const start = getComputedStyle(nav).direction === 'rtl' ? t.right - p.width : t.left;
+  const x = panelWidth.peek() === 'full' ? 0 : Math.max(margin, Math.min(start, room - p.width)) - bar.left;
   nav.style.setProperty('--pdx-navigation-menu-x', `${x}px`);
   nav.style.setProperty('--pdx-navigation-menu-width', `${p.width}px`);
   nav.style.setProperty('--pdx-navigation-menu-height', `${p.height}px`);
@@ -178,10 +191,17 @@ function place(): void {
   nav.style.setProperty('--pdx-navigation-menu-indicator-width', `${t.width}px`);
 }
 
+let placement = 0;
+function schedulePlace(): void {
+  if (placement) return;
+  placement = requestAnimationFrame(() => { placement = 0; place(); });
+}
+
 $effect(() => {
   void value;
   void stacked;
-  requestAnimationFrame(place);
+  void panelWidth;
+  schedulePlace();
 });
 
 function onOutside(e: PointerEvent): void {
@@ -193,11 +213,15 @@ onMount(() => {
   const update = () => { stacked = mq.matches; narrow = mq.matches; };
   update();
   mq.addEventListener('change', update);
+  const reposition = () => { if (value.peek()) schedulePlace(); };
+  window.addEventListener('resize', reposition);
   document.addEventListener('pointerdown', onOutside);
   if (typeof ResizeObserver !== 'undefined') resize = new ResizeObserver(() => place());
   onDestroy(() => {
     mq.removeEventListener('change', update);
     document.removeEventListener('pointerdown', onOutside);
+    window.removeEventListener('resize', reposition);
+    if (placement) cancelAnimationFrame(placement);
     resize?.disconnect();
     clearTimers();
   });
@@ -221,7 +245,7 @@ function onClick(e: MouseEvent): void {
   // A link followed, in a panel or in the bar: the menu has done its work.
   hide(false);
   const plain = link.getAttribute('data-part') === 'link' && link.parentElement === item;
-  if (plain && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey
+  if (plain && !e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey
       && navigateTo(link.getAttribute('href') ?? '')) e.preventDefault();
 }
 

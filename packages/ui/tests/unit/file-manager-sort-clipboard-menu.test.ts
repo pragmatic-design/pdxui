@@ -1,6 +1,6 @@
 // pdx-file-manager (#1710): the column heads sort, the keys cut, copy and paste, and a right click
 // opens a menu of what can be done there. Driven by the in-memory provider.
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { cleanup, tick } from './helpers';
 
 import '../../src/file-manager/pdx-file-manager.pdx';
@@ -149,6 +149,17 @@ describe('pdx-file-manager: sorting, the clipboard and the context menu (#1710)'
     });
 
     describe('the context menu', () => {
+        it('offers the same entry commands after a touch hold as a right click', async () => {
+            const { el } = await mount();
+            const file = entry(el, 'mid.txt');
+            file.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', pointerId: 7 }));
+            await vi.waitFor(() => {
+                const shown = [...document.querySelectorAll<HTMLElement>('.pdx-context-menu-panel')].find(p => p.style.display !== 'none');
+                expect(shown?.querySelector('[data-menu-key="open"]')).toBeTruthy();
+            }, { timeout: 2000 });
+            expect(el.selected).toEqual(['/mid.txt']);
+        });
+
         it('on an entry selects it and offers what can be done to it', async () => {
             const { el } = await mount();
             const keys = await rightClick(entry(el, 'mid.txt').querySelector('[data-part="entryName"]')!);

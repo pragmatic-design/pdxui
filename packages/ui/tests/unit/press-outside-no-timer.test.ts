@@ -156,4 +156,22 @@ describe('a floating component listens for a press outside as soon as it opens (
             expect(net(), 'the press that opened it closed it again').toBe(1);
         });
     }
+
+    it('also handles an opening press when filter controls have already loaded', async () => {
+        await Promise.all([import('../../src/select/pdx-select.pdx'), import('../../src/input/pdx-input.pdx')]);
+        const outside = anchor();
+        const net = countPresses('pointerdown');
+        const closed = vi.fn();
+        outside.addEventListener('pointerdown', () => {
+            void openFilterPopoverFor(field, createEmptyState(field), outside, { onApply() {}, onClear() {}, onClose: closed });
+        }, { once: true });
+        pressOutside('pointerdown', outside);
+        expect(document.querySelector('.pdx-dg-filter-popover pdx-select')).not.toBeNull();
+        expect(closed).not.toHaveBeenCalled();
+        expect(net()).toBe(1);
+        pressOutside('pointerdown');
+        expect(closed).toHaveBeenCalledTimes(1);
+        expect(document.querySelector('.pdx-dg-filter-popover')).toBeNull();
+        expect(net()).toBe(0);
+    });
 });

@@ -2,23 +2,23 @@
   <div class="pdx-image-editor-toolbar" data-part="toolbar" role="toolbar" :aria-label="said('toolbar')" :ref="toolbarEl">
     @for (toolList() as t; track t) {
       <button class="pdx-image-editor-tool" data-part="toolButton" type="button" :data-tool="t" :disabled="!canEdit()"
-        :aria-pressed="activeTool() === t ? 'true' : 'false'" :aria-label="said(t)" @click="toggleTool(t)"><pdx-icon :name="TOOL_ICONS[t]" aria-hidden="true"></pdx-icon></button>
+        :aria-pressed="activeTool() === t ? 'true' : 'false'" :aria-label="said(t)" :title="said(t)" @click="toggleTool(t)"><pdx-icon :name="TOOL_ICONS[t]" aria-hidden="true"></pdx-icon>@if (toolLabels) { <span class="pdx-image-editor-caption">{{ said(t) }}</span> }</button>
     }
     @if (toolList().length) {
       <span class="pdx-image-editor-separator" aria-hidden="true"></span>
       <button class="pdx-image-editor-tool" data-part="undoButton" type="button" :disabled="!canEdit() || !edited.steps.canUndo()"
-        :aria-label="said('undo')" @click="undo()"><pdx-icon name="undo" aria-hidden="true"></pdx-icon></button>
+        :aria-label="said('undo')" :title="said('undo')" @click="undo()"><pdx-icon name="undo" aria-hidden="true"></pdx-icon></button>
       <button class="pdx-image-editor-tool" data-part="redoButton" type="button" :disabled="!canEdit() || !edited.steps.canRedo()"
-        :aria-label="said('redo')" @click="redo()"><pdx-icon name="redo" aria-hidden="true"></pdx-icon></button>
+        :aria-label="said('redo')" :title="said('redo')" @click="redo()"><pdx-icon name="redo" aria-hidden="true"></pdx-icon></button>
       <span class="pdx-image-editor-separator" aria-hidden="true"></span>
     }
     <button class="pdx-image-editor-tool" data-part="zoomOutButton" type="button" :disabled="!ready()"
-      :aria-label="said('zoomOut')" @click="viewport.zoomTo(viewport.scale() / ZOOM_STEP)"><pdx-icon name="minus" aria-hidden="true"></pdx-icon></button>
+      :aria-label="said('zoomOut')" :title="said('zoomOut')" @click="viewport.zoomTo(viewport.scale() / ZOOM_STEP)"><pdx-icon name="minus" aria-hidden="true"></pdx-icon></button>
     <span class="pdx-image-editor-zoom" data-part="zoomValue">{{ zoomPercent() }}</span>
     <button class="pdx-image-editor-tool" data-part="zoomInButton" type="button" :disabled="!ready()"
-      :aria-label="said('zoomIn')" @click="viewport.zoomTo(viewport.scale() * ZOOM_STEP)"><pdx-icon name="plus" aria-hidden="true"></pdx-icon></button>
+      :aria-label="said('zoomIn')" :title="said('zoomIn')" @click="viewport.zoomTo(viewport.scale() * ZOOM_STEP)"><pdx-icon name="plus" aria-hidden="true"></pdx-icon></button>
     <button class="pdx-image-editor-tool" data-part="fitButton" type="button" :disabled="!ready()"
-      :aria-label="said('fit')" @click="viewport.fit()"><pdx-icon name="maximize" aria-hidden="true"></pdx-icon></button>
+      :aria-label="said('fit')" :title="said('fit')" @click="viewport.fit()"><pdx-icon name="maximize" aria-hidden="true"></pdx-icon></button>
     @if (toolList().length) {
       <button class="pdx-ghost pdx-image-editor-reset" size="sm" type="button" data-part="resetButton" :disabled="!canEdit()"
         @click="reset()">{{ said('reset') }}</button>
@@ -45,9 +45,9 @@
   }
   @if (activeTool() === 'flip') {
     <div class="pdx-image-editor-panel" data-part="panel" role="group" :aria-label="said('flip')">
-      <button class="pdx-image-editor-tool" data-part="flipHorizontalButton" type="button" :aria-label="said('flipHorizontal')"
+      <button class="pdx-image-editor-tool" data-part="flipHorizontalButton" type="button" :aria-label="said('flipHorizontal')" :title="said('flipHorizontal')"
         @click="step(flipped(editsNow(), 'flipX'), 'flipHorizontal')"><pdx-icon name="flip-horizontal" aria-hidden="true"></pdx-icon></button>
-      <button class="pdx-image-editor-tool" data-part="flipVerticalButton" type="button" :aria-label="said('flipVertical')"
+      <button class="pdx-image-editor-tool" data-part="flipVerticalButton" type="button" :aria-label="said('flipVertical')" :title="said('flipVertical')"
         @click="step(flipped(editsNow(), 'flipY'), 'flipVertical')"><pdx-icon name="flip-vertical" aria-hidden="true"></pdx-icon></button>
     </div>
   }
@@ -73,7 +73,7 @@
   @if (activeTool() === 'annotate') {
     <div class="pdx-image-editor-panel" data-part="panel" role="group" :aria-label="said('annotate')">
       <pdx-image-editor-annotate-panel :mode="annotator.mode()" :selected="marked()" :angle="marked() ? annotationAngle(marked()!) : 0"
-        :stickers="stickers" @act="annotator.act($event.detail)"></pdx-image-editor-annotate-panel>
+        :layers="current().annotations" :fonts="fonts" :palette="palette" :stickers="stickers" @act="annotator.act($event.detail)"></pdx-image-editor-annotate-panel>
     </div>
   }
   @if (activeTool() === 'redact') {
@@ -153,6 +153,10 @@ export { emptyEdits, isImageEdits } from './image-editor-edits';
 @prop tools: ImageEditorTool[] = ['crop', 'rotate', 'flip', 'resize', 'adjust', 'filter', 'annotate', 'redact'];
 /** Ready images the annotate panel offers to lay over the image: a logo, a stamp. A URL or a raster data URL (an SVG one is not shown). */
 @prop stickers: { id: string; label: string; src: string }[] = [];
+/** Preset swatches for the annotation colour and fill controls. */
+@prop palette: string[] = ['#ffffff', '#111827', '#2563eb', '#dc2626', '#f59e0b', '#16a34a'];
+/** Installed typefaces available for text annotations. */
+@prop fonts: string[] = ['sans-serif', 'serif', 'monospace', 'Georgia', 'Verdana'];
 /** The colour of the redact tool's `fill` regions, painted into the export. */
 @prop redactFill: string = '#000';
 /** The filter presets offered; add one with `[...imageFilterPresets, mine]`. A built-in label is a component string. */
@@ -163,6 +167,8 @@ export { emptyEdits, isImageEdits } from './image-editor-edits';
 @prop aspect: string = '';
 /** `circle` draws a round guide and locks the crop to 1:1; the output stays square. */
 @prop cropShape: 'rect' | 'circle' = 'rect';
+/** Show localised tool names next to icons, including in the scrollable phone toolbar. */
+@prop toolLabels: boolean = false;
 /** The output's largest width, keeping its ratio; 0 for none. */
 @prop maxWidth: number = 0;
 /** The output's largest height, keeping its ratio; 0 for none. */

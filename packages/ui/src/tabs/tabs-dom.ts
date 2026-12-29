@@ -8,27 +8,22 @@
  * them, and one's tabs would control the other's panels.
  */
 export function linkTabs(tabs: readonly HTMLElement[], panels: readonly HTMLElement[], uid: string): void {
-    const tabIds = new Map<string, string>();
-    const panelIds = new Map<string, string>();
+    const byValue = new Map<string, HTMLElement>();
     for (const t of tabs) {
         const v = t.getAttribute('data-tab') || '';
         if (!t.id) t.id = `${uid}-tab-${v}`;
-        tabIds.set(v, t.id);
+        t.setAttribute('role', 'tab');
+        byValue.set(v, t);
     }
     for (const p of panels) {
         const v = p.getAttribute('data-tab-panel') || '';
         if (!p.id) p.id = `${uid}-panel-${v}`;
-        panelIds.set(v, p.id);
-    }
-    for (const t of tabs) {
-        t.setAttribute('role', 'tab');
-        const panelId = panelIds.get(t.getAttribute('data-tab') || '');
-        if (panelId) t.setAttribute('aria-controls', panelId);
-    }
-    for (const p of panels) {
         p.setAttribute('role', 'tabpanel');
-        const tabId = tabIds.get(p.getAttribute('data-tab-panel') || '');
-        if (tabId) p.setAttribute('aria-labelledby', tabId);
+        const tab = byValue.get(v);
+        if (tab) {
+            tab.setAttribute('aria-controls', p.id);
+            p.setAttribute('aria-labelledby', tab.id);
+        }
     }
 }
 

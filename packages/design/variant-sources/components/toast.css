@@ -28,23 +28,26 @@
     flex-direction: column;
     gap: 0.5rem;
     pointer-events: none;
-    max-width: 26rem;
+    --_toast-inset: max(var(--pdx-space-md), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    max-width: calc(min(24rem, 100%) - 2 * var(--_toast-inset));
     width: 100%;
 }
+
+.pdx-toast-container > * { pointer-events: auto; }
 
 /* Positions, keyed on the host's `position` (#631); on native markup the container's `position`
    attribute. top-right is the base look. */
 .pdx-toast-container,
 .pdx-toast-container[position="top-right"] {
-    top: 1rem;
-    right: 1rem;
+    top: max(var(--pdx-space-md), env(safe-area-inset-top, 0px));
+    right: var(--_toast-inset);
     align-items: flex-end;
 }
 
 @variant position(top-left) {
     :scope > [data-part="root"] {
-        top: 1rem;
-        left: 1rem;
+        top: max(var(--pdx-space-md), env(safe-area-inset-top, 0px));
+        left: var(--_toast-inset);
         right: auto;
         align-items: flex-start;
     }
@@ -52,8 +55,8 @@
 
 @variant position(bottom-right) {
     :scope > [data-part="root"] {
-        bottom: 1rem;
-        right: 1rem;
+        bottom: max(var(--pdx-space-md), env(safe-area-inset-bottom, 0px));
+        right: var(--_toast-inset);
         top: auto;
         flex-direction: column-reverse;
         align-items: flex-end;
@@ -62,8 +65,8 @@
 
 @variant position(bottom-left) {
     :scope > [data-part="root"] {
-        bottom: 1rem;
-        left: 1rem;
+        bottom: max(var(--pdx-space-md), env(safe-area-inset-bottom, 0px));
+        left: var(--_toast-inset);
         right: auto;
         top: auto;
         flex-direction: column-reverse;
@@ -73,7 +76,7 @@
 
 @variant position(top-center) {
     :scope > [data-part="root"] {
-        top: 1rem;
+        top: max(var(--pdx-space-md), env(safe-area-inset-top, 0px));
         left: 50%;
         right: auto;
         transform: translateX(-50%);
@@ -83,7 +86,7 @@
 
 @variant position(bottom-center) {
     :scope > [data-part="root"] {
-        bottom: 1rem;
+        bottom: max(var(--pdx-space-md), env(safe-area-inset-bottom, 0px));
         left: 50%;
         right: auto;
         top: auto;
@@ -273,6 +276,7 @@
 }
 
 .pdx-toast-content {
+    overflow-wrap: anywhere;
     flex: 1;
     min-width: 0;
 }
@@ -342,12 +346,4 @@
 @keyframes pdx-toast-timer {
     from { transform: scaleX(1); }
     to   { transform: scaleX(0); }
-}
-
-/* ===== Mobile ===== */
-
-@media (max-width: 640px) {
-    .pdx-toast-container {
-        max-width: calc(100% - 2rem);
-    }
 }

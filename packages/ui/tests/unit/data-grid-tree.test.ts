@@ -4,6 +4,7 @@
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { cleanup, tick } from './helpers';
+import { createDataSource } from '@pdxui/core';
 import '../../src/data-grid/pdx-data-grid.pdx';
 
 type Grid = HTMLElement & Record<string, any>;
@@ -49,6 +50,30 @@ async function settle() { await tick(40); await tick(20); }
 beforeEach(cleanup);
 
 describe('pdx-data-grid tree data (#1670)', () => {
+    it('keeps ancestors in a local source without changing the filtered rows of another view', async () => {
+        const source = createDataSource(FLAT);
+        const el = await mount({ source, treeParent: 'parent' });
+        source.patch(4, { name: 'helpers' });
+        source.setFilter([{ field: 'name', operator: 'contains', value: 'cafe' }]);
+        await settle();
+        expect(source.data().map(row => row.name)).toEqual(['cafe.ts']);
+        expect(shown(el)).toEqual(['src', 'helpers', 'cafe.ts']);
+        expect(rowOf(el, 5).getAttribute('aria-level')).toBe('3');
+        source.cancelChanges();
+        await settle();
+        expect(shown(el)).toEqual(['src', 'lib', 'cafe.ts']);
+        source.patch(4, { name: 'renamed' });
+        await settle();
+        expect(shown(el)).toEqual(['src', 'renamed', 'cafe.ts']);
+        expect(source.data().map(row => row.name)).toEqual(['cafe.ts']);
+        await source.sync();
+        source.setFilter([]);
+        await settle();
+        expect(shown(el)).toEqual(['src', 'README']);
+        expect(source.getById(4)?.name).toBe('renamed');
+        source.dispose();
+    });
+
     it('draws the roots of nested data, as a treegrid with levels', async () => {
         const el = await mount({ data: NESTED, treeChildren: 'children' });
         expect(shown(el)).toEqual(['src', 'README']);
@@ -151,6 +176,20 @@ describe('pdx-data-grid tree data (#1670)', () => {
         el.grid.source.setFilter([{ field: 'name', operator: 'contains', value: 'cafe' }]);
         await settle();
         expect(el.querySelector('.pdx-dg-footer-info')!.textContent, 'a match and its two ancestors').toBe('3 rows');
+    });
+
+    it('preserves the level and disclosure controls for each virtual tree row', async () => {
+        const el = await mount({ data: FLAT, treeParent: 'parent', virtualScroll: true, treeExpanded: [1] });
+        expect(rowOf(el, 2).getAttribute('aria-level')).toBe('2');
+        expect(rowOf(el, 1).getAttribute('aria-expanded')).toBe('true');
+        toggleOf(el, 1).click();
+        await settle();
+        expect(shown(el)).toEqual(['src', 'README']);
+        expect(rowOf(el, 1).getAttribute('aria-expanded')).toBe('false');
+        toggleOf(el, 1).click();
+        await settle();
+        expect(shown(el)).toEqual(['src', 'b.ts', 'a.ts', 'lib', 'README']);
+        expect(rowOf(el, 4).getAttribute('aria-expanded')).toBe('false');
     });
 
     it('expandAll and collapseAll open and close every level', async () => {

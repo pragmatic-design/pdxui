@@ -38,8 +38,7 @@
 //
 // The fields are built by form-template-fields.ts, in a frame after each schema or form, into the
 // content box; their containers' parts are on those elements (#1284).
-import type { FormInternals } from '@pdxui/core';
-import { collectDisposers, FORM_INTERNALS, effect, createFormFromSchema, evaluateVisibility, formField, formFieldNames, generatedId } from '@pdxui/core';
+import { collectDisposers, effect, createFormFromSchema, evaluateVisibility, formField, validateFormGroup, generatedId } from '@pdxui/core';
 import type { Form, FormSchema, FormFieldSchema, FormSectionSchema } from '@pdxui/core';
 import { createFieldElement } from './form-template-fields';
 import './form-template-strings';
@@ -166,35 +165,12 @@ let wizardEl: Wizard | null = null;
 /** A forward move this component validated, let through when the wizard asks again. */
 let allowed = -1;
 
-// Expand a step's schema fields to the leaf paths that are fields of the form.
-// A group/list field ('address', 'items') has NO own entry — the form is keyed by leaves
-// ('address.street', 'items.0.qty'), so an `f.name` lookup would silently skip them and
-// the gate would pass with invalid data.
-function stepLeafPaths(fields: FormFieldSchema[], f: Form<Record<string, unknown>>): string[] {
-  const keys = formFieldNames(f);
-  const paths: string[] = [];
-  for (const field of fields) {
-    if (field.type === 'group' || field.type === 'list') {
-      for (const k of keys) {
-        if (k === field.name || k.startsWith(field.name + '.')) paths.push(k);
-      }
-    } else {
-      paths.push(field.name);
-    }
-  }
-  return paths;
-}
-
 /** Whether the step at `index` has no error, its fields touched so the errors show. */
 async function stepValid(index: number): Promise<boolean> {
   const group = getFieldsBySection()[index];
   const f = currentForm;
   if (!group || !f) return true;
-  const paths = stepLeafPaths(group.fields, f);
-  const internals = (f as { [FORM_INTERNALS]?: FormInternals })[FORM_INTERNALS];
-  if (internals?.validateFields) return internals.validateFields(paths);
-  await f.validate();
-  return !paths.some(p => !!formField(f, p)?.error());
+  return validateFormGroup(f, group.fields.map(field => field.name));
 }
 
 // Move the wizard to `target`, through the gate: forward only once the current step is valid.

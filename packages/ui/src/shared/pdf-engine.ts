@@ -12,6 +12,15 @@
 //
 // Every engine passes the conformance suite, `packages/pdf/tests/conformance.ts`.
 
+/** The printable grid view. Only visible column titles and formatted cells leave the grid. */
+export interface PdfTable {
+    columns: readonly string[];
+    rows: readonly (readonly string[])[];
+}
+
+/** Return a PDF to download, or complete the print or save action in the adapter itself. */
+export type GridPdfExport = (table: PdfTable, signal: AbortSignal) => Blob | void | Promise<Blob | void>;
+
 /** Where a document comes from: a URL, or its bytes. */
 export type PdfSource = string | URL | ArrayBuffer | Uint8Array | Blob;
 

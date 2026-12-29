@@ -129,3 +129,24 @@ describe('expandSeries: in the event\'s zone, in the period on screen', () => {
             .toEqual([at9('1997-02-28')]);
     });
 });
+
+describe('bounded previews from the same recurrence engine', () => {
+    it('counts only visible dates toward the preview and skips short months', () => {
+        const series = { start: '2026-01-31', end: '2026-02-01', rrule: 'FREQ=MONTHLY', exdate: ['2026-03-31'] };
+        const window = range('2026-02-01', '2027-01-31', ROME);
+        expect(days(expandSeries(series, { ...window, limit: 2 }, ROME))).toEqual(['2026-05-31', '2026-07-31']);
+        expect(expandSeries(series, { ...window, limit: 0 }, ROME)).toEqual([]);
+    });
+
+    it('skips non-leap years and honours the inclusive last day', () => {
+        const series = { start: '2024-02-29', end: '2024-03-01', rrule: 'FREQ=YEARLY;UNTIL=20280229' };
+        expect(days(expandSeries(series, { ...range('2024-01-01', '2036-12-31', ROME), limit: 5 }, ROME)))
+            .toEqual(['2024-02-29', '2028-02-29']);
+    });
+
+    it('keeps local time across the spring DST boundary with an exception and a count', () => {
+        const series = { ...at9('2026-03-28'), rrule: 'FREQ=DAILY;COUNT=4', exdate: ['2026-03-29T09:00'] };
+        const preview = expandSeries(series, { ...range('2026-03-28', '2026-04-04', ROME), limit: 5 }, ROME);
+        expect(preview).toEqual(['2026-03-28', '2026-03-30', '2026-03-31'].map(at9));
+    });
+});

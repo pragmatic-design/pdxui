@@ -1,0 +1,170 @@
+/* ─── Filter popover ───────────────────────────────────────── */
+
+.pdx-dg-filter-popover {
+    box-sizing: border-box;
+    max-block-size: calc(100dvh - 16px);
+    overflow: auto;
+    position: absolute;
+    z-index: 10;
+    background: var(--pdx-color-raised);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-md);
+    box-shadow: var(--pdx-shadow-lg);
+    padding: var(--pdx-space-sm);
+    min-width: min(280px, 100vw - 16px);
+    max-width: min(380px, 100vw - 16px);
+}
+
+.pdx-dg-fp-title {
+    font-size: var(--pdx-text-xs);
+    font-weight: var(--pdx-weight-semibold);
+    color: var(--pdx-color-muted);
+    margin-bottom: var(--pdx-space-sm);
+    padding-bottom: var(--pdx-space-xs);
+    border-bottom: 1px solid var(--pdx-color-border);
+}
+
+.pdx-dg-fp-condition {
+    display: flex;
+    gap: var(--pdx-space-xs);
+    margin-bottom: var(--pdx-space-xs);
+}
+
+/* PDX components inside popover conditions — 50/50 split */
+.pdx-dg-fp-condition pdx-select,
+.pdx-dg-fp-condition pdx-input,
+.pdx-dg-fp-condition pdx-number-input,
+.pdx-dg-fp-condition pdx-date-picker {
+    flex: 1;
+    min-width: 0;
+}
+
+.pdx-dg-filter-popover output {
+    display: block;
+    unicode-bidi: plaintext;
+    overflow-wrap: anywhere;
+    padding: var(--pdx-space-xs);
+    font-size: var(--pdx-text-xs);
+    background: var(--pdx-color-surface);
+    border-radius: var(--pdx-radius-sm);
+}
+
+@media (max-width: 480px) {
+    .pdx-dg-fp-condition {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pdx-dg-fp-condition > * {
+        width: 100%;
+    }
+}
+
+/* AND/OR toggle */
+.pdx-dg-fp-logic {
+    display: flex;
+    gap: 2px;
+    margin: var(--pdx-space-xs) 0;
+}
+
+.pdx-dg-fp-logic-btn {
+    flex: 1;
+    padding: 3px 8px;
+    border: 1px solid var(--pdx-color-border);
+    background: var(--pdx-color-surface);
+    font-size: var(--pdx-text-xs);
+    color: var(--pdx-color-muted);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+
+.pdx-dg-fp-logic-btn:first-child {
+    border-start-start-radius: var(--pdx-radius-sm);
+    border-end-start-radius: var(--pdx-radius-sm);
+}
+
+.pdx-dg-fp-logic-btn:last-child {
+    border-start-end-radius: var(--pdx-radius-sm);
+    border-end-end-radius: var(--pdx-radius-sm);
+}
+
+.pdx-dg-fp-logic-btn[aria-pressed="true"] {
+    background: var(--pdx-color-primary-soft);
+    color: var(--pdx-color-primary-ink);
+    border-color: var(--pdx-color-primary);
+}
+
+/* "+ Add condition" / "- Remove condition" button */
+.pdx-dg-fp-add-cond {
+    display: block;
+    width: 100%;
+    padding: 4px 8px;
+    margin-top: var(--pdx-space-xs);
+    border: none;
+    background: transparent;
+    color: var(--pdx-color-muted);
+    font-size: var(--pdx-text-xs);
+    cursor: pointer;
+    text-align: start;
+}
+.pdx-dg-fp-add-cond:hover {
+    color: var(--pdx-color-primary-ink);
+}
+
+/* Action buttons — pdx-button xs, follows density */
+.pdx-dg-fp-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--pdx-space-xs);
+    margin-top: var(--pdx-space-sm);
+    padding-top: var(--pdx-space-sm);
+    border-top: 1px solid var(--pdx-color-border);
+}
+
+/* ─── Enum filter in popover ──────────────────────────────── */
+
+.pdx-dg-fp-enum-list {
+    max-height: 200px;
+    overflow-y: auto;
+    margin: var(--pdx-space-xs) 0;
+}
+
+.pdx-dg-fp-enum-item {
+    display: flex;
+    align-items: center;
+    gap: var(--pdx-space-xs);
+    padding: 4px var(--pdx-space-xs);
+    cursor: pointer;
+    font-size: var(--pdx-text-sm);
+    color: var(--pdx-color-text);
+    transition: background 0.1s;
+    border-radius: var(--pdx-radius-sm);
+}
+
+.pdx-dg-fp-enum-item:hover {
+    background: var(--pdx-color-inset);
+}
+
+.pdx-dg-fp-enum-item input[type="checkbox"] {
+    accent-color: var(--pdx-color-primary);
+}
+
+/* Select-all toggle — separated from the value list. */
+.pdx-dg-fp-enum-all {
+    border-bottom: 1px solid var(--pdx-color-border);
+    margin-bottom: 2px;
+    font-weight: var(--pdx-weight-medium);
+}
+
+/* Set/Excel filter search box above the value checklist. */
+.pdx-dg-fp-enum-search {
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: var(--pdx-space-xs);
+    padding: 4px 8px;
+    font-size: var(--pdx-text-sm);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-sm);
+    background: var(--pdx-color-bg);
+    color: var(--pdx-color-text);
+}

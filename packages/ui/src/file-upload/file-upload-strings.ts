@@ -7,6 +7,7 @@ import { registerComponentStrings } from '@pdxui/core';
 // file's × after the file; `rejected` is one refused file under the zone, `{reason}` one of
 // tooLarge / notAccepted / tooMany; the upload errors show in the file's row.
 registerComponentStrings('file-upload', {
+    preview: 'Preview', previewName: 'Preview {name}',
     remove: 'Remove {name}', drop: 'Drop files here or click to browse', maxSize: 'Max {size}',
     rejected: '{name}: {reason}', tooLarge: 'File too large (max {size})', notAccepted: 'File type not accepted',
     tooMany: 'Too many files (max {n})', uploadFailed: 'Upload failed ({status})', networkError: 'Network error',

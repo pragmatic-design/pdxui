@@ -1,0 +1,978 @@
+<template>
+  <div class="pdx-gantt-tools" data-part="toolbar">
+    <strong>{{ label || text('label') }}</strong>
+    @if (editable) {
+      @if (creatable) {
+        <button type="button" class="pdx-gantt-primary" :disabled="!canCreate" @click="begin()">{{ text('newTask') }}</button>
+      }
+      <button type="button" :disabled="!project.history?.canUndo()" @click="undo()">{{ text('undo') }}</button>
+      <button type="button" :disabled="!project.history?.canRedo()" @click="redo()">{{ text('redo') }}</button>
+      @if (source) {
+        <button type="button" :disabled="!source.hasChanges() || pending" @click="source.sync()">{{ text('save') }}</button>
+      }
+    }
+    @if (outline.hasBaseline) {
+      <button type="button" class="pdx-gantt-compare" :aria-pressed="String(showBaseline)"
+        @click="showBaseline = !showBaseline">{{ text('baseline') }}</button>
+    }
+    <button type="button" :aria-label="text('zoomOut')" :disabled="unit <= 36" @click="zoom(-1)">−</button>
+    <button type="button" :aria-label="text('zoomIn')" :disabled="unit >= 144" @click="zoom(1)">+</button>
+    @if (proposal) {
+      <div role="status" data-part="preview" :data-blocked="proposal.reason ? '' : null">
+        <strong>{{ proposal.reason || proposal.title }}</strong>
+        @if (proposal.dates) { <span dir="ltr">{{ proposal.dates }}</span> }
+        @if (proposal.range) { <span>{{ text('starts') }} <bdi dir="ltr">{{ proposal.range }}</bdi></span> }
+      </div>
+    }
+  </div>
+  @if (problem || failure || rejected) {
+    <div role="alert">
+      {{ failure ? text('failure') : problem ? text('invalid') : rejected }}
+      @if (failure && source) {
+        <button type="button" :disabled="pending" @click="retry()">{{ text('retry') }}</button>
+      }
+    </div>
+  }
+  @if (pending || (!outline.length && !problem && !failure)) {
+    <div role="status">{{ pending ? text('loading') : text('empty') }}</div>
+  }
+  @if (draft && editable && creatable) {
+    <div class="pdx-gantt-panel" role="group" :aria-label="text('newTask')" @keydown="draftKey($event)">
+      @if (draft.parent) { <strong>{{ text('childOf') }} · {{ draft.parent.task.title }}</strong> }
+      <div class="pdx-gantt-tools pdx-gantt-fields">
+        <label>{{ text('name') }}<input type="text" :ref="titleBox" ::value="newTitle" /></label>
+        <label>{{ text('start') }}<input type="date" ::value="newStart" /></label>
+        <label>{{ text('duration') }}<input type="number" min="0" :ref="durationBox" :value="draft.length" /></label>
+        <label>{{ text('resource') }}<input type="text" ::value="newResource" /></label>
+        <button type="button" class="pdx-gantt-primary" :disabled="!newTitle.trim()" @click="insert()">{{ text('create') }}</button>
+        <button type="button" @click="abandon()">{{ text('cancel') }}</button>
+      </div>
+    </div>
+  }
+  <pdx-context-menu :items="commands" :disabled="!contextMenu" @pdx-select="runCommand($event.detail.item)">
+  <div class="pdx-gantt-port" data-part="viewport" :ref="port" @scroll="scroll($event)" :style="geometry"
+    role="region" :aria-label="label || text('label')" :aria-busy="String(pending)" tabindex="0">
+    <div class="pdx-gantt-sheet" role="table" :aria-label="text('timeline')" :aria-rowcount="outline.length + 1">
+      <div class="pdx-gantt-head" role="row" aria-rowindex="1">
+        <div class="pdx-gantt-name" role="columnheader">{{ text('tasks') }} · {{ outline.length }}</div>
+        <div class="pdx-gantt-days" role="columnheader" :aria-label="text('timeline')">
+          @for (dates as day; track day.index) {
+            <span :style="'inset-inline-start:' + day.index * unit + 'px'" :title="localRange(day.iso, day.iso)">{{ day.label }}</span>
+          }
+        </div>
+      </div>
+      <div class="pdx-gantt-body" role="rowgroup" :style="'block-size:' + outline.length * rowHeight + 'px'">
+        @if (marker) {
+          <div data-row-drop :style="'inset-block-start:' + marker.line * rowHeight + 'px'"><bdi>{{ marker.title }}</bdi></div>
+        }
+        @for (frame.rows as row; track row.id) {
+          <div class="pdx-gantt-row" role="row" :data-task="row.id" :aria-rowindex="row.index + 2"
+            :data-selected="row.id === picked ? '' : null" :style="'inset-block-start:' + row.index * rowHeight + 'px'">
+            <div class="pdx-gantt-name" role="rowheader" :style="'--_indent:' + Math.min(row.depth, 4)">
+              @if (canOrder) {
+                <button type="button" data-grip :aria-label="text('reorder') + ' ' + row.task.title" :title="text('rowHint')"
+                  @pointerdown="liftRow($event, row)" @keydown="rowKey($event, row)"
+                  @click="if (!$event.detail) selectTask(row.id)">⠿</button>
+              }
+              @if (row.branch) {
+                <button type="button" :aria-expanded="String(row.open)" :aria-label="row.task.title"
+                  @click="fold(row.id)">{{ row.open ? '−' : '+' }}</button>
+              }
+              <button type="button" class="pdx-gantt-title" :title="row.task.title" @click="selectTask(row.id)">
+                <span>{{ row.task.title }}</span>
+                <small>{{ row.task.resource || localRange(row.start, row.start) }}</small>
+              </button>
+            </div>
+            <div class="pdx-gantt-track" role="cell" @pointerdown="drawStart($event, row)" @pointermove="drag($event)"
+              @pointerup="drop($event)" @pointercancel="cancelDrag($event)" @lostpointercapture="cancelDrag($event)">
+              @if (gesture && gesture.from != null && gesture.id === row.id) {
+                <span class="pdx-gantt-ghost" :style="position(gesture.from + Math.min(0, gesture.delta()), (Math.abs(gesture.delta()) + 1) * unit)"></span>
+              }
+              @if (showBaseline && row.baseline) {
+                <span class="pdx-gantt-baseline" :title="text('baseline') + ' ' + localRange(row.task.baselineStart, row.task.baselineFinish)"
+                  :style="position(row.baseline.start, row.baseline.length * unit)"></span>
+              }
+              <button type="button" data-part="bar" :data-critical="row.critical ? '' : null"
+                :data-milestone="row.task.milestone ? '' : null" :aria-pressed="String(row.id === picked)"
+                :aria-label="barName(row)" :title="barName(row)" :style="barStyle(row)"
+                @click="activate(row.id)" @keydown="key($event, row)" @pointerdown="grab($event, row)">
+                @if (!row.task.milestone) {
+                  <span>{{ row.task.title }}</span>
+                  @if (row.task.progress != null) { <span>{{ adjustValue(row, 'progress') }}%</span> }
+                }
+              </button>
+              @if (editable && picked === row.id && !row.task.milestone && !linking && (!gesture || gesture.adjust)) {
+                @for (adjustments as field; track field) {
+                  <span role="slider" tabindex="0" :data-adjust="field" :style="adjustStyle(row, field)"
+                    :aria-label="adjustLabel(row, field)" :title="adjustLabel(row, field)"
+                    :aria-valuemin="field === 'progress' ? 0 : limits.min"
+                    :aria-valuemax="field === 'progress' ? 100 : limits.max"
+                    :aria-valuenow="adjustValue(row, field)" :aria-valuetext="adjustText(row, field)"
+                    @keydown="adjustKey($event, row, field)" @pointerdown="grab($event, row, undefined, direction(), field)"></span>
+                }
+              }
+              @if (editable && !gesture && (picked === row.id || linking)) {
+                @for (ends as end; track end) {
+                  <button type="button" :data-end="end" :style="handleStyle(row, end)"
+                    :aria-label="endLabel(row, end)" :title="endLabel(row, end)"
+                    :aria-pressed="String(linking?.id === row.id && linking?.end === end)"
+                    @pointerdown="pressEnd($event, row, end)" @click="chooseEnd($event, row, end)"></button>
+                }
+              }
+            </div>
+          </div>
+        }
+        <svg data-part="links" aria-hidden="true" :style="'top:' + frame.top + 'px;height:' + frame.height + 'px'">
+          @for (frame.edges as link; track link.key) {
+            <path :d="link.preview(gesture)" :data-target="link.target" :data-active="picked === link.target ? '' : null"></path>
+          }
+          @if (wire) { <path data-proposal :d="wire"></path> }
+        </svg>
+      </div>
+    </div>
+  </div>
+  </pdx-context-menu>
+  @if (active && !draft) {
+    <div class="pdx-gantt-panel" data-part="inspector" role="group" :aria-label="active.task.title">
+      <div class="pdx-gantt-tools">
+        <strong>{{ active.task.title }}</strong>
+        <span dir="ltr">{{ localRange(active.start, active.finish) }}</span>
+        @if (active.critical) { <span class="pdx-gantt-critical">{{ text('critical') }}</span> }
+        @if (canCreate) {
+          <button type="button" @click="begin(active)">{{ text('subtask') }}</button>
+        }
+        <button type="button" @click="closePanel()">{{ text('close') }}</button>
+      </div>
+      @if (canOrder) {
+        <div class="pdx-gantt-tools pdx-gantt-fields">
+          <button type="button" :disabled="outline.siblings(active.id)[0].id === active.id" @click="stepRow(active, -1)">{{ text('rowUp') }}</button>
+          <button type="button" :disabled="outline.siblings(active.id).at(-1)?.id === active.id" @click="stepRow(active, 1)">{{ text('rowDown') }}</button>
+          @if (outline.length > 50) {
+            <label>{{ text('findParent') }}<input type="search" ::value="parentQuery" /></label>
+          }
+          <label>{{ text('parent') }}
+            <select :ref="parentBox" @change="parentChosen = true">
+              <option disabled selected>{{ text('choose') }}</option>
+              <option value="" :disabled="active.task.parent == null">{{ text('root') }}</option>
+              @for (parents as candidateParent; track candidateParent.id) {
+                <option :value="candidateParent.id">{{ candidateParent.title }}</option>
+              }
+            </select>
+          </label>
+          <button type="button" :disabled="!parentChosen" @click="changeParent(active)">{{ text('changeParent') }}</button>
+        </div>
+      }
+      @if (editable) {
+        <div class="pdx-gantt-tools pdx-gantt-fields">
+          <label>{{ text('rename') }}
+            <input type="text" required :value="active.task.title" @change="editField($event, 'title')" />
+          </label>
+          <label>{{ text('resource') }}
+            <input type="text" :value="active.task.resource ?? ''" @change="editField($event, 'resource')" />
+          </label>
+        </div>
+        <div class="pdx-gantt-tools pdx-gantt-fields">
+          <button type="button" @click="shift(active, -1)">{{ text('earlier') }}</button>
+          <button type="button" @click="shift(active, 1)">{{ text('later') }}</button>
+          @if (!active.task.milestone) {
+            <label>{{ text('duration') }}
+              <input type="number" min="1" :value="active.task.duration" @change="editField($event, 'duration')" />
+            </label>
+            <label>{{ text('progress') }}
+              <input type="number" min="0" max="100" :value="active.task.progress ?? 0" @change="editField($event, 'progress')" />
+            </label>
+          }
+        </div>
+        <p aria-live="polite">{{ linking ? text('chooseEnd') : text('connect') }}</p>
+      }
+      <strong>{{ text('predecessors') }}</strong>
+      @for (active.predecessors as dep, i; track i) {
+        <div class="pdx-gantt-tools">
+          <span>{{ dep.title }} · {{ text(dep.type || 'FS') }} · {{ dep.lag ?? 0 }}</span>
+          @if (editable) {
+            <button type="button" :data-edit-link="i" :aria-label="text('editLink') + ' ' + dep.title"
+              @click="editLink(i)">{{ text('editLink') }}</button>
+            <button type="button" :aria-label="text('remove') + ' ' + dep.title" @click="unlink(i)">{{ text('remove') }}</button>
+          }
+        </div>
+      }
+      @if (editable) {
+        <div class="pdx-gantt-tools pdx-gantt-fields" role="group"
+          :aria-label="revising ? text('editLink') + ' ' + revising.title : text('add')" @keydown="linkKey($event)">
+          @if (revising) {
+            <strong>{{ revising.title }}</strong>
+          } @else {
+            <label>{{ text('search') }}
+              <input type="search" ::value="query" />
+            </label>
+            <label>{{ text('tasks') }}
+              <select :ref="fromBox">
+                @for (choices as choice; track choice.id) {
+                  <option :value="choice.id">{{ choice.task.title }}</option>
+                }
+              </select>
+            </label>
+          }
+          <label>{{ text('type') }}
+            <select :ref="typeBox">
+              @for (linkTypes as kind; track kind) {
+                <option :value="kind">{{ text(kind) }}</option>
+              }
+            </select>
+          </label>
+          <label>{{ text('lag') }}
+            <input type="number" :ref="lagBox" value="0" />
+          </label>
+          @if (revising) {
+            <button type="button" class="pdx-gantt-primary" @click="linkTasks()">{{ text('apply') }}</button>
+            <button type="button" @click="exitEdit()">{{ text('cancel') }}</button>
+          } @else {
+            <button type="button" :disabled="!choices.length" @click="linkTasks()">{{ text('add') }}</button>
+          }
+        </div>
+      }
+    </div>
+  } @else if (editable) {
+    <p class="pdx-gantt-hint">{{ text('instructions') }}</p>
+  }
+</template>
+
+<script>
+/**
+ * A working-day timeline with a pinned task hierarchy, dependencies and editable task bars.
+ * @csspart toolbar - History and zoom controls.
+ * @csspart viewport - The shared scroll area for the hierarchy and bars.
+ * @csspart bar - A task or milestone.
+ * @csspart links - Dependency lines.
+ * @csspart preview - Proposed working dates and movement constraints during a drag.
+ * @csspart inspector - Details and controls for the selected task.
+ */
+import { batch, createTaskPlan, onDestroy, signal, type DataSource, type TaskLink } from '@pdxui/core';
+import { horizontalDragScroll } from '../shared/edge-scroll';
+import { fixedWindow } from '../shared/fixed-window';
+import { resolveLocale } from '../shared/locale';
+import { recordId } from '../shared/record-id';
+import { uiString } from '../shared/i18n';
+import { trackRow, type RowDrop } from './gantt-order';
+import { trackLink, type Endpoint } from './gantt-link';
+import { anchor, createGanttOutline, ganttWindow, linkTypes, rowHeight, taskSpan, type GanttTask, type GanttRow, type GanttGesture } from './gantt-model';
+import './gantt-strings';
+import '../context-menu/pdx-context-menu.pdx';
+import '@pdxui/design/components/gantt.css';
+
+@host host;
+@part toolbar, viewport, bar, links, inspector, preview;
+@expose selectTask, undo, redo;
+/** Initial task records. Replace the array to open a different project. */
+@prop tasks: GanttTask[] = [];
+/** Shared project. Include the ancestors and prerequisites of all loaded tasks. */
+@prop source: DataSource<GanttTask> | null = null;
+/** Open dates in strictly increasing YYYY-MM-DD order. */
+@prop workdays: string[] = [];
+@prop label: string = '';
+@prop editable: boolean = false;
+/** Move branches among siblings and allow explicit parent changes. Requires editable and a complete project. */
+@prop reorderable: boolean = false;
+/** Offer insertion by command and by drawing on a free stretch of the timeline. Requires editable. */
+@prop creatable: boolean = false;
+/** Resolve a durable ID before insertion. */
+@prop createId: () => string = recordId;
+/** Enable row commands on right-click, Shift+F10 or long press. */
+@prop contextMenu: boolean = false;
+@prop maxHeight: number = 420;
+/** Width in pixels per working day, from 36 to 144. */
+@model dayWidth: number = 72;
+/** Show original date ranges underneath task bars when supplied. */
+@model showBaseline: boolean = true;
+@model collapsed: string[] = [];
+@event 'pdx-task-select': { id: string };
+@event 'pdx-task-change': { id: string; task: GanttTask };
+@event 'pdx-task-create': { id: string; task: GanttTask };
+@event 'pdx-task-error': { id: string; error: unknown };
+
+let port = $signal<HTMLElement | null>(null);
+let fromBox = $signal<HTMLSelectElement | null>(null);
+let typeBox = $signal<HTMLSelectElement | null>(null);
+let lagBox = $signal<HTMLInputElement | null>(null);
+let top = $signal(0);
+let left = $signal(0);
+let width = $signal(960);
+let picked = $signal<string | null>(null);
+let query = $signal('');
+let rejected = $signal('');
+let gesture = $signal<GanttGesture | null>(null);
+let dragged = false;
+let edge: ReturnType<typeof horizontalDragScroll> | undefined;
+let captured: HTMLElement | undefined;
+let cursor = 0;
+let attempted = $signal(0);
+onDestroy(stopTracking);
+let draft = $signal<{ parent?: GanttRow; length: number } | null>(null);
+let titleBox = $signal<HTMLInputElement | null>(null);
+let durationBox = $signal<HTMLInputElement | null>(null);
+let newTitle = $signal('');
+let newResource = $signal('');
+let newStart = $signal('');
+function text(key: string) { return uiString('gantt', key); }
+const project = $derived(source ? createTaskPlan({ source, workdays }) : createTaskPlan({ tasks, workdays }));
+$watch(project, () => {
+  draft = null;
+  picked = null;
+  query = '';
+  cancelDrag();
+  dragged = false;
+  rejected = '';
+});
+const pending = $derived(!!source?.isLoading());
+const failure = $derived(source?.error());
+const ganttRows = createGanttOutline();
+function readPlan() {
+  try {
+    const plan = project.rows();
+    return { plan, outline: ganttRows(plan, workdays, collapsed), problem: false };
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    return { plan: [], outline: ganttRows([], [], []), problem: true };
+  }
+}
+const snapshot = $derived(readPlan());
+const problem = $derived(snapshot.problem);
+const canCreate = $derived(editable && creatable && !pending && !problem && workdays.length > 0);
+const outline = $derived(snapshot.outline);
+const unit = $derived(Math.min(144, Math.max(36, dayWidth)));
+const height = $derived(Math.max(144, maxHeight));
+const frame = $derived(ganttWindow(outline, top, height, unit));
+// Recycling a row removes its capture target. The release may then land on a
+// different track, which must never commit the old row's preview.
+$watch(frame, () => {
+  if (gesture && !frame.rows.some(row => row.id === gesture?.id)) cancelDrag();
+});
+const active = $derived(picked == null ? null : outline.get(picked));
+const canOrder = $derived(editable && reorderable && !pending && !problem &&
+  (!source || !!source.localRows?.() || (!source.hasMore() && source.page() === 1 && !source.filter().length && !source.search())));
+let stopRow: (() => void) | undefined;
+let marker = $signal<RowDrop | null>(null);
+let parentChosen = $signal(false);
+let parentQuery = $signal('');
+let parentBox = $signal<HTMLSelectElement | null>(null);
+const parents = $derived(parentChoices());
+function parentChoices() {
+  const result = [];
+  if (canOrder && active) {
+    const term = parentQuery.trim().toLowerCase();
+    for (let i = 0; i < outline.length && result.length < 50; i++) {
+      if (i === active.index) { i = outline.past(i) - 1; continue; }
+      const { task } = outline.sourceAt(i);
+      if (task.id !== active.task.parent && task.title.toLowerCase().includes(term)) result.push(task);
+    }
+  }
+  return result;
+}
+function stopOrdering() {
+  stopRow?.();
+  stopRow = undefined;
+  marker = null;
+}
+onDestroy(stopOrdering);
+$watch(outline, stopOrdering);
+$watch(canOrder, stopOrdering);
+$watch(parents, () => {
+  parentChosen = false;
+  if (parentBox) parentBox.selectedIndex = 0;
+});
+
+function arrange(row: GanttRow, target: string | null, place: 'before' | 'after' | 'inside', focus = false) {
+  if (!canOrder || !outline.get(row.id)) return;
+  const changes = outline.arrange(row.id, target, place);
+  if (!changes.length) return;
+  function apply() {
+    for (const task of changes) project.edit(task.id, task);
+  }
+  if (!applyEdit(row.id, () => batch(() => project.history ? project.history.transact(apply) : apply()))) return;
+  if (place === 'inside' && target != null && collapsed.includes(target)) fold(target);
+  for (const task of changes) pdxTaskChange({ id: task.id, task });
+  queueMicrotask(() => {
+    const index = outline.get(row.id)?.index;
+    if (!port || index == null) return;
+    const start = index * rowHeight;
+    const end = start + rowHeight + 40;
+    if (start < port.scrollTop) port.scrollTop = start;
+    else if (end > port.scrollTop + port.clientHeight) port.scrollTop = end - port.clientHeight;
+    top = port.scrollTop;
+    if (focus) queueMicrotask(() => {
+      const grip = port?.querySelector<HTMLButtonElement>('[aria-rowindex="' + (index + 2) + '"] [data-grip]');
+      grip?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      grip?.focus({ preventScroll: true });
+    });
+  });
+}
+function changeParent(row: GanttRow) {
+  const index = parentBox?.selectedIndex ?? 0;
+  if (index > 0) arrange(row, index === 1 ? null : parents[index - 2].id, 'inside');
+}
+function stepRow(row: GanttRow, delta: number, focus = false) {
+  const siblings = outline.siblings(row.id);
+  const i = siblings.findIndex(r => r.id === row.id);
+  const target = siblings[Math.max(0, Math.min(siblings.length - 1, i + delta))];
+  if (target) arrange(row, target.id, delta < 0 ? 'before' : 'after', focus);
+}
+function rowKey(e: KeyboardEvent, row: GanttRow) {
+  if (e.altKey || e.ctrlKey || e.metaKey || stopRow) return;
+  const step = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 :
+    e.key === 'Home' ? -outline.length : e.key === 'End' ? outline.length : 0;
+  if (step) {
+    e.preventDefault();
+    stepRow(row, step, true);
+  }
+}
+function liftRow(e: PointerEvent, row: GanttRow) {
+  if (!canOrder || !port || gesture || stopRow || e.button !== 0 || !e.isPrimary) return;
+  e.preventDefault();
+  cancelLink();
+  (e.currentTarget as HTMLElement).focus({ preventScroll: true });
+  stopRow = trackRow(port, e, outline, row, next => {
+    if (marker?.line !== next?.line) marker = next;
+  }, (drop, tap) => {
+    stopRow = undefined;
+    marker = null;
+    if (drop) arrange(row, drop.target, drop.place, true);
+    else if (tap) selectTask(row.id);
+  });
+}
+const choices = $derived(matches());
+function matches() {
+  const list = [];
+  if (active) {
+    const term = query.trim().toLowerCase();
+    const excluded = new Set(active.predecessors.map(p => p.from));
+    for (const row of snapshot.plan) {
+      if (row.id !== active.id && !excluded.has(row.id) && row.task.title.toLowerCase().includes(term)) list.push(row);
+      if (list.length === 50) break;
+    }
+  }
+  return list;
+}
+const geometry = $derived('--_day:' + unit + 'px;--_span:' + workdays.length * unit + 'px;--_row:' + rowHeight + 'px;max-block-size:' + height + 'px');
+const dateFormat = $derived(new Intl.DateTimeFormat(resolveLocale(host), {
+  day: '2-digit', month: unit < 56 ? undefined : '2-digit', timeZone: 'UTC',
+}));
+const dates = $derived(headers());
+function headers() {
+  const [start, end] = fixedWindow(workdays.length, unit, left, width);
+  return workdays.slice(start, end).map((iso, i) => ({ index: start + i, iso, label: dateFormat.format(new Date(iso)) }));
+}
+$effect(() => {
+  const el = port;
+  if (!el || typeof ResizeObserver === 'undefined') return;
+  const observer = new ResizeObserver(() => { width = el.clientWidth; });
+  observer.observe(el);
+  return () => observer.disconnect();
+});
+function scroll(e: Event) {
+  const el = e.currentTarget as HTMLElement;
+  top = el.scrollTop;
+  left = Math.abs(el.scrollLeft);
+  if (gesture) updateDrag(gesture, left);
+}
+function position(offset: number, span: number) {
+  return 'inset-inline-start:' + (offset * unit + 2) + 'px;inline-size:' + (span - 4) + 'px';
+}
+function barStyle(row: GanttRow) {
+  const delta = gesture?.id === row.id && gesture.from == null && !gesture.adjust ? gesture.delta() : 0;
+  const span = row.task.milestone ? taskSpan(row.task, unit) : adjustValue(row, 'duration') * unit;
+  return position(row.offset + delta, span) + ';--_done:' + adjustValue(row, 'progress') + '%';
+}
+function barName(row: GanttRow) {
+  const task = row.task;
+  const caption = task.progress == null ? task.title : task.title + ' ' + task.progress + '%';
+  return [caption, task.milestone ? text('milestone') : '', localRange(row.start, row.finish),
+    task.resource, row.critical ? text('critical') : ''].filter(Boolean).join(' · ');
+}
+function fold(id: string) {
+  collapsed = collapsed.includes(id) ? collapsed.filter(k => k !== id) : [...collapsed, id];
+}
+/** Inspect a visible task by its stable ID. */
+function selectTask(id: string) {
+  cancelLink();
+  draft = null;
+  picked = id;
+  parentQuery = '';
+  rejected = '';
+  query = '';
+  pdxTaskSelect({ id });
+}
+function activate(id: string) { if (!dragged) selectTask(id); dragged = false; }
+function closePanel() {
+  cancelLink();
+  const index = active?.index;
+  picked = null;
+  rejected = '';
+  const cell = host.querySelector('[aria-rowindex="' + ((index ?? -2) + 2) + '"] [data-part="bar"]') as HTMLElement | null;
+  (cell ?? port)?.focus();
+}
+function zoom(step: number) { dayWidth = Math.max(36, Math.min(144, unit + step * 18)); }
+/** Undo the last project edit, including all successor shifts. */
+function undo() { if (editable) { project.history?.undo(); rejected = ''; } }
+/** Reapply the last undone project edit. */
+function redo() { if (editable) { project.history?.redo(); rejected = ''; } }
+function retry() { if (source?.hasChanges()) source.sync(); else source?.refresh(); }
+function begin(parent?: GanttRow, offset = parent?.offset ?? 0, length = 1) {
+  if (!canCreate) return;
+  cancelLink();
+  newTitle = '';
+  newResource = parent?.task.resource ?? '';
+  newStart = workdays[offset];
+  rejected = '';
+  draft = { parent, length };
+  queueMicrotask(() => titleBox?.focus());
+}
+function abandon() {
+  draft = null;
+  rejected = '';
+  // The draft is about to disappear. Scrolling to the old position of the
+  // timeline would move it again after the next pointer interaction.
+  port?.focus({ preventScroll: true });
+}
+function draftKey(e: KeyboardEvent) {
+  if (e.isComposing || (e.key !== 'Escape' && e.key !== 'Enter')) return;
+  if (e.key === 'Enter' && e.target instanceof HTMLButtonElement) return;
+  e.preventDefault();
+  if (e.key === 'Escape') abandon();
+  else insert();
+}
+function insert() {
+  if (!draft || !canCreate || !durationBox || !newTitle.trim()) return;
+  const duration = durationBox.valueAsNumber;
+  const parent = draft.parent?.id;
+  const task: GanttTask = {
+    id: createId(), title: newTitle.trim(), duration, earliest: newStart,
+    milestone: duration === 0, resource: newResource.trim(), parent,
+  };
+  if (!applyEdit(task.id, () => {
+    if (!workdays.includes(newStart) || (parent != null && !snapshot.plan.some(r => r.id === parent))) {
+      throw new RangeError(text('invalid'));
+    }
+    const rank = outline.lastRank(parent);
+    if (rank != null && rank >= snapshot.plan.length) task.order = rank + 1;
+    project.add(task);
+  })) return;
+  if (parent != null && collapsed.includes(parent)) fold(parent);
+  selectTask(task.id);
+  pdxTaskCreate({ id: task.id, task });
+  queueMicrotask(() => {
+    const index = active?.index;
+    if (port && index != null) {
+      port.scrollTop = Math.max(0, index * rowHeight - height / 2);
+      port.focus({ preventScroll: true });
+    }
+  });
+}
+function commands(target: Element) {
+  const id = target.closest('[data-task]')?.getAttribute('data-task');
+  const row = id == null ? undefined : outline.get(id);
+  // A menu can outlive the project or the permissions it was opened with.
+  const owner = project;
+  const items: { key: string; label: string; owner: typeof owner; run: () => void }[] = [];
+  function add(key: string, run: () => void, label = key) {
+    items.push({ key, label: text(label), owner, run });
+  }
+  if (row) {
+    add('inspect', () => selectTask(row.id));
+    if (canCreate) add('child', () => begin(row), 'subtask');
+    if (editable) {
+      add('earlier', () => shift(row, -1));
+      add('later', () => shift(row, 1));
+      if (!row.task.milestone) add('complete', () => commit(row.id, () => project.edit(row.id, { progress: 100 })));
+    }
+  }
+  if (canCreate) add('new', () => begin(), 'newTask');
+  return items;
+}
+function runCommand(item: { key: string; owner: unknown; run: () => void }) {
+  if (!contextMenu || item.owner !== project) return;
+  if (item.key !== 'inspect' && !editable) return;
+  item.run();
+}
+function drawStart(e: PointerEvent, row: GanttRow) {
+  if (!canCreate || e.target !== e.currentTarget || e.pointerType === 'touch') return;
+  const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
+  const dir = direction();
+  const from = Math.floor((dir === 1 ? e.clientX - box.left : box.right - e.clientX) / unit);
+  if (from >= 0 && from < workdays.length) grab(e, row, from, dir);
+}
+function applyEdit(id: string, action: () => void) {
+  if (!editable) return false;
+  try {
+    action();
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    rejected = text('rejected');
+    pdxTaskError({ id, error });
+    return false;
+  }
+  rejected = '';
+  return true;
+}
+function commit(id: string, action: () => void) {
+  if (!applyEdit(id, action)) return;
+  const row = project.rows().find(r => r.id === id);
+  if (row) pdxTaskChange({ id, task: row.task });
+}
+function reason(row: GanttRow, start: number) {
+  const end = start + Math.max(1, row.task.duration);
+  if (start < 0 || end > workdays.length) return text('outside');
+  if (start < row.minStartOffset) return text('predecessor');
+  if (start > row.maxStartOffset) {
+    return text(row.task.latestFinish && workdays[end - 1] > row.task.latestFinish ? 'deadline' : 'successor');
+  }
+  return '';
+}
+const fullDate = $derived(new Intl.DateTimeFormat(resolveLocale(host), { dateStyle: 'medium', timeZone: 'UTC' }));
+function localRange(start: string, end: string) {
+  const format = fullDate.format;
+  const first = format(new Date(start));
+  return start === end ? first : first + ' – ' + format(new Date(end));
+}
+function datesBetween(first: number, last: number) {
+  if (!workdays[first] || !workdays[last]) return '';
+  return localRange(workdays[first], workdays[last]);
+}
+const moving = $derived(gesture ? outline.get(gesture.id) : null);
+const proposal = $derived(dragPreview());
+function dragPreview() {
+  if (!gesture || !moving) return null;
+  const { from, delta, adjust } = gesture;
+  if (adjust) {
+    const duration = adjustValue(moving, 'duration');
+    return { title: moving.task.title + ' · ' + adjustText(moving, adjust), reason: adjustmentError(moving),
+      dates: datesBetween(moving.offset, moving.offset + duration - 1), range: '' };
+  }
+  const days = delta();
+  if (from != null) {
+    return { title: text('newTask'), reason: '', range: '',
+      dates: datesBetween(from + Math.min(days, 0), from + Math.max(days, 0)) };
+  }
+  const start = moving.offset + attempted;
+  return { title: moving.task.title, reason: reason(moving, start),
+    dates: datesBetween(start, start + Math.max(1, moving.task.duration) - 1),
+    range: datesBetween(moving.minStartOffset, moving.maxStartOffset) };
+}
+function shift(row: GanttRow, delta: number) {
+  const start = row.offset + delta;
+  const blocked = reason(row, start);
+  if (blocked) {
+    rejected = blocked;
+    pdxTaskError({ id: row.id, error: new RangeError(blocked) });
+    return;
+  }
+  commit(row.id, () => project.move(row.id, workdays[start]));
+}
+function direction() { return getComputedStyle(host).direction === 'rtl' ? -1 : 1; }
+function escapeDrag(e: KeyboardEvent) {
+  if (e.key === 'Escape') { e.preventDefault(); cancelDrag(); }
+}
+function key(e: KeyboardEvent, row: GanttRow) {
+  if (gesture) return;
+  if (editable && e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    e.preventDefault();
+    shift(row, (e.key === 'ArrowRight' ? 1 : -1) * direction());
+  }
+}
+function editField(e: Event, field: 'duration' | 'progress' | 'title' | 'resource') {
+  if (!active) return;
+  const row = active;
+  const input = e.target as HTMLInputElement;
+  const numeric = field === 'duration' || field === 'progress';
+  const value = numeric ? input.valueAsNumber : input.value.trim();
+  const original = row.task[field] ?? (numeric ? 0 : '');
+  if (value !== original) {
+    commit(row.id, () => {
+      if (!input.validity.valid || (field === 'title' && !value) || (numeric && !Number.isFinite(value))) {
+        throw new RangeError(field);
+      }
+      project.edit(row.id, { [field]: value });
+    });
+  }
+  input.value = String(rejected ? original : value);
+}
+const ends = ['S', 'F'] as const;
+let linking = $signal<Endpoint | null>(null);
+let wire = $signal('');
+let releaseLink: (() => void) | undefined;
+let origin: HTMLButtonElement | undefined;
+let linkEvents: AbortController | undefined;
+onDestroy(stopLink);
+$watch(outline, () => { cancelLink(); cancelDrag(); });
+$watch(editable, () => { cancelLink(); cancelDrag(); resetLink(); });
+function handleStyle(row: GanttRow, end: Endpoint['end']) {
+  const x = anchor(row, end === 'F', unit);
+  if (row.id === picked && !row.task.milestone) {
+    const pos = end === 'F' ? 'clamp(52px,' + (x + 2) + 'px,100% - 26px)'
+      : 'clamp(0px,' + Math.min(x - 13, (row.offset + row.task.duration) * unit - 52) + 'px,100% - 78px)';
+    return 'inset-block-start:1px;inset-inline-start:' + pos;
+  }
+  return 'inset-inline-start:clamp(0px,' + (x - 13) + 'px,100% - 26px)' +
+    (taskSpan(row.task, unit) < 54 ? ';inset-block-start:' + (end === 'S' ? 1 : 29) + 'px' : '');
+}
+function endLabel(row: GanttRow, end: Endpoint['end']) {
+  return row.task.title + ' · ' + text(end === 'S' ? 'start' : 'finish');
+}
+function stopLink() {
+  releaseLink?.();
+  releaseLink = undefined;
+  linkEvents?.abort();
+  linkEvents = undefined;
+}
+function cancelLink(restore = false) {
+  stopLink();
+  if (restore) (origin?.isConnected ? origin : port)?.focus({ preventScroll: true });
+  origin = undefined;
+  linking = null;
+  wire = '';
+}
+function armLink(button: HTMLButtonElement, row: GanttRow, end: Endpoint['end']) {
+  rejected = '';
+  origin = button;
+  const controller = linkEvents = new AbortController();
+  const options = { signal: controller.signal, capture: true };
+  const doc = host.ownerDocument;
+  const outside = (e: Event) => { if (port && !e.composedPath().includes(port)) cancelLink(); };
+  doc.addEventListener('pointerdown', outside, options);
+  doc.addEventListener('focusin', outside, options);
+  doc.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); cancelLink(true); }
+  }, options);
+  linking = { id: row.id, end };
+  return linking;
+}
+function finishLink(tip?: Endpoint) {
+  const start = linking;
+  const target = tip && outline.get(tip.id);
+  cancelLink(true);
+  if (!start || !target || !tip || start.id === tip.id || !editable) return;
+  const type = `${start.end}${tip.end}` as const;
+  addLink(target, { from: start.id, type, lag: 0 });
+  if (!rejected) {
+    selectTask(target.id);
+    const cell = host.querySelector('[aria-rowindex="' + (target.index + 2) + '"] [data-part="bar"]');
+    (cell as HTMLElement | null)?.focus({ preventScroll: true });
+  }
+}
+function pressEnd(e: PointerEvent, row: GanttRow, end: Endpoint['end']) {
+  if (!editable || !port || !e.isPrimary || e.button !== 0 || gesture) return;
+  e.preventDefault();
+  const button = e.currentTarget as HTMLButtonElement;
+  button.focus({ preventScroll: true });
+  const armed = !!linking;
+  const start = linking ?? armLink(button, row, end);
+  releaseLink = trackLink(port, e, armed, start, outline.get, () => frame.top, unit, direction(),
+    path => { wire = path; }, finishLink);
+}
+function chooseEnd(e: MouseEvent, row: GanttRow, end: Endpoint['end']) {
+  if (e.detail || !editable || gesture) return;
+  if (linking) finishLink({ id: row.id, end });
+  else armLink(e.currentTarget as HTMLButtonElement, row, end);
+}
+function addLink(row: GanttRow, link: TaskLink) {
+  if (row.predecessors.some(p => p.from === link.from)) {
+    rejected = text('duplicate');
+    pdxTaskError({ id: row.id, error: new RangeError(rejected) });
+    return;
+  }
+  commit(row.id, () => project.edit(row.id, { links: [...(row.task.links ?? []), link] }));
+}
+function setLinks(links: TaskLink[]) {
+  const id = active?.id;
+  if (id != null) commit(id, () => project.edit(id, { after: [], links }));
+}
+function currentLinks() {
+  return active?.predecessors.map(({ from, type, lag }) => ({ from, type, lag })) ?? [];
+}
+function unlink(index: number) { setLinks(currentLinks().filter((_, i) => i !== index)); }
+let revision = $signal(-1);
+const revising = $derived(active?.predecessors[revision]);
+$watch(active, () => resetLink());
+function resetLink() {
+  if (revision < 0) return;
+  revision = -1;
+  if (typeBox) typeBox.value = 'FS';
+  if (lagBox) lagBox.value = '0';
+}
+function editLink(index: number) {
+  cancelLink();
+  const dep = active?.predecessors[index];
+  if (!dep || !typeBox || !lagBox) return;
+  revision = index;
+  typeBox.value = dep.type ?? 'FS';
+  lagBox.valueAsNumber = dep.lag ?? 0;
+  queueMicrotask(() => typeBox?.focus());
+}
+function exitEdit(index = revision) {
+  rejected = '';
+  resetLink();
+  const edit = host.querySelector('[data-edit-link="' + index + '"]') as HTMLElement | null;
+  edit?.focus();
+}
+function linkKey(e: KeyboardEvent) {
+  if (!revising || e.isComposing) return;
+  if (e.key === 'Escape') { e.preventDefault(); exitEdit(); }
+  else if (e.key === 'Enter' && e.target === lagBox) { e.preventDefault(); linkTasks(); }
+}
+function linkTasks() {
+  if (!active || !typeBox || !lagBox) return;
+  const type = typeBox.value as TaskLink['type'];
+  const lag = lagBox.valueAsNumber;
+  if (revising) {
+    const index = revision;
+    if (type !== (revising.type ?? 'FS') || lag !== (revising.lag ?? 0)) {
+      const links = currentLinks();
+      links[index] = { from: revising.from, type, lag };
+      setLinks(links);
+      if (rejected) return;
+    }
+    exitEdit(index);
+  } else if (fromBox && choices.length) addLink(active, { from: fromBox.value, type, lag });
+}
+type Adjustment = 'duration' | 'progress';
+const adjustments = ['duration', 'progress'] as const;
+const limits = $derived(active && editable && !active.task.milestone
+  ? outline.durationLimits(active) : { min: 1, max: 1, pin: false });
+function adjustValue(row: GanttRow, field: Adjustment) {
+  const change = gesture?.id === row.id && gesture.adjust === field ? gesture.delta() : 0;
+  return (row.task[field] ?? 0) + change;
+}
+function adjustText(row: GanttRow, field: Adjustment) {
+  return adjustValue(row, field) + (field === 'progress' ? '%' : ' ' + text('duration'));
+}
+function adjustLabel(row: GanttRow, field: Adjustment) {
+  return row.task.title + ' · ' + text(field);
+}
+function adjustStyle(row: GanttRow, field: Adjustment) {
+  const span = adjustValue(row, 'duration') * unit;
+  const start = row.offset * unit;
+  if (field === 'duration') return 'inset-inline-start:clamp(26px,' + (start + span - 26) + 'px,100% - 52px)';
+  const x = start + 2 + (span - 4) * adjustValue(row, 'progress') / 100;
+  return 'inset-inline-start:clamp(0px,' + (x - 13) + 'px,100% - 26px)';
+}
+function changeBar(row: GanttRow, field: Adjustment, value: number) {
+  if (row.task.milestone || !editable || row.id !== picked || value === (row.task[field] ?? 0)) return;
+  const pin = field === 'duration' && limits.pin && value > row.task.duration;
+  commit(row.id, () => project.edit(row.id, pin ? { duration: value, earliest: row.start } : { [field]: value }));
+}
+function adjustKey(e: KeyboardEvent, row: GanttRow, field: Adjustment) {
+  if (gesture || e.altKey || e.ctrlKey || e.metaKey) return;
+  const min = field === 'duration' ? limits.min : 0;
+  const max = field === 'duration' ? limits.max : 100;
+  const value = adjustValue(row, field);
+  let next;
+  switch (e.key) {
+    case 'Home': next = min; break;
+    case 'End': next = max; break;
+    case 'ArrowRight': next = value + direction(); break;
+    case 'ArrowLeft': next = value - direction(); break;
+    case 'ArrowUp': next = value + 1; break;
+    case 'ArrowDown': next = value - 1; break;
+    case 'PageUp': next = value + 10; break;
+    case 'PageDown': next = value - 10; break;
+    default: return;
+  }
+  e.preventDefault();
+  changeBar(row, field, Math.min(max, Math.max(min, next)));
+}
+function adjustmentError(row: GanttRow) {
+  if (gesture?.adjust !== 'duration') return '';
+  const count = row.task.duration + attempted;
+  if (count < 1) return text('short');
+  if (count < limits.min) return text('predecessor');
+  const end = row.offset + count;
+  if (end > workdays.length) return text('outside');
+  if (row.task.latestFinish && workdays[end - 1] > row.task.latestFinish) return text('deadline');
+  return count > limits.max ? text('successor') : '';
+}
+function grab(e: PointerEvent, row: GanttRow, from?: number, dir = direction(), adjust?: Adjustment) {
+  if (gesture || stopRow || !editable || e.button !== 0 || !e.isPrimary || !port) return;
+  cancelLink();
+  if (adjust) (e.currentTarget as HTMLElement).focus({ preventScroll: true });
+  dragged = false;
+  cursor = e.clientX;
+  attempted = 0;
+  if (port.scrollWidth > port.clientWidth) {
+    const box = port.getBoundingClientRect();
+    const rail = port.querySelector('.pdx-gantt-name')!.getBoundingClientRect();
+    // Leave the middle of the last visible day available for a stationary drop.
+    const bounds = dir === 1 ? { left: rail.right, right: box.right } : { left: box.left, right: rail.left };
+    edge = horizontalDragScroll(port, bounds, Math.min(24, unit / 2));
+  }
+  captured = e.currentTarget as HTMLElement;
+  captured.setPointerCapture(e.pointerId);
+  // Empty tracks and touch targets may never receive keyboard focus.
+  host.ownerDocument.addEventListener('keydown', escapeDrag);
+  gesture = { id: row.id, start: cursor + port.scrollLeft, pointer: e.pointerId, direction: dir, delta: signal(0), from, adjust };
+}
+function drag(e: PointerEvent) {
+  if (!gesture || gesture.pointer !== e.pointerId) return;
+  cursor = e.clientX;
+  edge?.track(e);
+  updateDrag(gesture, left);
+}
+function updateDrag(activeDrag: GanttGesture, scrollOffset: number) {
+  const { start, direction, from, delta } = activeDrag;
+  const pixels = (cursor - start) * direction + scrollOffset;
+  const days = Math.round(pixels / unit);
+  if (activeDrag.adjust && moving) {
+    if (activeDrag.adjust === 'progress') {
+      const current = moving.task.progress ?? 0;
+      const percent = current + Math.round(pixels * 100 / (moving.task.duration * unit - 4));
+      delta.set(Math.max(0, Math.min(100, percent)) - current);
+    } else {
+      attempted = days;
+      const count = moving.task.duration;
+      delta.set(Math.max(limits.min, Math.min(limits.max, count + days)) - count);
+    }
+    return;
+  }
+  if (from != null) delta.set(Math.max(-from, Math.min(workdays.length - 1 - from, days)));
+  else {
+    if (days) dragged = true;
+    attempted = days;
+    // Keep the bar and its links inside the calendar even when the pointer leaves it.
+    if (moving) delta.set(Math.max(-moving.offset, Math.min(days, workdays.length - moving.offset - Math.max(1, moving.task.duration))));
+  }
+}
+function stopTracking() {
+  host.ownerDocument?.removeEventListener('keydown', escapeDrag);
+  if (gesture && captured?.hasPointerCapture(gesture.pointer)) captured.releasePointerCapture(gesture.pointer);
+  captured = undefined;
+  edge?.stop();
+  edge = undefined;
+}
+function cancelDrag(e?: PointerEvent) {
+  if (e && gesture?.pointer !== e.pointerId) return;
+  stopTracking();
+  gesture = null;
+}
+function drop(e: PointerEvent) {
+  const current = gesture;
+  if (!current || current.pointer !== e.pointerId) return;
+  if (!captured?.isConnected) return cancelDrag();
+  cursor = e.clientX;
+  updateDrag(current, Math.abs(port?.scrollLeft ?? 0));
+  if (current.adjust) {
+    const task = moving;
+    const value = task && adjustValue(task, current.adjust);
+    const error = task && adjustmentError(task);
+    cancelDrag();
+    if (!task || value == null) return;
+    if (error) {
+      rejected = error;
+      pdxTaskError({ id: task.id, error: new RangeError(error) });
+    } else changeBar(task, current.adjust, value);
+    return;
+  }
+  const delta = current.from == null ? attempted : current.delta();
+  cancelDrag();
+  if (current.from != null) return begin(undefined, current.from + Math.min(0, delta), Math.abs(delta) + 1);
+  const row = outline.get(current.id);
+  if (row && delta) shift(row, delta);
+}
+</script>

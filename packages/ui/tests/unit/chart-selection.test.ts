@@ -175,3 +175,68 @@ describe('the keyboard', () => {
         expect(el.selection).toEqual([]);
     });
 });
+
+it('keeps keyed selections on sort, drops absent keys and accepts a fresh external selection', async () => {
+    const el = await mountBar('multiple') as Chart & { data: typeof DATA };
+    el.setAttribute('key-field', 'quarter');
+    await tick(40);
+    clickMark('Desktop', 2);
+    el.data = [...DATA].reverse().map(row => ({ ...row }));
+    await tick(50);
+    expect(el.selection).toEqual([{ series: 'Desktop', index: 1 }]);
+    el.data = DATA.slice(0, 2);
+    await tick(50);
+    expect(el.selection).toEqual([]);
+    el.data = DATA;
+    el.selection = [{ series: 'Mobile', index: 3 }];
+    await tick(50);
+    expect(el.selection).toEqual([{ series: 'Mobile', index: 3 }]);
+});
+
+it('offers keyboard focus, a cancellable point action, legend and keyboard context', async () => {
+    const el = await mountBar('single');
+    const seen: string[] = [];
+    for (const event of ['pdx-point-focus', 'before-selection', 'before-legend', 'pdx-point-context']) {
+        el.addEventListener(event, e => { seen.push(event); e.preventDefault(); });
+    }
+    key(el, 'ArrowRight');
+    key(el, ' ');
+    expect(el.selection).toEqual([]);
+    expect(key(el, 'ContextMenu')).toBe(false);
+    const legend = el.querySelector<HTMLButtonElement>('.pdx-chart-legend button')!;
+    legend.click();
+    expect(legend.getAttribute('aria-pressed')).toBe('true');
+    expect(seen).toEqual(['pdx-point-focus', 'before-selection', 'pdx-point-context', 'before-legend']);
+});
+
+it('follows keys across in-place source notifications and forgets a removed record', async () => {
+    const rows = [...DATA];
+    let notify!: () => void;
+    const source = { rows, subscribe(fn: () => void) { notify = fn; return vi.fn(); } };
+    const el = Object.assign(await mountBar('multiple'), { keyField: 'quarter', source });
+    const frame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+    await frame();
+    clickMark('Desktop', 2);
+    rows.reverse();
+    notify();
+    await frame();
+    expect(el.selection).toEqual([{ series: 'Desktop', index: 1 }]);
+    expect(el.querySelectorAll('tbody tr')[1].textContent).toContain('selected');
+    rows.splice(1, 1);
+    notify();
+    await frame();
+    expect(el.selection).toEqual([]);
+});
+
+it('a selection change does not read and format every source record again', async () => {
+    const read = vi.fn(() => 123);
+    const data = Array.from({ length: 10_000 }, (_, i) => ({ quarter: String(i), get desktop() { return read(); } }));
+    const el = Object.assign(await mountBar('multiple'), { data });
+    const frame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+    await frame();
+    expect(read).toHaveBeenCalled();
+    read.mockClear();
+    el.selection = [{ series: 'Desktop', index: 42 }];
+    await frame();
+    expect(read).not.toHaveBeenCalled();
+});

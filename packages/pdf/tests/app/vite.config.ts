@@ -17,6 +17,7 @@ export default defineConfig(({ command }) => ({
     plugins: [pdx({ autoAlias: false, devtools: false })],
     resolve: {
         alias: {
+            '@pdxui/pdf/export': pkg(command === 'serve' ? 'src/export.ts' : 'dist/export.js'),
             '@pdxui/pdf/pdfjs': pkg(command === 'serve' ? 'src/pdfjs.ts' : 'dist/pdfjs.js'),
         },
     },

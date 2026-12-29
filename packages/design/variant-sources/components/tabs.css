@@ -45,7 +45,7 @@ pdx-tabs { display: block; }
     font-weight: var(--pdx-weight-medium);
     background: none;
     border: 1px solid transparent; border-bottom: none;
-    border-radius: var(--pdx-radius-md) var(--pdx-radius-md) 0 0;
+    border-radius: var(--pdx-tab-radius, var(--pdx-radius-md)) var(--pdx-tab-radius, var(--pdx-radius-md)) 0 0;
     margin-bottom: -1px;                  /* overlap the tablist border so the active tab merges into the panel */
     font-family: inherit;
     transition: color var(--pdx-transition), background var(--pdx-transition);
@@ -82,7 +82,7 @@ pdx-tabs { display: block; }
 /* The content panel is the container body — border + padding, open at the top where the active tab joins. */
 pdx-tabs [data-tab-panel], pdx-tabs [role="tabpanel"] {
     border: 1px solid var(--pdx-color-border); border-top: none;
-    border-radius: 0 0 var(--pdx-radius-md) var(--pdx-radius-md);
+    border-radius: 0 0 var(--pdx-tab-radius, var(--pdx-radius-md)) var(--pdx-tab-radius, var(--pdx-radius-md));
     padding: var(--pdx-space-lg);
 }
 /* A focused panel's ring inside its border: outside, it runs over the strip, the selected tab's fill
@@ -142,7 +142,14 @@ pdx-tabs :is([data-tab-panel], [role="tabpanel"]):focus-visible {
     grid-template-columns: minmax(0, 1fr) auto;
 }
 :where(pdx-tabs):state(actions) > * { grid-column: 1 / -1; }
-:where(pdx-tabs):state(actions) > .pdx-tabs { grid-column: 1 / -1; grid-row: 1; }
+:where(pdx-tabs):state(actions) > .pdx-tabs {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    /* reserve() reads the unpadded strip. A global transition duration
+       (even reduced motion's 0.01ms) would animate from the last reserve
+       and add the bar again on every measurement. */
+    transition-property: none;
+}
 :where(pdx-tabs):state(actions) > .pdx-tabs-actions { grid-column: 2; grid-row: 1; position: relative; z-index: 1; }
 .pdx-tabs-actions {
     display: flex;
@@ -181,10 +188,24 @@ pdx-tabs :is([data-tab-panel], [role="tabpanel"]):focus-visible {
    <pdx-tabs>' `bordered` state (#289), where a class was; `:where()` keeps the class's weight. */
 :where(pdx-tabs):state(bordered) {
     border: var(--pdx-border-width) solid var(--pdx-color-border);
-    border-radius: var(--pdx-radius-lg);
+    border-radius: var(--pdx-tab-radius, var(--pdx-radius-lg));
     overflow: hidden;
 }
-:where(pdx-tabs):state(bordered) [data-tab-panel] {
+/* The frame owns the corners and outer stroke. Keep the active marker
+   inside that frame, including on the first and last tabs. */
+pdx-tabs:is(:state(bordered), [variant="card"]) > [data-tab-panel] {
+    border: 0;
+    border-radius: 0;
+}
+pdx-tabs:is(:state(bordered), [variant="card"]):not([variant="pills"], [variant="segmented"]) > .pdx-tabs > .pdx-tab {
+    border: 0;
+    border-radius: 0;
+    padding-block-start: var(--pdx-space-sm);
+}
+pdx-tabs:is(:state(bordered), [variant="card"]):not([orientation="vertical"], [variant="pills"], [variant="segmented"]) > .pdx-tabs > .pdx-tab[aria-selected="true"] {
+    box-shadow: inset 0 -2px var(--pdx-color-primary);
+}
+:where(pdx-tabs):state(bordered) > [data-tab-panel] {
     padding: var(--pdx-space-lg);
 }
 :where(pdx-tabs):state(bordered) .pdx-tab-indicator {
@@ -200,7 +221,7 @@ pdx-tabs :is([data-tab-panel], [role="tabpanel"]):focus-visible {
 @variant variant(card) {
     :scope[data-pdx-root] {
         border: var(--pdx-border-width) solid var(--pdx-color-border);
-        border-radius: var(--pdx-radius-lg);
+        border-radius: var(--pdx-tab-radius, var(--pdx-radius-lg));
         overflow: hidden;
     }
     :scope[data-pdx-root] .pdx-tabs {
@@ -304,7 +325,7 @@ pdx-tabs :is([data-tab-panel], [role="tabpanel"]):focus-visible {
         border-end-end-radius: var(--pdx-tab-radius, var(--pdx-radius-md));
     }
     /* Vertical: the shared border is the top one; the outer corners the first tab's top and the last's bottom. */
-    :scope[data-pdx-root][orientation="vertical"] .pdx-tabs { border-right: none; }
+    :scope[data-pdx-root][orientation="vertical"] .pdx-tabs { border-inline-end: none; }
     :scope[data-pdx-root][orientation="vertical"] .pdx-tab:not(:nth-child(1 of .pdx-tab:not([data-tab-overflow]))) {
         margin-block-start: calc(-1 * var(--pdx-border-width));
     }
@@ -326,12 +347,12 @@ pdx-tabs :is([data-tab-panel], [role="tabpanel"]):focus-visible {
    <pdx-tabs>' `full` state. A horizontal strip only: a vertical one's tabs already take its width. The
    host stretches too, as pdx-segmented's (#1509): a host in a flex row shrank to its content. Placed
    after the variants, whose weight it has, so it widens the segmented strip. */
-:where(pdx-tabs):state(full) {
+:where(pdx-tabs):is(:state(full), :state(stretch)) {
     flex: 1 1 auto;
     min-inline-size: 0;
     align-self: stretch;
 }
-:where(pdx-tabs:not([orientation="vertical"])):state(full) > .pdx-tabs { width: auto; }
+:where(pdx-tabs:not([orientation="vertical"])):is(:state(full), :state(stretch)) > .pdx-tabs { width: auto; }
 :where(pdx-tabs:not([orientation="vertical"])):state(full) > .pdx-tabs > .pdx-tab {
     flex: 1 1 0;
     justify-content: center;
@@ -339,38 +360,54 @@ pdx-tabs :is([data-tab-panel], [role="tabpanel"]):focus-visible {
 
 /* ── Vertical Tabs ── */
 pdx-tabs[orientation="vertical"] {
+    /* Keep a start-aligned grid item wide enough for a 10rem strip and
+       its panel. A narrower container still determines the available width. */
+    min-inline-size: min(24rem, 100%);
     display: flex;
     flex-direction: row;
 }
-pdx-tabs[orientation="vertical"] .pdx-tabs {
+pdx-tabs[orientation="vertical"] > .pdx-tabs {
     flex-direction: column;
     flex-wrap: nowrap;
     border-bottom: none;
-    border-right: var(--pdx-tab-indicator-size) solid var(--pdx-color-border);
-    overflow-x: visible;
+    border-inline-end: var(--pdx-tab-indicator-size) solid var(--pdx-color-border);
     overflow-y: auto;
-    min-width: 160px;
+    min-inline-size: min(10rem, 42%);
+    max-inline-size: min(16rem, 45%);
 }
-pdx-tabs[orientation="vertical"]:state(bordered) .pdx-tabs {
-    border-right: var(--pdx-border-width) solid var(--pdx-color-border);
+pdx-tabs[orientation="vertical"]:state(bordered) > .pdx-tabs {
+    border-inline-end: var(--pdx-border-width) solid var(--pdx-color-border);
     background: var(--pdx-color-inset);
 }
-pdx-tabs[orientation="vertical"] .pdx-tab {
-    text-align: left;
+pdx-tabs[orientation="vertical"] > .pdx-tabs > .pdx-tab {
+    text-align: start;
     justify-content: flex-start;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
-/* Vertical indicator: reads --_tab-top/--_tab-height from JS, overrides horizontal vars */
-pdx-tabs[orientation="vertical"] .pdx-tab-indicator {
+pdx-tabs[orientation="vertical"]:not([variant="pills"], [variant="segmented"]) > .pdx-tabs > .pdx-tab {
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    padding-block-start: var(--pdx-space-sm);
+}
+pdx-tabs[orientation="vertical"]:not([variant="pills"], [variant="segmented"]) > .pdx-tabs > .pdx-tab[aria-selected="true"] {
+    border-inline-start: 2px solid var(--pdx-color-primary);
+    padding-inline-start: calc(var(--pdx-space-md) - 2px);
+}
+pdx-tabs[orientation="vertical"] > .pdx-tabs > .pdx-tab-indicator {
     bottom: auto;
-    right: calc(-1 * var(--pdx-tab-indicator-size));
     left: auto;
+    inset-inline-end: 0;
     top: var(--_tab-top, 0);
     width: var(--pdx-tab-indicator-size);
     height: var(--_tab-height, 0);
 }
-pdx-tabs[orientation="vertical"] [role="tabpanel"] {
+pdx-tabs[orientation="vertical"] > [role="tabpanel"] {
     flex: 1;
-    padding-left: var(--pdx-space-lg);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    padding-inline-start: var(--pdx-space-lg);
 }
 /* Vertical with the bar: the strip and the bar below it in the first column, the panel beside both. */
 pdx-tabs[orientation="vertical"]:state(actions) {
@@ -385,4 +422,41 @@ pdx-tabs[orientation="vertical"]:state(actions) > .pdx-tabs-actions {
     grid-row: 2;
     align-self: start;
     padding: var(--pdx-space-2xs) 0 0;
+}
+
+/* Keep Neutral’s frame with the component so pages without tabs pay no CSS.
+   Stop at every nested theme, including on an otherwise unthemed page. */
+pdx-tabs:where(
+    :not([pdx-theme], [pdx-theme] *),
+    [pdx-theme="neutral"],
+    [pdx-theme="neutral"] *:not([pdx-theme], [pdx-theme="neutral"] [pdx-theme]:not([pdx-theme="neutral"]) *)
+) {
+    /* Keep the active folder attached to its panel, even on a dark canvas. */
+    &:not([variant="pills"], [variant="segmented"]) {
+        & > [data-tab-panel],
+        & > .pdx-tabs > .pdx-tab[aria-selected="true"] { background: var(--pdx-color-surface); }
+        & > .pdx-tabs > .pdx-tab[aria-selected="true"]:hover {
+            background: color-mix(in oklab, var(--pdx-color-primary) 5%, var(--pdx-color-surface));
+        }
+    }
+
+    /* A framed line strip has no folder outline. Separate its labels
+       on the inline axis, leaving the last edge of a full strip to the frame. */
+    &:state(bordered):not([orientation="vertical"], [variant="card"], [variant="pills"], [variant="segmented"]) {
+        & > .pdx-tabs { gap: 0; }
+        & > .pdx-tabs > .pdx-tab {
+            margin-bottom: 0;
+            border-inline-end: var(--pdx-border-width) solid var(--pdx-color-border);
+        }
+        &:state(full) > .pdx-tabs > .pdx-tab:nth-last-child(1 of .pdx-tab:not([data-tab-overflow])) {
+            border-inline-end: none;
+        }
+        & > .pdx-tabs > .pdx-tab[aria-selected="true"] {
+            background: var(--pdx-color-inset);
+            box-shadow: inset 0 -2px var(--pdx-color-primary-ink);
+        }
+        & > .pdx-tabs > .pdx-tab[aria-selected="true"]:hover {
+            background: color-mix(in oklab, var(--pdx-color-primary) 8%, var(--pdx-color-inset));
+        }
+    }
 }

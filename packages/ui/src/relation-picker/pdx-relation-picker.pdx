@@ -116,16 +116,6 @@ function build(src: unknown, cols: unknown, createText: string, addText: string,
 
   // Labels through pdx-button's `label` prop. `textContent` on a connected pdx-button
   // replaces its rendered <button> with bare text: no role, no tab stop.
-  let createBtn: HTMLElement | null = null;
-  if (createText) {
-    createBtn = document.createElement('pdx-button');
-    createBtn.setAttribute('variant', 'ghost'); createBtn.setAttribute('size', 'sm');
-    createBtn.setAttribute('label', createText);
-    createBtn.dataset.part = 'create';
-    createBtn.addEventListener('click', () => pdxCreate());
-    footEl.appendChild(createBtn);
-  }
-
   const addBtn = document.createElement('pdx-button');
   addBtn.setAttribute('variant', 'primary'); addBtn.setAttribute('size', 'sm');
   addBtn.setAttribute('label', addText);
@@ -141,16 +131,36 @@ function build(src: unknown, cols: unknown, createText: string, addText: string,
     addBtn.toggleAttribute('disabled', selected.length === 0);
   }
   updateCount();
-  return { src, gridEl, footEl, createBtn, addBtn };
+  const view = { src, gridEl, footEl, addBtn, createBtn: null as HTMLElement | null };
+  syncCreate(view, createText);
+  return view;
+}
+
+function syncCreate(view: ReturnType<typeof build>, label: string) {
+  if (!label) {
+    view.createBtn?.remove();
+    view.createBtn = null;
+    return;
+  }
+  if (!view.createBtn) {
+    const button = document.createElement('pdx-button');
+    button.setAttribute('variant', 'ghost');
+    button.setAttribute('size', 'sm');
+    button.dataset.part = 'create';
+    button.addEventListener('click', () => pdxCreate());
+    view.addBtn.before(button);
+    view.createBtn = button;
+  }
+  view.createBtn.setAttribute('label', label);
 }
 
 function syncAll(view: ReturnType<typeof build>, cols: unknown, createText: string, addText: string,
   idName: string, narrow: boolean): void {
-  const { gridEl, createBtn, addBtn } = view;
+  const { gridEl, addBtn } = view;
   gridEl.columns = cols;
   gridEl.setAttribute('id-field', idName);
   gridEl.toggleAttribute('filterable', narrow);
-  createBtn?.setAttribute('label', createText);
+  syncCreate(view, createText);
   addBtn.setAttribute('label', addText);
 }
 </script>

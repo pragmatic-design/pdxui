@@ -15,10 +15,16 @@ import { cleanup, tick } from './helpers';
 import '../../src/icon/pdx-icon.pdx';
 import check from '../../src/icon/pragmatic/check';
 import { PRAGMATIC_LOADERS } from '../../src/icon/pragmatic-loaders';
+import { pragmaticIcon } from '../../src/icon/pragmatic-resolver';
 import { defineIcons, definedIcon } from '../../src/icon/icon-map';
 
 // What the compiler emits for `<pdx-icon name="check">`: the icon's module, handed to defineIcons.
 defineIcons({ check });
+
+it('the columns icon includes the divider between the two panes', async () => {
+    const { default: svg } = await PRAGMATIC_LOADERS.columns();
+    expect(svg).toContain('M12 3v18');
+});
 
 async function icons(...names: string[]): Promise<HTMLElement[]> {
     const els = names.map(name => {
@@ -75,6 +81,25 @@ describe('pdx-icon and the icons of the set', () => {
         await tick();
         for (const el of els) expect(drawn(el), 'an icon loaded on demand was not drawn').not.toBe('');
         expect(definedIcon('archive')).toBeDefined();
+    });
+
+    it('coalesces requests in flight without retaining completed misses from data', async () => {
+        const name = 'unknown-from-data';
+        const first = pragmaticIcon(name);
+        expect(pragmaticIcon(name)).toBe(first);
+        expect(await first).toBe('');
+        const next = pragmaticIcon(name);
+        expect(next).not.toBe(first);
+        expect(await next).toBe('');
+    });
+
+    it('retries a rejected loader and keeps the available SVG synchronous', async () => {
+        const load = vi.spyOn(PRAGMATIC_LOADERS, 'printer').mockRejectedValueOnce(new Error('offline'));
+        await expect(pragmaticIcon('printer')).rejects.toThrow('offline');
+        const svg = await pragmaticIcon('printer');
+        expect(load).toHaveBeenCalledTimes(2);
+        expect(svg).toContain('<svg');
+        expect(pragmaticIcon('printer')).toBe(svg);
     });
 
     it('draws nothing for a name outside the set, and says so in development', async () => {

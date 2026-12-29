@@ -92,32 +92,6 @@
     [pdx-show="mobile"]  { display: none !important; }
 }
 
-/* ==========================================================================
-   D3. Toast positioning (#32)
-   ========================================================================== */
-
-.pdx-toast-container {
-    position: fixed;
-    z-index: var(--pdx-z-toast);
-    padding: var(--pdx-space-md);
-    display: flex;
-    flex-direction: column;
-    gap: var(--pdx-space-sm);
-    pointer-events: none;
-    max-width: 24rem;
-}
-
-/* Keyed on pdx-toast's `position` (#631); on native markup the container's `position` attribute. */
-:where(pdx-toast[position="top-right"]) > [data-part="root"], .pdx-toast-container[position="top-right"] { top: 0; right: 0; }
-:where(pdx-toast[position="top-left"]) > [data-part="root"], .pdx-toast-container[position="top-left"] { top: 0; left: 0; }
-:where(pdx-toast[position="bottom-right"]) > [data-part="root"], .pdx-toast-container[position="bottom-right"] { bottom: 0; right: 0; }
-:where(pdx-toast[position="bottom-left"]) > [data-part="root"], .pdx-toast-container[position="bottom-left"] { bottom: 0; left: 0; }
-:where(pdx-toast[position="top-center"]) > [data-part="root"], .pdx-toast-container[position="top-center"] { top: 0; left: 50%; transform: translateX(-50%); }
-
-.pdx-toast-container > * {
-    pointer-events: auto;
-}
-
 /* Card padding scales down on small viewports */
 @media (max-width: 480px) {
     .pdx-surface-card {
@@ -137,7 +111,7 @@
    ========================================================================== */
 
 @media (pointer: coarse) {
-    :where(pdx-button:is([variant="primary"],[variant="solid"],[variant="secondary"],[variant="ghost"],[variant="danger"],[variant="success"],[variant="warning"],[variant="info"])) > :is(button, a, [role="button"])[data-part="root"], :is(button, a, [role="button"]):is(.pdx-primary,.pdx-secondary,.pdx-ghost,.pdx-danger,.pdx-success,.pdx-warning,.pdx-info) {
+    :where(pdx-button:is([variant="primary"],[variant="solid"],[variant="secondary"],[variant="outline"],[variant="ghost"],[variant="danger"],[variant="success"],[variant="warning"],[variant="info"])) > :is(button, a, [role="button"])[data-part="root"], :is(button, a, [role="button"]):is(.pdx-primary,.pdx-secondary,.pdx-outline,.pdx-ghost,.pdx-danger,.pdx-success,.pdx-warning,.pdx-info) {
             min-height: var(--pdx-target-min);
             min-width: var(--pdx-target-min);
         }
@@ -191,9 +165,7 @@
     .pdx-nav-actions > :is(button, a, [role="button"])) {
     position: relative;
 }
-/* Positioned by their own sheet, absolute, so they keep it: the column filter (data-grid.css, which
-   makes its in-flow states relative for the same reason), the app shell's rail toggle, and the
-   number field's sign, placed beside the number's text (inputs.css). */
+/* The column filter, the rail toggle and the number sign are positioned by their own sheets. */
 :is(.pdx-toast-close, .pdx-input-clear, .pdx-fieldset-toggle, .pdx-field-group-toggle, .pdx-form-section-toggle, .pdx-time-toggle,
     .pdx-chip-remove, .pdx-banner-close, .pdx-fb-chip-remove, .pdx-dg-toolbar-chip-remove, .pdx-dg-toolbar-chip-remove-all,
     .pdx-dg-tree-toggle, [data-tab-close], .pdx-date-picker-icon, .pdx-breadcrumb-ellipsis, .pdx-carousel-dot,
@@ -255,7 +227,10 @@
     *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
+        /* Even a token duration transitions inherited visibility on descendants
+           for one frame, so focus() misses a newly opened modal. */
+        transition-duration: 0s !important;
+        transition-delay: 0s !important;
     }
 }
 

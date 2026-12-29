@@ -2,6 +2,7 @@
 // are shown and in what order, what a user may do to them, the crumbs of a path, the name a new folder
 // takes and the icon an entry gets.
 
+import { dateFormat } from '../shared/field-format';
 import { matchAccept, sizeText } from '../file-upload/file-upload-checks';
 import { normalizePath, type FileEntry } from '../shared/file-provider';
 import { format, uiString } from '../shared/i18n';
@@ -54,6 +55,10 @@ const timeOf = (entry: FileEntry): number => (entry.modified ? Date.parse(entry.
 /** Whether the user may rename, move or write into `entry`: its permissions, allowed when it has none. */
 export const canWrite = (entry: FileEntry | null | undefined): boolean => !!entry && entry.permissions?.write !== false;
 
+/** Folders can be navigated. Listing a file need not grant access to its contents. */
+export const canRead = (entry: FileEntry | undefined): boolean =>
+    !!entry && (entry.kind === 'folder' || entry.permissions?.read !== false);
+
 /** Whether the user may remove `entry`. */
 export const canDelete = (entry: FileEntry | null | undefined): boolean => !!entry && entry.permissions?.delete !== false;
 
@@ -83,9 +88,9 @@ export function freeName(base: string, entries: readonly FileEntry[]): string {
 }
 
 /** The entry of `shown` that is tabbed to: `focused` if it is still shown, else the first selected, else the first. */
-export function tabStopOf(shown: readonly FileEntry[], focused: string | null, selected: readonly string[]): string | undefined {
+export function tabStopOf(shown: readonly FileEntry[], focused: string | null, selected: ReadonlySet<string>): string | undefined {
     if (focused !== null && shown.some((e) => e.path === focused)) return focused;
-    return shown.find((e) => selected.includes(e.path))?.path ?? shown[0]?.path;
+    return shown.find((e) => selected.has(e.path))?.path ?? shown[0]?.path;
 }
 
 /** A file's size in the reader's units; a folder, or a file of no known size, has none. */
@@ -96,7 +101,7 @@ export const sizeLabel = (entry: FileEntry, locale: string): string =>
 export function modifiedLabel(entry: FileEntry, locale: string): string {
     if (!entry.modified) return '';
     const when = new Date(entry.modified);
-    return Number.isNaN(when.getTime()) ? '' : new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(when);
+    return Number.isNaN(when.getTime()) ? '' : dateFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(when);
 }
 
 /** What an entry is to look at: a folder, an image (`image/*`), a PDF, or any other file. */

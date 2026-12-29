@@ -11,8 +11,10 @@
 /** What an entry is. */
 export type FileKind = 'file' | 'folder';
 
-/** What the user may do to an entry. Absent: both allowed. */
+/** What the user may do to an entry. Absent permissions allow all operations. */
 export interface FilePermissions {
+    /** Read a file's contents, including previews and copies. Does not limit folder listing. */
+    read?: boolean;
     /** Rename it, move it, and for a folder create or upload inside it. */
     write: boolean;
     /** Remove it. */
@@ -66,6 +68,13 @@ export class FileProviderError extends Error {
     }
 }
 
+/** Optional constraints for a preview. Providers can stop reading before allocating a full Blob. */
+export interface FileDownloadOptions {
+    signal?: AbortSignal;
+    /** Maximum decoded body size in bytes. */
+    maxBytes?: number; // Built-in providers reject an oversized file with RangeError('maxBytes').
+}
+
 /** What a component that shows files needs from a backend. */
 export interface FileProvider {
     /** The entries directly inside the folder at `path`. */
@@ -92,9 +101,9 @@ export interface FileProvider {
      */
     replace?(path: string, file: File, options?: FileUploadOptions): Promise<FileEntry>;
     /** The file's content, or a URL it can be fetched from. */
-    download(path: string): Promise<Blob | string>;
+    download(path: string, options?: FileDownloadOptions): Promise<Blob | string>;
     /** A URL of a picture of the file at about `size` px. Without it the component shows an icon. */
-    thumbnail?(path: string, size: number): Promise<string | null>;
+    thumbnail?(path: string, size: number, signal?: AbortSignal): Promise<string | null>;
 }
 
 // ── Paths ──────────────────────────────────────────────────────────

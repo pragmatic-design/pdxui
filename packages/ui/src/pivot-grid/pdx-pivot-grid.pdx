@@ -1,0 +1,299 @@
+<template>
+  <div class="pdx-pivot-tools" data-part="toolbar">
+    @if (configurable) {
+      <button type="button" :aria-expanded="String(panel)" @click="panel = !panel">{{ text('fields') }}</button>
+    }
+    @if (filterable) {
+      <button type="button" :aria-expanded="String(showFilters)" @click="showFilters = !showFilters">
+        {{ text('filters') }}{{ report.active().length ? ' (' + report.active().length + ')' : '' }}
+      </button>
+    }
+    @if (filterable && having.length) {
+      <button type="button" @click="having = []">{{ text('clearGroups') }} ({{ having.length }})</button>
+    }
+    @if (search) {
+      <input type="search" :ref="searchBox" :aria-label="text('search')" :placeholder="text('search')" />
+    }
+    <span role="status">{{ report.pending() ? text('loading') : report.failed() ? '' : report.partial() ? text('loaded') : report.empty() ? text('empty') : '' }}</span>
+    @if (hideable && hiddenColumns.length) {
+      <button type="button" @click="hiddenColumns = []">{{ text('showAll') }} ({{ hiddenColumns.length }})</button>
+    }
+    @if (resizable) {
+      <button type="button" :disabled="!report.sizing().custom" @click="columnWidths = {}">{{ text('resetAll') }}</button>
+    }
+    @if (exportable) {
+      <button type="button" :disabled="report.unavailable()" @click="report.download()">{{ text('export') }}</button>
+    }
+  </div>
+  @if (panel && configurable) {
+    @for (report.axes() as axis; track axis.name) {
+      <div class="pdx-pivot-axis" role="group" :aria-label="text(axis.name)">
+        <strong>{{ text(axis.name) }}</strong>
+        @for (axis.fields as field; track field) {
+          <span>
+            <button type="button" :data-move="field" :title="text(axis.move)"
+              :aria-label="text(axis.move) + ' ' + field" @click="settings.move(axis.name, field, false)">{{ field }} ⇄</button>
+            @if (field !== axis.fields[0]) {
+              <button type="button" :aria-label="text('earlier') + ' ' + field"
+                @click="settings.move(axis.name, field, true)">←</button>
+            }
+          </span>
+        }
+      </div>
+    }
+    <div class="pdx-pivot-axis" role="group" :aria-label="text('measures')">
+      <strong>{{ text('measures') }}</strong>
+      @for (report.measureNames() as caption, i; track i) {
+        <span class="pdx-pivot-measure">
+          {{ caption }}
+          @if (i) {
+            <button type="button" :aria-label="text('earlier') + ' ' + caption" @click="settings.editMeasures(i, true)">←</button>
+          }
+          @if (report.measureNames().length > 1) {
+            <button type="button" :aria-label="text('remove') + ' ' + caption" @click="settings.editMeasures(i, false)" :innerHTML="GLYPH_CLOSE"></button>
+          }
+        </span>
+      }
+      @if (settings.choices().length) {
+        <select :aria-label="text('add')" @change="settings.addMeasure($event)">
+          <option value="">{{ text('add') }}…</option>
+          @for (settings.choices() as choice, j; track choice.name) {
+            <option :value="String(j)">{{ choice.name }}</option>
+          }
+        </select>
+      }
+    </div>
+  }
+  @defer (when (showFilters && filterable)) {
+    @if (showFilters && filterable) {
+      <pdx-filter-builder :fields="report.schema()" :value="report.active()" :source="report.lookup()"
+        @value-change="report.applyFilter($event.detail.value)"></pdx-filter-builder>
+    }
+  }
+  @if (report.failed()) {
+    <div role="alert">{{ text('failure') }} <button type="button" @click="refresh()">{{ text('retry') }}</button></div>
+  }
+  <div data-part="viewport" class="pdx-pivot-scroll" role="grid" :aria-multiselectable="cellSelection ? 'true' : null" @keydown="actions.keys($event)" @pointerdown="actions.startRange($event)"
+    :aria-label="label || text('label')" :aria-busy="String(report.pending())" @contextmenu="actions.cellCommands($event)"
+    :data-loading="report.pending() ? report.initialLoad() ? 'skeleton' : 'refresh' : null"
+    :aria-colcount="report.tracks() + 1" :aria-rowcount="report.unavailable() ? 1 : report.view().rowCount + 2"
+    :style="report.geometry()" @scroll="report.scroll($event)">
+    <div class="pdx-pivot-line pdx-pivot-head" role="row" aria-rowindex="1" @contextmenu="actions.headerMenu($event)">
+      <div role="columnheader" aria-colindex="1" :title="report.page().columns[0].header" :aria-sort="actions.direction('label')">
+        <button type="button" class="pdx-pivot-sort" :data-order="actions.arrow('label')"
+          @click="actions.order('label', $event)"><span>{{ report.page().columns[0].header }}</span></button>
+        @if (columnMenu) {
+          <button type="button" class="pdx-pivot-trigger" tabindex="-1" aria-haspopup="menu" aria-expanded="false"
+            :aria-label="text('menu') + ' ' + report.page().columns[0].header" @click="actions.commands($event, report.page().columns[0])"></button>
+        }
+      </div>
+      <div aria-hidden="true" :style="report.before()"></div>
+      @for (report.visible() as col; track col.field) {
+        <div role="columnheader" :class="col.sticky ? 'pdx-pivot-pin' : null" :style="col.sticky" :aria-colindex="col.index" :title="col.header" :aria-sort="actions.direction(col.sortKey)">
+          @if (col.expandable) {
+            <button type="button" class="pdx-pivot-fold" :aria-label="col.header"
+              :aria-expanded="String(!report.foldX().includes(col.bandId))" @click="report.toggle(col.bandId, false)"></button>
+          }
+          <button type="button" tabindex="-1" class="pdx-pivot-sort" :data-order="actions.arrow(col.sortKey)"
+            :aria-label="text('sort') + ' ' + col.header" @click="actions.order(col.sortKey, $event)"><span>{{ col.header }}</span></button>
+          @if (columnMenu) {
+            <button type="button" class="pdx-pivot-trigger" tabindex="-1" aria-haspopup="menu" aria-expanded="false"
+              :aria-label="text('menu') + ' ' + col.header" @click="actions.commands($event, col)"></button>
+          }
+          @if (resizable && col.index <= report.tracks() && col.index !== report.fixed() + 1) {
+            <span class="pdx-pivot-grip" aria-hidden="true" :title="text('resize')"
+              @pointerdown="actions.beginResize($event, col.index - 2)" @dblclick="actions.resize(col.index - 2)"></span>
+          }
+        </div>
+      }
+    </div>
+    @if (report.initialLoad()) {
+      <div class="pdx-pivot-line pdx-pivot-placeholder" aria-hidden="true">
+        <div></div>
+        <div aria-hidden="true" :style="report.before()"></div>
+        @for (report.visible() as col; track col.field) {
+          <div :class="col.sticky ? 'pdx-pivot-pin' : null" :style="col.sticky"></div>
+        }
+      </div>
+    }
+    @if (remote && report.unavailable() && report.view().rowCount) {
+      <div aria-hidden="true" :style="'block-size:' + Math.max(0, (report.view().rowCount + 1) * 44 - (report.initialLoad() ? 176 : 0)) + 'px'"></div>
+    }
+    <div aria-hidden="true" :style="report.unavailable() ? null : report.topSpace()"></div>
+    @for (report.unavailable() ? [] : report.lines() as line; track line.row.id) {
+      @if (line.total) { <div aria-hidden="true" :style="report.bottomSpace()"></div> }
+      <div :class="line.total ? 'pdx-pivot-line pdx-pivot-total' : 'pdx-pivot-line'" role="row" :aria-rowindex="line.index">
+        <div role="rowheader" tabindex="-1" aria-colindex="1" :title="line.row.label">
+          @if (line.row.expandable) {
+            <button type="button" tabindex="-1" :aria-label="line.row.label" :aria-expanded="String(!report.foldY().includes(line.row.id))" @click="report.toggle(line.row.id, true)">{{ line.row.label }}</button>
+          } @else { {{ line.row.label }} }
+        </div>
+        <div aria-hidden="true" :style="report.before()"></div>
+        @for (report.visible() as col; track col.field) {
+          <div role="gridcell" :class="col.sticky ? 'pdx-pivot-pin' : null" :style="col.sticky" tabindex="-1" :aria-selected="actions.selected(line.index, col)" :aria-colindex="col.index" :data-margin="col.bandId === '[]' ? '' : null">
+            @if (line.row[col.field] != null) {
+              <button type="button" tabindex="-1" :aria-label="line.row.label + ' · ' + col.header + ' · ' + report.fmt().format(line.row[col.field])"
+                @click="settings.inspect(line.row.id, col, $event)">{{ report.fmt().format(line.row[col.field]) }}</button>
+            } @else { — }
+          </div>
+        }
+      </div>
+    }
+  </div>
+  @if (settings.drilled() && settings.drilled().records.length) {
+    <div class="pdx-pivot-detail" @focusin="settings.rememberFocus($event)" role="region" :aria-label="text('detail')">
+      <div class="pdx-pivot-tools">
+        <strong>{{ text('detail') }} ({{ settings.drilled().records.length }})</strong>
+        <button type="button" @click="settings.closeDetail()">{{ text('close') }}</button>
+      </div>
+      @render detail?.(settings.drilled().records, settings.drilled().scope)
+    </div>
+  }
+</template>
+
+<script>
+/**
+ * A two-axis pivot report with simultaneous measures, collapsible subtotals and record drill-down.
+ *
+ * @slot detail - Live records from the selected intersection and their scope.
+ * @csspart toolbar - Field layout and export actions.
+ * @csspart viewport - The scrollable table.
+ */
+import type { SortDescriptor, FilterDescriptor, CompositeFilter, FieldDefinition, pivotMatrix, PivotState, PivotRequest, PivotLayout, PivotSlice, DataSource } from '@pdxui/core';
+import { pivotReport } from './pivot-report';
+import { pivotSettings } from './pivot-settings';
+import { pivotInteractions } from './pivot-interactions';
+import './pivot-grid-strings';
+import { GLYPH_CLOSE } from '../shared/glyph-data';
+import '@pdxui/design/components/pivot-grid.css';
+
+@generic T;
+@host host;
+@part toolbar, viewport;
+@expose getState, applyState, refresh;
+/** Optional live aggregator created once with createPivotUpdater for immutable input. */
+@prop aggregate: typeof pivotMatrix<T> | null = null;
+/** Aggregate endpoint. Takes precedence over local data. */
+@prop remote: ((query: PivotRequest<T>, signal: AbortSignal) => Promise<PivotSlice>) | null = null;
+@event 'pdx-load-error': { error: unknown };
+/** A server-backed cell was activated. Resolve the original records using the axis ids. */
+@event 'pdx-request-detail': { rowId: string; columnId: string; measure: number; query: PivotRequest<T> };
+/** Live view, preferred over data. A partial page is labelled Loaded. */
+@prop source: DataSource<T> | null = null;
+/** Complete local records. */
+@prop data: T[] = [];
+/** Row and column fields, in hierarchy order, and the measures to display. */
+@model layout: PivotLayout<T> = {};
+/** Captions in measure order. */
+@model labels: string[] = [];
+@prop label: string = '';
+@prop locale: string = '';
+@prop maxHeight: number = 396;
+/** Show controls for moving fields between the axes. */
+@prop configurable: boolean = false;
+/** Quick search over the original records before grouping. */
+@prop search: boolean = false;
+/** Search these fields. Defaults to all dimensions on both axes. */
+@prop searchFields: string[] = [];
+/** Local quick search. A bound source owns its search term. */
+@model searchTerm: string = '';
+/** Allow filtering the original records before aggregation. */
+@prop filterable: boolean = false;
+/** Offer sort commands and dimension filters in each heading. */
+@prop columnMenu: boolean = false;
+/** Allow freezing and releasing columns in the column menu. */
+@prop freezable: boolean = false;
+/** Allow hiding columns in the column menu and restoring them from the toolbar. */
+@prop hideable: boolean = false;
+/** Leading columns in display order, keyed by sortKey. */
+@model frozenColumns: string[] = [];
+/** Columns omitted from the report, selection and CSV, keyed by sortKey. */
+@model hiddenColumns: string[] = [];
+/** Resize adjacent measure columns together. */
+@prop resizable: boolean = false;
+/** Pixel overrides keyed by path and measure (sortKey). Empty restores automatic sizing. */
+@model columnWidths: Record<string, number> = {};
+@event 'pdx-column-resize': { field: string; width: number; columnWidths: Record<string, number> };
+/** Field types, labels and remote options for Filter Builder. */
+@prop fields: FieldDefinition[] = [];
+/** Local filters. A bound source owns its filters. */
+@model filter: (FilterDescriptor | CompositeFilter)[] = [];
+/** Conditions on leaf group measures, keyed by column sortKey. Local to this report. */
+@model having: (FilterDescriptor | CompositeFilter)[] = [];
+/** Sort by sibling label or measure, in priority order. */
+@model sort: SortDescriptor[] = [];
+/** Extend a range with Shift and the cursor keys. */
+@prop cellSelection: boolean = false;
+/** Offer drill and copy actions on populated cells with right-click or Shift+F10. */
+@prop cellMenu: boolean = false;
+@slot detail?: (records: readonly T[], scope: 'complete' | 'loaded');
+@prop copyable: boolean = true;
+@event 'pdx-copy': { rows: number; columns: number };
+@event 'pdx-copy-error': { error: unknown };
+/** Offer CSV for all expanded groups of the current view. */
+@prop exportable: boolean = false;
+/** Original records contributing to a value, including margins. */
+@event 'pdx-drill': { records: readonly T[]; rowId: string; columnId: string; measure: number; scope: 'complete' | 'loaded' };
+
+let showFilters = $signal(false);
+let panel = $signal(false);
+let searchBox = $signal<HTMLInputElement | null>(null);
+const bindings = {
+  host,
+  get panel() { return panel; },
+  get detail() { return !!detail; },
+  get searchBox() { return searchBox; },
+  // Generated by scripts/gen-pivot-bindings.mjs
+  get aggregate() { return aggregate; },
+  get remote() { return remote; },
+  get source() { return source; },
+  get data() { return data; },
+  get layout() { return layout; }, set layout(value) { layout = value; },
+  get labels() { return labels; }, set labels(value) { labels = value; },
+  get locale() { return locale; },
+  get maxHeight() { return maxHeight; },
+  get searchFields() { return searchFields; },
+  get searchTerm() { return searchTerm; }, set searchTerm(value) { searchTerm = value; },
+  get filterable() { return filterable; },
+  get columnMenu() { return columnMenu; },
+  get freezable() { return freezable; },
+  get hideable() { return hideable; },
+  get frozenColumns() { return frozenColumns; }, set frozenColumns(value) { frozenColumns = value; },
+  get hiddenColumns() { return hiddenColumns; }, set hiddenColumns(value) { hiddenColumns = value; },
+  get resizable() { return resizable; },
+  get columnWidths() { return columnWidths; }, set columnWidths(value) { columnWidths = value; },
+  get fields() { return fields; },
+  get filter() { return filter; }, set filter(value) { filter = value; },
+  get having() { return having; }, set having(value) { having = value; },
+  get sort() { return sort; }, set sort(value) { sort = value; },
+  get cellSelection() { return cellSelection; },
+  get cellMenu() { return cellMenu; },
+  get copyable() { return copyable; },
+  pdxLoadError: payload => pdxLoadError(payload),
+  pdxRequestDetail: payload => pdxRequestDetail(payload),
+  pdxColumnResize: payload => pdxColumnResize(payload),
+  pdxCopy: payload => pdxCopy(payload),
+  pdxCopyError: payload => pdxCopyError(payload),
+  pdxDrill: payload => pdxDrill(payload),
+  // End generated bindings
+};
+const report = pivotReport(bindings);
+const text = report.text;
+const settings = pivotSettings(bindings, report);
+const actions = pivotInteractions(bindings, report, settings.inspect);
+$effect(() => report.bindSearch());
+$effect(() => report.syncWindow());
+$effect(() => actions.resetSelection());
+$effect(() => actions.syncMenuPosition());
+$effect(() => actions.syncColumns());
+$effect(() => actions.syncRows());
+$effect(() => settings.resetDetail());
+$effect(() => settings.syncDetail());
+
+/** Repeat the aggregate request or refresh the bound source. */
+function refresh() { report.refresh(); }
+/** Copy report preferences without including source records. */
+function getState(): PivotState<T> { return settings.getState(); }
+/** Restore a previously saved report. */
+function applyState(state: PivotState<T>) { settings.applyState(state); }
+</script>

@@ -66,7 +66,7 @@ const DONE: Row[] = [
         popup: true,
         methods: ['focus', 'blur', 'clear', 'show', 'close', 'toggle'],
         removedMethods: ['openSelect', 'closeSelect', 'toggleSelect'],
-        tokens: [...FRAME_STATES, '--pdx-select-caret-size', '--pdx-select-caret-stroke'],
+        tokens: [...FRAME_STATES, ...CARET, '--pdx-select-option-height'],
     },
     {
         tag: 'pdx-autocomplete',
@@ -171,7 +171,7 @@ const DONE: Row[] = [
         // A drop zone and a list, no popup; busy while a file uploads is the list's aria-busy.
         states: ['disabled', 'dragover'],
         // The four edit parts (#1861): the dialog an image is edited in, the editor, Cancel and Apply.
-        parts: ['root', 'dropzone', 'list', 'file', 'remove', 'progress', 'editDialog', 'editor', 'editCancel', 'editApply'],
+        parts: ['root', 'dropzone', 'list', 'file', 'previewToggle', 'preview', 'remove', 'progress', 'editDialog', 'editor', 'editCancel', 'editApply'],
         popup: false,
         methods: ['addFiles', 'removeFile', 'uploadAll', 'clear'],
         removedMethods: [],

@@ -190,6 +190,8 @@ function setHsva(c: { h: number; s: number; v: number; a: number }) {
 $effect(() => {
   const raw = value as string;
   if (raw === reflected) return;
+  // After an external change, returning to the last edited color is another external write.
+  reflected = null;
   const parsed = parseColor(raw);
   if (parsed) setHsva(parsed);
 });

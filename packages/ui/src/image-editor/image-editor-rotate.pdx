@@ -1,7 +1,7 @@
 <template>
-  <button class="pdx-image-editor-tool" data-part="rotateLeftButton" type="button" :aria-label="said('rotateLeft')"
+  <button class="pdx-image-editor-tool" data-part="rotateLeftButton" type="button" :aria-label="said('rotateLeft')" :title="said('rotateLeft')"
     @click="turn({ by: -90 })"><pdx-icon name="rotate-ccw" aria-hidden="true"></pdx-icon></button>
-  <button class="pdx-image-editor-tool" data-part="rotateRightButton" type="button" :aria-label="said('rotateRight')"
+  <button class="pdx-image-editor-tool" data-part="rotateRightButton" type="button" :aria-label="said('rotateRight')" :title="said('rotateRight')"
     @click="turn({ by: 90 })"><pdx-icon name="rotate-cw" aria-hidden="true"></pdx-icon></button>
   <span class="pdx-image-editor-field">
     <span class="pdx-image-editor-field-label">{{ said('straighten') }}</span>

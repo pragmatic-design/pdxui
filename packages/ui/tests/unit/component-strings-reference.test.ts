@@ -55,9 +55,9 @@ const REFERENCE = join(__dirname, '../../../../marketplace/plugins/pdxui/skills/
 function tableRows(): Map<string, string> {
     const text = readFileSync(REFERENCE, 'utf-8').replace(/\r\n/g, '\n');
     const rows = new Map<string, string>();
-    // Match: | `component` | `key` | `default` | … — a key may be dotted (`filter.contains`).
+    // Match: | `component` | `key` | `default` | … — keys include `filter.contains` and `duplicate-choice`.
     // Groups: [1]=component [2]=key [3]=default
-    for (const m of text.matchAll(/^\| `([\w-]+)` \| `([\w.]+)` \| `((?:[^`\\]|\\.)*)` \|/gm)) {
+    for (const m of text.matchAll(/^\| `([\w-]+)` \| `([\w.-]+)` \| `((?:[^`\\]|\\.)*)` \|/gm)) {
         rows.set(`${m[1]} ${m[2]}`, m[3].replace(/\\\|/g, '|'));
     }
     return rows;
@@ -80,6 +80,7 @@ describe('the component-strings reference', () => {
             for (const [key, value] of Object.entries(strings)) runtime.set(`${component} ${key}`, value);
         }
         const table = tableRows();
+        expect(table.get('workflow-editor duplicate-choice')).toBe('Use a distinct outcome name.');
         const missing = [...runtime.keys()].filter(k => !table.has(k));
         const extra = [...table.keys()].filter(k => !runtime.has(k));
         const wrongDefault = [...runtime].filter(([k, v]) => table.has(k) && table.get(k) !== v).map(([k]) => k);

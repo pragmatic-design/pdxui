@@ -2,51 +2,33 @@
 // Sits above the header. Orchestrates sort/filter display when showToolbar is active.
 
 import { GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
-import type { FilterDescriptor, CompositeFilter, SortDescriptor } from '@pdxui/core';
+import { effect, type FilterDescriptor, type CompositeFilter, type SortDescriptor } from '@pdxui/core';
+import { gridSearch } from '../shared/grid-search';
+import { createLazy } from '../shared/lazy-tags';
 import type { GridContext, AnyColumn } from './grid-context';
-import { canFilter } from './grid-context';
+import { gridBox, canFilter } from './grid-context';
 import { commitBatch, revertBatch, addRow } from './grid-edit';
 import { t } from './grid-i18n';
+import { isNoValueOp } from '../shared/filter-fields';
 import { operatorLabel } from '../shared/filter-strings';
 import { filterValueLabel } from './grid-filter-label';
 import { i18nMark, applyChromeStrings } from './grid-chrome-strings';
-import { openGridMenu } from './grid-menu';
-import { openPanel, loadError, exportPart, columnMenuPart, filterPopoverPart } from './grid-parts';
+import { gridIcons, gridChip, gridTool, openToolMenu } from './grid-tools';
+import { openColumnFilter, openPanel, loadError, startExport, columnMenuPart, filterPopoverPart } from './grid-parts';
 import { buildGroupButton, buildGroupChips } from './grid-group-menu';
 import { buildHistoryButtons, updateHistoryButtons } from './grid-history';
 // The DOM it builds draws with the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
 import '@pdxui/design/surfaces/inputs.css';
 
-/** How long the quick search waits after the last keystroke before it asks. */
-const SEARCH_PAUSE_MS = 300;
-
-/** A column's filter popover, a chunk fetched on demand (grid-parts.ts, #1975). */
-function openFilterPopover(gc: GridContext, col: AnyColumn, anchor: HTMLElement): void {
-    void openPanel(gc, anchor, filterPopoverPart, (m, current) => m.openFilterPopover(gc, col, anchor, current));
-}
-
-/** Close the popover, if one is open: none is before its chunk has arrived. */
-function closeFilterPopover(): void {
-    filterPopoverPart.loaded?.closeFilterPopover();
-}
-
 // ─── Build toolbar ──────────────────────────────────────────
 
-export function buildToolbar(gc: GridContext): HTMLElement {
-    const bar = document.createElement('div');
-    bar.className = 'pdx-dg-toolbar';
+export function buildToolbar(gc: GridContext, clearFilters: () => void) {
+    const bar = gridBox('toolbar', 'toolbar');
     bar.dataset.part = 'toolbar';
-    bar.setAttribute('role', 'toolbar');
     i18nMark(bar, 'toolbar.label', 'label');
 
     // Reload button
-    // Every button of the grid is type="button": the default is submit, and a grid inside a form
-    // would submit it from Reload, Columns or a chip's ✕.
-    const reloadBtn = document.createElement('button');
-    reloadBtn.type = 'button';
-    reloadBtn.className = 'pdx-dg-toolbar-btn';
-    i18nMark(reloadBtn, 'toolbar.reload', 'label', 'title');
-    reloadBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>';
+    const reloadBtn = gridTool('reload', 'toolbar.reload');
     reloadBtn.addEventListener('click', () => gc.grid?.source.refresh());
     bar.appendChild(reloadBtn);
 
@@ -55,8 +37,7 @@ export function buildToolbar(gc: GridContext): HTMLElement {
     if (start) bar.appendChild(start);
 
     // Single chips area — sort + filter chips mixed together, inline
-    const chipsArea = document.createElement('div');
-    chipsArea.className = 'pdx-dg-toolbar-chips';
+    const chipsArea = gridBox('toolbar-chips');
     bar.appendChild(chipsArea);
 
     // Spacer — pushes right-side buttons to the end
@@ -70,38 +51,25 @@ export function buildToolbar(gc: GridContext): HTMLElement {
 
     // Quick search: one term over the columns marked `searchable`, after a pause — a
     // request per keystroke is a server asked about «v», «vp» and «vpn» when the reader meant one.
+    let stopSearch: (() => void) | undefined;
     if (gc.hasSearch()) {
+        const grid = gc.grid!;
         const search = document.createElement('input');
         search.type = 'search';
         search.className = 'pdx-input pdx-dg-toolbar-search';
         search.dataset.gridSearch = '';
         i18nMark(search, 'toolbar.search', 'label');
         search.placeholder = t('toolbar.search');
-        let pending: ReturnType<typeof setTimeout> | null = null;
-        search.addEventListener('input', () => {
-            if (pending) clearTimeout(pending);
-            pending = setTimeout(() => {
-                pending = null;
-                const fields = (gc.grid?.columns.peek() as AnyColumn[] ?? [])
-                    .filter(c => (c.def as { searchable?: boolean }).searchable).map(c => String(c.field));
-                gc.grid?.source.setSearch(search.value, fields);
-            }, SEARCH_PAUSE_MS);
-        });
+        stopSearch = effect(() => gridSearch(search, grid.source.search(), term => {
+            const fields = grid.columns.peek().filter(c => c.def.searchable).map(c => String(c.field));
+            grid.source.setSearch(term, fields);
+        }));
         bar.appendChild(search);
     }
 
     // Add filter button
-    const addFilterBtn = document.createElement('button');
-    addFilterBtn.type = 'button';
-    addFilterBtn.className = 'pdx-dg-toolbar-btn pdx-dg-toolbar-btn-text pdx-dg-toolbar-add-filter';
-    addFilterBtn.setAttribute('aria-haspopup', 'menu');
-    addFilterBtn.setAttribute('aria-expanded', 'false');   // the menu keeps it in step
-    addFilterBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>&nbsp;';
-    // The word in its own <span>: `text` replaces an element's content, and the icon shares the
-    // button with it.
-    const addFilterLabel = document.createElement('span');
-    i18nMark(addFilterLabel, 'filter.addFilter', 'text');
-    addFilterBtn.appendChild(addFilterLabel);
+    const addFilterBtn = gridTool('filter', 'filter.addFilter', true);
+    addFilterBtn.classList.add('pdx-dg-toolbar-add-filter');
     addFilterBtn.addEventListener('click', () => {
         openAddFilterPopover(gc, addFilterBtn);
     });
@@ -116,48 +84,21 @@ export function buildToolbar(gc: GridContext): HTMLElement {
     i18nMark(clearAllBtn, 'filter.clearAll', 'label', 'title');
     clearAllBtn.appendChild(glyphElement(GLYPH_CLOSE));
     clearAllBtn.style.display = 'none';
-    clearAllBtn.addEventListener('click', () => {
-        // Clear all popover filter state
-        for (const key of Object.keys(gc.popoverFilters)) {
-            delete gc.popoverFilters[key];
-        }
-        gc.grid?.source.setFilter([]);
-    });
+    clearAllBtn.addEventListener('click', clearFilters);
     bar.appendChild(clearAllBtn);
 
     // Batch mode: Save All / Revert buttons (updated in updateToolbar)
+    let batchSave: HTMLElement | undefined;
+    let batchRevert: HTMLElement | undefined;
     if (gc.editMode() === 'batch') {
-        const batchSave = document.createElement('pdx-button');
-        batchSave.className = 'pdx-dg-toolbar-batch-save';
-        batchSave.setAttribute('size', 'xs');
-        batchSave.setAttribute('variant', 'primary');
-        batchSave.appendChild(batchLabel('edit.saveAll'));
-        batchSave.style.display = 'none';
-        batchSave.addEventListener('click', () => commitBatch(gc));
-        bar.appendChild(batchSave);
-
-        const batchRevert = document.createElement('pdx-button');
-        batchRevert.className = 'pdx-dg-toolbar-batch-revert';
-        batchRevert.setAttribute('size', 'xs');
-        batchRevert.setAttribute('variant', 'ghost');
-        batchRevert.appendChild(batchLabel('edit.revert'));
-        batchRevert.style.display = 'none';
-        batchRevert.addEventListener('click', () => revertBatch(gc));
-        bar.appendChild(batchRevert);
+        batchSave = batchButton('save', 'primary', 'edit.saveAll', () => commitBatch(gc));
+        batchRevert = batchButton('revert', 'ghost', 'edit.revert', () => revertBatch(gc));
+        bar.append(batchSave, batchRevert);
     }
 
     // Add row button (visible when editable)
     if (gc.editMode() !== 'none') {
-        const addBtn = document.createElement('button');
-        addBtn.type = 'button';
-        addBtn.className = 'pdx-dg-toolbar-btn pdx-dg-toolbar-btn-text';
-        addBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>&nbsp;';
-        // The label in its own element, not inside the innerHTML string: a word buried in
-        // markup is a word no locale can reach, and the guard cannot see it either;
-        // its own element is also what lets the name be re-read later.
-        const addLabel = document.createElement('span');
-        i18nMark(addLabel, 'edit.addRow', 'text');
-        addBtn.appendChild(addLabel);
+        const addBtn = gridTool('add', 'edit.addRow');
         addBtn.addEventListener('click', () => addRow(gc));
         bar.appendChild(addBtn);
         // Undo and Redo (#1706): `grid-history.ts`.
@@ -168,164 +109,122 @@ export function buildToolbar(gc: GridContext): HTMLElement {
     const groupBtn = buildGroupButton(gc);
     if (groupBtn) bar.appendChild(groupBtn);
 
-    // Export — the request every line-of-business grid receives. A MENU: CSV or Excel, the same
-    // rows either way. The writing is `grid-export.ts`, a chunk the grid fetches on demand.
-    const exportBtn = document.createElement('button');
-    exportBtn.type = 'button';
-    exportBtn.className = 'pdx-dg-toolbar-btn';
+    // CSV, Excel and the optional PDF adapter share the same selection and column projection.
+    const exportBtn = gridTool('export', 'toolbar.export', true);
     exportBtn.dataset.gridExport = '';
-    exportBtn.setAttribute('aria-haspopup', 'menu');
-    exportBtn.setAttribute('aria-expanded', 'false');   // the menu keeps it in step
-    i18nMark(exportBtn, 'toolbar.export', 'label', 'title');
-    exportBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
     exportBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        openGridMenu(exportBtn, [
-            { label: t('toolbar.exportCsv'), select: () => { void exportPart.load().then(m => m.exportRows(gc, 'csv')).catch(error => loadError(exportBtn, error)); } },
-            { label: t('toolbar.exportXlsx'), select: () => { void exportPart.load().then(m => m.exportRows(gc, 'xlsx')).catch(error => loadError(exportBtn, error)); } },
-        ], {
-            label: t('toolbar.exportMenu'),
-            menuClass: 'pdx-dg-col-menu',
-            itemClass: 'pdx-dg-col-menu-item',
-            place: (menu, rect) => {
-                menu.style.top = `${rect.bottom + 4}px`;
-                menu.style.right = `${Math.max(0, window.innerWidth - rect.right)}px`;
-            },
+        const item = (format: 'csv' | 'xlsx' | 'pdf', label: string) => ({
+            label,
+            select: () => { void startExport(gc, format).catch(error => loadError(exportBtn, error)); },
         });
+        openToolMenu(exportBtn, [
+            item('csv', t('toolbar.exportCsv')), item('xlsx', t('toolbar.exportXlsx')),
+            ...(gc.getPdfExport?.() ? [item('pdf', t('toolbar.exportPdf'))] : []),
+        ], t('toolbar.exportMenu'));
     });
     bar.appendChild(exportBtn);
 
     // Column chooser button
-    const colBtn = document.createElement('button');
-    colBtn.type = 'button';
-    colBtn.className = 'pdx-dg-toolbar-btn';
-    i18nMark(colBtn, 'toolbar.columns', 'label', 'title');
-    colBtn.setAttribute('aria-expanded', 'false');   // the chooser keeps it in step
-    colBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>';
+    const colBtn = gridTool('columns', 'toolbar.columns');
+    colBtn.setAttribute('aria-expanded', 'false');
     colBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         void openPanel(gc, colBtn, columnMenuPart, m => m.openColumnMenu(gc, colBtn));
     });
     bar.appendChild(colBtn);
 
-    return bar;
-}
+    // Hold on to the controls this toolbar owns. Refreshing a row must not
+    // search the DOM for them or pick up a nested toolbar in a custom slot.
+    return { bar, stopSearch, update: updateToolbar };
 
-// ─── Update toolbar (called from reactive effect) ───────────
+    function updateToolbar() {
+        if (!gc.grid) return;
+        applyChromeStrings(bar);
+        const allCols = gc.grid.columns.peek() as AnyColumn[];
+        const activeFilters = gc.grid.source.filter.peek() as (FilterDescriptor | CompositeFilter)[];
+        const quickCols = allCols.filter(c => (c.def as { quickFilter?: boolean }).quickFilter && canFilter(c));
+        const quickFields = new Set(quickCols.map(c => String(c.field)));
+        // Leave the compact add button connected. Moving it through a detached
+        // tree loses keyboard focus on every sort, filter or background refresh.
+        const chips = document.createDocumentFragment();
 
-export function updateToolbar(gc: GridContext, bar: HTMLElement): void {
-    if (!gc.grid) return;
+        // Quick filters first, in column order: a chip for each, empty until it is set.
+        for (const col of quickCols) {
+            const field = String(col.field);
+            const active = activeFilters.find(f => targetsField(f, field));
+            const chip = active ? buildFilterChip(gc, active, col) : buildEmptyQuickChip(gc, col);
+            chip.classList.add('pdx-dg-toolbar-chip-quick');
+            chip.dataset.field = field;
+            chips.appendChild(chip);
+        }
 
-    // The chrome's names, re-read: the grid's effect calls this after a tracked read of
-    // `gridStringsChanged()`, so a dictionary that lands later reaches the toolbar the same
-    // way it reaches the header and the rows.
-    applyChromeStrings(bar);
+        // Sort chips
+        const sorts = gc.grid.sortState.peek() as SortDescriptor[];
+        sorts.forEach((s, i) => {
+            const col = allCols.find(c => c.field === s.field);
+            // `||`, not `??`: a column whose header is '' — the row's actions — sorted by its field would
+            // read «↑ ×», a chip naming nothing. The field is at least a name.
+            // Numbered when there is more than one level, as the headers are.
+            chips.appendChild(buildSortChip(gc, s, col?.header || s.field, sorts.length > 1 ? i + 1 : 0));
+        });
 
-    const chipsArea = bar.querySelector('.pdx-dg-toolbar-chips') as HTMLElement;
-    if (!chipsArea) return;
+        // Group chips, after the sort's.
+        for (const chip of buildGroupChips(gc)) chips.appendChild(chip);
 
-    const allCols = gc.grid.columns.peek() as AnyColumn[];
-    const activeFilters = gc.grid.source.filter.peek() as (FilterDescriptor | CompositeFilter)[];
-    const quickCols = allCols.filter(c => (c.def as { quickFilter?: boolean }).quickFilter && canFilter(c));
-    const quickFields = new Set(quickCols.map(c => String(c.field)));
-    // The «+» rides at the end of the chips when there are quick filters: taken out before the
-    // chips are cleared, so it is not thrown away with them.
-    const addFilterBtn = bar.querySelector('.pdx-dg-toolbar-add-filter') as HTMLElement | null;
-    if (quickCols.length > 0 && addFilterBtn) addFilterBtn.remove();
-
-    chipsArea.innerHTML = '';
-
-    // Quick filters first, in column order: a chip for each, empty until it is set.
-    for (const col of quickCols) {
-        const field = String(col.field);
-        const active = activeFilters.find(f => 'logic' in f
-            ? f.filters.some(sf => 'field' in sf && sf.field === field)
-            : f.field === field);
-        let chip: HTMLElement;
-        if (!active) chip = buildEmptyQuickChip(gc, col);
-        else if ('logic' in active) {
-            const sub = active.filters.filter((sf): sf is FilterDescriptor => 'field' in sf);
-            chip = buildCompositeFilterChip(gc, active, sub, col.header ?? field);
-        } else chip = buildFilterChip(gc, active, col.header ?? field);
-        chip.classList.add('pdx-dg-toolbar-chip-quick');
-        chip.dataset.field = field;
-        chipsArea.appendChild(chip);
-    }
-
-    // Sort chips
-    const sorts = gc.grid.sortState.peek() as SortDescriptor[];
-    sorts.forEach((s, i) => {
-        const cols = gc.grid!.columns.peek() as AnyColumn[];
-        const col = cols.find(c => c.field === s.field);
-        // `||`, not `??`: a column whose header is '' — the row's actions — sorted by its field would
-        // read «↑ ×», a chip naming nothing. The field is at least a name.
-        // Numbered when there is more than one level, as the headers are.
-        chipsArea.appendChild(buildSortChip(gc, s, col?.header || s.field, sorts.length > 1 ? i + 1 : 0));
-    });
-
-    // Group chips, after the sort's.
-    for (const chip of buildGroupChips(gc)) chipsArea.appendChild(chip);
-
-    // Filter chips — composite filters render as a single chip. A quick filter's is drawn above.
-    const filters = activeFilters;
-    const cols = allCols;
-    for (const f of filters) {
-        if ('logic' in f) {
-            // Composite (AND/OR) — single chip for both conditions
-            const subFilters = f.filters.filter((sf): sf is FilterDescriptor => 'field' in sf);
-            if (subFilters.length > 0 && !quickFields.has(subFilters[0].field)) {
-                const field = subFilters[0].field;
-                const col = cols.find(c => c.field === field);
-                chipsArea.appendChild(buildCompositeFilterChip(gc, f, subFilters, col?.header ?? field));
+        // Quick filters are already in the first group.
+        for (const filter of activeFilters) {
+            const field = filterField(filter);
+            if (field !== undefined && !quickFields.has(field)) {
+                chips.appendChild(buildFilterChip(gc, filter, allCols.find(c => c.field === field)));
             }
-        } else if (!quickFields.has(f.field)) {
-            const col = cols.find(c => c.field === f.field);
-            chipsArea.appendChild(buildFilterChip(gc, f, col?.header ?? f.field));
         }
-    }
 
-    // With quick filters, «+ Add filter» is a «+» after the chips, for the other columns; its
-    // accessible name is the same words.
-    if (quickCols.length > 0 && addFilterBtn) {
-        if (!addFilterBtn.dataset.compact) {
-            addFilterBtn.dataset.compact = '';
-            addFilterBtn.classList.remove('pdx-dg-toolbar-btn-text');
-            addFilterBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
-            i18nMark(addFilterBtn, 'filter.addFilter', 'label', 'title');
+        // With quick filters, «+ Add filter» is a «+» after the chips, for the other columns; its
+        // accessible name is the same words.
+        if (quickCols.length > 0) {
+            if (addFilterBtn.parentElement !== chipsArea) {
+                addFilterBtn.classList.remove('pdx-dg-toolbar-btn-text');
+                addFilterBtn.innerHTML = gridIcons.plus;
+                i18nMark(addFilterBtn, 'filter.addFilter', 'label', 'title');
+                chipsArea.appendChild(addFilterBtn);
+            }
+            while (chipsArea.firstChild !== addFilterBtn) chipsArea.firstChild!.remove();
+            chipsArea.prepend(chips);
+        } else chipsArea.replaceChildren(chips);
+
+        // Show/hide clear all button
+        clearAllBtn.style.display = activeFilters.length > 0 ? '' : 'none';
+
+        if (batchSave && batchRevert) {
+            const hasChanges = gc.batchChanges.size > 0;
+            batchSave.style.display = hasChanges ? '' : 'none';
+            batchRevert.style.display = hasChanges ? '' : 'none';
+            if (hasChanges) {
+                const text = batchSave.querySelector('.pdx-dg-toolbar-batch-label');
+                if (text) text.textContent = t('edit.saveAll') + ' (' + gc.batchChanges.size + ')';
+            }
         }
-        chipsArea.appendChild(addFilterBtn);
+        updateHistoryButtons(gc, bar);
     }
-
-    // Show/hide clear all button
-    const clearAllBtn = bar.querySelector('.pdx-dg-toolbar-chip-remove-all') as HTMLElement;
-    if (clearAllBtn) {
-        clearAllBtn.style.display = filters.length > 0 ? '' : 'none';
-    }
-
-    // Batch mode: show/hide Save All / Revert buttons
-    const batchSave = bar.querySelector('.pdx-dg-toolbar-batch-save') as HTMLElement;
-    const batchRevert = bar.querySelector('.pdx-dg-toolbar-batch-revert') as HTMLElement;
-    if (batchSave && batchRevert) {
-        const hasChanges = gc.batchChanges.size > 0;
-        batchSave.style.display = hasChanges ? '' : 'none';
-        batchRevert.style.display = hasChanges ? '' : 'none';
-        if (hasChanges) {
-            const text = batchSave.querySelector('.pdx-dg-toolbar-batch-label');
-            if (text) text.textContent = t('edit.saveAll') + ' (' + gc.batchChanges.size + ')';
-        }
-    }
-    updateHistoryButtons(gc, bar);
 }
 
 /**
  * The text of a batch button, in a span of its own: text written on the pdx-button host once it has
  * rendered replaces the <button> it drew, and the toolbar was left with two bare words (#1805).
  */
-function batchLabel(key: string): HTMLElement {
+function batchButton(action: string, variant: string, key: string, run: () => void): HTMLElement {
+    const button = createLazy('pdx-button');
+    button.className = 'pdx-dg-toolbar-batch-' + action;
+    button.setAttribute('size', 'xs');
+    button.setAttribute('variant', variant);
+    button.style.display = 'none';
+    button.addEventListener('click', run);
     const span = document.createElement('span');
     span.className = 'pdx-dg-toolbar-batch-label';
     i18nMark(span, key, 'text');
-    return span;
+    button.appendChild(span);
+    return button;
 }
 
 // ─── Quick filter chip, not set yet ─────────────────────────
@@ -340,7 +239,7 @@ function buildEmptyQuickChip(gc: GridContext, col: AnyColumn): HTMLElement {
     chip.textContent = String(col.header ?? col.field);
     chip.addEventListener('click', (e) => {
         e.stopPropagation();
-        openFilterPopover(gc, col, chip);
+        void openColumnFilter(gc, col, chip, e.detail > 0);
     });
     return chip;
 }
@@ -349,40 +248,17 @@ function buildEmptyQuickChip(gc: GridContext, col: AnyColumn): HTMLElement {
 
 /** `position` is the level's number, 1-based, or 0 when the sort has one level and needs none. */
 function buildSortChip(gc: GridContext, sort: SortDescriptor, headerText: string, position = 0): HTMLElement {
-    const chip = document.createElement('span');
-    chip.className = 'pdx-dg-toolbar-chip pdx-dg-toolbar-chip-sort';
+    const chip = gridChip('sort', headerText, t('sort.remove').replace('{column}', headerText), () => {
+        const grid = gc.grid;
+        if (grid) grid.source.setSort(grid.sortState.peek().filter(s => s.field !== sort.field));
+    }, sort.dir);
 
     if (position > 0) {
         const order = document.createElement('span');
         order.className = 'pdx-dg-sort-badge';
         order.textContent = String(position);
-        chip.appendChild(order);
+        chip.prepend(order);
     }
-
-    // Sort direction icon (arrow up or down)
-    const icon = document.createElement('span');
-    icon.className = 'pdx-dg-toolbar-chip-icon';
-    icon.innerHTML = sort.dir === 'asc'
-        ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>'
-        : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>';
-    chip.appendChild(icon);
-
-    const text = document.createElement('span');
-    text.textContent = headerText;
-    chip.appendChild(text);
-
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.className = 'pdx-dg-toolbar-chip-remove';
-    remove.replaceChildren(glyphElement(GLYPH_CLOSE));
-    remove.setAttribute('aria-label', t('sort.remove').replace('{column}', String(headerText)));
-    remove.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const current = gc.grid?.sortState.peek() as SortDescriptor[] ?? [];
-        const updated = current.filter(s => s.field !== sort.field);
-        gc.grid?.source.setSort(updated);
-    });
-    chip.appendChild(remove);
 
     // Click chip to toggle direction
     chip.addEventListener('click', () => {
@@ -394,103 +270,33 @@ function buildSortChip(gc: GridContext, sort: SortDescriptor, headerText: string
 
 // ─── Filter chip ────────────────────────────────────────────
 
-function buildFilterChip(gc: GridContext, filter: FilterDescriptor, headerText: string): HTMLElement {
-    const chip = document.createElement('span');
-    chip.className = 'pdx-dg-toolbar-chip pdx-dg-toolbar-chip-filter';
+type Condition = FilterDescriptor | CompositeFilter;
 
-    // Filter icon (small funnel)
-    const icon = document.createElement('span');
-    icon.className = 'pdx-dg-toolbar-chip-icon';
-    icon.innerHTML = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>';
-    chip.appendChild(icon);
-
-    // The column's LABEL for the value when it declares one, as a badge does: the stored code —
-    // `"closed"` — would not match every cell of the column, which says «Closed». A list is each
-    // value labelled (#1957).
-    const cols = gc.grid?.columns.peek() as AnyColumn[] ?? [];
-    const col = cols.find(c => c.field === filter.field);
-    // The operator's name as the popover and the inline row say it, a date's as time (#1519).
-    const opLabel = operatorLabel(filter.operator, col?.type);
-    const valStr = filterValueLabel(filter.value, col);
-    const displayVal = valStr.length > 20 ? valStr.slice(0, 20) + '...' : valStr;
-    const isNullOp = filter.operator === 'isnull' || filter.operator === 'isnotnull';
-
-    const text = document.createElement('span');
-    text.textContent = isNullOp
-        ? `${headerText} ${opLabel}`
-        : `${headerText} ${opLabel} "${displayVal}"`;
-    chip.appendChild(text);
-
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.className = 'pdx-dg-toolbar-chip-remove';
-    remove.replaceChildren(glyphElement(GLYPH_CLOSE));
-    remove.setAttribute('aria-label', t('filter.remove').replace('{column}', String(headerText)));
-    remove.addEventListener('click', (e) => {
-        e.stopPropagation();
-        removeFilter(gc, filter.field);
-    });
-    chip.appendChild(remove);
-
-    // Click chip to edit filter (opens popover)
-    chip.addEventListener('click', () => {
-        const cols = gc.grid?.columns.peek() as AnyColumn[] ?? [];
-        const col = cols.find(c => c.field === filter.field);
-        if (col) openFilterPopover(gc, col, chip);
-    });
-
-    return chip;
+function targetsField(filter: Condition, field: string): boolean {
+    return 'field' in filter ? filter.field === field
+        : filter.filters.some(f => 'field' in f && f.field === field);
 }
 
-// ─── Composite filter chip (AND/OR — single chip) ──────────
+function filterField(filter: Condition): string | undefined {
+    return 'field' in filter ? filter.field : filter.filters.find(f => 'field' in f)?.field;
+}
 
-function buildCompositeFilterChip(
-    gc: GridContext,
-    composite: CompositeFilter,
-    subFilters: FilterDescriptor[],
-    headerText: string,
-): HTMLElement {
-    const chip = document.createElement('span');
-    chip.className = 'pdx-dg-toolbar-chip pdx-dg-toolbar-chip-filter';
-
-    const icon = document.createElement('span');
-    icon.className = 'pdx-dg-toolbar-chip-icon';
-    icon.innerHTML = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>';
-    chip.appendChild(icon);
-
-    // Build readable description: "Name: contains "A" AND startsWith "B""
-    const col = (gc.grid?.columns.peek() as AnyColumn[] ?? []).find(c => c.field === subFilters[0]?.field);
-    const parts = subFilters.map(f => {
-        const opLabel = operatorLabel(f.operator, col?.type);
-        const isNullOp = f.operator === 'isnull' || f.operator === 'isnotnull';
-        if (isNullOp) return opLabel;
-        const valStr = filterValueLabel(f.value, col);
-        const displayVal = valStr.length > 15 ? valStr.slice(0, 15) + '...' : valStr;
-        return `${opLabel} "${displayVal}"`;
+/** Keep all labels available to assistive technology. CSS elides the visible
+ * text when space runs out, without splitting a translated word or a surrogate. */
+function buildFilterChip(gc: GridContext, filter: Condition, col?: AnyColumn): HTMLElement {
+    const field = col?.field ?? filterField(filter)!;
+    const header = col?.header ?? field;
+    const describe = (f: FilterDescriptor) => {
+        const op = operatorLabel(f.operator, col?.type);
+        return isNoValueOp(f.operator) ? op : op + ' "' + filterValueLabel(f.value, col, gc.popoverFilters[field]?.state.selected, f.operator === 'between') + '"';
+    };
+    const label = 'field' in filter ? header + ' ' + describe(filter)
+        : header + ': ' + filter.filters.filter(f => 'field' in f).map(describe).join(' ' + filter.logic.toUpperCase() + ' ');
+    const chip = gridChip('filter', label, t('filter.remove').replace('{column}', header),
+        () => removeFilter(gc, field), 'chip');
+    chip.addEventListener('click', (e) => {
+        if (col) void openColumnFilter(gc, col, chip, e.detail > 0);
     });
-
-    const text = document.createElement('span');
-    text.textContent = `${headerText}: ${parts.join(` ${composite.logic.toUpperCase()} `)}`;
-    chip.appendChild(text);
-
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.className = 'pdx-dg-toolbar-chip-remove';
-    remove.replaceChildren(glyphElement(GLYPH_CLOSE));
-    // Its name, as the other chips': the glyph is hidden from assistive technology (#1507).
-    remove.setAttribute('aria-label', t('filter.remove').replace('{column}', String(headerText)));
-    remove.addEventListener('click', (e) => {
-        e.stopPropagation();
-        removeFilter(gc, subFilters[0].field);
-    });
-    chip.appendChild(remove);
-
-    chip.addEventListener('click', () => {
-        const cols = gc.grid?.columns.peek() as AnyColumn[] ?? [];
-        const col = cols.find(c => c.field === subFilters[0].field);
-        if (col) openFilterPopover(gc, col, chip);
-    });
-
     return chip;
 }
 
@@ -498,56 +304,31 @@ function buildCompositeFilterChip(
 
 export function openAddFilterPopover(gc: GridContext, anchorEl: HTMLElement): void {
     if (!gc.grid) return;
-    closeFilterPopover(); // Close any existing
+    filterPopoverPart.loaded?.closeFilterPopover();
 
     const cols = gc.grid.columns.peek() as AnyColumn[];
     // Exclude fields that already have an active filter
-    const activeFields = new Set(
-        flattenFilters(gc.grid.source.filter.peek() as (FilterDescriptor | CompositeFilter)[])
-            .map(f => f.field),
-    );
+    const activeFields = new Set<string>();
+    function collect(filter: Condition): void {
+        if ('field' in filter) activeFields.add(filter.field);
+        else filter.filters.forEach(collect);
+    }
+    gc.grid.source.filter.peek().forEach(collect);
     const filterableCols = cols.filter(c => c.visible && canFilter(c) && !activeFields.has(c.field));
 
     if (filterableCols.length === 0) return; // All columns already filtered
 
-    const title = document.createElement('div');
-    title.className = 'pdx-dg-col-menu-title';
+    const title = gridBox('col-menu-title');
     title.textContent = t('filter.addFilter');
 
-    openGridMenu(anchorEl, filterableCols.map(col => ({
+    openToolMenu(anchorEl, filterableCols.map(col => ({
         label: col.header,
         // Open filter popover anchored to the "+" button
-        select: () => openFilterPopover(gc, col, anchorEl),
-    })), {
-        label: t('filter.addFilterMenu'),
-        menuClass: 'pdx-dg-col-menu',
-        itemClass: 'pdx-dg-col-menu-item',
-        title,
-        place: (menu, rect) => {
-            menu.style.top = `${rect.bottom + 4}px`;
-            const menuWidth = 200;
-            if (rect.right > window.innerWidth - menuWidth) {
-                menu.style.right = `${window.innerWidth - rect.right}px`;
-            } else {
-                menu.style.left = `${rect.left}px`;
-            }
-        },
-    });
+        select: pointer => void openColumnFilter(gc, col, anchorEl, pointer),
+    })), t('filter.addFilterMenu'), { title, left: 'auto' });
 }
 
 // ─── Helpers ────────────────────────────────────────────────
-
-function flattenFilters(filters: (FilterDescriptor | CompositeFilter)[]): FilterDescriptor[] {
-    const result: FilterDescriptor[] = [];
-    for (const f of filters) {
-        if ('logic' in f) {
-            result.push(...flattenFilters(f.filters));
-        } else {
-            result.push(f);
-        }
-    }
-    return result;
-}
 
 function removeFilter(gc: GridContext, field: string): void {
     if (!gc.grid) return;
@@ -555,12 +336,5 @@ function removeFilter(gc: GridContext, field: string): void {
     delete gc.popoverFilters[field];
     // Remove from DataSource filters
     const current = gc.grid.source.filter.peek() as (FilterDescriptor | CompositeFilter)[];
-    const updated = current.filter(f => {
-        if ('logic' in f) {
-            // Remove entire composite if it contains this field
-            return !f.filters.some(sf => 'field' in sf && sf.field === field);
-        }
-        return f.field !== field;
-    });
-    gc.grid.source.setFilter(updated);
+    gc.grid.source.setFilter(current.filter(f => !targetsField(f, field)));
 }

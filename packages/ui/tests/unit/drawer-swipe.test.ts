@@ -36,6 +36,35 @@ function drag(from: Element, dx: number, dy: number, x0 = 10, y0 = 10): void {
 }
 
 describe('pdx-drawer swipe-to-close (#1996)', () => {
+    it.each(['<span role="button">Action</span>', '<summary>More</summary>', '<label>Name</label>'])(
+        'leaves a header interaction on %s alone', async markup => {
+            const { el, panel } = await openDrawer('bottom');
+            const header = panel.querySelector('[data-part="header"]')!;
+            header.insertAdjacentHTML('beforeend', markup);
+            drag(header.lastElementChild!, 0, 220);
+            expect(el.open).toBe(true);
+        });
+
+    it.each(['pointercancel', 'lostpointercapture'])('restores a reversed drag on %s and ignores another finger', async type => {
+        const { el, panel } = await openDrawer('bottom');
+        const header = panel.querySelector('[data-part="header"]')!;
+        const send = (name: string, clientY: number, pointerId = 1) =>
+            header.dispatchEvent(new PointerEvent(name, { clientY, pointerId, bubbles: true, pointerType: 'touch' }));
+        send('pointerdown', 0);
+        send('pointermove', 75);
+        expect(panel.style.transform).toContain('75px');
+        send('pointermove', -5);
+        expect.soft(panel.style.transform).not.toContain('75px');
+        send('pointermove', 60);
+        send('pointerup', 220, 2);
+        expect.soft(el.open).toBe(true);
+        send(type, 60);
+        expect(panel.style.transition).toBe('');
+        expect(panel.style.transform).toBe('');
+        send('pointerup', 240);
+        expect(el.open).toBe(true);
+    });
+
     it('a bottom drawer does not start a swipe from a field or the body', async () => {
         const { el, panel } = await openDrawer('bottom');
         drag(panel.querySelector('[data-test="field"]')!, 0, 200);

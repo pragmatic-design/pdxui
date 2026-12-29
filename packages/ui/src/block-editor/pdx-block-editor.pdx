@@ -1,0 +1,394 @@
+<template>
+  <div data-part="toolbar" class="pdx-be-bar">
+    <strong>{{ label || text('title') }}</strong>
+    <span class="pdx-be-count">{{ format(text(total === 1 ? 'single' : 'count'), { count: total }) }}</span>
+    @render tools?.()
+    @if (!readonly && !invalid) {
+      @if (!reading) {
+        <button type="button" data-command="undo" :aria-label="text('undo')" :title="text('undo')" :disabled="!current.canUndo()" @click="undo()"><span aria-hidden="true" :innerHTML="undoIcon"></span></button>
+        <button type="button" data-command="redo" :aria-label="text('redo')" :title="text('redo')" :disabled="!current.canRedo()" @click="redo()"><span aria-hidden="true" :innerHTML="redoIcon"></span></button>
+      }
+      <button type="button" data-command="preview" @click="preview = !preview">
+        <span aria-hidden="true" :innerHTML="preview ? editIcon : eyeIcon"></span>{{ text(preview ? 'edit' : 'preview') }}
+      </button>
+    }
+  </div>
+  @if (invalid) {
+    <p role="alert">{{ text('invalid') }}</p>
+  } @else {
+    <div class="pdx-sr-only" :id="helpId">{{ uiString('sortable-list', 'instructions') }}</div>
+    @if (drag === 'failed' && !reading) { <p role="status">{{ text('unavailable') }}</p> }
+    @if (total > size) {
+      <div class="pdx-be-pages">
+        <button type="button" :disabled="!start" :title="text('previous')" :aria-label="text('previous')" @click="goTo(start - size + 1)" :innerHTML="GLYPH_CHEVRON_LEFT"></button>
+        <span>{{ format(text('range'), { first: start + 1, last: start + visible.length, total: total }) }}</span>
+        <button type="button" :disabled="start + size >= total" :title="text('next')" :aria-label="text('next')" @click="goTo(start + size + 1)" :innerHTML="GLYPH_CHEVRON_RIGHT"></button>
+        <label>{{ text('jump') }} <input type="number" min="1" :max="total" @keydown.enter="jump($event)" /></label>
+      </div>
+    }
+    <ol class="pdx-be-sheet" data-part="sheet" :ref="listEl" :start="start + 1" :aria-label="label || text('title')">
+      @for (visible as row, i; track row.id) {
+        <li class="pdx-be-row" data-part="block" :data-type="row.content().type" :data-pdx-key="String(row.id)" :aria-posinset="start + i + 1" :aria-setsize="total">
+          @if (!reading) {
+            <div class="pdx-be-rail">
+              <button type="button" data-part="handle" :disabled="drag !== 'ready'" :aria-label="handleName(start + i)" :aria-describedby="helpId" :title="handleName(start + i)">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="4" stroke-linecap="round" d="M9 5h0m6 0h0M9 12h0m6 0h0M9 19h0m6 0h0"/></svg>
+              </button>
+              <button type="button" data-command="actions" aria-haspopup="dialog" :aria-expanded="String(menu?.row === row)" :aria-label="text('actions')" :title="text('actions')" @click="openMenu($event.currentTarget, start + i, false)">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="4" stroke-linecap="round" d="M5 12h0m7 0h0m7 0h0"/></svg>
+              </button>
+            </div>
+          }
+          <div class="pdx-be-line">
+            @if (row.content().type === 'task') {
+              <input type="checkbox" :aria-label="format(text('check'), { index: start + i + 1 })" :checked="row.content().checked" :disabled="reading" @change="toggle(start + i)" />
+            }
+            @if (row.content().type === 'image') {
+              <div class="pdx-be-asset" data-part="asset">
+                @render media?.(row.content().ref) @else {<span>{{ format(text('missing'), { ref: row.content().ref }) }}</span>}
+              </div>
+            }
+            @if (reading) {
+              @if (row.content().type === 'heading') { <h3>{{ row.content().text }}</h3> }
+              @else { <p>{{ row.content().text }}</p> }
+            } @else {
+              <textarea data-part="input" rows="1" :value="row.content().text"
+                :aria-label="format(text('field'), { type: text(row.content().type), index: start + i + 1 })"
+                :placeholder="text(row.content().type === 'text' ? 'hint' : row.content().type)"
+                :spellcheck="String(row.content().type !== 'code')"
+                @input="inputText($event, start + i)" @compositionend="inputText($event, start + i)"
+                @beforeinput="beforeEdit($event, start + i)" @keydown="keys($event, start + i)" @paste="pasteText($event, start + i)">
+              </textarea>
+            }
+          </div>
+        </li>
+      }
+    </ol>
+    @if (!reading) {
+      <div class="pdx-be-foot">
+        <button type="button" data-command="add" @click="openMenu($event.currentTarget, start + visible.length - 1, true)">
+          <span aria-hidden="true" :innerHTML="plusIcon"></span>{{ text('add') }}
+        </button>
+        <span>{{ text('shortcut') }}</span>
+      </div>
+    }
+    @if (menu && !reading) {
+      <div class="pdx-be-menu" data-part="commands" role="dialog" popover="manual" :ref="panel" :aria-label="text('actions')" @keydown="commandKey($event)" @focusout="leavePanel($event)">
+        <div class="pdx-be-lookup">
+          <input type="text" :placeholder="text('search')" :aria-label="text('search')" ::value="filter" @input="literalSlash($event)" />
+          <button type="button" :aria-label="text('close')" @click="cancelMenu()" :innerHTML="GLYPH_CLOSE"></button>
+        </div>
+        @if (commandsReady && !choices.length) { <span role="status">{{ text('empty') }}</span> }
+        @for (choices as choice; track choice.key) {
+          <button type="button" :data-command="choice.key" :data-action="choice.action ? '' : null" :aria-pressed="choice.pressed" :disabled="choice.disabled" @click="apply(choice.key)">
+            <span aria-hidden="true" :innerHTML="choice.icon"></span>{{ choice.label }}
+          </button>
+        }
+        @if (!menu.insert) {
+          <button type="button" data-command="insert" @click="insertBelow()"><span aria-hidden="true" :innerHTML="plusIcon"></span>{{ text('insert') }}</button>
+        }
+      </div>
+    }
+  }
+</template>
+
+<script>
+/**
+ * Write an article in blocks with slash commands, keyboard and pointer reorder, undo and preview.
+ * @slot tools - Application actions such as saving a draft.
+ * @slot media - Render an image from its opaque reference with a media(ref) snippet.
+ * @csspart toolbar - Document label, tools and history.
+ * @csspart sheet - Current page of blocks.
+ * @csspart block - One editable or preview row.
+ * @csspart handle - Drag or keyboard reorder button.
+ * @csspart input - Plain text area of a block.
+ * @csspart asset - Application-rendered media.
+ * @csspart commands - Contextual block commands.
+ */
+import { generatedId, onMount, untracked } from '@pdxui/core';
+import { createBlockDocument, type BlockDocument, type BlockRow, type BlockData, type BlockContent } from './document';
+import { createEditKey } from './edit-key';
+import type { BlockCommand } from './commands';
+import { text } from './block-editor-strings';
+import { format, uiString } from '../shared/i18n';
+import '../sortable-list/sortable-list-strings';
+import { mountTool } from '../shared/mount-tool';
+import undoIcon from '../icon/pragmatic/undo';
+import redoIcon from '../icon/pragmatic/redo';
+import eyeIcon from '../icon/pragmatic/eye';
+import editIcon from '../icon/pragmatic/pencil';
+import plusIcon from '../icon/pragmatic/plus';
+import { GLYPH_CLOSE, GLYPH_CHEVRON_LEFT, GLYPH_CHEVRON_RIGHT } from '../shared/glyph-data';
+import '@pdxui/design/components/block-editor.css';
+
+@host host;
+@part toolbar, sheet, block, handle, input, asset, commands;
+@expose getDocument, goTo, insertBlock, undo, redo;
+/** Short articles. Use source to avoid taking a snapshot on every edit of a long document. */
+@model value: BlockData | null = null;
+/** A shared document takes precedence over value. */
+@prop source: BlockDocument | null = null;
+@prop label: string = '';
+@prop readonly: boolean = false;
+/** Maximum number of mounted blocks on a page. */
+@prop pageSize: number = 60;
+@slot tools?: ();
+@slot media?: (ref: string);
+@event 'pdx-edit': { revision: number; index: number };
+@event 'pdx-error': { error: unknown };
+
+const helpId = generatedId('be');
+let opened = $signal({ doc: createBlockDocument(), invalid: false });
+const current = $derived(opened.doc);
+const invalid = $derived(opened.invalid);
+let last: BlockData | null = null;
+let bound: BlockDocument | null = null;
+let revision = 0;
+let preview = $signal(false);
+let offset = $signal(0);
+let listEl = $signal<HTMLElement | null>(null);
+let mounted = $signal(false);
+let drag = $signal<'idle' | 'ready' | 'failed'>('idle');
+let menu = $signal<{ trigger: HTMLElement; index: number; row: BlockRow; insert: boolean } | null>(null);
+let panel = $signal<HTMLElement | null>(null);
+let filter = $signal('');
+let commandsReady = $signal<typeof import('./commands') | null>(null);
+const reading = $derived(readonly || preview);
+const total = $derived(current.rows().length);
+const size = $derived(Number.isFinite(pageSize) ? Math.max(1, Math.floor(pageSize)) : 60);
+const start = $derived(Math.floor(Math.min(offset, total - 1) / size) * size);
+const visible = $derived(current.rows().slice(start, start + size));
+const choices = $derived(menu && commandsReady ? commandsReady.commands(filter, menu, total) : []);
+
+onMount(() => { mounted = true; });
+$effect(() => {
+  const external = source;
+  const incoming = external ? null : value;
+  if (external === bound && incoming === last) return;
+  last = incoming;
+  bound = external;
+  menu = null;
+  preview = false;
+  offset = 0;
+  try {
+    const next = external ?? createBlockDocument(incoming ?? undefined);
+    revision = next.revision.peek();
+    opened = { doc: next, invalid: false };
+  } catch (error) {
+    opened = { doc: createBlockDocument(), invalid: true };
+    pdxError({ error });
+  }
+});
+$effect(() => {
+  const doc = current;
+  const next = doc.revision();
+  if (invalid || next === revision) return;
+  revision = next;
+  if (!bound) {
+    last = untracked(() => doc.snapshot());
+    value = last;
+  }
+  pdxEdit({ revision: next, index: doc.cursor.peek().index });
+});
+$effect(() => {
+  const list = listEl;
+  const enabled = mounted && !invalid && !reading;
+  if (!list || !enabled) return;
+  const dispose = mountTool(import('./drag'), module => {
+    const stop = module.sortBlocks(list, () => visible, (from, to) => {
+      if (reading || invalid) return;
+      current.move(start + from, start + to);
+      focusRow(start + to, 0, 0, true);
+    });
+    drag = 'ready';
+    return stop;
+  }, error => { drag = 'failed'; pdxError({ error }); });
+  return () => { dispose(); drag = 'idle'; };
+});
+$effect(() => {
+  const pending = menu;
+  const box = panel;
+  if (!pending) return;
+  if (reading || current.rows()[pending.index] !== pending.row) { menu = null; return; }
+  if (!box) return;
+  return mountTool(import('./commands'), module => {
+    commandsReady = module;
+    return module.popup(pending.trigger, box, () => { menu = null; });
+  }, error => { menu = null; pdxError({ error }); });
+});
+
+function handleName(index: number) {
+  return format(uiString('sortable-list', 'reorder'), { label: String(index + 1) });
+}
+function focusRow(index: number, from = 0, to = from, grip = false) {
+  offset = index;
+  const doc = current;
+  queueMicrotask(() => {
+    if (!host.isConnected || doc !== current || invalid) return;
+    const row = listEl?.children[index - start] as HTMLElement | undefined;
+    if (!row) return;
+    if (reading) { row.scrollIntoView({ block: 'nearest' }); return; }
+    if (grip) { row.querySelector<HTMLButtonElement>('[data-part=handle]')?.focus(); return; }
+    const field = row.querySelector('textarea');
+    field?.focus();
+    field?.setSelectionRange(from, to);
+  });
+}
+function restore() {
+  const pos = current.cursor();
+  focusRow(pos.index, pos.start, pos.end);
+}
+/** Current document including its own undo history. */
+function getDocument(): BlockDocument { return current; }
+/** Show a block by its one-based position. */
+function goTo(position: number): void {
+  if (Number.isInteger(position) && position >= 1 && position <= total) focusRow(position - 1);
+}
+/** Insert a block at a zero-based index, defaulting to the end of the document. */
+function insertBlock(content: BlockContent, index: number = total): void {
+  if (reading || invalid) return;
+  current.insert(index, content);
+  restore();
+}
+function jump(e: KeyboardEvent) {
+  e.preventDefault();
+  goTo((e.currentTarget as HTMLInputElement).valueAsNumber);
+}
+/** Revert one edit and select its original range. */
+function undo(): boolean {
+  if (reading || invalid || !current.undo()) return false;
+  restore();
+  return true;
+}
+/** Reapply one edit and return to it. */
+function redo(): boolean {
+  if (reading || invalid || !current.redo()) return false;
+  restore();
+  return true;
+}
+function toggle(index: number) {
+  if (!reading) current.toggle(index);
+}
+function inputText(e: InputEvent, index: number) {
+  if (reading || e.isComposing) return;
+  const el = e.currentTarget as HTMLTextAreaElement;
+  current.edit(index, el.value, e.inputType === 'insertText', el.selectionEnd);
+}
+function pasteText(e: ClipboardEvent, index: number) {
+  if (!e.clipboardData || reading) return;
+  const el = e.currentTarget as HTMLTextAreaElement;
+  const content = e.clipboardData.getData('text/plain');
+  if (!content) return;
+  e.preventDefault();
+  current.paste(index, el.selectionStart, el.selectionEnd, content);
+  restore();
+}
+const editKey = createEditKey(() => current, restore, slash);
+function beforeEdit(e: InputEvent, index: number) {
+  if (reading || e.isComposing || !e.cancelable) return;
+  if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') {
+    e.preventDefault();
+    if (e.inputType === 'historyUndo') undo(); else redo();
+  } else if (e.inputType === 'insertText' && e.data === '/') editKey(e, index, '/');
+  else if (e.inputType === 'insertLineBreak') editKey(e, index, 'enter');
+  else if (e.inputType === 'deleteContentBackward') editKey(e, index, 'backspace');
+}
+function keys(e: KeyboardEvent, index: number) {
+  if (reading || e.isComposing) return;
+  const el = e.currentTarget as HTMLTextAreaElement;
+  const mod = e.metaKey || e.ctrlKey;
+  const key = e.key.toLowerCase();
+  if (mod && (key === 'z' || key === 'y')) {
+    e.preventDefault();
+    if (key === 'y' || e.shiftKey) redo(); else undo();
+  } else if (mod && (key === 'home' || key === 'end') && !e.shiftKey) {
+    e.preventDefault();
+    if (key === 'home') focusRow(0);
+    else focusRow(total - 1, current.rows()[total - 1].content().text.length);
+  } else if (key === 'enter' && mod) {
+    e.preventDefault();
+    insertBlock({ type: 'text', text: '' }, index + 1);
+  } else if (key === 'enter' && e.shiftKey) {
+    e.preventDefault();
+    current.edit(index, el.value.slice(0, el.selectionStart) + '\n' + el.value.slice(el.selectionEnd), false, el.selectionStart + 1);
+    restore();
+  } else if (!mod && (key === 'enter' || key === '/' || key === 'backspace')) {
+    editKey(e, index, key);
+  } else if (!mod && !e.shiftKey && el.selectionStart === el.selectionEnd) {
+    if (key === 'arrowup' && !el.selectionStart && index) {
+      e.preventDefault();
+      focusRow(index - 1, current.rows()[index - 1].content().text.length);
+    } else if (key === 'arrowdown' && el.selectionEnd === el.value.length && index + 1 < total) {
+      e.preventDefault();
+      focusRow(index + 1);
+    }
+  }
+}
+
+// A fast second slash can reach the original row while the menu module loads.
+function slash(el: HTMLTextAreaElement, index: number) {
+  if (menu?.trigger !== el) { openMenu(el, index, false); return; }
+  menu = null;
+  current.edit(index, '/', true, 1);
+  restore();
+}
+function literalSlash(e: InputEvent) {
+  const pending = menu;
+  if (!e.isComposing && (e.currentTarget as HTMLInputElement).value === '/' &&
+      pending?.trigger instanceof HTMLTextAreaElement && !pending.insert && !pending.row.content().text) {
+    slash(pending.trigger, pending.index);
+  }
+}
+function openMenu(trigger: HTMLElement, index: number, insert: boolean) {
+  if (reading) return;
+  filter = '';
+  menu = { trigger, index, row: current.rows()[index], insert };
+}
+function insertBelow() {
+  if (menu) openMenu(menu.trigger, menu.index, true);
+}
+function cancelMenu() {
+  const trigger = menu?.trigger;
+  menu = null;
+  trigger?.focus();
+}
+function leavePanel(e: FocusEvent) {
+  if (e.relatedTarget && !panel?.contains(e.relatedTarget as Node)) menu = null;
+}
+function commandKey(e: KeyboardEvent) {
+  if (e.isComposing) return;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopPropagation();
+    cancelMenu();
+    return;
+  }
+  if (e.key === 'Enter' && e.target instanceof HTMLInputElement) {
+    e.preventDefault();
+    const first = choices.find(c => !c.disabled);
+    if (first) apply(first.key);
+    return;
+  }
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  e.preventDefault();
+  const buttons = Array.from(panel!.querySelectorAll<HTMLButtonElement>('button[data-command]:not(:disabled)'));
+  if (!buttons.length) return;
+  const at = buttons.indexOf(e.target as HTMLButtonElement);
+  const target = e.key === 'ArrowDown' ? at + 1 : (at < 0 ? 0 : at) - 1;
+  buttons[(target + buttons.length) % buttons.length].focus();
+}
+function apply(key: BlockCommand) {
+  const pending = menu;
+  if (reading || !pending) return;
+  const index = pending.index;
+  menu = null;
+  if (pending.row !== current.rows()[index]) return;
+  if (key === 'duplicate') current.duplicate(index);
+  else if (key === 'remove') current.remove(index);
+  else if (key === 'up' || key === 'down') current.move(index, index + (key === 'up' ? -1 : 1));
+  else if (pending.insert) current.insert(index + 1, key === 'task' ? { type: 'task', checked: false, text: '' } : { type: key, text: '' });
+  else if (pending.row.content().type === key) { focusRow(index); return; }
+  else current.convert(index, key);
+  restore();
+}
+</script>

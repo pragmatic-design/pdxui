@@ -3,6 +3,7 @@
 // decided in the specs. `@pdxui/pdf/pdfjs` is the package's source under the dev server and its built
 // `dist/` in the production build (see vite.config.ts beside this file); `@pdxui/ui` resolves the same
 // way through its export conditions.
+import { printPdf } from '@pdxui/pdf/export';
 import { createPdfjsEngine } from '@pdxui/pdf/pdfjs';
 import { pdfPageText, searchPdf, type PdfEngine } from '@pdxui/ui/pdf-engine';
 import '@pdxui/design/base';
@@ -37,6 +38,7 @@ function viewer(height: number, attrs: Record<string, string> = {}): Promise<HTM
 declare global {
     interface Window {
         pdfTest: {
+            printPdf: typeof printPdf;
             engines: typeof engines;
             threePagesPdf: typeof threePagesPdf;
             OUTLINE: typeof OUTLINE;
@@ -47,5 +49,5 @@ declare global {
     }
 }
 
-window.pdfTest = { engines, threePagesPdf, OUTLINE, pdfPageText, searchPdf, viewer };
+window.pdfTest = { printPdf, engines, threePagesPdf, OUTLINE, pdfPageText, searchPdf, viewer };
 document.body.dataset.ready = 'true';

@@ -12,6 +12,7 @@
 // Uses IntersectionObserver for efficient scroll detection.
 // pdx-ignore-file PDX_DOCUMENT_QUERY: the sections and links it watches are the page's, outside the component, found by the selectors the app passes
 import { untracked } from '@pdxui/core';
+@host host;
 
 // The section in view is a read-only output (#289): announced like a model's event, `{ value }`,
 // but the app cannot write it, so it is no model and `::section` stays an error.
@@ -29,103 +30,116 @@ import { untracked } from '@pdxui/core';
 @expose getActiveSection;
 
 let activeSection = $signal('');
-let observer: IntersectionObserver | null = null;
-// Unbind of the links' click handlers: without it they would pile up on every run of the
-// effect and stay on the links (which live outside the component) after the destroy.
-const linkUnbinds: Array<() => void> = [];
-
 /** The id of the section marked active, or '' before the first measurement. */
 function getActiveSection(): string {
   return untracked(() => activeSection);
 }
 
-function updateLinks(activeId: string, links: string): void {
-  document.querySelectorAll(links).forEach(link => {
-    const target = link.getAttribute('href')?.replace('#', '') ||
-      link.getAttribute('data-spy-target') || '';
-    // The links are the app's: the current one is marked by its aria-current alone, which
-    // the app's CSS selects; no class is written on them (#289).
-    if (target === activeId) {
-      // 'page' is the semantically correct value for a link to the current section or page
-      // (consistent with nav-menu/breadcrumb), not the generic 'true'.
-      link.setAttribute('aria-current', 'page');
-    } else {
-      link.removeAttribute('aria-current');
-    }
-  });
+// Prefer sections and links in this instance. A controller without children can
+// still point at an external navigation and article using its selectors.
+function key(section: Element) {
+  return section.getAttribute('data-section') || section.id;
 }
 
-function unbindLinks(): void {
-  for (const un of linkUnbinds) un();
-  linkUnbinds.length = 0;
+function linkKey(link: Element) {
+  return link.getAttribute('href')?.replace(/^#/, '') || link.getAttribute('data-spy-target') || '';
 }
 
-// The observer and the links' handlers, a frame after each change; the effect's cleanup removes
-// both, on the next run and on destroy.
+function scrollRoot(first: Element, last: Element) {
+  for (let parent = first.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
+    if (parent.contains(last) && /^(auto|scroll|overlay)$/.test(getComputedStyle(parent).overflowY)) return parent;
+  }
+  return null;
+}
+
 $effect(() => {
-  const sections = sectionSelector as string;
-  const links = linkSelector as string;
-  const top = offset as number;
-  const smooth = smoothScroll as boolean;
+  const sections = sectionSelector;
+  const links = linkSelector;
+  const top = Math.max(0, offset);
+  const smooth = smoothScroll;
+  if (typeof window === 'undefined') return;
+  let frame = 0;
+  let observer: IntersectionObserver | null = null;
+  let nav: Element[] = [];
+  let found: Element[] = [];
+  let root: HTMLElement | null = null;
 
-  requestAnimationFrame(() => {
-    // Cleanup previous observer
-    if (observer) { observer.disconnect(); observer = null; }
-
-    const found = document.querySelectorAll(sections);
-    if (!found.length) return;
-
-    // IntersectionObserver to track visible sections
-    observer = new IntersectionObserver((entries) => {
-      let topSection = '';
-      let topY = Infinity;
-
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          const rect = entry.boundingClientRect;
-          if (rect.top < topY) {
-            topY = rect.top;
-            topSection = entry.target.getAttribute('data-section') || entry.target.id || '';
-          }
-        }
-      }
-
-      // Announced when the section changes, not on every pass of the observer.
-      if (topSection && topSection !== untracked(() => activeSection)) {
-        activeSection = topSection;
-        updateLinks(topSection, links);
-        sectionChange({ value: topSection });
-      }
-    }, {
-      rootMargin: `-${top}px 0px -50% 0px`,
-      threshold: 0,
-    });
-
-    found.forEach(s => observer!.observe(s));
-
-    // Bind link clicks for smooth scroll (named handlers + unbind)
-    unbindLinks();
-    if (smooth) {
-      document.querySelectorAll(links).forEach(link => {
-        const onLinkClick = (e: Event) => {
-          const target = link.getAttribute('href')?.replace('#', '') ||
-            link.getAttribute('data-spy-target') || '';
-          const section = document.getElementById(target) ||
-            document.querySelector(`[data-section="${target}"]`);
-          if (section) {
-            e.preventDefault();
-            section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        };
-        link.addEventListener('click', onLinkClick);
-        linkUnbinds.push(() => link.removeEventListener('click', onLinkClick));
-      });
+  function mark(id: string) {
+    for (const link of nav) {
+      if (id && linkKey(link) === id) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
     }
-  });
+    if (id === getActiveSection()) return;
+    activeSection = id;
+    if (id) sectionChange({ value: id });
+  }
 
+  function navigate(event: Event) {
+    const click = event as MouseEvent;
+    if (click.defaultPrevented || click.ctrlKey || click.shiftKey || click.altKey || click.metaKey || click.button > 0) return;
+    const id = linkKey(event.currentTarget as Element);
+    const target = found.find(section => key(section) === id || section.id === id);
+    if (!target) return;
+    event.preventDefault();
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+    if (root) {
+      const y = target.getBoundingClientRect().top - root.getBoundingClientRect().top - root.clientTop;
+      root.scrollTo({ top: root.scrollTop + y - top, behavior });
+    } else target.scrollIntoView({ behavior, block: 'start' });
+  }
+
+  function disconnect() {
+    observer?.disconnect();
+    observer = null;
+    for (const link of nav) link.removeEventListener('click', navigate);
+  }
+
+  function refresh() {
+    frame = 0;
+    function matches(selector: string) {
+      const local = Array.from(host.querySelectorAll(selector));
+      if (local.length) return local;
+      // A link or article may live outside the controller. Never borrow
+      // targets from another reader when this one's last item is removed.
+      return Array.from(document.querySelectorAll(selector)).filter(el => !el.closest('pdx-scroll-spy'));
+    }
+    const next = matches(sections);
+    const nextNav = matches(links);
+    if (next.length === found.length && nextNav.length === nav.length &&
+        next.every((el, i) => el === found[i]) && nextNav.every((el, i) => el === nav[i])) return;
+    disconnect();
+    found = next;
+    nav = nextNav;
+    if (!found.length) { mark(''); return; }
+    root = scrollRoot(found[0], found[found.length - 1]);
+    if (smooth) for (const link of nav) link.addEventListener('click', navigate);
+    const visible = new Set<Element>();
+    const current = new IntersectionObserver(entries => {
+      if (observer !== current) return;
+      for (const entry of entries) {
+        // Adjacent edges count as intersecting even when no pixel is visible.
+        if (entry.isIntersecting && entry.intersectionRatio > 0) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      // An observer delivers changes only. A section that stayed visible
+      // still precedes the one just entering at the bottom of the reader.
+      const first = found.find(el => visible.has(el));
+      if (first) mark(key(first));
+      else if (!found.some(el => key(el) === getActiveSection())) mark('');
+    }, { root, rootMargin: `-${top}px 0px 0px 0px`, threshold: Number.EPSILON });
+    observer = current;
+    for (const section of found) current.observe(section);
+  }
+
+  frame = requestAnimationFrame(refresh);
+  const children = new MutationObserver(() => {
+    if (!frame) frame = requestAnimationFrame(refresh);
+  });
+  children.observe(host, { childList: true, subtree: true });
   return () => {
-    if (observer) { observer.disconnect(); observer = null; }
-    unbindLinks();
+    children.disconnect();
+    cancelAnimationFrame(frame);
+    disconnect();
   };
 });
 </script>

@@ -62,9 +62,9 @@
  */
 // pdx-command — Command palette (Cmd+K search dialog).
 // Keyboard-driven: Ctrl/Cmd+K to open, Escape to close, arrow keys to navigate, Enter to select.
-// Features: fuzzy filter, grouped items, keyboard shortcuts display, empty state, focus trap.
+// Features: substring filter, grouped items, keyboard shortcuts display, empty state, focus trap.
 // Uses overlayStack for z-index coordination + Escape handling.
-import { overlayStack, focusTrap, generatedId } from '@pdxui/core';
+import { overlayStack, focusTrap, generatedId, matchesPrimaryShortcut } from '@pdxui/core';
 import type { Dispose } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
 import './command-strings';
@@ -105,7 +105,7 @@ export type { CommandItem } from './command-types';
 interface CommandRow { item: CommandItem; index: number }
 
 let query = $signal('');
-let activeIndex = $signal(0);
+let highlighted = $signal<string | number | null>(null);
 let trapDispose: Dispose | null = null;
 const uid = generatedId('pdx-cmd');
 const listId = `${uid}-list`;
@@ -138,19 +138,30 @@ const groupedItems = $derived((): { name: string; index: number; rows: CommandRo
   return groups;
 });
 
-/** The first enabled command of the list, or -1. */
-function firstEnabled(): number {
-  return filteredItems.findIndex(i => !i.disabled);
+// A route can contribute to a group that has already started. Walk in the
+// order of the rendered groups, keeping the original filter index for slots.
+function commandKey(row: CommandRow) {
+  return row.item.id ?? row.index;
 }
-/** Move the highlight `dir` steps, over disabled commands, wrapping. */
-function moveActive(dir: 1 | -1): void {
-  const cmds = filteredItems;
-  const n = cmds.length;
-  let i = activeIndex as number;
-  for (let k = 0; k < n; k++) {
-    i = (i + dir + n) % n;
-    if (!cmds[i].disabled) { activeIndex = i; return; }
+const navigation = $derived(() => {
+  const positions = new Map<string | number, number>();
+  const enabled: CommandRow[] = [];
+  for (const group of groupedItems) {
+    for (const row of group.rows) {
+      if (row.item.disabled) continue;
+      positions.set(commandKey(row), enabled.length);
+      enabled.push(row);
+    }
   }
+  return { positions, enabled };
+});
+const position = $derived(highlighted === null ? 0 : (navigation.positions.get(highlighted) ?? 0));
+const activeIndex = $derived(navigation.enabled[position]?.index ?? -1);
+
+function moveActive(dir: 1 | -1): void {
+  const rows = navigation.enabled;
+  const n = rows.length;
+  if (n) highlighted = commandKey(rows[(position + dir + n) % n]);
 }
 /** The option's id: the input points at it with aria-activedescendant. */
 const optionId = (index: number): string => `${uid}-opt-${index}`;
@@ -171,12 +182,11 @@ function closePalette() { close(); }
 function toggle() { if (open.peek()) close(); else show(); }
 
 // Each opening starts on an empty query with the first enabled command highlighted, however it
-// was opened — the hotkey, show(), `::open`. Peeked: a tracked read of the list would subscribe this
-// to the query, and every key would wipe what was typed.
+// was opened — the hotkey, show(), `::open`. Changes to the list preserve the highlighted id.
 $effect(() => {
   if (!(open as boolean)) return;
   query = '';
-  activeIndex = filteredItems.peek().findIndex(i => !i.disabled);
+  highlighted = null;
 });
 
 function selectItem(entry: CommandItem) {
@@ -192,10 +202,11 @@ function selectItem(entry: CommandItem) {
  */
 function search(text: string) {
   query = text;
-  activeIndex = firstEnabled();
+  highlighted = null;
 }
 
 function onKeydown(e: KeyboardEvent) {
+  if (e.isComposing || e.keyCode === 229 || e.defaultPrevented) return;
   const cmds = filteredItems;
   const i = activeIndex as number;
   if (e.key === 'ArrowDown') {
@@ -213,18 +224,17 @@ function onKeydown(e: KeyboardEvent) {
   }
 }
 
-/** The pointer highlights the command under it, unless it is disabled. */
+/** An option can appear beneath a stationary pointer on opening or filtering. Only movement changes the highlight. */
 function hover(row: CommandRow) {
-  if (!row.item.disabled) activeIndex = row.index;
+  if (!row.item.disabled) highlighted = commandKey(row);
 }
 
 // Global hotkey: Ctrl/Cmd + K
 function onGlobalKeydown(e: KeyboardEvent) {
-  if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
-    e.preventDefault();
-    if (open.peek()) close();
-    else show();
-  }
+  if (!matchesPrimaryShortcut(e, 'k', open.peek() && e.target === host.querySelector('.pdx-command-input input'))) return;
+  if (overlayStack.top() && !overlayStack.isTop(uid)) return;
+  e.preventDefault();
+  toggle();
 }
 
 // Hotkey registration. The prop is read first, so the effect follows it; then nothing on the server
@@ -242,7 +252,7 @@ $effect(() => {
     overlayStack.push(uid, { modal: true });
     const dismissDispose = overlayStack.onDismissTop(closePalette);
 
-    requestAnimationFrame(() => {
+    const frame = requestAnimationFrame(() => {
       const dialog = host.querySelector('.pdx-command') as HTMLElement;
       if (dialog) {
         trapDispose = focusTrap(dialog, { restoreFocus: true, escapeDeactivates: false });
@@ -252,6 +262,7 @@ $effect(() => {
     });
 
     return () => {
+      cancelAnimationFrame(frame);
       if (trapDispose) { trapDispose(); trapDispose = null; }
       dismissDispose();
       overlayStack.pop(uid);
@@ -263,10 +274,11 @@ $effect(() => {
 $effect(() => {
   const idx = activeIndex as number;
   if (!(open as boolean)) return;
-  requestAnimationFrame(() => {
+  const frame = requestAnimationFrame(() => {
     const optionEl = host.querySelector(`[data-cmd-index="${idx}"]`);
     if (optionEl) optionEl.scrollIntoView({ block: 'nearest' });
   });
+  return () => cancelAnimationFrame(frame);
 });
 
 /** "Ctrl Shift ," → "Control+Shift+,": the aria-keyshortcuts form of a displayed shortcut. */
@@ -292,7 +304,7 @@ const resolvedEmpty = (): string => (emptyText as string) || uiString('command',
 /** What the status region says while open: how many commands can be chosen. */
 function statusText(): string {
   if (!(open as boolean)) return '';
-  const n = filteredItems.filter(i => !i.disabled).length;
+  const n = navigation.enabled.length;
   return n === 0 ? uiString('command', 'noResults') : format(uiString('command', 'commandsAvailable'), { n });
 }
 
@@ -302,17 +314,19 @@ function statusText(): string {
     :id="optionId(row.index)"
     :aria-selected="activeIndex === row.index ? 'true' : 'false'"
     :aria-disabled="row.item.disabled ? 'true' : null"
-    :aria-keyshortcuts="row.item.shortcut ? keyShortcuts(row.item.shortcut) : null"
+    :aria-keyshortcuts="row.item.primaryKey ? 'Control+' + row.item.primaryKey + ' Meta+' + row.item.primaryKey : row.item.shortcut ? keyShortcuts(row.item.shortcut) : null"
     :data-active="activeIndex === row.index ? '' : null"
     :data-cmd-index="row.index"
     @click="selectItem(row.item)"
-    @mouseenter="hover(row)">
+    @mousemove="hover(row)">
     @render item?.(row.item, row.index, activeIndex === row.index) @else {
       @if (row.item.icon) {
         <span class="pdx-command-item-icon" attach:commandIcon="row.item.icon"></span>
       }
       <span class="pdx-command-item-label">{{ row.item.label }}</span>
-      @if (row.item.shortcut) {
+      @if (row.item.primaryKey) {
+        <span class="pdx-command-item-shortcut" aria-hidden="true">{{ uiString('command', 'primaryShortcut') }} {{ row.item.primaryKey }}</span>
+      } @else if (row.item.shortcut) {
         <span class="pdx-command-item-shortcut" aria-hidden="true">{{ row.item.shortcut }}</span>
       }
     }

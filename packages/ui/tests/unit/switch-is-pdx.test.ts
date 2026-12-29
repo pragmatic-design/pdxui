@@ -3,12 +3,12 @@
 // auto-import, the LSP, the site, the skill catalogue and the certification registry read, so a field
 // lost on the way would be lost in all of them.
 //
-// The oracle is the declaration the TypeScript component had, recorded from the manifest before the
-// move in tests/fixtures/pdx-switch-declaration.json.
+// Keep the pre-change baseline immutable. Review post-port changes separately.
 
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { reviewedContract } from './reviewed-contract';
 
 const UI = join(__dirname, '..', '..');
 const read = (rel: string) => JSON.parse(readFileSync(join(UI, rel), 'utf-8'));
@@ -25,8 +25,8 @@ describe('pdx-switch, written in .pdx', () => {
         expect(module?.exports.map((e) => e.declaration.module)).toEqual(['src/switch-toggle/pdx-switch.pdx']);
     });
 
-    it('declares what the TypeScript component declared, field by field', () => {
-        const recorded = read('tests/fixtures/pdx-switch-declaration.json') as Declaration;
+    it('preserves the published switch contract, field by field', () => {
+        const recorded = reviewedContract('pdx-switch', read('tests/fixtures/pdx-switch-declaration.json') as Declaration);
         const now = module!.declarations.find((d) => d.tagName === 'pdx-switch')!;
         const keys = [...new Set([...Object.keys(recorded), ...Object.keys(now)])].sort();
         const differing = keys

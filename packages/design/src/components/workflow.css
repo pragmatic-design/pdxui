@@ -1,0 +1,124 @@
+pdx-workflow {
+    display: block;
+    min-inline-size: 0;
+    container-type: inline-size;
+    font-size: var(--pdx-text-sm);
+    color: var(--pdx-color-text);
+    overflow-wrap: anywhere;
+}
+pdx-workflow :is([data-part], .pdx-wf-seek, button, ol, li) {
+    font: inherit;
+    letter-spacing: inherit;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    color: inherit;
+    border: 0;
+}
+pdx-workflow [role="alert"] { color: var(--pdx-color-danger-ink); }
+pdx-workflow [data-part="canvas"] {
+    overflow: hidden;
+    border-radius: var(--pdx-radius-md);
+    border: 1px solid var(--pdx-color-border);
+    background-color: var(--pdx-color-surface);
+    background-image: radial-gradient(circle, var(--pdx-color-border) 1px, transparent 1px);
+    background-size: 18px 18px;
+}
+pdx-workflow svg { display: block; cursor: grab; }
+pdx-workflow svg:active { cursor: grabbing; }
+pdx-workflow g[role="button"] { cursor: pointer; }
+pdx-workflow [data-link]:not([data-taken]) { stroke-dasharray: 6 4; }
+pdx-workflow [data-taken] { stroke: var(--pdx-color-primary-ink); stroke-width: 3; }
+pdx-workflow [data-visited] > :is(rect, polygon, ellipse) {
+    stroke: var(--pdx-color-primary-ink);
+    fill: var(--pdx-color-primary-soft);
+}
+pdx-workflow [aria-current="step"] > :is(rect, polygon, ellipse) { stroke-width: 4; }
+pdx-workflow g:is(:hover, [aria-pressed="true"]:not([aria-current])) {
+    outline: 2px dashed var(--pdx-color-primary-ink);
+    outline-offset: 4px;
+}
+pdx-workflow :is([data-part="controls"], [data-part="status"], [data-part="detail"], .pdx-wf-seek) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--pdx-space-sm);
+    padding-block: var(--pdx-space-sm);
+}
+pdx-workflow [data-part="status"] { justify-content: space-between; }
+pdx-workflow [data-state] span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--pdx-space-xs);
+    padding: var(--pdx-space-xs) var(--pdx-space-sm);
+    border-radius: var(--pdx-radius-md);
+    background: var(--pdx-color-primary-soft);
+    color: var(--pdx-color-primary-ink);
+}
+pdx-workflow [data-state] span::before {
+    content: "";
+    inline-size: 0.5em;
+    block-size: 0.5em;
+    border-radius: 50%;
+    background: currentColor;
+}
+pdx-workflow [data-state="failed"] span { background: var(--pdx-color-danger-soft); color: var(--pdx-color-danger-ink); }
+pdx-workflow [data-state="completed"] span { background: var(--pdx-color-success-soft); color: var(--pdx-color-success-ink); }
+pdx-workflow button {
+    background: var(--pdx-color-surface);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-sm);
+    padding-inline: var(--pdx-space-sm);
+    min-block-size: max(2rem, var(--pdx-target-min));
+    min-inline-size: max(2rem, var(--pdx-target-min));
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+}
+pdx-workflow button:enabled { cursor: pointer; }
+pdx-workflow button:disabled { opacity: 0.55; }
+pdx-workflow button:is(:enabled:hover, [aria-pressed="true"], [aria-current]) {
+    background: var(--pdx-color-primary-soft);
+    color: var(--pdx-color-primary-ink);
+}
+pdx-workflow g[role="button"]:focus-visible {
+    outline: var(--pdx-focus-inset-width) solid currentColor;
+    /* Keep keyboard focus clear of the active step's thick status stroke. */
+    outline-offset: 4px;
+}
+pdx-workflow :is(button, input):focus-visible {
+    outline: var(--pdx-focus-inset-width) solid currentColor;
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width) - 1px);
+}
+pdx-workflow [data-part="controls"] { justify-content: center; }
+pdx-workflow :is([data-part="detail"], [data-part="history"]) { border-block-start: 1px solid var(--pdx-color-border); }
+pdx-workflow [data-part="detail"] span { margin-inline-end: auto; }
+pdx-workflow input[type="range"] {
+    min-inline-size: 4rem;
+    flex: 1 1 5rem;
+    accent-color: var(--pdx-color-primary-ink);
+    cursor: pointer;
+}
+pdx-workflow ol {
+    display: grid;
+    gap: var(--pdx-space-xs);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+pdx-workflow li button {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--pdx-space-sm);
+    text-align: start;
+    inline-size: 100%;
+    padding-block: var(--pdx-space-sm);
+    border-inline-start: 3px solid transparent;
+}
+pdx-workflow li button[aria-current] { border-inline-start-color: currentColor; }
+pdx-workflow li span:first-child { font-variant-numeric: tabular-nums; min-inline-size: 2ch; }
+pdx-workflow li span:last-child:not(:first-child) { margin-inline-start: auto; }
+@container (max-width: 27rem) {
+    pdx-workflow .pdx-wf-seek input { flex-basis: 100%; order: -1; }
+    pdx-workflow .pdx-wf-seek span { margin-inline-end: auto; }
+    pdx-workflow li span:last-child:not(:first-child) { margin-inline-start: 0; }
+}

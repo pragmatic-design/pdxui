@@ -2,7 +2,7 @@
 // WAI-ARIA disclosure navigation pattern. A click opens, another item switches, Escape closes and
 // gives the focus back, Down moves into the panel, and hover opens and closes with intent.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { setLocationSource } from '@pdxui/core';
+import { setLocationSource, setNavigator } from '@pdxui/core';
 import { cleanup, tick } from './helpers';
 
 import '../../src/navigation-menu/pdx-navigation-menu.pdx';
@@ -60,7 +60,19 @@ const pointer = (target: Element, type: string, x = 0, y = 0) =>
 
 describe('pdx-navigation-menu (#1701)', () => {
     beforeEach(() => cleanup());
-    afterEach(() => { vi.useRealTimers(); setLocationSource(null); });
+    afterEach(() => { vi.useRealTimers(); setLocationSource(null); setNavigator(null); });
+
+    it('respects cancelled link activations before handing the URL to the router', async () => {
+        const navigate = vi.fn();
+        setNavigator(navigate);
+        const menu = await mount();
+        const link = menu.querySelector<HTMLAnchorElement>('a[href="/docs"]')!;
+        menu.addEventListener('click', event => event.preventDefault(), { once: true, capture: true });
+        link.click();
+        expect(navigate).not.toHaveBeenCalled();
+        link.click();
+        expect(navigate).toHaveBeenCalledExactlyOnceWith('/docs');
+    });
 
     it('a trigger names its panel: aria-controls, aria-expanded, a hidden region until opened', async () => {
         const menu = await mount();

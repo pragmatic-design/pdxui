@@ -125,6 +125,19 @@ describe('placeTimed', () => {
         expect(placed.get('2026-11-17')?.[0]).toMatchObject({ slot: 0, offset: 0, length: 2, before: true });
     });
 
+    it('reserves visual space without changing the appointment or sorting by hit area', () => {
+        const meetings = [
+            { id: 'a', title: '', start: '2026-11-17T09:00', end: '2026-11-17T09:01' },
+            { id: 'b', title: '', start: '2026-11-17T09:00', end: '2026-11-17T09:05' },
+            { id: 'c', title: '', start: '2026-11-17T09:05', end: '2026-11-17T09:20' },
+        ];
+        const items = placeTimed(meetings, cols, { ...opts, minLength: 10 }).get('2026-11-17');
+        expect(items?.map(p => [p.id, p.column, p.length])).toEqual([
+            ['b', 0, 5 / 30], ['a', 1, 1 / 30], ['c', 2, 15 / 30],
+        ]);
+        expect(items?.[1].event.end).toBe('2026-11-17T09:01');
+    });
+
     it('overlapping events share the column', () => {
         const placed = placeTimed([
             { id: 'a', title: '', start: '2026-11-17T09:00', end: '2026-11-17T11:00' },

@@ -46,16 +46,19 @@ export type StrokeTarget = Pick<CanvasRenderingContext2D, 'beginPath' | 'moveTo'
  * caller's (`lineWidth`, `strokeStyle`, `fillStyle`, `lineCap`/`lineJoin` round).
  */
 export function traceStrokes(ctx: StrokeTarget, strokes: readonly SignatureStroke[], width: number): void {
-    for (const s of strokes) {
-        if (s.length === 0) continue;
-        ctx.beginPath();
-        if (s.length === 1) {
-            ctx.arc(s[0].x, s[0].y, width / 2, 0, Math.PI * 2);
-            ctx.fill();
-            continue;
-        }
-        ctx.moveTo(s[0].x, s[0].y);
-        for (let i = 1; i < s.length; i++) ctx.lineTo(s[i].x, s[i].y);
-        ctx.stroke();
+    for (const s of strokes) traceStroke(ctx, s, width);
+}
+
+/** Draw from a retained point, including just the new segments of a live stroke. */
+export function traceStroke(ctx: StrokeTarget, s: SignatureStroke, width: number, start = 0): void {
+    if (start >= s.length) return;
+    ctx.beginPath();
+    if (s.length === 1) {
+        ctx.arc(s[0].x, s[0].y, width / 2, 0, Math.PI * 2);
+        ctx.fill();
+        return;
     }
+    ctx.moveTo(s[start].x, s[start].y);
+    for (let i = start + 1; i < s.length; i++) ctx.lineTo(s[i].x, s[i].y);
+    ctx.stroke();
 }

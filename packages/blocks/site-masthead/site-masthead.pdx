@@ -1,0 +1,48 @@
+<template>
+  <nav :aria-label="text('label', 'Publication')">
+    <a class="brand" :href="home">{{ title }}</a>
+    @for (links as link; track link.href) {
+      <a :href="link.href" :aria-current="current === link.href ? 'page' : null">{{ link.title }}</a>
+    }
+    <details>
+      <summary>{{ text('more', 'Explore') }}</summary>
+      <div class="directory">
+        @for (groups as group; track group.title) {
+          <section>
+            <strong>{{ group.title }}</strong>
+            @for (group.links as target; track target.href) {
+              <a :href="target.href">{{ target.title }}</a>
+            }
+          </section>
+        }
+      </div>
+    </details>
+  </nav>
+</template>
+
+<script>
+interface Destination { title: string; href: string }
+@prop title: string = 'Island Press';
+@prop home: string = '/';
+@prop current: string = '/stories';
+@prop links: Destination[] = [{title: 'Stories', href: '/stories'}, {title: 'Shop', href: '/shop'}];
+@prop groups: { title: string; links: Destination[] }[] = [
+  { title: 'Visit', links: [{title: 'Routes', href: '/guides/walks'}, {title: 'Ferries', href: '/guides/ferries'}] },
+  { title: 'Journal', links: [{title: 'Writers', href: '/writers'}, {title: 'Archive', href: '/archive'}] },
+  { title: 'Publisher', links: [{title: 'Our team', href: '/about'}, {title: 'Contact', href: '/contact'}] },
+];
+function text(key: string, fallback: string) {
+  const value = $t('blocks.site-masthead.' + key);
+  return value === 'blocks.site-masthead.' + key ? fallback : value;
+}
+</script>
+
+<style scoped>
+  nav { display: flex; flex-wrap: wrap; align-items: center; padding: 1rem; gap: .5rem 1rem; border-block-end: 1px solid var(--pdx-color-border); overflow-wrap: anywhere; }
+  .brand { margin-inline-end: auto; font: bold var(--pdx-text-2xl) Georgia, serif; }
+  a, summary { color: inherit; text-decoration: none; padding-block: .7rem; cursor: pointer; }
+  a:hover, a[aria-current], summary:hover { text-decoration: underline; text-underline-offset: .32rem; }
+  details[open] { flex-basis: 100%; }
+  .directory { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); gap: 1rem; background: var(--pdx-color-inset); padding: 1rem; }
+  section { display: grid; align-content: start; }
+</style>

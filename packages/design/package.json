@@ -111,6 +111,14 @@
       "development": "./src/components/layered/calendar.css",
       "default": "./dist/components/calendar.css"
     },
+    "./components/captcha": {
+      "development": "./src/components/layered/captcha.css",
+      "default": "./dist/components/captcha.css"
+    },
+    "./components/captcha.css": {
+      "development": "./src/components/layered/captcha.css",
+      "default": "./dist/components/captcha.css"
+    },
     "./components/carousel": {
       "development": "./src/components/layered/carousel.css",
       "default": "./dist/components/carousel.css"
@@ -159,6 +167,14 @@
       "development": "./src/components/layered/col.css",
       "default": "./dist/components/col.css"
     },
+    "./components/color-gradient": {
+      "development": "./src/components/layered/color-gradient.css",
+      "default": "./dist/components/color-gradient.css"
+    },
+    "./components/color-gradient.css": {
+      "development": "./src/components/layered/color-gradient.css",
+      "default": "./dist/components/color-gradient.css"
+    },
     "./components/color-picker": {
       "development": "./src/components/layered/color-picker.css",
       "default": "./dist/components/color-picker.css"
@@ -182,6 +198,46 @@
     "./components/copy-button.css": {
       "development": "./src/components/layered/copy-button.css",
       "default": "./dist/components/copy-button.css"
+    },
+    "./components/map": {
+      "development": "./src/components/layered/map.css",
+      "default": "./dist/components/map.css"
+    },
+    "./components/map.css": {
+      "development": "./src/components/layered/map.css",
+      "default": "./dist/components/map.css"
+    },
+    "./components/code-scanner": {
+      "development": "./src/components/layered/code-scanner.css",
+      "default": "./dist/components/code-scanner.css"
+    },
+    "./components/code-scanner.css": {
+      "development": "./src/components/layered/code-scanner.css",
+      "default": "./dist/components/code-scanner.css"
+    },
+    "./components/qr-code": {
+      "development": "./src/components/layered/qr-code.css",
+      "default": "./dist/components/qr-code.css"
+    },
+    "./components/qr-code.css": {
+      "development": "./src/components/layered/qr-code.css",
+      "default": "./dist/components/qr-code.css"
+    },
+    "./components/barcode": {
+      "development": "./src/components/layered/barcode.css",
+      "default": "./dist/components/barcode.css"
+    },
+    "./components/barcode.css": {
+      "development": "./src/components/layered/barcode.css",
+      "default": "./dist/components/barcode.css"
+    },
+    "./components/share": {
+      "development": "./src/components/layered/share.css",
+      "default": "./dist/components/share.css"
+    },
+    "./components/share.css": {
+      "development": "./src/components/layered/share.css",
+      "default": "./dist/components/share.css"
     },
     "./components/highlight": {
       "development": "./src/components/layered/highlight.css",
@@ -214,6 +270,110 @@
     "./components/data-grid.css": {
       "development": "./src/components/layered/data-grid.css",
       "default": "./dist/components/data-grid.css"
+    },
+    "./components/gantt": {
+      "development": "./src/components/layered/gantt.css",
+      "default": "./dist/components/gantt.css"
+    },
+    "./components/gantt.css": {
+      "development": "./src/components/layered/gantt.css",
+      "default": "./dist/components/gantt.css"
+    },
+    "./components/org-chart": {
+      "development": "./src/components/layered/org-chart.css",
+      "default": "./dist/components/org-chart.css"
+    },
+    "./components/org-chart.css": {
+      "development": "./src/components/layered/org-chart.css",
+      "default": "./dist/components/org-chart.css"
+    },
+    "./components/diagram": {
+      "development": "./src/components/layered/diagram.css",
+      "default": "./dist/components/diagram.css"
+    },
+    "./components/diagram.css": {
+      "development": "./src/components/layered/diagram.css",
+      "default": "./dist/components/diagram.css"
+    },
+    "./components/workflow": {
+      "development": "./src/components/layered/workflow.css",
+      "default": "./dist/components/workflow.css"
+    },
+    "./components/workflow.css": {
+      "development": "./src/components/layered/workflow.css",
+      "default": "./dist/components/workflow.css"
+    },
+    "./components/workflow-editor": {
+      "development": "./src/components/layered/workflow-editor.css",
+      "default": "./dist/components/workflow-editor.css"
+    },
+    "./components/workflow-editor.css": {
+      "development": "./src/components/layered/workflow-editor.css",
+      "default": "./dist/components/workflow-editor.css"
+    },
+    "./components/knowledge-graph": {
+      "development": "./src/components/layered/knowledge-graph.css",
+      "default": "./dist/components/knowledge-graph.css"
+    },
+    "./components/knowledge-graph.css": {
+      "development": "./src/components/layered/knowledge-graph.css",
+      "default": "./dist/components/knowledge-graph.css"
+    },
+    "./components/knowledge-graph-3d": {
+      "development": "./src/components/layered/knowledge-graph-3d.css",
+      "default": "./dist/components/knowledge-graph-3d.css"
+    },
+    "./components/knowledge-graph-3d.css": {
+      "development": "./src/components/layered/knowledge-graph-3d.css",
+      "default": "./dist/components/knowledge-graph-3d.css"
+    },
+    "./components/code-editor": {
+      "development": "./src/components/layered/code-editor.css",
+      "default": "./dist/components/code-editor.css"
+    },
+    "./components/code-editor.css": {
+      "development": "./src/components/layered/code-editor.css",
+      "default": "./dist/components/code-editor.css"
+    },
+    "./components/block-editor": {
+      "development": "./src/components/layered/block-editor.css",
+      "default": "./dist/components/block-editor.css"
+    },
+    "./components/block-editor.css": {
+      "development": "./src/components/layered/block-editor.css",
+      "default": "./dist/components/block-editor.css"
+    },
+    "./components/chat": {
+      "development": "./src/components/layered/chat.css",
+      "default": "./dist/components/chat.css"
+    },
+    "./components/chat.css": {
+      "development": "./src/components/layered/chat.css",
+      "default": "./dist/components/chat.css"
+    },
+    "./components/diff-viewer": {
+      "development": "./src/components/layered/diff-viewer.css",
+      "default": "./dist/components/diff-viewer.css"
+    },
+    "./components/diff-viewer.css": {
+      "development": "./src/components/layered/diff-viewer.css",
+      "default": "./dist/components/diff-viewer.css"
+    },
+    "./components/whiteboard": {
+      "development": "./src/components/layered/whiteboard.css",
+      "default": "./dist/components/whiteboard.css"
+    },
+    "./components/whiteboard.css": {
+      "development": "./src/components/layered/whiteboard.css",
+      "default": "./dist/components/whiteboard.css"
+    },
+    "./components/pivot-grid": {
+      "development": "./src/components/layered/pivot-grid.css",
+      "default": "./dist/components/pivot-grid.css"
+    },
+    "./components/pivot-grid.css": {
+      "development": "./src/components/layered/pivot-grid.css",
+      "default": "./dist/components/pivot-grid.css"
     },
     "./components/date-picker": {
       "development": "./src/components/layered/date-picker.css",
@@ -295,6 +455,14 @@
       "development": "./src/components/layered/file-manager.css",
       "default": "./dist/components/file-manager.css"
     },
+    "./components/file-preview": {
+      "development": "./src/components/layered/file-preview.css",
+      "default": "./dist/components/file-preview.css"
+    },
+    "./components/file-preview.css": {
+      "development": "./src/components/layered/file-preview.css",
+      "default": "./dist/components/file-preview.css"
+    },
     "./components/file-upload": {
       "development": "./src/components/layered/file-upload.css",
       "default": "./dist/components/file-upload.css"
@@ -319,6 +487,14 @@
       "development": "./src/components/layered/form.css",
       "default": "./dist/components/form.css"
     },
+    "./components/form-field": {
+      "development": "./src/components/layered/form-field.css",
+      "default": "./dist/components/form-field.css"
+    },
+    "./components/form-field.css": {
+      "development": "./src/components/layered/form-field.css",
+      "default": "./dist/components/form-field.css"
+    },
     "./components/icon": {
       "development": "./src/components/layered/icon.css",
       "default": "./dist/components/icon.css"
@@ -326,6 +502,14 @@
     "./components/icon.css": {
       "development": "./src/components/layered/icon.css",
       "default": "./dist/components/icon.css"
+    },
+    "./components/filter-popover": {
+      "development": "./src/components/layered/filter-popover.css",
+      "default": "./dist/components/filter-popover.css"
+    },
+    "./components/filter-popover.css": {
+      "development": "./src/components/layered/filter-popover.css",
+      "default": "./dist/components/filter-popover.css"
     },
     "./components/flag": {
       "development": "./src/components/layered/flag.css",
@@ -415,6 +599,14 @@
       "development": "./src/components/layered/mention.css",
       "default": "./dist/components/mention.css"
     },
+    "./components/context-radial": {
+      "development": "./src/components/layered/context-radial.css",
+      "default": "./dist/components/context-radial.css"
+    },
+    "./components/context-radial.css": {
+      "development": "./src/components/layered/context-radial.css",
+      "default": "./dist/components/context-radial.css"
+    },
     "./components/menu": {
       "development": "./src/components/layered/menu.css",
       "default": "./dist/components/menu.css"
@@ -502,6 +694,14 @@
     "./components/kanban.css": {
       "development": "./src/components/layered/kanban.css",
       "default": "./dist/components/kanban.css"
+    },
+    "./components/kanban-tools": {
+      "development": "./src/components/layered/kanban-tools.css",
+      "default": "./dist/components/kanban-tools.css"
+    },
+    "./components/kanban-tools.css": {
+      "development": "./src/components/layered/kanban-tools.css",
+      "default": "./dist/components/kanban-tools.css"
     },
     "./components/localized-input": {
       "development": "./src/components/layered/localized-input.css",
@@ -623,6 +823,14 @@
       "development": "./src/components/layered/sortable-list.css",
       "default": "./dist/components/sortable-list.css"
     },
+    "./components/speech-button": {
+      "development": "./src/components/layered/speech-button.css",
+      "default": "./dist/components/speech-button.css"
+    },
+    "./components/speech-button.css": {
+      "development": "./src/components/layered/speech-button.css",
+      "default": "./dist/components/speech-button.css"
+    },
     "./components/spinner": {
       "development": "./src/components/layered/spinner.css",
       "default": "./dist/components/spinner.css"
@@ -670,6 +878,14 @@
     "./components/tag-input.css": {
       "development": "./src/components/layered/tag-input.css",
       "default": "./dist/components/tag-input.css"
+    },
+    "./components/time-dial": {
+      "development": "./src/components/layered/time-dial.css",
+      "default": "./dist/components/time-dial.css"
+    },
+    "./components/time-dial.css": {
+      "development": "./src/components/layered/time-dial.css",
+      "default": "./dist/components/time-dial.css"
     },
     "./components/time-picker": {
       "development": "./src/components/layered/time-picker.css",
@@ -743,6 +959,22 @@
       "development": "./src/components/layered/tree-select.css",
       "default": "./dist/components/tree-select.css"
     },
+    "./components/video-editor": {
+      "development": "./src/components/layered/video-editor.css",
+      "default": "./dist/components/video-editor.css"
+    },
+    "./components/video-editor.css": {
+      "development": "./src/components/layered/video-editor.css",
+      "default": "./dist/components/video-editor.css"
+    },
+    "./components/video-player": {
+      "development": "./src/components/layered/video-player.css",
+      "default": "./dist/components/video-player.css"
+    },
+    "./components/video-player.css": {
+      "development": "./src/components/layered/video-player.css",
+      "default": "./dist/components/video-player.css"
+    },
     "./components/wizard": {
       "development": "./src/components/layered/wizard.css",
       "default": "./dist/components/wizard.css"
@@ -807,6 +1039,22 @@
     "./surfaces/buttons.css": {
       "development": "./src/surfaces/layered/buttons.css",
       "default": "./dist/surfaces/buttons.css"
+    },
+    "./surfaces/choices": {
+      "development": "./src/surfaces/layered/choices.css",
+      "default": "./dist/surfaces/choices.css"
+    },
+    "./surfaces/choices.css": {
+      "development": "./src/surfaces/layered/choices.css",
+      "default": "./dist/surfaces/choices.css"
+    },
+    "./surfaces/fields": {
+      "development": "./src/surfaces/layered/fields.css",
+      "default": "./dist/surfaces/fields.css"
+    },
+    "./surfaces/fields.css": {
+      "development": "./src/surfaces/layered/fields.css",
+      "default": "./dist/surfaces/fields.css"
     },
     "./surfaces/forms": {
       "development": "./src/surfaces/layered/forms.css",

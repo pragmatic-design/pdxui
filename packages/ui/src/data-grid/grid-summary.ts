@@ -4,7 +4,7 @@
 // is unaffected by virtual scroll windowing.
 
 import type { GridContext, AnyColumn } from './grid-context';
-import { applyColAlign, applyColSize } from './grid-context';
+import { gridBox, leadingCells, trackCell } from './grid-context';
 import { aggregateColumn, getFieldValue } from '@pdxui/core';
 import { resolveLocale, numberFormat } from '../shared/locale';
 
@@ -26,37 +26,15 @@ function formatSummary(v: unknown): string {
 
 /** Build the summary row: leading spacers, then one cell per visible column (aggregate or empty). */
 export function buildSummaryRow(gc: GridContext, cols: AnyColumn[]): HTMLElement {
-    const row = document.createElement('div');
-    row.className = 'pdx-dg-summary';
+    const row = gridBox('summary', 'row');
     row.dataset.part = 'summary';
-    row.setAttribute('role', 'row');
 
-    // Leading spacers — mirror the header (expand chevron column, then selection checkbox).
-    // Every cell is a gridcell: a row with none is not a row to assistive technology.
-    if (gc.isExpandable()) {
-        const spacer = document.createElement('div');
-        spacer.className = 'pdx-dg-summary-cell pdx-dg-expand-cell';
-        spacer.setAttribute('role', 'gridcell');
-        row.appendChild(spacer);
-    }
-    if (gc.getSelectionMode() !== 'none') {
-        const spacer = document.createElement('div');
-        spacer.className = 'pdx-dg-summary-cell pdx-dg-checkbox';
-        spacer.setAttribute('role', 'gridcell');
-        row.appendChild(spacer);
-    }
+    leadingCells(gc, row, 'pdx-dg-summary-cell');
 
     const rows = (gc.grid?.rows.peek() ?? []) as Record<string, unknown>[];
     const visibleCols = cols.filter(c => c.visible);
     for (const col of visibleCols) {
-        const cell = document.createElement('div');
-        cell.className = 'pdx-dg-summary-cell';
-        applyColAlign(cell, col);
-        applyColSize(cell, col);
-        cell.setAttribute('role', 'gridcell');
-        cell.setAttribute('data-field', col.field);
-        // In cards the summary is a card too, its totals labelled as the rows' values are (#1614).
-        cell.setAttribute('data-label', col.header);
+        const cell = trackCell(col, 'pdx-dg-summary-cell');
 
         const spec = col.def.aggregate;
         if (spec != null) {

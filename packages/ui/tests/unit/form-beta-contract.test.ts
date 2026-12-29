@@ -66,8 +66,8 @@ const DONE: Row[] = [
     },
     // What its form is: dirty, valid, refused at its last submit (invalid), submitting.
     {
-        tag: 'pdx-form', models: [], states: ['dirty', 'valid', 'invalid', 'submitting'], parts: ['root'],
-        events: ['pdx-submit', 'pdx-submit-error'],
+        tag: 'pdx-form', models: [], states: ['dirty', 'valid', 'invalid', 'submitting'], parts: ['root', 'summary'],
+        events: ['pdx-submit', 'pdx-submit-error', 'pdx-reveal'],
     },
     {
         tag: 'pdx-auto-form', models: [], states: [], parts: ['root', 'actions', 'reset', 'submit'],

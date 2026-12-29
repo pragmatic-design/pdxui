@@ -39,8 +39,88 @@ const saysPage = (el: Element) => until(() => expect(scope(el)?.querySelector('b
 const saysAll = (el: Element) => until(() => expect(scope(el)?.querySelector('button')?.textContent?.trim()).toBe('Clear selection'));
 const saysNothing = (el: Element) => until(() => expect(shown(scope(el))).toBe(false));
 
+async function pendingSelection() {
+    const { el, source } = await mountGrid(2);
+    headerBox(el)!.click();
+    await saysPage(el);
+    let resolve!: (ids: number[]) => void;
+    let reject!: (error: Error) => void;
+    const pending = new Promise<number[]>((yes, no) => { resolve = yes; reject = no; });
+    const read = vi.spyOn(source, 'getAllIds').mockReturnValueOnce(pending);
+    const changed = vi.fn();
+    const failed = vi.fn();
+    el.addEventListener('pdx-selection-change', changed);
+    el.addEventListener('pdx-load-error', failed);
+    scopeButton(el).click();
+    expect(read).toHaveBeenCalledOnce();
+    async function finish() {
+        resolve(ROWS.map(row => row.id));
+        await pending;
+    }
+    return { el, source, read, changed, failed, finish, reject };
+}
+
 describe('pdx-data-grid select-all scope', () => {
     beforeEach(cleanup);
+
+    it.each(['deselect', 'page', 'unmount'])('aborts the all-ids transport on %s', async change => {
+        const { el, source, read, finish } = await pendingSelection();
+        const signal = read.mock.calls[0][0];
+        if (change === 'deselect') headerBox(el)!.click();
+        if (change === 'page') source.setPage(2);
+        if (change === 'unmount') el.remove();
+        await until(() => expect(signal?.aborted).toBe(true));
+        await finish();
+    });
+
+    it('does not undo a manual deselection while all matching ids are loading', async () => {
+        const { el, source, changed, finish } = await pendingSelection();
+        el.querySelector<HTMLInputElement>('.pdx-dg-row .pdx-dg-checkbox input')!.click();
+        await finish();
+        expect(el.getSelectedIds()).toEqual([2]);
+        expect([...source.selected()]).toEqual([2]);
+        expect(changed).toHaveBeenCalledOnce();
+    });
+
+    it.each(['filter', 'search', 'fields', 'page', 'unmount'])('ignores a late reply after %s', async change => {
+        const { el, source, changed, finish } = await pendingSelection();
+        if (change === 'filter') source.setFilter([{ field: 'id', operator: 'gt', value: 2 }]);
+        if (change === 'search') source.setSearch('3', ['name']);
+        if (change === 'fields') {
+            source.setSearch('row', ['name']);
+            source.setSearch('', []);
+        }
+        if (change === 'page') source.setPage(2);
+        if (change === 'unmount') el.remove();
+        await finish();
+        expect(changed).not.toHaveBeenCalled();
+        expect(source.selectedCount()).toBeLessThanOrEqual(2);
+    });
+
+    it('never applies an old selection to a replacement source', async () => {
+        const { el, finish } = await pendingSelection();
+        const next = createDataSource<Row>({ data: [{ id: 8, name: 'Other' }], selection: { mode: 'multiple' } });
+        el.source = next;
+        await until(() => expect(el.textContent).toContain('Other'));
+        await finish();
+        expect(next.selectedCount()).toBe(0);
+        expect(el.getSelectedIds()).toEqual([]);
+    });
+
+    it('shares one request across repeated clicks and can retry a reported read failure', async () => {
+        const { el, read, failed, reject, source } = await pendingSelection();
+        scopeButton(el).click();
+        expect(read).toHaveBeenCalledOnce();
+        const error = new Error('offline');
+        reject(error);
+        await until(() => expect(failed).toHaveBeenCalledOnce());
+        expect(failed.mock.calls[0][0].detail.error).toBe(error);
+        expect(scope(el)!.textContent).toContain('The data could not be loaded.');
+        expect(source.selectedCount()).toBe(2);
+        scopeButton(el).click();
+        await saysAll(el);
+        expect(read).toHaveBeenCalledTimes(2);
+    });
 
     it('after the header checkbox, says it selected the page and offers every row', async () => {
         const { el } = await mountGrid(2);

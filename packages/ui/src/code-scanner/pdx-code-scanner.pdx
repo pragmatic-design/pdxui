@@ -1,0 +1,132 @@
+<template>
+  <div data-part="actions" @keydown="onKey($event)">
+    @if (source !== 'file') {
+      <button type="button" data-part="camera" :disabled="disabled" @click="toggleCamera()">
+        <span aria-hidden="true" :innerHTML="active === 'camera' ? stopIcon : cameraIcon"></span>
+        {{ text(active === 'camera' ? 'stop' : 'start') }}
+      </button>
+    }
+    @if (source !== 'camera') {
+      <button type="button" data-part="file" :disabled="disabled" @click="toggleFile()">
+        <span aria-hidden="true" :innerHTML="active === 'file' ? stopIcon : imageIcon"></span>
+        {{ text(active === 'file' ? 'stop' : 'choose') }}
+      </button>
+      <input type="file" hidden accept="image/*" form="pdx-code-scanner-no-submit"
+        :disabled="disabled" :ref="picker" @change="pick($event)" />
+    }
+  </div>
+  <video data-part="preview" :ref="preview" :hidden="active !== 'camera'" muted playsinline aria-hidden="true"></video>
+  <span data-part="status" role="status" aria-atomic="true">{{ feedback ? text(feedback) : '' }}</span>
+</template>
+
+<script>
+/**
+ * Read barcodes and QR codes on demand. Provide a manual alternative for unsupported devices.
+ * @csspart actions - Camera and image controls.
+ * @csspart camera - Start or stop the camera.
+ * @csspart file - Pick an image or cancel detection.
+ * @csspart preview - Live video, only visible during camera capture.
+ * @csspart status - Announcements without the scanned data.
+ */
+import { createCodeReader, onDestroy, type CodeFallback, type ScannedCode } from '@pdxui/core';
+import { text } from './scanner-strings';
+import cameraIcon from '../icon/pragmatic/scan-barcode';
+import imageIcon from '../icon/pragmatic/image';
+import stopIcon from '../icon/pragmatic/square';
+import '@pdxui/design/components/code-scanner.css';
+
+@part actions, camera, file, preview, status;
+@expose stop;
+/** Comma-separated BarcodeDetector formats, such as qr_code or code_128,ean_13. Empty selects all available formats. */
+@prop formats: string = '';
+/** Allow both inputs, just a local photo or just live video. */
+@prop source: 'both' | 'camera' | 'file' = 'both';
+/** Keep the camera open and report newly visible codes until stopped. */
+@prop continuous: boolean = false;
+@prop facingMode: 'environment' | 'user' = 'environment';
+@prop disabled: boolean = false;
+/** Load a decoder on demand if the browser lacks a requested format. */
+@prop fallback: CodeFallback | null = null;
+/** A new request has started. Clear any results from a previous scan. */
+@event 'pdx-scan-start': { source: 'camera' | 'file' };
+/** Distinct codes from a photo or frame. Treat rawValue as untrusted text. */
+@event 'pdx-scan': { source: 'camera' | 'file'; codes: ScannedCode[] };
+@event 'pdx-scan-error': { source: 'camera' | 'file'; code: string };
+
+let preview = $signal<HTMLVideoElement | null>(null);
+let picker = $signal<HTMLInputElement | null>(null);
+let active = $signal<'camera' | 'file' | null>(null);
+let feedback = $signal('');
+let serial = 0;
+const reader = createCodeReader();
+const settings = $derived({ formats, source, continuous, facingMode, fallback, disabled });
+let requested: typeof settings | null = null;
+
+function onKey(e: KeyboardEvent) {
+  if (e.key !== 'Escape' || !active) return;
+  e.preventDefault();
+  e.stopPropagation();
+  stop();
+}
+
+/** Cancel a pending photo or camera request without publishing a result. */
+function stop() {
+  serial++;
+  requested = null;
+  reader.cancel();
+  active = null;
+  feedback = '';
+}
+
+function toggleCamera() {
+  if (disabled) return;
+  if (active === 'camera') stop();
+  else if (preview) scan(preview, 'camera');
+}
+
+function toggleFile() {
+  if (disabled) return;
+  if (active === 'file') stop();
+  else {
+    stop();
+    picker?.click();
+  }
+}
+
+function pick(e: Event) {
+  const input = e.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = '';
+  if (file && !disabled) scan(file, 'file');
+}
+
+async function scan(input: HTMLVideoElement | File, kind: 'camera' | 'file') {
+  const turn = ++serial;
+  requested = settings;
+  active = kind;
+  feedback = 'reading';
+  pdxScanStart({ source: kind });
+  if (turn !== serial) return;
+  const codes = await reader.scan(input, {
+    formats: formats.trim() ? formats.split(',').map(f => f.trim()).filter(Boolean) : undefined,
+    fallback: fallback ?? undefined, facingMode,
+    continuous: continuous && kind === 'camera' ? batch => {
+      if (turn !== serial) return;
+      feedback = 'found';
+      pdxScan({ source: kind, codes: batch });
+    } : undefined,
+  });
+  if (turn !== serial) return;
+  active = null;
+  const code = reader.error();
+  feedback = code ?? (codes ? codes.length ? 'found' : 'none' : '');
+  if (code) pdxScanError({ source: kind, code });
+  else if (codes?.length) pdxScan({ source: kind, codes });
+}
+
+$effect(() => {
+  const current = settings;
+  if (requested && requested !== current) stop();
+});
+onDestroy(stop);
+</script>

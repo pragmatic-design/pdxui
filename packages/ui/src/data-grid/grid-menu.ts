@@ -41,7 +41,7 @@ export interface GridMenuItem {
     /** Why, read out with the entry. */
     disabledReason?: string;
     /** What it does. A link does not need one. */
-    select?(): void;
+    select?(pointer: boolean): void;
 }
 
 export interface GridMenuOptions {
@@ -54,7 +54,7 @@ export interface GridMenuOptions {
     /** A title drawn above the items. The menu's name already says it: it is hidden from the tree. */
     title?: HTMLElement;
     /** Place the menu, already in the document, next to the button. */
-    place(menu: HTMLElement, anchor: DOMRect): void;
+    place(menu: HTMLElement, anchor: DOMRect): void | Dispose;
 }
 
 /** Off screen, and reachable: the same block `pdx-bulk-actions` writes for the same reason. */
@@ -64,8 +64,8 @@ const HIDDEN_STYLE = 'position:absolute;width:1px;height:1px;padding:0;margin:-1
 let openMenu: { anchor: HTMLElement; close(returnFocus: boolean): void } | null = null;
 
 /** Close the open grid menu, if any, leaving focus where it is. */
-export function closeGridMenu(): void {
-    openMenu?.close(false);
+export function closeGridMenu(owner?: Element): void {
+    if (openMenu && (!owner || owner.contains(openMenu.anchor))) openMenu.close(false);
 }
 
 /**
@@ -135,7 +135,7 @@ export function openGridMenu(anchor: HTMLElement, items: GridMenuItem[], opts: G
             // true rather than decorative — and the menu stays open, so the reason stays readable.
             if (item.disabled) { e.preventDefault(); return; }
             close(true);
-            item.select?.();
+            item.select?.(e instanceof MouseEvent && e.detail > 0);
         });
         menu.appendChild(el);
         return el;
@@ -144,7 +144,7 @@ export function openGridMenu(anchor: HTMLElement, items: GridMenuItem[], opts: G
     menu.style.position = 'fixed';
     menu.style.zIndex = '1000';
     document.body.appendChild(menu);
-    opts.place(menu, anchor.getBoundingClientRect());
+    const stopPlacement = opts.place(menu, anchor.getBoundingClientRect());
 
     const disposeGroup: Dispose = focusGroup(menu, {
         selector: '[role="menuitem"], [role="menuitemradio"]',
@@ -175,6 +175,7 @@ export function openGridMenu(anchor: HTMLElement, items: GridMenuItem[], opts: G
         if (openMenu?.anchor !== anchor) return;
         openMenu = null;
         disposeGroup();
+        stopPlacement?.();
         menu.removeEventListener('keydown', onKeydown);
         document.removeEventListener('pointerdown', onPointerDownOutside, true);
         menu.remove();

@@ -2,18 +2,20 @@
   <div class="login-sso">
     <pdx-card class="login-card">
       <div class="login-body">
-        <div class="login-head">
-          <span class="login-mark" aria-hidden="true"><pdx-icon name="lock" size="20"></pdx-icon></span>
-          <h1 class="login-title">{{ titleText }}</h1>
-          <p class="login-lead">{{ leadText }}</p>
-        </div>
+        @if (!providersOnly) {
+          <div class="login-head">
+            <span class="login-mark" aria-hidden="true"><pdx-icon name="lock" size="20"></pdx-icon></span>
+            <h1 class="login-title">{{ titleText }}</h1>
+            <p class="login-lead">{{ leadText }}</p>
+          </div>
+        }
         @if (error) {
           <pdx-banner variant="danger" subtle>{{ error }}</pdx-banner>
         }
         <div class="login-providers">
           @for (featuredList as provider; track provider.id) {
             <button type="button" class="login-provider" :disabled="busy" @click="choose(provider.id)">
-              @if (LOGOS[provider.logo ?? provider.id]) {
+              @if (hasLogo(provider)) {
                 <svg class="login-logo" viewBox="0 0 24 24" aria-hidden="true">
                   @for (LOGOS[provider.logo ?? provider.id] as shape; track shape.d) { <path :d="shape.d" :fill="shape.fill" :shape-rendering="shape.crisp ? 'crispEdges' : null"></path> }
                 </svg>
@@ -28,7 +30,7 @@
           <div class="login-others" role="group" :aria-label="moreText">
             @for (otherList as provider; track provider.id) {
               <button type="button" class="login-other" :disabled="busy" :aria-label="provider.label" :title="provider.label" @click="choose(provider.id)">
-                @if (LOGOS[provider.logo ?? provider.id]) {
+                @if (hasLogo(provider)) {
                   <svg class="login-logo" viewBox="0 0 24 24" aria-hidden="true">
                     @for (LOGOS[provider.logo ?? provider.id] as shape; track shape.d) { <path :d="shape.d" :fill="shape.fill" :shape-rendering="shape.crisp ? 'crispEdges' : null"></path> }
                   </svg>
@@ -39,22 +41,24 @@
             }
           </div>
         }
-        <pdx-divider :label="orText"></pdx-divider>
-        <pdx-form :form="signIn" autocomplete="on" @pdx-submit="onSubmit">
-          <div class="login-fields">
-            <pdx-form-field :field="signIn.email" :label="emailLabel">
-              <pdx-input type="email" name="email" autocomplete="username" ::value="signIn.email"></pdx-input>
-            </pdx-form-field>
-            <pdx-form-field :field="signIn.password" :label="passwordLabel">
-              <pdx-password-input name="password" autocomplete="current-password" ::value="signIn.password"></pdx-password-input>
-            </pdx-form-field>
-            <div class="login-row">
-              <pdx-checkbox name="remember" ::checked="signIn.remember" :label="rememberLabel"></pdx-checkbox>
-              <a class="login-link" :href="forgot">{{ forgotText }}</a>
+        @if (!providersOnly) {
+          <pdx-divider :label="orText"></pdx-divider>
+          <pdx-form :form="signIn" autocomplete="on" @pdx-submit="onSubmit">
+            <div class="login-fields">
+              <pdx-form-field :field="signIn.email" :label="emailLabel">
+                <pdx-input type="email" name="email" autocomplete="username" ::value="signIn.email"></pdx-input>
+              </pdx-form-field>
+              <pdx-form-field :field="signIn.password" :label="passwordLabel">
+                <pdx-password-input name="password" autocomplete="current-password" ::value="signIn.password"></pdx-password-input>
+              </pdx-form-field>
+              <div class="login-row">
+                <pdx-checkbox name="remember" ::checked="signIn.remember" :label="rememberLabel"></pdx-checkbox>
+                <a class="login-link" :href="forgot">{{ forgotText }}</a>
+              </div>
+              <pdx-button type="submit" full :loading="busy" :label="submitText"></pdx-button>
             </div>
-            <pdx-button type="submit" full :loading="busy" :label="submitText"></pdx-button>
-          </div>
-        </pdx-form>
+          </pdx-form>
+        }
       </div>
     </pdx-card>
   </div>
@@ -99,6 +103,8 @@ const LOGOS: Record<string, { d: string; fill: string; crisp?: boolean }[]> = {
   ],
 };
 
+/** Embed just the provider choices, without the page heading and password form. */
+@prop providersOnly: boolean = false;
 /** The providers, a button each, in this order. */
 @prop providers: Provider[] = [
   { id: 'google', label: 'Continue with Google' },
@@ -111,7 +117,7 @@ const LOGOS: Record<string, { d: string; fill: string; crisp?: boolean }[]> = {
   { id: 'meta', label: 'Continue with Meta' },
   { id: 'x', label: 'Continue with X' },
 ];
-/** How many of the providers are wide buttons with their name; the rest are a row of logos. */
+/** Minimum number of named buttons. Only providers with known logos can appear in the compact row. */
 @prop featured: number = 2;
 /** The server's answer to the last attempt, shown above the providers; empty, nothing is shown. */
 @prop error: string = '';
@@ -145,8 +151,21 @@ const rememberLabel = $derived(text('remember', 'Remember me'));
 const forgotText = $derived(text('forgot', 'Forgot your password?'));
 const submitText = $derived(text('submit', 'Sign in with email'));
 
-const featuredList = $derived((providers as Provider[]).slice(0, featured as number));
-const otherList = $derived((providers as Provider[]).slice(featured as number));
+function hasLogo(provider: Provider): boolean {
+  return Object.hasOwn(LOGOS, provider.logo ?? provider.id);
+}
+
+// Keep the order supplied by the app. A provider with an optional icon can
+// still be missing its glyph, so only known logos can stand on their own.
+function namedCount(list: Provider[], count: number): number {
+  for (let i = list.length - 1; i >= count && i >= 0; i--) {
+    if (!hasLogo(list[i])) return i + 1;
+  }
+  return count;
+}
+const wide = $derived(namedCount(providers, Math.max(0, Math.floor(featured) || 0)));
+const featuredList = $derived((providers as Provider[]).slice(0, wide));
+const otherList = $derived((providers as Provider[]).slice(wide));
 
 @form signIn: {
   email: string { required, email },
@@ -168,7 +187,7 @@ function onSubmit(e: CustomEvent<{ values: Record<string, unknown> }>) {
 
 <style scoped>
   .login-sso {
-    display: grid; place-items: center; min-block-size: 100%; padding: var(--pdx-space-xl) var(--pdx-space-xs);
+    display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-block-size: 100%; padding: var(--pdx-space-xl) var(--pdx-space-xs);
     background:
       radial-gradient(60% 50% at 50% 0%, color-mix(in oklch, var(--pdx-color-primary) 14%, transparent), transparent 70%),
       var(--pdx-color-bg);
@@ -194,7 +213,12 @@ function onSubmit(e: CustomEvent<{ values: Record<string, unknown> }>) {
   .login-provider:active, .login-other:active { transform: translateY(1px); }
   .login-provider:focus-visible, .login-other:focus-visible { outline: 2px solid var(--pdx-color-focus); outline-offset: 2px; }
   .login-provider:disabled, .login-other:disabled { opacity: 0.6; cursor: default; }
-  .login-others { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--pdx-space-xs); }
+  .login-others { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--pdx-space-xs); }
+  .login-other { flex: 0 0 2.5rem; }
+  @media (pointer: coarse) {
+    .login-provider, .login-other { min-block-size: 44px; }
+    .login-other { flex-basis: 44px; }
+  }
   .login-logo { inline-size: 18px; block-size: 18px; flex: none; }
   .login-fields { display: flex; flex-direction: column; gap: var(--pdx-space-md); }
   .login-row { display: flex; align-items: center; justify-content: space-between; gap: var(--pdx-space-sm); flex-wrap: wrap; }

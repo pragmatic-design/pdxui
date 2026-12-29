@@ -4,7 +4,9 @@
 // by the column's `format` as the cell shows it (a status reads «Closed», not `closed`). The same
 // column list feeds the CSV/XLSX export, so a copy and a file never disagree.
 
-import { getFieldValue, useClipboard } from '@pdxui/core';
+import { clipboardTable } from '../shared/clipboard-table';
+export { clipboardTable } from '../shared/clipboard-table';
+import { writeClipboard } from '@pdxui/core';
 import type { CsvColumn } from '@pdxui/core';
 import type { GridContext, AnyColumn } from './grid-context';
 import { rangeBox } from './grid-range';
@@ -28,48 +30,24 @@ export function shownColumns(gc: GridContext): CsvColumn[] {
     });
 }
 
-function shown(row: Record<string, unknown>, col: CsvColumn): string {
-    const raw = getFieldValue(row, col.field);
-    const value = col.format ? col.format(raw, row) : raw;
-    if (value === null || value === undefined) return '';
-    return value instanceof Date ? value.toISOString().slice(0, 10) : String(value);
-}
-
-/**
- * A value as a tab-separated cell. Quoted when it holds a tab, a line break or a quote, the
- * convention spreadsheets read; a leading `=`, `+`, `-` or `@` gets an apostrophe, as the CSV export
- * does, so a pasted value is text and never a formula.
- */
-function tsvCell(text: string): string {
-    if (/^[=+\-@]/.test(text)) text = `'${text}`;
-    return /[\t\r\n"]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-}
-
-function htmlText(text: string): string {
-    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
-/** Rows as tab-separated text and as an HTML table; the header row only when asked for. */
-export function clipboardTable(
-    rows: readonly Record<string, unknown>[],
-    columns: readonly CsvColumn[],
-    header: boolean,
-): { text: string; html: string } {
-    const cells = rows.map(row => columns.map(col => shown(row, col)));
-    const lines = cells.map(r => r.map(tsvCell).join('\t'));
-    const head = columns.map(c => c.header ?? c.field);
-    if (header) lines.unshift(head.map(tsvCell).join('\t'));
-    const thead = header ? `<thead><tr>${head.map(h => `<th>${htmlText(h)}</th>`).join('')}</tr></thead>` : '';
-    const tbody = `<tbody>${cells.map(r => `<tr>${r.map(v => `<td>${htmlText(v)}</td>`).join('')}</tr>`).join('')}</tbody>`;
-    return { text: lines.join('\n'), html: `<table>${thead}${tbody}</table>` };
-}
-
 /**
  * Copy from the grid: the selected rows (every one, not only the page's), else the focused cell.
  * `rowId` and `field` name that cell. Emits `pdx-copy` with what went to the clipboard.
  */
 export async function copyFromGrid(gc: GridContext, rowId: string | null, field: string | null): Promise<void> {
-    if (!gc.grid) return;
+    const grid = gc.grid;
+    if (!grid) return;
+    try {
+        const size = await copySelection(gc, grid, rowId, field);
+        if (size && grid === gc.grid) gc.emit('pdx-copy', size);
+    } catch (error) {
+        if (grid === gc.grid) gc.emit('pdx-copy-error', { error });
+    }
+}
+
+async function copySelection(
+    gc: GridContext, grid: NonNullable<GridContext['grid']>, rowId: string | null, field: string | null,
+) {
     const idField = gc.getIdField();
     const columns = shownColumns(gc);
     let rows: Record<string, unknown>[];
@@ -82,8 +60,11 @@ export async function copyFromGrid(gc: GridContext, rowId: string | null, field:
         cols = range.fields.map(f => columns.find(c => c.field === f)).filter((c): c is CsvColumn => !!c);
     } else if (gc.selectedIds.size > 0) {
         // Selected rows are a table and carry their header.
-        const all = await gc.grid.source.getAllRows() as Record<string, unknown>[];
-        rows = all.filter(r => gc.selectedIds.has(r[idField]));
+        // Capture the selection before loading any missing pages.
+        const ids = new Set(gc.selectedIds);
+        const all = await grid.source.getAllRows() as Record<string, unknown>[];
+        if (gc.grid !== grid) return;
+        rows = all.filter(r => ids.has(r[idField]));
         cols = columns;
         header = true;
     } else {
@@ -96,6 +77,6 @@ export async function copyFromGrid(gc: GridContext, rowId: string | null, field:
     }
     if (rows.length === 0 || cols.length === 0) return;
     const { text, html } = clipboardTable(rows, cols, header);
-    await useClipboard().copy(text, html);
-    gc.emit('pdx-copy', { rows: rows.length, columns: cols.length });
+    await writeClipboard(text, html);
+    return { rows: rows.length, columns: cols.length };
 }

@@ -11,12 +11,20 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 // @ts-expect-error — plain .mjs build script, no type declarations by design
 import { iconFiles } from '../../scripts/gen-icons.mjs';
+import { PRAGMATIC_LOADERS } from '../../src/icon/pragmatic-loaders';
 import { PRAGMATIC_SVGS } from '../../src/icon/pragmatic-icon-data';
 
 const MODULE_DIR = join(__dirname, '..', '..', 'src', 'icon', 'pragmatic');
 const fresh = iconFiles(PRAGMATIC_SVGS) as Map<string, string>;
 
 describe('the generated icon modules are what the set produces', () => {
+    it('reconstructs every on-demand SVG byte for byte', async () => {
+        expect(Object.keys(PRAGMATIC_LOADERS).sort()).toEqual(Object.keys(PRAGMATIC_SVGS).sort());
+        await Promise.all(Object.entries(PRAGMATIC_LOADERS).map(async ([name, load]) => {
+            expect((await load()).default, name).toBe(PRAGMATIC_SVGS[name]);
+        }));
+    });
+
     it('regenerated the whole set', () => {
         expect(Object.keys(PRAGMATIC_SVGS).length).toBeGreaterThan(300);
         expect(fresh.size, 'one module per icon, the loader map and the glyph module').toBe(Object.keys(PRAGMATIC_SVGS).length + 2);

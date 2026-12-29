@@ -28,15 +28,21 @@ export interface PointerPort {
     toggleLegendItem(name: string): void;
     /** A mark clicked. */
     pointClicked(hit: PointHit): void;
+    hover(hit: PointHit | null): void;
+    context(hit: PointHit, x: number, y: number): boolean;
 }
 
 /** The mouse's handlers on the canvas, and `focusPoint`, the keyboard's tooltip. */
 export class ChartPointer {
+    private pending = 0;
+    private latest?: MouseEvent;
+    private last?: PointHit | null;
     constructor(private readonly port: PointerPort) {
         const canvas = port.renderer.canvas;
         canvas.addEventListener('mousemove', this.onMouseMove);
         canvas.addEventListener('mouseleave', this.onMouseLeave);
         canvas.addEventListener('click', this.onClick);
+        canvas.addEventListener('contextmenu', this.onContext);
     }
 
     detach(): void {
@@ -44,6 +50,8 @@ export class ChartPointer {
         canvas.removeEventListener('mousemove', this.onMouseMove);
         canvas.removeEventListener('mouseleave', this.onMouseLeave);
         canvas.removeEventListener('click', this.onClick);
+        canvas.removeEventListener('contextmenu', this.onContext);
+        this.reset();
     }
 
     /** The pointer's position in the canvas's own coordinates. */
@@ -53,11 +61,30 @@ export class ChartPointer {
     }
 
     private onMouseMove = (e: MouseEvent): void => {
-        const [mx, my] = this.at(e);
-        const config = this.port.geometry().config;
+        this.latest = e;
+        if (!this.pending) this.pending = requestAnimationFrame(this.flush);
+    };
+
+    reset(): void {
+        cancelAnimationFrame(this.pending);
+        this.pending = 0;
+        this.latest = this.last = undefined;
+    }
+
+    private flush = (): void => {
+        this.pending = 0;
+        const [mx, my] = this.at(this.latest!);
+        this.latest = undefined;
+        const geometry = this.port.geometry();
+        const config = geometry.config;
+        const hit = pointAt(geometry, mx, my);
+        if (hit?.index !== this.last?.index || hit?.series !== this.last?.series) {
+            this.last = hit;
+            this.port.hover(hit);
+        }
         // A selectable chart says which marks take a click (#1620).
         const selectable = !!config?.selectable && config.selectable !== 'none';
-        this.port.renderer.canvas.style.cursor = selectable && pointAt(this.port.geometry(), mx, my) ? 'pointer' : '';
+        this.port.renderer.canvas.style.cursor = selectable && hit ? 'pointer' : '';
         this.hoverAt(mx, my);
     };
 
@@ -68,8 +95,8 @@ export class ChartPointer {
         if (!g.area || mx < g.area.x || mx > g.area.x + g.area.width) { hideTooltip(); return; }
 
         const type = g.config.type;
-        if (type === 'pie' || type === 'doughnut' || type === 'sankey' || type === 'bullet' || type === 'treemap') { this.markHoverAt(mx, my); return; }
         if (type === 'gauge' || type === 'radar') return;
+        if (type === 'pie' || type === 'doughnut' || g.config.special) { this.markHoverAt(mx, my); return; }
 
         const info: TooltipInfo | null = cartesianHover(g, mx, my);
         if (info) {
@@ -90,7 +117,14 @@ export class ChartPointer {
         else hideTooltip();
     }
 
+    private onContext = (e: MouseEvent): void => {
+        const hit = pointAt(this.port.geometry(), ...this.at(e));
+        if (hit && !this.port.context(hit, e.clientX, e.clientY)) e.preventDefault();
+    };
+
     private onMouseLeave = (): void => {
+        if (this.last) this.port.hover(null);
+        this.reset();
         hideTooltip();
         if (this.port.progress() >= 1) this.port.draw(1);
     };
@@ -108,12 +142,14 @@ export class ChartPointer {
      * null hides it. The keyboard's way to the tooltips, so they are not mouse-only.
      */
     focusPoint(index: number | null): void {
+        this.reset();
         const g = this.port.geometry();
         if (index === null || !g.area) {
             hideTooltip();
             if (this.port.progress() >= 1) this.port.draw(1);
             return;
         }
+        if (g.config.tooltip === false) return;
         const target = focusTarget(g, index);
         if (!target) return;
         if (target.mark) this.markHoverAt(target.x, target.y);

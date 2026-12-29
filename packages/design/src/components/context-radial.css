@@ -1,0 +1,37 @@
+/* Opt-in geometry for the context menu. The list supplies colours, labels,
+   disabled states and focus indicators. The centre has no action on release. */
+.pdx-context-menu-panel[data-layout="radial"] {
+    box-sizing: border-box;
+    width: 20rem;
+    height: 20rem;
+    padding: 0;
+    border-radius: 50%;
+}
+.pdx-context-menu-panel[data-layout="radial"]::before {
+    content: "";
+    position: absolute;
+    inset: 39%;
+    border: 1px solid var(--pdx-color-border);
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--pdx-color-primary) 0.25rem, var(--pdx-color-inset) 0.3rem);
+}
+.pdx-context-menu-panel[data-layout="radial"] > .pdx-menu-item {
+    box-sizing: border-box;
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 26%;
+    height: 20%;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: var(--pdx-radius-lg);
+    text-align: center;
+}
+.pdx-context-menu-panel[data-layout="radial"] .pdx-menu-item-label {
+    flex: none;
+}
+.pdx-context-menu-panel[data-layout="radial"] .pdx-menu-icon {
+    opacity: 1;
+    color: inherit;
+}

@@ -1,7 +1,7 @@
 // Grid grouping — render grouped rows with expand/collapse headers + aggregates.
 
 import type { GridContext, AnyColumn } from './grid-context';
-import { GRID_WIDGET } from './grid-context';
+import { gridBox, GRID_WIDGET } from './grid-context';
 import { t } from './grid-i18n';
 import { onActivate } from './grid-delegate';
 import { resolveLocale, numberFormat } from '../shared/locale';
@@ -52,9 +52,7 @@ export function renderGroupedRows(
         // Group header row: one cell spanning the columns (grid-a11y sets its aria-colspan), holding
         // the toggle button — reachable from the keyboard, named with its count, and saying whether
         // the group is open. A row with a click handler and no button reaches none of that.
-        const headerRow = document.createElement('div');
-        headerRow.className = 'pdx-dg-group-row';
-        headerRow.setAttribute('role', 'row');
+        const headerRow = gridBox('group-row', 'row');
         headerRow.setAttribute('data-group-key', key);
         // The indent is also where the sticky toggle stops when the grid scrolls sideways, so at rest it
         // stays where the padding puts it (#1957).
@@ -62,9 +60,7 @@ export function renderGroupedRows(
         headerRow.style.paddingLeft = indent;
         headerRow.style.setProperty('--pdx-dg-group-indent', indent);
 
-        const cell = document.createElement('div');
-        cell.className = 'pdx-dg-group-cell';
-        cell.setAttribute('role', 'gridcell');
+        const cell = gridBox('group-cell', 'gridcell');
         headerRow.appendChild(cell);
 
         const colDef = cols.find(c => c.field === group.field);

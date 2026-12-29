@@ -118,7 +118,7 @@
         box-shadow: 0 6px 16px oklch(from var(--pdx-color-success) l c h / 0.35);
     }
 [pdx-theme="playful"] :where(pdx-button:is([variant="primary"],[variant="solid"],[variant="secondary"],[variant="danger"],[variant="success"])) > [data-part="root"]:active:not(:disabled):not(:where([pdx-theme="playful"] [pdx-theme]:not([pdx-theme="playful"]), [pdx-theme="playful"] [pdx-theme]:not([pdx-theme="playful"]) *)), [pdx-theme="playful"] :is(.pdx-primary,.pdx-secondary,.pdx-danger,.pdx-success):active:not(:disabled):not(:where([pdx-theme="playful"] [pdx-theme]:not([pdx-theme="playful"]), [pdx-theme="playful"] [pdx-theme]:not([pdx-theme="playful"]) *)) {
-        transform: scale(0.92);
+        --_btn-press: 0.92;
     }
 [pdx-theme="playful"] :where(pdx-button[variant="secondary"]) > [data-part="root"]:not(:where([pdx-theme="playful"] [pdx-theme]:not([pdx-theme="playful"]), [pdx-theme="playful"] [pdx-theme]:not([pdx-theme="playful"]) *)), [pdx-theme="playful"] .pdx-secondary:not(:where([pdx-theme="playful"] [pdx-theme]:not([pdx-theme="playful"]), [pdx-theme="playful"] [pdx-theme]:not([pdx-theme="playful"]) *)) {
         border-color: oklch(from var(--pdx-color-primary) l c h / 0.3);

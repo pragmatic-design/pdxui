@@ -45,7 +45,7 @@ async function mountBar(): Promise<HTMLElement> {
     el.setAttribute('title', 'Traffic by Device');
     el.data = DATA;
     document.body.appendChild(el);
-    await tick(60);
+    await waitForTable(el);
     return el;
 }
 
@@ -53,6 +53,10 @@ const describedTable = (el: HTMLElement) => {
     const id = el.getAttribute('aria-describedby');
     return id ? document.getElementById(id)?.querySelector('table') ?? document.getElementById(id) as HTMLTableElement | null : null;
 };
+// Rendering follows the chart module load. Wait for the accessible DOM, even on a busy worker.
+const waitForTable = (el: HTMLElement) => vi.waitFor(() => {
+    expect(describedTable(el)?.querySelector('tbody tr')).toBeTruthy();
+});
 const key = (t: HTMLElement, k: string) => t.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
 
 describe('pdx-chart data alternative', () => {
@@ -137,7 +141,7 @@ describe('pdx-chart keyboard', () => {
             { from: 'Budget', target: 'Rent', value: 30 },
         ];
         document.body.appendChild(el);
-        await tick(60);
+        await waitForTable(el);
         const rows = [...describedTable(el)!.querySelectorAll('tbody tr')].map(r => r.textContent);
         expect(rows).toEqual(['SalaryBudget60', 'FreelanceBudget20', 'BudgetRent30']);
         const live = el.querySelector('[aria-live="polite"]')!;
@@ -165,7 +169,7 @@ describe('pdx-chart keyboard', () => {
         const drills: string[][] = [];
         el.addEventListener('pdx-drill', (e) => drills.push((e as CustomEvent).detail.path));
         document.body.appendChild(el);
-        await tick(60);
+        await waitForTable(el);
         const rows = () => [...describedTable(el)!.querySelectorAll('tbody tr')].map(r => [...r.children].map(c => c.textContent));
         const crumbs = el.querySelector('[data-part="breadcrumb"]') as HTMLElement;
         expect(rows()).toEqual([['Europe', '50', '83%'], ['Oceania', '10', '17%']]);
@@ -206,7 +210,7 @@ describe('pdx-chart keyboard', () => {
             { kpi: 'Margin', value: 30, bands: [50, 75, 100] },
         ];
         document.body.appendChild(el);
-        await tick(60);
+        await waitForTable(el);
         const head = [...describedTable(el)!.querySelectorAll('thead th')].map(c => c.textContent);
         expect(head).toEqual(['Category', 'value', 'target', 'bands']);
         const rows = [...describedTable(el)!.querySelectorAll('tbody tr')].map(r => [...r.children].map(c => c.textContent));

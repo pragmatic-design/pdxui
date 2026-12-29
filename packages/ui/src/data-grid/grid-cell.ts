@@ -2,7 +2,7 @@
 // Order: 1) the typed cell (safe, textContent) → 2) format (a function, or a named format) → 3) the type's default.
 
 import type { AnyColumn } from './grid-context';
-import { sanitizeUrl, DEV, numberFormatOptions, dateFormatOptions } from '@pdxui/core';
+import { sanitizeUrl, DEV } from '@pdxui/core';
 import type { ColumnDef, CellAction } from '@pdxui/core';
 import { openGridMenu } from './grid-menu';
 import { t } from './grid-i18n';
@@ -10,69 +10,14 @@ import { onActivate } from './grid-delegate';
 import { defineIcons } from '../icon/icon-map';
 import iconMoreHorizontal from '../icon/pragmatic/more-horizontal';
 import { GLYPH_CHECK, GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
-import { resolveLocale, numberFormat } from '../shared/locale';
+import { numberFormat } from '../shared/locale';
+import { cellLocale, dateFormat, namedFormat, money } from '../shared/field-format';
 
 // ─── Numbers and dates, in the app's locale (#1524) ────────────
 // The grid formatted with the BROWSER's locale (`toLocaleString()`, `Intl.NumberFormat(undefined)`),
 // so an app set to English on an Italian machine read Italian numbers in its grid and English ones in
 // its statistics; and a currency with none named was euros. A cell's own `locale` wins, then the
 // app's, then the page's `lang`, then the browser's (shared/locale.ts).
-
-/** The locale a cell formats in. */
-function cellLocale(own?: string): string {
-    return resolveLocale(document.documentElement, own);
-}
-
-const dateFormats = new Map<string, Intl.DateTimeFormat>();
-function dateFormat(locale: string, options?: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
-    const key = options ? `${locale}|${JSON.stringify(options)}` : locale;
-    let f = dateFormats.get(key);
-    if (!f) { f = new Intl.DateTimeFormat(locale, options); dateFormats.set(key, f); }
-    return f;
-}
-
-/**
- * `value` in the format named `name` — a date format for a `date` column, a number format otherwise —
- * in the cell's locale; null when no format has that name (said once, PDX_UNKNOWN_FORMAT), so the
- * column's type formats it.
- */
-function namedFormat(value: unknown, name: string, type: string): string | null {
-    if (type === 'date') {
-        const options = dateFormatOptions(name);
-        if (!options) return null;
-        if (value == null) return '—';
-        const d = value instanceof Date ? value : new Date(value as string);
-        return Number.isNaN(d.getTime()) ? String(value) : dateFormat(cellLocale(), options).format(d);
-    }
-    const options = numberFormatOptions(name);
-    if (!options) return null;
-    if (value == null) return '—';
-    const n = Number(value);
-    return Number.isNaN(n) ? String(value) : numberFormat(cellLocale(), options).format(n);
-}
-
-// One notice per column with a currency cell that names no currency.
-const _warnedNoCurrency = new WeakSet<object>();
-
-/**
- * An amount: in `code`'s currency when one is named; with none, a number with two decimals and a dev
- * warning, never a currency assumed (it was EUR). An invalid code is the number alone.
- */
-function money(value: unknown, code: string | undefined, locale: string | undefined, col: AnyColumn): string {
-    const n = Number(value);
-    if (Number.isNaN(n)) return String(value);
-    const loc = cellLocale(locale);
-    if (code) {
-        try { return numberFormat(loc, { style: 'currency', currency: code }).format(n); } catch (err) {
-            if (!(err instanceof RangeError)) throw err;
-        }
-    } else if (DEV && !_warnedNoCurrency.has(col.def)) {
-        _warnedNoCurrency.add(col.def);
-        console.warn(`[pdx] data-grid: column '${(col.def as { field?: string }).field ?? col.field}' is type currency with no currency: `
-            + `it is shown as a number. Name it on the column: currency: 'EUR'.`);
-    }
-    return numberFormat(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
-}
 
 /**
  * A boolean drawn as a mark: the check or the cross as an SVG glyph, with its word (Yes / No) for

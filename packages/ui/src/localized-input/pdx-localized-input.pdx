@@ -1,12 +1,12 @@
 <template>
-  <div class="pdx-localized-input" data-part="root" role="group" :aria-label="fieldName" :data-layout="layout">
+  <div class="pdx-localized-input" data-part="root" role="group" :aria-label="fieldName" :data-layout="layout === 'rail' && !multiline ? 'tabs' : layout">
     @if (tabbed) {
-      <div class="pdx-localized-tabs" data-part="tabs" role="tablist" :aria-label="uiString('localized-input', 'languages')">
+      <div class="pdx-localized-tabs" data-part="tabs" role="tablist" :aria-orientation="rail ? 'vertical' : null" :aria-label="uiString('localized-input', 'languages')">
         @for (shown as culture; track culture) {
           <button type="button" class="pdx-localized-tab" data-part="tab" role="tab" :id="idOf('tab', culture)" :lang="culture"
             :aria-selected="String(culture === active)" :aria-controls="idOf('panel', culture)"
-            :tabindex="culture === active ? 0 : -1" :disabled="disabled" :aria-label="tabNameOf(culture)"
-            @click="select(culture)" @keydown="onTabKey($event, culture)">@if (flags && flagOf(culture)) {<pdx-flag class="pdx-localized-flag" :region="flagOf(culture)" size="sm" decorative></pdx-flag>}{{ cultureName(culture) }}@if (missingOf(culture)) {<span class="pdx-localized-marker" data-part="marker" aria-hidden="true"></span>}</button>
+            :tabindex="culture === active ? 0 : -1" :disabled="disabled" :aria-label="tabNameOf(culture)" :title="rail ? cultureName(culture) : null"
+            @click="select(culture)" @keydown="onTabKey($event, culture)">@if (flags && flagOf(culture)) {<pdx-flag class="pdx-localized-flag" :region="flagOf(culture)" size="sm" decorative></pdx-flag>}<span class="pdx-localized-tab-label" dir="auto">{{ rail && !rotated ? culture.toUpperCase() : cultureName(culture) }}</span>@if (missingOf(culture)) {<span class="pdx-localized-marker" data-part="marker" aria-hidden="true"></span>}</button>
         }
       </div>
     }
@@ -45,7 +45,7 @@
     }
     @if (expandable && !stacked) {
       <pdx-dialog class="pdx-localized-dialog" :open="expanded" :title="fieldName" size="lg" @open-change="onExpandedChange($event)">
-        <pdx-localized-input layout="stacked" :cultures="cultures" :regions="regions" :flags="flags" :multiline="multiline" :rows="rows"
+        <pdx-localized-input layout="stacked" :cultures="cultures" :regions="regions" :flags="flags || flagLayout" :multiline="multiline" :rows="rows"
           :label="fieldName" :default-culture="defaultCulture" :disabled="disabled" :readonly="readonly"
           :value="value" @value-change="onDialogValue($event)"></pdx-localized-input>
       </pdx-dialog>
@@ -73,6 +73,7 @@
  * @csspart panel - A culture's panel (a tabpanel), or its row when stacked.
  * @csspart field - A culture's input or textarea.
  *
+ * @cssstate rotated - The multiline language rail shows vertical language names.
  * @cssstate incomplete - Some culture has no text.
  * @cssstate invalid - `error` is set.
  * @cssstate disabled - `disabled` is set.
@@ -93,13 +94,15 @@ import '@pdxui/design/components/localized-input.css';
 @prop defaultCulture: string = '';
 /** all (the default): `required` asks every culture; default: only the default culture. */
 @prop requiredScope: 'all' | 'default' = 'all';
-/** tabs (the default): one culture at a time; stacked: every culture a field; flag: one field, its prefix a menu of the cultures. */
-@prop layout: 'tabs' | 'stacked' | 'flag' = 'tabs';
+/** tabs (default) shows one culture at a time, rail places language codes beside a multiline field (tabs for a single line), stacked shows all fields and flag opens a language menu. */
+@prop layout: 'tabs' | 'rail' | 'stacked' | 'flag' = 'tabs';
+/** In a multiline rail, show vertical language names instead of codes. Flags stay upright. */
+@prop rotated: boolean = false;
 /** A flag before each culture's name, in its tab or row. */
 @prop flags: boolean = false;
 /** The region whose flag a culture shows, by culture (`{ en: 'GB' }`): for a bare language, which has none, or to choose another. */
 @prop regions: Record<string, string> = {};
-/** A button in the field's suffix, «All languages», opens a dialog with every culture as a labelled field (tabs and flag layouts). */
+/** A button in the field's suffix, «All languages», opens a dialog with every culture as a labelled field (tabs, rail and flag layouts). */
 @prop expandable: boolean = false;
 /** A textarea per culture instead of an input. */
 @prop multiline: boolean = false;
@@ -117,6 +120,7 @@ import '@pdxui/design/components/localized-input.css';
 @prop error: string = '';
 @prop name: string = '';
 @part root, tabs, tab, cultureButton, marker, panel, field, expandButton;
+@state rotated = rail && rotated;
 @state incomplete = missing(value, cultures).length > 0;
 @state invalid = !!error;
 @state disabled = !!disabled;
@@ -128,6 +132,7 @@ const id = generatedId('pdx-localized-input');
 /** The culture whose tab is selected, when the user chose one; else the first. */
 let chosen = $signal('');
 
+const rail = $derived(layout === 'rail' && multiline);
 const stacked = $derived(layout === 'stacked');
 const flagLayout = $derived(layout === 'flag');
 const tabbed = $derived(!stacked && !flagLayout);
@@ -149,7 +154,8 @@ function mountedTextOf(culture: string): string { return mounted?.[culture] ?? '
 function missingOf(culture: string): boolean { return !textOf(culture).trim(); }
 /** A tab's name: the culture in its own language, and «missing» after it while it has no text. */
 function tabNameOf(culture: string): string {
-  return missingOf(culture) ? `${cultureName(culture)}, ${uiString('localized-input', 'missing')}` : cultureName(culture);
+  const name = rail && !rotated ? `${culture.toUpperCase()} · ${cultureName(culture)}` : cultureName(culture);
+  return missingOf(culture) ? `${name}, ${uiString('localized-input', 'missing')}` : name;
 }
 function nameOf(culture: string): string { return format(uiString('localized-input', 'field'), { label: fieldName, language: cultureName(culture) }); }
 /** An empty culture shows the default culture's text, so the translator sees what to translate. */
@@ -194,8 +200,8 @@ function onDialogValue(e: CustomEvent<{ value: LocalizedText | null }>): void { 
 function onTabKey(e: KeyboardEvent, culture: string): void {
   const i = shown.indexOf(culture);
   let next = -1;
-  if (e.key === 'ArrowRight') next = (i + 1) % shown.length;
-  else if (e.key === 'ArrowLeft') next = (i - 1 + shown.length) % shown.length;
+  if (e.key === (rail ? 'ArrowDown' : 'ArrowRight')) next = (i + 1) % shown.length;
+  else if (e.key === (rail ? 'ArrowUp' : 'ArrowLeft')) next = (i - 1 + shown.length) % shown.length;
   else if (e.key === 'Home') next = 0;
   else if (e.key === 'End') next = shown.length - 1;
   if (next < 0) return;

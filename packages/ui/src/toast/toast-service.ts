@@ -13,8 +13,8 @@ export function getToastQueue(): ToastQueue {
     return _globalQueue;
 }
 
-/** The global queue's options an app may set: how many show at once, and the default duration. */
-export type ToastConfig = Pick<ToastQueueOptions, 'maxVisible' | 'defaultDuration'>;
+/** The global queue's limits and opt-in notification callbacks, owned by the app. */
+export type ToastConfig = Pick<ToastQueueOptions, 'maxVisible' | 'defaultDuration' | 'onAdd' | 'onDismiss'>;
 
 /**
  * Configure the global toast queue. Call it once, at startup, before the first toast: the queue is

@@ -137,6 +137,9 @@ describe('the shipped languages', () => {
     it('the library registers its strings — the check below has something to check', () => {
         expect(Object.keys(registered).length).toBeGreaterThan(80);
         expect(registered['date-picker']?.today).toBe('Today');
+        expect(registered['data-grid']?.['toolbar.exportPdf']).toBe('PDF');
+        expect(registered.command?.primaryShortcut).toBe('Ctrl / ⌘');
+        expect(registered['video-player']?.captionsKey).toBe('CC');
         expect(registered['data-grid']?.['filter.contains'], 'the grid registers its own module').toBe('Contains');
         expect(registered.router?.notFound, 'the router\'s strings, in the same registry').toBe('Page not found');
         expect(registered.form?.unsavedTitle, 'core\'s unsaved-work dialog').toBe('Unsaved changes');

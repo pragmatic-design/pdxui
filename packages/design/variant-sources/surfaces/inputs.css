@@ -413,7 +413,17 @@ pdx-row > .pdx-input {
 
 .pdx-textarea-wrap > textarea::placeholder { color: var(--pdx-color-muted); }
 
+.pdx-textarea-wrap:has(> .pdx-textarea-footer) {
+    flex-direction: column;
+    gap: 0;
+    padding-block-end: var(--pdx-space-xs);
+}
+
+.pdx-textarea-wrap > textarea:has(+ .pdx-textarea-footer) { flex: none; }
+
 .pdx-textarea-footer {
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
     display: flex;
     justify-content: space-between;
     margin-top: var(--pdx-space-2xs);
@@ -593,11 +603,13 @@ pdx-row > .pdx-input {
 /* ── OTP / PIN input cells ── */
 .pdx-otp-wrap {
     display: inline-flex;
+    max-inline-size: 100%;
     align-items: center;
     gap: var(--pdx-space-xs);
 }
 
 .pdx-otp-cell {
+    min-inline-size: 1.5rem;
     width: 2.5rem;
     height: 2.5rem;
     text-align: center;
@@ -605,7 +617,7 @@ pdx-row > .pdx-input {
     font-weight: var(--pdx-weight-semibold);
     font-family: var(--pdx-font-mono);
     border: var(--pdx-border-width-focus) solid var(--pdx-color-border-control);
-    border-radius: var(--pdx-radius-md);
+    border-radius: var(--pdx-otp-radius, var(--pdx-radius-md));
     background: var(--pdx-color-surface);
     color: var(--pdx-color-text);
     outline: none;

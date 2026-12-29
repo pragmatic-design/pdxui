@@ -114,8 +114,8 @@ function pdxDeadProps(text: string, tag: string): { checked: number; dead: strin
         .replace(/^@prop\s[^\n]*$/gm, '')
         .replace(/^@part\s[^\n]*$/gm, '');
     const viaHelpers = new Set<string>();
-    // Match: `@model name: T = d { form …`, the form model (#135, #751).
-    if (/^@model\s[^\n]*\{\s*form\b/m.test(rest)) for (const p of FORM_MODEL_READS) viaHelpers.add(p);
+    // The attribute option can precede form. Match: `@model name: T = d { form …`, the form model (#135, #751).
+    if (/^@model\s[^\n]*\{(?:[^{}\n]*,)?\s*form\s*[:,}]/m.test(rest)) for (const p of FORM_MODEL_READS) viaHelpers.add(p);
     const dead = declared.filter((name) => !viaHelpers.has(name) && !new RegExp(`\\b${name}\\b`).test(rest)).map((name) => `${tag}.${name}`);
     return { checked: declared.length, dead };
 }
@@ -194,6 +194,12 @@ describe('the scan can fail', () => {
         expect(deadProps(withValue.replace('    props: {', '    models: { on: model(false, { form: true }) },\n    props: {')).dead).toEqual([]);
         expect(deadProps(withValue.replace('    props: {', '    // one day: form: true\n    props: {')).dead)
             .toEqual(['pdx-probe.value']);
+    });
+
+    it('sees form after another model option, but not a property named format', () => {
+        const source = '@model state: string = "idle" { attribute: string, form: () => token() };\n@prop required: boolean = true;';
+        expect(pdxDeadProps(source, 'pdx-probe').dead).toEqual([]);
+        expect(pdxDeadProps(source.replace('form:', 'format:'), 'pdx-probe').dead).toEqual(['pdx-probe.required']);
     });
 
     it('does not accuse a prop that is read, by call or by string key after a URL', () => {

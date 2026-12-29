@@ -34,6 +34,16 @@ describe('pdx-data-grid whenReady()', () => {
         expect(el.grid.saveState().columnOrder).toEqual(['name', 'city']);
     });
 
+    it('has already bound pagination when the caller removes the grid immediately after whenReady resolves', async () => {
+        const el = append();
+        await el.whenReady();
+        const pager = el.querySelector('pdx-pagination') as HTMLElement & { source: unknown };
+        const source = el.grid.source;
+        el.remove();
+        expect(pager.source).toBe(source);
+        await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+    });
+
     it('control — right after it connects, the grid is not built yet', () => {
         // Why there is something to wait for: the build is a frame away.
         const el = append();

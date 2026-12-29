@@ -43,9 +43,15 @@ beforeEach(() => {
 afterEach(() => { vi.restoreAllMocks(); });
 
 describe('pdx-file-manager: the preview pane (#1710)', () => {
-    it('is not there without show-preview', async () => {
+    it('loads only when shown and releases the current URL when hidden', async () => {
         const el = await mount({});
         expect(part(el, 'preview')).toBeNull();
+        expect(customElements.get('pdx-file-preview')).toBeUndefined();
+        el.selected = ['/logo.png'];
+        el.showPreview = true;
+        await vi.waitFor(() => expect(part(el, 'previewImage')?.getAttribute('src')).toBe('blob:pdx-test-1'));
+        el.showPreview = false;
+        await vi.waitFor(() => expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:pdx-test-1'));
     });
 
     it('says what to do with nothing selected, and how many with more than one', async () => {
@@ -189,4 +195,142 @@ describe('pdx-file-manager: the preview pane (#1710)', () => {
         await settle();
         expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:pdx-test-1');
     });
+});
+
+describe('bounded previews', () => {
+    it('does not download after a stale thumbnail misses and aborts active reads on close', async () => {
+        const base = createMemoryFileProvider({ entries: SEED });
+        let finish!: (value: null) => void;
+        const download = vi.fn(base.download);
+        const provider: FileProvider = { ...base, download, thumbnail: () => new Promise(resolve => { finish = resolve; }) };
+        const el = await mount({ 'show-preview': '' }, provider);
+        await select(el, ['/logo.png']);
+        await select(el, ['/report.pdf']);
+        finish(null);
+        await settle();
+        expect(download).toHaveBeenCalledTimes(1);
+        const signal = download.mock.calls[0]![1]!.signal!;
+        el.remove();
+        await settle();
+        expect(signal.aborted).toBe(true);
+    });
+
+    it('reads text on demand as literal text and never renders active content', async () => {
+        const base = createMemoryFileProvider({ entries: SEED });
+        const download = vi.fn(async () => new Blob(['<em>hello</em>'], { type: 'text/plain' }));
+        const el = await mount({ 'show-preview': '' }, { ...base, download });
+        await select(el, ['/notes.txt']);
+        expect(download).not.toHaveBeenCalled();
+        part(el, 'previewRead')!.click();
+        await settle();
+        expect(part(el, 'previewText')!.textContent).toBe('<em>hello</em>');
+        expect(part(el, 'previewText')!.querySelector('em')).toBeNull();
+    });
+
+    it('releases media when the selection changes and skips unknown formats', async () => {
+        const base = createMemoryFileProvider({ entries: [
+            { path: '/film.mp4', content: 'bytes', mime: 'video/mp4' },
+            { path: '/archive.bin', content: 'bytes', mime: 'application/octet-stream' },
+        ] });
+        const download = vi.fn(base.download);
+        const el = await mount({ 'show-preview': '' }, { ...base, download });
+        await select(el, ['/film.mp4']);
+        part(el, 'previewRead')!.click();
+        await settle();
+        const video = el.querySelector('video[controls]')!;
+        expect(video.hasAttribute('autoplay')).toBe(false);
+        const pause = vi.spyOn(video as HTMLVideoElement, 'pause').mockImplementation(() => {});
+        await select(el, ['/archive.bin']);
+        expect(pause).toHaveBeenCalled();
+        expect(video.hasAttribute('src')).toBe(false);
+        expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:pdx-test-1');
+        expect(part(el, 'previewRead')).toBeNull();
+        expect(download).toHaveBeenCalledOnce();
+    });
+});
+
+it('refuses oversized text before download and checks a provider that understates its size', async () => {
+    const content = new Blob(['a'.repeat(65537)], { type: 'text/plain' });
+    const base = createMemoryFileProvider({ entries: [
+        { path: '/large.txt', content, mime: 'text/plain' },
+        { path: '/small.txt', content: 'a', mime: 'text/plain' },
+    ] });
+    const download = vi.fn(async () => content);
+    const el = await mount({ 'show-preview': '' }, { ...base, download });
+    for (const name of ['large', 'small']) {
+        await select(el, ['/' + name + '.txt']);
+        part(el, 'previewRead')!.click();
+        await settle();
+        expect(part(el, 'previewError')).not.toBeNull();
+        expect(part(el, 'previewText')).toBeNull();
+        expect(download).toHaveBeenCalledTimes(name === 'large' ? 0 : 1);
+    }
+});
+
+describe('file content permissions', () => {
+    const permissions = { read: false, write: false, delete: false };
+    const locked = { path: '/private.png', content: 'bytes', mime: 'image/png', permissions };
+
+    it('does not ask for a thumbnail, content or a pick when only metadata is available', async () => {
+        const base = createMemoryFileProvider({ entries: [locked, ...SEED] });
+        const thumbnail = vi.fn(async () => null);
+        const download = vi.fn(base.download);
+        const el = await mount({ 'show-preview': '', pick: '' }, { ...base, thumbnail, download });
+        await select(el, [locked.path]);
+        expect(thumbnail).not.toHaveBeenCalled();
+        expect(download).not.toHaveBeenCalled();
+        expect(part(el, 'previewError')?.textContent).toContain('not allowed');
+        expect(part(el, 'choose')?.hasAttribute('disabled')).toBe(true);
+        await select(el, [locked.path, '/logo.png']);
+        expect(part(el, 'choose')?.hasAttribute('disabled')).toBe(true);
+    });
+
+    it('revokes an existing preview when only the permission changes on refresh', async () => {
+        const base = createMemoryFileProvider({ entries: SEED });
+        let restricted = false;
+        const el = await mount({ 'show-preview': '' }, {
+            ...base,
+            async list(path) {
+                const listing = await base.list(path);
+                if (restricted) for (const entry of listing.entries) entry.permissions = permissions;
+                return listing;
+            },
+        });
+        await select(el, ['/logo.png']);
+        expect(part(el, 'previewImage')).not.toBeNull();
+        restricted = true;
+        await el.refresh();
+        await settle();
+        expect(part(el, 'previewImage')).toBeNull();
+        expect(URL.revokeObjectURL).toHaveBeenCalledOnce();
+        restricted = false;
+        await el.refresh();
+        await settle();
+        expect(part(el, 'previewImage')).not.toBeNull();
+    });
+
+    it('refuses direct downloads and copies of a folder containing a restricted file', async () => {
+        const base = createMemoryFileProvider({ entries: [{ ...locked, path: '/a/private.png' }, { path: '/b/' }] });
+        await expect(base.download('/a/private.png')).rejects.toMatchObject({ code: 'forbidden' });
+        await expect(base.copy!(['/a'], '/b')).rejects.toMatchObject({ code: 'forbidden' });
+        expect((await base.list('/b')).entries).toEqual([]);
+    });
+});
+
+it('releases failed media immediately and offers another attempt for a readable file', async () => {
+    const base = createMemoryFileProvider({ entries: [{ path: '/note.wav', content: 'bytes', mime: 'audio/wav' }] });
+    const el = await mount({ 'show-preview': '' }, base);
+    await select(el, ['/note.wav']);
+    part(el, 'previewRead')!.click();
+    await settle();
+    const audio = el.querySelector('audio')!;
+    audio.dispatchEvent(new Event('error'));
+    await settle();
+    expect(part(el, 'previewError')).not.toBeNull();
+    expect(el.querySelector('audio')).toBeNull();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:pdx-test-1');
+    part(el, 'previewRead')!.click();
+    await settle();
+    expect(el.querySelector('audio')?.getAttribute('src')).toBe('blob:pdx-test-2');
+    expect(part(el, 'previewError')).toBeNull();
 });

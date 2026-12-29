@@ -21,8 +21,8 @@ const LIMIT_TEXT = '1 MB';
 /** Upload and Browse over `provider`. */
 export function imageSources(provider: FileProvider): ImageSource[] {
   return [
-    { label: str('imageUpload'), render: (panel, insert, cancel) => panel.append(uploadForm(provider, insert, cancel)) },
-    { label: str('imageBrowse'), render: (panel, insert, cancel) => panel.append(...browsePanel(provider, insert, cancel)) },
+    { label: str('imageUpload'), render: (panel, insert, cancel, signal) => panel.append(uploadForm(provider, insert, cancel, signal)) },
+    { label: str('imageBrowse'), render: (panel, insert, cancel, signal) => panel.append(...browsePanel(provider, insert, cancel, signal)) },
   ];
 }
 
@@ -36,7 +36,7 @@ function failure(name: string, error: unknown): string {
   return fill(uiString('rich-text', 'imageUploadFailed'), { name, reason: error instanceof Error ? error.message : String(error) });
 }
 
-function uploadForm(provider: FileProvider, insert: (image: ImageInput) => boolean, cancel: () => void): HTMLFormElement {
+function uploadForm(provider: FileProvider, insert: (image: ImageInput) => boolean, cancel: () => void, signal: AbortSignal): HTMLFormElement {
   const form = document.createElement('form');
   form.className = 'pdx-rt-image-form pdx-rt-image-upload';
   form.noValidate = true;
@@ -84,12 +84,13 @@ function uploadForm(provider: FileProvider, insert: (image: ImageInput) => boole
     }
     const picked = chosen;
     submit.disabled = true;
-    void uploadImage(provider, picked)
-      .then((entry) => imageSrc(provider, entry.path))
+    void uploadImage(provider, picked, { signal })
+      .then((entry) => imageSrc(provider, entry.path, signal))
       .then((src) => {
+        if (signal.aborted) return;
         if (src === null) file.refuse(fill(uiString('rich-text', 'imageTooLarge'), { name: picked.name, size: LIMIT_TEXT }));
         else if (!insert({ src, alt: text })) file.refuse(uiString('rich-text', 'invalidUrl'));
-      }, (error: unknown) => file.refuse(failure(picked.name, error)))
+      }, (error: unknown) => { if (!signal.aborted) file.refuse(failure(picked.name, error)); })
       .finally(() => { submit.disabled = false; });
   });
 
@@ -99,7 +100,7 @@ function uploadForm(provider: FileProvider, insert: (image: ImageInput) => boole
 
 type Picker = HTMLElement & { provider: FileProvider | null; pick: boolean; filter: string; selectionMode: string };
 
-function browsePanel(provider: FileProvider, insert: (image: ImageInput) => boolean, cancel: () => void): HTMLElement[] {
+function browsePanel(provider: FileProvider, insert: (image: ImageInput) => boolean, cancel: () => void, signal: AbortSignal): HTMLElement[] {
   const manager = document.createElement('pdx-file-manager') as Picker;
   manager.className = 'pdx-rt-image-browse';
   manager.provider = provider;
@@ -118,6 +119,7 @@ function browsePanel(provider: FileProvider, insert: (image: ImageInput) => bool
     error.hidden = !message;
   };
 
+  let selected = 0;
   manager.addEventListener('pdx-pick', (e) => {
     const entry = (e as CustomEvent<{ entries: FileEntry[] }>).detail.entries[0];
     if (!entry) return;
@@ -127,10 +129,12 @@ function browsePanel(provider: FileProvider, insert: (image: ImageInput) => bool
       alt.input.focus();
       return;
     }
-    void imageSrc(provider, entry.path).then((src) => {
+    const ticket = ++selected;
+    void imageSrc(provider, entry.path, signal).then((src) => {
+      if (ticket !== selected || signal.aborted) return;
       if (src === null) say(fill(uiString('rich-text', 'imageTooLarge'), { name: entry.name, size: LIMIT_TEXT }));
       else if (!insert({ src, alt: text })) say(uiString('rich-text', 'invalidUrl'));
-    }, (failed: unknown) => say(failure(entry.name, failed)));
+    }, (failed: unknown) => { if (ticket === selected && !signal.aborted) say(failure(entry.name, failed)); });
   });
 
   // The picker's Choose inserts; the panel's own Cancel closes like the other tabs.

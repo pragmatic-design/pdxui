@@ -54,11 +54,11 @@
  * @alphadetail state ($event.currentTarget.indeterminate ? null : $event.detail.value)
  */
 // tristate=true: a click cycles unchecked → checked → indeterminate → unchecked.
-// A container rule in form.css (`.has-warning .pdx-checkbox`) styles this element, and it owns no
+// A container rule in form-field.css (`.has-warning .pdx-checkbox`) styles this element, and it owns no
 // stylesheet of its own, so nothing else would carry it.
-import '@pdxui/design/components/form.css';
+import '@pdxui/design/components/form-field.css';
 // Its host's looks are in the CSS-only tier's forms sheet, which base.css does not carry (#1564).
-import '@pdxui/design/surfaces/forms.css';
+import '@pdxui/design/surfaces/choices.css';
 
 // A click writes them (#480): `checked-change`, and in a tristate `indeterminate-change` too.
 // `checked` is what a form submits, as a native checkbox: `value`, or `on`, when checked (#135).
@@ -89,7 +89,15 @@ import '@pdxui/design/surfaces/forms.css';
 
 // The host is the one submitter, under its name (#133); an inner checkbox carrying the name too would
 // send the value a second time.
-@host { :name="name || null" }
+@host el { :name="name || null" }
+@expose click, focus, blur;
+
+/** Activate the native checkbox, including the tristate cycle, when enabled. */
+function click(): void { el.querySelector('input')?.click(); }
+/** Move keyboard focus to the native input. */
+function focus(options?: FocusOptions): void { el.querySelector('input')?.focus(options); }
+/** Release focus from the native input. */
+function blur(): void { el.querySelector('input')?.blur(); }
 
 // The tristate cycle's phase: 0 unchecked, 1 checked, 2 indeterminate. It follows the models, which
 // the page may set too.

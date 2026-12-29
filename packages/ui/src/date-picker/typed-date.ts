@@ -2,54 +2,12 @@
 // pattern — its day/month/year order and separators, taken from Intl — or as ISO `YYYY-MM-DD`, and
 // written back in the same pattern, so what the input shows is what it accepts.
 
-import { getDaysInMonth } from '@pdxui/core';
+import { dateInputFormat } from '@pdxui/core';
 
-/** Latin digits, two-digit day and month, four-digit year: the one form both sides use. */
-function numericFormat(locale: string): Intl.DateTimeFormat {
-    return new Intl.DateTimeFormat(locale || undefined, { year: 'numeric', month: '2-digit', day: '2-digit', numberingSystem: 'latn' });
-}
+const BIDI = /[\u200e\u200f\u061c]/g;
 
-/** Bidi marks some locales put around their separators (ar, he): invisible, and never typed. */
-const BIDI = /[‎‏؜]/g;
-
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-/** The locale's numeric date as a regex: groups in the locale's order, named day, month and year. */
-function localePattern(locale: string): RegExp {
-    const parts = numericFormat(locale).formatToParts(new Date(2024, 11, 31));
-    let src = '';
-    for (const p of parts) {
-        if (p.type === 'day') src += '(?<day>\\d{1,2})';
-        else if (p.type === 'month') src += '(?<month>\\d{1,2})';
-        else if (p.type === 'year') src += '(?<year>\\d{4})';
-        else if (p.type === 'literal') {
-            const lit = p.value.replace(BIDI, '').trim();
-            src += lit ? `\\s*${escape(lit)}\\s*` : '\\s+';
-        }
-    }
-    return new RegExp(`^${src}$`);
-}
-
-const ISO = /^(\d{4})-(\d{1,2})-(\d{1,2})$/;
-
-/**
- * The ISO date `text` names, or null: the locale's numeric pattern, or ISO. The date must exist —
- * month 1-12, a day that month has.
- */
 export function parseTypedDate(text: string, locale: string): string | null {
-    const t = text.replace(BIDI, '').trim();
-    if (!t) return null;
-    let y: number, m: number, d: number;
-    const iso = ISO.exec(t);
-    if (iso) {
-        [y, m, d] = [Number(iso[1]), Number(iso[2]), Number(iso[3])];
-    } else {
-        const g = localePattern(locale).exec(t)?.groups;
-        if (!g) return null;
-        [y, m, d] = [Number(g.year), Number(g.month), Number(g.day)];
-    }
-    if (m < 1 || m > 12 || d < 1 || d > getDaysInMonth(y, m)) return null;
-    return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    return dateInputFormat(locale).parse(text);
 }
 
 /** A time of day on the 24-hour clock. */
@@ -86,9 +44,7 @@ export function parseTypedDateTime(text: string, locale: string): { date: string
 
 /** `iso` in the locale's numeric pattern: what the editable input shows, and reads back. */
 export function formatTypedDate(iso: string, locale: string): string {
-    const [y, m, d] = iso.split('-').map(Number);
-    if (!y || !m || !d) return '';
-    return numericFormat(locale).format(new Date(y, m - 1, d)).replace(BIDI, '');
+    return dateInputFormat(locale).format(iso);
 }
 
 /** Whether `iso` can be picked: within min/max (ISO, inclusive), and not a disabled date. */

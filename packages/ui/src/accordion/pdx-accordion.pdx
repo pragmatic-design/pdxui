@@ -19,7 +19,7 @@
 // Covers both single collapsible and multi-item accordion.
 // Uses focusGroup for keyboard nav between triggers.
 // mode="single" (one open at a time) or mode="multiple" (free).
-import { focusGroup, generatedId, onDestroy } from '@pdxui/core';
+import { focusGroup, generatedId, onDestroy, screen } from '@pdxui/core';
 import type { Dispose } from '@pdxui/core';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
@@ -93,6 +93,7 @@ const ANIM = 'height 0.25s ease, padding-top 0.25s ease, padding-bottom 0.25s ea
 
 function animateOpen(content: HTMLElement) {
   content.style.display = 'block';
+  if (screen.prefersReducedMotion.peek()) return;
   content.style.overflow = 'hidden';
   // Measure the natural full height (with CSS padding) before collapsing.
   content.style.height = '';
@@ -128,6 +129,10 @@ function animateOpen(content: HTMLElement) {
 }
 
 function animateClose(content: HTMLElement) {
+  if (screen.prefersReducedMotion.peek()) {
+    content.style.display = 'none';
+    return;
+  }
   const cs = getComputedStyle(content);
   const padTop = cs.paddingTop;
   const padBottom = cs.paddingBottom;

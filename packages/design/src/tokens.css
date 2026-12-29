@@ -548,6 +548,10 @@
     --pdx-select-caret-size:   initial;
     --pdx-select-caret-stroke: initial;
     --pdx-weight-heading:      initial;
+    /* Each control falls back to the local shape or target size of its theme. */
+    --pdx-otp-radius: initial;
+    --pdx-switch-radius: initial;
+    --pdx-select-option-height: initial;
 }
 
 /* The page's tokens: set once on the root, and inherited through every nested theme, so an app's

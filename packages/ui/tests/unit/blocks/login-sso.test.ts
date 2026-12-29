@@ -25,6 +25,23 @@ describe('login-sso', () => {
         expect(choices).toEqual([{ provider: 'azure' }]);
     });
 
+    it('keeps an unknown provider visible by name, in order, even after the featured buttons', async () => {
+        const block = await mount('pdx-login-sso');
+        (block as HTMLElement & { providers: unknown }).providers = [
+            { id: 'github', label: 'GitHub' },
+            { id: 'apple', label: 'Apple' },
+            { id: 'work', label: 'Work account' },
+            { id: 'x', label: 'X' },
+        ];
+        await tick();
+        const choices = record(block, 'pdx-sso');
+        const buttons = block.querySelectorAll<HTMLButtonElement>('.login-provider, .login-other');
+        expect(buttons[2].textContent?.trim()).toBe('Work account');
+        expect(buttons[3].querySelector('svg')).toBeTruthy();
+        buttons[2].click();
+        expect(choices).toEqual([{ provider: 'work' }]);
+    });
+
     it('announces pdx-submit from the form, and nothing with an empty email', async () => {
         const block = await mount('pdx-login-sso');
         await tick();

@@ -35,6 +35,7 @@ import { effect, generatedId, getComponentString, is12HourClock, onDestroy, onNe
 import { resolveLocale } from '../shared/locale';
 import { uiAttr, uiString } from '../shared/i18n';
 import './time-picker-strings';
+import type { analogDial } from './time-dial';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/time-picker.css';
@@ -72,6 +73,8 @@ import '@pdxui/design/components/time-picker.css';
 /** The arrows above and below the segments, always shown, in a box taller than a text input — as
  *  pdx-date-picker draws its time. Without it, a field with the arrows in a popup (#1517). */
 @prop inline: boolean = false;
+/** Pass the analogDial helper to select hours and minutes on a clock face. Ignored when inline. */
+@prop dial: typeof analogDial | null = null;
 // The host is the one submitter (#135), in FormData under its `name` (#133).
 @host host { :name="name || null" }
 
@@ -104,44 +107,23 @@ function is12h(): boolean {
   return is12HourClock(resolveLocale(host, locale as string));
 }
 
-function parseTime(val: string): void {
-  if (!val) return;
-  emptyNow = false;
-  const pieces = val.split(':').map(Number);
-  let h = pieces[0] || 0;
-  minuteNow = pieces[1] || 0;
-  secondNow = pieces[2] || 0;
-  if (is12h()) {
-    if (h >= 12) { periodNow = 'PM'; h = h === 12 ? 12 : h - 12; }
-    else { periodNow = 'AM'; if (h === 0) h = 12; }
-  }
-  hourNow = h;
-}
-
-setTimeout(() => parseTime(value.peek() as string), 0);
 // An external reset to '' included
 $effect(() => {
   const val = value as string;
   if (val === _reflected) return; // our own reflection: the segments already show it
-  if (val) parseTime(val);
-  else { hourNow = 0; minuteNow = 0; secondNow = 0; emptyNow = true; }
+  // A whole hour is valid input. A malformed time is empty, never midnight.
+  const parsed = bound(/^\d{1,2}$/.test(val) ? val + ':00' : val);
+  emptyNow = parsed === null;
+  setSeconds(parsed ?? 0);
 });
 // The digit timer does not outlive the component.
 onDestroy(() => { if (_digitTimer) { clearTimeout(_digitTimer); _digitTimer = null; } });
 
+function pad(n: number) { return String(n).padStart(2, '0'); }
+
 function formatOutput(): string {
-  let h = hourNow.peek();
-  const m = minuteNow.peek();
-  const s = secondNow.peek();
-  if (is12h()) {
-    const period = periodNow.peek();
-    if (period === 'AM' && h === 12) h = 0;
-    else if (period === 'PM' && h !== 12) h += 12;
-  }
-  const hh = String(h).padStart(2, '0');
-  const mm = String(m).padStart(2, '0');
-  if (showSeconds) return `${hh}:${mm}:${String(s).padStart(2, '0')}`;
-  return `${hh}:${mm}`;
+  const time = pad(hour24()) + ':' + pad(minuteNow.peek());
+  return showSeconds ? time + ':' + pad(secondNow.peek()) : time;
 }
 
 // ─── min / max ─────────────────────────────────────
@@ -149,25 +131,31 @@ function formatOutput(): string {
 // the one point where a new value leaves the component, so arrows, wheel, typed digits and
 // the AM/PM toggle are all covered once instead of four times.
 
-/** A `HH:mm[:ss]` bound as seconds since midnight, or null when absent or unreadable. */
+/**
+ * A `HH:mm[:ss[.fff]]` bound as seconds since midnight, or null when absent or unreadable.
+ * Fractional seconds are valid in an HTML time string (a server's `14:30:00.000`); the
+ * picker has no finer unit than the second, so the fraction is dropped.
+ */
 function bound(raw: string): number | null {
-  if (!raw) return null;
-  const pieces = raw.split(':').map(Number);
-  const [h, m] = pieces;
-  if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
-  const sec = Number.isFinite(pieces[2]) ? pieces[2] : 0;
+  if (!raw || !/^\d{1,2}:\d{1,2}(:\d{1,2}(\.\d+)?)?$/.test(raw)) return null;
+  const [h, m, sec = 0] = raw.split(':').map(part => Math.trunc(Number(part)));
+  if (h > 23 || m > 59 || sec > 59) return null;
   return h * 3600 + m * 60 + sec;
 }
 
 /** The segments as seconds since midnight, on the 24h clock the value is emitted in. */
-function currentSeconds(): number {
+function hour24(): number {
   let h = hourNow.peek();
   if (is12h()) {
     const period = periodNow.peek();
     if (period === 'AM' && h === 12) h = 0;
     else if (period === 'PM' && h !== 12) h += 12;
   }
-  return h * 3600 + minuteNow.peek() * 60 + secondNow.peek();
+  return h;
+}
+
+function currentSeconds(): number {
+  return hour24() * 3600 + minuteNow.peek() * 60 + secondNow.peek();
 }
 
 /** Write seconds-since-midnight back into the segments, in the clock currently in use. */
@@ -219,16 +207,11 @@ function adjustSegment(which: string, delta: number): void {
     if (h > maxH) h = minH;
     if (h < minH) h = maxH;
     hourNow = h;
-  } else if (which === 'minute') {
-    let m = minuteNow.peek() + delta * stepBy;
-    if (m >= 60) m = 0;
-    if (m < 0) m = 60 - stepBy;
-    minuteNow = m;
-  } else if (which === 'second') {
-    let s = secondNow.peek() + delta * stepBy;
-    if (s >= 60) s = 0;
-    if (s < 0) s = 60 - stepBy;
-    secondNow = s;
+  } else if (which === 'minute' || which === 'second') {
+    const next = (which === 'minute' ? minuteNow.peek() : secondNow.peek()) + delta * stepBy;
+    const wrapped = next >= 60 ? 0 : next < 0 ? 60 - stepBy : next;
+    if (which === 'minute') minuteNow = wrapped;
+    else secondNow = wrapped;
   } else if (which === 'period') {
     periodNow = periodNow.peek() === 'AM' ? 'PM' : 'AM';
   }
@@ -247,30 +230,20 @@ function handleDigit(digit: string, which: string): void {
   const buffer = _digitBuffer + digit;
   _digitBuffer = buffer;
   const num = parseInt(buffer, 10);
-  let commit = false;
-  if (which === 'hour') {
-    const maxH = is12h() ? 12 : 23;
-    if (num <= maxH) { hourNow = num; commit = buffer.length >= 2 || num * 10 > maxH; }
-    else { hourNow = parseInt(digit, 10); commit = true; }
-  } else if (which === 'minute') {
-    if (num <= 59) { minuteNow = num; commit = buffer.length >= 2 || num * 10 > 59; }
-    else { minuteNow = parseInt(digit, 10); commit = true; }
-  } else if (which === 'second') {
-    if (num <= 59) { secondNow = num; commit = buffer.length >= 2 || num * 10 > 59; }
-    else { secondNow = parseInt(digit, 10); commit = true; }
-  }
-  if (commit) { _digitBuffer = ''; advanceSegment(); }
+  const limit = which === 'hour' ? (is12h() ? 12 : 23) : 59;
+  const next = num > limit ? Number(digit) : num;
+  if (which === 'hour') hourNow = next;
+  else if (which === 'minute') minuteNow = next;
+  else secondNow = next;
+  if (buffer.length >= 2 || num * 10 > limit) { _digitBuffer = ''; advanceSegment(); }
   else { _digitTimer = setTimeout(() => { _digitBuffer = ''; advanceSegment(); }, 1000); }
   emitChange();
 }
 
 function advanceSegment(): void {
-  // Focus next segment via DOM
-  const segments = host.querySelectorAll<HTMLElement>('.pdx-time-value');
-  const current = host.querySelector('.pdx-time-value:focus') as HTMLElement;
-  if (!current) return;
-  const idx = Array.from(segments).indexOf(current);
-  if (idx < segments.length - 1) segments[idx + 1].focus();
+  const segments = [_hourEl, _minuteEl, _secondEl, _periodEl].filter(Boolean);
+  const index = segments.indexOf(host.ownerDocument.activeElement as HTMLElement);
+  if (index >= 0) segments[index + 1]?.focus();
 }
 
 function onSegmentKeydown(e: KeyboardEvent, which: string): void {
@@ -282,9 +255,7 @@ function onSegmentKeydown(e: KeyboardEvent, which: string): void {
   }
   if (e.key === 'ArrowUp') { e.preventDefault(); adjustSegment(which, 1); }
   else if (e.key === 'ArrowDown') { e.preventDefault(); adjustSegment(which, -1); }
-  else if (e.key === 'Tab') { /* default */ }
-  else if (/^[0-9]$/.test(e.key)) { e.preventDefault(); handleDigit(e.key, which); }
-  else if (/^[aApP]$/.test(e.key) && which === 'period') { e.preventDefault(); handleDigit(e.key, which); }
+  else if (/^[0-9]$/.test(e.key) || which === 'period' && /^[ap]$/i.test(e.key)) { e.preventDefault(); handleDigit(e.key, which); }
 }
 
 function onWheel(e: WheelEvent, which: string): void {
@@ -303,7 +274,6 @@ let _groupEl: HTMLElement | null = null;
 // The field's clock button and popup, and in the popup the readout of each segment between its
 // arrows, keyed by the segment.
 let _toggleEl: HTMLButtonElement | null = null;
-let _popupEl: HTMLElement | null = null;
 const _readouts: Record<string, HTMLElement> = {};
 let _built = false;
 
@@ -360,7 +330,6 @@ onNextFrame(() => {
   host.appendChild(wrap);
   if (popup) {
     host.appendChild(popup);
-    _popupEl = popup;
     wirePopup(wrap, _toggleEl!, popup);
   }
 });
@@ -398,6 +367,10 @@ function wirePopup(frame: HTMLElement, trigger: HTMLElement, popup: HTMLElement)
   });
   popover.setTrigger(frame);
   popover.setContent(popup);
+  const disposeType = effect(() => {
+    trigger.setAttribute('aria-haspopup', dial ? 'dialog' : 'true');
+  });
+  let resetDial: (() => void) | undefined;
   let wasOpen = false;
   let stacked = false;
   const disposeSync = effect(() => {
@@ -406,10 +379,20 @@ function wirePopup(frame: HTMLElement, trigger: HTMLElement, popup: HTMLElement)
     trigger.setAttribute('aria-expanded', String(opened));
     if (opened) {
       popover.open();
+      resetDial = untracked(() => dial.peek()?.(popup, {
+        value: emptyNow.peek() ? bound(min) ?? 0 : currentSeconds(),
+        twelve: is12h(), seconds: showSeconds, step, min: bound(min), max: bound(max),
+        finish(total) {
+          if (total !== undefined) { setSeconds(total); emptyNow = false; emitChange(); }
+          close();
+        },
+      }));
       popup.style.zIndex = String(overlayStack.push(_overlayId));
       stacked = true;
     } else {
       popover.close();
+      resetDial?.();
+      resetDial = undefined;
       popup.style.zIndex = '';
       if (stacked) { overlayStack.pop(_overlayId); stacked = false; }
     }
@@ -418,7 +401,8 @@ function wirePopup(frame: HTMLElement, trigger: HTMLElement, popup: HTMLElement)
     wasOpen = opened;
   });
   _popoverDispose = () => {
-    disposeSync(); popover.dispose();
+    resetDial?.();
+    disposeType(); disposeSync(); popover.dispose();
     if (stacked) { overlayStack.pop(_overlayId); stacked = false; }
   };
 }
@@ -473,9 +457,9 @@ $effect(() => {
   };
 
   requestAnimationFrame(() => {
-    paint('hour', _hourEl, String(h).padStart(2, '0'), String(h));
-    paint('minute', _minuteEl, String(m).padStart(2, '0'), String(m));
-    paint('second', _secondEl, String(s).padStart(2, '0'), String(s));
+    paint('hour', _hourEl, pad(h), String(h));
+    paint('minute', _minuteEl, pad(m), String(m));
+    paint('second', _secondEl, pad(s), String(s));
     // A spinbutton's value is a number: AM is 0 and PM 1, the word its value text.
     paint('period', _periodEl, period, period === 'PM' ? '1' : '0', period);
   });
@@ -533,7 +517,6 @@ function buildToggle(): HTMLButtonElement {
   btn.setAttribute('data-part', 'toggle');
   btn.setAttribute('tabindex', '-1');
   uiAttr(btn, 'aria-label', () => uiString('time-picker', 'choose'));
-  btn.setAttribute('aria-haspopup', 'true');
   btn.setAttribute('aria-expanded', 'false');
   const glyph = glyphElement(iconClock);
   glyph.setAttribute('class', 'pdx-glyph');
@@ -555,19 +538,12 @@ function buildValue(which: string, display: string): HTMLElement {
   uiAttr(val, 'aria-label', () => uiString('time-picker', which));
   // The segment's value and range for the WAI-ARIA spinbutton pattern, numbers all: AM/PM is 0
   // or 1, its word in aria-valuetext.
-  if (which === 'period') {
-    val.setAttribute('aria-valuenow', display === 'PM' ? '1' : '0');
-    val.setAttribute('aria-valuetext', display);
-    val.setAttribute('aria-valuemin', '0');
-    val.setAttribute('aria-valuemax', '1');
-  } else val.setAttribute('aria-valuenow', display);
-  if (which === 'hour') {
-    val.setAttribute('aria-valuemin', is12h() ? '1' : '0');
-    val.setAttribute('aria-valuemax', is12h() ? '12' : '23');
-  } else if (which === 'minute' || which === 'second') {
-    val.setAttribute('aria-valuemin', '0');
-    val.setAttribute('aria-valuemax', '59');
-  }
+  const period = which === 'period';
+  const halfDay = which === 'hour' && is12h();
+  val.setAttribute('aria-valuenow', period ? '0' : display);
+  if (period) val.setAttribute('aria-valuetext', display);
+  val.setAttribute('aria-valuemin', halfDay ? '1' : '0');
+  val.setAttribute('aria-valuemax', period ? '1' : halfDay ? '12' : which === 'hour' ? '23' : '59');
   val.textContent = display;
   val.addEventListener('keydown', (e) => onSegmentKeydown(e, which));
   val.addEventListener('wheel', (e) => onWheel(e, which), { passive: false });
@@ -585,13 +561,13 @@ function buildSeparator(char: string): HTMLElement {
   return sep;
 }
 
-function focus() { (host.querySelector('input, textarea, [tabindex]:not([tabindex="-1"]), button') as HTMLElement | null)?.focus(); }
-function blur() { (host.querySelector('input, textarea, [tabindex]:not([tabindex="-1"]), button') as HTMLElement | null)?.blur(); }
+function focus() { if (!disabled) _hourEl?.focus(); }
+function blur() {
+  const active = host.ownerDocument.activeElement;
+  if (active instanceof HTMLElement && host.contains(active)) active.blur();
+}
 function clear() {
-  hourNow = is12h() ? 12 : 0;
-  minuteNow = 0;
-  secondNow = 0;
-  periodNow = 'AM';
+  setSeconds(0);
   emptyNow = true;
   emitChange();
 }

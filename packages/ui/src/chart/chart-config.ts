@@ -18,6 +18,7 @@ export interface ChartProps {
     seriesConfig: string;
     /** The gauge's title and its reading. */
     gauge(): { title: string; min: number; max: number; value: number; format: string };
+    heatValueField?: string;
     /** A sankey's link fields, read for a sankey alone. */
     sankey(): { sourceField: string; targetField: string; valueField: string };
     /** A treemap's fields, its nested depth and its drill-down path, read for a treemap alone. */
@@ -44,7 +45,8 @@ export interface ChartProps {
 /** The engine's config for these props. */
 export function chartConfig(p: ChartProps): ChartConfig {
     const rows = (p.data as Record<string, unknown>[]) || [];
-    const chartType = (p.type as ChartConfig['type']) || 'line';
+    const distribution = p.type === 'histogram' || p.type === 'pareto' ? p.type : undefined;
+    const chartType = distribution ? 'bar' : (p.type as ChartConfig['type']) || 'line';
     let seriesConfigParsed: ChartConfig['series'] | undefined;
     if (p.seriesConfig) {
         // Not JSON: drawn without it, from the other props, as the TypeScript version did.
@@ -79,6 +81,22 @@ export function chartConfig(p: ChartProps): ChartConfig {
         currency: p.currency || undefined,
         selectable: p.selectable,
     };
+    if (distribution) {
+        config.distribution = distribution;
+        config.stacked = false;
+        const names = config.seriesNames;
+        if (distribution === 'pareto') {
+            config.xField ||= 'key';
+            config.series = [
+                { field: 'value', name: names?.[0] || 'value', type: 'bar' },
+                { field: 'cumulative', name: names?.[1] || 'cumulative', type: 'line', yAxisIndex: 1 },
+            ];
+            config.yRightFormat = 'percent';
+        } else {
+            config.series = [{ field: 'count', name: names?.[0] || 'count', type: 'bar' }];
+        }
+    }
+    if (chartType === 'heatmap') config.heatValueField = p.heatValueField;
     if (chartType === 'sankey') {
         const f = p.sankey();
         config.sankey = { sourceField: f.sourceField || undefined, targetField: f.targetField || undefined, valueField: f.valueField || undefined };
@@ -109,11 +127,21 @@ export function chartConfig(p: ChartProps): ChartConfig {
     return config;
 }
 
+// A second chart can use a painter synchronously after a successful import.
+// Keep failures retryable and never retain the chart that requested it.
+export let loadedPlots: ChartConfig['special'];
+export async function loadPlots() {
+    return loadedPlots ??= await import('./core/special-plots');
+}
+
 /** What the chart reads rows from: a DataSource's `data` signal, legacy `rows`, a `subscribe`, or an array. */
 export type RowSource = {
     data?: unknown[] | (() => unknown[]);
     rows?: unknown[] | (() => unknown[]);
     subscribe?: (fn: () => void) => () => void;
+    error?: () => Error | null;
+    isLoading?: () => boolean;
+    refresh?: () => unknown;
 };
 
 /**

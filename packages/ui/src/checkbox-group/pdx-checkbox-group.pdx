@@ -35,11 +35,11 @@ import '../checkbox/pdx-checkbox.pdx'; // rendered by this component, and regist
  */
 @model value: string | string[] = '' { attribute: string, form: () => Array.from(selection.selected()) };
 // Its host's looks are in the CSS-only tier's forms sheet, which base.css does not carry (#1564).
-import '@pdxui/design/surfaces/forms.css';
+import '@pdxui/design/surfaces/choices.css';
 // On the host as custom states (#132).
 @state invalid = !!error;
 @state disabled = !!disabled;
-// Its layout axis (#286), reflected on the host, where forms.css draws the row; no class for it.
+// Its layout axis (#286), reflected on the host, where choices.css draws the row; no class for it.
 @variants {
   /** vertical (the default) or horizontal: the checkboxes in a column or a row. */
   orientation: { vertical, horizontal } = vertical;

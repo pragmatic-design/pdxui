@@ -158,7 +158,9 @@
     transition: background 80ms;
 }
 
-.pdx-command-item:hover,
+/* In the component, pointer movement and keyboard navigation share one highlight.
+   Standalone CSS buttons still need hover feedback. */
+.pdx-command-item:hover:where(:not(pdx-command *)),
 .pdx-command-item[data-active] {
     background: var(--pdx-color-inset);
 }

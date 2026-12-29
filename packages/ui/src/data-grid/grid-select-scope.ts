@@ -11,32 +11,44 @@
 // never carries it. The part is built with the grid, empty, so the status is in the page before its
 // text changes.
 
+import { gridBox } from './grid-context';
 import type { GridContext } from './grid-context';
 import type * as SelectScopeView from './grid-select-scope-view';
 
 /** What the last select-all covered: a page (which one, how many), every row, or nothing to say. */
-export type Scope = { kind: 'page'; page: number; count: number } | { kind: 'all' } | null;
+export type Scope = { kind: 'page'; page: number; count: number; pending?: { current(): boolean; controller: AbortController }; failed?: boolean }
+    | { kind: 'all' } | null;
 
 const scopes = new WeakMap<GridContext, Scope>();
 const parts = new WeakMap<GridContext, HTMLElement>();
 let view: Promise<typeof SelectScopeView> | null = null;
+
+/** Every selection change replaces this object, even a new selection on the same page. */
+export function isCurrentScope(gc: GridContext, scope: Scope): boolean {
+    return scopes.get(gc) === scope;
+}
 
 /**
  * The message's part, built with the grid, above its scroll area: what it says is about the rows
  * below. Hidden until a select-all has something to say.
  */
 export function buildSelectScope(gc: GridContext): HTMLElement {
-    const el = document.createElement('div');
-    el.className = 'pdx-dg-select-scope';
+    const el = gridBox('select-scope', 'status');
     el.dataset.part = 'select-scope';
-    el.setAttribute('role', 'status');
     el.hidden = true;
     parts.set(gc, el);
     return el;
 }
 
+/** The source can outlive a grid, so the grid cancels only its own read. */
+export function cancelScope(gc: GridContext): void {
+    const scope = scopes.get(gc);
+    if (scope?.kind === 'page') scope.pending?.controller.abort();
+}
+
 /** Record what a select-all covered, and say it. */
 export function setSelectScope(gc: GridContext, scope: Scope): void {
+    cancelScope(gc);
     scopes.set(gc, scope);
     renderSelectScope(gc);
 }

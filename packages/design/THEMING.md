@@ -158,6 +158,25 @@ The **famous** themes (Material, Fluent, Cupertino) follow the official specs â€
 
 ---
 
+### Control shapes
+
+Set the radius on a container or a single control. The switch uses the same
+radius on the track and thumb, so the thumb stays visible at either end.
+The code cells keep their size. Leave the properties unset to follow the theme.
+
+```css
+pdx-otp-input { --pdx-otp-radius: 50%; }
+pdx-switch { --pdx-switch-radius: 3px; }
+```
+
+### Select menu density
+
+Set `--pdx-select-option-height` on `pdx-select` independently of the triggerâ€™s
+`size`. For example, use `3rem` for two lines in an item template. A short list
+can grow to fit a taller item. Above 100 options, every row has the same height,
+so allow room for the tallest item. Touch targets keep their theme minimum
+(44px by default). Leave the property unset for 2rem or 36px in a virtual list.
+
 ## 9. A workflow that works
 
 1. **Start close**: an existing theme that resembles what you want, or `pdx theme` with your brand colour.
@@ -766,6 +785,14 @@ OPT-IN, neutral by default (no JS, no attributes). A theme sets.
 | `--pdx-select-caret-stroke` | `initial` |
 | `--pdx-weight-heading` | `initial` |
 
+### Each control falls back to the local shape or target size of its theme
+
+| Token | Default |
+|---|---|
+| `--pdx-otp-radius` | `initial` |
+| `--pdx-switch-radius` | `initial` |
+| `--pdx-select-option-height` | `initial` |
+
 ### Fluid type scale
 
 | Token | Default |
@@ -789,6 +816,7 @@ OPT-IN, neutral by default (no JS, no attributes). A theme sets.
 | `--pdx-z-sticky` | `200` |
 | `--pdx-z-tooltip` | `250` |
 | `--pdx-z-overlay` | `300` |
+| `--pdx-z-modal` | `400` |
 | `--pdx-z-toast` | `500` |
 
 ### H. Max-width (for pdx-center)

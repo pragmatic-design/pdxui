@@ -18,7 +18,12 @@ export type ImageAdjustment = 'brightness' | 'contrast' | 'saturation' | 'exposu
 
 export interface ImageRect { x: number; y: number; width: number; height: number }
 
-interface AnnotationBase { id: string }
+interface AnnotationBase {
+    id: string;
+    hidden?: boolean;
+    locked?: boolean;
+    opacity?: number;
+}
 
 export interface ImageShapeAnnotation extends AnnotationBase, ImageRect {
     kind: 'rect' | 'ellipse';
@@ -155,6 +160,9 @@ function isRect(v: unknown): v is ImageRect {
 
 function isAnnotation(v: unknown): boolean {
     if (!isObj(v) || !str(v.id)) return false;
+    if (v.hidden !== undefined && typeof v.hidden !== 'boolean') return false;
+    if (v.locked !== undefined && typeof v.locked !== 'boolean') return false;
+    if (v.opacity !== undefined && !inRange(v.opacity, 0, 1)) return false;
     switch (v.kind) {
         case 'rect':
         case 'ellipse':

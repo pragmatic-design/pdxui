@@ -31,8 +31,13 @@ function designImports(): Map<string, string[]> {
             const path = join(dir, name);
             if (statSync(path).isDirectory()) { walk(path); continue; }
             if (!path.endsWith('.ts') && !path.endsWith('.pdx')) continue;
-            const specs = [...readFileSync(path, 'utf-8').matchAll(/^import\s+['"](@pdxui\/design[^'"]*)['"]/gm)].map((m) => m[1]);
-            if (specs.length) found.set(relative(SRC, path).split(sep).join('/').replace(/\.(ts|pdx)$/, '.js'), specs);
+            const source = readFileSync(path, 'utf-8');
+            const specs = [...source.matchAll(/^import\s+['"](@pdxui\/design[^'"]*)['"]/gm)].map((m) => m[1]);
+            // Public .pdx entries have explicit extensionless names. Rollup preserves
+            // the .pdx extension on internal modules reached through another entry.
+            const file = relative(SRC, path).split(sep).join('/');
+            const internal = file.endsWith('.pdx') && /^@internal;/m.test(source);
+            if (specs.length) found.set(internal ? file + '.js' : file.replace(/\.(ts|pdx)$/, '.js'), specs);
         }
     };
     walk(SRC);

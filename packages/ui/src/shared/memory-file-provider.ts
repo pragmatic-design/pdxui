@@ -109,6 +109,13 @@ export function createMemoryFileProvider(options: MemoryFileProviderOptions = {}
         for (const source of sources) {
             const node = get(source);
             if (source === ROOT || isWithin(to, source)) throw new FileProviderError('conflict', source, `${source} cannot go inside itself`);
+            if (!moving) {
+                const denied = subtree(source).find(path => {
+                    const item = nodes.get(path)!;
+                    return item.kind === 'file' && item.permissions?.read === false;
+                });
+                if (denied) throw new FileProviderError('forbidden', denied);
+            }
             if (moving && !canWrite(node)) throw new FileProviderError('forbidden', source);
             const target = joinPath(to, baseName(source));
             if ((nodes.has(target) && target !== source) || targets.has(target)) throw new FileProviderError('conflict', target);
@@ -223,10 +230,13 @@ export function createMemoryFileProvider(options: MemoryFileProviderOptions = {}
             return entryOf(p, node);
         },
 
-        async download(path: string): Promise<Blob> {
+        async download(path, options): Promise<Blob> {
+            options?.signal?.throwIfAborted();
             const p = normalizePath(path);
             const node = get(p);
             if (node.kind !== 'file') throw new FileProviderError('not-found', p, `${p} is a folder`);
+            if (node.permissions?.read === false) throw new FileProviderError('forbidden', p);
+            if (node.blob!.size > (options?.maxBytes ?? Infinity)) throw new RangeError('maxBytes');
             return node.blob!;
         },
     };

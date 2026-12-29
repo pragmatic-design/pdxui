@@ -4,6 +4,7 @@
 import { registerComponentStrings } from '@pdxui/core';
 
 registerComponentStrings('command', {
+    primaryShortcut: 'Ctrl / ⌘',
     palette: 'Command palette', commands: 'Commands',
     noResults: 'No results', commandsAvailable: '{n, plural, one {# command available} other {# commands available}}', search: 'Search commands',
     // The visible texts: `noResults` above is what the live region announces, `empty`

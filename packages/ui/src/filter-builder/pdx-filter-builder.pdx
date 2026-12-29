@@ -29,20 +29,18 @@ import type { FilterDescriptor, CompositeFilter, FieldDefinition, FilterField } 
 import { uiString, uiAttr, uiText } from '../shared/i18n';
 import './filter-builder-strings';
 import {
-  openFilterPopoverFor, createEmptyState, stateToFilter, stateToChipText, makeFilterDialog,
+  openFilterPopoverFor, closeFilterPopover, followFilter, createEmptyState, stateToFilter, stateToChipText, makeFilterDialog,
 } from '../shared/filter-popover';
 import type { FilterConditionState } from '../shared/filter-popover';
-import type { FilterFieldInfo } from '../shared/filter-fields';
+import { filterControls, type FilterFieldInfo } from '../shared/filter-fields';
+import { prefetchTags } from '../shared/lazy-tags';
 import { filterToState, filterField } from '../shared/filter-state';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/filter-builder.css';
-// The filter popover creates these controls itself. It needs no form generator.
+import '@pdxui/design/components/filter-popover.css';
+// Every popover has actions. The value editors depend on the field schema.
 import '../button/pdx-button.pdx';
-import '../input/pdx-input.pdx';
-import '../select/pdx-select.pdx';
-import '../number-input/pdx-number-input.pdx';
-import '../date-picker/pdx-date-picker.pdx';
 import { savedFiltersMenu, localSavedFilters } from './saved-filters';
 import type { SavedFilter, SavedFiltersStore } from './saved-filters';
 export type { SavedFilter, SavedFiltersStore } from './saved-filters';
@@ -57,7 +55,7 @@ interface ActiveFilter {
 }
 
 /** What a filtered source offers: a DataSource sets its filters, anything else is left alone. */
-type FilterableSource = { setFilter?: (filters: (FilterDescriptor | CompositeFilter)[]) => void };
+type FilterableSource = { distinctValues?: (field: string) => Promise<unknown[]>; setFilter?: (filters: (FilterDescriptor | CompositeFilter)[]) => void };
 
 /** Field definitions (FieldDefinition[] or FilterField[]). */
 @prop fields: unknown[] = [];
@@ -79,6 +77,8 @@ type FilterableSource = { setFilter?: (filters: (FilterDescriptor | CompositeFil
 @event 'pdx-filter-save': { name: string };
 /** A saved filter was deleted. */
 @event 'pdx-filter-delete': { name: string };
+/** A saved filter menu, editor or distinct value lookup failed to load. */
+@event 'pdx-load-error': { error: unknown };
 // Every element is built by the script.
 @part(external) root, chip, label, remove, add, clear, saved;
 @host host;
@@ -126,28 +126,22 @@ function reportMissingField(raw: Record<string, unknown>): void {
 function resolveFields(): FilterFieldInfo[] {
   const raw = fields as (FieldDefinition | FilterField)[];
   if (!raw || !raw.length) return [];
-  const filterFields = ('operators' in raw[0]) ? raw as FilterField[] : toFilterFields(raw as FieldDefinition[]);
-  const out: FilterFieldInfo[] = [];
-  filterFields.forEach((f, i) => {
-    // `toFilterFields` reads `f.field`, so a declaration using another key arrives
-    // here with `field: undefined`. The original is what names the mistake, because
-    // the converted copy no longer carries the key the author actually wrote.
-    if (typeof f.field !== 'string' || f.field === '') {
-      reportMissingField((raw[i] ?? f) as unknown as Record<string, unknown>);
-      return;
-    }
-    out.push({
-      field: f.field, label: f.label, type: f.type,
-      operators: f.operators, options: f.options,
-      multiple: f.multiple, searchable: f.searchable, optionsSource: f.optionsSource,
-    });
+  const valid = raw.filter(f => {
+    if (typeof f.field === 'string' && f.field) return true;
+    reportMissingField(f as unknown as Record<string, unknown>);
+    return false;
   });
-  return out;
+  // A pre-resolved field can sit next to a shorthand declaration.
+  return valid.some(f => 'operators' in f)
+    ? valid.flatMap(f => 'operators' in f ? [f] : toFilterFields([f]))
+    : toFilterFields(valid);
 }
+
+const resolvedFields = $derived(resolveFields());
 
 /** Get fields not already filtered. */
 function getAvailableFields(): FilterFieldInfo[] {
-  const all = resolveFields();
+  const all = resolvedFields;
   const used = new Set(activeFilters.map(f => f.field));
   return all.filter(f => !used.has(f.field));
 }
@@ -156,15 +150,14 @@ function getAvailableFields(): FilterFieldInfo[] {
 function currentFilters(): (FilterDescriptor | CompositeFilter)[] {
   const out: (FilterDescriptor | CompositeFilter)[] = [];
   for (const af of activeFilters) {
-    const filter = stateToFilter(af.field, af.state);
+    const filter = stateToFilter(af.field, af.state, af.info.type);
     if (filter) out.push(filter);
   }
   return out;
 }
 
 /** Apply all filters to the DataSource. */
-function applyToSource(): void {
-  const allFilters = currentFilters();
+function applyToSource(allFilters = currentFilters()): void {
 
   // `logic` cannot be expressed by the
   // array alone: an array of filters is an implicit AND at match time (`matchesFilters`,
@@ -191,7 +184,7 @@ function commit(): void {
   // builder's own write for a saved view to restore.
   _seeded = next;
   value = next;
-  applyToSource();
+  applyToSource(next);
 }
 
 // Focus after a change. The chips are rebuilt from scratch, so the button that had
@@ -204,16 +197,14 @@ const focusChipOrAdd = (index: number) => (removeButtons()[index] ?? _addBtn)?.f
 /** Update or add a filter. `focusChip`: from the popover's Apply — focus lands on its chip. */
 function setFilter(fieldInfo: FilterFieldInfo, state: FilterConditionState, focusChip = false): void {
   const current = activeFilters.slice();
-  let idx = current.findIndex(f => f.field === fieldInfo.field);
-  if (idx >= 0) {
-    current[idx] = { field: fieldInfo.field, info: fieldInfo, state };
-  } else {
-    idx = current.push({ field: fieldInfo.field, info: fieldInfo, state }) - 1;
-  }
+  const entry = { field: fieldInfo.field, info: fieldInfo, state };
+  let idx = current.findIndex(f => f.field === entry.field);
+  if (idx < 0) idx = current.length;
+  current[idx] = entry;
   activeFilters = current;
   commit();
   rebuildChips();
-  if (focusChip) focusChipOrAdd(idx);
+  if (focusChip) (_barEl?.querySelectorAll<HTMLButtonElement>('.pdx-fb-chip-label')[idx] ?? _addBtn)?.focus();
 }
 
 /** Remove a filter by index. Focus moves when it was on the bar, or when asked to. */
@@ -238,6 +229,7 @@ function clearAll(): void {
 // ─── Field picker popover ──────────────────────────
 
 let _pickerPopover: HTMLElement | null = null;
+let stopPicker: (() => void) | undefined;
 let _addBtn: HTMLButtonElement | null = null;
 
 /** "+ Add Filter" says whether its dialog — the field picker, then the value step — is open. */
@@ -245,6 +237,8 @@ const setExpanded = (open: boolean) => _addBtn?.setAttribute('aria-expanded', St
 
 /** `keepExpanded`: the picker hands over to the value step, which is the same flow. */
 function closePickerPopover(keepExpanded = false): void {
+  stopPicker?.();
+  stopPicker = undefined;
   if (_pickerPopover) { _pickerPopover.remove(); _pickerPopover = null; }
   document.removeEventListener('pointerdown', onPickerOutside, true);
   if (!keepExpanded) setExpanded(false);
@@ -256,7 +250,7 @@ const onPickerOutside = (e: MouseEvent) => {
 
 // Teardown on destroy: otherwise an unmount with the picker open would leave
 // the capture pointerdown orphaned on document.
-onDestroy(() => closePickerPopover());
+onDestroy(() => { closePickerPopover(); closeFilterPopover(host); });
 
 function openFieldPicker(anchorEl: HTMLElement): void {
   closePickerPopover();
@@ -281,26 +275,25 @@ function openFieldPicker(anchorEl: HTMLElement): void {
     item.className = 'pdx-fb-field-item';
     item.type = 'button';
     item.textContent = field.label;
-    item.addEventListener('click', () => {
+    item.addEventListener('click', (event) => {
       closePickerPopover(true);
       const state = createEmptyState(field);
       openFilterPopoverFor(field, state, anchorEl, {
+        onLoadError: reportLoadError,
         onApply: (s) => setFilter(field, s, true),
         onClear: () => setExpanded(false),
         onClose: () => setExpanded(false),
-      }, { opener: anchorEl });
+      }, { owner: host, source: source as FilterableSource | null, opener: anchorEl, pointer: event.detail > 0 });
     });
     pop.appendChild(item);
   }
 
-  const rect = anchorEl.getBoundingClientRect();
-  pop.style.top = `${rect.bottom + 4}px`;
-  pop.style.left = `${rect.left}px`;
   document.body.appendChild(pop);
+  stopPicker = followFilter(pop, anchorEl, anchorEl);
   _pickerPopover = pop;
   setExpanded(true);
   (pop.querySelector('.pdx-fb-field-item') as HTMLElement | null)?.focus();
-  setTimeout(() => document.addEventListener('pointerdown', onPickerOutside, true), 0);
+  document.addEventListener('pointerdown', onPickerOutside, true);
 }
 
 // ─── Chip rendering ────────────────────────────────
@@ -316,7 +309,7 @@ function rebuildChips(): void {
     chipEl.className = 'pdx-fb-chip';
     chipEl.dataset.part = 'chip';
 
-    const text = stateToChipText(af.info.label, af.state, af.info.type, af.info.options);
+    const text = stateToChipText(af.info.label, af.state, af.info.type, af.info.options, af.info);
 
     // The label is a button: the filter is edited from the keyboard too. As a span with
     // a click listener, a filter could be removed without a mouse but not changed.
@@ -332,11 +325,12 @@ function rebuildChips(): void {
       const rect = chipEl.getBoundingClientRect();
       const anchor = { getBoundingClientRect: () => rect } as HTMLElement;
       // Open popover with CURRENT state (pre-filled); Escape returns to this label.
-      openFilterPopoverFor(af.info, { ...af.state }, anchor, {
+      openFilterPopoverFor(af.info, af.state, anchor, {
+        onLoadError: reportLoadError,
         onApply: (s) => setFilter(af.info, s, true),
         onClear: () => { removeFilter(i, true); },
         onClose: () => {},
-      }, { opener: labelBtn });
+      }, { owner: host, source: source as FilterableSource | null, opener: labelBtn, pointer: e.detail > 0 });
     });
     chipEl.appendChild(labelBtn);
 
@@ -394,6 +388,7 @@ function rebuildChips(): void {
       choose: (f: SavedFilter) => { logic = f.logic; value = f.value; },
       saved: (name: string) => pdxFilterSave({ name }),
       deleted: (name: string) => pdxFilterDelete({ name }),
+      onLoadError: reportLoadError,
     });
     _barEl.appendChild(savedMenu.button);
   }
@@ -402,12 +397,18 @@ function rebuildChips(): void {
 // A `saved-key` set after the bar was built puts the menu in it (or takes it out).
 $effect(() => {
   void savedKey;
+  void savedStore;
+  savedMenu?.close();
   if (_barEl) rebuildChips();
 });
 
 /** The «Saved filters» menu, made on the first build with a `saved-key`. */
 let savedMenu: ReturnType<typeof savedFiltersMenu> | null = null;
 const builtInStore = localSavedFilters();
+
+function reportLoadError(error: unknown) {
+  if (host.isConnected) pdxLoadError({ error });
+}
 onDestroy(() => savedMenu?.close());
 
 // ─── Saved view ────────────────────────────────────
@@ -416,18 +417,21 @@ onDestroy(() => savedMenu?.close());
 // of the array the author passes, not on its content — re-seeding on every notification
 // would wipe the chips the user is in the middle of editing.
 let _seeded: unknown;
+let _schema: unknown;
 
 $effect(() => {
   const incoming = value as (FilterDescriptor | CompositeFilter)[];
-  void fields;
-  if (incoming === _seeded) return;
+  const schema = fields;
+  if (incoming === _seeded && schema === _schema) return;
+  const sameValue = incoming === _seeded;
+  _schema = schema;
   const first = _seeded === undefined;
   _seeded = incoming;
   // A component that mounts with no value stays silent: it has nothing to say, and pushing
   // an empty filter set to the source would clear filters it never set.
   if (first && (!incoming || !incoming.length)) return;
 
-  const infos = resolveFields();
+  const infos = resolvedFields;
   const next: ActiveFilter[] = [];
   for (const f of incoming ?? []) {
     const name = filterField(f);
@@ -438,8 +442,11 @@ $effect(() => {
     const state = filterToState(f, info);
     if (state) next.push({ field: info.field, info, state });
   }
+  const changed = !sameValue || next.length !== activeFilters.length
+    || next.some((item, i) => item.field !== activeFilters[i].field || item.info.type !== activeFilters[i].info.type);
   activeFilters = next;
-  applyToSource();
+  if (changed && sameValue && next.length < (incoming?.length ?? 0)) commit();
+  else if (changed) applyToSource();
   rebuildChips();
 });
 
@@ -456,13 +463,10 @@ $effect(() => {
 // ─── Build ─────────────────────────────────────────
 
 $effect(() => {
-  // `resolveFields()` and not `void fields`: it subscribes the same way and it
-  // CHECKS the declarations. Without this a schema with a misdeclared field would stay
-  // silent until something else happened to resolve it — a saved view to seed, or the
-  // user opening the add-filter menu — so the page that shows the bug on load would be
-  // the one page that said nothing.
-  resolveFields();
-  void source;
+  // Validate the schema at mount, even before there are chips. Slow connections
+  // skip idle prefetch and the first gesture awaits the same set of controls.
+  const tags = new Set(resolvedFields.flatMap(filterControls));
+  if (tags.size) prefetchTags([...tags], host);
 
   if (!_built) {
     _built = true;

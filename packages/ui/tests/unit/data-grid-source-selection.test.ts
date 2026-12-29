@@ -13,7 +13,7 @@
 //   · not opted in → nothing changes at all. A source that never asked for selection state must not
 //     acquire it, or `options.selection` stops meaning anything.
 
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { cleanup, tick } from './helpers';
 import { createDataSource } from '@pdxui/core';
 import '../../src/data-grid/pdx-data-grid.pdx';
@@ -128,4 +128,57 @@ describe('a grid over a source that keeps a selection', () => {
         expect(source.selectedCount(), 'and the source is untouched').toBe(0);
         expect(source.selected().size).toBe(0);
     });
+});
+
+it('infers columns from the incoming source, including on replacement', async () => {
+    const grid = document.createElement('pdx-data-grid') as HTMLElement & {
+        source: unknown;
+        whenReady(): Promise<void>;
+        grid: { columns(): { field: string }[] };
+    };
+    const people = createDataSource({ data: ROWS, pageSize: 0 });
+    const orders = createDataSource({ data: [{ id: 2, price: 4 }], pageSize: 0 });
+    try {
+        await Promise.all([people.refresh(), orders.refresh()]);
+        grid.source = people;
+        document.body.appendChild(grid);
+        await grid.whenReady();
+        const fields = () => grid.grid.columns().map(c => c.field);
+        expect(fields()).toEqual(['id', 'name', 'city']);
+        grid.source = orders;
+        await vi.waitFor(() => expect(fields()).toEqual(['id', 'price']));
+    } finally {
+        grid.remove();
+        people.dispose();
+        orders.dispose();
+    }
+});
+
+it('infers a late schema once, keeping the column model across later refreshes', async () => {
+    const grid = document.createElement('pdx-data-grid') as HTMLElement & {
+        source: unknown;
+        whenReady(): Promise<void>;
+        grid: { columns(): { field: string }[] };
+    };
+    let rows: Row[] = [];
+    const source = createDataSource({
+        transport: { read: async () => ({ data: rows, total: rows.length }) },
+    });
+    try {
+        grid.source = source;
+        document.body.appendChild(grid);
+        await grid.whenReady();
+        expect(grid.grid.columns()).toHaveLength(0);
+        rows = ROWS;
+        await source.refresh();
+        await vi.waitFor(() => expect(grid.grid.columns().map(c => c.field)).toEqual(['id', 'name', 'city']));
+        const model = grid.grid;
+        rows = ROWS.slice(1);
+        await source.refresh();
+        await vi.waitFor(() => expect(grid.querySelectorAll('.pdx-dg-row')).toHaveLength(2));
+        expect(grid.grid).toBe(model);
+    } finally {
+        grid.remove();
+        source.dispose();
+    }
 });

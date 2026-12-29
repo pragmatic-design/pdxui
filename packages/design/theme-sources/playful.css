@@ -127,7 +127,7 @@ details.pdx-accordion:last-of-type { border-radius: 0 0 var(--pdx-radius-lg) var
 }
 @variant pdx-button variant(primary, secondary, danger, success) {
     :scope > [data-part="root"]:active:not(:disabled) {
-        transform: scale(0.92);
+        --_btn-press: 0.92;
     }
 }
 @variant pdx-button variant(secondary) {

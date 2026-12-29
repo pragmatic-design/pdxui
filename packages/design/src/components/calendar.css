@@ -12,7 +12,7 @@
     user-select: none;
     font-family: var(--pdx-font-sans);
     font-size: var(--pdx-text-sm);
-    min-width: 280px;
+    min-width: 264px; /* Seven 36px targets and six 2px gaps. */
 }
 
 /* The component marks it with the host's :state(disabled) (#287); the class is native markup's. */
@@ -22,11 +22,34 @@
     pointer-events: none;
 }
 
+/* In a wrapping row the intrinsic size includes all seven day targets.
+   Preserve those targets, spending the padding and gaps first. Only the
+   calendar scrolls when even the targets cannot fit. */
+pdx-calendar:has(> .pdx-calendar-inline) {
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    overflow-x: auto;
+}
+
 .pdx-calendar-inline {
     border: 1px solid var(--pdx-color-border);
     border-radius: var(--pdx-radius-md);
     padding: var(--pdx-space-sm);
     background: var(--pdx-color-surface);
+}
+
+/* Percentage padding counts as zero during intrinsic sizing. For multiple
+   months reserve both edges before deciding how many months fit in a row. */
+.pdx-calendar-inline:not(:has(.pdx-cal-grids-2, .pdx-cal-grids-3)) {
+    padding-inline: clamp(0px, (100% - 266px) / 2, var(--pdx-space-sm));
+}
+
+.pdx-calendar-inline:has(.pdx-cal-wk-num):not(:has(.pdx-cal-grids-2, .pdx-cal-grids-3)) {
+    padding-inline: clamp(0px, (100% - 300px) / 2, var(--pdx-space-sm));
+}
+
+.pdx-calendar-inline :is(.pdx-cal-row, .pdx-cal-header-row):has(.pdx-cal-wk-num, .pdx-cal-wk-header) {
+    column-gap: clamp(0px, (100% - 284px) / 7, 2px);
 }
 
 /* Navigation */

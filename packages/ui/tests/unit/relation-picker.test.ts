@@ -65,3 +65,21 @@ describe('searchable is the way in', () => {
         expect(grid(el)?.hasAttribute('filterable'), 'and it never turns back off').toBe(false);
     });
 });
+
+it('adds and removes creation on permission changes without replacing the selected grid', async () => {
+    const el = await mount();
+    const original = grid(el);
+    const create = () => el.querySelector<HTMLElement>('[data-part="create"]');
+    expect(create()).toBeNull();
+    el.setAttribute('create-label', 'New customer');
+    await tick(30);
+    expect(create()?.getAttribute('label')).toBe('New customer');
+    let requests = 0;
+    el.addEventListener('pdx-create', () => requests++);
+    create()!.click();
+    expect(requests).toBe(1);
+    el.removeAttribute('create-label');
+    await tick(30);
+    expect(create()).toBeNull();
+    expect(grid(el)).toBe(original);
+});

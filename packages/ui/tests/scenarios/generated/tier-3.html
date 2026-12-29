@@ -34,6 +34,8 @@
         // Each component carries its own CSS, so that an app ships the styles of what it renders.
         // A barrel import here would register every component and load every stylesheet, and a
         // scenario could then rely on a neighbour's import without anything noticing.
+        import '@pdxui/design/components/tabs.css';
+        import '@pdxui/design/components/toolbar.css';
         import '@pdxui/design/surfaces/buttons.css';
         import '@pdxui/design/surfaces/inputs.css';
         import '@pdxui/ui/block-ui';
@@ -41,6 +43,7 @@
         import '@pdxui/ui/carousel';
         import '@pdxui/ui/cascader';
         import '@pdxui/ui/col';
+        import '@pdxui/ui/color-gradient';
         import '@pdxui/ui/color-picker';
         import '@pdxui/ui/command';
         import '@pdxui/ui/date-picker';
@@ -85,6 +88,7 @@
                 const trigger = host && host.querySelector('[data-part="root"]');
                 if (trigger) trigger.click();
                 await new Promise(r => requestAnimationFrame(r)); },
+        "gradient-stops-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings);  },
         "cp-open": async function () { 
                 const host = document.querySelector('section:not([hidden]) [data-test="cp-open"]');
                 if (host && typeof host.show === 'function') host.show(); },
@@ -434,7 +438,7 @@
         // Signals that the mount is complete, for deterministic waits (no waitForTimeout).
         // The tags THIS page imports, not a fixed one: a page that renders no button would wait
         // on pdx-button for a promise nothing resolves, and data-pdx-ready would never arrive.
-        const __tags = ["pdx-block-ui","pdx-calendar","pdx-carousel","pdx-cascader","pdx-col","pdx-color-picker","pdx-command","pdx-date-picker","pdx-file-upload","pdx-filter-builder","pdx-inline-edit","pdx-input","pdx-json-editor","pdx-masonry","pdx-menubar","pdx-rich-text","pdx-row","pdx-select","pdx-splitter","pdx-tabs","pdx-toolbar","pdx-tree-select","pdx-wizard"];
+        const __tags = ["pdx-block-ui","pdx-calendar","pdx-carousel","pdx-cascader","pdx-col","pdx-color-gradient","pdx-color-picker","pdx-command","pdx-date-picker","pdx-file-upload","pdx-filter-builder","pdx-inline-edit","pdx-input","pdx-json-editor","pdx-masonry","pdx-menubar","pdx-rich-text","pdx-row","pdx-select","pdx-splitter","pdx-tabs","pdx-toolbar","pdx-tree-select","pdx-wizard"];
         Promise.allSettled(__tags.map((t) => customElements.whenDefined(t))).finally(() => {
             // 1st rAF: lets the initial render of the active CEs finish.
             requestAnimationFrame(async () => {
@@ -643,6 +647,21 @@
                         <pdx-col data-test="col-wide" span="8"><div data-test="content-W" style="height:80px;background:#d7f5cf;color:#1a1a1a;">W</div></pdx-col>
                     </pdx-row>
                 </div>
+    </section>
+
+    <section data-scenario="gradient-stops">
+        <h3 class="scenario-caption">Edit a translucent gradient</h3>
+        <pdx-color-gradient label="Cover" value="linear-gradient(115deg, #155e75 10%, #99f6e480 90%)"></pdx-color-gradient>
+    </section>
+
+    <section data-scenario="gradient-disabled">
+        <h3 class="scenario-caption">A disabled gradient</h3>
+        <pdx-color-gradient label="Cover" disabled value="linear-gradient(115deg, #155e75 10%, #99f6e480 90%)"></pdx-color-gradient>
+    </section>
+
+    <section data-scenario="gradient-stops-rtl">
+        <h3 class="scenario-caption">Edit a translucent gradient (Arabic, narrow)</h3>
+        <pdx-color-gradient label="Cover" value="linear-gradient(115deg, #155e75 10%, #99f6e480 90%)"></pdx-color-gradient>
     </section>
 
     <section data-scenario="cp-closed">

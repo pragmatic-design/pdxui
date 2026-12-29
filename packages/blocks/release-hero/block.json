@@ -1,0 +1,14 @@
+{
+  "name": "release-hero",
+  "title": "Product launch",
+  "category": "Public sites",
+  "description": "Choose an edition, compare prices and follow its purchase link. Replace the sample paths with your own URLs before publishing.",
+  "files": [
+    "release-hero.pdx"
+  ],
+  "requires": {
+    "@pdxui/core": "1.0.0-beta.2",
+    "@pdxui/ui": "1.0.0-beta.3"
+  },
+  "components": []
+}

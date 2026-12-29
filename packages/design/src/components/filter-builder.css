@@ -15,7 +15,10 @@ pdx-filter-builder { display: block; }
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 3px 6px 3px 10px;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+    padding-block: 3px;
+    padding-inline: 10px 6px;
     border: 1px solid var(--pdx-color-border);
     border-radius: var(--pdx-radius-full);
     font-size: var(--pdx-text-xs);
@@ -32,8 +35,12 @@ pdx-filter-builder { display: block; }
 /* A button, so the filter can be edited from the keyboard: drawn as plain text. */
 .pdx-fb-chip-label {
     all: unset;
+    unicode-bidi: plaintext;
     cursor: pointer;
     white-space: nowrap;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     border-radius: var(--pdx-radius-sm);
 }
 
@@ -43,6 +50,7 @@ pdx-filter-builder { display: block; }
 }
 
 .pdx-fb-chip-remove {
+    flex: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -210,8 +218,11 @@ pdx-filter-builder { display: block; }
 
 /* ─── Popover ─── */
 .pdx-fb-popover {
-    min-width: 200px;
-    max-width: 280px;
+    box-sizing: border-box;
+    max-block-size: calc(100dvh - 16px);
+    overflow: auto;
+    min-width: min(200px, 100vw - 16px);
+    max-width: min(280px, 100vw - 16px);
     background: var(--pdx-color-raised);
     border: 1px solid var(--pdx-color-border);
     border-radius: var(--pdx-radius-lg);

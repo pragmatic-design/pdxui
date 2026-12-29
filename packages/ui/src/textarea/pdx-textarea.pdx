@@ -17,19 +17,9 @@
       @input="onInput"
       @focus="onFocus"
       @blur="onBlur"></textarea>
+    @if (countInside && (showCount || wordCount)) { @render counts() }
   </div>
-  @if (showCount || wordCount) {
-    <div class="pdx-textarea-footer" data-part="footer">
-      @if (wordCount) {
-        <span class="pdx-input-count" data-part="word-count">{{ wordCountText() }}</span>
-      } @else {
-        <span></span>
-      }
-      @if (showCount) {
-        <span class="pdx-input-count" data-part="count">{{ charCountText() }}</span>
-      }
-    </div>
-  }
+  @if (!countInside && (showCount || wordCount)) { @render counts() }
 </template>
 
 <script>
@@ -38,7 +28,7 @@
  *
  * @csspart root - The frame: border, background and the states' colours.
  * @csspart input - The native `<textarea>`, the textbox a form submits.
- * @csspart footer - The row under the frame that holds the counts, with `show-count` or `word-count`.
+ * @csspart footer - The row below the text that holds the counts, with `show-count` or `word-count`.
  * @csspart count - The character count, with `show-count`.
  * @csspart word-count - The word count, with `word-count`.
  *
@@ -57,7 +47,9 @@
  */
 // pdx-textarea — Multi-line input with auto-resize, char/word count, sizes, states.
 // Uses .pdx-input-wrap pattern for consistency with pdx-input.
-import { onNextFrame } from '@pdxui/core';
+import { onNextFrame, onDestroy } from '@pdxui/core';
+import { uiString, format } from '../shared/i18n';
+import './textarea-strings';
 import { dispatchCommit } from '../shared/commit-change';
 // Its host's looks are in the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
 import '@pdxui/design/surfaces/inputs.css';
@@ -100,6 +92,8 @@ import '@pdxui/design/surfaces/inputs.css';
 @prop maxlength: number = 0;
 @prop showCount: boolean = false;
 @prop wordCount: boolean = false;
+/** Place active counters inside the frame, below the text and the resize handle. */
+@prop countInside: boolean = false;
 @prop resize: string = 'vertical';
 @prop error: boolean = false;
 @prop success: boolean = false;
@@ -167,11 +161,44 @@ function autoResize(ta: HTMLTextAreaElement) {
   ta.style.height = target + 'px';
 }
 
+// A wrapping change can come from the parent alone. Observe only auto-sized
+// fields and ignore height notifications from our own writes.
+let observer: ResizeObserver | undefined;
+let frame = 0;
+function scheduleFit() {
+  if (frame) return;
+  frame = requestAnimationFrame(() => {
+    frame = 0;
+    const ta = textareaEl;
+    if (!ta) return;
+    if (!observer && typeof ResizeObserver !== 'undefined') {
+      let width = ta.offsetWidth;
+      observer = new ResizeObserver(() => {
+        const next = ta.offsetWidth;
+        if (width !== next) {
+          width = next;
+          scheduleFit();
+        }
+      });
+      observer.observe(ta, { box: 'border-box' });
+    }
+    autoResize(ta);
+  });
+}
+
+function stopFit() {
+  observer?.disconnect();
+  observer = undefined;
+  if (frame) cancelAnimationFrame(frame);
+  frame = 0;
+}
+onDestroy(stopFit);
+
 // The model is the field's, two-way (`::value`); this follows the text and resizes.
 function onInput(e: Event) {
   const ta = e.target as HTMLTextAreaElement;
   liveValue = ta.value;
-  autoResize(ta);
+  if (minRows || maxRows) scheduleFit();
 }
 
 function onFocus() { pdxFocus(); }
@@ -189,14 +216,11 @@ $effect(() => {
   // stale while the DOM empties.
   if (propVal != null) liveValue = propVal;
 
-  // Initial auto-resize — the signals are read here, the textarea in the frame, where it
-  // exists (read here, it is null and the first resize never runs).
-  if (minRows || maxRows) {
-    requestAnimationFrame(() => {
-      const ta = textareaEl;
-      if (ta) autoResize(ta);
-    });
-  }
+  // Track both bounds even when the lower one is set.
+  const min = minRows;
+  const max = maxRows;
+  if (min || max) scheduleFit();
+  else if (frame || observer) stopFit();
 });
 
 // Plain functions, read where they are bound, as the TypeScript version read them: a $derived each
@@ -209,10 +233,8 @@ function charCountText(): string {
 }
 
 function wordCountText(): string {
-  const text = (liveValue as string).trim();
-  if (!text) return '0 words';
-  const count = text.split(/\s+/).length;
-  return count + (count === 1 ? ' word' : ' words');
+  const count = (liveValue as string).match(/\S+/g)?.length ?? 0;
+  return format(uiString('textarea', 'words'), { count });
 }
 
 function isOverCount(): boolean {
@@ -233,4 +255,17 @@ function clear() {
 }
 /** Select the whole text, so the next keystroke replaces it. Does not focus first. */
 function selectText() { textareaEl?.select(); }
+
+@snippet counts() {
+  <div class="pdx-textarea-footer" data-part="footer">
+    @if (wordCount) {
+      <span class="pdx-input-count" data-part="word-count">{{ wordCountText() }}</span>
+    } @else {
+      <span></span>
+    }
+    @if (showCount) {
+      <span class="pdx-input-count" data-part="count">{{ charCountText() }}</span>
+    }
+  </div>
+}
 </script>

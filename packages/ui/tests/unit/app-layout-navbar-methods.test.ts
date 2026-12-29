@@ -27,6 +27,28 @@ const navColumn = (el: HTMLElement) => el.style.gridTemplateColumns.split(' ')[0
 describe('pdx-app-layout navbar methods above the breakpoint', () => {
     beforeEach(cleanup);
 
+    it('connects an opted-in header button to the navbar and releases it on unmount', async () => {
+        const el = document.createElement('pdx-app-layout') as Layout;
+        el.innerHTML = '<header data-region="header"><button data-navbar-toggle>Menu</button></header>' +
+            '<nav id="primary" data-region="navbar">Inbox</nav>';
+        const toggle = el.querySelector('button')!;
+        document.body.appendChild(el);
+        await tick(20);
+        expect(toggle.getAttribute('aria-controls')).toBe('primary');
+        expect(toggle.getAttribute('aria-expanded')).toBe('true');
+        toggle.click();
+        await tick();
+        expect(el.navbarCollapsed).toBe(true);
+        expect(toggle.getAttribute('aria-expanded')).toBe('false');
+        el.openNavbar();
+        await tick();
+        expect(toggle.getAttribute('aria-expanded')).toBe('true');
+        el.remove();
+        await tick();
+        toggle.click();
+        expect(el.navbarCollapsed).toBe(false);
+    });
+
     it('the premise: happy-dom is above the breakpoint', () => {
         expect(window.matchMedia('(max-width: 768px)').matches).toBe(false);
     });

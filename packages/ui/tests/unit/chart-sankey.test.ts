@@ -6,6 +6,7 @@ import { sankeyGraph, sankeyLayout, sankeyAt, sankeyKeyOrder } from '../../src/c
 import { chartDataTable, sankeyNodeTable, navigableSeries } from '../../src/chart/core/describe';
 import { SELECTABLE_TYPES } from '../../src/chart/core/selection';
 import type { ChartConfig } from '../../src/chart/core/config';
+import * as special from '../../src/chart/core/special-plots';
 import { pointAt, pointInfo, markHover, focusTarget, type ChartGeometry } from '../../src/chart/core/interaction';
 import { sankeyOf } from '../../src/chart/series/sankey';
 
@@ -130,7 +131,7 @@ describe('the sankey, said and walked', () => {
 });
 
 describe('the sankey under the pointer and the keyboard', () => {
-    const config: ChartConfig = { type: 'sankey', data: FLOW };
+    const config: ChartConfig = { special, type: 'sankey', data: FLOW };
     const geometry: ChartGeometry = {
         config, area: AREA, series: [{ name: '', data: [], color: '', type: 'sankey' }], legendItems: [], seriesAxisIndex: [0],
         xScale: undefined, yScale: undefined as never, yScaleRight: null, pixelCache: new Map(), pieSlices: [], candleData: [],

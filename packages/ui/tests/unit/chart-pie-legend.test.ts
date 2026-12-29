@@ -46,6 +46,18 @@ function engineWith(config: Partial<ChartConfig>): ChartEngine {
     return engine;
 }
 
+it('slices sparse series by the same source interval as range and the keyboard', () => {
+    const data = Array.from({ length: 10 }, (_, i) => ({ day: String(i), a: i < 5 ? NaN : i, b: i === 6 ? NaN : i }));
+    const config: ChartConfig = { type: 'line', data, xField: 'day', yField: ['a', 'b'], zoom: 'inside' };
+    const engine = engineWith(config);
+    try {
+        Object.assign(engine['zoom']!.state, { start: 0.4, end: 0.8 });
+        engine.update(config);
+        expect(engine.range()).toEqual([4, 8]);
+        expect(engine['series'].map(s => s.data.map(p => p.index))).toEqual([[5, 6, 7], [4, 5, 7]]);
+    } finally { engine.destroy(); }
+});
+
 describe('the legend of a pie or a doughnut', () => {
     for (const type of ['doughnut', 'pie'] as const) {
         it(`${type}: one item per slice, named by its category`, () => {

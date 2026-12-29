@@ -3,6 +3,7 @@
 // Supports string-based config DSL: "bold italic | heading | list | link"
 
 import { editorDirection, type EditorView } from '../view/view.js';
+import type { Extension } from '../state/plugin.js';
 import type { EditorState, EditorTransaction } from '../state/state.js';
 import { insertInlineAtom, variableNode } from '../extensions/inline-atoms.js';
 import type { MentionItem } from '../../mention/mention-types';
@@ -17,11 +18,11 @@ export { TOOLBAR_PRESETS, type ToolbarItem } from './toolbar-items.js';
 
 // ── Parse toolbar config DSL ──────────────────────────────────
 
-export function parseToolbarConfig(config: string | boolean): ToolbarItem[][] {
+export function parseToolbarConfig(config: string | boolean, extensions: readonly Extension[] = []): ToolbarItem[][] {
   if (config === false) return [];
   if (config === true) config = TOOLBAR_PRESETS.standard;
 
-  const preset = TOOLBAR_PRESETS[config as string];
+  const preset = Object.hasOwn(TOOLBAR_PRESETS, config) && TOOLBAR_PRESETS[config];
   if (preset) config = preset;
 
   const groups: ToolbarItem[][] = [];
@@ -31,8 +32,18 @@ export function parseToolbarConfig(config: string | boolean): ToolbarItem[][] {
     const items: ToolbarItem[] = [];
     const names = section.split(/\s+/);
     for (const name of names) {
-      const item = TOOLBAR_ITEMS[name];
-      if (item) items.push(item);
+      if (Object.hasOwn(TOOLBAR_ITEMS, name)) {
+        items.push(TOOLBAR_ITEMS[name]!);
+        continue;
+      }
+      // Last contribution wins, just like commands in createEditorState.
+      for (let i = extensions.length - 1; i >= 0; i--) {
+        const buttons = extensions[i]!.buttons;
+        if (buttons && Object.hasOwn(buttons, name)) {
+          items.push({ ...buttons[name]!, name, command: name });
+          break;
+        }
+      }
     }
     if (items.length > 0) groups.push(items);
   }
@@ -240,6 +251,10 @@ function moveToolbarFocus(container: HTMLElement, e: KeyboardEvent): void {
   enabled[next].focus();
 }
 
+// Retain the actual button descriptor per editor, including local extensions. Avoid
+// rebuilding and searching the whole built-in catalogue per button on each keystroke.
+const buttonItems = new WeakMap<Element, ToolbarItem>();
+
 function createToolbarButton(item: ToolbarItem, view: EditorView, options: ToolbarOptions): HTMLElement {
   if (item.type === 'dropdown' && (item.children?.length || item.listStyles)) return createMenuButton(item, item.children ?? [], view);
   if (item.panel === 'variable') return createVariableButton(item, view, options.variables ?? (() => []));
@@ -250,6 +265,7 @@ function createToolbarButton(item: ToolbarItem, view: EditorView, options: Toolb
   const name = () => itemName(item, view.state.keymap);
   uiAttr(btn, 'title', name);
   btn.dataset.command = item.command;
+  buttonItems.set(btn, item);
   // The code-block button (#1855): updateToolbarState finds it by its panel.
   if (item.panel) btn.dataset.panel = item.panel;
   uiAttr(btn, 'aria-label', name);
@@ -575,7 +591,7 @@ export function updateToolbarState(container: HTMLElement, state: EditorState, s
     const cmd = btn.dataset.command;
     if (!cmd) continue;
 
-    const item = Object.values(TOOLBAR_ITEMS).find(i => i.command === cmd);
+    const item = buttonItems.get(btn);
     if (!item) continue;
     // The element's own commands (#1868): the document cannot disable them, and the element keeps
     // their aria-pressed.

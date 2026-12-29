@@ -9,6 +9,7 @@
 // for the upgrade — the focus — waits for `loadTag()`.
 
 const LOADERS = {
+    'pdx-button': () => import('../button/pdx-button.pdx'),
     'pdx-input': () => import('../input/pdx-input.pdx'),
     'pdx-number-input': () => import('../number-input/pdx-number-input.pdx'),
     'pdx-select': () => import('../select/pdx-select.pdx'),

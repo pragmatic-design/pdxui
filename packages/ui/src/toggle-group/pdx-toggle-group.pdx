@@ -146,19 +146,18 @@ function onKeydown(e: KeyboardEvent) {
   const idx = focused ? Array.from(items).indexOf(focused) : -1;
   let next = idx;
 
+  const rtl = !isVert && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && getComputedStyle(el).direction === 'rtl';
   switch (e.key) {
-    case 'ArrowRight': case 'ArrowDown':
-      if ((!isVert && e.key === 'ArrowRight') || (isVert && e.key === 'ArrowDown')) {
-        next = loop ? (idx + 1) % items.length : Math.min(idx + 1, items.length - 1);
-        e.preventDefault();
-      }
+    case isVert ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight': {
+      next = loop ? (idx + 1) % items.length : Math.min(idx + 1, items.length - 1);
+      e.preventDefault();
       break;
-    case 'ArrowLeft': case 'ArrowUp':
-      if ((!isVert && e.key === 'ArrowLeft') || (isVert && e.key === 'ArrowUp')) {
-        next = loop ? (idx - 1 + items.length) % items.length : Math.max(idx - 1, 0);
-        e.preventDefault();
-      }
+    }
+    case isVert ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft': {
+      next = loop ? (idx - 1 + items.length) % items.length : Math.max(idx - 1, 0);
+      e.preventDefault();
       break;
+    }
     case 'Home':
       next = 0; e.preventDefault(); break;
     case 'End':

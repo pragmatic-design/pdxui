@@ -175,6 +175,14 @@ pdx-select {
     overflow-y: auto;
     position: relative;
 }
+.pdx-select-measure,
+.pdx-select-list.virtual > [data-option-index] {
+    height: max(var(--pdx-select-option-height, 36px), var(--pdx-target-min));
+}
+.pdx-select-list.virtual > [data-option-index] {
+    position: absolute;
+    inset: 0 0 auto;
+}
 
 /* ── Option ── */
 .pdx-select-option {
@@ -190,8 +198,8 @@ pdx-select {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    /* The option's own 2rem, or the touch target when it is larger. */
-    min-height: max(2rem, var(--pdx-target-min));
+    /* Trigger size and menu density are independent. */
+    min-height: max(var(--pdx-select-option-height, 2rem), var(--pdx-target-min));
 }
 .pdx-select-option:hover,
 .pdx-select-option.active {

@@ -26,7 +26,11 @@
 :where(pdx-flag):has(> [data-part="root"]) {
     padding: 1px;
     margin: -1px;
-    background: color-mix(in oklch, var(--pdx-color-border), var(--pdx-color-text) 25%);
+    /* In dark the lighter ring also separates saturated stripes from the edge. */
+    background: light-dark(
+        color-mix(in oklch, var(--pdx-color-border), var(--pdx-color-text) 25%),
+        color-mix(in oklch, var(--pdx-color-border), var(--pdx-color-text) 65%)
+    );
 }
 
 :where(pdx-flag) > [data-part="root"] {

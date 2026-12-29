@@ -2,13 +2,13 @@
 
 pdx-inline-edit {
     display: inline-block;
-    min-width: 60px;
+    min-width: min(60px, 100%);
+    max-width: 100%;
 }
 
 /* When editing, expand to give editors room: the host's custom state (#286), or a native
    `.pdx-inline-edit.editing` inside it. */
-pdx-inline-edit:has(.editing),
-pdx-inline-edit:state(editing) {
+pdx-inline-edit:is(:has(.editing), :state(editing)):not(:has(.pdx-inline-edit-editor > :is(input, pdx-number-input):only-child)) {
     min-width: 200px;
 }
 
@@ -34,6 +34,8 @@ pdx-inline-edit:state(editing) {
 /* Display mode */
 .pdx-inline-edit-display {
     display: inline-flex;
+    max-width: 100%;
+    box-sizing: border-box;
     align-items: center;
     gap: var(--pdx-space-xs);
     padding: 2px var(--pdx-space-xs);
@@ -134,6 +136,35 @@ pdx-inline-edit:state(editing) {
     min-width: 200px;
 }
 
+/* Reserve space on the host. A percentage on the display alone resolves
+   against its own shrink-to-fit parent and can collapse to the placeholder. */
+pdx-inline-edit:has(> [data-type="date"]) {
+    min-width: min(200px, 100%);
+}
+pdx-inline-edit:has(> [data-type="datetime"]) {
+    min-width: min(max(200px, 15rem), 100%);
+}
+pdx-inline-edit:has(> :is([data-type="number"], [data-type="currency"])) {
+    min-width: min(10rem, 100%);
+}
+.pdx-inline-edit:is([data-type="date"], [data-type="datetime"], [data-type="number"], [data-type="currency"]) .pdx-inline-edit-display {
+    width: 100%;
+}
+
+/* A single editor occupies the existing display box. */
+.pdx-inline-edit-editor:has(> :is(input, pdx-number-input):only-child) {
+    position: absolute;
+    inset: 0;
+    min-width: 0;
+    align-items: stretch;
+}
+
+.pdx-inline-edit-input:only-child {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 2px var(--pdx-space-xs);
+}
+
 /* Ensure inner editors expand */
 .pdx-inline-edit-editor > pdx-number-input,
 .pdx-inline-edit-editor > pdx-date-picker,
@@ -145,8 +176,8 @@ pdx-inline-edit:state(editing) {
 }
 
 /* Number input needs enough room for currency formatting */
-.pdx-inline-edit[data-type="number"] .pdx-inline-edit-editor,
-.pdx-inline-edit[data-type="currency"] .pdx-inline-edit-editor {
+.pdx-inline-edit[data-type="number"] .pdx-inline-edit-editor:has(.pdx-inline-edit-actions),
+.pdx-inline-edit[data-type="currency"] .pdx-inline-edit-editor:has(.pdx-inline-edit-actions) {
     min-width: 220px;
 }
 

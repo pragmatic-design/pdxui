@@ -62,6 +62,17 @@ function ctrlC(target: HTMLElement): void {
 
 async function flush() { for (let i = 0; i < 5; i++) await Promise.resolve(); await tick(10); }
 
+async function startDelayedCopy(el: Grid) {
+    let release!: () => void;
+    vi.spyOn(el.grid.source, 'getAllRows').mockImplementation(() =>
+        new Promise(resolve => { release = () => resolve(ROWS); }));
+    const target = cell(el, 1, 'name');
+    target.focus();
+    ctrlC(target);
+    await vi.waitFor(() => expect(release).toBeTypeOf('function'));
+    return release;
+}
+
 describe('pdx-data-grid Ctrl+C (#1671)', () => {
     it('copies the selected rows with a header, in visible column order, formatted, as TSV and HTML', async () => {
         const el = await mount({ selection: 'multiple' });
@@ -77,6 +88,49 @@ describe('pdx-data-grid Ctrl+C (#1671)', () => {
         expect(written!['text/html']).toContain('<th>Status</th>');
         expect(written!['text/html']).toContain('<td>Closed</td>');
         expect(events).toEqual([{ rows: 2, columns: 3 }]);
+    });
+
+    it('reports a denied copy without announcing success and lets a retry succeed', async () => {
+        const el = await mount();
+        const copied = vi.fn(), failed = vi.fn();
+        el.addEventListener('pdx-copy', copied);
+        el.addEventListener('pdx-copy-error', failed);
+        const denied = new DOMException('Denied', 'NotAllowedError');
+        vi.mocked(navigator.clipboard.write).mockRejectedValueOnce(denied);
+        const target = cell(el, 2, 'status');
+        target.focus();
+        ctrlC(target);
+        await flush();
+        expect(copied).not.toHaveBeenCalled();
+        expect(failed).toHaveBeenCalledOnce();
+        expect(failed.mock.calls[0][0].detail.error).toBe(denied);
+        ctrlC(target);
+        await flush();
+        expect(copied).toHaveBeenCalledOnce();
+        expect(failed).toHaveBeenCalledOnce();
+    });
+
+    it('does not copy rows after the grid waiting for them has been removed', async () => {
+        const el = await mount({ selection: 'multiple' });
+        el.setSelectedIds([1]);
+        await tick(20);
+        const release = await startDelayedCopy(el);
+        el.remove();
+        await flush();
+        release();
+        await flush();
+        expect(written).toBeNull();
+    });
+
+    it('copies the selection at the shortcut even if selection changes while loading', async () => {
+        const el = await mount({ selection: 'multiple' });
+        el.setSelectedIds([1]);
+        await tick(20);
+        const release = await startDelayedCopy(el);
+        el.setSelectedIds([2]);
+        release();
+        await flush();
+        expect(written!['text/plain']).toBe('Name\tStatus\tTotal\nAda\tOpen\t1200.5');
     });
 
     it('with no selection, copies the focused cell alone, as the cell shows it', async () => {

@@ -24,6 +24,12 @@ describe('the manifest says what an array prop holds', () => {
         expect(components.length).toBeGreaterThan(100);
     });
 
+    it('includes the inherited revision and line in the diff viewer event', () => {
+        const viewer = components.find(c => c.tagName === 'pdx-diff-viewer');
+        const line = viewer?.shapes?.find(s => s.name === 'ReviewLine');
+        expect(line?.fields).toEqual(['side: DiffSide', 'line: number', 'path: string', 'text: string']);
+    });
+
     it('carries shapes for the components whose module exports an interface', () => {
         const withShapes = components.filter((c) => (c.shapes?.length ?? 0) > 0);
         expect(withShapes.length, 'no shapes at all — the extractor is broken').toBeGreaterThan(15);

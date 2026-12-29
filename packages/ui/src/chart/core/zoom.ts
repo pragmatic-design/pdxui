@@ -13,7 +13,7 @@ export interface ZoomController {
     /** Apply zoom state to filter visible data indices. */
     getVisibleRange(dataLength: number): [number, number];
     /** Attach mouse handlers. Returns cleanup function. */
-    attach(canvas: HTMLCanvasElement, onUpdate: () => void): () => void;
+    attach(canvas: HTMLCanvasElement, onUpdate: () => void | boolean): () => void;
     /** Reset to full range. */
     reset(): void;
 }
@@ -31,14 +31,22 @@ export function createZoom(): ZoomController {
             return [Math.max(0, s), Math.min(dataLength, e)];
         },
 
-        attach(canvas: HTMLCanvasElement, onUpdate: () => void): () => void {
-            let isDragging = false;
+        attach(canvas: HTMLCanvasElement, onUpdate: () => void | boolean): () => void {
+            let pointer: number | undefined;
             let dragStartX = 0;
             let dragStartState = { ...state };
 
+            let accepted = { ...state };
+            function commit() {
+                if (accepted.start === state.start && accepted.end === state.end) return;
+                if (onUpdate() === false) Object.assign(state, accepted);
+                else accepted = { ...state };
+            }
+
             const onWheel = (e: WheelEvent) => {
-                e.preventDefault();
                 const rect = canvas.getBoundingClientRect();
+                if (!rect.width || e.ctrlKey || !e.deltaY) return;
+                e.preventDefault();
                 const mouseX = (e.clientX - rect.left) / rect.width;
                 // Fraction of viewport where cursor is
                 const cursorFrac = state.start + mouseX * (state.end - state.start);
@@ -57,20 +65,22 @@ export function createZoom(): ZoomController {
                 state.start = Math.max(0, state.start);
                 state.end = Math.min(1, state.end);
 
-                onUpdate();
+                commit();
             };
 
             const onPointerDown = (e: PointerEvent) => {
                 if (state.end - state.start >= 0.99) return; // no zoom active
-                isDragging = true;
+                if (pointer !== undefined || e.button !== 0) return;
+                pointer = e.pointerId;
                 dragStartX = e.clientX;
                 dragStartState = { ...state };
                 canvas.setPointerCapture(e.pointerId);
             };
 
             const onPointerMove = (e: PointerEvent) => {
-                if (!isDragging) return;
+                if (pointer !== e.pointerId) return;
                 const rect = canvas.getBoundingClientRect();
+                if (!rect.width) return;
                 const dx = (e.clientX - dragStartX) / rect.width;
                 const span = dragStartState.end - dragStartState.start;
                 let newStart = dragStartState.start - dx * span;
@@ -82,21 +92,21 @@ export function createZoom(): ZoomController {
 
                 state.start = Math.max(0, newStart);
                 state.end = Math.min(1, newEnd);
-                onUpdate();
+                commit();
             };
 
-            const onPointerUp = () => { isDragging = false; };
+            const onPointerUp = (e: PointerEvent) => { if (pointer === e.pointerId) pointer = undefined; };
 
             canvas.addEventListener('wheel', onWheel, { passive: false });
             canvas.addEventListener('pointerdown', onPointerDown);
             canvas.addEventListener('pointermove', onPointerMove);
-            canvas.addEventListener('pointerup', onPointerUp);
+            for (const name of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) canvas.addEventListener(name, onPointerUp);
 
             _cleanup = () => {
                 canvas.removeEventListener('wheel', onWheel);
                 canvas.removeEventListener('pointerdown', onPointerDown);
                 canvas.removeEventListener('pointermove', onPointerMove);
-                canvas.removeEventListener('pointerup', onPointerUp);
+                for (const name of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) canvas.removeEventListener(name, onPointerUp);
             };
             return _cleanup;
         },

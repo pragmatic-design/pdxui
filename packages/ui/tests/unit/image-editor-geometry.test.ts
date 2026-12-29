@@ -10,6 +10,14 @@ const source = { width: 100, height: 50 };
 const edits = (patch: Partial<ImageEdits>): ImageEdits => ({ ...emptyEdits(), ...patch });
 const square = { x: 0, y: 0, width: 50, height: 50 };
 
+describe('inverse for hit testing', () => {
+    it('rejects collapsed or non-finite frames before they can write NaN to a shape', () => {
+        expect(() => invertTransform([1, 2, 2, 4, 3, 5])).toThrow(RangeError);
+        expect(() => invertTransform([1, 0, 0, 1, NaN, 0])).toThrow(RangeError);
+        expect(() => invertTransform([Number.MIN_VALUE, 0, 0, 1, 0, 0])).toThrow(RangeError);
+    });
+});
+
 describe('outputSize', () => {
     it('is the source with no edit', () => {
         expect(outputSize(source, emptyEdits())).toEqual({ width: 100, height: 50 });

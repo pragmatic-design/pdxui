@@ -98,7 +98,7 @@
 
 /* No transform on active — Metro is rigid, not bouncy */
 [pdx-theme="metro"] :where(pdx-button:is([variant="primary"],[variant="solid"],[variant="secondary"],[variant="outline"],[variant="danger"])) > [data-part="root"]:active:not(:disabled):not(:where([pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]), [pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]) *)), [pdx-theme="metro"] :is(.pdx-primary,.pdx-secondary,.pdx-outline,.pdx-danger):active:not(:disabled):not(:where([pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]), [pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]) *)) {
-        transform: none;
+        --_btn-press: 1;
         filter: brightness(0.85);
     }
 
@@ -167,10 +167,10 @@
 
 /* Toggle: square track */
 [pdx-theme="metro"] .pdx-toggle:not(:where([pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]), [pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]) *)) {
-    border-radius: 0;
+    border-radius: var(--pdx-switch-radius, 0);
 }
 [pdx-theme="metro"] .pdx-toggle:not(:where([pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]), [pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]) *))::before {
-    border-radius: 0;
+    border-radius: var(--pdx-switch-radius, 0);
 }
 
 /* Checkbox: no rounding */

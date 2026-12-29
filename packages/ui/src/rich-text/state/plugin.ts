@@ -135,6 +135,13 @@ export interface Extension {
   /** Commands (keyed by command name) */
   commands?: (ctx: ExtensionContext) => Record<string, CommandFn>;
 
+  /** Toolbar buttons keyed by command name. Label is a key in the rich-text strings. */
+  buttons?: Record<string, {
+    icon: string;
+    label: string;
+    isActive?: (state: EditorStateRef) => boolean;
+  }>;
+
   /** Key bindings */
   keymap?: (ctx: ExtensionContext) => Keymap;
 

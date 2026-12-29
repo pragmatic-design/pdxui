@@ -1,5 +1,5 @@
 <template>
-  <div class="pdx-bottom-sheet-backdrop" data-part="backdrop" :hidden="!backdrop"></div>
+  <div class="pdx-bottom-sheet-backdrop" data-part="backdrop" :hidden="!backdrop" @click="onBackdropClick"></div>
   <div class="pdx-bottom-sheet" data-part="root" role="dialog" aria-modal="true"
     :aria-label="label || uiString('bottom-sheet', 'label')">
     @if (showHandle) {
@@ -8,7 +8,7 @@
         aria-valuemin="0" :aria-valuemax="detentMax()"
         :aria-valuenow="String(currentDetent)"
         :aria-valuetext="detentText()"
-        @keydown="onHandleKey">
+        @keydown="onHandleKey" @pointerdown="onPointerDown">
         <div class="pdx-bottom-sheet-bar"></div>
       </div>
     }
@@ -18,12 +18,10 @@
         <button type="button" class="pdx-bottom-sheet-close pdx-dialog-close" data-part="close" :aria-label="uiString('bottom-sheet', 'close')" @click="tryClose">&#x2715;</button>
       }
     </div>
-    <div class="pdx-bottom-sheet-body" data-part="body">
+    <div class="pdx-bottom-sheet-body" data-part="body" @pointerdown="onBodyDown">
       <slot></slot>
     </div>
-    <div class="pdx-bottom-sheet-footer" data-part="footer">
-      <slot name="footer"></slot>
-    </div>
+    <div class="pdx-bottom-sheet-footer" data-part="footer"><slot name="footer"></slot></div>
   </div>
 </template>
 
@@ -42,7 +40,7 @@
 //
 // The sheet is opened and sized by the script, a frame after `open` changes, as the TypeScript
 // version did it.
-import { overlayStack, focusTrap, generatedId, onNextFrame } from '@pdxui/core';
+import { overlayStack, focusTrap, generatedId } from '@pdxui/core';
 import type { Dispose } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
 import './bottom-sheet-strings';
@@ -97,14 +95,12 @@ let dismissDispose: Dispose | null = null;
 let overlayId = '';
 let backdropEl: HTMLElement | null = null;
 let sheetEl: HTMLElement | null = null;
-let handleEl: HTMLElement | null = null;
-let bodyEl: HTMLElement | null = null;
 let closeTimer = 0;
 
 // Drag state
 let startY = 0;
 let startHeight = 0;
-let isDragging = false;
+let pointer: number | undefined;
 let currentHeight = 0;
 /** The detent the sheet rests at — what the handle, a slider, reports and moves. */
 let currentDetent = $signal(0);
@@ -265,22 +261,20 @@ function animateOut() {
 
 // ─── Drag Handlers ───
 
-function isScrolledToTop(): boolean {
-  if (!bodyEl) return true;
-  return bodyEl.scrollTop <= 0;
+function onBodyDown(e: PointerEvent) {
+  const body = e.currentTarget as HTMLElement;
+  if (body.scrollTop > 0) return;
+  // A press on a projected control belongs to it. Cancelling pointerdown here
+  // would suppress native focus, including the return target of a nested dialog.
+  const control = (e.target as Element).closest('button, a[href], input, textarea, select, label, summary, [contenteditable], [tabindex], [role="button"], [role="slider"], [role="dialog"]');
+  if (control && body.contains(control)) return;
+  onPointerDown(e);
 }
 
 function onPointerDown(e: PointerEvent) {
-  // Drag from handle always, or from body only when scrolled to top
-  const target = e.target as HTMLElement;
-  const isHandle = handleEl?.contains(target);
-  const isBody = bodyEl?.contains(target);
-
-  if (!isHandle && isBody && !isScrolledToTop()) return;
-  if (!isHandle && !isBody) return;
-
+  if (pointer !== undefined || e.defaultPrevented || e.button !== 0) return;
   e.preventDefault();
-  isDragging = true;
+  pointer = e.pointerId;
   startY = e.clientY;
   startHeight = currentHeight;
   samples = [];
@@ -288,10 +282,12 @@ function onPointerDown(e: PointerEvent) {
 
   document.addEventListener('pointermove', onPointerMove);
   document.addEventListener('pointerup', onPointerUp);
+  document.addEventListener('pointercancel', onPointerUp);
+  document.addEventListener('lostpointercapture', onPointerUp);
 }
 
 function onPointerMove(e: PointerEvent) {
-  if (!isDragging) return;
+  if (e.pointerId !== pointer) return;
   const dy = startY - e.clientY; // positive = drag up = increase height
   const newHeight = Math.max(0, startHeight + dy);
 
@@ -308,13 +304,22 @@ function onPointerMove(e: PointerEvent) {
   sample(e.clientY, e.timeStamp);
 }
 
-function onPointerUp(e: PointerEvent) {
+function stopDrag() {
+  if (pointer === undefined) return;
+  pointer = undefined;
   document.removeEventListener('pointermove', onPointerMove);
   document.removeEventListener('pointerup', onPointerUp);
+  document.removeEventListener('pointercancel', onPointerUp);
+  document.removeEventListener('lostpointercapture', onPointerUp);
+}
 
-  if (!isDragging) return;
-  isDragging = false;
-
+function onPointerUp(e: PointerEvent) {
+  if (e.pointerId !== pointer) return;
+  stopDrag();
+  if (e.type !== 'pointerup') {
+    applyHeight(startHeight, true);
+    return;
+  }
   snapToNearest(currentHeight, releaseVelocity(e.clientY, e.timeStamp));
 }
 
@@ -324,70 +329,25 @@ function onBackdropClick() {
 
 // ─── Lifecycle ───
 
-onNextFrame(() => {
-  backdropEl = host.querySelector('.pdx-bottom-sheet-backdrop');
-  sheetEl = host.querySelector('.pdx-bottom-sheet');
-  handleEl = host.querySelector('.pdx-bottom-sheet-handle');
-  bodyEl = host.querySelector('.pdx-bottom-sheet-body');
-
-  if (backdropEl) backdropEl.addEventListener('click', onBackdropClick);
-
-  // Drag on handle
-  if (handleEl) {
-    handleEl.addEventListener('pointerdown', onPointerDown);
-  }
-  // Drag on body when scrolled to top
-  if (bodyEl) {
-    bodyEl.addEventListener('pointerdown', onPointerDown);
-  }
-});
-
 $effect(() => {
   const isOpenNow = open;
 
-  let frame = requestAnimationFrame(() => {
-    // Lazy (re)resolve: the once-on-mount capture above runs in a rAF and can miss the sheet if the
-    // render hasn't painted it yet (render timing in a real browser differs from jsdom) — leaving
-    // sheetEl/backdropEl null forever so the sheet is never sized and never opens.
+  const frame = requestAnimationFrame(() => {
     if (!sheetEl) sheetEl = host.querySelector('.pdx-bottom-sheet');
-    if (!backdropEl) {
-      backdropEl = host.querySelector('.pdx-bottom-sheet-backdrop');
-      if (backdropEl) backdropEl.addEventListener('click', onBackdropClick);
-    }
+    if (!backdropEl) backdropEl = host.querySelector('.pdx-bottom-sheet-backdrop');
 
     if (isOpenNow) {
       overlayId = generatedId('pdx-bottom-sheet');
       const zIndex = overlayStack.push(overlayId, { modal: true });
-      if (backdropEl) {
-        backdropEl.style.zIndex = String(zIndex - 1);
-        backdropEl.style.opacity = '0';
-      }
+      // The closed CSS state already positions the sheet below the viewport.
+      // Set its final height before showing it, without painting an empty frame.
+      if (backdropEl) backdropEl.style.zIndex = String(zIndex - 1);
       if (sheetEl) {
         sheetEl.style.zIndex = String(zIndex);
-        sheetEl.style.height = '0px';
-      }
-
-      frame = requestAnimationFrame(() => {
+        snapTo(initialDetent || 0);
         shown = true;
-        if (sheetEl) {
-          // Animate to initial detent
-          const idx = (initialDetent as number) || 0;
-          snapTo(idx);
-        }
-
-        // Focus trap
-        if (sheetEl) {
-          trapDispose = focusTrap(sheetEl, { restoreFocus: true, escapeDeactivates: false });
-        }
-
-        // Hide footer if empty
-        // Not named `footer`: that is the part's name, and a read of it by name is a ref at every mount.
-        const footerEl = host.querySelector('.pdx-bottom-sheet-footer') as HTMLElement;
-        if (footerEl) {
-          const hasContent = host.querySelector('[slot="footer"]');
-          footerEl.style.display = hasContent ? '' : 'none';
-        }
-      });
+        trapDispose = focusTrap(sheetEl, { restoreFocus: true, escapeDeactivates: false });
+      }
 
       // Escape
       if (closeOnEscape) {
@@ -411,12 +371,7 @@ $effect(() => {
     if (trapDispose) { trapDispose(); trapDispose = null; }
     if (dismissDispose) { dismissDispose(); dismissDispose = null; }
     if (overlayId) { overlayStack.pop(overlayId); overlayId = ''; }
-    // The document's listeners exist only while a drag is on (onPointerDown adds them). Asked first,
-    // so a sheet rendered on the server (`pdx build --ssg`), where there is no document, reads none.
-    if (isDragging) {
-      document.removeEventListener('pointermove', onPointerMove);
-      document.removeEventListener('pointerup', onPointerUp);
-    }
+    stopDrag();
   };
 });
 

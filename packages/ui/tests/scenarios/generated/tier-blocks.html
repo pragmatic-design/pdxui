@@ -36,11 +36,15 @@
         // scenario could then rely on a neighbour's import without anything noticing.
         import '@pdxui/blocks/app-frame/app-frame.pdx';
         import '@pdxui/blocks/attachments-panel/attachments-panel.pdx';
+        import '@pdxui/blocks/cookie-consent/cookie-consent.pdx';
+        import '@pdxui/blocks/file-picker/file-picker.pdx';
         import '@pdxui/blocks/login-centered/login-centered.pdx';
         import '@pdxui/blocks/login-otp/login-otp.pdx';
         import '@pdxui/blocks/login-split/login-split.pdx';
         import '@pdxui/blocks/login-sso/login-sso.pdx';
         import '@pdxui/blocks/password-reset/password-reset.pdx';
+        import '@pdxui/blocks/release-hero/release-hero.pdx';
+        import '@pdxui/blocks/resource-library/resource-library.pdx';
         import '@pdxui/blocks/result-403/result-403.pdx';
         import '@pdxui/blocks/result-404/result-404.pdx';
         import '@pdxui/blocks/result-500/result-500.pdx';
@@ -52,6 +56,9 @@
         import '@pdxui/blocks/sidebar-user/sidebar-user.pdx';
         import '@pdxui/blocks/sidebar-workspace/sidebar-workspace.pdx';
         import '@pdxui/blocks/signup/signup.pdx';
+        import '@pdxui/blocks/site-masthead/site-masthead.pdx';
+        import '@pdxui/blocks/social-links/social-links.pdx';
+        import '@pdxui/blocks/story-page/story-page.pdx';
         import '@pdxui/blocks/topbar-mobile/topbar-mobile.pdx';
         import '@pdxui/blocks/topbar-search/topbar-search.pdx';
         import '@pdxui/blocks/topbar-sections/topbar-sections.pdx';
@@ -81,7 +88,7 @@
         // Signals that the mount is complete, for deterministic waits (no waitForTimeout).
         // The tags THIS page imports, not a fixed one: a page that renders no button would wait
         // on pdx-button for a promise nothing resolves, and data-pdx-ready would never arrive.
-        const __tags = ["pdx-app-frame","pdx-attachments-panel","pdx-login-centered","pdx-login-otp","pdx-login-split","pdx-login-sso","pdx-password-reset","pdx-result-403","pdx-result-404","pdx-result-500","pdx-result-maintenance","pdx-result-success","pdx-sidebar-groups","pdx-sidebar-search","pdx-sidebar-simple","pdx-sidebar-user","pdx-sidebar-workspace","pdx-signup","pdx-topbar-mobile","pdx-topbar-search","pdx-topbar-sections","pdx-topbar-simple"];
+        const __tags = ["pdx-app-frame","pdx-attachments-panel","pdx-cookie-consent","pdx-file-picker","pdx-login-centered","pdx-login-otp","pdx-login-split","pdx-login-sso","pdx-password-reset","pdx-release-hero","pdx-resource-library","pdx-result-403","pdx-result-404","pdx-result-500","pdx-result-maintenance","pdx-result-success","pdx-sidebar-groups","pdx-sidebar-search","pdx-sidebar-simple","pdx-sidebar-user","pdx-sidebar-workspace","pdx-signup","pdx-site-masthead","pdx-social-links","pdx-story-page","pdx-topbar-mobile","pdx-topbar-search","pdx-topbar-sections","pdx-topbar-simple"];
         Promise.allSettled(__tags.map((t) => customElements.whenDefined(t))).finally(() => {
             // 1st rAF: lets the initial render of the active CEs finish.
             requestAnimationFrame(async () => {
@@ -104,6 +111,16 @@
     <section data-scenario="block-attachments-panel">
         <h3 class="scenario-caption">Block: Attachments panel</h3>
         <div data-test="block"><pdx-attachments-panel></pdx-attachments-panel></div>
+    </section>
+
+    <section data-scenario="block-cookie-consent">
+        <h3 class="scenario-caption">Block: Cookie preferences</h3>
+        <div data-test="block"><pdx-cookie-consent></pdx-cookie-consent></div>
+    </section>
+
+    <section data-scenario="block-file-picker">
+        <h3 class="scenario-caption">Block: Choose files in a dialog</h3>
+        <div data-test="block"><pdx-file-picker></pdx-file-picker></div>
     </section>
 
     <section data-scenario="block-login-centered">
@@ -129,6 +146,16 @@
     <section data-scenario="block-password-reset">
         <h3 class="scenario-caption">Block: Password reset</h3>
         <div data-test="block"><pdx-password-reset></pdx-password-reset></div>
+    </section>
+
+    <section data-scenario="block-release-hero">
+        <h3 class="scenario-caption">Block: Product launch</h3>
+        <div data-test="block"><pdx-release-hero></pdx-release-hero></div>
+    </section>
+
+    <section data-scenario="block-resource-library">
+        <h3 class="scenario-caption">Block: Resource library</h3>
+        <div data-test="block"><pdx-resource-library></pdx-resource-library></div>
     </section>
 
     <section data-scenario="block-result-403">
@@ -184,6 +211,21 @@
     <section data-scenario="block-signup">
         <h3 class="scenario-caption">Block: Sign up</h3>
         <div data-test="block"><pdx-signup></pdx-signup></div>
+    </section>
+
+    <section data-scenario="block-site-masthead">
+        <h3 class="scenario-caption">Block: Public navigation</h3>
+        <div data-test="block"><pdx-site-masthead></pdx-site-masthead></div>
+    </section>
+
+    <section data-scenario="block-social-links">
+        <h3 class="scenario-caption">Block: Social profiles</h3>
+        <div data-test="block"><pdx-social-links></pdx-social-links></div>
+    </section>
+
+    <section data-scenario="block-story-page">
+        <h3 class="scenario-caption">Block: Article with sharing</h3>
+        <div data-test="block"><pdx-story-page></pdx-story-page></div>
     </section>
 
     <section data-scenario="block-topbar-mobile">

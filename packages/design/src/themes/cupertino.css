@@ -7,7 +7,7 @@
 [pdx-theme="cupertino"] {
     /* iOS blue primary, pink accent */
     --pdx-color-primary:       oklch(0.525 0.18 230);
-    --pdx-color-primary-hover: oklch(0.53 0.20 230);
+    --pdx-color-primary-hover: oklch(0.48 0.20 230);
     --pdx-color-primary-text:  oklch(0.98 0.01 230);
     --pdx-color-accent:        oklch(0.65 0.16 350);
     --pdx-color-accent-text:   var(--pdx-gray-900);
@@ -197,7 +197,7 @@
 
 /* ── Button: iOS subtle active state ── */
 [pdx-theme="cupertino"] :where(pdx-button:is([variant="primary"],[variant="solid"],[variant="secondary"],[variant="outline"])) > [data-part="root"]:active:not(:disabled):not(:where([pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]), [pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]) *)), [pdx-theme="cupertino"] :is(.pdx-primary,.pdx-secondary,.pdx-outline):active:not(:disabled):not(:where([pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]), [pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]) *)) {
-        transform: scale(0.98);
+        --_btn-press: 0.98;
         filter: brightness(0.95);
     }
 

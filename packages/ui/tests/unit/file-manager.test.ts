@@ -2,7 +2,8 @@
 // upload, rename, delete, the view, search in the folder) and the entries as icons or details; select,
 // open a folder, rename in place, delete after a confirmation, pick. Driven by the in-memory provider,
 // whose refusals are the contract's.
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import * as listing from '../../src/file-manager/file-manager-entries';
 import { cleanup, tick } from './helpers';
 
 import '../../src/file-manager/pdx-file-manager.pdx';
@@ -204,6 +205,19 @@ describe('pdx-file-manager (#1710)', () => {
             expect(part(el, 'error')?.getAttribute('role')).toBe('alert');
         });
 
+        it('confirms deletion inside a managed picker and keeps picking available', async () => {
+            const { el, provider } = await mount({ pick: '', manage: '' });
+            await click(entry(el, 'notes.txt'));
+            await click(part(el, 'delete'));
+            const dialog = el.querySelector('pdx-alert-dialog');
+            expect(dialog).toHaveProperty('open', true);
+            expect(await listed(provider, '/')).toContain('notes.txt');
+            await click(dialog!.querySelector('.pdx-alert-confirm')!);
+            expect(await listed(provider, '/')).not.toContain('notes.txt');
+            await click(entry(el, 'report.pdf'));
+            expect(part(el, 'choose')).toHaveProperty('disabled', false);
+        });
+
         it('deletes the selection after a confirmation, and keeps it when cancelled', async () => {
             const { el, provider } = await mount();
             await click(entry(el, 'notes.txt'));
@@ -221,6 +235,52 @@ describe('pdx-file-manager (#1710)', () => {
             expect(await listed(provider, '/')).not.toContain('notes.txt');
             expect(await listed(provider, '/')).not.toContain('report.pdf');
             expect(el.selected).toEqual([]);
+        });
+
+        it.each(['replace', 'unmount'])('aborts uploads on %s and ignores a late completion', async mode => {
+            const base = createMemoryFileProvider();
+            let finish!: () => void;
+            let observed: AbortSignal | undefined;
+            const { el } = await mount({}, {
+                ...base,
+                async upload(path, file, options) {
+                    observed = options?.signal;
+                    await new Promise<void>(resolve => { finish = resolve; });
+                    options?.onProgress?.({ loaded: 1, total: 1 });
+                    return base.upload(path, file);
+                },
+            });
+            const picker = part(el, 'picker');
+            Object.defineProperty(picker, 'files', { configurable: true, value: [new File(['x'], 'old.txt')] });
+            picker.dispatchEvent(new Event('change', { bubbles: true }));
+            await vi.waitFor(() => expect(observed?.aborted).toBe(false));
+            if (mode === 'replace') el.provider = createMemoryFileProvider();
+            else el.remove();
+            await settle();
+            finish();
+            await settle();
+            expect(observed?.aborted).toBe(true);
+            if (mode === 'replace') {
+                expect(part(el, 'progress')).toBeNull();
+                expect(el.selected).not.toContain('/old.txt');
+                expect(part(el, 'status').textContent).not.toContain('uploaded');
+            }
+        });
+
+        it('reuses the sorted folder while only the selection or focus changes', async () => {
+            const { el } = await mount();
+            const sorted = vi.spyOn(listing, 'shownEntries');
+            try {
+                await click(entry(el, 'notes.txt'));
+                expect(el.selected).toEqual(['/notes.txt']);
+                expect(sorted).not.toHaveBeenCalled();
+                el.filter = '.pdf';
+                await settle();
+                expect(sorted).toHaveBeenCalledOnce();
+                expect(names(el)).not.toContain('notes.txt');
+            } finally {
+                sorted.mockRestore();
+            }
         });
 
         it('Upload opens the file picker at once, and what is picked goes into the folder', async () => {

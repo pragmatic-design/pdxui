@@ -29,18 +29,21 @@ export function drawLine(
     _animProgress = 1,
     emph: Emphasis | null = null,
     ring = '',
+    backdrop = '',
 ): void {
-    if (pixels.length < 2) return;
+    if (!pixels.length) return;
 
     // Clip to chart area
     r.ctx.save();
     r.ctx.beginPath();
-    r.ctx.rect(area.x - 1, area.y - 1, area.width + 2, area.height + 2);
+    // The Pareto line can end exactly at 100%. Leave room for its selected marker and ring.
+    const inset = backdrop ? 9 : 1;
+    r.ctx.rect(area.x - 1, area.y - inset, area.width + 2, area.height + inset * 2);
     r.ctx.clip();
 
     // Animated y positions (grow from baseline)
     const baseY = area.y + area.height;
-    const pts = pixels.map(p => ({
+    const pts = _animProgress === 1 ? pixels : pixels.map(p => ({
         x: p.x,
         y: baseY + (p.y - baseY) * _animProgress,
     }));
@@ -50,7 +53,8 @@ export function drawLine(
         r.fillArea(pts, baseY, series.color, 0.12, !!series.smooth);
     }
 
-    // Line
+    // Separate the cumulative line from the bars even on palettes of similar luminance.
+    if (backdrop) r.polyline(pts, backdrop, 5);
     if (series.smooth) {
         r.smoothLine(pts, series.color, 2);
     } else {
@@ -65,7 +69,7 @@ export function drawLine(
         const selected = !!emph && emph.alpha(series.name, index) === 1;
         if (!markers && !selected) continue;
         if (emph) r.ctx.globalAlpha = selected ? 1 : 0.4;
-        r.circle(p.x, p.y, selected ? 5.5 : 3.5, selected ? series.color : '#fff', series.color);
+        r.circle(p.x, p.y, selected ? 5.5 : 3.5, selected ? series.color : backdrop || '#fff', series.color);
         if (emph) r.ctx.globalAlpha = 1;
         if (emph?.outlined(series.name, index)) {
             r.ctx.beginPath();

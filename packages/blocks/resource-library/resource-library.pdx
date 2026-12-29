@@ -1,0 +1,43 @@
+<template>
+  <section>
+    <h2>{{ title }}</h2>
+    <label>{{ text('search', 'Search resources') }}
+      <input class="pdx-input" type="search" ::value="search" />
+    </label>
+    <ul>
+      @for (matches as item; track item.href) {
+        <li><a :href="item.href"><strong>{{ item.title }}</strong><span>{{ item.kind }}</span></a></li>
+      }
+    </ul>
+    @if (!matches.length) {
+      <p role="status">{{ text('empty', 'No matching resources') }}</p>
+      <button class="pdx-outline" type="button" @click="search = ''">{{ text('clear', 'Clear search') }}</button>
+    }
+  </section>
+</template>
+
+<script>
+interface Resource { title: string; kind: string; href: string }
+@prop title: string = 'Plan your visit';
+@prop items: Resource[] = [
+  { title: 'Walking routes', kind: 'Guide', href: '/guides/walks' },
+  { title: 'Off-season ferry timetable', kind: 'PDF', href: '/files/timetable.pdf' },
+  { title: 'Wheelchair access', kind: 'Guide', href: '/guides/access' },
+  { title: 'Harbour map', kind: 'PDF', href: '/files/harbour.pdf' },
+];
+let search = $signal('');
+const matches = $derived(items.filter(item => (item.title + ' ' + item.kind).toLowerCase().includes(search.trim().toLowerCase())));
+function text(key: string, fallback: string) {
+  const value = $t('blocks.resource-library.' + key);
+  return value === 'blocks.resource-library.' + key ? fallback : value;
+}
+</script>
+
+<style scoped>
+  section { padding: var(--pdx-space-lg); overflow-wrap: anywhere; }
+  label { display: grid; gap: .5rem; }
+  input { min-width: 0; width: 100%; }
+  ul { padding: 0; list-style: none; }
+  a { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-block: 1rem; border-block-end: 1px solid var(--pdx-color-border); color: var(--pdx-color-primary-ink); }
+  span { font-size: var(--pdx-text-sm); color: var(--pdx-color-muted); }
+</style>

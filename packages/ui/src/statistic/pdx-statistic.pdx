@@ -19,7 +19,6 @@
 // Its DOM is built by the script a frame after each change, as the TypeScript version built it: a
 // `<pdx-icon>` in a template is imported with the component, and the statistic loads it only when it
 // has an icon to draw; a `@defer` around it put core's deferred-block runtime in every entry (#1287).
-import { onDestroy } from '@pdxui/core';
 import { resolveLocale, numberFormat } from '../shared/locale';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
@@ -114,8 +113,30 @@ interface View {
   cur: string; loc: string;
 }
 
+let previous: View | undefined;
+let digits: Text | undefined;
+
 function render(v: View): void {
-  el.innerHTML = '';
+  const prior = previous;
+  previous = v;
+  if (prior?.isLoading && v.isLoading) return;
+
+  // A live counter usually changes only the number. Preserve the icons and their subscriptions.
+  if (prior && digits && el.contains(digits)) {
+    let same = true;
+    for (const key in v) {
+      const field = key as keyof View;
+      if (field !== 'valueText' && prior[field] !== v[field]) { same = false; break; }
+    }
+    if (same) {
+      const next = formatValue(v.valueText, v.prec, v.sep, v.cur, v.loc);
+      if (digits.data !== next) digits.data = next;
+      return;
+    }
+  }
+
+  digits = undefined;
+  el.replaceChildren();
 
   if (v.isLoading) {
     // Skeleton placeholders
@@ -166,7 +187,8 @@ function render(v: View): void {
   const valEl = document.createElement('span');
   valEl.className = 'pdx-statistic-value';
   valEl.setAttribute('data-part', 'value');
-  valEl.textContent = formatValue(v.valueText, v.prec, v.sep, v.cur, v.loc);
+  digits = document.createTextNode(formatValue(v.valueText, v.prec, v.sep, v.cur, v.loc));
+  valEl.appendChild(digits);
   valueWrap.appendChild(valEl);
 
   if (v.suffixText) {
@@ -227,11 +249,7 @@ function render(v: View): void {
   }
 }
 
-// Cleared on destroy: a render a frame away does not draw into a destroyed statistic.
-let alive = true;
-onDestroy(() => { alive = false; });
-
-// Read every prop to subscribe, then draw a frame later, as the TypeScript version did.
+// Collapse bursts into one paint and cancel the pending frame on disconnect.
 $effect(() => {
   const v: View = {
     isLoading: loading as boolean, titleText: title as string, valueText: value as string,
@@ -242,6 +260,7 @@ $effect(() => {
     // Resolved here, where the effect subscribes: an app's `setLocale` draws the value again.
     cur: currency as string, loc: resolveLocale(el, locale as string),
   };
-  requestAnimationFrame(() => { if (alive) render(v); });
+  const frame = requestAnimationFrame(() => render(v));
+  return () => cancelAnimationFrame(frame);
 });
 </script>

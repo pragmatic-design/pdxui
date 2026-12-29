@@ -14,6 +14,7 @@ export type DialogPosition = 'center' | { x: number; y: number };
 
 export interface FloatingOptions {
     host: HTMLElement;
+    desktop?: MediaQueryList;
     backdrop: HTMLElement;
     panel: HTMLElement;
     draggable: boolean;
@@ -34,23 +35,24 @@ const MIN_SIZE = { width: 240, height: 120 };
 const storageKey = (key: string) => `pdx-dialog:${key}`;
 
 function readKept(key: string): Kept | null {
-    if (!key || typeof localStorage === 'undefined') return null;
-    const saved = localStorage.getItem(storageKey(key));
-    if (!saved) return null;
+    if (!key) return null;
+    // Access to the storage property itself can throw in a restricted document.
     try {
+        const saved = localStorage.getItem(storageKey(key));
+        if (!saved) return null;
         const k = JSON.parse(saved) as Partial<Kept>;
         const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
         return num(k.x) && num(k.y) && num(k.width) && num(k.height)
             ? { x: k.x!, y: k.y!, width: k.width!, height: k.height!, sized: k.sized === true }
             : null;
     } catch (err) {
-        if (DEV) console.warn(`[pdx-dialog] the place kept under "${key}" is not JSON and was ignored.`, err);
+        if (DEV) console.warn(`[pdx-dialog] the place kept under "${key}" could not be read.`, err);
         return null;
     }
 }
 
 function writeKept(key: string, kept: Kept): void {
-    if (!key || typeof localStorage === 'undefined') return;
+    if (!key) return;
     try {
         localStorage.setItem(storageKey(key), JSON.stringify(kept));
     } catch (err) {
@@ -67,50 +69,87 @@ function inside(r: TransformRect, width: number, height: number): TransformRect 
 
 /** Make an open dialog's panel movable and resizable. Returns what takes it all back. */
 export function startFloating(o: FloatingOptions): () => void {
-    const { backdrop, panel } = o;
-    const view = () => ({ width: backdrop.clientWidth, height: backdrop.clientHeight });
-    // Where the centring put it. offset* is layout, so the open animation's scale does not count.
-    const centred = { x: panel.offsetLeft, y: panel.offsetTop, width: panel.offsetWidth, height: panel.offsetHeight };
-    const kept = readKept(o.stateKey);
-    let sized = kept?.sized ?? false;
-    const asked = typeof o.position === 'object' && o.position ? { ...centred, x: o.position.x, y: o.position.y } : centred;
-    const v = view();
-    const start = inside(kept ?? asked, v.width || Infinity, v.height || Infinity);
+    const { backdrop, panel, desktop } = o;
+    let preferred = readKept(o.stateKey);
+    let controls: ReturnType<typeof createTransformable> | undefined;
+    let last: TransformRect;
+    let sized = false;
 
-    const place = (r: TransformRect) => {
+    function place(r: TransformRect) {
+        last = r;
         panel.style.setProperty('--_dialog-x', `${Math.round(r.x)}px`);
         panel.style.setProperty('--_dialog-y', `${Math.round(r.y)}px`);
         if (sized) {
             panel.style.setProperty('--_dialog-w', `${Math.round(r.width)}px`);
             panel.style.setProperty('--_dialog-h', `${Math.round(r.height)}px`);
         }
-    };
-    let last = start;
-    const follow = (r: TransformRect) => {
-        if (r.width !== last.width || r.height !== last.height) sized = true;
-        last = r;
-        place(r);
         o.onPlaced(true, sized);
-    };
+    }
 
-    const t = createTransformable(backdrop, {
-        movable: o.draggable,
-        resizable: o.resizable,
-        moveHandle: '.pdx-dialog-header',
-        persistentSelection: true,
-        minSize: MIN_SIZE,
-        maxSize: v.width && v.height ? v : undefined,
-        // The panel is a dialog, and says so: no "movable item", no coordinates read out.
-        a11y: { roleDescription: false, describe: false, instructions: false },
-        onChange: (changes) => follow(changes[0].rect),
-        onCommit: (changes) => {
-            follow(changes[0].rect);
-            writeKept(o.stateKey, { ...changes[0].rect, sized });
-        },
+    function follow(r: TransformRect) {
+        if (r.width !== last.width || r.height !== last.height) sized = true;
+        place(r);
+    }
+
+    function detach() {
+        if (!controls) return;
+        controls.destroy();
+        controls = undefined;
+        for (const p of ['--_dialog-x', '--_dialog-y', '--_dialog-w', '--_dialog-h']) panel.style.removeProperty(p);
+        o.onPlaced(false, false);
+    }
+
+    // Constrain the displayed rect without overwriting the user's desktop preference.
+    // Native panel dimensions can also change when a slot fills or text wraps.
+    function layout() {
+        if (desktop && !desktop.matches) return;
+        const width = backdrop.clientWidth || Infinity;
+        const height = backdrop.clientHeight || Infinity;
+        const position = preferred ?? (typeof o.position === 'object' ? o.position : null);
+        if (!controls) sized = preferred?.sized ?? false;
+        const rect = inside({
+            x: position?.x ?? panel.offsetLeft,
+            y: position?.y ?? panel.offsetTop,
+            width: preferred?.sized ? Math.max(MIN_SIZE.width, preferred.width) : panel.offsetWidth,
+            height: preferred?.sized ? Math.max(MIN_SIZE.height, preferred.height) : panel.offsetHeight,
+        }, width, height);
+        if (controls) {
+            if (rect.x === last.x && rect.y === last.y && rect.width === last.width && rect.height === last.height) return;
+            controls.setRect(panel, rect);
+        } else {
+            controls = createTransformable(backdrop, {
+                movable: o.draggable,
+                resizable: o.resizable,
+                moveHandle: '.pdx-dialog-header',
+                persistentSelection: true,
+                minSize: MIN_SIZE,
+                a11y: { roleDescription: false, describe: false, instructions: false },
+                onChange: changes => follow(changes[0].rect),
+                onCommit: changes => {
+                    follow(changes[0].rect);
+                    preferred = { ...last, sized };
+                    writeKept(o.stateKey, preferred);
+                },
+            });
+            controls.add(panel, rect);
+            controls.select([panel]);
+        }
+        place(rect);
+    }
+
+    function mode() {
+        if (desktop && !desktop.matches) detach();
+        else layout();
+    }
+    desktop?.addEventListener('change', mode);
+    const observer = new ResizeObserver(entries => {
+        // Once the user sizes the panel, its own resizes are our drag preview.
+        // Reapplying the last committed dimensions here would undo each move.
+        if (!sized || entries.some(entry => entry.target === backdrop)) layout();
     });
-    t.add(panel, start);
-    t.select([panel]);
-    follow(start);
+    observer.observe(backdrop);
+    observer.observe(panel);
+    layout();
 
     // A host written with the attribute draggable="true" is draggable natively too: its drag would
     // carry the whole dialog away as an image. The header's drag is the primitive's.
@@ -119,8 +158,8 @@ export function startFloating(o: FloatingOptions): () => void {
 
     return () => {
         o.host.removeEventListener('dragstart', noNativeDrag);
-        t.destroy();
-        for (const p of ['--_dialog-x', '--_dialog-y', '--_dialog-w', '--_dialog-h']) panel.style.removeProperty(p);
-        o.onPlaced(false, false);
+        desktop?.removeEventListener('change', mode);
+        observer.disconnect();
+        detach();
     };
 }

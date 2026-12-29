@@ -1,0 +1,34 @@
+<template>
+  <nav class="profiles" :aria-label="label || defaultLabel">
+    @for (links as link; track link.url) {
+      <a class="pdx-outline" :href="link.url" :title="link.label" :aria-label="link.label"
+         rel="me noopener noreferrer" target="_blank">
+        <span aria-hidden="true" :innerHTML="link.svg"></span>
+        @if (!iconOnly) {<span>{{ link.name }}</span>}
+      </a>
+    }
+  </nav>
+</template>
+
+<script>
+import { socialProfiles, type SocialProfile } from '@pdxui/ui/share/profiles';
+
+/** Replace these sample addresses with the accounts you own. */
+@prop profiles: SocialProfile[] = [
+  { network: 'instagram', url: 'https://www.instagram.com/example/' },
+  { network: 'linkedin', url: 'https://www.linkedin.com/company/example/' },
+  { network: 'youtube', url: 'https://www.youtube.com/@example' },
+];
+@prop label: string = '';
+const translated = $derived($t('blocks.social-links.label'));
+const defaultLabel = $derived(translated === 'blocks.social-links.label' ? 'Follow us' : translated);
+@prop iconOnly: boolean = false;
+const links = $derived(socialProfiles(profiles));
+</script>
+
+<style scoped>
+  .profiles { display: flex; flex-wrap: wrap; gap: var(--pdx-space-sm); }
+  a { gap: var(--pdx-space-xs); text-decoration: none; }
+  span[aria-hidden] { display: inline-flex; inline-size: 1.125rem; block-size: 1.125rem; }
+  @media (pointer: coarse) { a { min-block-size: 44px; min-inline-size: 44px; } }
+</style>

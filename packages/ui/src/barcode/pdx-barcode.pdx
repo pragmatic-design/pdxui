@@ -1,0 +1,59 @@
+<template>
+  @if (encoded) {
+    <svg data-part="symbol" role="img" :ref="drawing" direction="ltr" xmlns="http://www.w3.org/2000/svg"
+         :aria-label="label || encoded.value" :viewBox="'0 0 ' + encoded.width + ' ' + units"
+         :width="encoded.width * 2" :height="units * 2" :style="'--barcode-print-width:' + paper + 'mm'">
+      <rect width="100%" height="100%" fill="white"></rect>
+      <path :d="encoded.path" fill="black" shape-rendering="crispEdges"></path>
+      @if (showText) {
+        @for (captions as item; track item.x) {
+          <text data-part="caption" text-anchor="middle" fill="black" font-family="monospace" font-size="9"
+                :x="item.x" :y="encoded.height + 12">{{ item.text }}</text>
+        }
+      }
+    </svg>
+  } @else if (value) {
+    <span role="status" data-part="error">{{ uiString('barcode', 'invalid') }}</span>
+  }
+</template>
+
+<script>
+/**
+ * Print a stock label or a retail identifier as scalable bars. Supply identifiers as strings to keep leading zeros.
+ * @csspart symbol - Vector label including quiet zones.
+ * @csspart caption - Human-readable identifier below the bars.
+ * @csspart error - Message for an invalid identifier.
+ * @cssstate invalid - A nonempty value cannot be represented in the selected format.
+ */
+import { barcode } from './encode';
+import { labelWidth, labelSvg } from '../shared/label-svg';
+import { uiString } from '../shared/i18n';
+import './barcode-strings';
+import '@pdxui/design/components/barcode.css';
+
+/** Up to 128 printable ASCII characters for Code 128. For retail formats omit the check digit to calculate it, or supply it to verify it. */
+@prop value: string = '';
+/** Choose Code 128 for internal labels or the matching retail format for a product identifier. */
+@prop format: 'code128' | 'ean13' | 'ean8' | 'upca' = 'code128';
+/** Include the human-readable identifier below the bars. */
+@prop showText: boolean = true;
+/** Printed width in millimetres of one module. Zero uses 0.33 mm. */
+@prop moduleWidth: number = 0;
+/** Accessible name. Defaults to the complete identifier including the retail check digit. */
+@prop label: string = '';
+@part symbol, caption, error;
+@expose toSvg;
+let drawing = $signal<SVGSVGElement | null>(null);
+@state invalid = !!value && !encoded;
+
+const encoded = $derived(barcode(value, format));
+const captions = $derived(encoded?.captions ?? []);
+const units = $derived((encoded?.height ?? 0) + (showText ? 15 : format === 'code128' ? 4 : 9));
+const paper = $derived(labelWidth(encoded?.width ?? 0, moduleWidth, 0.33));
+
+/** Return standalone SVG at the requested print size, or null until a valid label is rendered. */
+function toSvg(): string | null {
+  if (!drawing || !encoded) return null;
+  return labelSvg(drawing, paper, paper * units / encoded.width);
+}
+</script>

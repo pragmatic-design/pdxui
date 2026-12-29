@@ -1,0 +1,266 @@
+<template>
+  <div class="pdx-we-bar" data-part="toolbar">
+    @if (run) {
+      <button type="button" data-command="edit" @click="leave()">{{ message('leave') }}</button>
+      <button type="button" data-command="back" :disabled="!run.events().length" @click="run?.back()">{{ message('back') }}</button>
+      <button type="button" data-command="reset" :disabled="!run.events().length" @click="run?.reset()">{{ message('reset') }}</button>
+    } @else {
+      <button type="button" data-command="step" :aria-label="message('addStep')" @click="add(false)">
+        <span class="pdx-we-shape" aria-hidden="true"></span>{{ message('step') }}
+      </button>
+      <button type="button" data-command="decision" :aria-label="message('addDecision')" @click="add(true)">
+        <span class="pdx-we-shape pdx-we-diamond" aria-hidden="true"></span>{{ message('decision') }}
+      </button>
+      <button type="button" data-command="undo" :disabled="!diagram.history.canUndo()" @click="diagram.history.undo()">{{ caption('undo') }}</button>
+      <button type="button" data-command="redo" :disabled="!diagram.history.canRedo()" @click="diagram.history.redo()">{{ caption('redo') }}</button>
+      <div class="pdx-we-actions">
+        <button type="button" data-command="simulate" :disabled="!!warnings.length" @click="simulate()">{{ message('simulate') }}</button>
+        <button type="button" data-command="save" @click="save()">{{ message('save') }}</button>
+        <button class="pdx-we-accent" type="button" data-command="publish" :disabled="!!warnings.length" @click="publish()">{{ message('publish') }}</button>
+      </div>
+    }
+  </div>
+  @if (error) { <p role="alert">{{ message(error) }}</p> }
+  <div class="pdx-we-body" :hidden="!!run">
+    <div class="pdx-we-stage">
+      <div data-part="canvas" :ref="canvas" :style="'block-size:' + Math.max(140, height) + 'px'"></div>
+      @if (!plan.steps.size) { <span class="pdx-we-empty">{{ message('blank') }}</span> }
+      <div class="pdx-we-zoom">
+        <button type="button" :aria-label="caption('smaller')" @click="view?.zoom(0.8)">−</button>
+        <button type="button" @click="view?.fit()">{{ caption('fit') }}</button>
+        <button type="button" :aria-label="caption('larger')" @click="view?.zoom(1.25)">+</button>
+      </div>
+    </div>
+    <div class="pdx-we-inspector" data-part="inspector">
+      <label>{{ message('selection') }}
+        <select :value="selected?.id ?? ''" @change="pick($event)">
+          <option value="">{{ message(selection.length > 1 ? 'multiple' : 'noSelection') }}</option>
+          @for (steps as item; track item.id) {
+            <option :value="item.id" :selected="selected?.id === item.id">{{ item.label || item.id }}</option>
+          }
+        </select>
+      </label>
+      @if (selected) {
+        <label>{{ message('name') }}
+          <input type="text" data-field="step" :ref="nameField" :value="selected.label" @change="rename($event)" @keydown.enter="accept($event)" @keydown.escape="revert($event, selected.label)" />
+        </label>
+        <strong>{{ message('choices') }}</strong>
+        @if (!edges.length) { <p>{{ message('end') }}</p> }
+        @for (edges as edge; track edge.id) {
+          <div class="pdx-we-choice">
+            <label>{{ message('outcome') }} → {{ plan.steps.get(edge.to)?.label }}
+              <input type="text" :data-choice="edge.id" :value="edge.label ?? ''" :placeholder="message('outcome')"
+                @change="rename($event, edge.id)" @keydown.enter="accept($event)" @keydown.escape="revert($event, edge.label ?? '')" />
+            </label>
+            <button type="button" :aria-label="message('unlink') + ' · ' + (plan.steps.get(edge.to)?.label ?? edge.to)"
+              :title="message('unlink')" @click="remove(edge.id)" :innerHTML="GLYPH_CLOSE"></button>
+          </div>
+        }
+        <div class="pdx-we-row">
+          <button type="button" @click="choose('')">{{ message('clear') }}</button>
+          <button type="button" class="pdx-we-danger" @click="remove()">{{ message('remove') }}</button>
+        </div>
+      } @else {
+        <p>{{ message('help') }}</p>
+        <p>{{ message('connect') }}</p>
+      }
+    </div>
+  </div>
+  @if (!run) {
+    <div class="pdx-we-checks" data-part="validation">
+      <strong role="status">{{ message(warnings.length ? 'issues' : 'valid') }}{{ warnings.length ? ' · ' + warnings.length : '' }}</strong>
+      @for (warnings as issue; track issue.key) {
+        @if (issue.id) {
+          <button type="button" data-command="issue" @click="choose(issue.id, issue.link)">{{ issue.label }}</button>
+        } @else { <span>{{ issue.label }}</span> }
+      }
+    </div>
+  }
+  @defer (when (!!run)) {
+    @if (run && trace) {
+      <div data-part="simulation">
+        <pdx-workflow :graph="run.plan.document" :events="run.events()" :label="label || message('label')" :height="height" :render-node="renderNode" :history="false"></pdx-workflow>
+        <div class="pdx-we-row">
+          <strong role="status">{{ message(trace.status) }}</strong>
+          @if (trace.status === 'running') {
+            @for (available as choice; track choice.id) {
+              <button type="button" data-command="take" class="pdx-we-accent" @click="run?.send({ via: choice.id })">
+                {{ choice.label || message('next') }} → {{ run.plan.steps.get(choice.to)?.label }}
+              </button>
+            }
+            <button type="button" data-command="fail" @click="run?.send({ type: 'fail' })">{{ message('fail') }}</button>
+          }
+          @if (trace.status === 'failed') {
+            <button type="button" data-command="retry" @click="run?.send({ type: 'retry' })">{{ message('retry') }}</button>
+          }
+          @if (trace.status === 'running' || trace.status === 'failed') {
+            <button type="button" @click="run?.send({ type: 'cancel' })">{{ message('cancel') }}</button>
+          }
+        </div>
+      </div>
+    }
+  }
+</template>
+
+<script>
+/**
+ * Create a workflow from connected steps, check its decisions and rehearse a path before publishing.
+ * @csspart toolbar - Commands for editing, saving and testing the draft.
+ * @csspart canvas - The interactive diagram.
+ * @csspart inspector - Selected step and outcomes.
+ * @csspart validation - Current issues, with navigation to affected steps.
+ * @csspart simulation - Practice run and choices.
+ */
+import type { DiagramDocument } from '../diagram/document';
+import type { DiagramTool } from '../diagram/editor';
+import type { DiagramViewOptions } from '../diagram/view';
+import { createWorkflowEditor, renameDiagramLink, type WorkflowEditor, type WorkflowSimulation } from '../diagram/authoring';
+import { caption, mountTool } from '../diagram/component';
+import type { mount } from './surface';
+import { describeIssue, message } from './workflow-editor-strings';
+import { GLYPH_CLOSE } from '../shared/glyph-data';
+import '@pdxui/design/components/workflow-editor.css';
+
+@host host;
+@part toolbar, canvas, inspector, validation, simulation;
+@expose getEditor, save, publish, simulate, leave;
+/** Shared editing session. Takes precedence over graph, including its undo history. */
+@prop editor: WorkflowEditor | null = null;
+/** Open this diagram or JSON as a draft. Replace it to open another version. */
+@prop graph: DiagramDocument | string | null = null;
+/** Accessible name of the workflow. */
+@prop label: string = '';
+/** Height of the drawing area in CSS pixels. */
+@prop height: number = 360;
+/** Grid spacing for pointer and keyboard moves. */
+@prop step: number = 4;
+/** Replace the default touch, connection and resize tools. */
+@prop tools: DiagramTool[] | null = null;
+/** Custom SVG content shared between the editable surface and preview. */
+@prop renderNode: DiagramViewOptions['renderNode'] = undefined;
+@event 'pdx-save': { json: string };
+@event 'pdx-publish': { json: string };
+@event 'pdx-ready': { editor: WorkflowEditor };
+@event 'pdx-error': { error: unknown };
+
+let active = $signal<WorkflowEditor>(createWorkflowEditor());
+let canvas = $signal<HTMLElement | null>(null);
+let nameField = $signal<HTMLInputElement | null>(null);
+let run = $signal<WorkflowSimulation | null>(null);
+let error = $signal('');
+let view = $signal<ReturnType<typeof mount> | undefined>(undefined);
+const diagram = $derived(active.diagram);
+const plan = $derived(active.plan());
+const selection = $derived(diagram.selection());
+const selected = $derived(selection.length === 1 ? plan.steps.get(selection[0]) : undefined);
+const steps = $derived(Array.from(plan.steps.values()));
+const edges = $derived(selected ? plan.outgoing.get(selected.id) ?? [] : []);
+const warnings = $derived(plan.issues.map(issue => describeIssue(plan, issue)));
+const trace = $derived(run?.trace());
+const available = $derived(trace ? run?.plan.outgoing.get(trace.current) ?? [] : []);
+
+function problem(reason: unknown) {
+  error = 'invalid';
+  pdxError({ error: reason });
+}
+$effect(() => {
+  const shared = editor;
+  const source = shared ? null : graph;
+  try {
+    active = shared ?? createWorkflowEditor(source || undefined);
+    run = null;
+    error = '';
+  } catch (reason) { problem(reason); }
+});
+$effect(() => {
+  const target = canvas;
+  const draft = active;
+  const options = { label: label || message('label'), step, renderNode, tools: tools ?? undefined };
+  if (!target || !target.ownerDocument?.createElementNS) return;
+  return mountTool(import('./surface'), module => {
+    const surface = module.mount(target, draft, options);
+    view = surface;
+    pdxReady({ editor: draft });
+    return () => { view = undefined; surface.dispose(); };
+  }, problem);
+});
+
+function focusCommand(command: string) {
+  queueMicrotask(() => host.querySelector<HTMLButtonElement>('[data-command="' + command + '"]')?.focus());
+}
+function choose(id: string, link?: string) {
+  diagram.select(id ? [id] : []);
+  if (!id) return;
+  queueMicrotask(() => {
+    if (diagram.selection()[0] !== id) return;
+    view?.reveal(id);
+    if (!link) return;
+    const field = Array.from(host.querySelectorAll<HTMLInputElement>('[data-choice]')).find(el => el.dataset.choice === link);
+    field?.focus();
+    field?.select();
+  });
+}
+function pick(event: Event) { choose((event.target as HTMLSelectElement).value); }
+function add(decision: boolean) {
+  const id = active.append(message(decision ? 'newDecision' : 'newStep'), {
+    from: selected?.id, shape: decision ? 'diamond' : 'rectangle',
+  });
+  error = '';
+  queueMicrotask(() => {
+    if (diagram.selection()[0] !== id) return;
+    view?.fit();
+    nameField?.focus();
+    nameField?.select();
+  });
+}
+function revert(event: Event, previous: string) {
+  const input = event.target as HTMLInputElement;
+  input.value = previous;
+  input.blur();
+}
+function accept(event: KeyboardEvent) {
+  if (event.isComposing) return;
+  event.preventDefault();
+  (event.target as HTMLInputElement).blur();
+}
+function rename(event: Event, link?: string) {
+  if (!selected) return;
+  const input = event.target as HTMLInputElement;
+  const previous = link ? plan.transitions.get(link)?.label ?? '' : selected.label;
+  const next = input.value.trim();
+  input.value = next;
+  if (next === previous) return;
+  const ok = link ? renameDiagramLink(diagram, link, next) : diagram.rename(selected.id, next);
+  if (!ok) input.value = previous;
+  error = ok ? '' : 'refused';
+}
+function remove(link?: string) {
+  const ok = link ? diagram.disconnect(link) : diagram.remove();
+  error = ok ? '' : 'refused';
+}
+/** Current draft and its selection and undo history. */
+function getEditor(): WorkflowEditor { return active; }
+/** Request storage of the current draft. Incomplete paths are allowed. */
+function save(): string {
+  const json = active.save();
+  pdxSave({ json });
+  return json;
+}
+/** Emit a validated definition. Incomplete paths return null without emitting. */
+function publish(): string | null {
+  const json = active.publish();
+  if (json !== null) pdxPublish({ json });
+  return json;
+}
+/** Enter a practice run for the current revision. */
+function simulate(): void {
+  if (active.plan().issues.length) return;
+  run = active.simulate();
+  focusCommand('edit');
+}
+/** Close the practice run without changing the draft. */
+function leave(): void {
+  run = null;
+  focusCommand('simulate');
+}
+</script>

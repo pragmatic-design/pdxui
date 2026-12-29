@@ -15,6 +15,7 @@ import type { AnnotateTool } from './image-editor-annotate-tool';
 export type AnnotateAction =
     | { action: 'mode'; mode: AnnotateMode }
     | { action: 'add' }
+    | { action: 'layer'; id: string; key: 'hidden' | 'locked' | 'select' }
     | { action: 'image'; src: string }
     | { action: 'set'; patch: Record<string, unknown> }
     | { action: 'angle'; degrees: number }
@@ -91,7 +92,7 @@ export function createAnnotator(o: AnnotatorOptions) {
         /** The one annotation selected, or null. */
         selected(list: readonly ImageAnnotation[]): ImageAnnotation | null {
             const ids = s.selectedIds();
-            return ids.length === 1 ? list.find((a) => a.id === ids[0]) ?? null : null;
+            return ids.length === 1 ? list.find((a) => a.id === ids[0] && !a.locked && !a.hidden) ?? null : null;
         },
         /** What the preview draws: the edits' annotations as a gesture has them, the text being typed left out, a draft on top. */
         drawn(list: readonly ImageAnnotation[]): readonly ImageAnnotation[] {

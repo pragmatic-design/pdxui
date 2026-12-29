@@ -1,0 +1,210 @@
+pdx-video-editor {
+    display: block;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    font-size: var(--pdx-text-sm);
+    line-height: 1.5;
+    color: var(--pdx-color-text);
+    overflow-wrap: anywhere;
+}
+pdx-video-editor [data-part=editor],
+pdx-video-editor [data-part=tools] :is(div, label, span) {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    border: 0;
+}
+pdx-video-editor [data-part=editor] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--pdx-space-sm);
+}
+pdx-video-editor [data-part=tools],
+pdx-video-editor [data-docked] {
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-lg);
+    background: var(--pdx-color-surface);
+}
+pdx-video-editor [data-part=tools] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--pdx-space-md);
+    padding: var(--pdx-space-md);
+}
+pdx-video-editor :is([data-part=marks], [data-part=actions]) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--pdx-space-sm);
+}
+pdx-video-editor [data-part=marks] { align-items: end; }
+pdx-video-editor [data-part=marks] label {
+    display: grid;
+    flex: 1 1 5rem;
+    min-inline-size: 0;
+    gap: var(--pdx-space-xs);
+}
+pdx-video-editor [data-part=tools] :is(button,input),
+pdx-video-editor [data-part=prepare] {
+    box-sizing: border-box;
+    background: var(--pdx-color-surface);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-md);
+    margin: 0;
+    min-block-size: 2.5rem;
+    min-inline-size: 2.5rem;
+    max-inline-size: 100%;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--pdx-space-xs);
+    padding: var(--pdx-space-xs) var(--pdx-space-sm);
+}
+pdx-video-editor [data-part=tools] input { inline-size: 100%; font-variant-numeric: tabular-nums; }
+pdx-video-editor [data-part=tools] button,
+pdx-video-editor [data-part=prepare] { cursor: pointer; }
+pdx-video-editor [data-part=tools] :is(button:enabled:hover, [data-part=previewButton], button[aria-pressed=true]),
+pdx-video-editor [data-part=prepare]:hover {
+    background: var(--pdx-color-primary-soft);
+    color: var(--pdx-color-primary-ink);
+    border-color: currentColor;
+}
+pdx-video-editor [data-part=tools] button:disabled { opacity: 0.55; cursor: default; }
+pdx-video-editor [data-part=tools] :is(button,input):focus-visible,
+pdx-video-editor [data-part=prepare]:focus-visible { outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus); outline-offset: 1px; }
+pdx-video-editor [data-part=tools] svg { display: block; inline-size: 1rem; block-size: 1rem; }
+pdx-video-editor .pdx-cut-scroll {
+    overflow-x: auto;
+    padding: 5px 14px;
+    scrollbar-width: thin;
+    overscroll-behavior-x: contain;
+}
+pdx-video-editor .pdx-cut-tools { gap: var(--pdx-space-sm); }
+pdx-video-editor .pdx-cut-zoom,
+pdx-video-editor .pdx-cut-time {
+    display: flex;
+    align-items: center;
+    gap: var(--pdx-space-xs);
+    font-variant-numeric: tabular-nums;
+}
+pdx-video-editor .pdx-cut-zoom bdi { min-inline-size: 2em; text-align: center; }
+pdx-video-editor .pdx-cut-time {
+    justify-content: space-between;
+    font-size: var(--pdx-text-xs);
+    color: var(--pdx-color-muted);
+    flex-wrap: wrap;
+}
+pdx-video-editor .pdx-cut-time bdi:first-child { color: var(--pdx-color-primary-ink); font-weight: 700; }
+pdx-video-editor [data-docked] { gap: 0; }
+pdx-video-editor [data-docked] pdx-video-player:not(:fullscreen) [data-part=player],
+pdx-video-editor [data-docked] [data-part=tools] { border: 0; }
+pdx-video-editor [data-docked] [data-part=tools] { padding-block-start: var(--pdx-space-xs); }
+pdx-video-editor [data-docked]:has(.pdx-cut-strip) pdx-video-player:not(:fullscreen) [data-part=timeline] { display: none; }
+pdx-video-editor [data-docked]:has(.pdx-cut-strip) [data-part=controls] { padding-block: var(--pdx-space-xs); }
+pdx-video-editor .pdx-cut-tools [data-part=actions] { gap: var(--pdx-space-xs); }
+pdx-video-editor .pdx-cut-zoom { margin-inline-start: auto; }
+pdx-video-editor .pdx-cut-tools [data-part=marks] {
+    padding-block-start: var(--pdx-space-sm);
+    border-block-start: 1px solid var(--pdx-color-border);
+}
+pdx-video-editor .pdx-cut-tools [data-part=actions] button { padding: var(--pdx-space-xs); }
+pdx-video-editor .pdx-cut-strip {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--pdx-radius-md);
+    touch-action: pan-y;
+    cursor: crosshair;
+    background: var(--pdx-color-primary-soft);
+}
+pdx-video-editor .pdx-cut-strip[data-seek] { cursor: ew-resize; }
+pdx-video-editor .pdx-cut-strip canvas { display: block; inline-size: 100%; block-size: 4.5rem; }
+pdx-video-editor .pdx-cut-strip > i,
+pdx-video-editor [data-part=playhead] {
+    position: absolute;
+    box-shadow: 0 0 0 1px var(--pdx-color-surface);
+    pointer-events: none;
+    z-index: 1;
+}
+pdx-video-editor .pdx-cut-strip > i {
+    inset-block-end: 2px;
+    height: 5px;
+    border-radius: 2px;
+    background: var(--pdx-color-primary);
+}
+/* The clip strip replaces the player's seek input only when fully mounted.
+   Keep transport controls in the same flex row between the ruler and editing tools. */
+pdx-video-player [data-part=controls]:has(.pdx-cut-strip) > [data-part=timeline] { display: none; }
+pdx-video-player .pdx-player-trim,
+pdx-video-player .pdx-player-trim [data-part=editor],
+pdx-video-player .pdx-player-trim [data-part=tools] { display: contents; }
+pdx-video-player .pdx-player-trim [data-part=tools] > * {
+    flex: 0 0 100%;
+    min-inline-size: 0;
+    order: 1;
+    margin-block-start: var(--pdx-space-xs);
+}
+pdx-video-player .pdx-player-trim :is(.pdx-cut-time,.pdx-cut-scroll) { order: -1; }
+pdx-video-player:fullscreen:has(.pdx-player-trim) [data-part=stage] { block-size: max(10rem, 100dvh - 22rem); }
+pdx-video-editor .pdx-cut-strip > span {
+    position: absolute;
+    inset-block: 0;
+    cursor: grab;
+    box-shadow: inset 0 0 0 2px var(--pdx-color-primary), 0 0 0 100vw var(--pdx-color-backdrop);
+}
+pdx-video-editor .pdx-cut-strip:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); }
+pdx-video-editor [data-part=ruler] { position: relative; }
+/* Keep both native range semantics and the video's full frame area for scrubbing.
+   Only the handles capture pointer input above the filmstrip. */
+pdx-video-editor .pdx-cut-tools pdx-slider {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+pdx-video-editor .pdx-cut-tools .pdx-slider { height: 100%; }
+pdx-video-editor .pdx-cut-tools .pdx-slider-track { opacity: 0; }
+pdx-video-editor .pdx-cut-tools .pdx-slider-thumb {
+    pointer-events: auto;
+    height: 100%;
+    width: 24px;
+    border-radius: var(--pdx-radius-sm);
+    border: 0;
+    transform: translateX(-50%);
+    transition: none;
+    cursor: ew-resize;
+    background: transparent;
+    box-shadow: none;
+}
+pdx-video-editor .pdx-cut-tools .pdx-slider-thumb::before,
+pdx-video-editor .pdx-cut-tools .pdx-slider-thumb::after {
+    content: "";
+    position: absolute;
+    border-radius: inherit;
+}
+pdx-video-editor .pdx-cut-tools .pdx-slider-thumb::before {
+    inset: 0 7px;
+    background: var(--pdx-color-primary);
+    box-shadow: 0 0 0 1px var(--pdx-color-surface);
+}
+pdx-video-editor .pdx-cut-tools .pdx-slider-thumb::after {
+    inset: 32% 11px;
+    background: var(--pdx-color-primary-text);
+}
+pdx-video-editor .pdx-cut-tools .pdx-slider-thumb:focus-visible { z-index: 3; outline-offset: 0; }
+pdx-video-editor .pdx-cut-tools .pdx-slider-label { display: none; }
+pdx-video-editor .pdx-cut-tools [data-part=playhead]::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    border: 5px solid transparent;
+    border-top: 8px solid var(--pdx-color-text);
+}
+pdx-video-editor [data-part=playhead] {
+    inset-block: 0;
+    inline-size: 2px;
+    background: var(--pdx-color-text);
+}
+pdx-video-editor [data-part=editor] > [data-part=status]:empty { display: none; }

@@ -2,7 +2,7 @@
 // hide: ColumnDef documents that it "auto-disables sort/filter/resize/reorder", and every one of
 // them is read, not only sort — otherwise an actions column shows a filter button named "Filter ".
 
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { cleanup, tick } from './helpers';
 import { actions } from '@pdxui/core';
 import { columnMenuPart } from '../../src/data-grid/grid-parts';
@@ -30,8 +30,13 @@ const header = (el: Element, text: string) =>
 beforeEach(cleanup);
 
 describe('a command column', () => {
-    it('has no filter button, no resize handle and is not draggable', async () => {
+    it('does not offer an exchange against a fixed command column in fit mode', async () => {
         const el = await mountGrid({});
+        expect(el.querySelector('.pdx-dg-resize-handle')).toBeNull();
+    });
+
+    it('has no filter button, no resize handle and is not draggable', async () => {
+        const el = await mountGrid({ resizeMode: 'flex' });
         const name = header(el, 'Name'), cmd = header(el, 'Actions');
         expect(name.querySelector('.pdx-dg-filter-icon')).not.toBeNull();
         expect(cmd.querySelector('.pdx-dg-filter-icon')).toBeNull();
@@ -60,6 +65,27 @@ describe('a command column', () => {
         expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['Edit', 'Delete']);
         expect(buttons.map((b) => b.querySelector('pdx-icon')?.getAttribute('name'))).toEqual(['pencil', 'trash']);
         expect(buttons[1].classList.contains('pdx-dg-action-danger')).toBe(true);
+    });
+
+    it('keeps an opening column menu when a fresh data snapshot invalidates the editor', async () => {
+        const el = await mountGrid({ showToolbar: true });
+        const menu = await columnMenuPart.load();
+        let resume!: () => void;
+        const loading = new Promise<typeof menu>(resolve => { resume = () => resolve(menu); });
+        const load = vi.spyOn(columnMenuPart, 'load').mockReturnValueOnce(loading);
+        try {
+            const anchor = el.querySelector<HTMLButtonElement>('.pdx-dg-toolbar [aria-label="Columns"]')!;
+            const opening = (el.openColumnMenu as (button: HTMLElement) => Promise<void>)(anchor);
+            el.data = [{ id: 1, name: 'Updated' }];
+            await vi.waitFor(() => expect(el.textContent).toContain('Updated'));
+            resume();
+            await opening;
+            expect(document.querySelector('.pdx-dg-col-menu')).not.toBeNull();
+        } finally {
+            resume();
+            load.mockRestore();
+            menu.closeColumnMenu();
+        }
     });
 
     it('is not in the column chooser', async () => {

@@ -6,7 +6,7 @@ import { joinPath, type FileEntry, type FileProvider } from '../shared/file-prov
 import { format, uiString } from '../shared/i18n';
 import './file-manager-strings';
 import type { FolderStore } from './file-manager-store';
-import { uploadAll } from './file-manager-uploads';
+import { loadBatch } from './file-manager-uploads';
 import { freeName } from './file-manager-entries';
 
 export interface ActionsHost {
@@ -19,6 +19,7 @@ export interface ActionsHost {
     announce: (text: string) => void;
     /** Clears the search, so what a change made shows. */
     clearSearch: () => void;
+    concurrency?: () => number;
     /** The upload under way, or null when it ended. */
     sending: (now: { count: number; percent: number } | null) => void;
     /** Puts the entry at `path` in place for renaming, or ends it (`null`). */
@@ -53,9 +54,16 @@ export function createActions(host: ActionsHost) {
         async upload(files: File[]): Promise<void> {
             const into = host.folder();
             host.sending({ count: files.length, percent: 0 });
-            const made = await store.run((p) => uploadAll(p, into, files, (percent) => host.sending({ count: files.length, percent })));
+            let session: AbortSignal | undefined;
+            const made = await store.run(async (p, signal) => {
+                session = signal;
+                const { uploadAll } = await loadBatch();
+                signal.throwIfAborted();
+                return uploadAll(p, into, files, percent => host.sending({ count: files.length, percent }), signal, host.concurrency?.());
+            });
+            if (session?.aborted) return;
             host.sending(null);
-            if (!made) return;
+            if (!made || into !== host.folder()) return;
             host.clearSearch();
             host.select(made.map((e) => e.path));
             host.announce(said('uploaded', made.length));

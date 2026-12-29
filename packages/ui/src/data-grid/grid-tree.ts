@@ -102,21 +102,10 @@ export function createGridTree(cfg: GridTreeConfig): GridTree {
             parentField: cfg.parentField || undefined,
             hasChildrenField: cfg.hasChildrenField || undefined,
             expanded, loadedChildren: loaded, sort, filter,
+            onSummary(count, ids) { records = count; parents = ids; },
         });
         info.clear();
         for (const r of visible) info.set(r.id, r);
-        // Every row the data holds, open or not: expanding all opens nested parents too, and the
-        // footer counts every record the filter keeps.
-        const all = flattenTree<Rec>(rows, {
-            idField: cfg.idField,
-            childrenField: cfg.childrenField || undefined,
-            parentField: cfg.parentField || undefined,
-            hasChildrenField: cfg.hasChildrenField || undefined,
-            expanded: { has: () => true } as unknown as ReadonlySet<unknown>,
-            loadedChildren: loaded, filter,
-        });
-        parents = all.filter((r) => r.hasChildren).map((r) => r.id);
-        records = all.length;
         return visible.map((r) => r.row);
     }
 

@@ -1,0 +1,240 @@
+<template>
+  <div data-part="editor" role="group" :aria-label="label || text('gradient')">
+    @if (!parsed) {
+      <div role="alert">
+        {{ text('invalid') }}
+        <button type="button" data-part="reset" :disabled="locked" @click="resetValue()">{{ text('reset') }}</button>
+      </div>
+    } @else {
+      <div data-part="preview" aria-hidden="true" :style="'--pdx-gradient:' + previewCss"></div>
+      <div data-part="rail" dir="ltr">
+        <button type="button" data-part="track" :style="'--pdx-gradient:' + strip" :aria-label="text('add')"
+          :disabled="locked || stops.length >= maxStops" @click="onTrack($event)"></button>
+        @for (stops as item, i; track i) {
+          <div data-part="handle" role="slider" :data-stop="i" :data-active="i === index ? '' : null"
+            :tabindex="disabled ? -1 : 0" :aria-disabled="disabled ? 'true' : null" :aria-readonly="readonly ? 'true' : null"
+            :aria-label="text('stop') + ' ' + (i + 1)" :aria-valuemin="minimum(i)" :aria-valuemax="maximum(i)"
+            :aria-valuenow="item.at" :aria-valuetext="item.at + '% · ' + item.color"
+            :style="'left:' + item.at + '%;--pdx-stop:' + item.color"
+            @focus="selected = i" @keydown="onKey($event, i)" @pointerdown="start($event, i)"
+            @pointermove="move($event)" @pointerup="finish($event)" @pointercancel="cancel($event)"
+            @lostpointercapture="cancel($event)"></div>
+        }
+      </div>
+      <div data-part="tools">
+        <div data-part="palette" dir="ltr">
+          @for (stops as item, i; track i) {
+            <button type="button" data-part="swatch" :aria-pressed="String(i === index)" :disabled="disabled"
+              :aria-label="text('stop') + ' ' + (i + 1) + ' · ' + item.color + ' · ' + item.at + '%'"
+              :style="'--pdx-stop:' + item.color" @click="selectStop(i)"></button>
+          }
+        </div>
+        <div data-part="commands">
+          <button type="button" data-part="add" :disabled="locked || stops.length >= maxStops" @click="addStop()">{{ text('add') }}</button>
+          <button type="button" data-part="remove" :disabled="locked || stops.length <= 2" @click="removeStop()">{{ text('remove') }}</button>
+          <button type="button" data-part="reverse" :disabled="locked" @click="reverseGradient()">{{ text('reverse') }}</button>
+        </div>
+      </div>
+      <div data-part="settings">
+        <div data-part="field">
+          <span>{{ text('stop') }} {{ index + 1 }} / {{ stops.length }}</span>
+          <pdx-color-picker shape="input" :label="text('stop') + ' ' + (index + 1)" :value="current.color"
+            :disabled="locked" @value-change="pick($event)"></pdx-color-picker>
+        </div>
+        <label data-part="field">
+          <span>{{ text('position') }} (%)</span>
+          <input type="number" data-part="position" :min="minimum(index)" :max="maximum(index)" step="0.01"
+            :disabled="locked" :value="current.at" @change="place($event)">
+        </label>
+        <label data-part="field">
+          <span>{{ uiString('color-picker', 'opacity') }} <bdi>{{ percent }}%</bdi></span>
+          <input type="range" min="0" max="100" step="1" data-part="opacity" :value="percent"
+            :disabled="locked" @input="fade($event)">
+        </label>
+        <label data-part="field">
+          <span>{{ text('angle') }} <bdi>{{ state.angle }}°</bdi></span>
+          <input type="range" min="0" max="359" step="1" data-part="angle" :value="state.angle"
+            :disabled="locked" @input="rotate($event)">
+        </label>
+      </div>
+    }
+  </div>
+</template>
+
+<script>
+/**
+ * Edit a linear CSS gradient with ordered stops, an angle and per-stop opacity.
+ * @csspart editor - The editor group.
+ * @csspart preview - Live preview over a transparency grid.
+ * @csspart rail - The physical left-to-right stop axis.
+ * @csspart track - The horizontal gradient. Click to insert a stop.
+ * @csspart handle - A draggable, keyboard-accessible stop.
+ * @csspart tools - Color palette and commands.
+ * @csspart commands - Add, remove and reverse buttons.
+ * @csspart palette - Color choices, including stops at identical positions.
+ * @csspart swatch - Select a stop by color.
+ * @csspart add - Insert in the largest gap.
+ * @csspart remove - Remove the active stop.
+ * @csspart reverse - Reverse color order and positions.
+ * @csspart settings - Active color, position, opacity and angle.
+ * @csspart field - A labeled setting.
+ * @csspart position - Active stop position.
+ * @csspart opacity - Active stop opacity.
+ * @csspart angle - Gradient angle.
+ * @csspart reset - Restore an editable default after invalid input.
+ */
+import type { ColorStop, Gradient } from './gradient';
+import { decimals, insertStop, maxStops, parseGradient, reverseStops, serializeGradient } from './gradient';
+import { text } from './color-gradient-strings';
+import { uiString } from '../shared/i18n';
+import { dispatchCommit } from '../shared/commit-change';
+import '../color-picker/pdx-color-picker.pdx';
+import '@pdxui/design/components/color-gradient.css';
+
+@part editor, preview, rail, track, handle, tools, commands, palette, swatch, add, remove, reverse, settings, field, position, opacity, angle, reset;
+@host host { :name="name || null" }
+/** CSS linear-gradient in degrees with 2–16 hex colors and percentage positions in ascending order. */
+@model value: string = 'linear-gradient(90deg, #2563eb 0%, #9333ea 100%)' { form };
+@prop name: string = '';
+@prop label: string = '';
+@prop disabled: boolean = false;
+@prop readonly: boolean = false;
+@expose addStop, removeStop, reverseGradient, selectStop;
+
+let selected = $signal(0);
+const initial = 'linear-gradient(90deg, #2563eb 0%, #9333ea 100%)';
+// Reuse the model we just serialized. Changing the angle keeps the stop objects stable.
+let written: { css: string; model: Gradient } | null = null;
+function readValue(raw: string) {
+  return written && written.css === raw ? written.model : parseGradient(raw);
+}
+const parsed = $derived(readValue(value));
+const state = $derived(parsed ?? parseGradient(initial)!);
+const locked = $derived(disabled || readonly);
+const stops = $derived(state.stops);
+const index = $derived(Math.min(selected, stops.length - 1));
+const current = $derived(stops[index]);
+const percent = $derived(Math.round(current.alpha * 100 / 255));
+const previewCss = $derived(serializeGradient(state));
+const strip = $derived(serializeGradient({ angle: 90, stops }));
+
+function minimum(i: number) { return stops[i - 1]?.at ?? 0; }
+function maximum(i: number) { return stops[i + 1]?.at ?? 100; }
+function write(next: Gradient, commit = false) {
+  if (locked || !parsed) return;
+  const css = serializeGradient(next);
+  if (value === css) return;
+  written = { css, model: next };
+  value = css;
+  if (commit) dispatchCommit(host);
+}
+function edit(patch: Partial<ColorStop>, commit = false) {
+  const next = stops.map((item, i) => i === index ? { ...item, ...patch } : item);
+  write({ angle: state.angle, stops: next }, commit);
+}
+function resetValue() {
+  if (locked) return;
+  selected = 0;
+  value = initial;
+  dispatchCommit(host);
+}
+function pick(event: CustomEvent<{ value: string }>) {
+  event.stopPropagation();
+  const color = event.detail.value;
+  if (/^#[0-9a-f]{6}$/i.test(color)) edit({ color });
+}
+function rotate(e: Event) {
+  write({ angle: (e.target as HTMLInputElement).valueAsNumber, stops });
+}
+function fade(e: Event) {
+  edit({ alpha: Math.round((e.target as HTMLInputElement).valueAsNumber * 255 / 100) });
+}
+function setPosition(at: number, commit = false) {
+  if (Number.isFinite(at)) edit({ at: decimals(Math.max(minimum(index), Math.min(maximum(index), at))) }, commit);
+}
+function place(e: Event) {
+  const input = e.target as HTMLInputElement;
+  setPosition(input.valueAsNumber);
+  input.value = String(current.at);
+}
+/** Select by zero-based index. */
+function selectStop(i: number) {
+  if (!disabled && Number.isInteger(i) && i >= 0 && i < stops.length) selected = i;
+}
+/** Insert at a percentage or halfway across the largest gap. */
+function addStop(at?: number) {
+  if (locked || !parsed) return;
+  const next = insertStop(state, at);
+  if (!next) return;
+  selected = next.index;
+  write({ angle: state.angle, stops: next.stops }, true);
+}
+/** Remove the active stop. At least two remain. */
+function removeStop() {
+  if (locked || stops.length <= 2) return;
+  const next = stops.slice();
+  next.splice(index, 1);
+  selected = Math.min(index, next.length - 1);
+  write({ angle: state.angle, stops: next }, true);
+}
+/** Mirror positions and keep the same color selected. */
+function reverseGradient() {
+  if (locked || !parsed) return;
+  selected = stops.length - 1 - index;
+  write({ angle: state.angle, stops: reverseStops(stops) }, true);
+}
+function onKey(e: KeyboardEvent, i: number) {
+  if (locked || e.ctrlKey || e.metaKey || e.altKey) return;
+  selected = i;
+  const step = e.shiftKey ? 10 : 1;
+  let next = current.at;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowUp') next += step;
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') next -= step;
+  else if (e.key === 'PageUp') next += 10;
+  else if (e.key === 'PageDown') next -= 10;
+  else if (e.key === 'Home') next = minimum(i);
+  else if (e.key === 'End') next = maximum(i);
+  else if (e.key === 'Delete' || e.key === 'Backspace') {
+    e.preventDefault();
+    removeStop();
+    queueMicrotask(() => host.querySelector<HTMLElement>('[data-stop="' + index + '"]')?.focus());
+    return;
+  } else return;
+  e.preventDefault();
+  setPosition(next, true);
+}
+
+function onTrack(e: MouseEvent) {
+  const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
+  if (e.detail && box.width) addStop(Math.round(100 * (e.clientX - box.left) / box.width));
+  else addStop();
+}
+let drag: { id: number; x: number; width: number; at: number; before: string; last: string } | null = null;
+function start(e: PointerEvent, i: number) {
+  if (disabled || drag || e.button !== 0) return;
+  const node = e.currentTarget as HTMLElement;
+  node.focus({ preventScroll: true });
+  selected = i;
+  if (readonly) return;
+  const width = node.parentElement!.getBoundingClientRect().width;
+  if (!width) return;
+  node.setPointerCapture(e.pointerId);
+  drag = { id: e.pointerId, x: e.clientX, width, at: current.at, before: value, last: value };
+}
+function move(e: PointerEvent) {
+  if (!drag || drag.id !== e.pointerId || drag.last !== value) return;
+  setPosition(Math.round(drag.at + (e.clientX - drag.x) * 100 / drag.width));
+  drag.last = value;
+}
+function finish(e: PointerEvent) {
+  if (!drag || drag.id !== e.pointerId) return;
+  const changed = drag.last === value && drag.before !== value;
+  drag = null;
+  if (changed) dispatchCommit(host);
+}
+function cancel(e: PointerEvent) {
+  if (!drag || drag.id !== e.pointerId) return;
+  if (drag.last === value && value !== drag.before) value = drag.before;
+  drag = null;
+}
+</script>

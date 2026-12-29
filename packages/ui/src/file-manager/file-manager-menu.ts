@@ -7,6 +7,7 @@
 import type { MenuItem } from '../menu/menu-types';
 import { uiString } from '../shared/i18n';
 import './file-manager-strings';
+import { contextTrigger } from '../shared/context-trigger';
 import type { Clipboard } from './file-manager-clipboard';
 
 /** What the menu may offer, read when it opens. */
@@ -62,6 +63,7 @@ export interface MenuHost {
     aim: (path: string) => void;
     /** How many entries are selected. */
     count: () => number;
+    canOpen: () => boolean;
     canRename: () => boolean;
     canRemove: () => boolean;
     /** The folder shown takes new entries: a folder, an upload, a paste. */
@@ -95,36 +97,16 @@ export function createMenu(host: MenuHost): FileMenu {
         host.show(at === null
             ? folderMenu({ create: host.canCreate(), paste: clipboard.held() ? clipboard.canPaste() : null })
             : entryMenu({
-                single, open: single, rename: host.canRename(), remove: host.canRemove(),
+                single, open: single && host.canOpen(), rename: host.canRename(), remove: host.canRemove(),
                 cut: clipboard.canHold(true), copy: clipboard.copies() ? clipboard.canHold(false) : null,
             }), x, y);
-    }
-    function onContextMenu(e: MouseEvent): void {
-        if (!host.enabled()) return;
-        e.preventDefault();
-        open(e.clientX, e.clientY, e.target);
-    }
-    function onKeydown(e: KeyboardEvent): void {
-        if (!host.enabled() || !((e.key === 'F10' && e.shiftKey) || e.key === 'ContextMenu')) return;
-        // A key typed in the rename field is the field's.
-        if ((e.target as Element | null)?.closest?.('input')) return;
-        e.preventDefault();
-        const box = (e.target as HTMLElement).getBoundingClientRect();
-        open(box.left + Math.min(box.width / 2, 48), box.top + box.height / 2, e.target);
     }
     const does: Record<string, () => void> = {
         open: host.open, cut: () => clipboard.hold(true), copy: () => clipboard.hold(false), rename: host.rename,
         delete: host.remove, newFolder: host.newFolder, upload: host.upload, paste: () => { void clipboard.paste(); },
     };
     return {
-        on(area) {
-            area.addEventListener('contextmenu', onContextMenu);
-            area.addEventListener('keydown', onKeydown);
-            return () => {
-                area.removeEventListener('contextmenu', onContextMenu);
-                area.removeEventListener('keydown', onKeydown);
-            };
-        },
+        on: area => contextTrigger(area, host.enabled, open),
         choose: (key) => does[key]?.(),
     };
 }

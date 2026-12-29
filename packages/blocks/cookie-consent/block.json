@@ -1,0 +1,30 @@
+{
+  "name": "cookie-consent",
+  "title": "Cookie preferences",
+  "category": "Legal",
+  "description": "Start with optional services off. Listen for pdx-consent to start or stop each integration. These examples only record choices and never load trackers.",
+  "files": [
+    "cookie-consent.pdx"
+  ],
+  "requires": {
+    "@pdxui/core": "1.0.0-beta.2",
+    "@pdxui/ui": "1.0.0-beta.3"
+  },
+  "components": [
+    "pdx-icon",
+    "pdx-switch"
+  ],
+  "examples": [
+    {
+      "title": "Site notice",
+      "description": "Choose individual purposes or decide in one click. Reopen Privacy settings to change your decision. This example remembers it across visits and tabs.",
+      "attributes": "storage-key=\"gallery-privacy-v1\" version=\"2026-01\""
+    },
+    {
+      "title": "Embedded video",
+      "description": "Ask for a single purpose in context. This panel keeps the choice only while mounted.",
+      "attributes": "expanded heading=\"Video preferences\" description=\"Decide whether this page may connect to an external player.\" :purposes=\"[{ id: 'video', label: 'Embedded videos', description: 'Allow the video provider to receive your IP address and store playback preferences.' }]\"",
+      "width": 460
+    }
+  ]
+}

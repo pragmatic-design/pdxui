@@ -5,7 +5,8 @@
 //
 // The exported image has a transparent background and the ink's colour: it is pasted on documents. The
 // surface on screen is "paper" (the design CSS), so the ink reads the same on it in a dark scheme.
-import { addPoint, isSigned, traceStrokes, type SignatureStroke } from './strokes';
+import { viewPoint } from '../drawing/geometry';
+import { addPoint, isSigned, traceStroke, traceStrokes, type SignatureStroke } from './strokes';
 
 /** What the component tells the surface, read again at every redraw. */
 export interface SurfaceOptions {
@@ -38,7 +39,8 @@ export class SignatureSurface {
      */
     private undrawn = '';
     private canvas: HTMLCanvasElement | null = null;
-    private current: SignatureStroke | null = null;
+    // Keep the live stroke out of the signed value, export and undo stack.
+    private current: { id: number; stroke: SignatureStroke } | null = null;
     private fontReady = false;
 
     /**
@@ -58,18 +60,21 @@ export class SignatureSurface {
         ro.observe(canvas);
         const down = (e: PointerEvent): void => this.down(e);
         const move = (e: PointerEvent): void => this.move(e);
-        const up = (e: PointerEvent): void => this.up(e);
+        const end = (e: PointerEvent): void => this.end(e);
         canvas.addEventListener('pointerdown', down);
         canvas.addEventListener('pointermove', move);
-        canvas.addEventListener('pointerup', up);
-        canvas.addEventListener('pointercancel', up);
+        canvas.addEventListener('pointerup', end);
+        canvas.addEventListener('pointercancel', end);
+        canvas.addEventListener('lostpointercapture', end);
         this.redraw();
         return () => {
             ro.disconnect();
             canvas.removeEventListener('pointerdown', down);
             canvas.removeEventListener('pointermove', move);
-            canvas.removeEventListener('pointerup', up);
-            canvas.removeEventListener('pointercancel', up);
+            canvas.removeEventListener('pointerup', end);
+            canvas.removeEventListener('pointercancel', end);
+            canvas.removeEventListener('lostpointercapture', end);
+            this.release();
             this.canvas = null;
         };
     }
@@ -83,16 +88,21 @@ export class SignatureSurface {
 
     /** Take everything off. The caller writes the model. */
     clear(): void {
+        this.release();
         this.strokes = [];
         this.image = null;
         this.undrawn = '';
-        this.current = null;
         this.redraw();
         this.changed();
     }
 
     /** Take the last stroke off, and commit what is left. */
     undo(): void {
+        if (this.current) {
+            this.release();
+            this.redraw();
+            return;
+        }
         if (this.strokes.length === 0) return;
         this.strokes.pop();
         this.redraw();
@@ -105,8 +115,8 @@ export class SignatureSurface {
      * commit: the value is already this.
      */
     show(url: string): void {
+        this.release();
         this.strokes = [];
-        this.current = null;
         this.undrawn = '';
         if (!url) {
             this.image = null;
@@ -217,6 +227,7 @@ export class SignatureSurface {
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         traceStrokes(ctx, this.strokes, o.penWidth);
+        if (this.current && ctx.canvas === canvas) traceStrokes(ctx, [this.current.stroke], o.penWidth);
     }
 
     /** Whether the canvas's face is the one this package ships (and so has to be loaded). */
@@ -224,35 +235,48 @@ export class SignatureSurface {
         return getComputedStyle(canvas).fontFamily.includes('pdx-signature');
     }
 
-    private point(e: PointerEvent): { x: number; y: number } {
-        const r = (this.canvas as HTMLCanvasElement).getBoundingClientRect();
-        return { x: e.clientX - r.left, y: e.clientY - r.top };
-    }
-
     private down(e: PointerEvent): void {
-        if (!this.options().drawing || e.button !== 0 || !this.canvas) return;
+        if (this.current || !this.options().drawing || e.button !== 0 || !this.canvas) return;
         e.preventDefault();
         this.canvas.focus();
         this.canvas.setPointerCapture(e.pointerId);
-        this.current = [this.point(e)];
-        this.strokes.push(this.current);
+        this.current = { id: e.pointerId, stroke: [viewPoint(e, this.canvas.getBoundingClientRect())] };
         this.redraw();
     }
 
     private move(e: PointerEvent): void {
-        if (!this.current) return;
-        const events = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [];
-        let kept = false;
-        for (const c of events.length > 0 ? events : [e]) {
-            if (addPoint(this.current, this.point(c), MIN_DISTANCE)) kept = true;
+        if (this.current?.id !== e.pointerId || !this.canvas) return;
+        const { stroke } = this.current;
+        const last = stroke.length - 1;
+        const bounds = this.canvas.getBoundingClientRect();
+        const events = e.getCoalescedEvents?.();
+        for (const c of events?.length ? events : [e]) {
+            addPoint(stroke, viewPoint(c, bounds), MIN_DISTANCE);
         }
-        if (kept) this.redraw();
+        // The last full paint set up the ink and DPR, including after a resize.
+        if (stroke.length > last + 1) {
+            const ctx = this.canvas.getContext('2d');
+            if (ctx) traceStroke(ctx, stroke, ctx.lineWidth, last);
+        }
     }
 
-    private up(e: PointerEvent): void {
-        if (!this.current) return;
-        if (this.canvas?.hasPointerCapture(e.pointerId)) this.canvas.releasePointerCapture(e.pointerId);
+    private release(): void {
+        const active = this.current;
         this.current = null;
+        if (active && this.canvas?.hasPointerCapture(active.id)) this.canvas.releasePointerCapture(active.id);
+    }
+
+    private end(e: PointerEvent): void {
+        const active = this.current;
+        if (!active || active.id !== e.pointerId) return;
+        this.release();
+        if (e.type !== 'pointerup' || !this.options().drawing) {
+            this.redraw();
+            return;
+        }
+        this.strokes.push(active.stroke);
+        // Composite the stroke as one path so joins and translucent ink match the PNG.
+        this.redraw();
         this.changed();
         this.commit(this.exported());
     }

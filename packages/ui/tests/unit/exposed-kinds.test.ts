@@ -64,9 +64,17 @@ function exposedObjectLiterals(): string[] {
         const tag = file.replace(/^.*[\\/]/, '').replace(/\.pdx$/, '');
         // Match: `@expose a, b;` at the start of a line. Groups: [1]=the names
         const exposed = [...text.matchAll(/^@expose\s+([\w\s,]+);/gm)].flatMap(m => m[1].split(',').map(s => s.trim()));
-        for (const name of exposed) {
-            // Match: `const name = {`, an object literal bound to the exposed name.
-            if (new RegExp(`^const\\s+${name}\\s*=\\s*\\{`, 'm').test(text)) found.push(`${tag}.${name}`);
+        if (!exposed.length) continue;
+        // Parse the declaration itself so an inline type (including method signatures)
+        // does not hide a real object literal from the coverage check.
+        const script = text.split('<script>').at(-1)!.split('</script>')[0];
+        for (const match of script.matchAll(/^const\s+(\w+)\b/gm)) {
+            if (!exposed.includes(match[1])) continue;
+            const first = ts.createSourceFile(file, script.slice(match.index), ts.ScriptTarget.Latest, true).statements[0];
+            if (first && ts.isVariableStatement(first)) {
+                const value = first.declarationList.declarations[0].initializer;
+                if (value && ts.isObjectLiteralExpression(value)) found.push(`${tag}.${match[1]}`);
+            }
         }
     }
     return found.sort();

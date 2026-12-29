@@ -60,7 +60,10 @@ export function buildScales(input: ScaleInput): ChartScales {
     let xScale: Scale;
     const xVal = firstPoint.x;
     const isoLike = typeof xVal === 'string' && /^\d{4}-\d{2}/.test(xVal) && !isNaN(Date.parse(xVal));
-    if (xVal instanceof Date || isoLike) {
+    if (config.distribution === 'pareto') {
+        // A numeric or date-like category is still a rank. Preserve even 1 and '1' as separate slots.
+        xScale = categoryScale(allVisible[0].data.map(p => p.x), [area.x, area.x + area.width], true);
+    } else if (xVal instanceof Date || isoLike) {
         const dates = allVisible[0].data.map(p => p.x instanceof Date ? p.x : new Date(p.x as string));
         let minT = Infinity;
         let maxT = -Infinity;
@@ -102,6 +105,7 @@ export function buildScales(input: ScaleInput): ChartScales {
     return {
         xScale,
         yScale: buildYScale(leftSeries.length ? leftSeries : allVisible)!,
-        yScaleRight: rightSeries.length ? buildYScale(rightSeries) : null,
+        yScaleRight: !rightSeries.length ? null : config.distribution === 'pareto'
+            ? linearScale([0, 100], [area.y + area.height, area.y]) : buildYScale(rightSeries),
     };
 }

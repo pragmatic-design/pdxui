@@ -40,6 +40,81 @@ test('pdf.js is fetched on the first load(), not with the page, and parses in a 
     expect(after.some((u) => u.includes('pdf-worker')), after.join('\n')).toBe(true);
 });
 
+test('a failed worker rejects every pending viewer and the next open retries', async ({ page }) => {
+    await open(page);
+    const worker = /\/pdf-worker[.-]/;
+    let attempts = 0;
+    await page.route(worker, route => {
+        attempts++;
+        return route.abort();
+    });
+    await page.evaluate(() => {
+        void Promise.allSettled([window.pdfTest.viewer(400), window.pdfTest.viewer(400)]).then(results => {
+            document.body.dataset.failed = String(results.filter(r => r.status === 'rejected').length);
+        });
+    });
+    await expect(page.locator('body')).toHaveAttribute('data-failed', '2');
+    expect(attempts).toBe(1);
+    await expect(page.locator('pdx-pdf-viewer [role=alert]')).toHaveCount(2);
+    await page.unroute(worker);
+    await page.evaluate(async () => { await window.pdfTest.viewer(400); });
+    await expect(page.locator('pdx-pdf-viewer').last().locator('canvas').first()).toBeVisible();
+});
+
+test('worker loss after open rejects pending and subsequent reads and allows a new document', async ({ page }) => {
+    await open(page);
+    const observed = await page.evaluate(async () => {
+        const original = window.Worker;
+        const workers: Worker[] = [];
+        window.Worker = class extends original {
+            constructor(url: URL | string, options?: WorkerOptions) {
+                super(url, options);
+                workers.push(this);
+            }
+        };
+        try {
+            const engine = window.pdfTest.engines.pdfjs();
+            const doc = await engine.load(window.pdfTest.threePagesPdf());
+            const reading = doc.pageSize(2);
+            workers[0].dispatchEvent(new ErrorEvent('error', { message: 'lost parser' }));
+            void Promise.allSettled([reading, doc.pageSize(3), doc.textRuns!(1), doc.outline!(), doc.destroy()])
+                .then(results => {
+                    document.body.dataset.settled = results.map(r => r.status).join(',');
+                });
+            const replacement = await engine.load(window.pdfTest.threePagesPdf());
+            const size = await replacement.pageSize(1);
+            await replacement.destroy();
+            return { workers: workers.length, width: size.width };
+        } finally { window.Worker = original; }
+    });
+    expect(observed.workers).toBe(2);
+    expect(observed.width).toBeGreaterThan(0);
+    await expect(page.locator('body')).toHaveAttribute('data-settled', 'rejected,rejected,rejected,rejected,fulfilled');
+});
+
+test('a parser crash leaves a concurrent document readable', async ({ page }) => {
+    await open(page);
+    const result = await page.evaluate(async () => {
+        const original = window.Worker;
+        const workers: Worker[] = [];
+        window.Worker = class extends original {
+            constructor(url: URL | string, options?: WorkerOptions) {
+                super(url, options);
+                workers.push(this);
+            }
+        };
+        try {
+            const engine = window.pdfTest.engines.pdfjs();
+            const [a, b] = await Promise.all([engine.load(window.pdfTest.threePagesPdf()), engine.load(window.pdfTest.threePagesPdf())]);
+            workers[0].dispatchEvent(new ErrorEvent('error', { message: 'parser fault' }));
+            const reads = await Promise.allSettled([a.pageSize(2), b.pageSize(2)]);
+            await Promise.all([a.destroy(), b.destroy()]);
+            return reads.map(r => r.status);
+        } finally { window.Worker = original; }
+    });
+    expect(result).toEqual(['rejected', 'fulfilled']);
+});
+
 // The conformance suite skips a capability an engine does not declare; pdf.js has these, so a skip
 // there would be a capability lost, and this says so.
 test('pdf.js declares the capabilities it has: text runs and the outline', async ({ page }) => {
