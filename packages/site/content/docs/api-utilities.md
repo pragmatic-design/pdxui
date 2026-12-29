@@ -41,7 +41,7 @@ gives `pdx-ff-1`, then `pdx-ff-2`. An id built from it — `${id}-input` — is 
 ```ts
 import { processInSlices } from '@pdxui/core';
 
-function processInSlices(items: ArrayLike<T>, work: (item: T, index: number) => void, options: SliceOptions = {}): Promise<void>
+function processInSlices<T>(items: ArrayLike<T>, work: (item: T, index: number) => void, options: SliceOptions = {}): Promise<void>
 ```
 
 Call `work(item, index)` for every item, in order, yielding to input after each slice of about

@@ -1,0 +1,17 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Pivot Grid</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">
+      Compare measures across two hierarchies. Pivot Grid summarizes the records it receives.
+      Use Data Grid when each row should remain an individual record.
+    </p>
+    <app-demo-comp-pivot-grid-basic class="demo-section"></app-demo-comp-pivot-grid-basic>
+    <app-demo-comp-pivot-grid-source class="demo-section"></app-demo-comp-pivot-grid-source>
+    <app-demo-comp-pivot-grid-wide class="demo-section"></app-demo-comp-pivot-grid-wide>
+  </div>
+</template>
+
+<script>
+@page '/components/pivot-grid';
+@title 'Pivot Grid — PDX Components';
+</script>

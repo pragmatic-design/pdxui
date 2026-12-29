@@ -1,0 +1,17 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Video player</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">Play a video on demand, follow a timed transcript and review individual scenes. The cover image can load before the media.</p>
+    <app-demo-comp-video-player-basic class="demo-section"></app-demo-comp-video-player-basic>
+    <app-demo-comp-video-player-review class="demo-section"></app-demo-comp-video-player-review>
+    <app-demo-comp-video-player-external class="demo-section"></app-demo-comp-video-player-external>
+    <app-demo-comp-video-player-chapters class="demo-section"></app-demo-comp-video-player-chapters>
+    <app-demo-comp-video-player-local class="demo-section"></app-demo-comp-video-player-local>
+  </div>
+</template>
+
+<script>
+@page '/components/video-player';
+@title 'Video player — PDX Components';
+</script>
+

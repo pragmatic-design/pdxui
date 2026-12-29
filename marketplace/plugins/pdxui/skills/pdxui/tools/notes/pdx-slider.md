@@ -1,0 +1,1 @@
+Use `valueText` to format the visible thumb label and the accessible value together. The callback receives a number for each thumb. Bind the model to numbers and keep currency signs and units in the formatter. Replace the callback when its locale changes.

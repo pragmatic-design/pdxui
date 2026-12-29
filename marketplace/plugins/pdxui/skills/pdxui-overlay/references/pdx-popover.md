@@ -77,19 +77,27 @@ are checked against the manifest above._
 </div>
 ```
 
-**Rich Content** — Popovers can contain forms, lists, or any interactive content.
+**Rich Content** — Choose which updates to receive for this project. Changes apply immediately and survive closing the popover.
 
 ```html
 <div class="demo-row">
   <pdx-button variant="primary" size="sm">Settings</pdx-button>
   <pdx-popover placement="bottom-start">
     <div class="pop-form">
-      <strong style="font-size:var(--pdx-text-sm)">Quick Settings</strong>
-      <label class="pop-label"><input type="checkbox" checked /> Notifications</label>
-      <label class="pop-label"><input type="checkbox" /> Dark mode</label>
-      <label class="pop-label"><input type="checkbox" checked /> Auto-save</label>
+      <strong style="font-size:var(--pdx-text-sm)">Project updates</strong>
+      <label class="pop-label"><input type="checkbox" ::checked="notifications" /> Notifications</label>
+      <label class="pop-label"><input type="checkbox" ::checked="digest" /> Weekly digest</label>
+      <label class="pop-label"><input type="checkbox" ::checked="mentions" /> Mentions</label>
     </div>
   </pdx-popover>
 </div>
+<output>{{ selected.length ? selected.join(' · ') : 'All updates muted' }}</output>
+```
+
+```js
+let notifications = $signal(true);
+let digest = $signal(false);
+let mentions = $signal(true);
+const selected = $derived([notifications && 'Notifications', digest && 'Weekly digest', mentions && 'Mentions'].filter(Boolean));
 ```
 

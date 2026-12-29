@@ -1,0 +1,15 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">CAPTCHA</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">Offer a choice of verification methods, load a provider only on request and discard expired responses. Your server checks every response before accepting a write.</p>
+    <app-demo-comp-captcha-basic class="demo-section"></app-demo-comp-captcha-basic>
+    <app-demo-comp-captcha-puzzle class="demo-section"></app-demo-comp-captcha-puzzle>
+    <app-demo-comp-captcha-retry class="demo-section"></app-demo-comp-captcha-retry>
+    <app-demo-comp-captcha-support class="demo-section"></app-demo-comp-captcha-support>
+  </div>
+</template>
+
+<script>
+@page '/components/captcha';
+@title 'CAPTCHA — PDX Components';
+</script>

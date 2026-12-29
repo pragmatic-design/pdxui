@@ -1,0 +1,13 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Workflow</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">Follow one request through a process. Select a step to inspect its possible outcomes or move through the history to see which decisions were actually made.</p>
+    <app-demo-comp-workflow-basic class="demo-section"></app-demo-comp-workflow-basic>
+    <app-demo-comp-workflow-source class="demo-section"></app-demo-comp-workflow-source>
+  </div>
+</template>
+
+<script>
+@page '/components/workflow';
+@title 'Workflow — PDX Components';
+</script>

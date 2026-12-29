@@ -1,0 +1,12 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Start with a blank canvas</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Choose New note and type a thought. Enter saves it. Drag the note to move it or use Pen to sketch. Hold Ctrl or ⌘ and scroll to zoom at the pointer. Each board has its own undo history.</p>
+    <pdx-whiteboard label="Quick sketch" :height="300" :minimap="false" />
+  </section>
+</template>
+
+<style scoped>
+  section { display: grid; min-inline-size: 0; gap: var(--pdx-space-sm); }
+  h2, p { margin: 0; }
+</style>

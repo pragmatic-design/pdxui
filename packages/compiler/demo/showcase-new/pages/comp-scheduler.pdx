@@ -28,7 +28,10 @@
     <app-demo-comp-scheduler-export class="demo-section"></app-demo-comp-scheduler-export>
 
     <!-- ═══ Timeline ═══ -->
+    <app-demo-comp-scheduler-planning class="demo-section"></app-demo-comp-scheduler-planning>
     <app-demo-comp-scheduler-timeline class="demo-section"></app-demo-comp-scheduler-timeline>
+
+    <app-demo-comp-scheduler-gantt class="demo-section"></app-demo-comp-scheduler-gantt>
 
     <!-- ═══ What an event draws ═══ -->
     <app-demo-comp-scheduler-event class="demo-section"></app-demo-comp-scheduler-event>

@@ -1,15 +1,38 @@
 <template>
   <section>
-    <h2 class="pdx-txt-heading">With Action</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Toast with an action button (e.g., Undo).</p>
-    <pdx-button variant="outline" size="sm" @click="showWithAction">Delete Item (with Undo)</pdx-button>
+    <h2 class="pdx-txt-heading">Undo a deletion</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Delete a report, then use Undo on the notification to put it back. You can also restore it after the notification disappears.</p>
+    <div class="demo-row">
+      @if (deleted) {
+        <span>Report removed</span>
+        <pdx-button variant="outline" size="sm" @click="restore">Restore report</pdx-button>
+      } @else {
+        <span>Quarterly report</span>
+        <pdx-button variant="outline" size="sm" @click="remove">Delete report</pdx-button>
+      }
+    </div>
   </section>
 </template>
 
 <script>
+import { onDestroy } from '@pdxui/core';
 import { toast } from '@pdxui/ui/toast';
 
-function showWithAction() {
-  toast.info('Item deleted.', { action: { label: 'Undo', onClick: () => toast.success('Item restored!') } });
+let deleted = $signal(false);
+let notice = '';
+
+function remove() {
+  deleted = true;
+  notice = toast.info('Report deleted.', {
+    duration: 8000,
+    action: { label: 'Undo', onClick: () => { deleted = false; } },
+  });
 }
+
+function restore() {
+  toast.dismiss(notice);
+  deleted = false;
+}
+
+onDestroy(() => { if (notice) toast.dismiss(notice); });
 </script>

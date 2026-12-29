@@ -69,8 +69,8 @@ defineComponent('app-counter', {
     const __frag=__blk0();
     const [__t1,__t2,__t3]=__walk0(__frag);
     const __g=[];                                              // the block's bindings, run by one effect
-    bindText(__t1,()=>ctx.label(),__g);                        // {{ label }} → a text node that follows it;
-    bindText(__t2,()=>ctx.count(),__g);                        //   a string prop and a number signal are text
+    bindText(__t1,ctx.label,__g);                              // {{ label }} → a text node that follows it;
+    bindText(__t2,ctx.count,__g);                              //   a string prop and a number signal are text
     bindInterpolation(__t3,()=>ctx.doubled());                 // a $derived may be nodes: its own effect
     bindGroup(__g);
     return __frag;
@@ -160,7 +160,8 @@ That markup comes from `@pdxui/core/server`, kept out of the barrel so a client 
 of it. In Node, `installServerDom()` from `@pdxui/core/server-dom` goes first, before anything of
 core or of the app is imported: a component's class extends the `HTMLElement` it finds when its
 module is evaluated, so the server DOM has to be there by then. Then `renderToString(fn)` renders what `fn` returns, and `renderToStringWithReport(fn)` also lists the
-components that could only be written as empty hosts, with the reason. A custom element that is not
+components that could only be written as empty hosts, with the reason. Its `tags` array lists each
+component tag encountered during this render once. A custom element that is not
 a component writes itself through `registerServerElement(tag, render)`, building what it holds with
 `serverElement(tag, attributes, props, inner)`. The router's outlet is one: import
 `@pdxui/router/server`, call `serverRoute(path)` with the URL being generated, and the outlet writes
@@ -260,8 +261,9 @@ uses the current URL, so opening a ticket directly skips the dashboard's downloa
 blocks that script, navigation still works and starts loading the page after the entry runs.
 Generated pages keep their own per-page links.
 
-For a list of paths, only the named routes' chunks and their static imports are announced. Preloading every route would
-make the first screen pay for the whole application, which is what the code splitting was for.
+For a list of paths, PDX follows each named route's static imports, including the styles of
+indirect dependencies. This works even when Rollup's `hoistTransitiveImports` is disabled.
+Dynamic imports such as an optional editor stay out of the route's preload list.
 
 A visitor who lands anywhere else — a link someone sent, a bookmark, a reload on `/tickets` — gets
 the same `index.html`. So the build also writes a small inline script before the entry: it matches
@@ -269,7 +271,13 @@ the same `index.html`. So the build also writes a small inline script before the
 inside included, so they download beside the entry instead of once it has run. On the showcase a
 cold `/tickets` asked for its JavaScript in two round trips without it and in one with it. The
 landing routes' own links stay as they are. A page built with `pdx build --ssg` names its route's
-files itself and gets no script.
+files itself and skips that preload script.
+
+When a route loader chooses a view for a particular URL, the generated page includes the CSS of
+the components the server rendered and their static imports. For example, two paths matching
+`/gallery/:name` can start with different styles. A relative `import('./chart.pdx')` in the loader
+resolves from the route file. Keep unrelated views in separate chunks to avoid sharing their CSS.
+The inline CSS adds bytes to the HTML so the browser can lay out the view before hydration.
 
 A Content Security Policy that forbids inline scripts blocks it, and the app loads as it did before.
 To allow it, add the hash the build prints to `script-src`:

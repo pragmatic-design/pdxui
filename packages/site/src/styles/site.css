@@ -81,7 +81,10 @@
 :root[pdx-scheme="light"] .glow-fix, :root[pdx-scheme="light"] .demo-card,
 :root[pdx-scheme="light"] .cta-card, :root[pdx-scheme="light"] .feature-card:hover { box-shadow: 0 6px 20px rgba(120,90,20,0.10); }
 
-html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+html { -webkit-font-smoothing: antialiased; }
+@media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+}
 * { box-sizing: border-box; }
 
 /* Prevent the browser's back/forward gesture on horizontal overscroll: selecting
@@ -199,8 +202,13 @@ a:not([class*="pdx-"]):not(.pdx-breadcrumb > a, .pdx-link > a) { color: var(--go
   border-radius: 16px;
   padding: 1.9rem 2.1rem;
 }
+.service-examples { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-block-end: 1.5rem; }
+.service-examples a { padding-block: .25rem; color: var(--pdx-color-text); font-size: .9rem; text-decoration: underline; text-underline-offset: .25em; }
 .cmp-gallery .page > h1 { display: none; } /* the site page header already shows the name */
 .cmp-gallery .intro { margin: 0 0 1.6rem; max-width: 70ch; }
+.cmp-gallery .page > [data-service-problem] { margin-bottom: var(--pdx-space-sm); }
+.cmp-gallery [data-service-choice] { max-inline-size: 70ch; overflow-wrap: anywhere; }
+.cmp-gallery .page > [data-service-choice] { margin-bottom: var(--pdx-space-xl); }
 .cmp-gallery section { margin-bottom: 2.75rem; scroll-margin-top: 80px; }
 /* A section composed as a component is the only child of its `.demo-section` element, so
    it is always its :last-child: the last one is the section whose element is the last. */

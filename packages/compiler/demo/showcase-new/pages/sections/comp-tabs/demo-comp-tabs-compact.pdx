@@ -1,0 +1,18 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Square tabs, content width</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Omit <code>full</code> and <code>stretch</code> to keep the group as wide as its labels. Set <code>--pdx-tab-radius</code> to zero for square corners.</p>
+    <div style="--pdx-tab-radius:0">
+      <pdx-tabs value="list" variant="segmented" label="Compact view">
+        <div class="pdx-tabs" role="tablist">
+          <button class="pdx-tab" data-tab="list">List</button>
+          <button class="pdx-tab" data-tab="board">Board</button>
+          <button class="pdx-tab" data-tab="calendar">Calendar</button>
+        </div>
+        <div data-tab-panel="list"><p class="pdx-txt-small pdx-ink-muted">Tasks sorted by due date.</p></div>
+        <div data-tab-panel="board"><p class="pdx-txt-small pdx-ink-muted">Tasks grouped by status.</p></div>
+        <div data-tab-panel="calendar"><p class="pdx-txt-small pdx-ink-muted">Tasks grouped by day.</p></div>
+      </pdx-tabs>
+    </div>
+  </section>
+</template>

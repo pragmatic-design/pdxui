@@ -1,7 +1,7 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading">Vertical</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Use <code>orientation="vertical"</code>. Arrow Up/Down for keyboard nav. Indicator slides vertically.</p>
+    <p class="pdx-txt-small pdx-ink-muted">Use <code>orientation="vertical"</code> for a settings sidebar. Move with Up, Down, Home and End. Long labels wrap inside the rail.</p>
 
     <pdx-tabs value="general" orientation="vertical" label="Settings">
       <div class="pdx-tabs" role="tablist">
@@ -28,8 +28,8 @@
       </div>
     </pdx-tabs>
 
-    <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-xl)">Vertical + Bordered</h3>
-    <pdx-tabs value="account" orientation="vertical" bordered label="Workspace">
+    <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-xl)">Workspace sidebar with square corners</h3>
+    <pdx-tabs value="account" orientation="vertical" bordered label="Workspace" style="--pdx-tab-radius:0px">
       <div class="pdx-tabs" role="tablist">
         <button class="pdx-tab" data-tab="account">
           <pdx-icon name="user" size="sm"></pdx-icon> Account
@@ -57,5 +57,28 @@
       </div>
     </pdx-tabs>
 
+    <h3 class="pdx-txt-subheading">Inspector at the inline end</h3>
+    <p class="pdx-txt-small pdx-ink-muted">Rotate only short labels. The panel and the keyboard order stay the same.</p>
+    <pdx-tabs orientation="vertical" bordered value="layers" label="Inspector">
+      <div class="pdx-tabs tool-strip" role="tablist">
+        <button class="pdx-tab tool-tab" data-tab="layers"><span>Layers</span></button>
+        <button class="pdx-tab tool-tab" data-tab="history"><span>History</span></button>
+      </div>
+      <div data-tab-panel="layers">
+        <h4 class="pdx-txt-subheading">Visible layers</h4>
+        <pdx-checkbox checked label="Annotations"></pdx-checkbox>
+        <pdx-checkbox label="Grid lines"></pdx-checkbox>
+      </div>
+      <div data-tab-panel="history">
+        <h4 class="pdx-txt-subheading">Recent changes</h4>
+        <ol><li>Added annotation</li><li>Aligned title</li></ol>
+      </div>
+    </pdx-tabs>
   </section>
 </template>
+
+<style scoped>
+  .tool-strip { order: 1; min-inline-size: 0; inline-size: fit-content; border: 0; border-inline-start: 1px solid var(--pdx-color-border); }
+  .tool-tab { justify-content: center; }
+  .tool-tab span { writing-mode: vertical-rl; }
+</style>

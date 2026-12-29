@@ -7,7 +7,7 @@ parent: api
 
 # Data and HTTP API
 
-The HTTP client and its middleware, uploads, data sources and transports, the data grid model, CSV and XLSX export, and the auth store. 58 exports, from `@pdxui/core`.
+The HTTP client and its middleware, uploads, data sources and transports, the data grid model, CSV and XLSX export, and the auth store. 77 exports, from `@pdxui/core`.
 
 Part of the [API reference](/docs/api), generated from the source by `packages/site/scripts/gen-api.mjs`.
 
@@ -53,7 +53,7 @@ normalizing the `'avg'` ↔ `'average'` alias (AggregateType uses `avg`, Aggrega
 ```ts
 import { arrayTransport } from '@pdxui/core';
 
-function arrayTransport(options: ArrayTransportOptions<T>): IDataTransport<T> & { replaceData(data: T[]): void }
+function arrayTransport<T extends Record<string, unknown>>(options: ArrayTransportOptions<T>): IDataTransport<T> & { replaceData(data: T[]): void; snapshot(): T[] }
 ```
 
 A {@link createDataSource} backend over an in-memory array: sorting, filtering, paging, grouping
@@ -114,7 +114,7 @@ The labels are not decoration: an icon alone tells a screen reader nothing, so `
 ```ts
 import { clientGroup } from '@pdxui/core';
 
-function clientGroup(items: T[], groups: GroupDescriptor[]): GroupResult<T>[]
+function clientGroup<T extends Record<string, unknown>>(items: T[], groups: GroupDescriptor[]): GroupResult<T>[]
 ```
 
 Group items by descriptors (recursive for multi-level).
@@ -124,7 +124,7 @@ Group items by descriptors (recursive for multi-level).
 ```ts
 import { clientSort } from '@pdxui/core';
 
-function clientSort(items: T[], sort: SortDescriptor[]): T[]
+function clientSort<T extends Record<string, unknown>>(items: T[], sort: SortDescriptor[]): T[]
 ```
 
 Sort items by multiple fields (stable sort).
@@ -134,7 +134,7 @@ Sort items by multiple fields (stable sort).
 ```ts
 import { columnsToFormFields } from '@pdxui/core';
 
-function columnsToFormFields(columns: ResolvedColumn<T>[]): FormFieldSchema[]
+function columnsToFormFields<T>(columns: ResolvedColumn<T>[]): FormFieldSchema[]
 ```
 
 Convert editable columns to form field schemas.
@@ -149,12 +149,24 @@ function columnTypeToFormType(colType: ColumnType | undefined): FormFieldType
 
 Map column type to form field type.
 
+## `compareMetric`
+
+```ts
+import { compareMetric } from '@pdxui/core';
+
+function compareMetric(input: MetricInput): MetricComparison
+```
+
+Compare a KPI with its previous reading and an independent goal. Returns a
+fractional change for Intl percent formatting. Keeps direction separate from
+whether a change is desirable. A missing reading never becomes zero.
+
 ## `computeDiff`
 
 ```ts
 import { computeDiff } from '@pdxui/core';
 
-function computeDiff(original: T, updated: T): Partial<T> | null
+function computeDiff<T extends Record<string, unknown>>(original: T, updated: T): Partial<T> | null
 ```
 
 Compute the diff between original and updated. Returns null if identical.
@@ -174,7 +186,7 @@ Configure and set the default HTTP client from config.
 ```ts
 import { createAuthStore } from '@pdxui/core';
 
-function createAuthStore(options?: AuthStoreOptions<TUser>): AuthStore<TUser>
+function createAuthStore<TUser = Record<string, unknown>>(options?: AuthStoreOptions<TUser>): AuthStore<TUser>
 ```
 
 Session state: the access and refresh tokens, the decoded user, and reactive `isAuthenticated`.
@@ -188,12 +200,25 @@ redirect away from doing that.
 for not asking the user to log in on every refresh; omit it to keep the session in memory only.
 `decodeUser` turns claims into your own user type.
 
+## `createChunkTransfer`
+
+```ts
+import { createChunkTransfer } from '@pdxui/core';
+
+function createChunkTransfer(total: number, options: { offset?: number; chunkSize?: number } = {}): ChunkTransfer
+```
+
+Transfer one version of a file in order. Only restore an offset confirmed by
+the destination. A failed or interrupted chunk may be repeated, so writes
+must be idempotent by file version and offset. The caller owns cancellation.
+
 ## `createDataSource`
 
 ```ts
 import { createDataSource } from '@pdxui/core';
 
-function createDataSource(arg: T[] | DataSourceOptions<T>): DataSource<T>
+function createDataSource<T extends Record<string, unknown>>(data: T[]): DataSource<T>
+function createDataSource<T extends Record<string, unknown>>(options: DataSourceOptions<T>): DataSource<T>
 ```
 
 The reactive state behind a list: paging, sorting, filtering and grouping, over any transport.
@@ -210,7 +235,7 @@ sort change without being told to.
 ```ts
 import { createEditForm } from '@pdxui/core';
 
-function createEditForm(columns: ResolvedColumn<T>[], row: Record<string, unknown>): Form<Record<string, unknown>>
+function createEditForm<T>(columns: ResolvedColumn<T>[], row: Record<string, unknown>): Form<Record<string, unknown>>
 ```
 
 Create a Form instance from grid columns + row data for editing.
@@ -240,6 +265,18 @@ function createGridFromConfig(config: DataGridConfig): GridFromConfig
 ```
 
 Create a DataSource + ColumnDef[] + component props from a JSON config.
+
+## `createHierarchy`
+
+```ts
+import { createHierarchy } from '@pdxui/core';
+
+function createHierarchy<T>(rows: Iterable<T>, options: HierarchyOptions<T>): Hierarchy<T>
+```
+
+Index a complete set of reporting relationships for navigation and search.
+Parents may follow children in the input. Reject missing parents, duplicate
+IDs and cycles instead of silently hiding a disconnected part of the tree.
 
 ## `createHistory`
 
@@ -273,6 +310,19 @@ instead of three times.
 
 For one client shared across an app, see {@link configureClient} / {@link getDefaultClient}.
 
+## `createLookupSource`
+
+```ts
+import { createLookupSource } from '@pdxui/core';
+
+function createLookupSource<T extends object, K extends string | number>(provider: LookupProvider<T, K>): LookupSource<T, K>
+```
+
+Create a remote lookup for a select or a custom picker. No request until
+search or resolve. The latest request of each kind wins. A new selection
+invalidates the old record immediately, including while its read is pending.
+Disposed automatically with the owning reactive scope.
+
 ## `createOptionsSource`
 
 ```ts
@@ -289,6 +339,69 @@ answers — concurrent calls share the in-flight promise rather than racing.
 
 `reload()` forces a refetch, `peek()` reads the cache without triggering one, and `cache: false`
 turns the whole thing into a plain loader for options that change per open.
+
+## `createOutbox`
+
+```ts
+import { createOutbox } from '@pdxui/core';
+
+function createOutbox(options: OutboxOptions = {}): Outbox
+```
+
+Send edits now or keep them for reconnect. Call sync() to load a persisted
+queue on startup. Give each account its own dbName. Inside a component
+disposal is automatic. Outside a scope the caller owns dispose().
+
+## `createPivotUpdater`
+
+```ts
+import { createPivotUpdater } from '@pdxui/core';
+
+function createPivotUpdater<T>(): typeof pivotMatrix<T>
+```
+
+Make a live aggregator for one report over immutable records. Replacing a
+single record in its group preserves both axes and every unrelated cell.
+A new layout, changed keys, group filters or structural edits rebuild the
+index. Do not retain previous results as snapshots. Use pivotMatrix for that.
+
+## `createQueryReport`
+
+```ts
+import { createQueryReport } from '@pdxui/core';
+
+function createQueryReport<T>(source: DataSource<T>, measure: keyof T & string): QueryReport<T>
+```
+
+Project one measure and row counts across all matching records in a DataSource.
+Bind the filter builder and grid to the original source. Grouping and drilling
+each issue a single read. The caller retains ownership of the source.
+
+## `createRevisionFeed`
+
+```ts
+import { createRevisionFeed } from '@pdxui/core';
+
+function createRevisionFeed<T>(revision: number, value: T): RevisionFeed<T>
+```
+
+Keep the newest snapshot for one record or ordered topic. Use a separate feed for
+each independent sequence. The transport owns retries and parsing. Return its
+cleanup from connect and dispose the feed when its owner leaves.
+
+## `createTaskPlan`
+
+```ts
+import { createTaskPlan } from '@pdxui/core';
+
+function createTaskPlan<T extends ScheduleTask>(options: TaskPlanOptions<T>): TaskPlan<T>
+```
+
+Edit a project shared between a task list and a timeline. Each edit is validated
+against the complete dependency graph before writing the changed task. Successors
+derive their dates from that task, so a cascade requires only one write.
+A remote source must return the prerequisites of the loaded tasks. Call its
+sync() to save and inspect its error() before leaving the editor.
 
 ## `csrfMiddleware`
 
@@ -364,7 +477,7 @@ the other builders keep their obvious names.
 ```ts
 import { delayTransport } from '@pdxui/core';
 
-function delayTransport(options: DelayTransportOptions<T>): IDataTransport<T>
+function delayTransport<T extends Record<string, unknown>>(options: DelayTransportOptions<T>): IDataTransport<T>
 ```
 
 Wrap any transport with artificial delay for loading state demos/testing.
@@ -379,7 +492,7 @@ function downloadFile(url: string, options?: DownloadOptions): DownloadHandle
 
 Download a file with reactive progress tracking.
 Uses fetch + ReadableStream for download progress.
-Requires server to send Content-Length header for percentage.
+Percentage needs the decoded length. With content encoding, only loaded bytes are known.
 
 Usage:
   const handle = downloadFile('/api/export/report.pdf');
@@ -391,7 +504,7 @@ Usage:
 ```ts
 import { fakeTransport } from '@pdxui/core';
 
-function fakeTransport(options: FakeTransportOptions<T>): IDataTransport<T> & { /** Access the internal data for assertions. */ getData(): Promise<T[]> }
+function fakeTransport<T extends Record<string, unknown>>(options: FakeTransportOptions<T>): IDataTransport<T> & { /** Access the internal data for assertions. */ getData(): Promise<T[]> }
 ```
 
 {@link arrayTransport} with a simulated network in front: latency, jitter and a configurable error
@@ -408,7 +521,7 @@ call in ten, which is how you find out whether the error path was ever written.
 ```ts
 import { flattenTree } from '@pdxui/core';
 
-function flattenTree(rows: T[], view: TreeView<T>): TreeRow<T>[]
+function flattenTree<T>(rows: T[], view: TreeView<T>): TreeRow<T>[]
 ```
 
 The rows on screen, in order. `expanded` decides which children show; an active filter opens the
@@ -433,6 +546,20 @@ function getFieldValue(row: unknown, field: string): unknown
 ```
 
 Get a nested property value via dotted path.
+
+## `histogram`
+
+```ts
+import { histogram } from '@pdxui/core';
+
+function histogram(values: Iterable<number | null | undefined>, boundaries: readonly number[]): HistogramBin[]
+function histogram<T>(values: Iterable<T>, boundaries: readonly number[], measure: (row: T) => number | null | undefined): HistogramBin[]
+```
+
+Count finite observations in ascending intervals without sorting or copying the input.
+A value on a boundary goes to the interval on its right. Keep empty intervals
+so several distributions with the same boundaries align on one axis.
+Pass a third argument to read a number from each record without first mapping the collection.
 
 ## `HttpError`
 
@@ -479,7 +606,7 @@ Humanize a field name: 'firstName' → 'First Name', 'address.city' → 'City'.
 ```ts
 import { isDataSource } from '@pdxui/core';
 
-function isDataSource(value: unknown): value is DataSource<T & Record<string, unknown>>
+function isDataSource<T = unknown>(value: unknown): value is DataSource<T & Record<string, unknown>>
 ```
 
 Type guard: check if a value is a DataSource instance.
@@ -519,7 +646,7 @@ Add it deliberately: it is not in the default chain, and a production build shou
 ```ts
 import { mapOptions } from '@pdxui/core';
 
-function mapOptions(records: T[], labelField = 'label', valueField = 'value'): SelectOption[]
+function mapOptions<T extends Record<string, unknown>>(records: T[], labelField = 'label', valueField = 'value'): SelectOption[]
 ```
 
 Map raw records to {label, value} options via field names (keeps the source row under `_raw`).
@@ -529,10 +656,20 @@ Map raw records to {label, value} options via field names (keeps the source row 
 ```ts
 import { matchesFilters } from '@pdxui/core';
 
-function matchesFilters(item: T, filters: (FilterDescriptor | CompositeFilter)[]): boolean
+function matchesFilters<T extends Record<string, unknown>>(item: T, filters: (FilterDescriptor | CompositeFilter)[]): boolean
 ```
 
 Match an array of filters (all must pass = implicit AND).
+
+## `nextSort`
+
+```ts
+import { nextSort } from '@pdxui/core';
+
+function nextSort(current: readonly SortDescriptor[], field: string, dir?: SortDescriptor['dir'], append = false): SortDescriptor[]
+```
+
+Data Grid's sort cycle. Append keeps the other criteria in priority order.
 
 ## `OfflineError`
 
@@ -549,7 +686,7 @@ Error thrown when the device is offline and the request cannot be queued.
 ```ts
 import { offlineMiddleware } from '@pdxui/core';
 
-function offlineMiddleware(options: OfflineMiddlewareOptions = {}): HttpMiddleware
+function offlineMiddleware(options: OfflineMiddlewareOptions = {}): OfflineMiddleware
 ```
 
 Queues mutations made while offline and replays them, in order, on reconnect.
@@ -562,7 +699,8 @@ one.
 The queue is capped (50 by default) and drops the OLDEST when full — bounded memory beats a
 complete history, and a request from an hour ago is the one most likely to conflict. Requests are
 deep-cloned on the way in, so a caller mutating its own object afterwards cannot change what gets
-replayed. `persist: true` survives a reload via IndexedDB.
+replayed. Use structured-cloneable bodies. Unsupported bodies reject at enqueue time,
+before the request can appear in pending(). `persist: true` survives a reload via IndexedDB.
 
 Replayed requests carry their ORIGINAL headers, including a bearer token that may have expired by
 the time they are sent. `onReplay` is where you find out.
@@ -584,12 +722,63 @@ than text matching — an enum is chosen from a list, not typed.
 
 An unknown type falls back to the text set, which is the widest and least wrong.
 
+## `pareto`
+
+```ts
+import { pareto } from '@pdxui/core';
+
+function pareto<T, K extends string | number>(rows: Iterable<T>, category: (row: T) => K, weight?: (row: T) => number): ParetoRow<K>[]
+```
+
+Rank categories by total weight, breaking ties in first-seen order.
+Omit weight to count records. Plot value as bars and cumulative as a
+line on a second axis. Negative or nonfinite weights have no defined share.
+
+## `pivotMatrix`
+
+```ts
+import { pivotMatrix } from '@pdxui/core';
+
+function pivotMatrix<T>(input: readonly T[] | DataSource<T>, layout: PivotLayout<T>, having: (FilterDescriptor | CompositeFilter)[] = []): PivotMatrix<T>
+```
+
+Summarize the current DataSource view or a local array, without issuing a read.
+Use in a derived expression to follow edits, filters and page changes. Only
+occupied intersections and their margins are stored. Averages are weighted
+by observations at every level. The source remains owned by the caller.
+Optional having conditions use the measure column's sortKey as field.
+They select leaf row groups and recalculate all their ancestors and margins.
+
+## `pivotTable`
+
+```ts
+import { pivotTable } from '@pdxui/core';
+
+function pivotTable<T, R extends Key, C extends Key>(input: Iterable<T>, options: PivotOptions<T, R, C>): PivotResult<T, R, C>
+```
+
+Group a complete local dataset by two dimensions for a grid or CSV.
+Count records by default, or sum a measure. Margins use the original
+observations so averages are weighted correctly. Missing cells stay absent.
+
+## `pivotView`
+
+```ts
+import { pivotView } from '@pdxui/core';
+
+function pivotView<T>(matrix: PivotMatrix<T>, options: PivotViewOptions = {}): PivotView
+```
+
+Project a pivot onto Data Grid, CSV or a paged endpoint. Keep this view
+across scrolls and call slice for each viewport. Collapsing either axis
+reuses the same matrix. Keys for drill-down survive slicing and JSON.
+
 ## `readAllPages`
 
 ```ts
 import { readAllPages } from '@pdxui/core';
 
-function readAllPages(readPage: (request: DataRequest) => Promise<DataResponse<T>>, request: DataRequest, pageSize: number = ALL_PAGE_SIZE): Promise<DataResponse<T>>
+function readAllPages<T>(readPage: (request: DataRequest) => Promise<DataResponse<T>>, request: DataRequest, pageSize: number = ALL_PAGE_SIZE): Promise<DataResponse<T>>
 ```
 
 Every row `request` selects, read from `readPage` one page at a time: the way a transport answers
@@ -603,6 +792,30 @@ at a page shorter than the size. The request `readPage` gets carries no `all`.
 ```ts
 read: (request) => request.all ? readAllPages(readOnePage, request) : readOnePage(request)
 ```
+
+## `readByteRange`
+
+```ts
+import { readByteRange } from '@pdxui/core';
+
+function readByteRange(url: string, range: TransferRange, etag: string): Promise<Blob>
+```
+
+Read one HTTP range of a known file. The endpoint must expose a strong
+ETag, Content-Range and identity bytes. Restart with fresh metadata on
+version change. Never append a full 200 response to a partial file.
+
+## `refreshAuthSession`
+
+```ts
+import { refreshAuthSession } from '@pdxui/core';
+
+function refreshAuthSession(store: AuthStore<unknown>, exchange: (refresh: string) => Promise<AuthTokens | null>): Promise<boolean>
+```
+
+Share one token exchange per store across concurrent requests. Return null from
+exchange for a definitive refusal, or throw for a transient failure. An omitted
+refresh token is retained. A replaced or cleared session ignores a late reply.
 
 ## `RELATIVE_DATE_OPS`
 
@@ -619,7 +832,7 @@ Relative date presets — a range relative to "now", carrying no value of its ow
 ```ts
 import { restTransport } from '@pdxui/core';
 
-function restTransport(options: RestTransportOptions<T>): IDataTransport<T>
+function restTransport<T extends Record<string, unknown>>(options: RestTransportOptions<T>): IDataTransport<T>
 ```
 
 A {@link createDataSource} backend that talks to a REST API: paging, sorting, filtering and CRUD
@@ -695,6 +908,19 @@ gets forgotten, and forgetting it holds the blob for the life of the document.
 Usage:
   const handle = downloadFile('/api/export/7');
   saveBlob(await handle.result, handle.filename() ?? 'export.csv');
+
+## `scheduleTasks`
+
+```ts
+import { scheduleTasks } from '@pdxui/core';
+
+function scheduleTasks<T extends ScheduleTask>(tasks: readonly T[], workdays: readonly string[]): ScheduledTask<T>[]
+```
+
+Schedule whole workdays in dependency order, returning rows in input order.
+Supply a strictly increasing calendar of available ISO dates, omitting holidays.
+The entire edit fails on an invalid graph or if any task exceeds the calendar.
+The input is left untouched, so the caller can keep the previous valid plan.
 
 ## `setDefaultClient`
 
@@ -821,7 +1047,7 @@ Usage:
 ```ts
 import { useDataGrid } from '@pdxui/core';
 
-function useDataGrid(options: DataGridOptions<T>): DataGrid<T>
+function useDataGrid<T extends Record<string, unknown>>(options: DataGridOptions<T>): DataGrid<T>
 ```
 
 Everything a data grid needs that is not markup: column state (width, order, visibility), sorting,
@@ -833,3 +1059,13 @@ table.
 
 Column GROUPS render as a multi-row header, but sorting, widths and order operate on the flat leaf
 list; the grid flattens them for you and keeps the parent on each leaf. Two levels, no more.
+
+## `withSearchFilter`
+
+```ts
+import { withSearchFilter } from '@pdxui/core';
+
+function withSearchFilter(filters: (FilterDescriptor | CompositeFilter)[], term: string, fields: readonly string[]): (FilterDescriptor | CompositeFilter)[]
+```
+
+Add the same quick search as DataSource.setSearch, leaving the user's filters intact.

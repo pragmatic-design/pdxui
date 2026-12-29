@@ -14,6 +14,15 @@ export function routeHints(html: string, pathname: string): { href: string; rel:
     return hints;
 }
 
+/** Walk the emitted graph independently of the compiler's preload hints. */
+export function staticRouteFiles(manifest: Record<string, { file: string; imports?: string[]; css?: string[] }>, key: string): string[] {
+    const graph = new Set([key]);
+    for (const id of graph) {
+        for (const dep of manifest[id].imports ?? []) graph.add(dep);
+    }
+    return [...graph].flatMap(id => [manifest[id].file, ...manifest[id].css ?? []]);
+}
+
 export function initialFiles(html: string, pathname: string): string[] {
     const files = [...html.matchAll(/(?:src|href)="\/assets\/([^"]+)"/g)].map(m => m[1]);
     return files.concat(routeHints(html, pathname).map(l => l.href.replace(/^\/assets\//, '')));

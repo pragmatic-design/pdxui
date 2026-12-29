@@ -1,0 +1,47 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Explore an event venue</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Open the floor plan and pick a room to find the next session. This adapter draws the layout on your device. It uses room IDs for placement and never contacts a tile server.</p>
+    <pdx-map label="Ground floor" :adapter="plan" :items="rooms" :height="260" selected="hall"></pdx-map>
+  </section>
+</template>
+
+<script>
+const rooms = [
+  { id: 'hall', label: 'Main hall', description: '09:00 · Opening keynote', lat: 45.4642, lng: 9.1914 },
+  { id: 'studio', label: 'Studio', description: '10:00 · Print workshop', lat: 45.4643, lng: 9.1916 },
+  { id: 'lounge', label: 'Lounge', description: '11:30 · Meet the artists', lat: 45.4641, lng: 9.1916 },
+];
+const plan = {
+  name: 'Ground floor',
+  attribution: 'Festival guide · Illustrative floor plan',
+  connect(host: HTMLElement, context: { select(id: string): void }) {
+    const floor = document.createElement('div');
+    floor.style.cssText = 'block-size:100%;display:grid;grid-template-columns:4fr 3fr;gap:0.6rem;padding:1rem;box-sizing:border-box;background:var(--pdx-color-surface)';
+    host.append(floor);
+    const buttons = rooms.map(room => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.room = room.id;
+      button.textContent = room.label;
+      button.style.cssText = 'min-inline-size:0;white-space:normal;overflow-wrap:anywhere;border:2px solid currentColor;border-radius:var(--pdx-radius-lg);font-weight:600;cursor:pointer';
+      if (room.id === 'hall') button.style.gridRow = 'span 2';
+      button.onclick = () => context.select(room.id);
+      floor.append(button);
+      return button;
+    });
+    return {
+      update(points: { id: string }[], selected: string) {
+        for (const button of buttons) {
+          button.hidden = !points.some(item => item.id === button.dataset.room);
+          const active = button.dataset.room === selected;
+          button.setAttribute('aria-pressed', String(active));
+          button.style.background = active ? 'var(--pdx-color-primary-soft)' : 'var(--pdx-color-surface)';
+          button.style.color = active ? 'var(--pdx-color-primary-ink)' : 'var(--pdx-color-text)';
+        }
+      },
+      dispose() { floor.remove(); },
+    };
+  },
+};
+</script>

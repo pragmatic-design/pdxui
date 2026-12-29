@@ -1,0 +1,18 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Square tabs, full strip</h2>
+    <p class="pdx-txt-small pdx-ink-muted"><code>stretch</code> fills the row while leaving each tab just wide enough for its label.</p>
+    <div class="demo-container" style="--pdx-tab-radius:0">
+      <pdx-tabs stretch value="list" label="Tasks">
+        <div class="pdx-tabs" role="tablist">
+          <button class="pdx-tab" data-tab="list">List</button>
+          <button class="pdx-tab" data-tab="board">Board</button>
+          <button class="pdx-tab" data-tab="calendar">Due</button>
+        </div>
+        <div data-tab-panel="list"><p class="pdx-txt-small pdx-ink-muted">Tasks sorted by due date.</p></div>
+        <div data-tab-panel="board"><p class="pdx-txt-small pdx-ink-muted">The board view.</p></div>
+        <div data-tab-panel="calendar"><p class="pdx-txt-small pdx-ink-muted">The calendar view.</p></div>
+      </pdx-tabs>
+    </div>
+  </section>
+</template>

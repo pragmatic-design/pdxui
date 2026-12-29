@@ -1,6 +1,6 @@
 # Component catalogue — index by area
 
-> 134 components across 8 areas. Each area is a **skill of its own**, `pdxui-<area>`
+> 158 components across 8 areas. Each area is a **skill of its own**, `pdxui-<area>`
 > (with its props/events catalogue). **Look here before building: the component almost always exists already.**
 
 ## Layout & shell — skill `pdxui-layout`
@@ -58,17 +58,24 @@ Grids, charts, lists and data sources.
 - `<pdx-bulk-actions>` — An action bar for the current selection.
 - `<pdx-calendar>` — A month calendar surface.
 - `<pdx-chart>` — Charts from your data.
+- `<pdx-chat>` — Send messages, follow a long conversation and review optional streaming replies before taking action.
 - `<pdx-data-grid>` — Sortable, filterable, virtual data table.
 - `<pdx-data-source>` — One reactive source of rows for grids, lists, selects, charts and forms.
 - `<pdx-description-list>` — Key/value pairs, neatly aligned.
+- `<pdx-diagram>` — Embed flowcharts and architecture diagrams or edit steps, connections and layout with undo and redo.
 - `<pdx-empty-state>` — A friendly “nothing here yet”.
 - `<pdx-entity-grid>` — A CRUD grid: create, edit, delete, bulk.
 - `<pdx-file-manager>` — A folder's files over a provider: browse, upload, rename, delete, or pick files.
 - `<pdx-filter-builder>` — Build complex filters visually.
+- `<pdx-gantt>` — Schedule work across a project, inspect dependencies and see how a change shifts delivery.
 - `<pdx-infinite-scroll>` — Load more as you scroll.
 - `<pdx-kanban>` — Columns of cards, moved by pointer, keyboard or menu.
+- `<pdx-knowledge-graph>` — Trace an answer to its sources and explore related notes, links and backlinks on a map or in a list.
+- `<pdx-knowledge-graph-3d>` — Explore connected memories in three dimensions and trace their sources across a shared map and list.
 - `<pdx-list>` — Data-driven list with custom rows.
+- `<pdx-org-chart>` — Explore how teams report to one another and move an entire branch to a new manager.
 - `<pdx-pdf-viewer>` — A PDF document's pages over an engine: zoom, rotate, go to a page, select its text.
+- `<pdx-pivot-grid>` — Compare measures across two hierarchies and inspect the underlying records.
 - `<pdx-relative-time>` — Auto-updating “3 days ago”.
 - `<pdx-scheduler>` — Events in time: day, week, month, year, agenda and timeline views, by resource.
 - `<pdx-sortable-list>` — A list the user can put in another order, by dragging a row's handle or from the keyboard alone.
@@ -76,15 +83,22 @@ Grids, charts, lists and data sources.
 It emits `pdx-reorder` with the indices and never writes to `items`: the application applies the
 move, so the array it owns stays the one source of truth.
 - `<pdx-sparkline>` — A tiny inline trend chart.
+- `<pdx-speech-button>` — Dictate into a selection, review a draft or add voice to a chat while keeping keyboard input available.
 - `<pdx-statistic>` — A big number with label and trend.
 - `<pdx-timeline>` — A vertical sequence of events.
 - `<pdx-tree>` — A hierarchy the user navigates.
+- `<pdx-video-editor>` — Trim an interval with two handles or exact times, undo changes and export through an application adapter.
+- `<pdx-video-player>` — Play local or remote video on request with captions, transcript navigation, speed controls and timed previews.
+- `<pdx-whiteboard>` — Gather notes, images and sketches on a local canvas and save the board for another session.
+- `<pdx-workflow>` — Follow a request through a diagram, inspect its decisions and replay failure and recovery from an array or DataSource.
+- `<pdx-workflow-editor>` — Build a process with decisions, correct ambiguous outcomes, try paths and publish a validated definition.
 
 ## Form building — skill `pdxui-forms`
 
 Form composition, sections, auto-form, wizard.
 
 - `<pdx-auto-form>` — A form generated from a schema.
+- `<pdx-captcha>` — Load an optional challenge or accessible alternative on request and submit a short-lived response for server verification.
 - `<pdx-field-group>` — Group related fields together.
 - `<pdx-field-list>` — Repeatable arrays of fields.
 - `<pdx-fieldset>` — A bordered, titled group of fields.
@@ -103,11 +117,15 @@ Form composition, sections, auto-form, wizard.
 Every input and selection control.
 
 - `<pdx-autocomplete>` — Suggestions as you type.
+- `<pdx-block-editor>` — Write articles with slash commands, reorder blocks by keyboard or drag, and save versioned documents.
 - `<pdx-cascader>` — Drill through nested options.
 - `<pdx-checkbox>` — On/off box with an indeterminate state.
 - `<pdx-checkbox-group>` — A managed set of checkboxes.
+- `<pdx-code-editor>` — Edit source files with a continuous viewport, find and replace, undo and optional diagnostics.
 - `<pdx-color-picker>` — Choose a color visually.
 - `<pdx-date-picker>` — Pick a date from a calendar.
+- `<pdx-diff-viewer>` — Review source changes side by side or inline, search both versions and open a discussion on any line.
+- `<pdx-file-preview>` — Review a local attachment or a stored document before opening or sharing it.
 - `<pdx-file-upload>` — Drag-and-drop or browse to upload; an image can be edited before it is added.
 - `<pdx-image-editor>` — Crop, straighten, turn, flip, resize, colour, annotate and redact an image, and export it; the edit is a model that reopens. A redaction is in the export only: the source is not changed, so keep only the export where what was hidden matters.
 - `<pdx-input>` — Text field with sizes, states and addons.
@@ -164,11 +182,14 @@ Visual primitives and simple containers.
 - `<pdx-avatar>` — User image or initials, any size.
 - `<pdx-avatar-group>` — Stacked avatars with an overflow count.
 - `<pdx-badge>` — A small count or status dot on anything.
+- `<pdx-barcode>` — Print Code 128, EAN and UPC labels with check digits and adjustable module width.
 - `<pdx-button>` — Clickable action — 9 variants, sizes, loading and icons.
 - `<pdx-button-group>` — Joined buttons that read as one control.
 - `<pdx-card>` — A surface for grouped content.
 - `<pdx-carousel>` — A swipeable slideshow.
 - `<pdx-chip>` — Compact, optionally removable tag.
+- `<pdx-code-scanner>` — Read barcodes and QR codes from a photo or camera, with one-shot and continuous capture.
+- `<pdx-color-gradient>` — Edit a linear gradient with draggable color stops, opacity and angle, then save its CSS value.
 - `<pdx-copy-button>` — Copy a value to the clipboard, with a copied state a screen reader hears.
 - `<pdx-divider>` — A plain or labeled separating line.
 - `<pdx-flag>` — A country's or region's flag, 4:3, drawn as an image from its own SVG: a page loads the flags it
@@ -180,8 +201,11 @@ for draws nothing. The drawings are flag-icons' (MIT), taken by `scripts/gen-fla
 - `<pdx-image>` — Lazy, responsive image with placeholder.
 - `<pdx-kbd>` — Render keyboard keys and shortcuts.
 - `<pdx-label>` — A form label tied to its control.
+- `<pdx-map>` — Choose places in a directory, load a map on request and synchronize pins with selection.
 - `<pdx-meter>` — A level within a known range, coloured by how it reads; parts of a whole with a legend.
 - `<pdx-progress>` — Linear progress, determinate or not.
+- `<pdx-qr-code>` — Create QR codes for links, tickets and text with adjustable error correction and SVG export.
+- `<pdx-share>` — Share a public link through a device, the clipboard, email or social networks.
 - `<pdx-spinner>` — A lightweight loading indicator.
 
 ## Infrastructure — skill `pdxui-infra`

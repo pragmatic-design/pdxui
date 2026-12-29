@@ -1,0 +1,74 @@
+<template>
+  <article class="services shell-wrap">
+    <a class="pdx-link" href="/components" @click="followLink">← Components</a>
+    <h1 class="metal-gradient">{{ selected?.title || 'Services and infrastructure' }}</h1>
+    @if (gallery) {
+      <nav aria-label="Services and infrastructure">
+        @for (topics as topic; track topic.slug) {
+          <a :href="'/infra/' + topic.slug" :aria-current="topic.slug === selected?.slug ? 'page' : null" @click="followLink">{{ topic.title }}</a>
+        }
+      </nav>
+      <div class="cmp-gallery" :ref="galleryRoot">
+        <component :is="gallery" />
+      </div>
+    } @else {
+      <p>Start with a component when you need a ready-made control. A service gives your own controls the same behavior and shared state. Try a short example first, then open Source to see how the interaction works.</p>
+      <nav class="problems" aria-label="Services and infrastructure">
+        @for (topics as item; track item.slug) {
+          <a :href="'/infra/' + item.slug" :aria-label="item.title" @click="followLink">
+            <strong>{{ item.title }}</strong>
+            <span>{{ item.problem }}</span>
+          </a>
+        }
+      </nav>
+    }
+  </article>
+</template>
+
+<script>
+@page '/infra', '/infra/:topic';
+@loader page: loadTopic;
+@title `${selected?.title || 'Services and infrastructure'} — PDX`;
+import { watchGallery } from '../../../compiler/demo/showcase-new/gallery-sections';
+import { onCleanup } from '@pdxui/core';
+import { currentParams } from '@pdxui/router';
+import { followLink } from '../lib/follow-link';
+import list from '../demos/infra-index.json';
+import { loadService } from '../lib/service-pages';
+
+async function loadTopic({ params }) {
+  return loadService(params.topic);
+}
+const topics = list;
+let galleryRoot = $signal(null);
+$effect(() => {
+  const root = galleryRoot;
+  if (!root || typeof window === 'undefined') return;
+  onCleanup(watchGallery(root));
+});
+// The loader imports the module. Its result is briefly absent while a new query loads.
+// The matched topic owns the demo so changing a filter preserves its local state.
+const selected = $derived(topics.find(item => item.slug === currentParams().topic));
+const gallery = $derived(selected ? 'app-infra-' + selected.slug : '');
+</script>
+
+<style scoped>
+.services { max-inline-size: 68rem; padding-block: 2rem; }
+.services h1 { font-family: var(--font-heading); font-size: clamp(1.7rem, 5vw, 2.5rem); margin-block: 1rem; }
+.services nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem 2rem; }
+.services nav a {
+  text-decoration: none; color: var(--ink-variant); padding: .6rem .8rem;
+  font-size: .9rem; border-radius: .65rem; border: 1px solid var(--outline);
+}
+.services nav a:hover, .services nav a[aria-current] { color: var(--gold); border-color: currentColor; }
+.services .problems { display: grid; gap: .875rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); margin-block: 1.5rem; }
+.services .problems a { display: grid; align-content: start; gap: .5rem; padding: 1.125rem; border: 1px solid var(--outline); border-radius: .75rem; color: inherit; text-decoration: none; }
+.problems span { color: var(--ink-variant); line-height: 1.55; }
+.problems a:is(:hover, :focus-visible) { border-color: var(--gold); }
+/* Let demos use the same phone gutters as the introduction. Nested panel
+   padding would otherwise leave only 220px for a diagram on a 320px phone. */
+@media (max-width: 40rem) {
+  .services { padding-inline: 1rem; }
+  .services .cmp-gallery { margin-inline: -1rem; padding-inline: 1rem; border-inline: 0; border-radius: 0; }
+}
+</style>

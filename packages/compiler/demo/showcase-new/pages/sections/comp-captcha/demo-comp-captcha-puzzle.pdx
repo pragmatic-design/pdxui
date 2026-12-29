@@ -1,0 +1,66 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Try a sequence puzzle</h2>
+    <p>Choose the next number. The challenge changes after a wrong answer. You can use the simulated email link instead.</p>
+    <pdx-captcha :provider="puzzle" :alternative="email" />
+    <p class="pdx-txt-small pdx-ink-muted">This puzzle runs locally to demonstrate the interaction. A script can read its answer. For real abuse protection, mount your provider and verify its single-use token on your server before accepting a request. Always offer an accessible alternative.</p>
+  </section>
+</template>
+
+<script>
+import '@pdxui/design/surfaces/buttons.css';
+import type { CaptchaProvider } from '@pdxui/core';
+function local(label: string, action: string, response: string): CaptchaProvider {
+  return {
+    label,
+    mount(container, context) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'pdx-outline';
+      button.textContent = action;
+      button.addEventListener('click', () => {
+        button.disabled = true;
+        context.complete(response, 60000);
+      }, { signal: context.signal });
+      container.append(button);
+    },
+  };
+}
+const email = local('Use email', 'Confirm demo link', 'local-email');
+const puzzle: CaptchaProvider = {
+  label: 'Solve a sequence',
+  mount(container, context) {
+    const prompt = document.createElement('p');
+    prompt.setAttribute('role', 'status');
+    const choices = document.createElement('div');
+    choices.style.cssText = 'display:flex;flex-wrap:wrap;gap:var(--pdx-space-xs)';
+    const answers = [0, 1, 2].map(() => document.createElement('button'));
+    let correct = 0;
+    function ask(retry: boolean) {
+      const first = 1 + Math.floor(Math.random() * 7);
+      const step = 2 + Math.floor(Math.random() * 4);
+      const series = [first, first + step, first + step * 2];
+      prompt.textContent = (retry ? 'Try another sequence. ' : '') + series.join(', ') + ', ?';
+      correct = Math.floor(Math.random() * 3);
+      answers.forEach((button, index) => {
+        button.textContent = String(first + step * 3 + index - correct);
+      });
+    }
+    answers.forEach((button, index) => {
+      button.type = 'button';
+      button.className = 'pdx-outline';
+      button.addEventListener('click', () => {
+        if (index !== correct) { ask(true); return; }
+        context.complete('local-sequence', 60000);
+      }, { signal: context.signal });
+      choices.append(button);
+    });
+    ask(false);
+    container.append(prompt, choices);
+  },
+};
+</script>
+
+<style scoped>
+  section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pdx-space-sm); }
+</style>

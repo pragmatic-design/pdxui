@@ -1,15 +1,20 @@
 <template>
   <section>
-    <h2 class="pdx-txt-heading section-heading">Basic</h2>
-    <div class="demo-stack">
-      <pdx-form-field label="Basic Search">
-        <pdx-search-input placeholder="Search users..."></pdx-search-input>
-      </pdx-form-field>
-
-      <pdx-form-field label="With Keyboard Shortcut">
-        <pdx-search-input placeholder="Search commands..." shortcut="Ctrl+K"></pdx-search-input>
-      </pdx-form-field>
-    </div>
-
+    <h2 class="pdx-txt-heading section-heading">Search a directory</h2>
+    <pdx-form-field label="Find a colleague">
+      <pdx-search-input ::value="query" placeholder="Search by name"></pdx-search-input>
+    </pdx-form-field>
+    <output>{{ matches.length ? matches.length + ' of ' + people.length : 'No matches' }}</output>
+    <ul>
+      @for (matches as person; track person) {
+        <li>{{ person }}</li>
+      }
+    </ul>
   </section>
 </template>
+
+<script>
+const people = ['Mira Lee', 'Daniel Rios', 'Avery Evans'];
+let query = $signal('');
+const matches = $derived(people.filter(name => name.toLowerCase().includes(query.trim().toLowerCase())));
+</script>

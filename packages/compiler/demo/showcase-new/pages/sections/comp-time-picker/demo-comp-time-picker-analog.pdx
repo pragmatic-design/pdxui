@@ -1,0 +1,26 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Analog time picker</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Open the clock, then tap or drag to an hour and a minute. Tap Back, press Backspace or choose a field above the dial to revise the time. Apply saves the appointment. Escape discards the draft.</p>
+    <div class="demo-grid">
+      <pdx-form-field label="24-hour clock" hint="Outer ring 1–12 · Inner ring 13–23 and midnight">
+        <pdx-time-picker ::value="time" format="24h" :dial="analogDial" :step="5" aria-label="Appointment"></pdx-time-picker>
+      </pdx-form-field>
+      <pdx-form-field label="12-hour clock" hint="The same appointment with AM and PM">
+        <pdx-time-picker ::value="time" format="12h" :dial="analogDial" :step="5" aria-label="Appointment with period"></pdx-time-picker>
+      </pdx-form-field>
+    </div>
+    <div class="demo-row">
+      <output>{{ time || 'No appointment' }}</output>
+      @if (time) {
+        <pdx-button variant="ghost" @click="time = ''">Clear appointment</pdx-button>
+      }
+    </div>
+  </section>
+</template>
+
+<script>
+import { analogDial } from '@pdxui/ui/time-picker/dial';
+
+let time = $signal('14:45');
+</script>

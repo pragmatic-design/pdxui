@@ -99,3 +99,11 @@ not be used in advertising or otherwise to promote the sale, use or other
 dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
 ```
+
+## Orbit demo media (original work)
+
+The showcase files `public/demo-images/orbit.webm` and `orbit.webp` are
+project-generated artwork covered by the repository licence. The scene was
+drawn procedurally on a 768 x 432 Canvas in Chromium. The silent video encodes
+288 frames at 24 fps with FFmpeg (VP9). The poster is a WebP export of the
+same drawing at time zero. No stock footage, audio or external artwork is used.

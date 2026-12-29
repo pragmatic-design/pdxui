@@ -19,16 +19,22 @@
     }
 
     <pdx-edit-drawer
+      :ref="drawer"
       :open="drawerOpen"
       :schema="schema"
       :value="editing"
       @pdx-save="onSave"
       @pdx-cancel="onCancel"></pdx-edit-drawer>
 
+    <pdx-overlay-outlet />
   </section>
 </template>
 
 <script>
+import { guardUnsavedWork } from '@pdxui/core';
+import { dialog } from '@pdxui/ui/dialog';
+
+let drawer = $signal(null);
 const schema = { fields: [
   { name: 'name', type: 'text', label: 'Name', validators: [{ type: 'required' }] },
   { name: 'role', type: 'text', label: 'Role' },
@@ -41,7 +47,19 @@ let lastSaved = $signal('');
 function openNew() { editing = null; drawerOpen = true; }
 function openEdit() { editing = { id: 1, name: 'Alice Johnson', role: 'Engineer' }; drawerOpen = true; }
 function onSave(e) { lastSaved = e.detail.mode + ': ' + JSON.stringify(e.detail.values); drawerOpen = false; }
-function onCancel() { drawerOpen = false; }
+function hasChanges() {
+  return drawerOpen && !!drawer?.isDirty();
+}
+guardUnsavedWork(hasChanges);
+async function onCancel() {
+  if (!hasChanges() || await dialog.confirm({
+    title: 'Discard changes?',
+    message: 'Your edits have not been saved.',
+    confirmLabel: 'Discard changes',
+    cancelLabel: 'Keep editing',
+    variant: 'danger',
+  })) drawerOpen = false;
+}
 </script>
 
 <style scoped>

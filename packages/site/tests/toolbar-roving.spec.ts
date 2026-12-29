@@ -9,7 +9,7 @@ import { test, expect } from './fixture';
 
 test('each demo toolbar is named, one tab stop, and every control has a name', async ({ page }) => {
     await page.goto('/components/pdx-toolbar', { waitUntil: 'networkidle' });
-    for (const name of ['Text formatting', 'File actions', 'Row actions']) {
+    for (const name of ['Text formatting', 'File actions', 'Reading size']) {
         const toolbar = page.getByRole('toolbar', { name });
         await expect(toolbar).toBeVisible();
         await expect(toolbar.locator('[tabindex="0"]')).toHaveCount(1);
@@ -23,16 +23,20 @@ test('each demo toolbar is named, one tab stop, and every control has a name', a
 
 test('the arrows move between the controls, and Tab leaves the toolbar', async ({ page }) => {
     await page.goto('/components/pdx-toolbar', { waitUntil: 'networkidle' });
-    const toolbar = page.getByRole('toolbar', { name: 'Row actions' });
-    await toolbar.getByRole('button', { name: 'Edit' }).focus();
+    const toolbar = page.getByRole('toolbar', { name: 'Reading size' });
+    await toolbar.getByRole('button', { name: 'Smaller' }).focus();
     await page.keyboard.press('ArrowRight');
-    await expect(toolbar.getByRole('button', { name: 'Copy' })).toBeFocused();
+    await expect(toolbar.getByRole('button', { name: 'Larger' })).toBeFocused();
+    // Changing the size enables the last button without inserting a second tab stop.
+    await page.keyboard.press('Enter');
+    await expect(toolbar.getByRole('button', { name: 'Reset size' })).toBeEnabled();
+    await expect(toolbar.locator('[tabindex="0"]')).toHaveCount(1);
     await page.keyboard.press('End');
-    await expect(toolbar.getByRole('button', { name: 'Upload' })).toBeFocused();
+    await expect(toolbar.getByRole('button', { name: 'Reset size' })).toBeFocused();
     await page.keyboard.press('Tab');
     expect(await toolbar.evaluate((t) => t.contains(document.activeElement))).toBe(false);
     await page.keyboard.press('Shift+Tab');
-    await expect(toolbar.getByRole('button', { name: 'Upload' }), 'Tab comes back to the last one used').toBeFocused();
+    await expect(toolbar.getByRole('button', { name: 'Reset size' }), 'Tab comes back to the last one used').toBeFocused();
 });
 
 test('the formatting toggles are named by what they do', async ({ page }) => {

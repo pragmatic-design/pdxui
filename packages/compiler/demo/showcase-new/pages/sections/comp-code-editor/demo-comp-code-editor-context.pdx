@@ -1,0 +1,36 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Complete a field at the caret</h2>
+    <p>Type <code>order.</code> or <code>customer.</code> below. Continue typing to narrow the fields, then press Enter or Tab. Each object has a different schema.</p>
+    <pdx-code-editor language="typescript" label="Order lookup" auto-suggest :complete="fields" :height="180" />
+    <h3 class="pdx-txt-heading">Syntax by language</h3>
+    <label>Language
+      <select class="pdx-input" ::value="choice">
+        @for (names as name; track name) { <option :value="name">{{ name }}</option> }
+      </select>
+    </label>
+    <pdx-code-editor :language="choice" label="Syntax sample" :value="samples[choice]" :height="168" />
+  </section>
+</template>
+
+<script>
+const samples: Record<string, string> = {
+  sql: "SELECT customer, SUM(total) AS amount\nFROM orders\nWHERE status = 'paid'\nGROUP BY customer",
+  python: 'def total(orders):\n    # Paid orders only\n    return sum(o.total for o in orders if o.paid)',
+  json: '{\n  "total": 42,\n  "paid": true\n}',
+  javascript: 'const total = orders.reduce((n, o) => n + o.total, 0);',
+  typescript: 'interface Order { total: number; paid: boolean }',
+};
+const names = Object.keys(samples);
+let choice = $signal('sql');
+function fields({ before, prefix }: { before: string; prefix: string }) {
+  const match = /\b(order|customer)\.\w*$/.exec(before);
+  if (!match) return [];
+  const labels = match[1] === 'order' ? ['total', 'status', 'customerId'] : ['name', 'address', 'email'];
+  return labels.filter(label => label.startsWith(prefix)).map(label => ({ label, detail: match[1] }));
+}
+</script>
+
+<style scoped>
+  section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pdx-space-sm); }
+</style>

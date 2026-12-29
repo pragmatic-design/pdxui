@@ -2,11 +2,13 @@
   <div class="page">
     <h1 class="pdx-txt-title">Skeleton</h1>
     <p class="pdx-txt-body pdx-ink-muted intro">
-      Placeholder loading skeletons. <strong>CSS only</strong> — apply <code>.pdx-skeleton</code> classes. Two animations: pulse (default) and wave.
+      Use <code>loading-mode="skeleton"</code> on data grids and forms, or compose your own shapes with <code>.pdx-skeleton</code>.
     </p>
 
     <!-- ═══ Shapes ═══ -->
     <app-demo-comp-skeleton-shapes class="demo-section"></app-demo-comp-skeleton-shapes>
+
+    <app-demo-comp-skeleton-source class="demo-section"></app-demo-comp-skeleton-source>
 
     <!-- ═══ Animation Types ═══ -->
     <app-demo-comp-skeleton-animation class="demo-section"></app-demo-comp-skeleton-animation>
@@ -16,6 +18,8 @@
 
     <!-- ═══ Composition ═══ -->
     <app-demo-comp-skeleton-composition class="demo-section"></app-demo-comp-skeleton-composition>
+
+    <app-demo-comp-skeleton-schema class="demo-section"></app-demo-comp-skeleton-schema>
 
     <!-- ═══ Loading Overlay ═══ -->
     <app-demo-comp-skeleton-overlay class="demo-section"></app-demo-comp-skeleton-overlay>

@@ -10,6 +10,68 @@ Numbers, amounts and dates are formatted with the platform's `Intl`, in the acti
 when the locale changes. An app writes the options of a format once and uses its name everywhere: in a
 template, on a number input, on a grid column, on a date picker.
 
+## Show another language inside the app
+
+An operator can review a customer’s invoice without changing the app language.
+[Try the invoice preview](/infra/presentation) and switch language with the settings
+panel open. The panel and grid read the same formatted values.
+
+```ts
+import { createFormatter, signal } from '@pdxui/core';
+
+const language = signal('it-IT');
+const invoice = createFormatter(language);
+const price = () => invoice.number(12500.5, { style: 'currency', currency: 'EUR' });
+const due = () => invoice.date('2026-03-01T00:30:00Z', { dateStyle: 'medium', timeZone: 'UTC' });
+const count = invoice.message('{n, plural, one {# articolo} other {# articoli}}', { n: 3 });
+```
+
+Pass a locale string for a fixed document or a getter for a reactive one. Call the
+formatter from a binding or computed value to follow changes. Supply the translated
+message for the selected language. The formatter chooses the plural and writes
+numbers in that locale. Currency stays the same unless you change the currency option.
+
+Set `lang` and `dir` on the preview container and give it a local `pdx-theme` and
+`pdx-scheme`. Include the theme CSS in your app. Keep the same language, time zone
+and theme for server rendering and the first client render. The formatter reuses
+the built-in Intl caches and needs no subscription or disposal. Use `setLocale`,
+`setTheme` and `setScheme` when the entire app should follow the change.
+
+## Read a local amount or a calendar date
+
+Use the [payment example](/infra/presentation) to import a record from a
+spreadsheet. The customer uses local separators and digits. Your application
+stores a number and a calendar date. Use the same locale on the importer,
+the number input and the editable date picker.
+
+```ts
+import { dateInputFormat, numberInputFormat } from '@pdxui/core';
+
+const money = numberInputFormat('it-IT', { style: 'currency', currency: 'EUR' });
+const due = dateInputFormat('it-IT');
+const amount = money.parse('12.500,75');
+const date = due.parse('29/02/2024');
+if (amount !== null && date !== null) {
+    console.log(amount, date); // 12500.75, '2024-02-29'
+}
+```
+
+Both helpers reuse the rules for the given locale. Without a locale they read
+the current app language. If the language comes from a signal, call the helper
+inside a derived expression to pick up changes.
+
+- Use `money.format(amount)` for display. The parser accepts native or ASCII
+  digits, a plain amount or the configured currency. Grouping is optional and
+  must follow the locale when present. Empty and invalid fields return `null`.
+  A percent format reads `12,5` as 0.125 in Italian. Use standard notation for
+  input. Display abbreviations and exponents are outside the input grammar.
+- Use `due.format('2024-02-29')` for an editable calendar date. The pattern
+  follows the language's field order and separators, using Latin digits and a
+  four-digit Gregorian year. Parsing also accepts ISO dates. An impossible
+  date returns `null` on input and an empty string on display. The day stays
+  the same in every time zone. Use `createFormatter(language).date` with an explicit
+  time zone when the value represents an instant.
+
 ## The helpers: `$n`, `$d`, `$r`
 
 Auto-imported in a `.pdx`, like `$t`; from TypeScript, import them from `@pdxui/core`.
@@ -137,8 +199,14 @@ component asked for an amount with none named shows a plain number.
 | `pdx-number-input` | The value, as it is shown and as it is read back when typed | `format="money"` (a number format's name), `currency="EUR"`, `precision="2"`, `locale` |
 | `pdx-data-grid` column | A cell's value | `format: 'money'` (a date format's name on a `date` column, a number format's on any other), `currency: 'EUR'` on a `currency` column, or a function `format: (value, row) => …` |
 | `pdx-date-picker` | The date the field shows | `format="long"` (a date format's name); with none, the locale's medium date |
-| `pdx-statistic` | The value | `currency`, `precision`, `locale` |
+| `pdx-statistic` | The value and the previous period (`compare-value`) | `currency`, `precision`, `locale` |
 | `pdx-relative-time` | "3 days ago", from a date | `format-style` (`long`, `short`, `narrow`), `numeric`, `locale` |
+
+For a [live metric](/components/pdx-statistic), pass unformatted digits in both periods.
+Supply a signed, localised `trend-value` and an accessible label for the sparkline.
+On slow requests, mark the group busy immediately and delay the placeholders so cached
+responses keep the last value on screen. Reuse the visible column list and reserve each
+card's height to keep the grid stable. The Loading demo shows this with simulated requests.
 
 On the number input, `currency` and `precision` win over the named format's: `format="money"
 precision="0"` is whole euros. A typed value is read in the input's locale, whatever its format writes:

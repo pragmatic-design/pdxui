@@ -1,0 +1,89 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Skeletons from a schema</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Start a request, hide a column and finish the request. The heading has one fixed shape.
+      Each row follows the visible fields, even before data arrives. A cached result skips the
+      placeholders entirely.
+    </p>
+    <div class="tools">
+      <pdx-button size="sm" @click="toggle()">{{ busy ? 'Finish request' : 'Start request' }}</pdx-button>
+      <pdx-button size="sm" variant="outline" @click="weight = !weight">{{ weight ? 'Hide weight' : 'Show weight' }}</pdx-button>
+      <pdx-button size="sm" variant="outline" :disabled="busy" @click="cached()">Cached response</pdx-button>
+    </div>
+    <div class="preview" role="region" aria-label="Shipment preview" data-pdx-busy="own"
+      :aria-busy="busy ? 'true' : 'false'">
+      @await (ready) { minMs: 150 } {
+        <strong>Batch {{ batch }}</strong>
+        <table aria-label="Shipments">
+          <thead><tr>@for (columns as col; track col.field) { <th scope="col">{{ col.header }}</th> }</tr></thead>
+          <tbody>
+            @for (shipments as row; track row.id) {
+              <tr>@for (columns as col; track col.field) {
+                <td :class="col.type === 'number' ? 'number' : ''">{{ col.field ? row[col.field] : '' }}</td>
+              }</tr>
+            }
+          </tbody>
+        </table>
+      } @loading {
+        <strong aria-hidden="true"><span class="pdx-skeleton heading"></span></strong>
+        <table aria-hidden="true">
+          <thead><tr>@for (columns as col; track col.field) { <th>{{ col.header }}</th> }</tr></thead>
+          <tbody>
+            @for (slots as slot; track slot) {
+              <tr>@for (columns as col; track col.field) {
+                <td :class="col.type === 'number' ? 'number' : ''"><span class="pdx-skeleton"></span></td>
+              }</tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </section>
+</template>
+
+<script>
+import { toColumnDefs, type FieldDefinition } from '@pdxui/core';
+
+const fields: FieldDefinition[] = [
+  { field: 'id', label: 'Order' },
+  { field: 'city', label: 'City' },
+  { field: 'kg', label: 'kg', type: 'number' },
+];
+const shipments: Array<Record<string, string | number>> = [
+  { id: 'AX-23', city: 'Lyon', kg: 5 },
+  { id: 'BX-48', city: 'Lisbon', kg: 2 },
+  { id: 'CZ-91', city: 'Milan', kg: 9 },
+];
+const slots = [1, 2, 3];
+let weight = $signal(true);
+let busy = $signal(false);
+let batch = $signal(1);
+const columns = $derived(toColumnDefs(fields.filter(f => weight || f.field !== 'kg')));
+const ready = $derived(!busy);
+
+function toggle() {
+  if (busy) batch++;
+  busy = !busy;
+}
+async function cached() {
+  busy = true;
+  await Promise.resolve();
+  toggle();
+}
+</script>
+
+<style scoped>
+  section { margin-block-end: var(--pdx-space-3xl); }
+  p { margin-block: var(--pdx-space-sm); }
+  .tools { display: flex; flex-wrap: wrap; gap: var(--pdx-space-sm); margin-block: var(--pdx-space-md); }
+  .preview { min-block-size: 13rem; font-size: var(--pdx-text-sm); }
+  strong { display: flex; align-items: center; block-size: 2rem; }
+  table { table-layout: fixed; border-collapse: collapse; inline-size: 100%; }
+  td, th { text-align: start; padding-inline: var(--pdx-space-xs); block-size: 2.75rem; border-block-end: 1px solid var(--pdx-color-border); }
+  td.number { text-align: end; font-variant-numeric: tabular-nums; }
+  .pdx-skeleton { display: inline-block; vertical-align: middle; inline-size: 70%; block-size: 1em; }
+  .heading { inline-size: 5rem; }
+  .number .pdx-skeleton { inline-size: 35%; }
+  @media (prefers-reduced-motion: reduce) { .pdx-skeleton { animation: none; } }
+</style>

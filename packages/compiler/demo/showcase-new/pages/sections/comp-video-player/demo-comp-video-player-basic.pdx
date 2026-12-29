@@ -1,0 +1,25 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Orbits · narrated by captions</h2>
+    <p class="pdx-txt-small pdx-ink-muted">This silent 12-second animation loads on Play. Open the transcript and select a line to jump straight to that moment. Change the speed or switch captions off with CC.</p>
+    <pdx-video-player label="Orbits" src="/demo-images/orbit.webm" poster="/demo-images/orbit.webp" :cues="captions"></pdx-video-player>
+    <p class="pdx-txt-small pdx-ink-muted">Focus Play. Press K to pause or continue, arrow keys to skip five seconds, C for captions, M to mute and F for full screen. Native controls keep their own keys.</p>
+  </section>
+</template>
+
+<script>
+const captions = [
+  { start: 0, end: 3, text: 'Three moons circle a blue planet.' },
+  { start: 3, end: 6, text: 'The amber moon crosses the near side of the rings.' },
+  { start: 6, end: 9, text: 'The violet moon travels into the foreground.' },
+  { start: 9, end: 12, text: 'The moons return to their starting positions.' },
+];
+</script>
+
+<style scoped>
+section { margin-block-end: var(--pdx-space-3xl); }
+p { margin-block: var(--pdx-space-sm) var(--pdx-space-md); }
+pdx-video-player { max-inline-size: 46rem; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-sm); margin-block: var(--pdx-space-md); }
+output { display: block; font-size: var(--pdx-text-sm); margin-block: var(--pdx-space-sm); font-variant-numeric: tabular-nums; }
+</style>

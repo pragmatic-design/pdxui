@@ -4,13 +4,14 @@
     <p class="pdx-txt-body pdx-ink-muted intro">
       <code>&lt;pdx-time-picker&gt;</code> — a segmented time input: hour, minute, optional seconds and AM/PM.
       It is a field the height of a text input. Each segment answers the keyboard, the mouse wheel and typed
-      digits; the clock button (or Alt+↓) opens the arrows that step each segment. <code>inline</code> shows
+      digits; the clock button (or Alt+↓) opens the arrows that step each segment. <code>:dial="analogDial"</code> opens a clock face. <code>inline</code> shows
       those arrows beside the segments instead.
       The value is always <code>HH:mm</code> (or <code>HH:mm:ss</code>) on the 24-hour clock, whatever the display.
     </p>
 
     <!-- ═══ Basic ═══ -->
     <app-demo-comp-time-picker-basic class="demo-section"></app-demo-comp-time-picker-basic>
+    <app-demo-comp-time-picker-analog class="demo-section"></app-demo-comp-time-picker-analog>
 
     <!-- ═══ 12h / 24h ═══ -->
     <app-demo-comp-time-picker-clock class="demo-section"></app-demo-comp-time-picker-clock>
@@ -59,6 +60,7 @@
         <div class="opt-row"><code>step</code><span>number</span><span>Minutes (and seconds) per arrow press</span></div>
         <div class="opt-row"><code>min / max</code><span>string</span><span>Range, <code>HH:mm</code></span></div>
         <div class="opt-row"><code>size</code><span>string</span><span>sm, (default), lg</span></div>
+        <div class="opt-row"><code>dial</code><span>function</span><span>Bind <code>analogDial</code> from <code>@@pdxui/ui/time-picker/dial</code> to open a clock with Apply and Cancel.</span></div>
         <div class="opt-row"><code>inline</code><span>boolean</span><span>The arrows beside the segments, always shown, instead of the field and its popup</span></div>
         <div class="opt-row"><code>locale</code><span>string</span><span>Locale for <code>format="auto"</code></span></div>
         <div class="opt-row"><code>disabled</code><span>boolean</span><span>Disabled state</span></div>

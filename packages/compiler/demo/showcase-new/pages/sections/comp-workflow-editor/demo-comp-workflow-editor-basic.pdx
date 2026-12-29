@@ -1,0 +1,33 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Design a publishing decision</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Select Review to rename the outcomes. Add a step after Publish or drag a port to connect two steps. Try a path, mark a failed attempt and retry. Returning to the editor keeps your changes.</p>
+    <pdx-workflow-editor label="Release policy" :graph="article" :height="300" @pdx-save="stored = 'Draft captured'" @pdx-publish="stored = 'Definition validated'" />
+    @if (stored) { <p class="pdx-txt-small" role="status">{{ stored }} for this demo. No article was published.</p> }
+  </section>
+</template>
+
+<script>
+import type { DiagramDocument } from '@pdxui/ui/diagram/document';
+
+let stored = $signal('');
+const article: DiagramDocument = {
+  version: 1,
+  nodes: [
+    { id: 'draft', label: 'Draft', shape: 'pill', x: 0, y: 80, width: 108, height: 48 },
+    { id: 'review', label: 'Review', shape: 'diamond', x: 180, y: 54, width: 146, height: 100 },
+    { id: 'publish', label: 'Publish', x: 474, y: 6, width: 122, height: 52 },
+    { id: 'archive', label: 'Archive', x: 474, y: 150, width: 122, height: 52 },
+  ],
+  links: [
+    { id: 'submit', from: 'draft', to: 'review' },
+    { id: 'approve', from: 'review', to: 'publish', label: 'Approved' },
+    { id: 'decline', from: 'review', to: 'archive', label: 'Declined' },
+  ],
+};
+</script>
+
+<style scoped>
+  section { display: grid; min-inline-size: 0; gap: var(--pdx-space-sm); }
+  h2, p { margin: 0; }
+</style>

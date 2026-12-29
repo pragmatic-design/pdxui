@@ -1,0 +1,26 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Review before sending</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Choose the microphone and finish the sample reply. Edit the draft or send it when ready. Cancelling leaves the conversation untouched.</p>
+    <pdx-chat id="speech-desk" label="Front desk" :messages="history" :height="170">
+      @snippet actions() {
+        <pdx-speech-button for="speech-desk" compact :provider="sample"></pdx-speech-button>
+      }
+    </pdx-chat>
+  </section>
+</template>
+
+<script>
+import { sampleSpeech } from './sample.pdx';
+import type { ChatMessage } from '@pdxui/ui/chat/session';
+
+const history: ChatMessage[] = [
+  { id: 'check-in', author: 'Mina', role: 'agent', text: 'When should we expect you?' },
+];
+const sample = sampleSpeech('I will arrive ', 'at noon', 'I will arrive at noon.');
+</script>
+
+<style scoped>
+  section { display: grid; gap: var(--pdx-space-sm); }
+  p, h2 { margin: 0; }
+</style>

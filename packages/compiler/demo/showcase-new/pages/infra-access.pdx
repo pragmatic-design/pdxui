@@ -1,0 +1,31 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Sessions and access</h1>
+    <p class="pdx-txt-body intro" data-service-problem>Two views need a new session at once. A shared computer changes hands. An editor loses publishing rights while a confirmation is open. Each view needs the same answer about who is signed in and what they can do.</p>
+    <p class="pdx-txt-small pdx-ink-muted" data-service-choice>Use <code>createAuthStore</code> for identity and expiry, <code>refreshAuthSession</code> for a shared renewal and <code>createPermissions</code> for UI decisions. A release flag controls availability. The server still authorizes each write. Both examples run locally with fictional accounts.</p>
+    <details class="pdx-txt-small" data-service-guide>
+      <summary>API and lifecycle</summary>
+      <div data-service-api="createAuthStore">
+        <p>Read session expiry in one place. Share a renewal across pending requests and handle rejection once. Clear account data on sign-out and stop work that belongs to the old session.</p>
+        <code>createAuthStore&lt;TUser = Record&lt;string, unknown&gt;&gt;(options?: AuthStoreOptions&lt;TUser&gt;): AuthStore&lt;TUser&gt;</code><br />
+        <code>refreshAuthSession(store: AuthStore&lt;unknown&gt;, exchange: (refresh: string) =&gt; Promise&lt;AuthTokens | null&gt;): Promise&lt;boolean&gt;</code>
+      </div>
+      <div data-service-api="createPermissions">
+        <p>Start with a permission list and share decisions across menus and commands. Treat an unknown permission as unavailable and reset the scope when switching workspace.</p>
+        <code>createPermissions(initial: string[] | PermissionChecker = []): PermissionScope</code>
+      </div>
+      <div data-service-api="signal">
+        <p>Combine a release flag and a permission in a derived value. Use it for both the command and its entry point. Default a missing flag to off and keep the derivation free of side effects.</p>
+        <code>signal&lt;T&gt;(initial: T): Signal&lt;T&gt;</code><br />
+        <code>computed&lt;T&gt;(fn: () =&gt; T, options?: ComputedOptions&lt;T&gt;): ReadonlySignal&lt;T&gt;</code>
+      </div>
+    </details>
+    <app-demo-infra-access-policy class="demo-section"></app-demo-infra-access-policy>
+    <app-demo-infra-access-workspace class="demo-section"></app-demo-infra-access-workspace>
+  </div>
+</template>
+
+<script>
+@page '/infra/access';
+@title 'Sessions and access';
+</script>

@@ -2,15 +2,19 @@
   <section>
     <h2 class="pdx-txt-heading section-heading">Error State</h2>
     <div class="demo-container">
-      <pdx-empty-state icon="alert-triangle" title="Something went wrong" description="We couldn't load the data. Please try again." action-label="Retry" @pdx-action="onRetry"></pdx-empty-state>
+      @if (failed) {
+        <pdx-empty-state icon="alert-triangle" title="Documents unavailable" description="The connection was interrupted."
+          action-label="Retry" @pdx-action="failed = false"></pdx-empty-state>
+      } @else {
+        <ul><li>Meeting notes</li><li>Launch checklist</li></ul>
+        <pdx-button variant="ghost" @click="failed = true">Simulate interruption</pdx-button>
+      }
     </div>
   </section>
 </template>
 
 <script>
-function onRetry() {
-  alert('Retrying...');
-}
+let failed = $signal(true);
 </script>
 
 <style scoped>

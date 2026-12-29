@@ -1,7 +1,7 @@
 <template>
   <section>
     <h3>Bottom Sheet</h3>
-    <p class="desc">Mobile-optimized overlay. Draggable between detent points (50% / 100%). Swipe below threshold to dismiss.</p>
+    <p class="desc">Mobile-optimized overlay. Draggable between detent points (40% / 80%). Swipe below threshold to dismiss.</p>
     <div class="row">
       <button class="pdx-primary" @click="openBottomSheet">Open Bottom Sheet</button>
     </div>
@@ -9,7 +9,7 @@
 </template>
 
 <script>
-import { createBottomSheet } from '@pdxui/core';
+import { createBottomSheet, onDestroy } from '@pdxui/core';
 import { useOverlayDemo } from './state.pdx';
 
 // The stack section shows the log this writes (state.pdx.ts).
@@ -18,6 +18,7 @@ function log(msg) { overlayDemo.log(msg); }
 
 // ── Bottom Sheet ──
 let bsResult = null;
+onDestroy(() => bsResult?.dispose());
 function openBottomSheet() {
     bsResult?.dispose();
     const content = document.createElement('div');

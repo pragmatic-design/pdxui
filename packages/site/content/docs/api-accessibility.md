@@ -35,10 +35,11 @@ function createLiveRegion(): LiveRegion
 
 Create or get the global live region for screen reader announcements.
 
-@example
+```
 const live = createLiveRegion();
 live.announce('Item deleted'); // polite (default)
 live.announce('Error: connection lost', 'assertive');
+```
 
 ## `destroyAnnouncer`
 

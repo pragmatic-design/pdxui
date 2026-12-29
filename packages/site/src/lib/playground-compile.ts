@@ -6,26 +6,15 @@
 // custom element never throws while the user types.
 
 import * as core from '@pdxui/core';
-// Import the PURE compile functions directly from source — the package index also
-// re-exports the Vite plugin (fs/path), which can't be bundled for the browser.
-import { parseSFC } from '../../../compiler/src/parser/sfc';
-import { parseTemplate } from '../../../compiler/src/parser/template';
-import { compileSFC } from '../../../compiler/src/compiler/codegen';
 
-// Runs in the playground's preview frame (playground-frame.ts), a build of its own: this module brings
-// the compiler and TypeScript with it, and its `import * as core` keeps every export of core. In the
-// site's build that namespace kept all of core in the entry chunk of every page, since the pages reach
-// core's index too (124.5 kB gzip, 49.4 without it). The starting source is in playground-default.ts.
+export const loadCompiler = () => import('./playground-codegen');
 
 let seq = 0;
 
-/** Compile + register a single-component .pdx; returns the tag to render. Throws on error. */
-export function compilePdx(src: string): { tag: string } {
-    seq++;
-    const filename = `pg-${seq}.pdx`;
-    const descriptor = parseSFC(src);
-    const ast = descriptor.template ? parseTemplate(descriptor.template.content, 1) : [];
-    let code = compileSFC(descriptor, ast, filename);
+// The caller drops superseded edits before running their code.
+export async function compilePdx(src: string) {
+    const { generate } = await loadCompiler();
+    let code = generate(src, `pg-${++seq}.pdx`);
 
     // Match: the tag the module defines, `defineComponent('pg-1'` (#1246). Groups: [1]=the tag
     const m = code.match(/\bdefineComponent\(\s*['"]([a-z][a-z0-9-]*)['"]/);
@@ -58,6 +47,6 @@ export function compilePdx(src: string): { tag: string } {
     // reading any of those channels. Deleting that test is deleting the only thing that says so.
 
     // eslint-disable-next-line no-new-func
-    new Function('__core', code)(core);
-    return { tag };
+    const register = new Function('__core', code);
+    return { tag, register: () => register(core) };
 }

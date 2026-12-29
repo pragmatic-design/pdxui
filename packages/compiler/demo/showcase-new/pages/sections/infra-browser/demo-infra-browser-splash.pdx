@@ -1,0 +1,64 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">The first screen</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Keep a cold start covered until the first orders arrive. Start a fresh document, then finish the request or fail it to reveal a retry. The rest of this page stays interactive.</p>
+    <div class="demo-row">
+      <pdx-button :ref="restart" @click="start()">{{ attempt ? 'Restart preview' : 'Start preview' }}</pdx-button>
+      @if (attempt) {
+        <pdx-button variant="outline" :disabled="!waiting" @click="settle(true)">Finish request</pdx-button>
+        <pdx-button variant="outline" :disabled="!waiting" @click="settle(false)">Fail request</pdx-button>
+      }
+    </div>
+    <output>{{ message }}</output>
+    @if (attempt) {
+      <iframe title="Tea and coffee order queue" :ref="preview" :src="'/splash-preview.html?run=' + attempt" @load="loaded()"></iframe>
+    }
+    <p class="pdx-txt-small pdx-ink-muted">In your app, use <code>splashReady(request)</code> once during startup. The router already waits for the first page. Generated pages show their content immediately.</p>
+  </section>
+</template>
+
+<script>
+import { focusFirst } from '@pdxui/core';
+
+let restart = $signal<HTMLElement | null>(null);
+let preview = $signal<HTMLIFrameElement | null>(null);
+let attempt = $signal(0);
+let waiting = $signal(false);
+let message = $signal('The preview loads only when you start it.');
+
+function start() {
+  waiting = false;
+  message = 'Opening the order queue…';
+  attempt++;
+}
+
+function loaded() {
+  const page = preview?.contentDocument;
+  if (!page || page.location.search !== '?run=' + attempt) return;
+  waiting = page.body.dataset.preview === 'listening';
+  page.addEventListener('demo-retried', () => { message = 'Retry succeeded. The queue is ready.'; }, { once: true });
+  message = waiting ? 'Waiting for orders. Choose an outcome.' : 'The preview could not start.';
+}
+
+function settle(ok: boolean) {
+  if (!waiting) return;
+  if (restart) focusFirst(restart);
+  waiting = false;
+  preview?.contentDocument?.dispatchEvent(new Event(ok ? 'demo-ready' : 'demo-failed'));
+  message = ok ? 'Request complete. The queue is ready.' : 'Request failed. Try the retry button in the preview.';
+}
+</script>
+
+<style scoped>
+  section { display: grid; gap: var(--pdx-space-sm); }
+  p, h2 { margin: 0; }
+  iframe {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: 13rem;
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-lg);
+    color-scheme: inherit;
+  }
+</style>

@@ -1,14 +1,28 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">Default (Save / Reset)</h2>
-    <p class="pdx-txt-small pdx-ink-muted">End-aligned by default. Inside a form, Save submits and Reset clears.</p>
-    <div class="demo-container">
+    <p class="pdx-txt-small pdx-ink-muted">End-aligned by default. Inside a form, Save records the title below. Reset restores the initial title.</p>
+    <form class="demo-container" @submit.prevent="save">
+      <label>Title <input type="text" name="title" value="Project brief" required></label>
       <pdx-form-actions submit-label="Save" reset-label="Reset"></pdx-form-actions>
-    </div>
+    </form>
+    <output>{{ saved }}</output>
   </section>
 </template>
 
+<script>
+let saved = $signal('');
+
+function save(event: SubmitEvent) {
+  const values = new FormData(event.currentTarget as HTMLFormElement);
+  saved = 'Saved ' + values.get('title');
+}
+</script>
+
 <style scoped>
+  label { display: grid; gap: var(--pdx-space-xs); }
+  input { min-inline-size: 0; }
+  output { overflow-wrap: anywhere; }
   /* Moved here from the page's scoped block: a scoped style stops at nested components (#152). */
   .demo-container { padding: var(--pdx-space-lg); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-surface); }
 </style>

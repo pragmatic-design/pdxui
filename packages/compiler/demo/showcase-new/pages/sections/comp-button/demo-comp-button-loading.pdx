@@ -1,52 +1,52 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">Loading State</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Set <code>loading</code> prop. Button becomes disabled with spinner overlay. <code>aria-busy="true"</code> set automatically. Click to toggle.</p>
-
+    <p class="pdx-txt-small pdx-ink-muted">
+      Connect a button to an action. During the simulated request only that button shows a spinner,
+      announces that it is busy and prevents repeat submissions. For work managed elsewhere, bind
+      <code>:loading</code> directly.
+    </p>
     <div class="btn-row">
-      <pdx-button variant="primary" :loading="loadingPrimary" @click="toggleLoading">
-        @if (loadingPrimary) { Saving... } @else { Save }
-      </pdx-button>
-      <pdx-button variant="secondary" :loading="loadingSecondary" @click="toggleLoadingSec">
-        @if (loadingSecondary) { Loading... } @else { Load Data }
-      </pdx-button>
-      <pdx-button variant="danger" :loading="loadingDanger" @click="toggleLoadingDanger">
-        @if (loadingDanger) { Deleting... } @else { Delete }
-      </pdx-button>
+      <pdx-button variant="primary" :action="save" @click="buttonConsole.log($event)">Save</pdx-button>
+      <pdx-button variant="secondary" :action="load" @click="buttonConsole.log($event)">Load Data</pdx-button>
+      <pdx-button variant="danger" :action="remove" @click="buttonConsole.log($event)">Delete</pdx-button>
     </div>
-
+    <output>{{ result }}</output>
   </section>
 </template>
 
 <script>
+import { onDestroy } from '@pdxui/core';
 import { useButtonConsole } from './state.pdx';
 
 const buttonConsole = useButtonConsole();
+let result = $signal('');
 
-let loadingPrimary = $signal(false);
-let loadingSecondary = $signal(false);
-let loadingDanger = $signal(false);
-
-function toggleLoading() {
-    if (loadingPrimary) return;
-    loadingPrimary = true;
-    buttonConsole.log({ target: { closest: () => ({ textContent: 'Save', getAttribute: () => 'primary', className: '' }) } });
-    setTimeout(() => { loadingPrimary = false; }, 2000);
+// Stand in for a transport that accepts an AbortSignal.
+async function request(message: string, signal: AbortSignal) {
+  await new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(resolve, 1200);
+    signal.addEventListener('abort', () => {
+      clearTimeout(timer);
+      reject(signal.reason);
+    }, { once: true });
+  });
+  result = message;
 }
-
-function toggleLoadingSec() {
-    if (loadingSecondary) return;
-    loadingSecondary = true;
-    buttonConsole.log({ target: { closest: () => ({ textContent: 'Load Data', getAttribute: () => 'secondary', className: '' }) } });
-    setTimeout(() => { loadingSecondary = false; }, 2000);
+@action save(_: void, { signal }) with { concurrency: 'drop' } {
+  await request('Saved', signal);
 }
-
-function toggleLoadingDanger() {
-    if (loadingDanger) return;
-    loadingDanger = true;
-    buttonConsole.log({ target: { closest: () => ({ textContent: 'Delete', getAttribute: () => 'danger', className: '' }) } });
-    setTimeout(() => { loadingDanger = false; }, 2000);
+@action load(_: void, { signal }) with { concurrency: 'drop' } {
+  await request('Loaded', signal);
 }
+@action remove(_: void, { signal }) with { concurrency: 'drop' } {
+  await request('Deleted', signal);
+}
+onDestroy(() => {
+  save.cancel();
+  load.cancel();
+  remove.cancel();
+});
 </script>
 
 <style scoped>

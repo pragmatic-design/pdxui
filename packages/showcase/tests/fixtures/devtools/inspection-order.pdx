@@ -1,0 +1,12 @@
+<template>
+  <button @click="count++">Add one</button>
+  <span>{{ customer.name }}</span>
+  <output>{{ total }}</output>
+</template>
+
+<script>
+@prop label: string = 'Order';
+const customer = $signal({ name: 'Avery', accessToken: 'hidden-test-value' });
+let count = $signal(2);
+const total = $derived(count * 12);
+</script>

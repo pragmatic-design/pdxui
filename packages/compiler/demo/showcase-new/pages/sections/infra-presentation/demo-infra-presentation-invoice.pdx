@@ -1,0 +1,67 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Preview a customer invoice</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Open Preview settings. Switch languages and contrast while the panel stays open. Check the due date, number of pieces and invoice total in the panel and the grid. The invoice keeps its currency and UTC date.</p>
+    <div class="sheet" data-invoice :lang="language" :dir="direction" :pdx-theme="material ? 'material' : 'neutral'" :pdx-scheme="dark ? 'dark' : 'light'">
+      <div class="demo-row">
+        <pdx-button size="sm" lang="en">Preview settings</pdx-button>
+        <pdx-popover placement="bottom-start" aria-label="Preview settings">
+          <div class="options" lang="en">
+            <strong>Invoice language</strong>
+            <div class="demo-row">
+              <pdx-button size="sm" :variant="language === 'en-US' ? 'primary' : 'outline'" @click="change('en-US')">English</pdx-button>
+              <pdx-button size="sm" :variant="language === 'it-IT' ? 'primary' : 'outline'" @click="change('it-IT')">Italian</pdx-button>
+              <pdx-button size="sm" :variant="language === 'ar-EG' ? 'primary' : 'outline'" @click="change('ar-EG')">Arabic</pdx-button>
+            </div>
+            <pdx-switch label="Material theme" ::checked="material" />
+            <pdx-switch label="Dark preview" ::checked="dark" />
+            <div class="summary" :lang="language" data-summary>
+              <strong>{{ copy.total }} · {{ amount }}</strong>
+              <span>{{ copy.due }} · {{ due }}</span>
+              <span>{{ pieces }}</span>
+            </div>
+          </div>
+        </pdx-popover>
+        <strong>{{ copy.invoice }} 0042</strong>
+      </div>
+      <pdx-data-grid :data="rows" :columns="columns" :label="copy.invoice" striped />
+      <output aria-live="polite">{{ copy.due }} · {{ due }}</output>
+    </div>
+  </section>
+</template>
+
+<script>
+import { createFormatter } from '@pdxui/core';
+
+const labels = {
+  'en-US': { invoice: 'Invoice', item: 'Item', value: 'Value', due: 'Due', total: 'Total', quantity: 'Quantity', pieces: '{count, plural, one {# piece} other {# pieces}}' },
+  'it-IT': { invoice: 'Fattura', item: 'Voce', value: 'Valore', due: 'Scadenza', total: 'Totale', quantity: 'Quantità', pieces: '{count, plural, one {# articolo} other {# articoli}}' },
+  'ar-EG': { invoice: 'فاتورة', item: 'البند', value: 'القيمة', due: 'الاستحقاق', total: 'المجموع', quantity: 'الكمية', pieces: '{count, plural, one {قطعة واحدة} two {قطعتان} few {# قطع} other {# قطعة}}' },
+};
+let language = $signal('en-US');
+let material = $signal(false);
+let dark = $signal(false);
+const local = createFormatter(() => language);
+const direction = $derived(language === 'ar-EG' ? 'rtl' : 'ltr');
+const copy = $derived(labels[language]);
+const due = $derived(local.date('2026-03-01T00:30:00Z', { dateStyle: 'medium', timeZone: 'UTC' }));
+const amount = $derived(local.number(12500.5, { style: 'currency', currency: 'EUR' }));
+const pieces = $derived(local.message(copy.pieces, { count: 3 }));
+const columns = $derived([
+  { field: 'label', header: copy.item },
+  { field: 'value', header: copy.value },
+]);
+const rows = $derived([
+  { label: copy.quantity, value: pieces },
+  { label: copy.due, value: due },
+  { label: copy.total, value: amount },
+]);
+function change(next) { language = next; }
+</script>
+
+<style scoped>
+  .sheet, .options, .summary { display: grid; min-inline-size: 0; gap: var(--pdx-space-sm); }
+  .sheet { grid-template-columns: minmax(0, 1fr); background: var(--pdx-color-bg); color: var(--pdx-color-text); padding: var(--pdx-space-sm); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-lg); }
+  .options { inline-size: min(17rem, 72vw); }
+  .summary { padding: var(--pdx-space-sm); background: var(--pdx-color-inset); border-radius: var(--pdx-radius-md); }
+</style>

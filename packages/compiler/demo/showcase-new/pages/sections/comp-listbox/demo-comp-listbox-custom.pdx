@@ -1,0 +1,37 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Customer cards</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Search by name and pick a customer. The item snippet reads the team from
+      <code>option.raw</code>. The list manages selection and skips archived customers.
+    </p>
+    <pdx-listbox class="customers" label="Customer directory" :items="customers" filterable
+      label-field="name" value-field="id" disabled-field="archived" ::value="customer">
+      @snippet item(option, selected) {
+        <pdx-avatar size="sm" :name="option.label" aria-hidden="true"></pdx-avatar>
+        <span class="description">
+          <span>{{ option.label }}</span>
+          <small>{{ option.raw.team }}{{ option.raw.archived ? ' (archived)' : '' }}</small>
+        </span>
+        @if (selected) { <span aria-hidden="true">✓</span> }
+      }
+    </pdx-listbox>
+    <p class="pdx-txt-small">Customer ID <strong>{{ customer ?? '—' }}</strong></p>
+  </section>
+</template>
+
+<script>
+const customers = [
+  { id: 101, name: 'Ada Leone', team: 'Design', archived: false },
+  { id: 102, name: 'Max Rossi', team: 'Support', archived: true },
+  { id: 103, name: 'Sara Costa', team: 'Engineering', archived: false },
+];
+let customer = $signal<number | null>(null);
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  .customers { inline-size: min(100%, 20rem); }
+  .description { display: grid; flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+</style>

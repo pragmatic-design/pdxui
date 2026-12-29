@@ -1,0 +1,56 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">A preview with its own lifetime</h2>
+    <p class="pdx-txt-small pdx-ink-muted">The preview lives outside the editor. Pass its draft explicitly through the portal. Closing the preview releases its subscription and removes the panel.</p>
+    <div class="demo-row">
+      <pdx-button variant="primary" @click="toggle()">{{ connected ? 'Close preview' : 'Open preview' }}</pdx-button>
+      <pdx-button variant="outline" :disabled="!connected" @click="edit()">Edit draft</pdx-button>
+      <output>{{ connected ? 'Connected' : 'Disconnected' }}</output>
+    </div>
+    <div class="preview" :ref="target" aria-live="polite"></div>
+  </section>
+</template>
+
+<script>
+import { collectDisposers, context, createPortal, effect, inject, onDestroy, onDispose, provide, signal } from '@pdxui/core';
+
+const draft = context<() => number>('draft-revision');
+let target = $signal<HTMLElement | null>(null);
+let connected = $signal(false);
+let close: (() => void) | undefined;
+let advance: (() => void) | undefined;
+
+function edit() { advance?.(); }
+
+function toggle() {
+  if (connected) {
+    close?.();
+    close = undefined;
+    advance = undefined;
+    connected = false;
+    return;
+  }
+  if (!target) return;
+  const destination = target;
+  const [increment, dispose] = collectDisposers(() => {
+    const revision = signal(1);
+    const label = document.createElement('strong');
+    const portal = createPortal(label, destination);
+    onDispose(portal.dispose);
+    onDispose(provide(draft, () => revision(), portal.el));
+    const read = inject(draft, label);
+    effect(() => { label.textContent = 'Project · revision ' + read(); });
+    return () => revision.set(revision() + 1);
+  });
+  advance = increment;
+  close = dispose;
+  connected = true;
+}
+
+onDestroy(() => close?.());
+</script>
+
+<style scoped>
+  .preview { margin-block-start: var(--pdx-space-sm); }
+  .preview:not(:empty) { padding: var(--pdx-space-md); border-inline-start: 3px solid currentColor; background: var(--pdx-color-primary-soft); color: var(--pdx-color-primary-ink); }
+</style>

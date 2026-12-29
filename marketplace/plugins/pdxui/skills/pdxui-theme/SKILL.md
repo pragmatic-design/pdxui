@@ -126,7 +126,19 @@ the two values with `--pdx-target-min-fine` and `--pdx-target-min-coarse`; do no
 
 `neutral` (canvas — also active when no `pdx-theme` is set) · `pragmatic` · `pragmatic-gold` · `material`
 · `fluent` · `cupertino` · `metro` · `corporate` · `playful` · `cyberpunk` · `editorial` · `neumorphic`
-· `glass`. All are imported by `@pdxui/design`; activate one with `pdx-theme="<name>"` on `<html>`.
+· `glass`. Activate one with `pdx-theme="<name>"` on `<html>`.
+
+For an instant picker, load the base and all 13 themes once in the entry. Each component
+still brings its styles when imported. The full `@pdxui/design` entry would preload every
+component stylesheet too.
+
+```ts
+import '@pdxui/design/base';
+import '@pdxui/design/themes';
+```
+
+With a fixed theme, use just its subpath in the second line, e.g. `@pdxui/design/themes/material`.
+For a picker limited to a few themes, import only those subpaths.
 
 > ⚠️ **Never regenerate `pragmatic` / `pragmatic-gold` from the engine.** They are hand-tuned
 > *signature* themes — their exact colors are the brand identity. The engine's label-contrast model

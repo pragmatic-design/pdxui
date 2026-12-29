@@ -1,0 +1,37 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Trace an answer to its sources</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Why did the assistant suggest Friday? Choose Trace from here, then select Decision log. Switch the relationship filter to Source to see which links support the answer. A similar note alone is not evidence.</p>
+    <pdx-knowledge-graph label="Launch recommendation" :nodes="notes" :links="evidence" selected="answer" :height="436">
+      @snippet detail(note) {
+        <p class="pdx-txt-small">{{ note.metadata?.summary }}</p>
+      }
+    </pdx-knowledge-graph>
+  </section>
+</template>
+
+<script>
+import type { KnowledgeNode, KnowledgeLink } from '@pdxui/ui/knowledge-graph/model';
+
+const notes: KnowledgeNode[] = [
+  { id: 'answer', label: 'Ship on Friday', type: 'Answer', metadata: { summary: 'The assistant found a release window with full support coverage.' } },
+  { id: 'window', label: 'Release window', type: 'Memory', metadata: { summary: 'The release board approved Friday morning.' } },
+  { id: 'staff', label: 'Support rota', type: 'Memory', metadata: { summary: 'Mila and Ben cover the launch.' } },
+  { id: 'old', label: 'Earlier launch', type: 'Related note', metadata: { summary: 'An older launch followed a similar schedule.' } },
+  { id: 'minutes', label: 'Decision log', type: 'Document', origin: 'Board minutes · §4', metadata: { summary: 'Friday, 09:00 to 11:00. Avoid the Thursday maintenance window.' } },
+  { id: 'calendar', label: 'Team calendar', type: 'Document', origin: 'Support · Week 16', metadata: { summary: 'Two members are on duty for the full release window.' } },
+];
+const evidence: KnowledgeLink[] = [
+  { id: 'schedule', from: 'answer', to: 'window', kind: 'provenance', label: 'Uses release date' },
+  { id: 'rota', from: 'answer', to: 'staff', kind: 'provenance', label: 'Checks coverage' },
+  { id: 'related', from: 'answer', to: 'old', kind: 'similarity', directed: false, weight: 0.81, label: 'Similar wording' },
+  { id: 'cites', from: 'window', to: 'minutes', kind: 'provenance', label: 'Approved in' },
+  { id: 'verifies', from: 'staff', to: 'calendar', kind: 'provenance', label: 'Listed in' },
+  { id: 'mentions', from: 'old', to: 'staff', label: 'Mentions' },
+];
+</script>
+
+<style scoped>
+  section { display: grid; min-inline-size: 0; gap: var(--pdx-space-sm); }
+  h2, p { margin: 0; }
+</style>

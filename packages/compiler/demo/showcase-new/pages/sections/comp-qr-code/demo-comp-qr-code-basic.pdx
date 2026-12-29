@@ -1,0 +1,63 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">An entry pass</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Switch your arrival time. Each pass has a short reference for the scanner and a printed copy for the front desk.</p>
+    <div class="choices">
+      @for (sessions as item; track item.code) {
+        <button type="button" class="pdx-outline" :aria-pressed="item.code === visit.code ? 'true' : 'false'"
+                @click="visit = item">{{ item.name }}</button>
+      }
+    </div>
+    <article>
+      <div class="visit-ticket">
+        <img src="/demo-images/mountains.svg" alt="" />
+        <div class="details">
+          <span class="pdx-txt-small pdx-ink-muted">Gallery 02 · General admission</span>
+          <strong class="pdx-txt-title">Beyond the ridge</strong>
+          <span>Saturday, 12 June · {{ visit.time }}</span>
+        </div>
+      </div>
+      <div class="stub">
+        <pdx-qr-code :value="visit.code" :label="visit.name + ' entry pass'" :size="145"></pdx-qr-code>
+        <span dir="ltr">{{ visit.code }}</span>
+      </div>
+    </article>
+  </section>
+</template>
+
+<script>
+const sessions = [
+  { name: 'Morning', time: '10:00', code: 'DAY-2027-1524' },
+  { name: 'Afternoon', time: '14:30', code: 'DAY-2027-2360' },
+  { name: 'Evening', time: '18:00', code: 'DAY-2027-3812' },
+];
+let visit = $signal(sessions[0]);
+</script>
+
+<style scoped>
+  section { display: grid; gap: var(--pdx-space-sm); }
+  p, h2 { margin: 0; }
+  .choices { display: flex; gap: var(--pdx-space-xs); flex-wrap: wrap; }
+  button[aria-pressed="true"] { border-color: var(--pdx-color-primary); background: var(--pdx-color-primary-soft); color: var(--pdx-color-primary-ink); }
+  article {
+    display: flex;
+    flex-wrap: wrap;
+    max-inline-size: 41rem;
+    overflow: hidden;
+    background: var(--pdx-color-surface);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-lg);
+  }
+  .visit-ticket { flex: 8 1 17rem; min-inline-size: 0; }
+  .details, .stub { display: grid; gap: var(--pdx-space-xs); padding: var(--pdx-space-md); }
+  .visit-ticket img { display: block; inline-size: 100%; block-size: 6rem; object-fit: cover; }
+  .stub {
+    flex: 1 1 10rem;
+    place-content: center;
+    justify-items: center;
+    background: var(--pdx-color-inset);
+    font-size: var(--pdx-text-sm);
+    letter-spacing: 0.1em;
+    font-variant-numeric: tabular-nums;
+  }
+</style>

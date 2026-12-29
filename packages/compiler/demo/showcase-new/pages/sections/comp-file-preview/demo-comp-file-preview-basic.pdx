@@ -1,0 +1,30 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Review a local attachment</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Try the sample, then pick an image, a plain text note, a PDF or a media clip.
+      A PDF opens in a new tab. Removing your file restores the sample.
+    </p>
+    <div class="attachments">
+      <pdx-file-upload label="Choose a replacement" ::value="files" />
+      <pdx-file-preview :file="files[0] ?? sample" />
+    </div>
+    <p class="pdx-txt-small pdx-ink-muted">
+      For a preview on each upload row, add <code>show-preview</code> to File Upload.
+    </p>
+  </section>
+</template>
+
+<script>
+import { onMount } from '@pdxui/core';
+
+let files = $signal<File[]>([]);
+let sample = $signal<File | null>(null);
+onMount(() => {
+  sample = new File(['Order 184 · Collection note\n\nUse the south entrance.\nAsk for the receiving team at desk 3.'], 'collection.txt', { type: 'text/plain' });
+});
+</script>
+
+<style scoped>
+  .attachments { display: grid; gap: var(--pdx-space-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+</style>

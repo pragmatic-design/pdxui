@@ -21,7 +21,11 @@ test('pagination: paging from the keyboard keeps focus on Next', async ({ page }
 
 test('OTP and PIN: the cells are a named group', async ({ page }) => {
     await page.goto('/components/pdx-otp-input', { waitUntil: 'networkidle' });
-    const group = page.getByRole('group', { name: 'Verification code' }).first();
+    // The form field supplies its own name. The standalone control uses the default.
+    const labelled = page.locator('.cmp-gallery').getByRole('group', { name: '6-digit code', exact: true });
+    await expect(labelled.getByRole('textbox').first()).toHaveAccessibleName('Digit 1 of 6');
+    await page.getByRole('button', { name: 'Open playground' }).click();
+    const group = page.locator('app-props-playground').getByRole('group', { name: 'Verification code' });
     await expect(group.getByRole('textbox').first()).toHaveAccessibleName(/^Digit 1 of \d$/);
 
     // The masked PIN entry is the same page's `mask` section (#286). Its form field's label names the

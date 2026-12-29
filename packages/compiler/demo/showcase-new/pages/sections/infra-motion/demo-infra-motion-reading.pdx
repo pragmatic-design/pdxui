@@ -1,0 +1,61 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Reading progress</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Scroll the guide or focus it and press Page Down. The bar measures distance through the article. The final note responds only when it enters or leaves the viewport.</p>
+    <div class="meter">
+      <progress aria-label="Reading progress" max="100" :value="percent"></progress>
+      <span>{{ percent }}%</span>
+    </div>
+    <div class="reader" :ref="box" tabindex="0" role="region" aria-label="Pickup guide">
+      <article :ref="article">
+        <h3>Collect a parcel at a locker</h3>
+        <p>Find the locker number on your delivery card. The same building can have several banks of lockers. Check the entrance and floor before you set off.</p>
+        <h4>Before you leave</h4>
+        <p>Check the collection deadline and the opening hours. A locker inside a station follows the hours of the entrance that leads to it.</p>
+        <h4>At the locker</h4>
+        <p>Open your delivery card and reveal the pickup code. Enter it on the keypad and wait for the door to open. Make sure the name on the label is yours.</p>
+        <h4>After collection</h4>
+        <p>Close the door and keep the tracking number until you have checked the contents. If you have another delivery, open its card for a separate code.</p>
+        <aside :ref="note"><strong>Need help?</strong> Quote the locker number and the time of your visit when you contact support.</aside>
+      </article>
+    </div>
+    <output>{{ visibility.isInView() ? 'Support note in view' : 'Support note out of view' }}</output>
+  </section>
+</template>
+
+<script>
+import { fromResize, onDestroy, useScroll, useScrollAnimation } from '@pdxui/core';
+
+let box = $signal<HTMLElement | null>(null);
+let article = $signal<HTMLElement | null>(null);
+let note = $signal<HTMLElement | null>(null);
+const scroll = useScroll(() => box);
+const frame = fromResize(() => box);
+const content = fromResize(() => article);
+const visibility = useScrollAnimation(() => note, { threshold: 0 });
+const range = $derived(Math.round(content().height) - Math.round(frame().height));
+const percent = $derived(!content().entry || !frame().entry ? 0 : range > 0 ? Math.max(0, Math.min(100, Math.round(100 * scroll.y() / range))) : 100);
+onDestroy(() => {
+  visibility.dispose();
+  scroll.dispose();
+  content.dispose();
+  frame.dispose();
+});
+</script>
+
+<style scoped>
+  .meter { display: flex; align-items: center; gap: var(--pdx-space-sm); margin-block: var(--pdx-space-sm); }
+  .meter span { min-inline-size: 4ch; font-variant-numeric: tabular-nums; }
+  progress { flex: 1; min-inline-size: 0; accent-color: var(--pdx-color-primary); }
+  .reader { max-block-size: 14rem; overflow: auto; border-radius: var(--pdx-radius-lg); background: var(--pdx-color-bg); }
+  .reader:focus-visible { outline: 2px solid var(--pdx-color-primary); }
+  article { display: grid; gap: var(--pdx-space-sm); max-inline-size: 66ch; margin-inline: auto; }
+  article > * { margin: 0; margin-inline: var(--pdx-space-md); }
+  h3, h4 { padding-block-start: var(--pdx-space-md); }
+  aside { padding: var(--pdx-space-md); border-radius: var(--pdx-radius-md); }
+  aside.pdx-in-view { background: var(--pdx-color-primary-soft); color: var(--pdx-color-primary-ink); }
+  @media (prefers-reduced-motion: no-preference) {
+    aside { transition: background-color 200ms ease-out; }
+  }
+  output { display: block; margin-block-start: var(--pdx-space-sm); }
+</style>

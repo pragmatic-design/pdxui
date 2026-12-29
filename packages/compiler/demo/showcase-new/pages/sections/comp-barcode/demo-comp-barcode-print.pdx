@@ -1,0 +1,39 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Prepare a print run</h2>
+    <p class="pdx-txt-small pdx-ink-muted">The narrowest bar sets the print scale. This EAN-8 label is 81 modules wide with its clear margins. Save the vector artwork and print at actual size, then check a sample with your scanner.</p>
+    <div class="batch">
+      <pdx-barcode :ref="ticket" format="ean8" value="96385074" :module-width="scale"></pdx-barcode>
+      <div>
+        <strong>Print width · {{ (81 * scale).toFixed(2) }} mm</strong>
+        <div class="sizes">
+          @for (sizes as size; track size) {
+            <button type="button" class="pdx-outline" :aria-pressed="size === scale ? 'true' : 'false'"
+                    @click="scale = size">{{ size.toFixed(2) }} mm</button>
+          }
+        </div>
+        <pdx-button @click="download()">Save SVG</pdx-button>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script>
+import { saveBlob } from '@pdxui/core';
+let scale = $signal(0.33);
+const sizes = [0.33, 0.4, 0.5];
+let ticket = $signal(null);
+function download() {
+  const svg = ticket?.toSvg();
+  if (svg) saveBlob(new Blob([svg], { type: 'image/svg+xml' }), 'label-96385074.svg');
+}
+</script>
+
+<style scoped>
+  section, .batch > div { display: grid; gap: var(--pdx-space-sm); }
+  .batch > div { justify-items: start; }
+  p, h2 { margin: 0; }
+  .batch, .sizes { display: flex; gap: var(--pdx-space-sm); align-items: center; flex-wrap: wrap; }
+  .batch { gap: var(--pdx-space-xl); }
+  button[aria-pressed="true"] { background: var(--pdx-color-primary-soft); color: var(--pdx-color-primary-ink); border-color: var(--pdx-color-primary); }
+</style>

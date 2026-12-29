@@ -1,20 +1,28 @@
 <template>
   <section>
-    <h2 class="pdx-txt-heading section-heading">Composition</h2>
-    <div class="comp-card sign-in">
-      <h3 class="pdx-txt-subheading">Sign In</h3>
-      <pdx-form-field label="Email"><pdx-input type="email" placeholder="you@example.com" autocomplete="email"></pdx-input></pdx-form-field>
-      <pdx-form-field label="Password"><pdx-input type="password" autocomplete="current-password"></pdx-input></pdx-form-field>
-      <pdx-button variant="primary" full>Sign in</pdx-button>
+    <h2 class="pdx-txt-heading section-heading">Two ways to join</h2>
+    <p class="pdx-txt-small pdx-ink-muted">A labelled divider separates a form from an alternative action. Try a sample code or preview as a guest.</p>
+    <div class="comp-card">
+      <form @submit.prevent="join">
+        <label>Invitation code <input type="text" name="code" placeholder="TEAMS" required pattern="[A-Za-z0-9]+" maxlength="16"></label>
+        <button type="submit" class="pdx-primary">Join project</button>
+      </form>
       <pdx-divider label="OR"></pdx-divider>
-      <pdx-button variant="outline" full>Continue with SSO</pdx-button>
+      <pdx-button variant="outline" full @click="result = 'Guest preview'">Preview as guest</pdx-button>
+      <output>{{ result }}</output>
     </div>
   </section>
 </template>
 
+<script>
+let result = $signal('');
+function join(event: SubmitEvent) {
+  result = 'Joined ' + new FormData(event.currentTarget as HTMLFormElement).get('code');
+}
+</script>
+
 <style scoped>
-  .sign-in { max-width: 320px; display: flex; flex-direction: column; gap: var(--pdx-space-sm); }
-  .sign-in h3 { margin: 0; }
-  /* The card's gap spaces the fields, as in the design system's own stacks: not their margin too. */
-  .sign-in > pdx-form-field { margin-block-end: 0; }
+  .comp-card, form, label { display: grid; gap: var(--pdx-space-sm); }
+  .comp-card { max-inline-size: 20rem; }
+  input { min-inline-size: 0; }
 </style>

@@ -3,7 +3,7 @@
     <h2 class="pdx-txt-heading section-heading">Live Demo</h2>
     <p class="pdx-txt-small pdx-ink-muted">Scroll the box below. The toolbar sticks to the top of the scroll container, and <code>affixed-change</code> says so.</p>
     <p class="pdx-txt-small affix-state" aria-live="polite">Affixed: <strong>{{ affixed ? 'yes' : 'no' }}</strong></p>
-    <div class="scroll-container" id="affix-container">
+    <div class="scroll-container" role="region" aria-label="Filter results" tabindex="0" id="affix-container">
       <div class="scroll-spacer">
         <p class="pdx-txt-small pdx-ink-muted">Scroll down to see the toolbar become sticky.</p>
       </div>
@@ -49,6 +49,7 @@ let affixed = $signal(false);
 }
 .sticky-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--pdx-space-sm);
   padding: var(--pdx-space-sm) var(--pdx-space-lg);

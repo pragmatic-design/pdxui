@@ -1,0 +1,52 @@
+<template>
+  <section @keydown="runCommandShortcut($event, commands)">
+    <h2 class="pdx-txt-heading section-heading">One ticket, one command</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Try the row, toolbar, menu or palette, or press Ctrl or Cmd + Enter here. They share the same archive rule. Revoke
+      access to see which controls become unavailable. Undo restores the ticket.
+    </p>
+    <div class="support-ticket">
+      <span>Ticket #{{ ticketId }}</span>
+      <pdx-button :action="archive" :action-arg="ticketId">Archive</pdx-button>
+    </div>
+    <pdx-toolbar label="Ticket actions">
+      <pdx-button :action="archive" :action-arg="ticketId" variant="outline" aria-keyshortcuts="Control+Enter Meta+Enter">{{ archiveLabel }}</pdx-button>
+      <pdx-dropdown-menu label="More" :items="commands" @pdx-select="runArchive()"></pdx-dropdown-menu>
+      <button type="button" class="pdx-ghost" @click="palette = true">Find action</button>
+    </pdx-toolbar>
+    <pdx-command :hotkey="false" ::open="palette" :items="commands"></pdx-command>
+    <div class="support-ticket">
+      <button type="button" class="pdx-outline" @click="allowed = !allowed">{{ allowed ? 'Revoke access' : 'Allow access' }}</button>
+      <button type="button" class="pdx-ghost" :disabled="!archived || !allowed" @click="archived = false">Undo</button>
+      <span role="status">{{ !allowed ? 'Read only' : archived ? 'Archived' : 'Open' }}</span>
+    </div>
+  </section>
+</template>
+
+<script>
+import { runCommandShortcut } from '@pdxui/core';
+@prop archiveLabel: string = 'Archive ticket';
+const ticketId = 42;
+let allowed = $signal(true);
+let archived = $signal(false);
+let palette = $signal(false);
+@action archive(id: number) when (allowed && !archived) with { concurrency: 'drop' } {
+  if (id === ticketId) archived = true;
+}
+
+const commands = $derived([{
+  id: 'archive', key: 'archive', label: archiveLabel, primaryKey: 'Enter', action: runArchive,
+  disabled: !archive.enabled() || archive.pending(),
+}]);
+
+function runArchive() {
+  if (archive.enabled()) return archive.execute(ticketId);
+}
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  .support-ticket { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-sm); margin-block: var(--pdx-space-sm); }
+  pdx-toolbar { flex-wrap: wrap; }
+</style>

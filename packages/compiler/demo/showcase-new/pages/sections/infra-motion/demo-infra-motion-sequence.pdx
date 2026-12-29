@@ -1,0 +1,111 @@
+<template>
+  <section @keydown.escape="close()">
+    <h2 class="pdx-txt-heading section-heading">Interrupt a detail panel</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Choose a delivery. Select it again to reverse the transition or switch to another delivery mid-flight. Compare simultaneous playback with an overlapping sequence.</p>
+    <div class="demo-row">
+      <pdx-switch label="Play in parallel" ::checked="parallel" />
+      <output aria-live="polite">{{ phase }}</output>
+    </div>
+    <div class="inspector">
+      <div class="orders">
+        @for (orders as order; track order.id) {
+          <button type="button" class="order" :data-order="order.id" :aria-expanded="expanded && selected.id === order.id ? 'true' : 'false'" @click="toggle(order)">
+            <span>{{ order.id }} · {{ order.title }}</span>
+            <strong>{{ order.destination }}</strong>
+          </button>
+        }
+      </div>
+      <div class="preview">
+        @if (!visible) {
+          <span class="pdx-ink-muted">Select a delivery for tracking details</span>
+        }
+        <article class="detail" :data-visible="visible ? 'yes' : 'no'" :aria-hidden="!expanded ? 'true' : 'false'" :inert="!expanded">
+          <div class="heading">
+            <strong>{{ selected.title }} · {{ selected.id }}</strong>
+            <pdx-button variant="outline" size="sm" @click="close()">Close details</pdx-button>
+          </div>
+          <div class="tracking">
+            <span>{{ selected.destination }} · {{ selected.status }}</span>
+            <progress max="4" :value="selected.progress" aria-label="Delivery milestones"></progress>
+            <span class="pdx-txt-small">{{ selected.next }}</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script>
+import { animateSequence, onDestroy } from '@pdxui/core';
+@host host;
+
+const orders = [
+  { id: '104', title: 'Desk lamp', destination: 'Milan', status: 'Out for delivery', progress: 3, next: 'Arrives today before 18:00' },
+  { id: '105', title: 'Linen chair', destination: 'Oslo', status: 'Packed', progress: 1, next: 'Carrier pickup tomorrow' },
+];
+let selected = $signal(orders[0]);
+let parallel = $signal(false);
+let expanded = $signal(false);
+let visible = $signal(false);
+let phase = $signal('Closed');
+let current;
+let focusFrame = 0;
+
+function toggle(order) {
+  if (expanded && selected.id === order.id) { close(); return; }
+  const same = selected.id === order.id;
+  selected = order;
+  transition(true, same);
+}
+function close() { if (expanded) transition(false, true); }
+function transition(open, same) {
+  expanded = open;
+  visible = true;
+  phase = open ? 'Opening' : 'Closing';
+  cancelAnimationFrame(focusFrame);
+  if (!open) {
+    host.querySelector<HTMLButtonElement>('[data-order="' + selected.id + '"]')?.focus();
+  } else {
+    focusFrame = requestAnimationFrame(() => host.querySelector<HTMLButtonElement>('.heading button')?.focus());
+  }
+  if (same && current) { current.reverse(); return; }
+  current?.cancel();
+  const surface = host.querySelector('.detail');
+  const rise = [{ opacity: 0, translate: '0 12px' }, { opacity: 1, translate: '0 0' }];
+  const player = animateSequence([
+    { target: surface, frames: [{ opacity: 0, scale: '.95' }, { opacity: 1, scale: '1' }], duration: 360 },
+    { target: surface.querySelector('.heading'), frames: rise, duration: 300, at: parallel ? 0 : 120 },
+    { target: surface.querySelector('.tracking'), frames: rise, duration: 340, delay: parallel ? -300 : -140 },
+  ], { reverse: !open });
+  current = player;
+  if (!player) { settle(); return; }
+  player.finished.then(() => { if (current === player) settle(); });
+}
+function settle() {
+  current = null;
+  visible = expanded;
+  phase = expanded ? 'Open' : 'Closed';
+}
+onDestroy(() => {
+  cancelAnimationFrame(focusFrame);
+  current?.cancel();
+  current = null;
+});
+</script>
+
+<style scoped>
+  .inspector { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--pdx-space-md); margin-block-start: var(--pdx-space-md); }
+  .orders, .order, .tracking { display: grid; gap: var(--pdx-space-sm); }
+  .order, .detail, .preview { border-radius: var(--pdx-radius-lg); min-inline-size: 0; }
+  .order { color: inherit; background: var(--pdx-color-bg); padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); font: inherit; text-align: start; cursor: pointer; }
+  .order:hover { border-color: var(--pdx-color-primary); }
+  .order[aria-expanded="true"] { border-color: var(--pdx-color-primary); background: var(--pdx-color-primary-soft); color: var(--pdx-color-primary-ink); }
+  .order:focus-visible { outline: 2px solid var(--pdx-color-primary); outline-offset: 2px; }
+  .preview { display: grid; background: var(--pdx-color-inset); }
+  .preview > * { grid-area: 1 / 1; padding: var(--pdx-space-md); }
+  .preview > span { place-self: center; }
+  .detail { display: grid; gap: var(--pdx-space-md); background: var(--pdx-color-bg); border: 1px solid var(--pdx-color-border); }
+  .detail[data-visible="no"] { visibility: hidden; }
+  .heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--pdx-space-sm); }
+  progress { inline-size: 100%; accent-color: var(--pdx-color-primary); }
+</style>

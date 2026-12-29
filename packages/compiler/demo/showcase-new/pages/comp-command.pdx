@@ -2,11 +2,15 @@
   <div class="page">
     <h1 class="pdx-txt-title">Command</h1>
     <p class="pdx-txt-body pdx-ink-muted intro">
-      <code>&lt;pdx-command&gt;</code> — a command palette (⌘K / Ctrl+K). Fuzzy filter, grouped
-      items, keyboard shortcuts, arrow-key navigation, focus trap and an empty state.
+      <code>&lt;pdx-command&gt;</code> opens with ⌘K or Ctrl+K. Search by label, group or keyword.
+      Use the arrows to move between available commands and Enter to run one.
     </p>
 
     <app-demo-comp-command-basic class="demo-section"></app-demo-comp-command-basic>
+
+    <app-demo-comp-command-archive class="demo-section"></app-demo-comp-command-archive>
+
+    <app-demo-comp-command-workspace class="demo-section"></app-demo-comp-command-workspace>
 
     <app-demo-comp-command-custom class="demo-section"></app-demo-comp-command-custom>
 
@@ -15,11 +19,13 @@
       <div class="options-table">
         <div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div>
         <div class="opt-row"><code>open</code><span>boolean</span><span>Open state, a model: bind it with <code>::open</code></span></div>
-        <div class="opt-row"><code>items</code><span>CommandItem[]</span><span>{ id, label, group?, icon?, shortcut?, action?, disabled?, keywords? }</span></div>
+        <div class="opt-row"><code>items</code><span>CommandItem[]</span><span>{ id, label, group?, icon?, shortcut?, primaryKey?, action?, disabled?, keywords? }</span></div>
         <div class="opt-row"><code>placeholder</code><span>string</span><span>Search input placeholder</span></div>
         <div class="opt-row"><code>empty-text</code><span>string</span><span>Text shown when no item matches</span></div>
         <div class="opt-row"><code>hotkey</code><span>boolean</span><span>Bind the global ⌘K / Ctrl+K opener (default true)</span></div>
       </div>
+
+      <p class="pdx-txt-small pdx-ink-muted">A shortcut label alone never registers a key. For a local Ctrl or Cmd binding, supply primaryKey and action, then call runCommandShortcut on the section's keydown. Keep IDs unique across pages.</p>
 
       <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Methods (via a ref)</h3>
       <div class="options-table">

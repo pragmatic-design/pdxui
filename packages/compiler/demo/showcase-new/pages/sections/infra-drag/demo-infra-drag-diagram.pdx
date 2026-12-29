@@ -1,0 +1,90 @@
+<template>
+  <section>
+    <h3 class="pdx-txt-heading">Release pipeline</h3>
+    <p class="pdx-txt-small pdx-ink-muted">Move a step with the pointer or arrow keys. Hold Shift or switch on grouping to move Review and Deploy together. Use two fingers to pan or pinch to zoom. Escape cancels the move.</p>
+    <div class="actions">
+      <pdx-switch label="Group Review and Deploy" ::checked="together" />
+      <div class="actions">
+        <pdx-button variant="outline" size="sm" @click="scale(0.8)">Zoom out</pdx-button>
+        <pdx-button variant="outline" size="sm" @click="scale(1.25)">Zoom in</pdx-button>
+        <pdx-button variant="outline" size="sm" @click="fit()">Fit</pdx-button>
+      </div>
+    </div>
+    <div class="diagram" attach:connect></div>
+    <div class="actions">
+      <pdx-button variant="outline" size="sm" :disabled="!changes.canUndo()" @click="changes.undo()">Undo</pdx-button>
+      <pdx-button variant="outline" size="sm" :disabled="!changes.canRedo()" @click="changes.redo()">Redo</pdx-button>
+      <output class="pdx-txt-small pdx-ink-muted">Moves · {{ changes.size() }}</output>
+    </div>
+  </section>
+</template>
+
+<script>
+import { createHistory } from '@pdxui/core';
+import { attachDiagramTouch, drawDiagram, type DiagramView } from '@pdxui/ui/diagram/view';
+import { attachDrawingDrag } from '@pdxui/ui/drawing';
+
+const changes = createHistory();
+let together = $signal(false);
+let view: DiagramView | undefined;
+function scale(factor: number) { view?.zoom(factor); }
+function fit() { view?.fit(); }
+
+function connect(host: Element) {
+  const box = { width: 104, height: 48 };
+  const diagram = drawDiagram(host, {
+    version: 1,
+    groups: [{ id: 'release' }],
+    nodes: [
+      { id: 'build', label: 'Build', shape: 'pill', x: 0, y: 0, ...box,
+        ports: [{ id: 'out', x: 0.5, y: 1 }] },
+      { id: 'review', label: 'Review', parent: 'release', x: 192, y: 0, ...box },
+      { id: 'deploy', label: 'Deploy', parent: 'release', x: 384, y: 0, ...box },
+      { id: 'inspect', label: 'Scan', x: 0, y: 112, ...box,
+        ports: [{ id: 'in', x: 0.5, y: 0 }] },
+      { id: 'report', label: 'Report', shape: 'pill', x: 192, y: 112, ...box },
+    ],
+    links: [
+      { id: 'check', from: 'build', to: 'review', arrow: 'end' },
+      { id: 'ship', from: 'review', to: 'deploy', arrow: 'end', label: 'Approved' },
+      { id: 'inspect-build', from: 'build', fromPort: 'out', to: 'inspect', toPort: 'in', arrow: 'end' },
+      { id: 'monitor', from: 'inspect', to: 'report', arrow: 'end' },
+    ],
+  }, { label: 'Release pipeline', padding: 80 });
+  view = diagram;
+  const stopTouch = attachDiagramTouch(diagram);
+  const { svg, scene, graph } = diagram;
+  svg.setAttribute('data-release', '');
+  for (const node of svg.querySelectorAll<SVGGElement>('[data-node]')) {
+    node.setAttribute('tabindex', '0');
+    if (node.dataset.node === 'review' || node.dataset.node === 'deploy') {
+      node.style.color = 'var(--pdx-color-primary-ink)';
+      node.querySelector('rect')?.setAttribute('fill', 'var(--pdx-color-primary-soft)');
+    }
+  }
+  const stop = attachDrawingDrag(svg, scene, {
+    step: 8,
+    group(id, event) {
+      const both = together || (event.type === 'pointerdown' && event.shiftKey);
+      return graph.movable([both && (id === 'review' || id === 'deploy') ? 'release' : id]);
+    },
+    commit: entry => changes.push(entry),
+  });
+  return () => { stopTouch(); stop(); changes.clear(); view = undefined; };
+}
+</script>
+
+<style scoped>
+  section { display: grid; gap: var(--pdx-space-sm); }
+  h3, p { margin: 0; }
+  .diagram {
+    block-size: clamp(240px, 42vw, 360px);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-lg);
+    background: radial-gradient(var(--pdx-color-border) 1px, transparent 1px) center / 16px 16px;
+    user-select: none;
+  }
+  .diagram [data-node] * { touch-action: none; cursor: grab; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-sm); }
+  pdx-switch { margin-inline-end: auto; }
+</style>

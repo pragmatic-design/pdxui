@@ -1,0 +1,15 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Map</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">Browse places, choose a destination and explore a floor plan. You decide when a map provider can connect.</p>
+    <app-demo-comp-map-basic class="demo-section"></app-demo-comp-map-basic>
+    <app-demo-comp-map-layers class="demo-section"></app-demo-comp-map-layers>
+    <app-demo-comp-map-nearby class="demo-section"></app-demo-comp-map-nearby>
+    <app-demo-comp-map-venue class="demo-section"></app-demo-comp-map-venue>
+  </div>
+</template>
+
+<script>
+@page '/components/map';
+@title 'Map — PDX Components';
+</script>

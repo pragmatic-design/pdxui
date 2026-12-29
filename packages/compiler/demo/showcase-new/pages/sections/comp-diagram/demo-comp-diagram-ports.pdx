@@ -1,0 +1,68 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Route a decision</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Connect Review south to Revise west with two clicks or Enter. Drag a step to watch the labels and elbows follow. Save the document, change the connections and reopen it.</p>
+    <div class="commands">
+      <label>New connector
+        <select class="pdx-input" ::value="routing">
+          <option value="straight">Straight</option><option value="orthogonal">Elbow</option>
+          <option value="vertical">Vertical elbow</option><option value="curve">Curve</option>
+        </select>
+      </label>
+      <label>Arrowheads
+        <select class="pdx-input" ::value="tip">
+          <option value="end">End</option><option value="both">Both</option>
+          <option value="start">Start</option><option value="none">None</option>
+        </select>
+      </label>
+      <label>Line
+        <select class="pdx-input" ::value="stroke">
+          <option value="solid">Solid</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option>
+        </select>
+      </label>
+    </div>
+    <div class="commands">
+      <pdx-button size="sm" @click="saved = writeDiagram(editor.document())">Save routes</pdx-button>
+      <pdx-button size="sm" :disabled="!saved" variant="outline" @click="editor = createDiagramEditor(saved)">Reopen routes</pdx-button>
+      <pdx-button size="sm" :disabled="!editor.history.canUndo()" variant="ghost" @click="editor.history.undo()">Undo</pdx-button>
+    </div>
+    <pdx-diagram :editor="editor" :tools="tools" label="Decision routing" :height="352" :padding="50" />
+    <output>{{ editor.document().links.length }} routes</output>
+  </section>
+</template>
+
+<script>
+import { createDiagramEditor, diagramConnect, diagramResize, diagramTouch } from '@pdxui/ui/diagram/editor';
+import { writeDiagram } from '@pdxui/ui/diagram/document';
+
+const ports = [
+  { id: 'west', x: 0, y: 0.5 }, { id: 'east', x: 1, y: 0.5 },
+  { id: 'north', x: 0.5, y: 0 }, { id: 'south', x: 0.5, y: 1 },
+];
+const box = { width: 124, height: 80, ports };
+let routing = $signal<'straight' | 'orthogonal' | 'vertical' | 'curve'>('vertical');
+let tip = $signal<'none' | 'both' | 'start' | 'end'>('end');
+let stroke = $signal<'solid' | 'dashed' | 'dotted'>('dashed');
+const tools = [diagramTouch(), diagramConnect({
+  appearance: () => ({ route: routing, stroke, arrow: tip, label: 'Retry' }),
+}), diagramResize()];
+let saved = $signal('');
+let editor = $signal(createDiagramEditor({
+  version: 1,
+  nodes: [
+    { ...box, id: 'review', label: 'Review', x: 0, y: 56, shape: 'diamond' },
+    { ...box, id: 'publish', label: 'Publish', x: 300, y: 0 },
+    { ...box, id: 'revise', label: 'Revise', x: 300, y: 188, shape: 'ellipse' },
+  ],
+  links: [
+    { id: 'ok', from: 'review', fromPort: 'east', to: 'publish', toPort: 'west', route: 'orthogonal', arrow: 'end', label: 'Ready' },
+    { id: 'sync', from: 'publish', fromPort: 'south', to: 'revise', toPort: 'north', stroke: 'dotted', arrow: 'both', label: 'Sync' },
+  ],
+}));
+</script>
+
+<style scoped>
+  section { display: grid; min-inline-size: 0; gap: var(--pdx-space-sm); }
+  h2, p { margin: 0; }
+  .commands { display: flex; flex-wrap: wrap; gap: var(--pdx-space-xs); }
+</style>

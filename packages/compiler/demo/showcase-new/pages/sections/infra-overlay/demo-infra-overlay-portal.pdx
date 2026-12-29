@@ -10,14 +10,15 @@
 </template>
 
 <script>
-import { createPortal } from '@pdxui/core';
+import { createPortal, onDestroy } from '@pdxui/core';
 
 // ── Portal ──
 let portalDispose = null;
+onDestroy(() => hidePortal());
 function showPortal() {
     portalDispose?.();
     const content = document.createElement('div');
-    content.style.cssText = 'position:fixed;bottom:16px;right:16px;padding:16px;background:white;border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,0.15);z-index:9999;font-family:system-ui';
+    content.style.cssText = 'position:fixed;inset-block-end:16px;inset-inline-end:16px;padding:16px;background:var(--pdx-color-surface);color:var(--pdx-color-text);border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,0.15);z-index:9999;font-family:system-ui';
     content.innerHTML = '<strong>Portaled!</strong><br><small>I live in document.body</small>';
     const result = createPortal(content);
     portalDispose = result.dispose;

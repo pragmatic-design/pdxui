@@ -31,7 +31,7 @@ are checked against the manifest above._
   <div class="phone-content">
     <p class="pdx-ink-muted pdx-txt-small phone-label" id="nav-label">{{ navLabel }}</p>
   </div>
-  <pdx-bottom-nav :items="navItems" activekey="home" @pdx-select="onNavSelect"></pdx-bottom-nav>
+  <pdx-bottom-nav :items="navItems" :active-key="active" @pdx-select="onNavSelect"></pdx-bottom-nav>
 </div>
 ```
 
@@ -44,40 +44,43 @@ const navItems = [
   { key: 'profile', label: 'Profile', icon: 'user' },
 ];
 
+let active = $signal('home');
 let navLabel = $signal('Home');
 
 function onNavSelect(e) {
-  const nav = e.target;
-  if (nav) nav.setAttribute('activekey', e.detail.key);
+  active = e.detail.key;
   navLabel = e.detail.item.label;
 }
 ```
 
-**With Badges** — Badges show counts on tabs. Click to switch.
+**With Badges** — Open Messages or Alerts to clear just its unread count. The other badges stay visible.
 
 ```html
 <div class="phone-frame">
   <div class="phone-content">
     <p class="pdx-ink-muted pdx-txt-small phone-label" id="badge-label">{{ badgeLabel }}</p>
   </div>
-  <pdx-bottom-nav :items="badgeItems" activekey="messages" @pdx-select="onBadgeSelect"></pdx-bottom-nav>
+  <pdx-bottom-nav :items="badgeItems" :active-key="active" @pdx-select="onBadgeSelect"></pdx-bottom-nav>
 </div>
 ```
 
 ```js
-const badgeItems = [
+import type { BottomNavItem } from '@pdxui/ui/bottom-nav';
+
+let badgeItems = $signal<BottomNavItem[]>([
   { key: 'home', label: 'Home', icon: 'home' },
   { key: 'search', label: 'Search', icon: 'search' },
   { key: 'messages', label: 'Messages', icon: 'message-circle', badge: '3', badgeVariant: 'danger' },
   { key: 'notifications', label: 'Alerts', icon: 'bell', badge: '12', badgeVariant: 'primary' },
   { key: 'profile', label: 'Profile', icon: 'user' },
-];
+]);
 
+let active = $signal('messages');
 let badgeLabel = $signal('Messages');
 
 function onBadgeSelect(e) {
-  const nav = e.target;
-  if (nav) nav.setAttribute('activekey', e.detail.key);
+  active = e.detail.key;
+  badgeItems = badgeItems.map(item => item.key === active ? { ...item, badge: '' } : item);
   badgeLabel = e.detail.item.label;
 }
 ```

@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PDX UI</title>
-    <meta name="description" content="Solving the frontend for the age of agents. A full framework: compiler, signal runtime, router, 120 components, 13 themes, CLI, language server and agent skills. Declare a screen in .pdx; the compiler writes the rest, as standard Web Components." />
+    <meta name="description" content="Solving the frontend for the age of agents. A full framework: compiler, signal runtime, router, __PDX_UI_COUNT__ UI components, 13 themes, CLI, language server and agent skills. Declare a screen in .pdx; the compiler writes the rest, as standard Web Components." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <!-- No canonical link and no og:url here: this file is every page. The shell writes each page's
          own (src/lib/canonical.ts), into the page `pdx build --ssg` generates and after each navigation. -->
@@ -12,7 +12,7 @@
     <!-- Open Graph / Twitter -->
     <meta property="og:type" content="website" />
     <meta property="og:title" content="PDX UI" />
-    <meta property="og:description" content="Solving the frontend for the age of agents. A full framework: compiler, signal runtime, router, 120 components, 13 themes, CLI, language server and agent skills. Declare a screen in .pdx; the compiler writes the rest, as standard Web Components." />
+    <meta property="og:description" content="Solving the frontend for the age of agents. A full framework: compiler, signal runtime, router, __PDX_UI_COUNT__ UI components, 13 themes, CLI, language server and agent skills. Declare a screen in .pdx; the compiler writes the rest, as standard Web Components." />
     <meta property="og:image" content="https://pdxui.com/og.svg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="PDX UI" />
@@ -25,8 +25,10 @@
 <body>
     <app-app></app-app>
     <script type="module">
-        // The design system's CSS (tokens + themes + components).
-        import '@pdxui/design';
+        // Component styles arrive with their modules. Keep native controls and all switchable themes.
+        import '@pdxui/design/base';
+        import '@pdxui/design/native';
+        import '@pdxui/design/themes';
         // The identity shared with the builder (themebuilder.pdxui.com) — before site.css,
         // which aliases its variables under names of its own.
         import '../../brand/brand.css';
@@ -44,7 +46,7 @@
         // (they are not in @pdxui/ui, so they are not auto-imported). Not the two that read the UI
         // manifest: the component page imports them, so the manifest loads with it, not with every
         // page (#1067; tests/entry-budget.spec.ts holds it out of the entry).
-        import.meta.glob(['./src/components/**/*.pdx', '!./src/components/pdx-api-tables.pdx', '!./src/components/pdx-props-playground.pdx'], { eager: true });
+        import.meta.glob(['./src/components/**/*.pdx', '!./src/components/pdx-api-tables.pdx', '!./src/components/pdx-props-playground.pdx', '!./src/components/pdx-playground-panel.pdx'], { eager: true });
         // The app shell.
         import './src/app.pdx';
         // No import of the routes: the compiler's route table names each @page and imports it the

@@ -1,0 +1,38 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Message the front desk</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Press Enter to send, Shift+Enter for another line. A suggested reply leaves your draft in place. Messages stay in this example.</p>
+    <pdx-chat label="Casa Alba" ::messages="messages" :suggestions="questions" placeholder="Ask the front desk" :height="310">
+      @snippet tools() {
+        <pdx-button variant="outline" size="sm" @click="reply()">Simulate a reply</pdx-button>
+      }
+    </pdx-chat>
+  </section>
+</template>
+
+<script>
+import type { ChatMessage } from '@pdxui/ui/chat/session';
+
+const questions = ['Can I arrive early?', 'Is breakfast included?'];
+let messages = $signal<ChatMessage[]>([
+  { id: 1, role: 'agent', author: 'Mina · Front desk', text: 'Welcome, Alex! We’ll have your room ready by 3 pm on Friday.' },
+  { id: 2, role: 'user', text: 'Thank you. I’m taking the morning train.' },
+  { id: 3, role: 'agent', author: 'Mina · Front desk', text: 'We can store your bags from 9 am.' },
+]);
+function reply() {
+  let request = '';
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const item = messages[i];
+    if (item.role === 'user') { request = item.text; break; }
+  }
+  const answer = request === questions[0] ? 'Yes. I can check for a room from 2 pm.' :
+    request === questions[1] ? 'Yes, breakfast is served on the terrace from 8 to 10.' :
+    'Thanks for letting us know. I’ve added a note to your booking.';
+  messages = [...messages, { id: messages.length + 1, role: 'agent', author: 'Mina · Front desk', text: answer }];
+}
+</script>
+
+<style scoped>
+  section { display: grid; gap: var(--pdx-space-sm); }
+  p, h2 { margin: 0; }
+</style>

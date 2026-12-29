@@ -2,7 +2,7 @@
 
 ## What it is
 
-`@pdxui/ui` is the framework's library of ready-made components. It holds 120 Web Components (buttons, dialogs, rating, segmented control, data grid, scheduler, ...) built on `@pdxui/core` and styled with `@pdxui/design`.
+`@pdxui/ui` is the framework's library of ready-made components. Its [manifest](../../packages/ui/custom-elements.json) lists the Web Components (buttons, dialogs, rating, segmented control, data grid, scheduler, ...) built on `@pdxui/core` and styled with `@pdxui/design`.
 
 Every component is a standard Custom Element: `<pdx-button>`, `<pdx-dialog>`, `<pdx-rating>`. They work in any HTML context, not only inside Pragmatic apps.
 
@@ -116,6 +116,10 @@ import '@pdxui/design/components/{name}.css';
 ```
 
 so an app that takes `@pdxui/design/base` ships the styles of what it renders and nothing else. The `.css` name matters: an app installed from npm pre-bundles ui's dist in `vite dev`, and Vite keeps only a `.css` specifier for the page (`packages/core/tests/design-css-specifiers.test.ts`). The CSS-only classes a template uses are imported by the compiler; a TypeScript module of the library that writes one imports its sheet itself.
+
+The gallery and site import `@pdxui/design/base`, `@pdxui/design/native` and `@pdxui/design/themes` to support the native examples and theme switcher. Component sheets arrive with their modules. When a component reuses a public class from another component, check that the compiled import includes its sheet. For example, List builds its own empty state with `.pdx-empty-state-title`. The design package's class map covers those shared classes without registering a second component.
+
+When a component offers a plain HTML equivalent, add its public class family to `gen-class-sheets.mjs` and run the generator. Match the names the component owns. A selector such as `.pdx-chip.pdx-primary` must not make every primary button load Chip. TypeScript helpers outside a `.pdx` file import their own sheets explicitly. A CMS that sends these component classes directly needs the corresponding component sheet as well as the native tier.
 
 ### Step 4 — the showcase demo
 

@@ -128,6 +128,39 @@ npx pdx build    # compiled and optimized — for production
 
 There's no build to wait for while you develop: `pdx dev` interprets `.pdx` on the fly.
 
+## Upgrading an application
+
+Update the compiler and core together and rebuild the application. Generated code may
+refer to runtime helpers that an older core does not export. If the application uses
+the UI library, update UI and design with the same release. For a project with an
+existing lockfile, check the installed versions before debugging a missing import.
+
+When upgrading an existing screen, check these defaults.
+
+- [Data Grid](https://pdxui.com/components/pdx-data-grid) now resizes adjacent columns in the default
+  `fit` mode. Choose `resize-mode="flex"` to keep the outermost resize handle and
+  the previous distribution. Double-click a divider to reset a pair.
+- [File Upload](https://pdxui.com/components/pdx-file-upload) and [File Manager](https://pdxui.com/components/pdx-file-manager)
+  start up to three uploads per control. Set `concurrency="1"` if the server expects
+  files in sequence.
+- Custom element bindings preserve property names. Bind `:max-length` on
+  `pdx-tag-input` to reach `maxLength`. Native elements keep DOM aliases.
+- Calling `click()` on Button, Checkbox, Radio, Switch or Toggle activates
+  the native control. Remove duplicate manual calls. Action buttons disable
+  while their guard is false. Show a reason beside the button.
+- A button bound to an `@action` with a required string, number or boolean parameter
+  must bind an `:action-arg` of that type: the build stops with `PDX_ACTION_ARG_TYPE`
+  otherwise. Give the button a `:ref` if a script sets the argument.
+- Approve commands with a synchronous boolean `true`. Complete asynchronous
+  checks before granting approval.
+- A repeated toast ID replaces the notification in place. Use different IDs
+  to show independent actions.
+- Async form validators receive an `AbortSignal` as the second argument.
+  Wrap existing functions that use that position for options.
+- With a data source, [Auto Form](https://pdxui.com/components/pdx-auto-form) waits for synchronization
+  before emitting `pdx-submit`. Show the saved state from that event. A rejected
+  write should leave the editor available for a retry.
+
 ## Where to go next
 
 - [Reactivity](https://pdxui.com/docs/concepts) — the mental model (signal/derived/effect).

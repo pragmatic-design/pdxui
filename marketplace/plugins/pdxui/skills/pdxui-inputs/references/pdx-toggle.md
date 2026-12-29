@@ -16,8 +16,9 @@ A pressable on/off button.
 
 | Call | Notes |
 |---|---|
-| `focus()` | Moves focus to it. |
-| `blur()` | Removes focus from it. |
+| `click()` | Press the native toggle and update pressed when enabled. |
+| `focus(options?)` | Move keyboard focus to the native button. |
+| `blur()` | Release focus from the native button. |
 | `clear()` | Clears the value. |
 
 **Events:** `pressed-change` → `detail: { value: boolean }` — Fired when the component writes `pressed`. Does not bubble.

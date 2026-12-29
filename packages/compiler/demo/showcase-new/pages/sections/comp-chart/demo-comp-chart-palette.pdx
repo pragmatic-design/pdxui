@@ -47,6 +47,6 @@ const statusSeries = JSON.stringify([
 
 <style scoped>
   section { margin-bottom: var(--pdx-space-3xl); }
-  .palette-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--pdx-space-md); }
+  .palette-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: var(--pdx-space-md); }
   .demo-area { margin-top: var(--pdx-space-md); padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-surface); color: var(--pdx-color-text); }
 </style>

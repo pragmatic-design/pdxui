@@ -19,7 +19,7 @@ const PUBLIC = join(SITE, 'public');
 const INSTRUCTIONS = [
     'Use `:attr=` to bind an attribute, NEVER `${}` (the PDX_RAW_INTERPOLATION warning).',
     'Declare reactive state with `$signal` / `$derived`; props with `@prop`, events with `@event`.',
-    'The components are Web Components `<pdx-*>` imported from `@pdxui/ui`.',
+    'The compiler auto-imports `<pdx-*>` tags in templates from installed component packages, including `@pdxui/ui` and `@pdxui/router`.',
     'Interpolate text in the template with `{{ ... }}`; events with `@event="handler"`.',
 ];
 
@@ -44,7 +44,7 @@ const comps = MANIFESTS.flatMap(file => JSON.parse(readFileSync(file, 'utf-8')).
 
 // ── llms.txt (index) ──
 let idx = `# PDX UI\n\n`;
-idx += `> Solving the frontend for the age of agents. A full framework (compiler, signal runtime, router, 120 components, 13 themes, CLI, language server, agent skills) whose compiler turns declarative .pdx files into standard Web Components. Agent-native: one way to write each thing, a JSON manifest for every component, structured diagnostics.\n\n`;
+idx += `> Solving the frontend for the age of agents. A full framework (compiler, signal runtime, router, ${comps.length} components, 13 themes, CLI, language server, agent skills) whose compiler turns declarative .pdx files into standard Web Components. Agent-native: one way to write each thing, a JSON manifest for every component, structured diagnostics.\n\n`;
 idx += `## Instructions\n${INSTRUCTIONS.map(i => `- ${i}`).join('\n')}\n\n`;
 idx += `## Docs\n${docs.map(d => `- [${d.title}](/docs/${d.slug}): ${d.description}`).join('\n')}\n\n`;
 idx += `## Components\n${comps.map(c => {

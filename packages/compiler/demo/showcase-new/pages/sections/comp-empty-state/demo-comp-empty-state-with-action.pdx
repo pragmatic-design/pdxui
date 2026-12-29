@@ -2,22 +2,25 @@
   <section>
     <h2 class="pdx-txt-heading section-heading">With Action Button</h2>
     <div class="demo-container">
-      <pdx-empty-state icon="file-plus" title="No documents" description="Get started by creating your first document." action-label="Create Document" @pdx-action="onAction"></pdx-empty-state>
+      @if (created) {
+        <div class="demo-row">
+          <strong>Untitled document</strong>
+          <pdx-button variant="outline" @click="created = false">Remove</pdx-button>
+        </div>
+      } @else {
+        <pdx-empty-state icon="file-plus" title="No documents" description="Get started by creating your first document."
+          action-label="Create Document" @pdx-action="created = true"></pdx-empty-state>
+      }
     </div>
-    <div class="event-log pdx-txt-mono pdx-txt-small" id="action-log">{{ actionLog }}</div>
   </section>
 </template>
 
 <script>
-let actionLog = $signal('Click the action button...');
-
-function onAction() {
-  actionLog = 'pdx-action fired! Create document...';
-}
+let created = $signal(false);
 </script>
 
 <style scoped>
-.event-log { margin-top: var(--pdx-space-sm); padding: var(--pdx-space-xs) var(--pdx-space-sm); background: var(--pdx-color-inset); border-radius: var(--pdx-radius-sm); max-width: 500px; }
+  .demo-row { padding: var(--pdx-space-md); }
 
   /* Moved here from the page's scoped block: a scoped style stops at nested components (#152). */
   .demo-container {

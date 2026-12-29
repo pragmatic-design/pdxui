@@ -6,25 +6,24 @@
     </p>
     <div class="demo-box">
       <pdx-provide :token="Color" :value="'blue'">
-        <div class="demo-child">
-          Outer color: <strong style="color: blue">blue</strong>
-        </div>
+        <pdx-button variant="outline" @click="event => read(event, 'Outer')">Read outer</pdx-button>
         <pdx-provide :token="Color" :value="'red'">
-          <div class="demo-child">
-            Inner override: <strong style="color: red">red</strong>
-          </div>
+          <pdx-button @click="event => read(event, 'Inner')">Read inner</pdx-button>
         </pdx-provide>
-        <div class="demo-child">
-          Back to outer: <strong style="color: blue">blue</strong>
-        </div>
       </pdx-provide>
+      <p role="status">{{ result }}</p>
     </div>
   </section>
 </template>
 
 <script>
 import '@pdxui/ui/provide';
-import { context } from '@pdxui/core';
+import { context, inject } from '@pdxui/core';
 
 const Color = context<string>('color');
+let result = $signal('Choose a provider');
+function read(event, scope) {
+  const value = inject(Color, event.currentTarget, null);
+  result = value === null ? 'Missing provider' : scope + ' resolved ' + value;
+}
 </script>

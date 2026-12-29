@@ -1,0 +1,66 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Read a long dispatch log</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Load a busy shift, scroll back and receive a new message. Your paragraph stays in view. Choose Latest messages to follow the conversation again.</p>
+    <div class="demo-row">
+      <pdx-button size="sm" @click="load()">Load 10,000 messages</pdx-button>
+      <pdx-button size="sm" variant="outline" :disabled="oldest <= 1" @click="earlier()">Load previous 50</pdx-button>
+      <pdx-button size="sm" variant="outline" @click="append()">Receive message</pdx-button>
+    </div>
+    <pdx-chat label="Rail operations" :source="source" :height="290" @pdx-send="append($event.detail.text)">
+      @snippet tools() {
+        <output>{{ source.total() }} messages</output>
+      }
+      @snippet bubble(entry) {
+        <div class="update">
+          <strong>{{ entry.role === 'user' ? 'You' : 'Dispatcher' }}</strong>
+          <span dir="auto">{{ entry.text }}</span>
+        </div>
+      }
+    </pdx-chat>
+  </section>
+</template>
+
+<script>
+import { createDataSource, onDestroy } from '@pdxui/core';
+import type { ChatMessage } from '@pdxui/ui/chat/session';
+
+function dispatch(id: number): ChatMessage {
+  const details = id % 4 === 0 ? 'The next train will use platform 3. Please meet passengers by the station clock and direct them to the new departure gate.' : 'Platform check complete.';
+  return { id, role: 'agent', text: 'Dispatch ' + id + ' · ' + details };
+}
+const first = 10001;
+let oldest = $signal(first);
+let records = Array.from({ length: 10 }, (_, i) => dispatch(first + i));
+const source = createDataSource<ChatMessage>({
+  pageSize: 0,
+  transport: { read: async () => ({ data: records, total: records.length }) },
+});
+function load() {
+  oldest = first;
+  records = Array.from({ length: 10000 }, (_, i) => dispatch(first + i));
+  void source.refresh();
+}
+function earlier() {
+  const start = Math.max(1, oldest - 50);
+  if (start === oldest) return;
+  records = [...Array.from({ length: oldest - start }, (_, i) => dispatch(start + i)), ...records];
+  oldest = start;
+  void source.refresh();
+}
+function append(message?: string) {
+  const id = Number(records[records.length - 1].id) + 1;
+  const entry: ChatMessage = message ? { id, role: 'user', text: message } : dispatch(id);
+  records = [...records, entry];
+  source.applyServerChange({ type: 'created', item: entry });
+}
+onDestroy(() => source.dispose());
+</script>
+
+<style scoped>
+  section, .update { display: grid; gap: var(--pdx-space-sm); }
+  p, h2 { margin: 0; }
+  .update { border-inline-start: 3px solid var(--pdx-color-primary-ink); padding-inline: var(--pdx-space-sm); gap: var(--pdx-space-xs); }
+  .update strong { font-size: var(--pdx-text-xs); color: var(--pdx-color-primary-ink); }
+  .update span { white-space: pre-wrap; }
+</style>

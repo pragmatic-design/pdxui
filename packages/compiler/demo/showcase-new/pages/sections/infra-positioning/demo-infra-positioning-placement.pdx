@@ -128,10 +128,14 @@ function startAutoUpdate() {
 
 // Center the arena scroll so Reference is visible on load
 onMount(() => {
-    requestAnimationFrame(function() {
-        var arenaScroll = arenaScrollEl;
-        if (arenaScroll) { arenaScroll.scrollTop = 190; arenaScroll.scrollLeft = 100; }
+    const frame = requestAnimationFrame(() => {
+        const area = arenaScrollEl;
+        if (!area) return;
+        area.scrollTop = (area.scrollHeight - area.clientHeight) / 2;
+        const center = (area.scrollWidth - area.clientWidth) / 2;
+        area.scrollLeft = getComputedStyle(area).direction === 'rtl' ? -center : center;
     });
+    return () => cancelAnimationFrame(frame);
 });
 
 onDestroy(function() {
@@ -144,9 +148,14 @@ onDestroy(function() {
   .row { display: flex; gap: 16px; flex-wrap: wrap; }
   .row label { font-size: 0.85rem; display: flex; align-items: center; gap: 4px; }
   .placement-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 12px; }
-  .placement-grid button { font-size: 0.7rem; padding: 4px; }
+  section { container-type: inline-size; }
+  .placement-grid button { font-size: 0.75rem; padding: 4px; white-space: normal; overflow-wrap: anywhere; min-inline-size: 0; }
+  @container (max-width: 24rem) {
+    .placement-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .placement-grid span { display: none; }
+  }
   .placement-grid button.active { background: var(--pdx-color-primary); color: var(--pdx-color-primary-text); }
-  .arena { width: 400px; height: 220px; border: 2px dashed var(--pdx-color-border); border-radius: 8px; overflow: hidden; }
+  .arena { width: min(100%, 400px); height: 220px; border: 2px dashed var(--pdx-color-border); border-radius: 8px; overflow: hidden; }
   .arena-scroll { height: 100%; overflow: auto; }
   .arena-content { width: 600px; min-height: 600px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .spacer { flex-shrink: 0; height: 250px; width: 100%; }

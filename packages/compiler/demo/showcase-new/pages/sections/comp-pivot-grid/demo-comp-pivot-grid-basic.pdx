@@ -1,0 +1,52 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Sales by region</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Sort a heading or hold Shift to combine criteria. Choose a region to collapse it. Open Arrange fields to move fields and add a measure such as Average.
+      Use Shift and the arrow keys to select a range, then copy it. Select a figure to trace the orders behind it, including subtotals.
+    </p>
+    <div class="saved">
+      <pdx-button variant="outline" size="sm" @click="saveView()">Save view</pdx-button>
+      <pdx-button variant="outline" size="sm" :disabled="!saved" @click="restoreView()">Restore view</pdx-button>
+      <span class="pdx-txt-small pdx-ink-muted">Keep a copy of this layout, filters and sorting until you leave the page.</span>
+    </div>
+    <pdx-pivot-grid :ref="pivot" :data="orders" ::layout="report" :labels="['Revenue', 'Orders']" label="Regional sales"
+      configurable filterable cell-selection exportable @pdx-drill="inspect($event.detail.records)"></pdx-pivot-grid>
+    <p role="status" class="pdx-txt-small">{{ detail }}</p>
+  </section>
+</template>
+
+<script>
+import type { PivotLayout, PivotState } from '@pdxui/core';
+
+const orders = [
+  { id: 'SO-41', region: 'North', store: 'Lyon', quarter: 'Q1', sales: 1800 },
+  { id: 'SO-42', region: 'North', store: 'Lille', quarter: 'Q2', sales: 900 },
+  { id: 'SO-43', region: 'South', store: 'Nice', quarter: 'Q1', sales: 1250 },
+  { id: 'SO-44', region: 'South', store: 'Nice', quarter: 'Q2', sales: 0 },
+  { id: 'SO-45', region: 'North', store: 'Lyon', quarter: 'Q1', sales: 700 },
+];
+let report = $signal<PivotLayout<typeof orders[number]>>({
+  rows: ['region', 'store'], columns: ['quarter'], measures: ['sales', { aggregate: 'count' }],
+});
+type View = PivotState<typeof orders[number]>;
+let pivot = $signal<(HTMLElement & { getState(): View; applyState(value: View): void }) | null>(null);
+let saved = $signal<View | null>(null);
+function saveView() {
+  if (pivot) saved = pivot.getState();
+}
+function restoreView() {
+  if (saved && pivot) pivot.applyState(saved);
+}
+let detail = $signal('');
+function inspect(items: typeof orders) {
+  detail = items.map(order => order.id + ' · ' + order.store + ' · €' + order.sales).join('   /   ');
+}
+</script>
+
+<style scoped>
+  .saved { display: flex; align-items: center; flex-wrap: wrap; gap: var(--pdx-space-xs); margin-block-end: var(--pdx-space-sm); }
+  section { margin-block: var(--pdx-space-2xl); }
+  p { margin-block: var(--pdx-space-md); }
+  [role="status"] { min-block-size: 1.5em; }
+</style>

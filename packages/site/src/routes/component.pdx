@@ -3,13 +3,21 @@
     <!-- Sidebar: components by category -->
     <nav class="cmp-nav" aria-label="Components">
       <a class="cmp-nav-back" href="/components" @click="goFromNav">← All components</a>
-      <!-- Narrow screens only: the 120 links sit behind this, so the page starts with its component. -->
-      <button type="button" class="cmp-nav-toggle" aria-controls="cmp-nav-list" :aria-expanded="navOpen ? 'true' : 'false'" @click="navOpen = !navOpen">Components <span class="cmp-nav-chevron" aria-hidden="true">▾</span></button>
-      <div id="cmp-nav-list" :class="navOpen ? 'cmp-nav-list open' : 'cmp-nav-list'">
-        @for (categories as cat; track cat.category) {
+      <!-- Narrow screens only: the links sit behind this, so the page starts with its component. -->
+      <button type="button" class="cmp-nav-toggle" aria-controls="cmp-nav-list" :aria-expanded="nav.open ? 'true' : 'false'" @click="nav.open = !nav.open">Components <span class="cmp-nav-chevron" aria-hidden="true">▾</span></button>
+      <div id="cmp-nav-list" :class="nav.open ? 'cmp-nav-list open' : 'cmp-nav-list'">
+        <input type="search" class="cmp-search" aria-label="Find a component or service" placeholder="Find a component or service" ::value="{ get: () => nav.search, set: searchCatalog }" />
+        <a class="cmp-nav-back" href="/infra" @click="goFromNav">Services and infrastructure</a>
+        <span class="cmp-nav-count" role="status">{{ query ? matches + ' matches' : '' }}</span>
+        @if (query) {
+          @for (services as item; track item.slug) {
+            <a class="cmp-nav-link" :href="'/infra/' + item.slug" @click="goFromNav">{{ item.label }}</a>
+          }
+        }
+        @for (results as cat; track cat.category) {
           <span class="cmp-nav-cat">{{ cat.category }}</span>
           @for (cat.items as it; track it.tagName) {
-            <a :class="it.tagName === tag ? 'cmp-nav-link active' : 'cmp-nav-link'" :href="'/components/' + it.tagName" @click="goFromNav">{{ prettyName(it.tagName) }}</a>
+            <a :class="it.tagName === tag ? 'cmp-nav-link active' : 'cmp-nav-link'" :aria-current="it.tagName === tag ? 'page' : null" :href="'/components/' + it.tagName" @click="goFromNav">{{ prettyName(it.tagName) }}</a>
           }
         }
       </div>
@@ -24,33 +32,43 @@
         <p class="cmp-summary" :style="summary ? '' : 'display:none'"><app-api-desc :text="summary"></app-api-desc></p>
       </header>
 
-      <!-- Gallery: full showcase demos (when a ported page exists for this component) -->
-      <section id="demos" class="cmp-section" :style="hasGallery ? '' : 'display:none'">
-        <div class="cmp-gallery" :ref="galleryRef">
-          @if (galleryTag) {
-            <component :is="galleryTag" />
+      @if (galleryTabs.length > 1) {
+        <div class="cmp-examples" role="tablist" aria-label="Examples" @keydown="stepTab">
+          @for (galleryTabs as t; track t.name) {
+            <button type="button" role="tab" :id="'feature-' + t.name" aria-controls="demos" :tabindex="t.name === activeTab ? 0 : -1" :aria-selected="t.name === activeTab ? 'true' : 'false'" :class="t.name === activeTab ? 'cmp-ex active' : 'cmp-ex'" @click="selectTab(t.name)">{{ t.label }}</button>
           }
         </div>
-      </section>
-
-      <!-- Fallback (no gallery): curated hero, or a placeholder for data-driven/empty ones -->
-      @if (showFallback) {
-        <app-cmp-fallback :tag="tag" :placeholder="showPlaceholder"></app-cmp-fallback>
       }
 
       <!-- Playground (skipped for data-driven components) -->
-      @if (showPlayground) {
+      @if (showPlayground && !inlinePanel) {
         <section id="playground" class="cmp-section">
-          <h2 class="cmp-h2">Props playground</h2>
-          <p class="cmp-lead">Toggle props live — the source below updates with you.</p>
-          <app-props-playground :tag="tag"></app-props-playground>
+          <app-playground-panel :tag="tag"></app-playground-panel>
         </section>
       }
+
+      <section id="demos" class="cmp-section" :role="galleryTabs.length > 1 ? 'tabpanel' : null" :aria-labelledby="galleryTabs.length > 1 ? 'feature-' + activeTab : null">
+        @if (galleryFailed) {
+          <p role="alert">Examples could not be loaded. Reload to try again.</p>
+        }
+        <div class="cmp-gallery" :ref="galleryRef" :style="hasGallery ? '' : 'display:none'">
+          @if (galleryTag) {
+            <component :is="galleryTag" :playground-tag="tag" />
+          }
+        </div>
+        @if (showFallback) {
+          <app-cmp-fallback :tag="tag" :placeholder="showPlaceholder"></app-cmp-fallback>
+        }
+      </section>
 
       <!-- API -->
       <section id="api" class="cmp-section">
         <h2 class="cmp-h2">API</h2>
-        <app-api-tables :tag="tag"></app-api-tables>
+        @if (declaration) {
+          <app-api-tables :declaration="declaration"></app-api-tables>
+        } @else if (apiFailed) {
+          <p role="alert">API details could not be loaded. Reload the page to try again.</p>
+        }
       </section>
 
       <!-- Accessibility -->
@@ -61,15 +79,8 @@
 
     <!-- On-this-page -->
     <aside class="cmp-toc">
-      @if (galleryTabs.length > 1) {
-        <span class="cmp-toc-title">Examples</span>
-        <div class="cmp-examples" role="tablist">
-          @for (galleryTabs as t; track t.name) {
-            <button type="button" role="tab" :aria-selected="t.name === activeTab ? 'true' : 'false'" :class="t.name === activeTab ? 'cmp-ex active' : 'cmp-ex'" @click="selectTab(t.name)">{{ t.label }}</button>
-          }
-        </div>
-      }
       <span class="cmp-toc-title">On this page</span>
+      @if (showPlayground && !inlinePanel) { <a class="cmp-toc-link" href="#playground">Playground</a> }
       @if (hasGallery) {
         @for (galleryToc as t; track t.id) {
           <a class="cmp-toc-link" :href="'#' + t.id">{{ t.text }}</a>
@@ -79,7 +90,6 @@
         <a class="cmp-toc-link" href="#overview">Overview</a>
         <a class="cmp-toc-link" href="#demos">Examples</a>
       }
-      @if (showPlayground) { <a class="cmp-toc-link" href="#playground">Playground</a> }
       <a class="cmp-toc-link" href="#api">API</a>
       @if (hasA11y) { <a class="cmp-toc-link" href="#a11y">Accessibility</a> }
     </aside>
@@ -90,42 +100,57 @@
 @page '/components/:tag';
 @loader gallery: loadFirstGallery;
 @title `${displayName} — Components — PDX`;
+import { onMount, store } from '@pdxui/core';
+import { gallerySections, revealSection } from '../../../compiler/demo/showcase-new/gallery-sections';
 import { currentParams } from '@pdxui/router';
 import { followLink } from '../lib/follow-link';
-import { onMount } from '@pdxui/core';
-import { getComponent, byCategory } from '../lib/manifest';
+import { getComponent, loadDeclaration } from '../lib/manifest';
+import topics from '../../../compiler/demo/showcase-new/service-topics.json';
+import categories from 'virtual:pdx-component-index';
 import { contentOf, a11yOf, shortName } from '../lib/component-content';
-import { galleryBase, featureTabs, hasGalleryModule, loadGalleryModule } from '../lib/component-galleries';
-// The two components that read the UI manifest: imported here, not by index.html's eager glob, so
+import { galleryBase, hasInlinePlayground, featureTabs, hasGalleryModule, prepareGallery } from '../lib/component-galleries';
+// Load the panel and API tables on this route, outside index.html's eager glob, so
 // the manifest is in this page's chunks and not in the entry (#1067).
 import '../components/pdx-api-tables.pdx';
-import '../components/pdx-props-playground.pdx';
-
-onMount(() => { import('@pdxui/ui/all'); });
+import '../components/pdx-playground-panel.pdx';
 
 // The first tab's gallery module, imported before the page shows, so a generated page holds it.
 async function loadFirstGallery({ params }) {
   const _tabs = featureTabs(galleryBase(params.tag || ''));
-  if (_tabs.length) await loadGalleryModule(_tabs[0].name);
-  return { name: _tabs.length ? _tabs[0].name : '' };
+  const name = _tabs.length ? _tabs[0].name : '';
+  const [declaration, loaded] = await Promise.all([loadDeclaration(params.tag || ''), prepareGallery(name)]);
+  return { name, declaration, apiFailed: !declaration, failed: !loaded };
 }
 
 // The component list on narrow screens: closed by default, closed again once a component is chosen.
-let navOpen = $signal(false);
+const nav = store({ open: false, search: '' });
+function searchCatalog(value: string) { nav.search = value; }
+function matchKey(value) { return value.toLowerCase().replace(/^pdx-/, '').replace(/[^a-z0-9]/g, ''); }
+const query = $derived(matchKey(nav.search));
+const results = $derived(query ? categories.map(group => ({
+  category: group.category,
+  items: group.items.filter(item => matchKey(item.tagName).includes(query) || matchKey(group.category).includes(query)),
+})).filter(group => group.items.length) : categories);
+const services = $derived(query ? topics.filter(t => matchKey(t.label + t.slug).includes(query)) : []);
+
+
+const matches = $derived(results.reduce((n, group) => n + group.items.length, services.length));
 
 // A link in the component list closes it, then is followed in the page (lib/follow-link.ts).
-function goFromNav(e) { navOpen = false; followLink(e); }
+function goFromNav(e) { nav.open = false; followLink(e); nav.search = ''; }
 // Human label: 'pdx-data-grid' → 'Data Grid'.
 function prettyName(t) { return shortName(t).split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '); }
-
-const categories = byCategory();
 
 const _decl = $derived(getComponent(currentParams().tag || '') || null);
 const tag = $derived(_decl ? _decl.tagName : (currentParams().tag || 'unknown'));
 const displayName = $derived(prettyName(tag));
 const _doc = $derived(contentOf(tag));
 
-const summary = $derived(_doc && _doc.summary ? _doc.summary : (_decl ? (_decl.summary || _decl.description || '') : ''));
+const apiFailed = $derived(_decl && gallery.data()?.apiFailed);
+const declaration = $derived(gallery.data()?.declaration?.tagName === tag ? gallery.data().declaration : null);
+// Without the declaration (its chunk failed to load), the index's short summary, which this page already holds.
+const _indexed = $derived(categories.flatMap(group => group.items).find(item => item.tagName === tag));
+const summary = $derived(_doc && _doc.summary ? _doc.summary : (declaration ? (declaration.summary || declaration.description || '') : (_indexed?.summary || '')));
 const hasA11y = $derived(a11yOf(tag).keyboard.length > 0 || !!a11yOf(tag).notes);
 
 // Galleries to skip → graceful placeholder (none currently — splitter/filter-builder render fine in
@@ -146,13 +171,40 @@ const _isDataDriven = $derived(_dataDriven.includes(_short) || !_isLibrary);
 const showPlayground = $derived(!_isDataDriven);
 
 const galleryTabs = $derived(featureTabs(_base));
-// The tab a reader picked; another component starts on its first tab.
+// A section on a feature tab is shareable without changing the public component route.
+// Keep the server and first client render on the same tab until hydration finishes.
 let _picked = $signal('');
-$watch(tag, () => { _picked = ''; });
+function readFeature() {
+  _picked = location.hash.slice(1).split('--')[0];
+}
+onMount(() => {
+  readFeature();
+  window.addEventListener('hashchange', readFeature);
+  return () => window.removeEventListener('hashchange', readFeature);
+});
+$watch(tag, readFeature);
 const activeTab = $derived(galleryTabs.some(t => t.name === _picked)
   ? _picked
   : (galleryTabs.length ? galleryTabs[0].name : _base));
-function selectTab(name) { _picked = name; }
+function selectTab(name) {
+  if (name === activeTab) return;
+  const fragment = name === _base ? '' : '#' + name;
+  history.pushState(history.state, '', location.pathname + location.search + fragment);
+  _picked = name;
+}
+function stepTab(event) {
+  const tabs = galleryTabs;
+  const index = tabs.findIndex(t => t.name === activeTab);
+  let next;
+  if (event.key === 'Home') next = 0;
+  else if (event.key === 'End') next = tabs.length - 1;
+  else if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+  else if (event.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length;
+  else return;
+  event.preventDefault();
+  selectTab(tabs[next].name);
+  event.currentTarget.querySelectorAll('[role=tab]')[next].focus();
+}
 
 // Gallery: the ported showcase page (<app-comp-NAME>) when one exists for this tag.
 let galleryRef = $signal(null);
@@ -163,7 +215,11 @@ const _placeholder = $derived(_isDataDriven || _denied);
 // A gallery that rendered no section after its frames, by module: its page falls back. The check
 // below writes it, once the answer is in.
 let _emptyGallery = $signal('');
-const hasGallery = $derived(hasGalleryModule(_galleryName) && !_denied && _emptyGallery !== _galleryKey);
+let failedTab = $signal('');
+const galleryFailed = $derived(!!_galleryName && (failedTab === _galleryName ||
+  (gallery.data()?.name === _galleryName && gallery.data()?.failed)));
+const hasGallery = $derived(!galleryFailed && hasGalleryModule(_galleryName) && !_denied && _emptyGallery !== _galleryKey);
+const inlinePanel = $derived(hasGallery && hasInlinePlayground(_galleryName));
 const showFallback = $derived(!hasGallery);
 const showPlaceholder = $derived(!hasGallery && _placeholder);
 // The gallery whose module the browser has imported. The first tab's is imported by the loader, so a
@@ -172,8 +228,13 @@ const showPlaceholder = $derived(!hasGallery && _placeholder);
 let _loaded = $signal('');
 $effect(() => {
   const _name = _galleryName;
-  if (typeof window === 'undefined' || !hasGalleryModule(_name)) return;
-  loadGalleryModule(_name).then(() => { if (_galleryName === _name) _loaded = _name; });
+  const first = gallery.data();
+  if (typeof window === 'undefined' || !hasGalleryModule(_name) || first?.failed && first.name === _name) return;
+  void prepareGallery(_name).then(loaded => {
+    if (_galleryName !== _name) return;
+    if (loaded) { _loaded = _name; failedTab = ''; }
+    else failedTab = _name;
+  });
 });
 // The gallery the template renders: the one active, once its module is in — the loader's, or the
 // effect's above.
@@ -193,6 +254,7 @@ $effect(() => {
   const _ref = galleryRef;
   const _tag = galleryTag;
   const _key = _galleryKey;
+  const _prefix = _key === _base ? '' : _key + '--';
   if (!_ref || !_tag) return;
   const _run = ++_galleryRun;
   const _stale = () => _run !== _galleryRun || !galleryRef;
@@ -201,16 +263,9 @@ $effect(() => {
     if (_stale()) return;
     const _el = _ref.querySelector(_tag);
     if (_el && _el.querySelectorAll('section').length > 0) {
-      const _items = [];
-      _el.querySelectorAll('section > h2').forEach((h, _i) => {
-        const _txt = (h.textContent || '').trim();
-        if (!_txt) return;
-        const _id = 'g' + _i + '-' + _txt.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-        const _sec = h.closest('section');
-        if (_sec) _sec.id = _id;
-        _items.push({ id: _id, text: _txt });
-      });
-      _toc = { key: _key, items: _items };
+      const _items = gallerySections(_el, _prefix);
+      _toc = { key: _key, items: _items.map(({ id, text }) => ({ id, text })) };
+      revealSection(_items);
       return;
     }
     if (++_tries < 20) { requestAnimationFrame(_check); return; }
@@ -234,15 +289,16 @@ $effect(() => {
 /* The sections these pieces render lay out as the page's own. */
 .cmp-body > app-cmp-fallback, .cmp-body > app-cmp-a11y { display: contents; }
 
-/* Feature examples (Overview · Filtering · Grouping…) — DevExpress-style demo splitting,
-   in the right rail above the on-this-page TOC. */
-.cmp-examples { display: flex; flex-direction: column; gap: 0.1rem; margin-bottom: 1rem; }
-.cmp-ex { text-align: left; font-family: var(--font-mono); font-size: 0.82rem; color: var(--ink-muted); background: transparent; border: none; border-left: 2px solid transparent; border-radius: 0 7px 7px 0; padding: 0.24rem 0.6rem; cursor: pointer; transition: color 0.15s, background 0.15s; }
+/* Feature tabs stay above the examples even on narrow screens. */
+.cmp-examples { display: flex; flex-wrap: wrap; gap: .25rem; margin-block: 1.25rem; border-block-end: 1px solid var(--outline); }
+.cmp-ex { padding: .65rem .8rem; color: var(--ink-muted); font: inherit; font-size: .9rem; border: 0; background: transparent; border-block-end: 2px solid transparent; cursor: pointer; }
 .cmp-ex:hover { color: var(--ink); background: color-mix(in srgb, var(--gold-display) 5%, transparent); }
-.cmp-ex.active { color: var(--gold); border-left-color: var(--gold); background: color-mix(in srgb, var(--gold-display) 7%, transparent); }
+.cmp-ex.active { color: var(--gold); border-color: currentColor; }
 
 /* Sidebar */
 .cmp-nav { display: flex; flex-direction: column; gap: 0.08rem; position: sticky; top: 80px; max-height: calc(100vh - 100px); overflow-y: auto; }
+.cmp-search { inline-size: 100%; min-inline-size: 0; padding: .6rem; color: var(--ink); background: transparent; border: 1px solid var(--outline); border-radius: .5rem; margin-block-end: .6rem; }
+.cmp-nav-count { font-size: .82rem; color: var(--ink-muted); }
 .cmp-nav-back { color: var(--ink-muted); text-decoration: none; font-size: 0.82rem; margin-bottom: 0.8rem; }
 .cmp-nav-back:hover { color: var(--gold); }
 .cmp-nav-cat { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); font-weight: 700; margin: 0.9rem 0 0.3rem; }
@@ -285,7 +341,7 @@ $effect(() => {
   .cmp-nav-toggle:hover { border-color: var(--gold); }
   .cmp-nav-toggle[aria-expanded="true"] .cmp-nav-chevron { transform: rotate(180deg); }
   .cmp-nav-list { display: none; }
-  .cmp-nav-list.open { display: flex; flex-wrap: wrap; gap: 0.4rem; width: 100%; }
+  .cmp-nav-list.open { max-block-size: 55dvh; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 0.4rem; width: 100%; }
   .cmp-nav-cat { width: 100%; }
 }
 </style>

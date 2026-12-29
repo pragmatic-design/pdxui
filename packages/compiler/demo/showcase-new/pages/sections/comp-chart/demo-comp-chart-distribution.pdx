@@ -1,0 +1,67 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Histogram and Pareto</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      How long did resources take on this page? Compare the duration distribution with the
+      request types responsible for most requests. Only the browser's current timing buffer is read.
+      A bar includes its lower bound and excludes its upper bound. The Pareto line shows the cumulative share. Names and URLs stay out of the report. Sample again after opening a playground.
+    </p>
+    <div class="report-tools">
+      <pdx-segmented label="Resource report" size="sm" :value="mode" :options="modes" @value-change="choose($event.detail.value)" />
+      <pdx-button variant="outline" size="sm" @click="sample()">Sample again</pdx-button>
+    </div>
+    @if (observations.length) {
+      <p class="pdx-txt-small">{{ observations.length }} resource timings</p>
+      @if (mode === 'time') {
+        <pdx-chart type="histogram" title="Request duration (ms)" :data="durations"
+          series-names="Requests" height="280px" :legend="false"
+          @pdx-point-click="inspectTime($event.detail.datum)"></pdx-chart>
+      } @else {
+        <pdx-chart type="pareto" title="Requests by initiator" :data="ranking"
+          series-names="Requests,Cumulative %" height="280px"
+          @pdx-point-click="inspectType($event.detail.datum)"></pdx-chart>
+      }
+      <output>{{ detail || 'Select a bar or press Enter on a point for its share.' }}</output>
+    } @else {
+      <p role="status">No resource timings are available. Load another resource and sample again.</p>
+    }
+  </section>
+</template>
+
+<script>
+import { histogram, pareto, onMount, type HistogramBin, type ParetoRow } from '@pdxui/core';
+
+const modes = [{ value: 'time', label: 'Histogram' }, { value: 'type', label: 'Pareto' }];
+let mode = $signal('time');
+let observations = $signal<{ ms: number; kind: string }[]>([]);
+let detail = $signal('');
+
+function sample() {
+  const entries = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
+  observations = entries.filter(entry => Number.isFinite(entry.duration))
+    .map(entry => ({ ms: entry.duration, kind: entry.initiatorType || 'other' }));
+  detail = '';
+}
+onMount(sample);
+
+const durations = $derived(histogram(observations, [50, 100, 150, 200], row => row.ms));
+const ranking = $derived(pareto(observations, row => row.kind));
+
+function choose(value: string) {
+  mode = value;
+  detail = '';
+}
+function inspectTime(bin: HistogramBin) {
+  const interval = bin.to === null ? bin.from + '+' : (bin.from ?? 0) + '–' + bin.to;
+  detail = interval + ' ms · ' + bin.count + ' requests · ' + (bin.count * 100 / observations.length).toFixed(1) + '%';
+}
+function inspectType(item: ParetoRow<string>) {
+  detail = item.key + ' · ' + item.value + ' requests · ' + item.cumulative.toFixed(1) + '% cumulative';
+}
+</script>
+
+<style scoped>
+  section { margin-block-end: var(--pdx-space-3xl); }
+  .report-tools { display: flex; flex-wrap: wrap; gap: var(--pdx-space-sm); align-items: center; margin-block: var(--pdx-space-md); }
+  output { display: block; font-size: var(--pdx-text-sm); margin-block-start: var(--pdx-space-sm); }
+</style>

@@ -1,10 +1,85 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">With Comparison</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Show previous period value for comparison.</p>
-    <div class="demo-row">
-      <pdx-statistic title="Revenue" prefix="$" value="284500" :precision="0" group-separator="," trend="up" trend-value="+18.2%" :compare-value="'240600'" :compare-label="'vs last month:'"></pdx-statistic>
-      <pdx-statistic title="Users" value="15420" :precision="0" group-separator="," trend="up" trend-value="+5.3%" :compare-value="'14640'" :compare-label="'vs last month:'"></pdx-statistic>
+    <p class="pdx-txt-small pdx-ink-muted">Adjust June revenue to compare it with May and the goal. Try a missing report and a real zero.</p>
+    <div class="tools">
+      <pdx-button size="sm" @click="german = !german">{{ german ? 'English' : 'Deutsch' }}</pdx-button>
+      <pdx-segmented label="June report" size="sm" :options="options" ::value="sample"></pdx-segmented>
+    </div>
+    @if (sample === 'reported') {
+      <pdx-slider :label="german ? 'Umsatz im Juni' : 'June revenue'"
+        :max="105000" :step="500" ::value="reading" :valueText="format.money" show-label></pdx-slider>
+    }
+    <div class="metric" :lang="locale">
+      <p role="status" class="pdx-txt-small">{{ summary }}</p>
+      @if (amount !== null) {
+        <div class="metric-content">
+          <pdx-statistic :title="german ? 'Umsatz' : 'Revenue'" :locale="locale"
+            :value="String(amount)" currency="EUR" :precision="0" :trend="metric.trend"
+            :trend-value="trend" :compare-value="String(previous)" :compare-label="german ? 'Vormonat' : 'Last month'"></pdx-statistic>
+          <div class="history">
+            <pdx-sparkline :data="'58000,64000,60000,71000,' + previous + ',' + amount" type="area"
+              width="100%" height="40px" :label="period"></pdx-sparkline>
+            <span>{{ goalLabel }}</span>
+            <progress :value="Math.min(target, amount)" :max="target" :aria-label="goalLabel"></progress>
+          </div>
+        </div>
+      }
     </div>
   </section>
 </template>
+
+<script>
+import { compareMetric, createFormatter } from '@pdxui/core';
+const options = [
+  { value: 'reported', label: 'Reported' }, { value: 'zero', label: 'Zero' }, { value: 'missing', label: 'Missing' },
+];
+let sample = $signal('reported');
+let german = $signal(false);
+let reading = $signal(82500);
+const previous = 75000;
+const target = 90000;
+const amount = $derived(sample === 'missing' ? null : sample === 'zero' ? 0 : reading);
+const metric = $derived(compareMetric({ value: amount, previous, target }));
+const locale = $derived(german ? 'de-DE' : 'en-US');
+function labels(name: string) {
+  const local = createFormatter(name);
+  return {
+    money: (n: number) => local.number(n, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }),
+    percent: (n: number) => local.number(n, { style: 'percent', maximumFractionDigits: 1, signDisplay: 'exceptZero' }),
+  };
+}
+const format = $derived(labels(locale));
+const goalLabel = $derived((german ? 'Ziel ' : 'Goal ') + format.money(target));
+const trend = $derived(metric.relative === null ? '' : format.percent(metric.relative));
+const period = $derived((german ? 'Sechs Monate von ' : 'Six months from ') +
+  format.money(58000) + (german ? ' bis ' : ' to ') + format.money(amount ?? 0));
+const goalStatus = $derived(metric.reached ? (german ? 'Ziel erreicht' : 'Goal met')
+  : format.money(metric.remaining ?? 0) + (german ? ' bis zum Ziel' : ' to goal'));
+const summary = $derived(amount === null
+  ? (german ? 'Kein Wert für Juni' : 'No reading for June')
+  : (german ? 'Juni · ' : 'June · ') + format.money(amount) + ' · ' + trend +
+    (german ? ' gegenüber Mai · ' : ' vs May · ') + goalStatus);
+</script>
+
+<style scoped>
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-sm); }
+  [role="status"] { margin-block: 0 var(--pdx-space-sm); overflow-wrap: anywhere; }
+  .metric {
+    container-type: inline-size;
+    margin-block-start: var(--pdx-space-sm);
+    max-inline-size: 40rem;
+    padding: var(--pdx-space-md);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-md);
+    background: var(--pdx-color-surface);
+  }
+  .metric-content { display: grid; align-items: center; gap: var(--pdx-space-lg); }
+  pdx-slider { display: block; max-inline-size: 40rem; margin-block-start: var(--pdx-space-md); }
+  .history { min-inline-size: 0; font-size: var(--pdx-text-sm); overflow-wrap: anywhere; }
+  pdx-sparkline, progress { display: block; inline-size: 100%; }
+  progress { accent-color: var(--pdx-color-primary); }
+  @container (min-width: 24rem) {
+    .metric-content { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>

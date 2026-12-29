@@ -2,7 +2,7 @@
  * What is kept out of the entry chunk still arrives where it is used.
  *
  * The docs' rendered HTML loads per page (`x.md`), their titles up front (`x.md?meta`); the
- * playground's compiler loads with the playground. Each is a place a lazy load could come back
+ * playground's compiler loads when the reader edits the example. Each is a place a lazy load could come back
  * empty or late: this checks the page, not the chunk.
  */
 import { test, expect } from './fixture';
@@ -52,7 +52,7 @@ test('search finds a doc by its title, from the metadata alone', async ({ page }
     await expect(page.locator('.search-item[href="/docs/api-router"]')).toHaveCount(1);
 });
 
-test('the playground loads its compiler and compiles the starting component', async ({ page }) => {
+test('the playground shows the starting component and compiles an edit', async ({ page }) => {
     await page.goto('/playground', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('.pg-status')).toHaveText('✓ compiled', { timeout: 15_000 });
     // The preview is a frame, a build of its own (playground-frame.ts).
@@ -64,6 +64,57 @@ test('the playground loads its compiler and compiles the starting component', as
     // And it still compiles what the reader types.
     await page.locator('.pg-editor').fill('<template><p class="probe">typed</p></template>\n<script>\n</script>');
     await expect(preview.locator('#preview .probe')).toHaveText('typed');
+});
+
+test('the playground starts with only the example and upgrades tags introduced by an edit', async ({ page }) => {
+    await page.goto('/playground', { waitUntil: 'domcontentloaded' });
+    // Allow a cold preview frame to start and render the precompiled example.
+    await expect(page.locator('.pg-status')).toHaveText('✓ compiled', { timeout: 15_000 });
+    const preview = page.frameLocator('iframe.pg-frame').locator('#preview');
+    const registrations = () => preview.evaluate(() => ['pdx-button', 'pdx-switch', 'pdx-data-grid'].map(tag => !!customElements.get(tag)));
+    expect(await registrations()).toEqual([true, false, false]);
+    const editor = page.locator('.pg-editor');
+    const initial = await editor.inputValue();
+    const compiler = /\/playground-codegen-[\w-]+\.js$/;
+    const initialResources = await preview.evaluate(() => performance.getEntriesByType('resource').map(entry => entry.name));
+    expect(initialResources.some(url => compiler.test(url))).toBe(false);
+    const loading = page.waitForResponse(compiler);
+    await editor.focus();
+    expect((await loading).ok()).toBe(true);
+    await editor.fill('<template><pdx-switch label="Active"></pdx-switch></template>\n<script>\n</script>');
+    await expect(preview.locator('pdx-switch > *').first()).toBeVisible();
+    expect(await registrations()).toEqual([true, true, false]);
+    await editor.fill(initial);
+    await expect(preview.locator('pdx-button')).toContainText('Clicked 0 times');
+});
+
+test('an edit superseded while a component is downloading never mounts', async ({ page }) => {
+    await page.goto('/playground', { waitUntil: 'domcontentloaded' });
+    const preview = page.frameLocator('iframe.pg-frame').locator('#preview');
+    await expect(preview.locator('pdx-button button')).toBeVisible();
+    const editor = page.locator('.pg-editor');
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    const isSwitch = /\/pdx-switch-[\w-]+\.js$/;
+    await page.route(isSwitch, async route => {
+        await pending;
+        await route.continue();
+    });
+    const requested = page.waitForRequest(isSwitch);
+    await editor.fill('<template><pdx-switch label="Old"></pdx-switch></template>\n<script>\ndocument.body.dataset.stale = "mounted";\n</script>');
+    await requested;
+    try {
+        await editor.fill('<template><p class="latest">New</p></template>\n<script>\n</script>');
+        await expect(preview.locator('.latest')).toHaveText('New');
+    } finally {
+        release();
+    }
+    await preview.evaluate(async () => {
+        await customElements.whenDefined('pdx-switch');
+        await new Promise(resolve => requestAnimationFrame(resolve));
+    });
+    expect(await preview.evaluate(() => document.body.dataset.stale)).toBeUndefined();
+    await expect(preview.locator('.latest')).toHaveText('New');
 });
 
 test('the playground reports a compile error and a runtime error from its frame', async ({ page }) => {

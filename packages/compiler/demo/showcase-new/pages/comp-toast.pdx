@@ -7,6 +7,7 @@
 
     <!-- ═══ Variants ═══ -->
     <app-demo-comp-toast-types class="demo-section"></app-demo-comp-toast-types>
+    <app-demo-comp-toast-sound class="demo-section"></app-demo-comp-toast-sound>
 
     <!-- ═══ Visual Variants ═══ -->
     <app-demo-comp-toast-variants class="demo-section"></app-demo-comp-toast-variants>

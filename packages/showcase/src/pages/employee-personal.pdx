@@ -6,11 +6,11 @@
            reason is on the field that was refused, next to what asked (showcase README, rule 3). -->
       <!-- «Not saved» is a way to the refused field: on another tab it is out of sight. -->
       <span class="save-status pdx-txt-small" role="status" aria-live="polite" data-test="save-status"
-        :data-state="saveState" :title="savedTitle">
-        @if (saveState === 'refused') {
-          <button class="save-status-link" type="button" @click="goToRefused">{{ statusText }}</button>
+        :data-state="autosave.state()" :title="autosave.savedTitle()">
+        @if (autosave.state() === 'refused') {
+          <button class="save-status-link" type="button" @click="goToRefused">{{ autosave.statusText() }}</button>
         } @else {
-          {{ statusText }}
+          {{ autosave.statusText() }}
         }
       </span>
     </div>
@@ -284,6 +284,7 @@ $watch(id, load, { immediate: true });
 // ── Saving (src/data/autosave.ts) ──
 // The queue, the state and the flush are the composable's; what is the employee's own stays here.
 const autosave = createAutosave({
+  messages: 'employees.personal',
   form: personal,
   fields: FIELDS,
   read: () => employeeById(Number(id)),
@@ -297,14 +298,6 @@ const autosave = createAutosave({
   // Now Italian: the tax code it lacks is asked for on its field, not left for someone to notice.
   after: (name, value) => { if (name === 'country' && value === 'IT') personal.taxCode.onBlur(); },
 });
-
-const saveState = $derived(autosave.state());
-const statusText = $derived(saveState === 'saving' ? $t('employees.personal.saving')
-  : saveState === 'refused' ? $t('employees.personal.notSaved')
-  : saveState === 'saved' ? $t('employees.personal.saved') : '');
-const savedTitle = $derived(autosave.savedAt()
-  ? $t('employees.personal.savedAt', { time: new Intl.DateTimeFormat(localeSignal(), { timeStyle: 'medium' }).format(autosave.savedAt()) })
-  : null);
 
 // ── A refused value on another tab (src/data/refused-tabs.ts) ──
 let tabsEl = $signal(null);

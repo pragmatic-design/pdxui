@@ -17,3 +17,5 @@ hierarchy → `pdx-tree-select`; a path is chosen through columns → `pdx-casca
 **Composes with** — its `node` snippet, `@snippet node(node, level, expanded) { … }`, for a custom
 row. It shares the
 `loadChildren(node) => Promise<Node[]>` shape with `pdx-tree-select` and `pdx-cascader`.
+
+For a complete employee directory, use `createHierarchy` from `@pdxui/core` with `id`, `parent` and `label` selectors. Bind `roots` to `pdx-tree`, share the selected ID with a chart, and use `path(id)` for the chain of managers and `find(query, limit)` for name search. A root has a null or undefined parent. Unknown parents, cycles and duplicate IDs throw a RangeError. For partial data use the tree’s lazy loading instead.

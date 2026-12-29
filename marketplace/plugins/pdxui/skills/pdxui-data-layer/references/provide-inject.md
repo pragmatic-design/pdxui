@@ -161,6 +161,41 @@ Several forms that must be saved together â€” a wizard, a master-detail screen â
 `createFormCoordinator()`: give each `<pdx-form>` a `name`, and the coordinator aggregates their
 `dirty`, `valid` and `submitting` and validates and submits the lot. See [Forms](../../pdxui-validation/references/forms.md).
 
+## Release a scoped service
+
+Try the [workspace and preview examples](https://pdxui.com/infra/context). Each provider serves
+its descendants. A lookup reads the current value once. Call it again after
+moving a consumer or changing its provider. For live updates, provide a signal
+or a read function and read it in an effect.
+
+This preview renders outside the editor. It publishes only a read function in
+the destination and returns one cleanup for the whole preview.
+
+```ts
+import { collectDisposers, context, createPortal, effect, inject, onDispose, provide } from '@pdxui/core';
+
+const revision = context<() => number>('draft-revision');
+
+export function openPreview(target: HTMLElement, read: () => number) {
+  const [, close] = collectDisposers(() => {
+    const label = document.createElement('output');
+    const panel = createPortal(label, target);
+    onDispose(panel.dispose);
+    onDispose(provide(revision, read, panel.el));
+    const current = inject(revision, label);
+    effect(() => { label.textContent = String(current()); });
+  });
+  return close;
+}
+```
+
+Open the preview after mount. Call `close()` on dismissal and when the owner
+is destroyed. With a host, `provide` returns a function that withdraws only
+that registration. Replacing or withdrawing it also stops subscriptions made
+through the Web Components context protocol. Consumers that want the next
+provider must request it again. Keep request data local during server rendering.
+A hostless provider is shared across the application.
+
 ## Gotchas
 
 - **It's tree-scoped, not global.** A consumer finds the *nearest* provider above it in the DOM. For
@@ -177,3 +212,7 @@ Several forms that must be saved together â€” a wizard, a master-detail screen â
 - The library's own contexts are tokens too: `DataSourceContext` (`@pdxui/ui/data-source`; a
   `<pdx-data-source :token="Orders">` provides under yours as well), `ErrorContext`
   (`@pdxui/ui/error-boundary`), `RouteParams` (`@pdxui/router`), and `<pdx-provide :token :value>`.
+- A List, Pagination, InfiniteScroll, Select or Autocomplete inside `pdx-data-source` follows
+  the nearest configured source as you replace its data or transport. An explicit `:source`
+  takes precedence. Clearing an inner provider lets its children use the outer one again.
+  A direct `inject(DataSourceContext, el, null)` returns the instance at the time of the call.

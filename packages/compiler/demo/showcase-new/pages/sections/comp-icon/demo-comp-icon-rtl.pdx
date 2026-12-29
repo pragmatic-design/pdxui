@@ -28,6 +28,7 @@
   .rtl-demo { display: flex; flex-wrap: wrap; gap: var(--pdx-space-md); margin-top: var(--pdx-space-md); }
   .rtl-box {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--pdx-space-lg);
     padding: var(--pdx-space-sm) var(--pdx-space-md);

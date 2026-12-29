@@ -1,0 +1,25 @@
+<template>
+  @if (result?.tag === tag && result.declaration) {
+    <app-api-tables :declaration="result.declaration"></app-api-tables>
+  } @else {
+    <p role="status">{{ result?.tag === tag ? (result.documented ? 'API unavailable. Reload the page to try again.' : 'No API is documented for this element.') : 'Loading API…' }}</p>
+  }
+</template>
+
+<script>
+import { getComponent, loadDeclaration, type CemDecl } from '../../../../site/src/lib/manifest';
+import '../../../../site/src/components/pdx-api-tables.pdx';
+@prop tag: string = '';
+// `documented`: the manifest lists the tag, so a missing declaration is a failed load a reload can fix.
+let result = $signal<{ tag: string; documented: boolean; declaration: CemDecl | null } | null>(null);
+$effect(() => {
+  const name = tag;
+  if (!name) return;
+  let active = true;
+  const documented = !!getComponent(name);
+  loadDeclaration(name).then(next => {
+    if (active) result = { tag: name, documented, declaration: next ?? null };
+  }, () => { if (active) result = { tag: name, documented, declaration: null }; });
+  return () => { active = false; };
+});
+</script>

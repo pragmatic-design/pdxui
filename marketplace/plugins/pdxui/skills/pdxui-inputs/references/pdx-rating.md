@@ -168,11 +168,12 @@ function onRating4(e) {
 
 ```html
 <div class="demo-row">
-  <form @submit="onSubmit">
+  <form @submit.prevent="onSubmit">
     <pdx-form-field label="Your rating" required>
       <pdx-rating :value="rating1" name="score" @value-change="onRating1"></pdx-rating>
     </pdx-form-field>
     <button type="submit" class="pdx-primary" style="margin-top:var(--pdx-space-sm)">Submit</button>
+    <output class="pdx-txt-small">{{ result }}</output>
   </form>
 </div>
 ```
@@ -185,11 +186,9 @@ const ratingDemo = useRatingDemo();
 const rating1 = $derived(ratingDemo.rating1());
 function onRating1(e) { ratingDemo.onRating1(e); }
 
-// pdx-ignore PDX_REPEATED_LOGIC: each form demo shows its whole submit handler, so a reader copies one page and has it all
+let result = $signal('');
 function onSubmit(e) {
-  e.preventDefault();
-  const data = new FormData(e.target);
-  alert('Submitted: ' + data.get('score'));
+  result = 'Submitted: ' + new FormData(e.target).get('score');
 }
 ```
 

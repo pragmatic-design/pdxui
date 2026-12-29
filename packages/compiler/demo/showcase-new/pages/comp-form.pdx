@@ -8,6 +8,7 @@
 
     <!-- ═══ 1. Basic Form — Compiler Binding ═══ -->
     <app-demo-comp-form-basic class="demo-section"></app-demo-comp-form-basic>
+    <app-demo-comp-skeleton-source class="demo-section"></app-demo-comp-skeleton-source>
 
     <!-- ═══ 2. Nested DTO — Field Groups ═══ -->
     <app-demo-comp-form-nested-dto class="demo-section"></app-demo-comp-form-nested-dto>

@@ -1,0 +1,55 @@
+<template>
+  <section class="payment">
+    <h2 class="pdx-txt-heading section-heading">Import a payment without changing the amount</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Switch language to see the same payment on a local form. Then paste an amount and a date separated by a vertical bar. The fields and the importer share the same parsing rules.</p>
+    <div class="demo-row">
+      @for (languages as item; track item.code) {
+        <pdx-button size="sm" :variant="language === item.code ? 'primary' : 'outline'" @click="change(item.code)">{{ item.name }}</pdx-button>
+      }
+    </div>
+    <div class="fields" :dir="language === 'ar-EG' ? 'rtl' : 'ltr'">
+      <div class="entry"><span>Amount</span><pdx-number-input aria-label="Amount" :locale="language" precision="2" ::value="amount" /></div>
+      <div class="entry"><span>Due date</span><pdx-date-picker editable aria-label="Due date" :locale="language" ::value="due" /></div>
+    </div>
+    <div class="entry">
+      <label for="payment-record">Payment record</label>
+      <input id="payment-record" class="pdx-input" dir="ltr" ::value="record" :aria-invalid="String(!valid)" aria-describedby="payment-help" />
+      <p class="pdx-txt-small pdx-ink-muted" id="payment-help">{{ valid ? 'Ready to apply. Your payment stays unchanged until you confirm.' : 'Enter a positive amount and a valid date in the selected language or YYYY-MM-DD.' }}</p>
+    </div>
+    <div class="demo-row">
+      <pdx-button :disabled="!valid" @click="apply()">Apply record</pdx-button>
+      <span>Stored values</span>
+      <output dir="ltr" data-payment>{{ amount }} · {{ due }}</output>
+    </div>
+  </section>
+</template>
+
+<script>
+import { dateInputFormat, numberInputFormat } from '@pdxui/core';
+const languages = [{ code: 'it-IT', name: 'Italian' }, { code: 'ar-EG', name: 'Arabic' }, { code: 'th-TH', name: 'Thai' }];
+let language = $signal('it-IT');
+let amount = $signal<number | null>(1234.56);
+let due = $signal('2024-02-29');
+let record = $signal('1.250,75 | 28/02/2025');
+const parts = $derived(record.split('|'));
+const parsed = $derived(numberInputFormat(language).parse(parts[0]));
+const date = $derived(dateInputFormat(language).parse(parts[1] ?? ''));
+const valid = $derived(parts.length === 2 && parsed !== null && parsed > 0 && date !== null);
+function change(code: string) {
+  language = code;
+  record = numberInputFormat(code).format(1250.75) + ' | ' + dateInputFormat(code).format('2025-02-28');
+}
+function apply() {
+  if (!valid || !date) return;
+  amount = parsed;
+  due = date;
+}
+</script>
+
+<style scoped>
+  .payment, .fields, .entry { display: grid; min-inline-size: 0; gap: var(--pdx-space-sm); }
+  .fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+  .entry { align-content: start; gap: var(--pdx-space-xs); }
+  .entry input { min-inline-size: 0; inline-size: 100%; }
+  output { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+</style>

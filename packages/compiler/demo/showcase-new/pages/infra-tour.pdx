@@ -1,0 +1,22 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Guided tours</h1>
+    <p class="pdx-txt-body intro" data-service-problem>A tutorial says “saved” when the reader clicks Next, even if the form is still invalid. A refresh starts the lesson over. The guide needs to follow what the user actually did.</p>
+    <p class="pdx-txt-small pdx-ink-muted" data-service-choice>Use <code>createTour</code> for a path that branches or waits for a successful action. Keep the content and controls in your template. Pass <code>useStorage</code> to resume in the same tab. Use <code>createSpotlight</code> to lead someone to a live control, even in a virtual list. For a single hint, a tooltip is enough.</p>
+    <details class="pdx-txt-small" data-service-guide>
+      <summary>API and lifecycle</summary>
+      <div data-service-api="createTour">
+        <p>Begin with a checklist and branch after a completed workspace action. Keep failed actions on the current step. Restore only recognised checkpoints and release spotlight listeners on close.</p>
+        <code>createTour&lt;Step extends string&gt;(steps: Record&lt;Step, Readonly&lt;Record&lt;string, Step | null&gt;&gt;&gt;, first: Step, checkpoint: Signal&lt;string | null&gt; = signal&lt;string | null&gt;(null)): Tour&lt;Step&gt;</code>
+      </div>
+    </details>
+    <app-demo-infra-tour-checklist class="demo-section"></app-demo-infra-tour-checklist>
+    <app-demo-infra-tour-workspace class="demo-section"></app-demo-infra-tour-workspace>
+    <app-demo-infra-tour-spotlight class="demo-section"></app-demo-infra-tour-spotlight>
+  </div>
+</template>
+
+<script>
+@page '/infra/tour';
+@title 'Guided tours';
+</script>

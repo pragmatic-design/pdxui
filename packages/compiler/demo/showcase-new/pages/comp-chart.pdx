@@ -24,6 +24,8 @@
     <!-- ═══ Series Colours ═══ -->
     <app-demo-comp-chart-palette class="demo-section"></app-demo-comp-chart-palette>
 
+    <app-demo-comp-chart-distribution class="demo-section"></app-demo-comp-chart-distribution>
+
     <!-- ═══ Selection ═══ -->
     <app-demo-comp-chart-selection class="demo-section"></app-demo-comp-chart-selection>
 

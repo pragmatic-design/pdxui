@@ -63,6 +63,21 @@ Statement            ::= /* a TypeScript statement, the $ runes included */
   `import { component as defineComponent }` — would declare it twice, and is `PDX_IMPORT_NAME_TAKEN`
   (error, #1254). Importing the export the compiler binds, `import { signal }`, is merged as it is.
 
+**Initial values from local data.** When a `$signal` or `$store` initializer
+reads a local binding from the setup body, it sees the preceding changes
+to that binding. Declare the local before the initializer and read the
+result after the declaration. For example, the initial count below is 2.
+
+```pdx
+<template><p>{{ count }}</p></template>
+<script>
+const entries = ['first'];
+entries.push('second');
+let count = $signal(entries.length);
+entries.push('third');
+</script>
+```
+
 **The signal rewrite.** One pass over the TypeScript AST (`signal-rewrite-ast.ts`) rewrites the setup
 body, the bodies of `$effect`, `$watch`, `onMount` and `onDestroy`, every `$derived` expression and
 every `@provide` value. A `$signal` named `count` lives in the module as `__count`; a prop or a
@@ -1326,7 +1341,8 @@ Declares a reactive value. `$signal()` with no argument starts at `undefined` (#
 `const __count = signal(0, { name: 'file:count' })` (the debug name is dropped in a production build),
 emitted before the setup body — or, when the initialiser reads a variable the body declares, right
 after that declaration. A prop read in the initialiser is `ctx.prop.peek()`, and a `$signal` read
-there is `__name.peek()`: its value at setup time, untracked (#682). The same holds in a `$store`
+there is `__name.peek()`. A `$derived` read waits for the computed and uses `name.peek()`. Each
+reads its value at setup time, untracked (#682). The same holds in a `$store`
 initialiser, and a parameter of the same name inside the initialiser is the parameter. Every other use of the
 name is rewritten as the table in [The script and its rewrite](#the-script-and-its-rewrite) shows,
 and the template receives the signal itself. `count++` and `count = x` are statements: the value of

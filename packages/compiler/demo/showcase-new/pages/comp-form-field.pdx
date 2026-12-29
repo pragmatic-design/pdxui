@@ -9,6 +9,7 @@
 
     <!-- ═══ Basic ═══ -->
     <app-demo-comp-form-field-basic class="demo-section"></app-demo-comp-form-field-basic>
+    <app-demo-comp-form-field-floating class="demo-section"></app-demo-comp-form-field-floating>
 
     <!-- ═══ Error Display ═══ -->
     <app-demo-comp-form-field-error-display class="demo-section"></app-demo-comp-form-field-error-display>

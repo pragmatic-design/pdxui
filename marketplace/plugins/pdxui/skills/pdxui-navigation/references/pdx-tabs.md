@@ -5,6 +5,7 @@ Switch between panels.
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
 | `full` | `full` | boolean | `false` | The strip takes the full width and its tabs share it equally, in every variant. Horizontal strips only. |
+| `stretch` | `stretch` | boolean | `false` | Expand the horizontal strip while keeping the natural width of each tab. Full takes precedence. |
 | `orientation` | `orientation` | string | `'horizontal'` | Orientation: horizontal (default) or vertical |
 | `bordered` | `bordered` | boolean | `false` | Add border around entire tabs + panels |
 | `mount` | `mount` | string | `'eager'` | When a panel's content is in the page: `eager` (the default) every panel's from the start; `lazy` a panel's from the first time its tab opens, then kept; `unmount` only the open tab's, taken out — its components destroyed — when another tab opens, and put back, mounted afresh, when it opens again. |
@@ -30,11 +31,11 @@ Switch between panels.
 
 **Renders:** roles `tab` · `tablist` · `tabpanel`
 
-**States:** `:state(loading)` — `loading` is set: the active panel is `aria-busy`.; `:state(bordered)` — `bordered` is set: a border around the strip and the panels.; `:state(overflow)` — The tabs do not fit in one row: the strip keeps one row and scrolls.; `:state(actions)` — The bar after the strip is there: the strip and the bar share a row.; `:state(collapsed)` — With `overflow="menu"`, some tabs are in the "More tabs" menu.; `:state(full)` — `full` is set: the strip takes the width and its tabs share it equally.
+**States:** `:state(loading)` — `loading` is set: the active panel is `aria-busy`.; `:state(bordered)` — `bordered` is set: a border around the strip and the panels.; `:state(overflow)` — The tabs do not fit in one row: the strip keeps one row and scrolls.; `:state(actions)` — The bar after the strip is there: the strip and the bar share a row.; `:state(collapsed)` — With `overflow="menu"`, some tabs are in the "More tabs" menu.; `:state(stretch)` — The strip fills its row with natural-sized tabs.; `:state(full)` — `full` is set: the strip takes the width and its tabs share it equally.
 
 **Parts:** `[data-part="list"]` — The strip of tabs, the `role="tablist"` element the author wrote (`.pdx-tabs`).; `[data-part="tab"]` — A tab, an element with `data-tab`.; `[data-part="panel"]` — A panel, an element with `data-tab-panel`.; `[data-part="indicator"]` — The bar under the active tab, which slides to it (not with `variant="pills"` or `"segmented"`).; `[data-part="actions"]` — The bar right after the strip, outside the tablist, holding the add button and the "More tabs" menu.; `[data-part="add"]` — The "+" button of `addable`.; `[data-part="more"]` — The "More tabs" menu of `overflow="menu"`, a `pdx-dropdown-menu`.
 
-**Tokens:** `--pdx-tab-radius` — The radius of `pills` (the group's corners and each tab's) and of `segmented` (the group's outer corners). Unset, each keeps its default.. Set one at `:root`, on a subtree, or on the element itself.
+**Tokens:** `--pdx-tab-radius` — Corner radius of line tabs, bordered or card frames, pills and segmented groups. Set 0px for square corners.. Set one at `:root`, on a subtree, or on the element itself.
 
 
 #### Examples
@@ -43,7 +44,7 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Basic** — Click or use arrow keys to navigate. Animated indicator slides between tabs.
+**Basic** — Choose a tab or use the arrow keys. The selected tab opens onto its panel.
 
 ```html
 <pdx-tabs value="overview" label="Product">
@@ -59,7 +60,7 @@ are checked against the manifest above._
   </div>
   <div data-tab-panel="features" style="padding:var(--pdx-space-lg)">
     <h3 class="pdx-txt-subheading">Features</h3>
-    <p class="pdx-txt-small pdx-ink-muted">Signal-based reactivity, .pdx compiler, 13 themes, auto-imports, 132 components.</p>
+    <p class="pdx-txt-small pdx-ink-muted">Signal-based reactivity, .pdx compiler, 13 themes, auto-imports and accessible controls.</p>
   </div>
   <div data-tab-panel="pricing" style="padding:var(--pdx-space-lg)">
     <h3 class="pdx-txt-subheading">Pricing</h3>
@@ -70,6 +71,57 @@ are checked against the manifest above._
     <p class="pdx-txt-small pdx-ink-muted">"Best DX I've ever experienced." — A happy developer</p>
   </div>
 </pdx-tabs>
+```
+
+**Square tabs, content width** — Omit `full` and `stretch` to keep the group as wide as its labels. Set `--pdx-tab-radius` to zero for square corners.
+
+```html
+<div style="--pdx-tab-radius:0">
+  <pdx-tabs value="list" variant="segmented" label="Compact view">
+    <div class="pdx-tabs" role="tablist">
+      <button class="pdx-tab" data-tab="list">List</button>
+      <button class="pdx-tab" data-tab="board">Board</button>
+      <button class="pdx-tab" data-tab="calendar">Calendar</button>
+    </div>
+    <div data-tab-panel="list"><p class="pdx-txt-small pdx-ink-muted">Tasks sorted by due date.</p></div>
+    <div data-tab-panel="board"><p class="pdx-txt-small pdx-ink-muted">Tasks grouped by status.</p></div>
+    <div data-tab-panel="calendar"><p class="pdx-txt-small pdx-ink-muted">Tasks grouped by day.</p></div>
+  </pdx-tabs>
+</div>
+```
+
+**Square tabs, equal widths** — Full divides the available width equally. Set the corner radius to zero to meet a flat panel.
+
+```html
+<div style="--pdx-tab-radius:0">
+  <pdx-tabs full value="list" variant="segmented" label="View">
+    <div class="pdx-tabs" role="tablist">
+      <button class="pdx-tab" data-tab="list">List</button>
+      <button class="pdx-tab" data-tab="board">Board</button>
+      <button class="pdx-tab" data-tab="calendar">Calendar</button>
+    </div>
+    <div data-tab-panel="list"><p class="pdx-txt-small pdx-ink-muted">Tasks sorted by due date.</p></div>
+    <div data-tab-panel="board"><p class="pdx-txt-small pdx-ink-muted">The board view.</p></div>
+    <div data-tab-panel="calendar"><p class="pdx-txt-small pdx-ink-muted">The calendar view.</p></div>
+  </pdx-tabs>
+</div>
+```
+
+**Square tabs, full strip** — `stretch` fills the row while leaving each tab just wide enough for its label.
+
+```html
+<div class="demo-container" style="--pdx-tab-radius:0">
+  <pdx-tabs stretch value="list" label="Tasks">
+    <div class="pdx-tabs" role="tablist">
+      <button class="pdx-tab" data-tab="list">List</button>
+      <button class="pdx-tab" data-tab="board">Board</button>
+      <button class="pdx-tab" data-tab="calendar">Due</button>
+    </div>
+    <div data-tab-panel="list"><p class="pdx-txt-small pdx-ink-muted">Tasks sorted by due date.</p></div>
+    <div data-tab-panel="board"><p class="pdx-txt-small pdx-ink-muted">The board view.</p></div>
+    <div data-tab-panel="calendar"><p class="pdx-txt-small pdx-ink-muted">The calendar view.</p></div>
+  </pdx-tabs>
+</div>
 ```
 
 **Bordered** — Add `bordered` prop to any variant for a container border around tabs + panels.
@@ -181,18 +233,6 @@ are checked against the manifest above._
     <div data-tab-panel="billing"><p class="pdx-txt-small pdx-ink-muted">Plan, invoices and payment method.</p></div>
   </pdx-tabs>
 
-  <div class="square">
-    <pdx-tabs value="list" variant="segmented" label="View">
-      <div class="pdx-tabs" role="tablist">
-        <button class="pdx-tab" data-tab="list">List</button>
-        <button class="pdx-tab" data-tab="board">Board</button>
-        <button class="pdx-tab" data-tab="calendar">Calendar</button>
-      </div>
-      <div data-tab-panel="list"><p class="pdx-txt-small pdx-ink-muted">--pdx-tab-radius: 0 on a container.</p></div>
-      <div data-tab-panel="board"><p class="pdx-txt-small pdx-ink-muted">The board view.</p></div>
-      <div data-tab-panel="calendar"><p class="pdx-txt-small pdx-ink-muted">The calendar view.</p></div>
-    </pdx-tabs>
-  </div>
 </div>
 ```
 
@@ -324,7 +364,7 @@ function close(id: string) {
 }
 ```
 
-**Vertical** — Use `orientation="vertical"`. Arrow Up/Down for keyboard nav. Indicator slides vertically.
+**Vertical** — Use `orientation="vertical"` for a settings sidebar. Move with Up, Down, Home and End. Long labels wrap inside the rail.
 
 ```html
 <pdx-tabs value="general" orientation="vertical" label="Settings">
@@ -352,8 +392,8 @@ function close(id: string) {
   </div>
 </pdx-tabs>
 
-<h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-xl)">Vertical + Bordered</h3>
-<pdx-tabs value="account" orientation="vertical" bordered label="Workspace">
+<h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-xl)">Workspace sidebar with square corners</h3>
+<pdx-tabs value="account" orientation="vertical" bordered label="Workspace" style="--pdx-tab-radius:0px">
   <div class="pdx-tabs" role="tablist">
     <button class="pdx-tab" data-tab="account">
       <pdx-icon name="user" size="sm"></pdx-icon> Account
@@ -380,5 +420,61 @@ function close(id: string) {
     <p class="pdx-txt-small pdx-ink-muted">3 members. Invite more.</p>
   </div>
 </pdx-tabs>
+
+<h3 class="pdx-txt-subheading">Inspector at the inline end</h3>
+<p class="pdx-txt-small pdx-ink-muted">Rotate only short labels. The panel and the keyboard order stay the same.</p>
+<pdx-tabs orientation="vertical" bordered value="layers" label="Inspector">
+  <div class="pdx-tabs tool-strip" role="tablist">
+    <button class="pdx-tab tool-tab" data-tab="layers"><span>Layers</span></button>
+    <button class="pdx-tab tool-tab" data-tab="history"><span>History</span></button>
+  </div>
+  <div data-tab-panel="layers">
+    <h4 class="pdx-txt-subheading">Visible layers</h4>
+    <pdx-checkbox checked label="Annotations"></pdx-checkbox>
+    <pdx-checkbox label="Grid lines"></pdx-checkbox>
+  </div>
+  <div data-tab-panel="history">
+    <h4 class="pdx-txt-subheading">Recent changes</h4>
+    <ol><li>Added annotation</li><li>Aligned title</li></ol>
+  </div>
+</pdx-tabs>
+```
+
+**Language tabs beside the editor** — Switch languages with Up and Down. Each panel keeps its own title and description while you edit.
+
+```html
+<pdx-tabs orientation="vertical" bordered value="it" label="Product languages">
+  <div class="pdx-tabs languages" role="tablist">
+    @for (copy as item; track item.lang) {
+      <button type="button" class="pdx-tab language" :data-tab="item.lang" :lang="item.lang">
+        <span>{{ item.label }}</span>
+      </button>
+    }
+  </div>
+  @for (copy as item; track item.lang) {
+    <div :data-tab-panel="item.lang" :lang="item.lang" class="translation">
+      <div class="editor">
+        <h3 class="pdx-txt-subheading">{{ item.heading }}</h3>
+        <pdx-form-field :label="item.titleLabel">
+          <pdx-input :value="item.title"></pdx-input>
+        </pdx-form-field>
+        <pdx-form-field :label="item.bodyLabel">
+          <pdx-textarea :value="item.body" rows="6" show-count maxlength="400"></pdx-textarea>
+        </pdx-form-field>
+      </div>
+    </div>
+  }
+</pdx-tabs>
+```
+
+```js
+const copy = [
+  { lang: 'it', label: 'Italiano', heading: 'Scheda prodotto', titleLabel: 'Nome', bodyLabel: 'Descrizione',
+    title: 'Lampada da tavolo Alba', body: 'Una luce calda e diffusa per leggere la sera. Ruota la base in rovere per regolare l’intensità, dal primo chiarore a una luce piena.' },
+  { lang: 'en', label: 'English', heading: 'Product details', titleLabel: 'Name', bodyLabel: 'Description',
+    title: 'Alba table lamp', body: 'Warm, diffused light for evening reading. Turn the oak base to adjust the brightness from a soft glow to full light.' },
+  { lang: 'fr', label: 'Français', heading: 'Fiche produit', titleLabel: 'Nom', bodyLabel: 'Description',
+    title: 'Lampe de table Alba', body: 'Une lumière chaude et diffuse pour lire le soir. Tournez le socle en chêne pour régler l’intensité, de la lueur douce à la pleine lumière.' },
+];
 ```
 

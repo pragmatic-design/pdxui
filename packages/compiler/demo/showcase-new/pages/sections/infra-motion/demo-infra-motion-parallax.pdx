@@ -1,0 +1,42 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Parallax in a walking guide</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Scroll inside the guide or focus it and press Page Down. The mountains move slowly behind the trees. The article stays still relative to the page. Reduced motion keeps the whole scene static.</p>
+    <div class="guide" tabindex="0" role="region" aria-label="Walking guide">
+      <header>
+        <span class="pdx-txt-small pdx-ink-muted">On foot · Route 04</span>
+        <h3 class="pdx-txt-title">First light on the ridge</h3>
+        <p>Leave the station by the south steps and follow the river upstream. A blue gate marks the start of the forest path.</p>
+      </header>
+      <figure aria-hidden="true">
+        <img src="/demo-images/mountains.svg" alt="" data-layer="range" attach:parallax="64" />
+        <svg data-layer="pines" attach:parallax="{ distance: -80, axis: 'x', start: 0.2, end: 0.8 }"
+             viewBox="0 0 840 200" preserveAspectRatio="none" focusable="false">
+          <path fill="var(--pdx-color-success-ink)" fill-opacity="0.6" d="M0 94Q135 70 282 144T627 128T840 90V200H0Z"/>
+          <path fill="var(--pdx-color-success-ink)" d="M0 78L88 112L63 112L104 57L85 57L123 4L156 57L138 57L175 112L147 112L184 143L213 104L199 104L231 57L263 104L250 104L292 159Q460 202 617 143L645 97L630 97L667 43L701 97L685 97L719 131L779 46L755 46L794 0L834 46L811 46L840 76V200H0Z"/>
+        </svg>
+      </figure>
+      <article>
+        <h4 class="pdx-txt-heading">Beyond the tree line</h4>
+        <p>The switchbacks end at a stone cairn. Take the short spur to the left for a view of both valleys. In the morning the lake is often hidden under a layer of mist.</p>
+        <p>Return by the old mill track. The café next to the station serves warm bread until noon.</p>
+      </article>
+    </div>
+  </section>
+</template>
+
+<script>
+import { parallax } from '@pdxui/core/motion';
+</script>
+
+<style scoped>
+  section, header, article { display: grid; gap: var(--pdx-space-sm); }
+  p, h2, h3, h4, figure { margin: 0; }
+  .guide { height: 20rem; overflow: auto; border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-lg); background: var(--pdx-color-bg); }
+  .guide:focus-visible { outline: 2px solid var(--pdx-color-primary); outline-offset: 2px; }
+  header, article { max-inline-size: 55ch; margin-inline: auto; padding: var(--pdx-space-lg); min-block-size: 17rem; align-content: center; }
+  figure { position: relative; block-size: 13rem; overflow: clip; }
+  img, svg { position: absolute; display: block; max-inline-size: none; }
+  img { inset: -32px 0; width: 100%; height: calc(100% + 64px); object-fit: cover; object-position: 50% 62%; }
+  svg { bottom: 0; left: -40px; width: calc(100% + 80px); height: 62%; }
+</style>

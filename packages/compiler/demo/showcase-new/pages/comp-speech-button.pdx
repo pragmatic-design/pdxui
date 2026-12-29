@@ -1,0 +1,14 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Speech Button</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">Let people speak into an existing field. Try the samples without a microphone, or choose browser recognition in the handover note.</p>
+    <app-demo-comp-speech-button-basic class="demo-section"></app-demo-comp-speech-button-basic>
+    <app-demo-comp-speech-button-notes class="demo-section"></app-demo-comp-speech-button-notes>
+    <app-demo-comp-speech-button-chat class="demo-section"></app-demo-comp-speech-button-chat>
+  </div>
+</template>
+
+<script>
+@page '/components/speech-button';
+@title 'Speech Button — PDX Components';
+</script>

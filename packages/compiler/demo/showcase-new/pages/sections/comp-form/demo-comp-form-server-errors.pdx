@@ -5,16 +5,17 @@
       Give the form its save with <code>:save</code>: a function from the values to a promise. A
       rejection whose body names fields, as a 422's <code>{ errors: { email: ['…'] } }</code>, puts
       each message on its field; <code>pdx-submit</code> fires only once the save resolved. Here the
-      server refuses any address at <code>example.com</code>.
+      server refuses any address at <code>example.com</code>. Press Tab and Enter from the summary to edit the address.
     </p>
 
     <div class="demo-block">
-      <pdx-form :form="signup" :save="register" data-test="server-errors-form">
+      <pdx-form summary="Check your address" :form="signup" :save="register" @pdx-submit="registered = $event.detail.values.email" @input="registered = ''" data-test="server-errors-form">
         <pdx-form-field :field="signup.email" label="Email" required data-test="server-errors-email">
           <pdx-input name="email" ::value="signup.email" type="email"></pdx-input>
         </pdx-form-field>
         <pdx-form-actions submitLabel="Register" resetLabel="none"></pdx-form-actions>
       </pdx-form>
+      <output class="pdx-txt-small">{{ registered ? 'Registered ' + registered : '' }}</output>
     </div>
   </section>
 </template>
@@ -23,6 +24,8 @@
 @form signup: {
   email: string { required, email }
 };
+
+let registered = $signal('');
 
 // A stand-in for the API: it answers as a server's validation problem does, a 422 whose body
 // names the field.

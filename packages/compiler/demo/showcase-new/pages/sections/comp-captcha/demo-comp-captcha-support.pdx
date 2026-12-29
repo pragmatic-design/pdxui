@@ -1,0 +1,47 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Keep a support draft without saving the proof</h2>
+    <p class="pdx-txt-small pdx-ink-muted">The form model holds only the subject. Preview a successful email check and submit the draft. The subject stays editable, while each submission needs a new response.</p>
+    <pdx-form :form="draft" @pdx-submit="send()">
+      <pdx-form-field label="Subject" :field="draft.subject" required>
+        <pdx-input name="subject" ::value="draft.subject"></pdx-input>
+      </pdx-form-field>
+      <pdx-captcha :alternative="email" :ref="verification" ::state="status"></pdx-captcha>
+      <div class="actions">
+        <button type="submit" class="pdx-primary" :disabled="status !== 'ready'">Send to support</button>
+      </div>
+      <output>{{ receipt }}</output>
+    </pdx-form>
+  </section>
+</template>
+
+<script>
+import type { PdxCaptchaExposed } from '@pdxui/ui/captcha';
+import type { CaptchaProvider, CaptchaState } from '@pdxui/core';
+@form draft: {
+  subject: string { required }
+}
+let receipt = $signal('');
+let verification = $signal<PdxCaptchaExposed | null>(null);
+let status = $signal<CaptchaState>('idle');
+const email: CaptchaProvider = {
+  label: 'Preview email link',
+  mount(container, context) { context.complete('local-support', 60000); },
+};
+
+function send() {
+  const proof = verification?.getResponse();
+  if (!proof) return;
+  // Send proof alongside draft.getValues() and verify it on the server in a real app.
+  receipt = 'Demo ticket received · ' + draft.getValues().subject;
+  verification.reset();
+}
+</script>
+
+<style scoped>
+  section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pdx-space-md); }
+  p, h2 { margin: 0; }
+  .actions, pdx-captcha { margin-block-start: var(--pdx-space-md); }
+  output { display: block; margin-block-start: var(--pdx-space-sm); overflow-wrap: anywhere; }
+  output:empty { display: none; }
+</style>

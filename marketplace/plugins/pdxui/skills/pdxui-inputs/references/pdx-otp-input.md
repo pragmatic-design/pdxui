@@ -31,6 +31,8 @@ One-time-code entry boxes, masked for a PIN.
 
 **Parts:** `[data-part="root"]` — The cells' group, `role="group"`.; `[data-part="cell"]` — One cell: a native `<input>`, one per character.; `[data-part="separator"]` — The dash between groups of cells, with `separator`.
 
+**Tokens:** `--pdx-otp-radius` — Cell radius. Use 50% for circles or 0 for square cells.. Set one at `:root`, on a subtree, or on the element itself.
+
 **Form:** form-associated — inside a `<form>` it submits its value under its `name`, `form.reset()` restores the value it mounted with, and `required` / `error` set its validity.
 
 
@@ -100,6 +102,22 @@ are checked against the manifest above._
 
   <pdx-form-field label="4-digit code">
     <pdx-otp-input length="4"></pdx-otp-input>
+  </pdx-form-field>
+</div>
+```
+
+**Cell shapes** — Change the corners with `--pdx-otp-radius`. Paste a four-digit code into any row.
+
+```html
+<div class="demo-grid">
+  <pdx-form-field label="Circle">
+    <pdx-otp-input length="4" style="--pdx-otp-radius:50%"></pdx-otp-input>
+  </pdx-form-field>
+  <pdx-form-field label="Soft">
+    <pdx-otp-input length="4" style="--pdx-otp-radius:var(--pdx-radius-lg)"></pdx-otp-input>
+  </pdx-form-field>
+  <pdx-form-field label="Square">
+    <pdx-otp-input length="4" style="--pdx-otp-radius:0"></pdx-otp-input>
   </pdx-form-field>
 </div>
 ```

@@ -1,0 +1,22 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Streaming assistance</h1>
+    <p class="pdx-txt-body intro" data-service-problem>A user stops an answer, asks something else and receives a late reply with a suggested action. Showing stale text is confusing. Running the old action could change the wrong record.</p>
+    <p class="pdx-txt-small pdx-ink-muted" data-service-choice>Use <code>createAssistant</code> for a streamed answer with cancellation, retry and optional confirmation. Connect a text or event stream with <code>assistantStream</code>, or supply your own provider. Validate every proposed command. Use a regular query for a single response. These examples use local fixtures. Nothing is sent to a model.</p>
+    <details class="pdx-txt-small" data-service-guide>
+      <summary>API and lifecycle</summary>
+      <div data-service-api="createAssistant">
+        <p>Start with a summary, then stream a suggested handoff. Validate structured responses before showing a confirmation. Surface interrupted responses, offer retry and abort the stream when the panel closes.</p>
+        <code>createAssistant&lt;T = never&gt;(provider: AssistantProvider&lt;T&gt;): Assistant&lt;T&gt;</code>
+      </div>
+    </details>
+    <app-demo-infra-assistance-summary class="demo-section"></app-demo-infra-assistance-summary>
+    <app-demo-infra-assistance-desk class="demo-section"></app-demo-infra-assistance-desk>
+    <app-demo-infra-assistance-handoff class="demo-section"></app-demo-infra-assistance-handoff>
+  </div>
+</template>
+
+<script>
+@page '/infra/assistance';
+@title 'Streaming assistance';
+</script>

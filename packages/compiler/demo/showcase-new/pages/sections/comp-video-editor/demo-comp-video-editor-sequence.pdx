@@ -1,0 +1,233 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Assemble a trailer</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Choose a cut below to see it on the source. Drag the edges on the frames, then update the cut or add a new one. Only the edit list changes.</p>
+    <div class="studio">
+      <div class="source" @pointerdown.capture="interrupt()" @keydown.capture="interrupt()">
+        <pdx-video-editor :ref="editor" src="/demo-images/orbit.webm" poster="/demo-images/orbit.webp"
+          label="Trailer preview" muted filmstrip ::value="range"
+          :style="'--pdx-video-filter:' + (active ? videoFilters[active.effect] : 'none')"
+          @pdx-video-ready="ready = true" @pdx-video-error="failure()"
+          @pdx-video-time="cursor = $event.detail.time" @pdx-clip-end="advance()" />
+      </div>
+      <div class="assembly" role="group" aria-label="Assembly">
+        <div class="row heading">
+          <strong>Assembly <bdi>{{ total.toFixed(2) }} s</bdi></strong>
+          <pdx-button size="sm" variant="ghost" :disabled="!sequence.history.canUndo()" @click="historyStep(false)">Undo</pdx-button>
+          <pdx-button size="sm" variant="ghost" :disabled="!sequence.history.canRedo()" @click="historyStep(true)">Redo</pdx-button>
+        </div>
+        <div class="cuts" dir="ltr" :ref="cuts">
+          @for (sequence.clips() as clip, i; track i) {
+            <pdx-context-menu :items="actions" @pdx-select="action(i, $event.detail.key)">
+              <button type="button" :style="'flex-basis:' + (clip.end - clip.start) * 100 / total + '%'"
+                :aria-pressed="String(sequence.selected() === i)" @click="choose(i)">
+                <strong>{{ i + 1 }} · {{ (clip.end - clip.start).toFixed(2) }} s</strong>
+                <span>{{ clip.start.toFixed(2) }}–{{ clip.end.toFixed(2) }} s</span><span>{{ clip.effect }}</span>
+                @if (sequence.selected() === i && cursor >= clip.start && cursor <= clip.end) {
+                  <i aria-hidden="true" :style="'left:' + (cursor - clip.start) * 100 / (clip.end - clip.start) + '%'"></i>
+                }
+              </button>
+            </pdx-context-menu>
+          } @empty {
+            <span>Add the source selection or paste a cut to begin.</span>
+          }
+        </div>
+        <div class="row">
+          @if (!ready) {
+            <pdx-button size="sm" @click="editor?.load()">Load preview</pdx-button>
+          } @else {
+            <pdx-button size="sm" :disabled="!active" @click="toggle()">{{ playing ? 'Stop' : 'Play sequence' }}</pdx-button>
+          }
+          <pdx-button size="sm" variant="outline" :disabled="!ready || !active" @click="play()">Preview cut</pdx-button>
+        </div>
+        <div class="row trims">
+          <strong>Source</strong>
+          <pdx-button size="sm" variant="outline" :disabled="!ready || !active" @click="save(false)">Update cut</pdx-button>
+          <pdx-button size="sm" variant="outline" :disabled="!ready" @click="save(true)">Add cut</pdx-button>
+        </div>
+        <p class="pdx-txt-small pdx-ink-muted">Drag to reorder or use Earlier and Later. Right-click or press Shift+F10 for the menu. Split uses the playhead inside a cut, otherwise the midpoint.</p>
+        <div class="row">
+          <pdx-button size="sm" variant="outline" :disabled="!active" @click="action(sequence.selected(), 'split')">Split</pdx-button>
+          <pdx-button size="sm" variant="ghost" :disabled="!active" @click="action(sequence.selected(), 'copy')">Copy</pdx-button>
+          <pdx-button size="sm" variant="ghost" :disabled="!active" @click="action(sequence.selected(), 'cut')">Cut</pdx-button>
+          <pdx-button size="sm" variant="ghost" :disabled="!sequence.copied()" @click="action(sequence.selected(), 'paste')">Paste</pdx-button>
+        </div>
+        <div class="row">
+          <pdx-button size="sm" variant="ghost" :disabled="sequence.selected() < 1" @click="reorder(sequence.selected() - 1)">Earlier</pdx-button>
+          <pdx-button size="sm" variant="ghost" :disabled="sequence.selected() >= sequence.clips().length - 1" @click="reorder(sequence.selected() + 1)">Later</pdx-button>
+        </div>
+        <div class="row effects">
+          <strong>Effect</strong>
+          @for (filters as name; track name) {
+            <button type="button" class="pdx-outline" :disabled="!active" :aria-pressed="String(active?.effect === name)"
+              @click="filter(name)">{{ name }}</button>
+          }
+        </div>
+        <div class="row">
+          <pdx-button size="sm" variant="outline" :disabled="!active" @click="check()">Check export</pdx-button>
+        </div>
+        <output>{{ message }}</output>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script>
+import { onDestroy, useSortable } from '@pdxui/core';
+import { createVideoSequence, videoFilters, type VideoEffect } from '@pdxui/ui/video-editor/sequence';
+const sequence = createVideoSequence(12, [
+  { start: 0, end: 3, effect: 'original' }, { start: 6, end: 10, effect: 'original' },
+]);
+type Clip = { start: number; end: number };
+type Editor = HTMLElement & { pause(): void; load(): void; seek(t: number): void; preview(cut: Clip): Promise<void> };
+let editor = $signal<Editor | null>(null);
+let range = $signal<Clip | null>({ start: 0, end: 3 });
+const active = $derived(sequence.clips()[sequence.selected()]);
+const total = $derived(sequence.clips().reduce((sum, clip) => sum + clip.end - clip.start, 0));
+const filters: VideoEffect[] = ['original', 'mono', 'warm'];
+const actions = [
+  { key: 'split', label: 'Split' }, { key: 'cut', label: 'Cut' },
+  { key: 'copy', label: 'Copy' }, { key: 'paste', label: 'Paste after' },
+];
+let ready = $signal(false);
+let cursor = $signal(0);
+let playing = $signal(false);
+let message = $signal('');
+let cuts = $signal<HTMLElement | null>(null);
+const sort = useSortable(() => cuts, {
+  axis: 'horizontal',
+  dropTarget: 'item',
+  itemSelector: 'button',
+  items: () => sequence.clips().slice(),
+  // Space selects a cut. Earlier and Later are the keyboard reorder controls.
+  a11y: false,
+  onReorder(from, to) {
+    sequence.select(from);
+    reorder(to);
+  },
+});
+onDestroy(sort.dispose);
+function interrupt() {
+  if (playing) stop();
+}
+function stop() {
+  playing = false;
+  editor?.pause();
+}
+function failure() {
+  stop();
+  message = 'Playback unavailable';
+}
+function sync() {
+  const clip = sequence.clips()[sequence.selected()];
+  range = clip ? { start: clip.start, end: clip.end } : null;
+  if (ready && clip) editor?.seek(clip.start);
+}
+function choose(i: number) {
+  stop();
+  sequence.select(i);
+  sync();
+  message = '';
+}
+function save(add: boolean) {
+  stop();
+  const cut = { ...(range ?? { start: 0, end: 12 }), effect: active?.effect ?? 'original' };
+  if (add) sequence.append(cut);
+  else sequence.replace(cut);
+  sync();
+  message = add ? 'Cut added' : 'Cut updated';
+}
+function historyStep(redo: boolean) {
+  stop();
+  if (redo) sequence.history.redo();
+  else sequence.history.undo();
+  sync();
+  message = '';
+}
+function action(i: number, command: string) {
+  stop();
+  sequence.select(i);
+  const clip = sequence.clips()[i];
+  message = '';
+  if (command === 'split') sequence.split(cursor > clip.start && cursor < clip.end ? cursor : (clip.start + clip.end) / 2);
+  if (command === 'cut') sequence.cut();
+  if (command === 'copy' && sequence.copy()) message = 'Cut copied';
+  if (command === 'paste' && !sequence.paste()) message = 'Copy a cut first';
+  sync();
+}
+function filter(effect: VideoEffect) {
+  stop();
+  if (active) sequence.replace({ ...active, effect });
+  message = '';
+}
+function reorder(to: number) {
+  stop();
+  sequence.move(to);
+  sync();
+  message = '';
+}
+function play() {
+  stop();
+  if (active) void editor?.preview(active);
+}
+function next(i: number) {
+  const clip = sequence.clips()[i];
+  if (!clip) {
+    playing = false;
+    message = 'Sequence finished';
+    return;
+  }
+  sequence.select(i);
+  range = { start: clip.start, end: clip.end };
+  void editor?.preview(clip);
+}
+function advance() {
+  if (playing) next(sequence.selected() + 1);
+}
+function toggle() {
+  if (playing) return stop();
+  message = '';
+  playing = true;
+  next(0);
+}
+function check() {
+  try { message = sequence.exportPlan().length + ' cuts ready for encoding'; }
+  catch { message = 'Export blocked. Convert every effect to original or use an encoder with effects.'; }
+}
+</script>
+
+<style scoped>
+  section, .studio, .assembly { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pdx-space-sm); }
+  .studio { container-type: inline-size; }
+  .source, .assembly { min-inline-size: 0; }
+  .assembly {
+    align-content: start; padding: var(--pdx-space-md); border-radius: var(--pdx-radius-lg);
+    background: var(--pdx-color-surface); border: 1px solid var(--pdx-color-border);
+  }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-xs); }
+  .heading strong { margin-inline-end: auto; }
+  .trims, .effects { padding-block-start: var(--pdx-space-sm); border-block-start: 1px solid var(--pdx-color-border); }
+  .trims strong { margin-inline-end: auto; font-size: var(--pdx-text-sm); }
+  .heading bdi { color: var(--pdx-color-muted); font-weight: normal; font-variant-numeric: tabular-nums; }
+  .cuts { display: flex; gap: 4px; overflow-x: auto; padding: 4px; background: var(--pdx-color-inset); border-radius: var(--pdx-radius-md); }
+  .cuts button {
+    position: relative; display: grid; min-inline-size: 7rem; gap: var(--pdx-space-2xs); padding: var(--pdx-space-sm);
+    border-radius: var(--pdx-radius-sm); border: 2px solid transparent; text-align: start;
+    color: var(--pdx-color-primary-ink); background: var(--pdx-color-primary-soft);
+    font: inherit; font-size: var(--pdx-text-sm); font-variant-numeric: tabular-nums;
+    cursor: grab; user-select: none; touch-action: pan-y; overflow: hidden;
+  }
+  .cuts pdx-context-menu:nth-child(even) button { background: var(--pdx-color-info-soft); color: var(--pdx-color-info-ink); }
+  .cuts button[aria-pressed="true"] { border-color: currentColor; }
+  .cuts button:active { cursor: grabbing; }
+  .cuts button > * { pointer-events: none; }
+  .cuts span, .cuts strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cuts i { position: absolute; inset-block: 0; width: 2px; background: currentColor; }
+  .effects strong { font-size: var(--pdx-text-sm); margin-inline-end: auto; }
+  .effects button[aria-pressed="true"] { color: var(--pdx-color-primary-ink); background: var(--pdx-color-primary-soft); }
+  output { font-size: var(--pdx-text-sm); }
+  @container (min-width: 56rem) {
+    .source { grid-column: 1; }
+    .assembly { grid-column: 2; grid-row: 1; inline-size: 24rem; align-self: start; }
+  }
+</style>

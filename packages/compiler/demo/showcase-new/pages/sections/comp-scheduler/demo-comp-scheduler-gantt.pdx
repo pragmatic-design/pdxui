@@ -1,0 +1,102 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Gantt · June campaign</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Design and copy wait for the brief. Publishing needs both. Move a bar along its own row,
+      or focus it and use Space, arrows and Enter. Weekends and June 12 are closed.
+      Bars span elapsed time. Float counts how many workdays a task can slip without delaying
+      the launch. Extend Design and watch how much time Copy gains.
+    </p>
+    @if (!opened) {
+      <pdx-button @click="opened = true">Plan the launch</pdx-button>
+    }
+    @defer (when (opened)) {
+      <div class="tools">
+        <pdx-button size="sm" @click="extend()">Extend design</pdx-button>
+        <pdx-button size="sm" variant="outline" :disabled="!changes?.canUndo()" @click="changes?.undo(); notice = ''">Undo</pdx-button>
+        <pdx-button size="sm" variant="outline" :disabled="!changes?.canRedo()" @click="changes?.redo(); notice = ''">Redo</pdx-button>
+      </div>
+      <p class="pdx-txt-small" role="status">{{ notice }} Publish on {{ release }}.</p>
+      <p class="pdx-txt-small">Critical tasks · {{ critical }}</p>
+      <pdx-scheduler label="Campaign timeline" view="timeline" timeline-scale="month"
+        date="2026-06-01" :views="['timeline']" :resources="lanes" :events="bars"
+        editor="none" readonly @before-move="checkMove" @move="move"></pdx-scheduler>
+      <pdx-data-grid label="Dependencies" :columns="columns" :data="rows"></pdx-data-grid>
+    }
+  </section>
+</template>
+
+<script>
+import { addDays, createTaskPlan, isWeekend, type ScheduleTask } from '@pdxui/core';
+
+type Task = ScheduleTask & { title: string };
+type Move = CustomEvent<{ event: { id: string }; to: { start: string; resource?: string } }>;
+const days = Array.from({ length: 30 }, (_, i) => addDays('2026-06-01', i))
+  .filter(day => !isWeekend(day) && day !== '2026-06-12');
+const initial: Task[] = [
+  { id: 'brief', title: 'Brief', duration: 2 },
+  { id: 'design', title: 'Design', duration: 2, after: ['brief'] },
+  { id: 'copy', title: 'Copy', duration: 1, after: ['brief'] },
+  { id: 'publish', title: 'Publish', duration: 1, after: ['design', 'copy'] },
+];
+const columns = [
+  { field: 'title', header: 'Task' }, { field: 'after', header: 'Waits for' },
+  { field: 'duration', header: 'Workdays', type: 'number' },
+  { field: 'float', header: 'Float', type: 'number' },
+  { field: 'start', header: 'Start', minWidth: 120 }, { field: 'finish', header: 'Finish', minWidth: 120 },
+];
+const lanes = initial.map(task => ({ id: task.id, label: task.title }));
+const project = createTaskPlan({ tasks: initial, workdays: days });
+const changes = project.history;
+let opened = $signal(false);
+let notice = $signal('');
+const plan = $derived(project.rows());
+const critical = $derived(plan.filter(row => row.critical).map(row => row.task.title).join(', '));
+const release = $derived(plan.find(row => row.id === 'publish')!.start);
+const rows = $derived(plan.map(({ task, start, finish, float }) => ({
+  ...task, after: task.after?.join(', ') || '—', start, finish, float,
+})));
+const bars = $derived(plan.map(({ task, start, finish }) => ({
+  id: task.id, title: task.title, resource: task.id, start, end: addDays(finish, 1),
+  allDay: true, draggable: true, resizable: false,
+})));
+
+function checkMove(e: Move) {
+  const { event, to } = e.detail;
+  if (to.resource !== event.id) {
+    notice = 'Move a task within its own row.';
+    e.preventDefault();
+    return;
+  }
+  try {
+    const proposed = project.preview(event.id, { earliest: to.start });
+    if (proposed.find(row => row.id === event.id)?.start === to.start) return;
+    notice = 'Choose an open day after all prerequisites.';
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    notice = error.message + '.';
+  }
+  e.preventDefault();
+}
+function move(e: Move) {
+  project.move(e.detail.event.id, e.detail.to.start);
+  notice = '';
+}
+function extend() {
+  try {
+    const design = plan.find(row => row.id === 'design')!.task;
+    project.edit('design', { duration: design.duration + 1 });
+    notice = '';
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    notice = error.message + '.';
+  }
+}
+</script>
+
+<style scoped>
+  section { margin-block-end: var(--pdx-space-3xl); }
+  p { margin-block: var(--pdx-space-md); }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-sm); }
+  pdx-data-grid { margin-block-start: var(--pdx-space-md); }
+</style>

@@ -1,0 +1,29 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Save only the latest draft</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Send three edits before the first reply. The writer finishes the first save, skips the outdated middle version and sends the latest one. Each click simulates a reply from the server.</p>
+    <div class="demo-row">
+      <pdx-button size="sm" :disabled="writer.saving()" @click="edit()">Make three edits</pdx-button>
+      <pdx-button size="sm" variant="outline" :disabled="!writer.saving()" @click="confirmWrite()">Confirm current write</pdx-button>
+      <output aria-live="polite">Confirmed · {{ writer.saved() }} · {{ writes }} requests</output>
+    </div>
+  </section>
+</template>
+
+<script>
+import { createDraftSaver, onDestroy } from '@pdxui/core';
+
+let writes = $signal(0);
+let reply = null;
+const writer = createDraftSaver('Original', () => new Promise<void>(resolve => {
+  writes++;
+  reply = resolve;
+}));
+onDestroy(writer.dispose);
+
+function confirmWrite() { reply?.(); }
+function edit() {
+  writes = 0;
+  for (const title of ['June', 'June report', 'June report v3']) void writer.save(title);
+}
+</script>

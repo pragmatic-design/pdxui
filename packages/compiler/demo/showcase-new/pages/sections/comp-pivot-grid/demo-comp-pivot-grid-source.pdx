@@ -1,0 +1,94 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">One source, two views</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Open the June amount menu and choose Keep only June. Both views now show two invoices totalling 280.
+      Use the team menu to filter by Studio and isolate the invoice for 60. Clear each column filter to restore the report.
+      Now choose Filter groups by June · Amount and enter 100 for Greater than. Only Sales remains in the report.
+      The detail grid still shows all four invoices. Export the report to see the filtered totals.
+    </p>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Select a figure to inspect its invoices, or press Shift+F10 to copy the value.
+      Edit an amount and press Enter, duplicate an invoice or remove it. Reset amounts undoes all local changes.
+    </p>
+    <div class="actions">
+      <pdx-button variant="outline" size="sm" :disabled="!invoice" @click="adjust()">Add 30 to invoice 1</pdx-button>
+      <pdx-button variant="outline" size="sm" @click="scope()">{{ invoices.pageSize() ? 'Show all invoices' : 'Show two invoices' }}</pdx-button>
+      <pdx-button variant="ghost" size="sm" @click="invoices.cancelChanges()">Reset amounts</pdx-button>
+    </div>
+    <pdx-pivot-grid :source="invoices" :layout="layout" search filterable column-menu cell-menu exportable :fields="fields" :labels="['Amount', 'Average']" label="Invoice report">
+      @snippet detail(records, coverage) {
+        @if (coverage === 'loaded') {
+          <p role="status">Loaded invoices only. Show all invoices to edit.</p>
+        }
+        @for (records as row; track row.id) {
+          <div class="invoice-row">
+            <span>Invoice {{ row.id }} · {{ row.team }} · {{ row.month }}</span>
+            @if (coverage === 'complete') {
+              <pdx-inline-edit type="number" :label="'Amount for invoice ' + row.id" :value="row.amount"
+                @value-change="changeAmount(row.id, $event.detail.value)"></pdx-inline-edit>
+              <div class="invoice-actions">
+                <pdx-button variant="outline" size="sm" :aria-label="'Duplicate invoice ' + row.id"
+                  @click="duplicate(row)">Duplicate</pdx-button>
+                <pdx-button variant="ghost" size="sm" :aria-label="'Remove invoice ' + row.id"
+                  @click="invoices.remove(row)">Remove</pdx-button>
+              </div>
+            } @else { <strong>{{ row.amount }}</strong> }
+          </div>
+        }
+      }
+    </pdx-pivot-grid>
+    <pdx-data-grid :source="invoices" :columns="columns" label="Invoice detail"></pdx-data-grid>
+  </section>
+</template>
+
+<script>
+import { createDataSource, onDestroy } from '@pdxui/core';
+
+const invoices = createDataSource([
+  { id: 1, team: 'Studio', month: 'May', amount: 90 },
+  { id: 2, team: 'Studio', month: 'May', amount: 110 },
+  { id: 3, team: 'Sales', month: 'June', amount: 220 },
+  { id: 4, team: 'Studio', month: 'June', amount: 60 },
+]);
+onDestroy(() => invoices.dispose());
+let nextId = 5;
+function changeAmount(id: number, amount: unknown) {
+  if (typeof amount === 'number' && Number.isFinite(amount)) invoices.patch(id, { amount });
+}
+function duplicate(row: { id: number; team: string; month: string; amount: number }) {
+  invoices.add({ ...row, id: nextId++ });
+}
+const layout = { rows: ['team'], columns: ['month'], measures: ['amount', { field: 'amount', aggregate: 'avg' }] } as const;
+const fields = [
+  { field: 'team', label: 'Team', type: 'text', filterSet: true },
+  { field: 'month', label: 'Month', type: 'text', filterSet: true },
+  { field: 'amount', label: 'Amount', type: 'number' },
+];
+const columns = [{ field: 'id', header: 'Invoice' }, { field: 'team', header: 'Team' },
+  { field: 'month', header: 'Month' }, { field: 'amount', header: 'Amount', type: 'number' }];
+const invoice = $derived(invoices.data().find(row => row.id === 1));
+function adjust() {
+  if (invoice) invoices.update({ ...invoice, amount: invoice.amount + 30 });
+}
+function scope() {
+  invoices.setPageSize(invoices.pageSize() ? 0 : 2);
+}
+</script>
+
+<style scoped>
+  section { margin-block: var(--pdx-space-2xl); }
+  p, .actions, pdx-pivot-grid { margin-block: var(--pdx-space-md); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--pdx-space-sm); }
+  .invoice-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--pdx-space-sm);
+    border-block-start: 1px solid var(--pdx-color-border);
+    padding-block: var(--pdx-space-sm);
+  }
+  .invoice-row > span { flex: 1 1 9rem; }
+  .invoice-row pdx-inline-edit { inline-size: 7rem; }
+  .invoice-actions { display: flex; gap: var(--pdx-space-xs); flex-wrap: wrap; }
+</style>

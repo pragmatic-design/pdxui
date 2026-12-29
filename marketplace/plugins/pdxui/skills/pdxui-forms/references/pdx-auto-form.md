@@ -9,13 +9,16 @@ the grid's columns and the filter builder. **Not when** you lay the fields out b
 into section components → `<pdx-form :form>`; editing a grid row in a side panel → `pdx-edit-drawer`.
 
 **Pitfalls**
+- With `:source` and `record-id`, add `loading-mode="skeleton"` to reserve the real fields during
+  the first read. A refresh keeps the draft editable. The record must be in the current page.
+  Handle a failed read with `source.error()` and retry with `source.refresh()`.
 - `schema` names a field `name`; `FieldDefinition`, `ColumnDef` and `FilterField` name it `field`. A filter
   field written with `name` is dropped without a word.
 - The form is built a frame after it connects: `getValues()` and `validate()` answer `undefined` until then.
 - A change to `fields`, `schema`, `source`, `record-id`, `layout`, `columns` or `show-actions` rebuilds the form
   from scratch: what the user typed is gone.
 - With `:source` and no `record-id`, every Save is `add()` + `sync()`: a second click creates a second record.
-  With a `record-id` that is not in the source, Save updates nothing and still emits `pdx-submit`.
+  A missing record or failed sync emits `pdx-submit-error`. Only a successful save emits `pdx-submit`.
 
 **Composes with** `pdx-dialog` (the create modal) · `pdx-data-grid` + `pdx-filter-builder` (one field list for
 all three) · `pdx-data-source` (`:source` load and save).
@@ -24,7 +27,8 @@ all three) · `pdx-data-source` (`:source` load and save).
 |---|---|---|---|---|
 | `fields` | — | unknown[] \| null | `null` | Field definitions (FieldDefinition[]). Converted to FormSchema internally. |
 | `schema` | — | Record<string, unknown> \| null | `null` | FormSchema JSON (alternative to fields). |
-| `source` | — | Record<string, unknown> \| null | `null` | DataSource for auto-load/save. |
+| `source` | — | import('@pdxui/core').DataSource<T> \| null | `null` | DataSource for auto-load/save. |
+| `loadingMode` | `loadingmode` | 'none' \| 'skeleton' | `'none'` | With a record ID, mask the actual fields on first read and keep them usable during refresh. |
 | `recordId` | `recordid` | string | `''` | Record ID to load from DataSource. |
 | `layout` | `layout` | string | `'stack'` | Form layout. |
 | `columns` | `columns` | number | `12` | Grid columns (when layout='grid'). |
@@ -56,11 +60,13 @@ are checked against the manifest above._
 
 ```html
 <div class="demo-container">
-  <pdx-auto-form :fields="formFields" layout="grid" :columns="12"></pdx-auto-form>
+  <pdx-auto-form :fields="formFields" layout="grid" :columns="12" @pdx-submit="e => saved = e.detail.values.name"></pdx-auto-form>
+  <output>{{ saved ? 'Saved ' + saved : 'No profile saved' }}</output>
 </div>
 ```
 
 ```js
+let saved = $signal('');
 const roles = ['Engineer', 'Designer', 'PM', 'DevOps', 'QA'];
 
 const formFields = [
@@ -70,6 +76,95 @@ const formFields = [
   { field: 'salary', label: 'Salary', type: 'currency', currency: 'EUR', editorProps: { min: 0 } },
   { field: 'active', label: 'Active', type: 'boolean' },
 ];
+```
+
+**Skeleton loading for a grid and two forms** — One DataSource feeds all three views. Set `loading-mode="skeleton"` on each. The demo holds the response so you can inspect the layout. Show the data, edit a city and refresh to see how the form protects your draft.
+
+```html
+<div class="board">
+  @defer (viewport) {
+    <div class="tools">
+      <output><span :class="orders.isLoading() ? 'pending' : ''"></span>{{ orders.isLoading() ? (revision ? 'Refreshing orders' : 'Loading orders') : orders.error() ? 'Request failed' : 'Orders loaded' }}</output>
+      @if (orders.isLoading()) {
+        <pdx-button size="sm" @click="respond()">Show data</pdx-button>
+        <pdx-button size="sm" variant="outline" @click="fail()">Simulate error</pdx-button>
+      } @else {
+        <pdx-button size="sm" @click="orders.refresh()">{{ orders.error() ? 'Retry request' : 'Refresh data' }}</pdx-button>
+        <pdx-button size="sm" variant="outline" @click="restart()">Restart demo</pdx-button>
+      }
+    </div>
+    @for ([orders] as dataset; track dataset) {
+      <h3>Data Grid</h3>
+      <pdx-data-grid :source="dataset" :columns="columns" label="Dispatch orders"
+        loading-mode="skeleton" mobile-layout="cards" :show-footer="false"></pdx-data-grid>
+      <div class="editors">
+        <div>
+          <h3>Form</h3>
+          <pdx-form :form="draft" :source="dataset" record-id="1" loading-mode="skeleton">
+            <pdx-form-field label="Order 1 destination" :field="draft.city">
+              <pdx-input ::value="draft.city"></pdx-input>
+            </pdx-form-field>
+          </pdx-form>
+        </div>
+        <div>
+          <h3>Auto Form</h3>
+          <pdx-auto-form :schema="destinationSchema" :source="dataset" record-id="2" loading-mode="skeleton"
+            :show-actions="false"></pdx-auto-form>
+        </div>
+      </div>
+    }
+  } @placeholder {
+    <div class="initial" aria-hidden="true"><span class="pdx-skeleton"></span><span class="pdx-skeleton"></span><span class="pdx-skeleton"></span></div>
+  } @loading {
+    <div class="initial" role="status">Preparing the views<span class="pdx-skeleton"></span><span class="pdx-skeleton"></span><span class="pdx-skeleton"></span></div>
+  } @error (error, retry) {
+    <p role="alert">Could not load the demo. <button type="button" class="pdx-outline" @click="retry">Retry</button></p>
+  }
+</div>
+```
+
+```js
+import { createDataSource, createForm, onDestroy, type DataResponse } from '@pdxui/core';
+
+type Order = { id: number; city: string; dock: string };
+const columns = [
+  { field: 'id', header: 'Order', width: 110, frozen: 'left' },
+  { field: 'city', header: 'Destination' },
+  { field: 'dock', header: 'Dock', width: 105 },
+];
+const destinationSchema = $derived({ fields: [{ name: 'city', label: 'Order 2 destination', type: 'text' }] });
+const draft = createForm({ initialValues: { city: '' } });
+let revision = $signal(0);
+let reply: (result: DataResponse<Order>) => void;
+let reject: (error: Error) => void;
+
+// Only the demo transport waits for a button. An app supplies its usual read function.
+function source() {
+  return createDataSource<Order>({
+    pageSize: 2,
+    transport: { read: () => new Promise<DataResponse<Order>>((resolve, refuse) => {
+      reply = resolve;
+      reject = refuse;
+    }) },
+  });
+}
+let orders = $signal(source());
+function restart() {
+  const prior = orders;
+  revision = 0;
+  draft.reset({ city: '' });
+  orders = source();
+  prior.dispose();
+}
+function respond() {
+  revision++;
+  reply({ data: [
+    { id: 1, city: revision % 2 ? 'Lyon' : 'Nice', dock: 'A4' },
+    { id: 2, city: revision % 2 ? 'Milan' : 'Turin', dock: 'B8' },
+  ], total: 2 });
+}
+function fail() { reject(new Error('Dispatch is offline')); }
+onDestroy(() => { orders.dispose(); draft.dispose(); });
 ```
 
 **Server-side Lookup (autocomplete)** — A `type: 'lookup'` field with `optionsSource` loads its options from the server as you type (a remote autocomplete). Type "ro" in City; the multi-value lookup below it picks several, as chips.
@@ -110,7 +205,13 @@ const lookupSchema = {
   <p class="pdx-txt-small pdx-weight-medium">Filter</p>
   <pdx-filter-builder :fields="triFields" :source="triDS"></pdx-filter-builder>
   <p class="pdx-txt-small pdx-weight-medium" style="margin-top:var(--pdx-space-md)">Grid</p>
-  <pdx-data-grid :source="triDS" :columns="triColumns" hover striped></pdx-data-grid>
+  @defer (viewport) {
+    <pdx-data-grid :source="triDS" :columns="triColumns" hover striped></pdx-data-grid>
+  } @placeholder {
+    <div class="pdx-skeleton" style="block-size:16rem" aria-hidden="true"></div>
+  } @error (error, retry) {
+    <button type="button" class="pdx-outline" @click="retry">Retry loading the grid</button>
+  }
   <p class="pdx-txt-small pdx-weight-medium" style="margin-top:var(--pdx-space-md)">Form (edit first record)</p>
   <pdx-auto-form :fields="triFields" :source="triDS" record-id="1" layout="grid" :columns="12"></pdx-auto-form>
 </div>

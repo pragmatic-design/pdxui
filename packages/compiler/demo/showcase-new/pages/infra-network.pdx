@@ -1,0 +1,26 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Offline and live data</h1>
+    <p class="pdx-txt-body intro" data-service-problem>A user edits a ticket without a connection. The screen needs to show what is waiting and what the server actually accepted.</p>
+    <p class="pdx-txt-small pdx-ink-muted" data-service-choice>Use a normal HTTP client when the user can retry immediately. <code>createOutbox</code> queues offline writes, replays them in order and exposes pending work. Add <code>createRevisionFeed</code> only when updates can also arrive from another source.</p>
+    <details class="pdx-txt-small" data-service-guide>
+      <summary>API and lifecycle</summary>
+      <div data-service-api="createOutbox">
+        <p>Queue a ticket while offline and replay when connectivity returns. Show pending and failed work separately. Use stable operation identifiers, retain a manual retry and stop replay when leaving the account.</p>
+        <code>createOutbox(options: OutboxOptions = &#123;&#125;): Outbox</code>
+      </div>
+      <div data-service-api="createRevisionFeed">
+        <p>Apply one revision, then reconcile ticket events after reconnecting. Recover gaps from a fresh snapshot and ignore obsolete revisions. Dispose the feed and close the transport on departure.</p>
+        <code>createRevisionFeed&lt;T&gt;(revision: number, value: T): RevisionFeed&lt;T&gt;</code>
+      </div>
+    </details>
+    <app-demo-infra-network-queue class="demo-section"></app-demo-infra-network-queue>
+    <app-demo-infra-network-feed class="demo-section"></app-demo-infra-network-feed>
+    <app-demo-infra-network-ticket class="demo-section"></app-demo-infra-network-ticket>
+  </div>
+</template>
+
+<script>
+@page '/infra/network';
+@title 'Offline and live data';
+</script>

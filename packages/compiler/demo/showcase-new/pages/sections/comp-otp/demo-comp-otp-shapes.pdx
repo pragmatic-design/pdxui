@@ -1,0 +1,17 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Cell shapes</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Change the corners with <code>--pdx-otp-radius</code>. Paste a four-digit code into any row.</p>
+    <div class="demo-grid">
+      <pdx-form-field label="Circle">
+        <pdx-otp-input length="4" style="--pdx-otp-radius:50%"></pdx-otp-input>
+      </pdx-form-field>
+      <pdx-form-field label="Soft">
+        <pdx-otp-input length="4" style="--pdx-otp-radius:var(--pdx-radius-lg)"></pdx-otp-input>
+      </pdx-form-field>
+      <pdx-form-field label="Square">
+        <pdx-otp-input length="4" style="--pdx-otp-radius:0"></pdx-otp-input>
+      </pdx-form-field>
+    </div>
+  </section>
+</template>

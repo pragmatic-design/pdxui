@@ -7,6 +7,7 @@
     </p>
 
     <app-demo-comp-scroll-spy-live class="demo-section"></app-demo-comp-scroll-spy-live>
+    <app-demo-comp-scroll-spy-recipe class="demo-section"></app-demo-comp-scroll-spy-recipe>
 
     <section>
       <h2 class="pdx-txt-heading section-heading">Props</h2>
@@ -14,10 +15,10 @@
         <table>
           <thead><tr><th>Prop</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
           <tbody>
-            <tr><td><code>sectionselector</code></td><td>String</td><td>'[data-section]'</td><td>CSS selector for sections</td></tr>
-            <tr><td><code>linkselector</code></td><td>String</td><td>'[data-spy-link]'</td><td>CSS selector for nav links</td></tr>
+            <tr><td><code>section-selector</code></td><td>String</td><td>'[data-section]'</td><td>CSS selector for sections</td></tr>
+            <tr><td><code>link-selector</code></td><td>String</td><td>'[data-spy-link]'</td><td>CSS selector for nav links</td></tr>
             <tr><td><code>offset</code></td><td>Number</td><td>100</td><td>Activation threshold from top (px)</td></tr>
-            <tr><td><code>smoothscroll</code></td><td>Boolean</td><td>true</td><td>Smooth scroll on link click</td></tr>
+            <tr><td><code>smooth-scroll</code></td><td>Boolean</td><td>true</td><td>Smooth scroll on link click</td></tr>
           </tbody>
         </table>
       </div>

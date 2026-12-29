@@ -1,0 +1,59 @@
+<template>
+  <section class="query-groups">
+    <h2 class="pdx-txt-heading section-heading">One query across two panels</h2>
+    <p>Filter products by category. Open advanced rules to include price and stock.
+      Turning them off keeps the draft. The grid and category panel share the same local field definition.</p>
+    <div class="demo-container">
+      <div class="criteria">
+        <div>
+          <strong>Catalogue</strong>
+          <pdx-filter-builder :fields="catalogue" ::value="chosen"></pdx-filter-builder>
+        </div>
+        <div>
+          <button type="button" :aria-expanded="String(advanced)" @click="advanced = !advanced">Advanced rules</button>
+          @if (advanced) {
+            <pdx-filter-builder :fields="numeric" ::value="limits" logic="or"></pdx-filter-builder>
+          }
+        </div>
+      </div>
+      <output>{{ preview }}</output>
+      <pdx-data-grid label="Matching products" :source="filtered" :columns="columns2" mobile-layout="cards"></pdx-data-grid>
+    </div>
+  </section>
+</template>
+
+<script>
+import { createDataSource, onDestroy, type FilterDescriptor, type CompositeFilter, toColumnDefs, type FieldDefinition } from '@pdxui/core';
+import { categories, products } from './state.pdx';
+
+const fields2: FieldDefinition[] = [
+  { field: 'name', label: 'Name', type: 'text' },
+  { field: 'category', label: 'Category', type: 'enum', options: categories.map(function(c) { return { label: c, value: c }; }) },
+  { field: 'price', label: 'Price', type: 'currency', currency: 'EUR' },
+];
+
+const columns2 = toColumnDefs(fields2);
+
+const catalogue = [fields2[1]];
+const numeric: FieldDefinition[] = [fields2[2], { field: 'stock', label: 'Stock', type: 'number' }];
+const filtered = createDataSource({ data: products.slice(), pageSize: 5 });
+let advanced = $signal(false);
+let chosen = $signal<(FilterDescriptor | CompositeFilter)[]>([]);
+let limits = $signal<(FilterDescriptor | CompositeFilter)[]>([
+  { field: 'price', operator: 'lt', value: 100 },
+  { field: 'stock', operator: 'gt', value: 160 },
+]);
+const rules = $derived(advanced && limits.length
+  ? [...chosen, { logic: 'or' as const, filters: limits }] : chosen);
+const preview = $derived(JSON.stringify(rules));
+$effect(() => filtered.setFilter(rules));
+onDestroy(() => filtered.dispose());
+</script>
+
+<style scoped>
+  /* Moved here from the page's scoped block: a scoped style stops at nested components (#152). */
+  .demo-container { display: flex; flex-direction: column; gap: var(--pdx-space-md); padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-bg); }
+  .criteria { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--pdx-space-md); }
+  .criteria > div { min-inline-size: 0; }
+  output { overflow-wrap: anywhere; }
+</style>

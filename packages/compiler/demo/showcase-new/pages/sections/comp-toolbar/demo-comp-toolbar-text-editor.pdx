@@ -1,30 +1,36 @@
 <template>
   <section>
-    <h2 class="pdx-txt-heading section-heading">Text Editor Toolbar</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Google Docs-style toolbar with icon groups, separators, and spacer.</p>
+    <h2 class="pdx-txt-heading section-heading">Text formatting</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Combine styles and choose a paragraph alignment. Use the arrow keys to move between controls.</p>
     <pdx-toolbar bordered label="Text formatting">
       <div class="pdx-toolbar-group">
-        <button class="pdx-ghost pdx-btn-xs" title="Bold"><pdx-icon name="bold" size="15"></pdx-icon></button>
-        <button class="pdx-ghost pdx-btn-xs" title="Italic"><pdx-icon name="italic" size="15"></pdx-icon></button>
-        <button class="pdx-ghost pdx-btn-xs" title="Underline"><pdx-icon name="underline" size="15"></pdx-icon></button>
-        <button class="pdx-ghost pdx-btn-xs" title="Strikethrough"><pdx-icon name="strikethrough" size="15"></pdx-icon></button>
+        <button type="button" class="pdx-ghost pdx-btn-xs" title="Bold" aria-label="Bold" :aria-pressed="String(bold)" @click="bold = !bold"><pdx-icon name="bold" size="15"></pdx-icon></button>
+        <button type="button" class="pdx-ghost pdx-btn-xs" title="Italic" aria-label="Italic" :aria-pressed="String(italic)" @click="italic = !italic"><pdx-icon name="italic" size="15"></pdx-icon></button>
+        <button type="button" class="pdx-ghost pdx-btn-xs" title="Underline" aria-label="Underline" :aria-pressed="String(underline)" @click="underline = !underline"><pdx-icon name="underline" size="15"></pdx-icon></button>
       </div>
       <span class="pdx-toolbar-sep"></span>
-      <div class="pdx-toolbar-group" data-radio>
-        <button class="pdx-ghost pdx-btn-xs active" title="Align Left"><pdx-icon name="align-left" size="15"></pdx-icon></button>
-        <button class="pdx-ghost pdx-btn-xs" title="Align Center"><pdx-icon name="align-center" size="15"></pdx-icon></button>
-        <button class="pdx-ghost pdx-btn-xs" title="Align Right"><pdx-icon name="align-right" size="15"></pdx-icon></button>
+      <div class="pdx-toolbar-group">
+        <button type="button" class="pdx-ghost pdx-btn-xs" title="Align start" aria-label="Align start" :aria-pressed="String(alignment === 'start')" @click="alignment = 'start'"><pdx-icon name="align-left" size="15"></pdx-icon></button>
+        <button type="button" class="pdx-ghost pdx-btn-xs" title="Align center" aria-label="Align center" :aria-pressed="String(alignment === 'center')" @click="alignment = 'center'"><pdx-icon name="align-center" size="15"></pdx-icon></button>
+        <button type="button" class="pdx-ghost pdx-btn-xs" title="Align end" aria-label="Align end" :aria-pressed="String(alignment === 'end')" @click="alignment = 'end'"><pdx-icon name="align-right" size="15"></pdx-icon></button>
       </div>
-      <span class="pdx-toolbar-sep"></span>
-      <button class="pdx-ghost pdx-btn-xs" title="Bulleted List"><pdx-icon name="list" size="15"></pdx-icon></button>
-      <button class="pdx-ghost pdx-btn-xs" title="Numbered List"><pdx-icon name="list-ordered" size="15"></pdx-icon></button>
-      <span class="pdx-toolbar-sep"></span>
-      <button class="pdx-ghost pdx-btn-xs" title="Link"><pdx-icon name="link" size="15"></pdx-icon></button>
-      <button class="pdx-ghost pdx-btn-xs" title="Image"><pdx-icon name="image" size="15"></pdx-icon></button>
-      <button class="pdx-ghost pdx-btn-xs" title="Code"><pdx-icon name="code" size="15"></pdx-icon></button>
-      <span class="pdx-toolbar-spacer"></span>
-      <button class="pdx-ghost pdx-btn-xs" title="Undo"><pdx-icon name="undo" size="15"></pdx-icon></button>
-      <button class="pdx-ghost pdx-btn-xs" title="Redo"><pdx-icon name="redo" size="15"></pdx-icon></button>
     </pdx-toolbar>
+    <output :style="preview">The next chapter starts here.</output>
   </section>
 </template>
+
+<script>
+let bold = $signal(false);
+let italic = $signal(false);
+let underline = $signal(false);
+let alignment = $signal('start');
+const preview = $derived('font-weight:' + (bold ? '700' : '400') +
+  ';font-style:' + (italic ? 'italic' : 'normal') +
+  ';text-decoration:' + (underline ? 'underline' : 'none') + ';text-align:' + alignment);
+</script>
+
+<style scoped>
+  button:dir(rtl) pdx-icon[name^="align-"] { transform: scaleX(-1); }
+  button[aria-pressed="true"] { background: var(--pdx-color-primary-soft); color: var(--pdx-color-primary-ink); }
+  output { display: block; padding-block: var(--pdx-space-md); }
+</style>

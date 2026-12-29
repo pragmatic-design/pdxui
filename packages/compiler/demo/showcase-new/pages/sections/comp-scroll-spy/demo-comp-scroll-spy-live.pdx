@@ -3,7 +3,7 @@
     <h2 class="pdx-txt-heading section-heading">Live Demo</h2>
     <p class="pdx-txt-small pdx-ink-muted">Scroll the content below. The nav links highlight automatically.</p>
     <div class="spy-layout">
-      <pdx-scroll-spy>
+      <pdx-scroll-spy :offset="0">
         <nav class="spy-nav">
           <a href="#spy-intro" data-spy-link data-spy-target="spy-intro" class="spy-link">Introduction</a>
           <a href="#spy-install" data-spy-link data-spy-target="spy-install" class="spy-link">Installation</a>
@@ -11,7 +11,7 @@
           <a href="#spy-api" data-spy-link data-spy-target="spy-api" class="spy-link">API Reference</a>
           <a href="#spy-faq" data-spy-link data-spy-target="spy-faq" class="spy-link">FAQ</a>
         </nav>
-        <div class="spy-content">
+        <div class="spy-content" role="region" aria-label="Documentation" tabindex="0">
           <div data-section="spy-intro" id="spy-intro" class="spy-section">
             <h3>Introduction</h3>
             <p>ScrollSpy observes which section is currently in the viewport and highlights the corresponding navigation link. This is useful for long documentation pages, landing pages, and single-page navigation.</p>
@@ -51,7 +51,7 @@
 }
 .spy-layout pdx-scroll-spy {
   display: grid;
-  grid-template-columns: 160px 1fr;
+  grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
   height: 400px;
 }
 .spy-nav {
@@ -59,7 +59,7 @@
   flex-direction: column;
   gap: 2px;
   padding: var(--pdx-space-sm);
-  border-right: 1px solid var(--pdx-color-border);
+  border-inline-end: 1px solid var(--pdx-color-border);
   background: var(--pdx-color-surface);
 }
 .spy-link {
@@ -69,13 +69,13 @@
   color: var(--pdx-color-muted);
   text-decoration: none;
   border-radius: var(--pdx-radius-sm);
-  border-left: 3px solid transparent;
-  transition: all 0.15s;
+  border-inline-start: 3px solid transparent;
+  transition: background-color 0.15s;
 }
 .spy-link:hover { color: var(--pdx-color-text); background: var(--pdx-color-inset); }
 .spy-link[aria-current="page"] {
   color: var(--pdx-color-primary-ink);
-  border-left-color: var(--pdx-color-primary);
+  border-inline-start-color: var(--pdx-color-primary);
   background: var(--pdx-color-inset);
   font-weight: var(--pdx-weight-medium);
 }
@@ -92,4 +92,8 @@
 .spy-section:last-child { border-bottom: none; min-height: 350px; }
 .spy-section h3 { margin-bottom: var(--pdx-space-sm); }
 .spy-section p { font-size: var(--pdx-text-sm); color: var(--pdx-color-muted); margin-bottom: var(--pdx-space-sm); }
+@media (max-width: 640px) {
+  .spy-layout pdx-scroll-spy { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .spy-nav { flex-flow: row wrap; border-inline-end: none; }
+}
 </style>

@@ -7,6 +7,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
+import { discoverComponentPackages } from '../compiler/src/discover-component-packages.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 
@@ -15,12 +16,14 @@ const docs = readdirSync(join(here, 'content', 'docs'))
     .filter((f) => f.endsWith('.md'))
     .map((f) => `/docs/${f.slice(0, -'.md'.length)}`);
 
-/** `/components/:tag`: every component the UI manifest declares. */
-const manifest = JSON.parse(readFileSync(join(here, '..', 'ui', 'custom-elements.json'), 'utf8')) as {
-    modules: { declarations: { tagName?: string }[] }[];
-};
-const components = manifest.modules
-    .flatMap((m) => m.declarations.map((d) => d.tagName))
+/** Match the packages listed by the catalogue and llms.txt, including the router. */
+const components = discoverComponentPackages(here, here)
+    .flatMap(({ manifest }) => {
+        const { modules } = JSON.parse(readFileSync(manifest, 'utf8')) as {
+            modules: { declarations: { tagName?: string }[] }[];
+        };
+        return modules.map(m => m.declarations[0]?.tagName);
+    })
     .filter((t): t is string => !!t)
     .map((t) => `/components/${t}`);
 
@@ -32,6 +35,9 @@ const topics = (JSON.parse(readFileSync(join(here, 'src', 'demos', 'design-index
 const blocks = (JSON.parse(readFileSync(join(here, 'src', 'demos', 'blocks-index.json'), 'utf8')) as { slug: string }[])
     .map((c) => `/blocks/${c.slug}`);
 
+const services = (JSON.parse(readFileSync(join(here, 'src', 'demos', 'infra-index.json'), 'utf8')) as { slug: string }[])
+    .map(c => '/infra/' + c.slug);
+
 export default {
-    ssg: { routes: [...docs, ...components, ...topics, ...blocks] },
+    ssg: { routes: [...docs, ...components, ...topics, ...blocks, ...services] },
 };

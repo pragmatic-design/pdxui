@@ -8,16 +8,27 @@
     </p>
 
     <app-demo-comp-data-grid-basic class="demo-section"></app-demo-comp-data-grid-basic>
+    <app-demo-comp-skeleton-source class="demo-section"></app-demo-comp-skeleton-source>
 
     <app-demo-comp-data-grid-typed class="demo-section"></app-demo-comp-data-grid-typed>
 
     <app-demo-comp-data-grid-paginated class="demo-section"></app-demo-comp-data-grid-paginated>
 
+    <app-demo-comp-data-grid-report class="demo-section"></app-demo-comp-data-grid-report>
+
+    <app-demo-comp-data-grid-toolbar-frozen-columns class="demo-section"></app-demo-comp-data-grid-toolbar-frozen-columns>
+
+    <app-demo-comp-data-grid-toolbar-command-column class="demo-section"></app-demo-comp-data-grid-toolbar-command-column>
+
     <app-demo-comp-data-grid-slot-templates class="demo-section"></app-demo-comp-data-grid-slot-templates>
 
     <app-demo-comp-data-grid-compact class="demo-section"></app-demo-comp-data-grid-compact>
 
+    <app-demo-comp-data-grid-pivot class="demo-section"></app-demo-comp-data-grid-pivot>
+
     <app-demo-comp-data-grid-tree class="demo-section"></app-demo-comp-data-grid-tree>
+
+    <app-demo-comp-data-grid-ledger class="demo-section"></app-demo-comp-data-grid-ledger>
 
     <app-demo-comp-data-grid-pinned class="demo-section"></app-demo-comp-data-grid-pinned>
 
@@ -37,6 +48,7 @@
             <tr><td><code>data</code></td><td>T[]</td><td>null</td><td>Static data array (auto-wraps in DataSource)</td></tr>
             <tr><td><code>columns</code></td><td>ColumnDef[]</td><td>null</td><td>Column definitions. Auto-detected from data if omitted.</td></tr>
             <tr><td><code>label</code></td><td>String</td><td>''</td><td>The grid's accessible name (its <code>aria-label</code>)</td></tr>
+            <tr><td><code>pdfExport</code></td><td>GridPdfExport</td><td>null</td><td>Add PDF to Export with gridPdf() from @pdxui/pdf/export</td></tr>
             <tr><td><code>striped</code></td><td>Boolean</td><td>false</td><td>Alternating row backgrounds</td></tr>
             <tr><td><code>hover</code></td><td>Boolean</td><td>true</td><td>Row hover highlight</td></tr>
             <tr><td><code>compact</code></td><td>Boolean</td><td>false</td><td>Reduced padding for dense views</td></tr>

@@ -12,6 +12,41 @@
 // more than one, it is kept whole. The top-level blocks of a section file start at the beginning of a
 // line, as every section is written.
 
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+
+// A demo may share data or a store with another section. A reader needs
+// the same files in an empty app, including a store's own local imports.
+export function companionFiles(text, id) {
+    const files = new Map();
+    const base = dirname(id);
+    function include(folder, specifier) {
+        const path = join(folder, specifier);
+        const name = relative(base, path).replaceAll('\\', '/');
+        // Stay inside the gallery's sections. Do not copy arbitrary project files.
+        if (!/^(?:\.\.\/(?:comp|infra)-[\w-]+\/)?[\w.-]+\.(?:pdx|ts)$/.test(name) || files.has(name)) return;
+        if (name.endsWith('.pdx') && existsSync(path + '.ts')) return include(folder, specifier + '.ts');
+        if (!existsSync(path)) return;
+        const content = readFileSync(path, 'utf8').replace(/\r\n/g, '\n').trimEnd();
+        files.set(name, { path, content });
+        if (name.endsWith('.ts')) visit(content, dirname(path));
+        else visitComponent(content, dirname(path));
+    }
+    function visit(source, folder) {
+        // Local stores omit .ts. A worker can also appear in a URL and as a raw import.
+        for (const match of source.matchAll(/\b(?:from\s+|new URL\(\s*)['"](\.(?:\/|\.\/(?:comp|infra)-[\w-]+\/)[\w.-]+\.(?:pdx|ts))(?:\?raw)?['"]/g)) {
+            include(folder, match[1]);
+        }
+    }
+    function visitComponent(source, folder) {
+        const { markup, script } = sectionParts(source);
+        visit(script?.body ?? '', folder);
+        for (const match of markup.matchAll(/<app-(demo-[\w-]+)(?=[\s/>])/g)) include(folder, match[1] + '.pdx');
+    }
+    visitComponent(text, base);
+    return files;
+}
+
 /** A section's `<template>` body: what lies between its line-start open and close tags. */
 function templateBody(text) {
     // Match: `<template …>` at the start of a line.
@@ -50,10 +85,28 @@ export function stripSourceBlocks(text) {
     return text.slice(0, range.start) + withoutSourceBlocks(text.slice(range.start, range.end)) + text.slice(range.end);
 }
 
-/** Whether `markup`, trimmed, is one `<section>` element: its only open and close tags are the outer pair. */
+/** Outer section boundaries in demo markup. Nested landmarks belong to the same example.
+ * @param {string} markup
+ */
+export function outerSections(markup) {
+    const sections = [];
+    let depth = 0, start = 0;
+    for (const tag of markup.matchAll(/<!--[\s\S]*?-->|<\/?section(?=[\s>])/g)) {
+        if (tag[0].startsWith('<!--')) continue;
+        if (tag[0][1] !== '/') {
+            if (depth++ === 0) start = tag.index;
+        } else if (depth && --depth === 0) {
+            const end = markup.indexOf('>', tag.index);
+            if (end < 0) break;
+            sections.push({ start, end: end + 1 });
+        }
+    }
+    return sections;
+}
+
 function isOneSection(markup) {
-    return markup.startsWith('<section') && markup.endsWith('</section>')
-        && (markup.match(/<section\b/g) ?? []).length === 1;
+    const [section] = outerSections(markup);
+    return section?.start === 0 && section.end === markup.length;
 }
 
 /** `text` with its lines moved left by the indentation of its shallowest non-blank line. */
@@ -110,7 +163,11 @@ export function sectionParts(text) {
  * @param {{ file?: boolean }} [options]
  */
 export function sectionSource(text, options = {}) {
-    const { markup, script, styles } = sectionParts(text);
+    const { markup: body, script, styles } = sectionParts(text);
+    // The full gallery shares one queue outlet. A section copied on its own
+    // needs that outlet too, otherwise its action enqueues an invisible toast.
+    const needsOutlet = /from\s+['"]@pdxui\/ui\/toast['"]/.test(script?.body ?? '') && !/<pdx-toast\b/.test(body);
+    const markup = needsOutlet ? body + '\n<pdx-toast position="top-right"></pdx-toast>' : body;
     if (options.file === false) {
         // A reference is read, not compiled: `&#9888;` is the ⚠ it writes (#1055).
         // Match: a decimal or hexadecimal numeric character reference. Groups: [1]=decimal [2]=hexadecimal
@@ -144,12 +201,19 @@ export function withSource(text, options = {}) {
     const source = text.replace(/\r\n/g, '\n');
     const range = templateBody(source);
     if (!range) return text;
-    const code = sectionSource(source, options);
+    const snippet = sectionSource(source, options);
+    const code = options.complete && snippet && !snippet.startsWith('<template>')
+        ? '<template>\n' + snippet + '\n</template>' : snippet;
+    const files = [...(options.files ?? [])].map(([name, file]) =>
+        '<p>Save beside the example as <strong>' + name + '</strong></p>'
+        + '<pre class="pdx-txt-mono"><code data-file="' + name + '">' + escapeCode(file.content) + '</code></pre>'
+    ).join('\n');
     let body = withoutSourceBlocks(source.slice(range.start, range.end));
     if (code) {
         const block = (indent) => `${indent}<details class="source-block">\n`
             + `${indent}  <summary>Source</summary>\n`
             + `${indent}  <pre class="pdx-txt-mono"><code>${escapeCode(code)}</code></pre>\n`
+            + files
             + `${indent}</details>\n`;
         const close = body.lastIndexOf('</section>');
         if (isOneSection(body.trim()) && close !== -1) {
@@ -180,8 +244,14 @@ export function demoSourcePlugin() {
         enforce: 'pre',
         transform(code, id) {
             if (!isSection(id)) return null;
+            // A nested view without a section belongs in its parent's Source.
+            const range = templateBody(code);
+            if (!range || !outerSections(code.slice(range.start, range.end)).length) return null;
             // The block is added after the section's own code: the lines above it keep their numbers.
-            return { code: withSource(code), map: null };
+            const file = id.split('?')[0];
+            const files = this?.addWatchFile ? companionFiles(code, file) : new Map();
+            for (const { path } of files.values()) this.addWatchFile(path);
+            return { code: withSource(code, { files, complete: true }), map: null };
         },
     };
 }

@@ -1,0 +1,38 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Commands and feedback</h1>
+    <p class="pdx-txt-body intro" data-service-problem>A toolbar and a keyboard shortcut should agree on whether a user can run an action and what happens next.</p>
+    <p class="pdx-txt-small pdx-ink-muted" data-service-choice>For one local click, use a button handler. Share the command when several controls invoke it. Keep permission checks, undo history and feedback in one place. The server still checks authorization.</p>
+    <details class="pdx-txt-small" data-service-guide>
+      <summary>API and lifecycle</summary>
+      <div data-service-api="mutation">
+        <p>Share one publish operation across the toolbar and keyboard. Disable duplicate requests while pending, present the error and retry from the same command. Cancel outstanding work when leaving.</p>
+        <code>mutation&lt;TData, TInput = void&gt;(options: MutationOptions&lt;TData, TInput&gt;): Mutation&lt;TData, TInput&gt;</code>
+      </div>
+      <div data-service-api="createHistory">
+        <p>Record a reversible edit, then group a complete gesture into one undo step. Cap retained history. Keep unsuccessful writes out of accepted history and reset at document boundaries.</p>
+        <code>createHistory(options: HistoryOptions = &#123;&#125;): History</code>
+      </div>
+      <div data-service-api="createToastQueue">
+        <p>Queue one confirmation and then share feedback between commands. Give failures a useful recovery action. Remove obsolete messages and release timers when the owning surface closes.</p>
+        <code>createToastQueue(options?: ToastQueueOptions): ToastQueue</code>
+      </div>
+      <div data-service-api="matchesPrimaryShortcut">
+        <p>Match a key from the same action used by a visible button. Skip text edits unless explicitly enabled. Prevent the browser default only for a handled event and detach the listener on exit.</p>
+        <code>matchesPrimaryShortcut(event: KeyboardEvent, key: string, insideEditor = false): boolean</code>
+      </div>
+      <div data-service-api="createAudioCue">
+        <p>Play a short cue from a user action, then combine it with visible feedback. Keep that feedback when playback is denied. Stop the previous cue and release audio resources on removal.</p>
+        <code>createAudioCue(source: string | Blob): AudioCue</code>
+      </div>
+    </details>
+    <app-demo-infra-commands-publish class="demo-section"></app-demo-infra-commands-publish>
+    <app-demo-infra-commands-history class="demo-section"></app-demo-infra-commands-history>
+    <app-demo-comp-toast-sound class="demo-section"></app-demo-comp-toast-sound>
+  </div>
+</template>
+
+<script>
+@page '/infra/commands';
+@title 'Commands and feedback';
+</script>

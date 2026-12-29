@@ -1,79 +1,44 @@
 <template>
   <section>
-    <h2 class="pdx-txt-heading section-heading">Manual Trigger (Disabled auto-scroll)</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Auto-scroll disabled. "Load More" button inside the list at the bottom.</p>
-    <div class="demo-container scroll-box" id="manual-scroll-box">
-      <div id="manual-items" :ref="manualItems"></div>
-      <div class="load-more-wrap" id="manual-load-more" :ref="manualLoadMore">
-        <button class="pdx-outline" size="sm" @click="onManualLoad">Load More</button>
+    <h2 class="pdx-txt-heading section-heading">Load on demand</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Let readers decide when to fetch another page. Each request appends ten articles.</p>
+    <div class="scroll-box" id="manual-scroll-box" tabindex="0" role="region" aria-label="Load on demand">
+      <div id="manual-items">
+        @for (articles.data() as article; track article.id) {
+          <div class="scroll-item">{{ article.title }}</div>
+        }
       </div>
+      @if (articles.hasMore()) {
+        <button type="button" class="pdx-outline" :disabled="articles.isLoading()" @click="articles.loadMore()">Load More</button>
+      }
     </div>
-    <div class="event-log pdx-txt-mono pdx-txt-small" id="manual-log">{{ manualLog }}</div>
+    <output class="event-log pdx-txt-small" id="manual-log">Showing {{ articles.data().length }} of {{ articles.total() }} articles</output>
   </section>
 </template>
 
 <script>
-import { createDataSource, type DataResponse } from '@pdxui/core';
+import { createDataSource, onDestroy } from '@pdxui/core';
 
-// --- Manual demo: 50 items ---
-type Item = { id: number; title: string };
-const manualAllItems: Item[] = [];
-for (let _midx = 1; _midx <= 50; _midx++) {
-    manualAllItems.push({ id: _midx, title: 'Manual Item ' + _midx });
-}
-
-const manualDS = createDataSource<Item>({
-    transport: {
-        read: function(params) {
-            return new Promise<DataResponse<Item>>(function(resolve) {
-                const _off = ((params.page || 1) - 1) * (params.pageSize || 10);
-                const _result = manualAllItems.slice(_off, _off + (params.pageSize || 10));
-                setTimeout(function() { resolve({ data: _result, total: manualAllItems.length }); }, 300);
-            });
-        },
+const articles = createDataSource<{ id: number; title: string }>({
+  pageSize: 10,
+  transport: {
+    async read({ page = 1, pageSize = 10 }) {
+      const total = 50;
+      const start = (page - 1) * pageSize;
+      const data = Array.from({ length: Math.min(pageSize, total - start) }, (_, index) => {
+        const id = start + index + 1;
+        return { id, title: 'Field notes · Issue ' + id };
+      });
+      return { data, total };
     },
-    pageSize: 10,
-    autoLoad: true,
+  },
 });
-
-let manualItems = $signal(null);
-let manualLoadMore = $signal(null);
-let manualLog = $signal('Click "Load More" to fetch...');
-
-function onManualLoad() {
-    manualDS.loadMore();
-    manualLog = 'Loading more...';
-    // Hide button when no more data after load
-    setTimeout(function() {
-        if (manualLoadMore && !manualDS.hasMore()) manualLoadMore.style.display = 'none';
-    }, 500);
-}
-
-$effect(() => {
-    const _data = manualDS.data();
-    const _container = manualItems;
-    if (_container && _data) {
-        _container.innerHTML = '';
-        for (let _ri = 0; _ri < _data.length; _ri++) {
-            const _item = _data[_ri];
-            const _div = document.createElement('div');
-            _div.className = 'scroll-item';
-            _div.textContent = _item.title;
-            _container.appendChild(_div);
-        }
-        manualLog = 'Showing ' + _data.length + ' of ' + manualDS.total() + ' items';
-    }
-});
+onDestroy(() => articles.dispose());
 </script>
 
 <style scoped>
-.load-more-wrap { display: flex; justify-content: center; padding: var(--pdx-space-md); }
-
-  /* Moved here from the page's scoped block: a scoped style stops at nested components (#152). */
-  .page { }
-  .demo-container { max-width: 600px; }
-  .scroll-box { height: 400px; overflow-y: auto; border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-sm); }
-  .scroll-item { padding: var(--pdx-space-sm) var(--pdx-space-md); border-bottom: 1px solid var(--pdx-color-border); display: flex; align-items: center; gap: var(--pdx-space-sm); }
-  .scroll-item:last-child { border-bottom: none; }
-  .event-log { margin-top: var(--pdx-space-sm); padding: var(--pdx-space-xs) var(--pdx-space-sm); background: var(--pdx-color-inset); border-radius: var(--pdx-radius-sm); max-width: 600px; }
+  .scroll-box { max-inline-size: 38rem; block-size: 20rem; overflow-y: auto; border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-sm); }
+  .scroll-item { padding: var(--pdx-space-md); border-block-end: 1px solid var(--pdx-color-border); }
+  .event-log { display: block; margin-block-start: var(--pdx-space-sm); }
+  button { display: block; margin: var(--pdx-space-md) auto; }
 </style>

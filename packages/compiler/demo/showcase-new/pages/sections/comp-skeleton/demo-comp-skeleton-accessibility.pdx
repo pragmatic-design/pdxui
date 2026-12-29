@@ -6,14 +6,23 @@
       the loading state. When content loads, remove the attribute and the skeletons.
       Individual skeleton elements should use <code>aria-hidden="true"</code> since they're decorative.
     </p>
-    <details class="source-block">
-      <summary>Pattern</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div aria-busy="true"&gt;
-  &lt;div class="pdx-skeleton pdx-skeleton-title" aria-hidden="true"&gt;&lt;/div&gt;
-  &lt;div class="pdx-skeleton pdx-skeleton-text" aria-hidden="true"&gt;&lt;/div&gt;
-&lt;/div&gt;
-
-&lt;!-- When loaded: remove aria-busy, replace skeletons with content --&gt;</code></pre>
-    </details>
+    <button type="button" class="pdx-outline" @click="loading = !loading">{{ loading ? 'Show order' : 'Reload' }}</button>
+    <div role="region" data-pdx-busy="own" aria-label="Order summary" :aria-busy="loading ? 'true' : null">
+      @if (loading) {
+        <div class="pdx-skeleton pdx-skeleton-title" aria-hidden="true"></div>
+        <div class="pdx-skeleton pdx-skeleton-text" aria-hidden="true"></div>
+      } @else {
+        <h3 class="pdx-txt-subheading">Design workshop</h3>
+        <p>2 seats · €180</p>
+      }
+    </div>
   </section>
 </template>
+
+<script>
+let loading = $signal(true);
+</script>
+
+<style scoped>
+  [role="region"] { display: grid; align-content: center; gap: var(--pdx-space-xs); min-block-size: 6rem; }
+</style>

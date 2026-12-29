@@ -1,0 +1,55 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Language tabs beside the editor</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Switch languages with Up and Down. Each panel keeps its own title and description while you edit.</p>
+
+    <pdx-tabs orientation="vertical" bordered value="it" label="Product languages">
+      <div class="pdx-tabs languages" role="tablist">
+        @for (copy as item; track item.lang) {
+          <button type="button" class="pdx-tab language" :data-tab="item.lang" :lang="item.lang">
+            <span>{{ item.label }}</span>
+          </button>
+        }
+      </div>
+      @for (copy as item; track item.lang) {
+        <div :data-tab-panel="item.lang" :lang="item.lang" class="translation">
+          <div class="editor">
+            <h3 class="pdx-txt-subheading">{{ item.heading }}</h3>
+            <pdx-form-field :label="item.titleLabel">
+              <pdx-input :value="item.title"></pdx-input>
+            </pdx-form-field>
+            <pdx-form-field :label="item.bodyLabel">
+              <pdx-textarea :value="item.body" rows="6" show-count maxlength="400"></pdx-textarea>
+            </pdx-form-field>
+          </div>
+        </div>
+      }
+    </pdx-tabs>
+  </section>
+</template>
+
+<script>
+const copy = [
+  { lang: 'it', label: 'Italiano', heading: 'Scheda prodotto', titleLabel: 'Nome', bodyLabel: 'Descrizione',
+    title: 'Lampada da tavolo Alba', body: 'Una luce calda e diffusa per leggere la sera. Ruota la base in rovere per regolare l’intensità, dal primo chiarore a una luce piena.' },
+  { lang: 'en', label: 'English', heading: 'Product details', titleLabel: 'Name', bodyLabel: 'Description',
+    title: 'Alba table lamp', body: 'Warm, diffused light for evening reading. Turn the oak base to adjust the brightness from a soft glow to full light.' },
+  { lang: 'fr', label: 'Français', heading: 'Fiche produit', titleLabel: 'Nom', bodyLabel: 'Description',
+    title: 'Lampe de table Alba', body: 'Une lumière chaude et diffuse pour lire le soir. Tournez le socle en chêne pour régler l’intensité, de la lueur douce à la pleine lumière.' },
+];
+</script>
+
+<style scoped>
+  .languages {
+    order: 1;
+    min-inline-size: 0;
+    inline-size: fit-content;
+    border: 0;
+    border-inline-start: var(--pdx-border-width) solid var(--pdx-color-border);
+  }
+  .language { justify-content: center; padding: var(--pdx-space-md) var(--pdx-space-sm); min-inline-size: 2.75rem; }
+  .language span { writing-mode: vertical-rl; direction: ltr; white-space: nowrap; }
+  .editor { --pdx-form-field-gap: 0px; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pdx-space-md); }
+  .editor h3 { margin: 0; }
+  .translation { padding: clamp(var(--pdx-space-sm), 4%, var(--pdx-space-lg)); }
+</style>

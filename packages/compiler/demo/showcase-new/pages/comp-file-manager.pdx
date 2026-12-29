@@ -13,12 +13,17 @@
 
     <app-demo-comp-file-manager-browse class="demo-section"></app-demo-comp-file-manager-browse>
 
+    <app-demo-comp-file-manager-modal class="demo-section"></app-demo-comp-file-manager-modal>
+
+    <app-demo-comp-file-manager-transfer class="demo-section"></app-demo-comp-file-manager-transfer>
+
     <app-demo-comp-file-manager-pick class="demo-section"></app-demo-comp-file-manager-pick>
 
     <section>
       <h2 class="pdx-txt-heading section-heading">Reference</h2>
       <div class="options-table">
         <div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div>
+        <div class="opt-row"><code>concurrency</code><span>number</span><span>Parallel uploads per control (default 3)</span></div>
         <div class="opt-row"><code>provider</code><span>FileProvider</span><span>Where the files are (a property): <code>@pdxui/ui/file-provider/memory</code> or <code>/http</code>, or your own</span></div>
         <div class="opt-row"><code>path</code><span>model</span><span>The folder shown; <code>path-change</code> on a change</span></div>
         <div class="opt-row"><code>selected</code><span>model</span><span>The paths selected; <code>selected-change</code> on a change</span></div>

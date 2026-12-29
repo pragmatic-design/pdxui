@@ -1,0 +1,21 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Summarize a record</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Request a briefing for either order. The same view serves both records and keeps only the latest reply.</p>
+    <div class="demo-row">
+      <pdx-button size="sm" @click="brief.send('104')">Order 104</pdx-button>
+      <pdx-button size="sm" variant="outline" @click="brief.send('105')">Order 105</pdx-button>
+      <output>{{ brief.text() || 'Choose an order' }}</output>
+    </div>
+  </section>
+</template>
+
+<script>
+import { createAssistant } from '@pdxui/core';
+
+const orders = { '104': 'Packed · delivery tomorrow', '105': 'Awaiting payment' };
+const brief = createAssistant(async function* (id) {
+  yield 'Order ' + id + ' · ';
+  yield orders[id];
+});
+</script>

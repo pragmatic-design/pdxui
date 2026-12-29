@@ -1,0 +1,117 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Review a support reply</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Ask about ticket 42. The simulated stream pauses after its first line so you can stop it or try a connection failure. An archive request always needs a separate decision.</p>
+    <div class="desk">
+      <div class="demo-row">
+        <strong>Ticket 42 · Delivery confirmed</strong>
+        <pdx-badge :value="archived ? 'Archived' : 'Open'" />
+      </div>
+      <div role="log" aria-label="Conversation" aria-live="polite" :aria-busy="String(reply.pending())">
+        @for (turn as item; track item.id) {
+          <div class="question">{{ item.question }}</div>
+          <div class="answer">{{ item.answer }}</div>
+        }
+        @if (asked) {
+          <div class="question">{{ asked }}</div>
+          <div class="answer" data-reply>{{ reply.text() }}</div>
+        } @else {
+          <span class="pdx-txt-small pdx-ink-muted">Try “What happened?” or “Archive this ticket”.</span>
+        }
+      </div>
+      <pdx-form-field label="Your question">
+        <pdx-input ::value="draft" @keydown.enter="send()" />
+      </pdx-form-field>
+      <div class="demo-row">
+        <pdx-button size="sm" :disabled="!draft.trim()" @click="send()">Send</pdx-button>
+        @if (reply.pending()) {
+          <pdx-button variant="outline" size="sm" @click="stop()">Stop</pdx-button>
+          <pdx-button variant="outline" size="sm" @click="release(true)">Continue reply</pdx-button>
+          <pdx-button variant="ghost" size="sm" @click="release(false)">Fail reply</pdx-button>
+        }
+        @if (reply.error()) {
+          <span role="alert">Connection lost</span>
+          <pdx-button size="sm" @click="reply.retry()">Retry reply</pdx-button>
+        }
+      </div>
+      @if (reply.proposal()) {
+        <div class="review">
+          <strong>Archive ticket 42?</strong>
+          <pdx-switch label="May archive" ::checked="allowed" />
+          <div class="demo-row">
+            <pdx-button size="sm" @click="approve()">Confirm archive</pdx-button>
+            <pdx-button size="sm" variant="outline" @click="reply.dismiss(); status = 'Request declined'">Decline</pdx-button>
+          </div>
+        </div>
+      }
+      <output aria-live="polite">{{ status }}</output>
+      @if (archived) {
+        <pdx-button size="sm" variant="outline" @click="reset()">Reopen sample ticket</pdx-button>
+      }
+    </div>
+  </section>
+</template>
+
+<script>
+import { createAssistant } from '@pdxui/core';
+
+let draft = $signal('Archive this ticket');
+let asked = $signal('');
+let turn = $signal([]);
+let allowed = $signal(true);
+let archived = $signal(false);
+let status = $signal('');
+let unblock;
+let sequence = 0;
+
+// The controls below simulate a stream that waits for another network packet.
+function nextPacket(signal) {
+  return new Promise<void>((resolve, reject) => {
+    function abort() { reject(signal.reason); }
+    signal.addEventListener('abort', abort, { once: true });
+    unblock = ok => {
+      signal.removeEventListener('abort', abort);
+      if (ok) resolve();
+      else reject(new Error('Connection lost'));
+    };
+  });
+}
+const reply = createAssistant(async function* (question, signal) {
+  yield 'The carrier delivered ticket 42’s order.';
+  await nextPacket(signal);
+  if (/archive/i.test(question) && !archived) {
+    yield ' Review the archive request below.';
+    yield { proposal: { action: 'archive', id: 42 } };
+  } else {
+    yield ' The customer confirmed receipt.';
+  }
+});
+function send() {
+  const prompt = draft.trim();
+  if (!prompt) return;
+  if (asked) turn = [...turn, { id: ++sequence, question: asked, answer: reply.text() }].slice(-5);
+  asked = prompt;
+  status = '';
+  draft = '';
+  void reply.send(prompt);
+}
+function release(ok) { unblock?.(ok); unblock = null; }
+function stop() { reply.stop(); unblock = null; status = 'Reply stopped'; }
+function approve() {
+  status = 'Permission denied';
+  reply.confirm(item => allowed && item.action === 'archive' && item.id === 42, () => {
+    archived = true;
+    status = 'Ticket archived';
+  });
+}
+function reset() { archived = false; status = ''; draft = 'Archive this ticket'; }
+</script>
+
+<style scoped>
+  .desk, [role="log"], .review { display: grid; gap: var(--pdx-space-sm); grid-template-columns: minmax(0, 1fr); }
+  [role="log"] { padding: var(--pdx-space-md); border-radius: var(--pdx-radius-lg); background: var(--pdx-color-inset); }
+  .question, .answer, .review { max-inline-size: 92%; overflow-wrap: anywhere; padding: var(--pdx-space-sm) var(--pdx-space-md); border-radius: var(--pdx-radius-lg); }
+  .question { justify-self: end; background: var(--pdx-color-primary-soft); color: var(--pdx-color-primary-ink); }
+  .answer { justify-self: start; background: var(--pdx-color-bg); color: var(--pdx-color-text); }
+  .review { border: 1px solid var(--pdx-color-border); }
+</style>

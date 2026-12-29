@@ -5,11 +5,12 @@
 // and none of it is in the chunks of the site's pages.
 
 import { onGlobalError } from '@pdxui/core';
-// Every <pdx-*>, so the snippet's template can use any of them.
-import '@pdxui/ui/all';
-import { compilePdx } from './playground-compile';
+import './pg-example.pdx';
+import { DEFAULT_SRC } from './playground-default';
+import loaders from 'virtual:pdx-frame-loaders';
+import { compilePdx, loadCompiler } from './playground-compile';
 import {
-    PG_HEIGHT, PG_READY, PG_RUN, PG_STATUS, PG_THEME,
+    PG_EDIT, PG_HEIGHT, PG_READY, PG_RUN, PG_STATUS, PG_THEME,
     type PlaygroundRun, type PlaygroundStatus, type PlaygroundTheme, type PlaygroundToFrame,
 } from './playground-protocol';
 
@@ -37,14 +38,34 @@ onGlobalError((error) => {
     report(false, '✗ runtime error', error instanceof Error ? error.message : String(error));
 });
 
-function run(message: PlaygroundRun): void {
+// Literal tags are known before compilation. A script assembling element names at
+// runtime can still depend on the complete UI registry, as it could before splitting.
+async function loadTags(src: string): Promise<void> {
+    if (/\b(?:customElements|createElement(?:NS)?|innerHTML|insertAdjacentHTML)\b/.test(src)) {
+        await import('@pdxui/ui/all');
+        return;
+    }
+    const tags = new Set(src.toLowerCase().match(/\bpdx-[\w-]+/g));
+    await Promise.all([...tags].filter(tag => loaders[tag] && !customElements.get(tag)).map(tag => loaders[tag]()));
+}
+
+let revision = 0;
+async function run(message: PlaygroundRun): Promise<void> {
+    const current = ++revision;
     applyTheme(message);
-    failed = false;
     try {
-        const { tag } = compilePdx(message.src);
+        let tag = 'app-pg-example';
+        failed = false;
+        if (message.src !== DEFAULT_SRC) {
+            const [compiled] = await Promise.all([compilePdx(message.src), loadTags(message.src)]);
+            if (current !== revision) return;
+            tag = compiled.tag;
+            compiled.register();
+        }
         preview.innerHTML = `<${tag}></${tag}>`;
         if (!failed) report(true, '✓ compiled', '');
     } catch (error) {
+        if (current !== revision) return;
         report(false, '✗ compile error', error instanceof Error ? error.message : String(error));
     }
 }
@@ -54,7 +75,11 @@ function run(message: PlaygroundRun): void {
 window.addEventListener('message', (e: MessageEvent) => {
     if (e.source !== window.parent || e.origin !== location.origin) return;
     const data: PlaygroundToFrame | null = e.data;
-    if (data?.type === PG_RUN) run(data);
+    if (data?.type === PG_EDIT) {
+        if (data.changed) revision++;
+        // Focus is speculative. A run awaits the import and reports a load error to the editor.
+        void loadCompiler().catch(() => undefined);
+    } else if (data?.type === PG_RUN) void run(data);
     else if (data?.type === PG_THEME) applyTheme(data);
 });
 

@@ -1,0 +1,17 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Organization chart</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">
+      Find a colleague, follow reporting lines and try a team change. Chart and outline
+      share the same selection, open branches and history.
+    </p>
+    <app-demo-comp-org-chart-basic class="demo-section"></app-demo-comp-org-chart-basic>
+    <app-demo-comp-org-chart-source class="demo-section"></app-demo-comp-org-chart-source>
+    <app-demo-comp-org-chart-large class="demo-section"></app-demo-comp-org-chart-large>
+  </div>
+</template>
+
+<script>
+@page '/components/org-chart';
+@title 'Organization chart — PDX Components';
+</script>

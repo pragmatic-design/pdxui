@@ -31,178 +31,107 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Basic (100 items, 10 per page)** — Scroll down inside the container to load more. Uses DataSource with `loadMore()`.
+**Load on scroll** — Scroll through 100 articles. The next ten load when the end is within 200 pixels.
 
 ```html
-<div class="demo-container scroll-box" id="basic-scroll-box">
-  <pdx-infinite-scroll :source="scrollDS" :threshold="200" id="basic-inf-scroll">
-    <div id="basic-items" :ref="basicItems"></div>
-  </pdx-infinite-scroll>
-</div>
-<div class="event-log pdx-txt-mono pdx-txt-small" id="basic-log">{{ basicLog }}</div>
-```
-
-```js
-import { createDataSource, type DataResponse } from '@pdxui/core';
-
-// --- Basic demo: 100 items, 10 per page ---
-type Item = { id: number; title: string; description: string };
-const allItems: Item[] = [];
-for (let _idx = 1; _idx <= 100; _idx++) {
-    allItems.push({ id: _idx, title: 'Item ' + _idx, description: 'Description for item ' + _idx });
-}
-
-const scrollDS = createDataSource<Item>({
-    transport: {
-        read: function(params) {
-            return new Promise<DataResponse<Item>>(function(resolve) {
-                const _off = ((params.page || 1) - 1) * (params.pageSize || 10);
-                const _result = allItems.slice(_off, _off + (params.pageSize || 10));
-                setTimeout(function() { resolve({ data: _result, total: allItems.length }); }, 500);
-            });
-        },
-    },
-    pageSize: 10,
-    autoLoad: true,
-});
-
-let basicItems = $signal(null);
-let basicLog = $signal('Loaded items: 0');
-
-// Render items into containers when data changes
-$effect(() => {
-    const _data = scrollDS.data();
-    const _container = basicItems;
-    if (_container && _data) {
-        _container.innerHTML = '';
-        for (let _ri = 0; _ri < _data.length; _ri++) {
-            const _item = _data[_ri];
-            const _div = document.createElement('div');
-            _div.className = 'scroll-item';
-            _div.innerHTML = '<strong>' + _item.title + '</strong><span class="pdx-ink-muted" style="font-size:var(--pdx-text-xs)">' + _item.description + '</span>';
-            _container.appendChild(_div);
-        }
-        basicLog = 'Loaded items: ' + _data.length + ' of ' + scrollDS.total();
+<div class="scroll-box" id="basic-scroll-box" tabindex="0" role="region" aria-label="Load on scroll">
+  <div id="basic-items">
+    @for (articles.data() as article; track article.id) {
+      <div class="scroll-item">{{ article.title }}</div>
     }
-});
-```
-
-**With End Message (20 items total)** — Only 20 items. After 2 pages, shows "No more data".
-
-```html
-<div class="demo-container scroll-box" id="end-scroll-box">
-  <pdx-infinite-scroll :source="endDS" :threshold="100" end-message="All items loaded!" show-end-message id="end-inf-scroll">
-    <div id="end-items" :ref="endItems"></div>
-  </pdx-infinite-scroll>
-</div>
-```
-
-```js
-import { createDataSource, type DataResponse } from '@pdxui/core';
-
-type Item = { id: number; title: string };
-
-// --- End message demo: 20 items ---
-const endAllItems: Item[] = [];
-for (let _eidx = 1; _eidx <= 20; _eidx++) {
-    endAllItems.push({ id: _eidx, title: 'Short Item ' + _eidx });
-}
-
-const endDS = createDataSource<Item>({
-    transport: {
-        read: function(params) {
-            return new Promise<DataResponse<Item>>(function(resolve) {
-                const _off = ((params.page || 1) - 1) * (params.pageSize || 10);
-                const _result = endAllItems.slice(_off, _off + (params.pageSize || 10));
-                setTimeout(function() { resolve({ data: _result, total: endAllItems.length }); }, 400);
-            });
-        },
-    },
-    pageSize: 10,
-    autoLoad: true,
-});
-
-let endItems = $signal(null);
-
-$effect(() => {
-    const _data = endDS.data();
-    const _container = endItems;
-    if (_container && _data) {
-        _container.innerHTML = '';
-        for (let _ri = 0; _ri < _data.length; _ri++) {
-            const _item = _data[_ri];
-            const _div = document.createElement('div');
-            _div.className = 'scroll-item';
-            _div.textContent = _item.title;
-            _container.appendChild(_div);
-        }
-    }
-});
-```
-
-**Manual Trigger (Disabled auto-scroll)** — Auto-scroll disabled. "Load More" button inside the list at the bottom.
-
-```html
-<div class="demo-container scroll-box" id="manual-scroll-box">
-  <div id="manual-items" :ref="manualItems"></div>
-  <div class="load-more-wrap" id="manual-load-more" :ref="manualLoadMore">
-    <button class="pdx-outline" size="sm" @click="onManualLoad">Load More</button>
   </div>
+  <pdx-infinite-scroll :source="articles" threshold="200"></pdx-infinite-scroll>
 </div>
-<div class="event-log pdx-txt-mono pdx-txt-small" id="manual-log">{{ manualLog }}</div>
+<output class="event-log pdx-txt-small" id="basic-log">Showing {{ articles.data().length }} of {{ articles.total() }} articles</output>
 ```
 
 ```js
-import { createDataSource, type DataResponse } from '@pdxui/core';
+import { createDataSource, onDestroy } from '@pdxui/core';
 
-// --- Manual demo: 50 items ---
-type Item = { id: number; title: string };
-const manualAllItems: Item[] = [];
-for (let _midx = 1; _midx <= 50; _midx++) {
-    manualAllItems.push({ id: _midx, title: 'Manual Item ' + _midx });
-}
-
-const manualDS = createDataSource<Item>({
-    transport: {
-        read: function(params) {
-            return new Promise<DataResponse<Item>>(function(resolve) {
-                const _off = ((params.page || 1) - 1) * (params.pageSize || 10);
-                const _result = manualAllItems.slice(_off, _off + (params.pageSize || 10));
-                setTimeout(function() { resolve({ data: _result, total: manualAllItems.length }); }, 300);
-            });
-        },
+const articles = createDataSource<{ id: number; title: string }>({
+  pageSize: 10,
+  transport: {
+    async read({ page = 1, pageSize = 10 }) {
+      const total = 100;
+      const start = (page - 1) * pageSize;
+      const data = Array.from({ length: Math.min(pageSize, total - start) }, (_, index) => {
+        const id = start + index + 1;
+        return { id, title: 'Field notes · Issue ' + id };
+      });
+      return { data, total };
     },
-    pageSize: 10,
-    autoLoad: true,
+  },
 });
+onDestroy(() => articles.dispose());
+```
 
-let manualItems = $signal(null);
-let manualLoadMore = $signal(null);
-let manualLog = $signal('Click "Load More" to fetch...');
+**End of the feed** — Reach the last article to see a custom completion message.
 
-function onManualLoad() {
-    manualDS.loadMore();
-    manualLog = 'Loading more...';
-    // Hide button when no more data after load
-    setTimeout(function() {
-        if (manualLoadMore && !manualDS.hasMore()) manualLoadMore.style.display = 'none';
-    }, 500);
-}
-
-$effect(() => {
-    const _data = manualDS.data();
-    const _container = manualItems;
-    if (_container && _data) {
-        _container.innerHTML = '';
-        for (let _ri = 0; _ri < _data.length; _ri++) {
-            const _item = _data[_ri];
-            const _div = document.createElement('div');
-            _div.className = 'scroll-item';
-            _div.textContent = _item.title;
-            _container.appendChild(_div);
-        }
-        manualLog = 'Showing ' + _data.length + ' of ' + manualDS.total() + ' items';
+```html
+<div class="scroll-box" id="end-scroll-box" tabindex="0" role="region" aria-label="End of the feed">
+  <div id="end-items">
+    @for (articles.data() as article; track article.id) {
+      <div class="scroll-item">{{ article.title }}</div>
     }
+  </div>
+  <pdx-infinite-scroll :source="articles" threshold="100" show-end-message end-message="All items loaded!"></pdx-infinite-scroll>
+</div>
+<output class="event-log pdx-txt-small" id="end-log">Showing {{ articles.data().length }} of {{ articles.total() }} articles</output>
+```
+
+```js
+import { createDataSource, onDestroy } from '@pdxui/core';
+
+const articles = createDataSource<{ id: number; title: string }>({
+  pageSize: 10,
+  transport: {
+    async read({ page = 1, pageSize = 10 }) {
+      const total = 20;
+      const start = (page - 1) * pageSize;
+      const data = Array.from({ length: Math.min(pageSize, total - start) }, (_, index) => {
+        const id = start + index + 1;
+        return { id, title: 'Field notes · Issue ' + id };
+      });
+      return { data, total };
+    },
+  },
 });
+onDestroy(() => articles.dispose());
+```
+
+**Load on demand** — Let readers decide when to fetch another page. Each request appends ten articles.
+
+```html
+<div class="scroll-box" id="manual-scroll-box" tabindex="0" role="region" aria-label="Load on demand">
+  <div id="manual-items">
+    @for (articles.data() as article; track article.id) {
+      <div class="scroll-item">{{ article.title }}</div>
+    }
+  </div>
+  @if (articles.hasMore()) {
+    <button type="button" class="pdx-outline" :disabled="articles.isLoading()" @click="articles.loadMore()">Load More</button>
+  }
+</div>
+<output class="event-log pdx-txt-small" id="manual-log">Showing {{ articles.data().length }} of {{ articles.total() }} articles</output>
+```
+
+```js
+import { createDataSource, onDestroy } from '@pdxui/core';
+
+const articles = createDataSource<{ id: number; title: string }>({
+  pageSize: 10,
+  transport: {
+    async read({ page = 1, pageSize = 10 }) {
+      const total = 50;
+      const start = (page - 1) * pageSize;
+      const data = Array.from({ length: Math.min(pageSize, total - start) }, (_, index) => {
+        const id = start + index + 1;
+        return { id, title: 'Field notes · Issue ' + id };
+      });
+      return { data, total };
+    },
+  },
+});
+onDestroy(() => articles.dispose());
 ```
 

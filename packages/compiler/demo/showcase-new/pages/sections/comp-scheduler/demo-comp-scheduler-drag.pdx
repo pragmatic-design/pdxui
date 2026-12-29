@@ -4,15 +4,29 @@
     <p class="pdx-txt-small pdx-ink-muted">With the mouse or a pen, drag an event to another time or room, pull its top or bottom edge to resize it, or drag over empty slots to create one. With a finger, a long press lifts the event or its edge first, so a finger that moves still scrolls; from the keyboard, Space picks an event up, and its ⋯ offers «Move» and «Resize» to a single pointer. Drag the card below onto a room to book it. Each change asks first — <code>before-move</code>, <code>before-resize</code>, <code>before-create</code>, <code>external-drop</code> — and the app can refuse it with <code>preventDefault()</code>; then the scheduler writes <code>events</code>. Here <code>prevent-overlap</code> refuses a room that is already booked, and <code>rejected</code> says so. The workshop is <code>readonly</code>.</p>
     <div class="drag-demo">
       <div class="job" :ref="jobEl">Site visit · 1 h</div>
-      <pdx-scheduler label="Rooms, bookable" view="day" :date="today" :resources="rooms" ::events="bookings" :views="['day', 'week']" scroll-to="08:00" prevent-overlap
+      <pdx-scheduler label="Rooms, bookable" view="day" :date="today" :resources="rooms" :events="bookings" :views="['day', 'week']" scroll-to="08:00" prevent-overlap
+        @events-change="commit($event.detail.value)"
         @move="onMove" @resize="onResize" @create="onCreate" @rejected="onRejected"></pdx-scheduler>
+      <div>
+        <button type="button" :disabled="!changes.canUndo()" @click="changes.undo()">Undo booking</button>
+        <button type="button" :disabled="!changes.canRedo()" @click="changes.redo()">Redo booking</button>
+      </div>
     </div>
     <p class="pdx-txt-small pdx-ink-muted" aria-live="polite">{{ last }}</p>
+    <div class="dispatch" :ref="panel">
+      <h3 class="pdx-txt-heading">Simultaneous calls</h3>
+      <p>{{ calls.length }} calls start at 10:00. Scroll across the day or switch to the list to read every title.</p>
+      <button type="button" :disabled="adaptive.isMobile()" @click="list = !list">
+        {{ list || adaptive.isMobile() ? 'Show day' : 'Show agenda' }}
+      </button>
+      <pdx-scheduler label="Calls" :date="today" :view="list || adaptive.isMobile() ? 'agenda' : 'day'"
+        :views="['day']" :events="calls" start-hour="09:00" end-hour="12:00" readonly></pdx-scheduler>
+    </div>
   </section>
 </template>
 
 <script>
-import { useDrag, onDestroy } from '@pdxui/core';
+import { useDrag, onDestroy, createHistory, useAdaptive } from '@pdxui/core';
 import { at } from './week.pdx';
 
 const today = at(1);
@@ -31,6 +45,20 @@ let jobEl = $signal(null);
 // The card is the app's own element: useDrag makes it a source the scheduler's grid accepts.
 const job = useDrag(() => jobEl, { data: () => ({ title: 'Site visit', duration: 60 }) });
 onDestroy(() => job.dispose());
+
+const changes = createHistory({ limit: 20 });
+function commit(next) {
+  const prior = bookings;
+  bookings = next;
+  changes.push({ undo: () => bookings = prior, redo: () => bookings = next });
+}
+let list = $signal(false);
+let panel = $signal<HTMLElement | null>(null);
+const adaptive = useAdaptive({ container: () => panel, breakpoint: 520 });
+const calls = Array.from({ length: 20 }, (_, i) => ({
+  id: 'call-' + String(i).padStart(2, '0'), title: 'Call ' + (i + 1),
+  start: at(1, '10:00'), end: at(1, '10:' + ['01', '05', '15'][i % 3]),
+}));
 
 function onMove(e) { last = e.detail.event.title + ' moved.'; }
 function onResize(e) { last = e.detail.event.title + ' now ends at ' + e.detail.to.end.slice(11, 16) + '.'; }

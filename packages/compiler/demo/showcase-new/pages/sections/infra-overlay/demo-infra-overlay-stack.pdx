@@ -49,7 +49,7 @@ onMount(() => {
         const c = overlayStack.count();
         topName = overlayStack.top() ?? 'none';
     });
-    onDestroy(() => { d1(); d2(); d3(); });
+    onDestroy(() => { d1(); d2(); d3(); overlayDemo.popAll(); });
 });
 </script>
 

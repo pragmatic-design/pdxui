@@ -73,9 +73,10 @@ These are generated. Change the source and run the command; the gate fails when 
 
 | Generated | Source | Command |
 |---|---|---|
+| The marked bindings in `packages/ui/src/pivot-grid/pdx-pivot-grid.pdx` and `pivot-report.ts` | the Pivot Grid `@prop`, `@model` and `@event` declarations | `node packages/ui/scripts/gen-pivot-bindings.mjs` |
 | `packages/ui/custom-elements.json` | the components' `component()` declarations | `pnpm --dir packages/ui run manifest` |
 | the `exports` of `packages/ui/package.json` | the component folders | `pnpm --dir packages/ui run exports` |
-| `packages/ui/src/icon/pragmatic/*.ts`, `…/icon/pragmatic-loaders.ts`, `…/shared/glyph-data.ts` | `packages/ui/src/icon/pragmatic-icon-data.ts` | `pnpm --dir packages/ui run icons` |
+| `packages/ui/src/icon/pragmatic/*.ts`, `…/icon/pragmatic-loaders.ts`, `…/shared/glyph-data.ts` | `packages/ui/src/icon/pragmatic-icon-data.ts` and static icon uses under `packages/ui/src` | `pnpm --dir packages/ui run icons` |
 | `packages/ui/src/flag/flags/*.ts`, `…/flag/flag-loaders.ts` | flag-icons' `flags/4x3` (MIT, see `licenses/THIRD-PARTY.md`) | `pnpm --dir packages/ui run flags -- --from <flag-icons>/flags/4x3` (the steps are in the script's header) |
 | `packages/ui/src/rich-text/emoji/emoji-data.generated.ts`, the emoji of the rich text's symbol panel | Unicode's `emoji-test.txt`, checked in as `packages/ui/scripts/emoji-test.txt` (Unicode License v3, see `licenses/THIRD-PARTY.md`) | `node packages/ui/scripts/gen-emoji.mjs` |
 | `packages/ui/tests/scenarios/generated/`, `…/contracts/generated/` | the certification manifests | `pnpm certify:gen` |
@@ -96,6 +97,18 @@ and `plugins/pdxui/.claude-plugin/plugin.json` together: an installed copy updat
 ## How a change gets accepted
 
 Agent-written contributions are welcome. What follows is the bar a change is held to.
+
+**Component quality is a product requirement.** For a new or substantially extended component,
+compare the main user and developer tasks with the strongest relevant alternatives. Demonstrate
+feature parity on those tasks and a reproducible advantage. Record the versions, data, interaction
+costs, bundle sizes and trade-offs. Exercise the public API from a consumer app. A working gallery
+example alone does not establish parity. Keep reusable behavior in the library.
+
+**Data components use DataSource by default.** Follow Data Grid's typed `source` contract and
+keep a simple local array input. Preserve existing input names. Share loading, error, retry,
+selection and editing behavior where applicable. Test local and remote data, partial results,
+source replacement and cleanup. The caller owns an external source. A loaded page cannot stand
+in for global aggregates or a complete dependency graph.
 
 **Know what done means before you start.** Name the thing that will show the change worked: a test,
 an exit code, a measurement in the browser. If no such thing exists, building it comes first.

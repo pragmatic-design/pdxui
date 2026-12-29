@@ -30,9 +30,9 @@ let page3 = $signal('Home');
   border: 1px solid var(--pdx-color-border);
   border-radius: var(--pdx-radius-md);
   overflow: hidden;
-  min-width: 500px;
+  overflow-x: auto;
 }
-  @media (max-width: 600px) { .demo-shell { min-width: auto; height: 300px; overflow-x: auto; } }
+  @media (max-width: 600px) { .demo-shell { height: 300px; } }
   .demo-shell pdx-app-layout { height: 100%; }
   .shell-header {
   display: flex;

@@ -67,14 +67,21 @@ are checked against the manifest above._
 }
 
 <pdx-edit-drawer
+  :ref="drawer"
   :open="drawerOpen"
   :schema="schema"
   :value="editing"
   @pdx-save="onSave"
   @pdx-cancel="onCancel"></pdx-edit-drawer>
+
+<pdx-overlay-outlet />
 ```
 
 ```js
+import { guardUnsavedWork } from '@pdxui/core';
+import { dialog } from '@pdxui/ui/dialog';
+
+let drawer = $signal(null);
 const schema = { fields: [
   { name: 'name', type: 'text', label: 'Name', validators: [{ type: 'required' }] },
   { name: 'role', type: 'text', label: 'Role' },
@@ -87,6 +94,98 @@ let lastSaved = $signal('');
 function openNew() { editing = null; drawerOpen = true; }
 function openEdit() { editing = { id: 1, name: 'Alice Johnson', role: 'Engineer' }; drawerOpen = true; }
 function onSave(e) { lastSaved = e.detail.mode + ': ' + JSON.stringify(e.detail.values); drawerOpen = false; }
-function onCancel() { drawerOpen = false; }
+function hasChanges() {
+  return drawerOpen && !!drawer?.isDirty();
+}
+guardUnsavedWork(hasChanges);
+async function onCancel() {
+  if (!hasChanges() || await dialog.confirm({
+    title: 'Discard changes?',
+    message: 'Your edits have not been saved.',
+    confirmLabel: 'Discard changes',
+    cancelLabel: 'Keep editing',
+    variant: 'danger',
+  })) drawerOpen = false;
+}
+```
+
+**Recover a draft after a conflict** — Edit the shipping contact. A second editor can save a change before you. Compare the two versions and choose which one to keep. Cancel keeps your draft in this page until you discard it.
+
+```html
+<div class="record">
+  <strong>Shipping contact · v{{ version }}</strong>
+  <span>{{ saved.name }}</span>
+  <pdx-switch label="Simulate another editor" ::checked="concurrent" />
+  <div class="demo-row">
+    <pdx-button @click="edit()">{{ draft ? 'Resume draft' : 'Edit contact' }}</pdx-button>
+    @if (draft) { <pdx-button variant="ghost" @click="discard()">Discard draft</pdx-button> }
+  </div>
+  @if (conflict) {
+    <div role="alert">
+      <p>Another editor saved {{ saved.name }}. Your draft contains {{ draft.name }}.</p>
+      <div class="demo-row">
+        <pdx-button @click="commit(draft)">Use my draft</pdx-button>
+        <pdx-button variant="outline" @click="discard()">Keep saved contact</pdx-button>
+      </div>
+    </div>
+  }
+  <output aria-live="polite">{{ status }}</output>
+</div>
+<pdx-edit-drawer :ref="drawer" :open="opened" title="Shipping contact" :value="editing" :schema="schema"
+  @pdx-save="save($event.detail.values)" @pdx-cancel="close()" />
+```
+
+```js
+import { guardUnsavedWork } from '@pdxui/core';
+
+const schema = { fields: [
+  { name: 'name', type: 'text', label: 'Contact name', validators: [{ type: 'required' }] },
+] };
+let saved = $signal({ name: 'Avery Hill' });
+let version = $signal(1);
+let base = 1;
+let editing = $signal(null);
+let draft = $signal(null);
+let drawer = $signal(null);
+let opened = $signal(false);
+let concurrent = $signal(true);
+let conflict = $signal(false);
+let status = $signal('Ready');
+guardUnsavedWork(() => !!draft || (opened && !!drawer?.isDirty()));
+
+function edit() {
+  if (!draft) base = version;
+  editing = draft || saved;
+  conflict = false;
+  opened = true;
+}
+function close() {
+  if (drawer?.isDirty()) draft = drawer.getValues();
+  opened = false;
+  status = draft ? 'Draft kept in this page' : 'No changes';
+}
+function discard() {
+  draft = null;
+  conflict = false;
+  status = 'Saved version kept';
+}
+function commit(values) {
+  saved = values;
+  version++;
+  discard();
+  status = 'Contact saved';
+}
+function save(values) {
+  opened = false;
+  if (concurrent) {
+    saved = { name: 'Jordan Lee' };
+    version++;
+    concurrent = false;
+  }
+  if (base === version) { commit(values); return; }
+  draft = values;
+  conflict = true;
+  status = 'Choose a version';
+}
 ```
 

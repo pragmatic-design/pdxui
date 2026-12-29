@@ -1,0 +1,35 @@
+import { test, expect } from './fixture';
+
+test('translations stay local until confirmation, validate each language and reject a stale draft', async ({ page }) => {
+    await page.goto('/components/pdx-localized-input', { waitUntil: 'networkidle' });
+    const demo = page.locator('app-demo-comp-localized-input-draft');
+    const opener = demo.getByRole('button', { name: 'Edit translations' });
+    const saved = demo.locator('output');
+    const dialog = page.getByRole('dialog', { name: 'Translate product' });
+    const italian = dialog.getByRole('textbox', { name: 'Product (italiano)' });
+    const confirm = dialog.getByRole('button', { name: 'Confirm' });
+    await opener.click();
+    await italian.fill('Draft');
+    await page.keyboard.press('Escape');
+    await expect(opener).toBeFocused();
+    await opener.click();
+    await expect(italian).toHaveValue('Lampada');
+    await italian.fill('New');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(saved).toHaveText('Desk lamp · Lampada');
+    await opener.click();
+    await italian.fill('  ');
+    await confirm.click();
+    await expect(italian).toBeFocused();
+    await expect(dialog.getByRole('alert')).toHaveText('Italian is required.');
+    await italian.fill('Luce');
+    await dialog.getByRole('button', { name: 'Simulate external edit' }).click();
+    await expect(confirm).toBeDisabled();
+    await expect(saved).toHaveText('Desk lamp II · Lampada');
+    await dialog.getByRole('button', { name: 'Reload translations' }).click();
+    await expect(italian).toHaveValue('Lampada');
+    await italian.fill('Luce');
+    await confirm.click();
+    await expect(saved).toHaveText('Desk lamp II · Luce');
+    await expect(opener).toBeFocused();
+});

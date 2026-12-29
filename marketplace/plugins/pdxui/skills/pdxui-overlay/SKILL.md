@@ -1,6 +1,6 @@
 ---
 name: pdxui-overlay
-description: "PDX (@pdxui/ui) overlay and feedback components — dialog, alert-dialog, drawer, edit-drawer, relation-picker, bottom-sheet, popover, popconfirm, tooltip, toast, banner, block-ui — with props and events. Use when showing a dialog, drawer, popover, toast or loading overlay in a .pdx app."
+description: "PDX overlays and feedback for .pdx apps. Use dialog, alert-dialog, drawer, edit-drawer, relation-picker, bottom-sheet, popover, popconfirm, tooltip, toast, notification-center, overlay-outlet, banner or block-ui. Includes props and events."
 ---
 
 # UI · Overlay & feedback

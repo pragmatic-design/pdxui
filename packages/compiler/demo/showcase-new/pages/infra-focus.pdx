@@ -1,7 +1,17 @@
 <template>
   <div class="demo">
-    <h2>Focus Management</h2>
-    <p class="desc">Focus trap, focus group (arrow nav + type-ahead), focus restore, tab order.</p>
+    <h1 class="pdx-txt-title">Focus Management</h1>
+    <p class="pdx-txt-body intro" data-service-problem>A keyboard user needs to enter a custom panel, move between choices and return to the opener when the panel closes.</p>
+    <p class="pdx-txt-small pdx-ink-muted" data-service-choice>Start with Dialog or Menu for standard interactions. In a custom widget, <code>focusGroup</code> handles arrow navigation and typeahead. Use <code>focusTrap</code> only inside a modal and <code>focusRestore</code> to return focus.</p>
+    <details class="pdx-txt-small" data-service-guide>
+      <summary>API and lifecycle</summary>
+      <div data-service-api="focusGroup">
+        <p>Add arrow navigation to a toolbar. Trap focus only while a modal is open. Release the trap before restoring focus, and choose a fallback if the trigger has gone.</p>
+        <code>focusGroup(container: HTMLElement, options?: FocusGroupOptions): Dispose</code><br />
+        <code>focusTrap(container: HTMLElement, options?: FocusTrapOptions): Dispose</code><br />
+        <code>focusRestore(): FocusRestoreReturn</code>
+      </div>
+    </details>
 
     <!-- Focus Trap -->
     <app-demo-infra-focus-trap class="demo-section"></app-demo-infra-focus-trap>
@@ -27,7 +37,6 @@
 
 <style scoped>
   .demo { display: flex; flex-direction: column; gap: 24px; }
-  h2 { font-size: 1.5rem; font-weight: 700; }
   .desc { color: var(--pdx-color-muted); font-size: 0.875rem; }
   /* Focus restore: visible focus ring on target buttons */
   [data-test="target-a"]:focus, [data-test="target-b"]:focus, [data-test="target-c"]:focus {

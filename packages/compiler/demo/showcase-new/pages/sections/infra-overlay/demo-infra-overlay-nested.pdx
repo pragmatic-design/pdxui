@@ -7,11 +7,17 @@
 </template>
 
 <script>
+import { onDestroy } from '@pdxui/core';
 import { useOverlayDemo } from './state.pdx';
 
 // It numbers its overlays from the stack section's counter and writes its log (state.pdx.ts).
 const overlayDemo = useOverlayDemo();
-function openNested() { overlayDemo.openNested(); }
+let close: (() => void) | undefined;
+function openNested() {
+    close?.();
+    close = overlayDemo.openNested();
+}
+onDestroy(() => close?.());
 </script>
 
 <style scoped>

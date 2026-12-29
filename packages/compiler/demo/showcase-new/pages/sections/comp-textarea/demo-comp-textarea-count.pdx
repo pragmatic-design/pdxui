@@ -16,8 +16,8 @@
         <pdx-textarea placeholder="Write your essay..." wordCount minRows="3" maxRows="10"></pdx-textarea>
       </div>
       <div class="pdx-field">
-        <pdx-label text="Post" description="Both counters"></pdx-label>
-        <pdx-textarea placeholder="Write a post..." showCount wordCount maxlength="500" minRows="2" maxRows="6"></pdx-textarea>
+        <pdx-label text="Post" description="Both counters inside the frame"></pdx-label>
+        <pdx-textarea placeholder="Write a post..." showCount wordCount countInside maxlength="500" minRows="2" maxRows="6"></pdx-textarea>
       </div>
     </div>
   </section>

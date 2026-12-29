@@ -1,0 +1,29 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Context and lifecycle</h1>
+    <p class="pdx-txt-body intro" data-service-problem>A nested editor needs the current workspace, but its parent panels should not have to forward each setting.</p>
+    <p class="pdx-txt-small pdx-ink-muted" data-service-choice>Use a prop between a parent and a child. For a whole subtree, <code>provide</code> and <code>inject</code> let a project override its own settings. The preview shows how to release subscriptions when content moves outside the subtree.</p>
+    <details class="pdx-txt-small" data-service-guide>
+      <summary>API and lifecycle</summary>
+      <div data-service-api="context">
+        <p>Give a nested preview its own project settings. Provide once on the parent host, inject at the child and use a fallback outside that scope. Call the returned cleanup before replacing the provider.</p>
+        <code>context&lt;T&gt;(name: string): Context&lt;T&gt;</code><br />
+        <code>provide&lt;T&gt;(token: Context&lt;T&gt;, value: T, host: HTMLElement): () =&gt; void</code><br />
+        <code>inject&lt;T, F = never&gt;(token: Context&lt;T&gt;, host?: HTMLElement, ...fallback: [F] | []): T | F</code>
+      </div>
+      <div data-service-api="collectDisposers">
+        <p>Collect cleanup functions for a detachable preview. Run the returned disposer before replacing that preview, including on failure. Use component destruction for resources owned by the whole page.</p>
+        <code>collectDisposers&lt;T&gt;(fn: () =&gt; T): [T, Dispose]</code><br />
+        <code>onDispose(fn: Dispose): void</code><br />
+        <code>onDestroy(fn: () =&gt; void): void</code>
+      </div>
+    </details>
+    <app-demo-infra-context-scope class="demo-section"></app-demo-infra-context-scope>
+    <app-demo-infra-context-preview class="demo-section"></app-demo-infra-context-preview>
+  </div>
+</template>
+
+<script>
+@page '/infra/context';
+@title 'Context and lifecycle';
+</script>

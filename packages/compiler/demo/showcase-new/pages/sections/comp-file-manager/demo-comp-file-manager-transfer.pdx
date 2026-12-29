@@ -1,0 +1,105 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Resume a download</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Choose a report or double-click it. The local provider pauses after the first block. Resume keeps those bytes. Cancel discards them.</p>
+    <pdx-file-manager :provider="provider" pick selection-mode="single" show-tree="false" @pdx-pick="pick($event)" />
+    <div class="receipt">
+      <strong>{{ name || 'Choose a report' }}</strong>
+      <progress aria-label="Received bytes" :value="received" :max="total || 1"></progress>
+      <output data-bytes aria-live="polite">{{ state }} · {{ received }} / {{ total }} bytes</output>
+      <div class="demo-row">
+        <pdx-button size="sm" :disabled="state !== 'Paused'" @click="receive(false)">Resume download</pdx-button>
+        <pdx-button size="sm" variant="outline" :disabled="!name" @click="cancel()">Cancel</pdx-button>
+        <pdx-button size="sm" variant="outline" :disabled="state !== 'Ready'" @click="save()">Save file</pdx-button>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script>
+import { createChunkTransfer, onDestroy, saveBlob } from '@pdxui/core';
+import { createMemoryFileProvider } from '@pdxui/ui/file-provider/memory';
+
+const provider = createMemoryFileProvider({ entries: [
+  { path: '/orders.csv', content: 'order,total\nA,25\nB,50\n', mime: 'text/csv' },
+  { path: '/items.csv', content: 'item,count\nPens,25\nPaper,40\n', mime: 'text/csv' },
+] });
+let name = $signal('');
+let received = $signal(0);
+let total = $signal(0);
+let state = $signal('Waiting');
+let version = null;
+let job = null;
+let owner = null;
+const parts: Blob[] = [];
+
+function cancel() {
+  owner?.abort();
+  owner = null;
+  parts.length = 0;
+  job = null;
+  version = null;
+  name = '';
+  received = 0;
+  total = 0;
+  state = 'Cancelled';
+}
+onDestroy(cancel);
+
+async function pick(event) {
+  cancel();
+  const entry = event.detail.entries[0];
+  if (!entry) return;
+  name = entry.name;
+  state = 'Opening';
+  const session = new AbortController();
+  owner = session;
+  try {
+    const blob = await provider.download(entry.path, { signal: session.signal });
+    if (session.signal.aborted) return;
+    // The local provider has the complete immutable file. For HTTP supply
+    // readByteRange(url, range, etag) instead of slicing this snapshot.
+    version = blob;
+    total = blob.size;
+    job = createChunkTransfer(blob.size, { chunkSize: 8 });
+    await receive(true);
+  } catch (error) {
+    if (!session.signal.aborted) state = error.message;
+  }
+}
+
+async function receive(interrupt) {
+  const session = new AbortController();
+  owner = session;
+  state = 'Receiving';
+  try {
+    await job.run(async ({ start, end }) => {
+      if (interrupt && start > 0) {
+        session.abort();
+        session.signal.throwIfAborted();
+      }
+      const part = version.slice(start, end);
+      parts.push(part);
+      return start + part.size;
+    }, session.signal);
+    if (owner === session) state = 'Ready';
+  } catch (error) {
+    if (owner === session) state = session.signal.aborted ? 'Paused' : error.message;
+  } finally {
+    if (owner === session) received = job.loaded();
+  }
+}
+
+function save() {
+  saveBlob(new Blob(parts, { type: 'text/csv' }), name);
+}
+</script>
+
+<style scoped>
+  section { margin-block-end: var(--pdx-space-3xl); }
+  .section-heading { margin-block-end: var(--pdx-space-sm); }
+  pdx-file-manager { margin-block: var(--pdx-space-md); }
+  .receipt { display: grid; gap: var(--pdx-space-sm); background: var(--pdx-color-inset); padding: var(--pdx-space-md); border-radius: var(--pdx-radius-lg); }
+  progress { inline-size: 100%; accent-color: var(--pdx-color-primary); }
+  .demo-row { margin: 0; padding: 0; gap: var(--pdx-space-sm); }
+</style>

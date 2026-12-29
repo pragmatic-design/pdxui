@@ -1,3 +1,17 @@
+**Loading a remote page**. Use `:source`, supply `:columns` and set `loading-mode="skeleton"`.
+The first read draws up to six rows with the visible tracks. A refresh keeps existing rows
+interactive under a progress line. The default is `spinner`. The source owns loading and retry.
+
+**PDF export**. Import `gridPdf` from `@pdxui/pdf/export`. Set
+`const pdf = gridPdf({ title: 'Invoices' })` and bind `:pdf-export="pdf"`
+with `show-toolbar`, or call `await grid.exportPdf()`. A selection restricts
+the matching rows across pages. Remote transports must implement `all: true`.
+Only visible data columns and their text formatters reach the adapter. For a
+download, pass a second argument `(report, signal) => Promise<Blob>` that
+returns a PDF from your server. Without it the user chooses the destination
+in the browser print dialog. Keep `@pdxui/pdf/chromium` on the server.
+Neither path needs the viewer or `pdfjs-dist`.
+
 **A column** (`ColumnDef`, from `@pdxui/core`). `columns: array` on its own says nothing, and the
 type lives in core rather than next to the component, so it is written out here:
 
@@ -92,10 +106,17 @@ Ctrl+Shift+Z) applies it again, from a focused cell; inside a cell editor they a
 shares the stack; otherwise the grid keeps its own. Outside batch mode a step is saved as an edit is;
 `commitBatch()` and `revertBatch()` clear the stack.
 
+**Pivot grid.** For complete local data, import `pivotTable` from `@pdxui/core`. Pass row and column selectors plus an optional value selector (sum by default, otherwise a count without a value selector). Bind the result’s `rows` and `columns`, pin `[{ id: 'All stores', ...report.totals }]` with a distinct ID, and use `report.records(rowKey, columnKey)` for cell details. On a paged remote source, request global totals from the server.
+
+**TreeList · large editable trees.** Use `virtual-scroll` with uniform rows. Keep the selected ID. For a local tree, find the live row in `source.localRows?.()` after loading and edit with `source.patch` outside the virtual window. `source.data()` only covers the current page. Pass a history to the source for undo and redo. Include parent IDs in exports. See TreeList · hours by account.
+
 **Rows with children: tree data.** `tree-children="children"` (nested rows) or `tree-parent="parentId"`
 (flat rows) draws a treegrid with a toggle in the first column (`tree-column` to choose). A sort orders
 siblings, a filter keeps the ancestors of a match open. `tree-has-children` + `loadChildren(row)` load
 children on first open; `tree-expanded` and `state-key` keep what is open. Not with `group-by`.
+Use `createDataSource({ data, pageSize: 0 })` for local trees. For an export of
+all levels including edits, read `source.localRows?.()` after loading. A paged
+or remote source must return the ancestors of matches on the same page.
 
 **Rows that stay in view: pinned rows.** `:pinned-top="[...]"` and `:pinned-bottom="[...]"` hold rows
 of the app's own (a "yours" row, totals the page computes) above and below the body while it scrolls,

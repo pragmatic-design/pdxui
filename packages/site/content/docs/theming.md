@@ -40,6 +40,8 @@ a bottom focus accent — for the variants that are a different shape rather tha
 A pill theme styles the `pills` variant of `pdx-tabs`; a tab bar that asks for `line`, `card` or
 `segmented` keeps that shape in every theme. The corners of `pills` and `segmented` follow
 `--pdx-tab-radius`, which a theme or any container sets (`0` for square tabs).
+Horizontal `<pdx-tabs stretch>` fills the row while leaving the tabs at their natural
+width. Use `<pdx-tabs full>` for equal shares. With both set, `full` wins.
 They are tokens too (`--pdx-tab-indicator`, `--pdx-card-style`, `--pdx-input-style`,
 `--pdx-input-focus`), and under the default browser target the design CSS reads them with container
 style queries: a `pdx-theme` subtree gets its own, in the frame the theme changes, and there is
@@ -70,7 +72,7 @@ force, `'light'` or `'dark'`; a picker that shows "System" keeps that choice its
 `setTheme` does three things, and only the first is the attribute:
 
 1. sets `pdx-theme` on `<html>`;
-2. **persists it**, so the choice survives a reload;
+2. **persists it** by default so the choice survives a reload,
 3. under `baseline-2024`, or without the `pdx()` plugin, **re-derives the structural attributes**
    above from the new theme's tokens. Under the default target the style queries need nothing more.
 
@@ -117,6 +119,20 @@ The other way round, `cssVar(name, initial, target?)` is a signal you write: its
 custom property (on `<html>` unless you give a target), so `cssVar('--pdx-color-accent', '#000')`
 overrides the accent rather than reading it. `applyTheme(tokens, target?)` writes a set of custom properties onto an element — a subtree themed differently from the
 page, which the [nested-theme guard](/docs/making-a-theme) is about.
+
+If the app stores preferences in a cookie, pass `{ persist: false }` to
+`setTheme` and `setScheme`. The signals and the document still update.
+The stored preference stays untouched, even when following the system.
+Apply the cookie value at startup as well as when the reader changes it.
+
+### Matching an icon set to the theme
+
+Keep one name per action and choose a set in the view. For example, register
+a curated Solid set once and bind `:set="currentTheme() === 'material' ? 'solid' : 'pragmatic'"`
+on the icons it covers. An explicit user choice should take precedence.
+The [icon example](/components/pdx-icon) shows both sets side by side.
+A sign-in provider needs a recognizable name even without a logo.
+The SSO block keeps a provider with an unknown logo in a named button.
 
 ## The tokens
 
@@ -231,13 +247,8 @@ rather than an archetype: it is the `pragmatic` language with a different brand.
 
 ### Shipping one instead of thirteen
 
-`import '@pdxui/design'` gives you all of them, which is what you want while you are choosing
-or when you want every theme to be ready as soon as the page loads. An application that renders one theme is
-paying for twelve it cannot reach — **about 10.5 KB gzipped** (the thirteen are 12.3 KB together,
-one of them 0.3 to 3 KB; measured on the package's built stylesheets), and it is render-blocking CSS,
-so it is the first paint and not only the transfer.
-
-Take the base and the one you use:
+Start with the base and the theme you use. The browser needs both before the first paint.
+If everyone sees the same theme, loading the other twelve adds render-blocking CSS.
 
 ```ts
 import '@pdxui/design/base';        // reset, tokens, layout, typography, and the @layer order
@@ -247,11 +258,23 @@ import '@pdxui/design/themes/pragmatic';
 A project made by `pdx new project` starts this way, on `neutral` — the theme that applies with no
 `pdx-theme` on `<html>`. Each component brings its own CSS when it is imported, and so does the
 CSS-only tier: a `.pdx-table`, a `.pdx-input` or an alert on plain markup in a template makes the
-compiler import the sheet that draws it. So the base and a theme are all a page needs before it
-renders one. Markup no compiler sees — an app built without the `pdx()` plugin, HTML a server or a
-CMS writes — takes every sheet of the tier with `import '@pdxui/design/native';`. Import several for an instant switch, or `@pdxui/design/themes` for all thirteen. The base goes in once either way. Both halves are needed: `base` is
-where the `@layer` declaration lives, and that declaration is what makes **your** unlayered CSS beat
-everything the design system ships, with no `!important` anywhere.
+compiler import the sheet that draws it. For CSS-only classes in HTML the compiler cannot see,
+such as content from a CMS, add `import '@pdxui/design/native';`. Keep the base in the entry.
+It declares the layer order so your unlayered CSS can override the design system.
+
+### Shipping a theme picker
+
+For an instant switch among all thirteen themes, replace the single theme import with
+`@pdxui/design/themes`. This keeps component styles with the pages that use them.
+
+```ts
+import '@pdxui/design/base';
+import '@pdxui/design/themes';
+```
+
+For just two choices, import those two theme subpaths alongside the base. Reserve
+`import '@pdxui/design'` for pages that need the full stylesheet up front. It includes
+the base, all themes, the CSS-only tier and every component's CSS.
 
 A Vite app can also defer alternate themes. Keep the initial sheet in the entry. Await
 the chosen sheet before calling `setTheme`, so the previous theme stays visible until
@@ -426,7 +449,7 @@ Three ways, one engine — all produce the same CSS:
 Shipping one is a CSS file plus an attribute:
 
 ```ts
-import '@pdxui/design';
+import '@pdxui/design/base';
 import './themes/acme.css';    // after, so it wins
 ```
 

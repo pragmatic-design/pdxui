@@ -2,6 +2,8 @@
 
 Pick a number by dragging.
 
+Use `valueText` to format the visible thumb label and the accessible value together. The callback receives a number for each thumb. Bind the model to numbers and keep currency signs and units in the formatter. Replace the callback when its locale changes.
+
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
 | `min` | `min` | number | `0` | Minimum allowed value. |
@@ -12,6 +14,7 @@ Pick a number by dragging.
 | `label` | `label` | string | `''` | What the slider sets ("Volume"): the thumb's name, and in range mode "{label}, minimum" / "{label}, maximum". Not needed after a pdx-label, which names it. |
 | `marks` | `marks` | string | `''` | The marks: "step" for one at every step, or comma-separated entries, each a value or `value:label` ("0:Low,50,100:High"); a label is drawn under its tick. |
 | `showLabel` | `showlabel` | boolean | `false` | Show value label on thumb while dragging |
+| `valueText` | — | ((value: number) => string) \| null | `null` | Format each thumb's label and accessible value, keeping the numeric model unchanged. |
 | `labelAlways` | `labelalways` | boolean | `false` | Always show label (not just on drag) |
 | `name` | `name` | string | `''` | Form field name, submitted with the form. |
 | `error` | `error` | boolean | `false` | Marks the control as invalid. |

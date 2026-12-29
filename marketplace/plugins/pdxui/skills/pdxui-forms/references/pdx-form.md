@@ -9,7 +9,18 @@ holding a control bound to the same field, `::value="form.x"`. **Not when** the 
 or the grid's `FieldDefinition[]` → `pdx-auto-form`; nor to submit several separate forms together — that
 is one `<pdx-form name>` each under `createFormCoordinator()` (recipes: *A long form filled in more than one sitting*).
 
+**Error summary**
+- Set `summary="Fields to correct"` to show field errors in registration order. Give each
+  control its full dotted `name` as well as its model binding. Selecting a message opens
+  the owning tabs. A refused submit focuses the list unless `:scroll-to-error="false"`.
+- Use `@snippet issueContent(path, message)` for repeated row labels. On `pdx-reveal`,
+  mount the missing field, then call `focusFormField(root, path)` from `@pdxui/ui/form`.
+  Use `validateFormGroup(form, ['contact'])` and `formIssues(form, ['contact'])` for a step.
+
 **Pitfalls**
+- With `:source` and `record-id`, add `loading-mode="skeleton"` to reserve the real fields during
+  the first read. A refresh keeps the draft editable. The record must be in the current page.
+  Handle a failed read with `source.error()` and retry with `source.refresh()`.
 - Inside `<pdx-form :form>` a control binds its field through its model, `::value="form.x"`, and a form field
   names it, `:field="form.x"`: a control with only a `name` there is `PDX_REMOVED_FORM` (#128).
 - A section in its own component declares the form it sits in, `@form form: Values from parent;`, and binds
@@ -23,27 +34,37 @@ is one `<pdx-form name>` each under `createFormCoordinator()` (recipes: *A long 
 - `:source` + `record-id`: the id is tried as written and then as the number it spells, so
   `record-id="1"` finds `{ id: 1 }`.
 
+- For a custom list outside the form, get the errors with `formIssues(form)` from `@pdxui/core`.
+  Import `focusFormField` from `@pdxui/ui/form` and call `focusFormField(host, issue.path)`
+  from the issue button. Match the field's full `name`. The helper opens owning tabs
+  with mounted content. Mount lazy content first. Use `validateFormGroup(form, paths)`
+  for one step and `form.validate()` for the whole form.
+
 **Composes with** `pdx-form-field` (error, touched, warning) · `pdx-field-group` (nested `a.b` paths) ·
 `pdx-field-list` (repeating rows) · `pdx-form-actions` (the submit bar) · `pdx-wizard` (steps grouped by form).
 
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
+| `summary` | `summary` | string | `''` | Set a heading to show a navigable error summary above the fields. Empty by default. |
 | `form` | — | Record<string, unknown> \| null | `null` | The Form instance (from createForm()). Required. |
 | `name` | `name` | string | `''` | Optional name for nested form registration with parent coordinator. |
 | `autocomplete` | `autocomplete` | string | `'off'` | HTML autocomplete attribute. |
-| `scrollToError` | `scrolltoerror` | boolean | `true` | Scroll to first error field on failed validation. |
+| `scrollToError` | `scrolltoerror` | boolean | `true` | Focus the summary, or the first invalid field without a summary, on a refused submit. |
 | `formClass` | `formclass` | string | `''` | CSS class for the inner <form> element. |
 | `save` | — | ((values: Record<string, unknown>) => unknown) \| null | `null` | Saves the values on submit: a promise, through the form's own submit. A rejection whose body names fields, `{ errors: { email: ['Taken'] } }` as a 422 sends it, puts each message on its field; when it resolves, `pdx-submit` fires with `saved`. |
-| `source` | — | Record<string, unknown> \| null | `null` | DataSource for auto-load/save. When set, submit saves via DS, the same way as `save`. |
+| `source` | — | import('@pdxui/core').DataSource<T> \| null | `null` | DataSource for auto-load/save. When set, submit saves via DS, the same way as `save`. |
+| `loadingMode` | `loadingmode` | 'none' \| 'skeleton' | `'none'` | With a record ID, mask the actual fields on first read and keep them usable during refresh. |
 | `recordId` | `recordid` | string | `''` | Record ID to load from the DataSource. |
 
-**Events:** `pdx-submit` → `detail: { values: Record<string, unknown>; saved?: boolean }` — A submit passed validation: the values, and `saved` when the `save` or the `source` stored them — after they did.; `pdx-submit-error` → `detail: { error: unknown }` — The `save` or the `source` refused the save; the server's field errors are on the fields.
+**Events:** `pdx-reveal` → `detail: { path: string }` — The selected field could not be focused. Mount or reveal it and use focusFormField.; `pdx-submit` → `detail: { values: Record<string, unknown>; saved?: boolean }` — A submit passed validation: the values, and `saved` when the `save` or the `source` stored them — after they did.; `pdx-submit-error` → `detail: { error: unknown }` — The `save` or the `source` refused the save; the server's field errors are on the fields.
 
 **Renders:** roles `status`
 
+**Slot:** `issueContent` — Content of an error button, for example a row label and the validation message.
+
 **States:** `:state(dirty)` — A value differs from the one the form started from (or was last reset to).; `:state(valid)` — The form's `valid()`: its rules pass on the current values, whether or not a field has shown a message.; `:state(invalid)` — Its last submit was refused, and an error is still there.; `:state(submitting)` — A submit is running (`form.handleSubmit`).
 
-**Parts:** `[data-part="root"]` — The native `<form>`.
+**Parts:** `[data-part="root"]` — The native `<form>`.; `[data-part="summary"]` — The optional list of field errors above the controls.
 
 
 #### Examples
@@ -765,37 +786,136 @@ const saveBasic = basicForm.handleSubmit(async () => {
 });
 ```
 
-**2. Nested DTO (Field Groups)** — `<pdx-field-group name="customer">` scopes child fields to a nested object. A field inside it is bound by its full path, `::value="form['customer.email']"`.
+**Skeleton loading for a grid and two forms** — One DataSource feeds all three views. Set `loading-mode="skeleton"` on each. The demo holds the response so you can inspect the layout. Show the data, edit a city and refresh to see how the form protects your draft.
+
+```html
+<div class="board">
+  @defer (viewport) {
+    <div class="tools">
+      <output><span :class="orders.isLoading() ? 'pending' : ''"></span>{{ orders.isLoading() ? (revision ? 'Refreshing orders' : 'Loading orders') : orders.error() ? 'Request failed' : 'Orders loaded' }}</output>
+      @if (orders.isLoading()) {
+        <pdx-button size="sm" @click="respond()">Show data</pdx-button>
+        <pdx-button size="sm" variant="outline" @click="fail()">Simulate error</pdx-button>
+      } @else {
+        <pdx-button size="sm" @click="orders.refresh()">{{ orders.error() ? 'Retry request' : 'Refresh data' }}</pdx-button>
+        <pdx-button size="sm" variant="outline" @click="restart()">Restart demo</pdx-button>
+      }
+    </div>
+    @for ([orders] as dataset; track dataset) {
+      <h3>Data Grid</h3>
+      <pdx-data-grid :source="dataset" :columns="columns" label="Dispatch orders"
+        loading-mode="skeleton" mobile-layout="cards" :show-footer="false"></pdx-data-grid>
+      <div class="editors">
+        <div>
+          <h3>Form</h3>
+          <pdx-form :form="draft" :source="dataset" record-id="1" loading-mode="skeleton">
+            <pdx-form-field label="Order 1 destination" :field="draft.city">
+              <pdx-input ::value="draft.city"></pdx-input>
+            </pdx-form-field>
+          </pdx-form>
+        </div>
+        <div>
+          <h3>Auto Form</h3>
+          <pdx-auto-form :schema="destinationSchema" :source="dataset" record-id="2" loading-mode="skeleton"
+            :show-actions="false"></pdx-auto-form>
+        </div>
+      </div>
+    }
+  } @placeholder {
+    <div class="initial" aria-hidden="true"><span class="pdx-skeleton"></span><span class="pdx-skeleton"></span><span class="pdx-skeleton"></span></div>
+  } @loading {
+    <div class="initial" role="status">Preparing the views<span class="pdx-skeleton"></span><span class="pdx-skeleton"></span><span class="pdx-skeleton"></span></div>
+  } @error (error, retry) {
+    <p role="alert">Could not load the demo. <button type="button" class="pdx-outline" @click="retry">Retry</button></p>
+  }
+</div>
+```
+
+```js
+import { createDataSource, createForm, onDestroy, type DataResponse } from '@pdxui/core';
+
+type Order = { id: number; city: string; dock: string };
+const columns = [
+  { field: 'id', header: 'Order', width: 110, frozen: 'left' },
+  { field: 'city', header: 'Destination' },
+  { field: 'dock', header: 'Dock', width: 105 },
+];
+const destinationSchema = $derived({ fields: [{ name: 'city', label: 'Order 2 destination', type: 'text' }] });
+const draft = createForm({ initialValues: { city: '' } });
+let revision = $signal(0);
+let reply: (result: DataResponse<Order>) => void;
+let reject: (error: Error) => void;
+
+// Only the demo transport waits for a button. An app supplies its usual read function.
+function source() {
+  return createDataSource<Order>({
+    pageSize: 2,
+    transport: { read: () => new Promise<DataResponse<Order>>((resolve, refuse) => {
+      reply = resolve;
+      reject = refuse;
+    }) },
+  });
+}
+let orders = $signal(source());
+function restart() {
+  const prior = orders;
+  revision = 0;
+  draft.reset({ city: '' });
+  orders = source();
+  prior.dispose();
+}
+function respond() {
+  revision++;
+  reply({ data: [
+    { id: 1, city: revision % 2 ? 'Lyon' : 'Nice', dock: 'A4' },
+    { id: 2, city: revision % 2 ? 'Milan' : 'Turin', dock: 'B8' },
+  ], total: 2 });
+}
+function fail() { reject(new Error('Dispatch is offline')); }
+onDestroy(() => { orders.dispose(); draft.dispose(); });
+```
+
+**2. Nested DTO (Field Groups)** — `<pdx-field-group name="customer">` scopes child fields to a nested object. Set `summary` to a heading to list errors above the fields. Try an invalid email and a long street address, then choose an error to return to its tab. A field inside it is bound by its full path, `::value="form['customer.email']"`.
 
 ```html
 <div class="demo-block">
-  <pdx-form :form="nestedForm" @pdx-submit="saveNestedForm">
+  <pdx-form :form="nestedForm" summary="Fields to correct" :save="saveOrder">
     <pdx-form-field :field="nestedForm.orderNumber" label="Order Number" required>
       <pdx-input name="orderNumber" ::value="nestedForm.orderNumber" placeholder="ORD-001"></pdx-input>
     </pdx-form-field>
 
-    <pdx-field-group name="customer" label="Customer">
-      <pdx-form-field :field="nestedForm['customer.name']" label="Name" required>
-        <pdx-input name="customer.name" ::value="nestedForm['customer.name']" placeholder="Jane Doe"></pdx-input>
-      </pdx-form-field>
-      <pdx-form-field :field="nestedForm['customer.email']" label="Email" required>
-        <pdx-input name="customer.email" ::value="nestedForm['customer.email']" type="email" placeholder="jane@test.com"></pdx-input>
-      </pdx-form-field>
-    </pdx-field-group>
-
-    <pdx-field-group name="shipping" label="Shipping Address">
-      <pdx-form-field :field="nestedForm['shipping.street']" label="Street">
-        <pdx-input name="shipping.street" ::value="nestedForm['shipping.street']" placeholder="123 Main St"></pdx-input>
-      </pdx-form-field>
-      <pdx-form-field :field="nestedForm['shipping.city']" label="City">
-        <pdx-input name="shipping.city" ::value="nestedForm['shipping.city']" placeholder="New York"></pdx-input>
-      </pdx-form-field>
-      <pdx-form-field :field="nestedForm['shipping.zip']" label="ZIP">
-        <pdx-input name="shipping.zip" ::value="nestedForm['shipping.zip']" placeholder="10001"></pdx-input>
-      </pdx-form-field>
-    </pdx-field-group>
+    <pdx-tabs label="Order details" value="customer">
+      <div class="pdx-tabs" role="tablist">
+        <button type="button" class="pdx-tab" data-tab="customer">Customer</button>
+        <button type="button" class="pdx-tab" data-tab="shipping">Shipping</button>
+      </div>
+      <div data-tab-panel="customer">
+          <pdx-field-group name="customer" label="Customer">
+            <pdx-form-field :field="nestedForm['customer.name']" label="Name" required>
+              <pdx-input name="customer.name" ::value="nestedForm['customer.name']" placeholder="Jane Doe"></pdx-input>
+            </pdx-form-field>
+            <pdx-form-field :field="nestedForm['customer.email']" label="Email" required>
+              <pdx-input name="customer.email" ::value="nestedForm['customer.email']" type="email" placeholder="jane@test.com"></pdx-input>
+            </pdx-form-field>
+          </pdx-field-group>
+      </div>
+      <div data-tab-panel="shipping">
+          <pdx-field-group name="shipping" label="Shipping Address">
+            <pdx-form-field :field="nestedForm['shipping.street']" label="Street" hint="Up to 60 characters">
+              <pdx-textarea name="shipping.street" ::value="nestedForm['shipping.street']" placeholder="123 Main St"></pdx-textarea>
+            </pdx-form-field>
+            <pdx-form-field :field="nestedForm['shipping.city']" label="City">
+              <pdx-input name="shipping.city" ::value="nestedForm['shipping.city']" placeholder="New York"></pdx-input>
+            </pdx-form-field>
+            <pdx-form-field :field="nestedForm['shipping.zip']" label="ZIP">
+              <pdx-input name="shipping.zip" ::value="nestedForm['shipping.zip']" placeholder="10001"></pdx-input>
+            </pdx-form-field>
+          </pdx-field-group>
+      </div>
+    </pdx-tabs>
 
     <pdx-form-actions submitLabel="Save Order" resetLabel="Reset"></pdx-form-actions>
+    <span role="status">@if (nestedForm.state() === 'success' && !nestedForm.dirty()) {Order saved in this preview}</span>
   </pdx-form>
 
   <div class="form-status">
@@ -811,7 +931,7 @@ const saveBasic = basicForm.handleSubmit(async () => {
 ```
 
 ```js
-import { createForm, required, email } from '@pdxui/core';
+import { createForm, required, email, maxLength, onDestroy } from '@pdxui/core';
 
 // ─── 2. Nested DTO (Field Groups) ───
 const nestedForm = createForm({
@@ -821,13 +941,20 @@ const nestedForm = createForm({
     shipping: { street: '', city: '', zip: '' },
   },
   validators: {
+    'shipping.street': [maxLength(60, 'Use up to 60 characters for the street')],
     'orderNumber': [required('Order number is required')],
     'customer.name': [required('Customer name is required')],
     'customer.email': [required('Email is required'), email('Invalid email')],
   },
 });
 
-function saveNestedForm() { nestedForm.validate(); }
+onDestroy(() => nestedForm.dispose());
+
+// An in-memory destination for the demo. No customer data leaves the preview.
+const orders = new Map();
+async function saveOrder(values) {
+  orders.set(values.orderNumber, values);
+}
 function nestedDirtyText() { return 'Dirty: ' + (nestedForm.dirty() ? 'Yes' : 'No'); }
 function nestedDirtyClass() { return 'form-status-badge' + (nestedForm.dirty() ? ' active' : ''); }
 function nestedValidText() { return 'Valid: ' + (nestedForm.valid() ? 'Yes' : 'No'); }
@@ -1132,24 +1259,27 @@ const allTypesForm = createForm({
 });
 ```
 
-**9. A Save the Server Refuses** — Give the form its save with `:save`: a function from the values to a promise. A rejection whose body names fields, as a 422's `{ errors: { email: ['…'] } }`, puts each message on its field; `pdx-submit` fires only once the save resolved. Here the server refuses any address at `example.com`.
+**9. A Save the Server Refuses** — Give the form its save with `:save`: a function from the values to a promise. A rejection whose body names fields, as a 422's `{ errors: { email: ['…'] } }`, puts each message on its field; `pdx-submit` fires only once the save resolved. Here the server refuses any address at `example.com`. Press Tab and Enter from the summary to edit the address.
 
 ```html
 <div class="demo-block">
-  <pdx-form :form="signup" :save="register" data-test="server-errors-form">
+  <pdx-form summary="Check your address" :form="signup" :save="register" @pdx-submit="registered = $event.detail.values.email" @input="registered = ''" data-test="server-errors-form">
     <pdx-form-field :field="signup.email" label="Email" required data-test="server-errors-email">
       <pdx-input name="email" ::value="signup.email" type="email"></pdx-input>
     </pdx-form-field>
     <pdx-form-actions submitLabel="Register" resetLabel="none"></pdx-form-actions>
   </pdx-form>
+  <output class="pdx-txt-small">{{ registered ? 'Registered ' + registered : '' }}</output>
 </div>
-
-@form signup: {
-  email: string { required, email }
-};
 ```
 
 ```js
+@form signup: {
+  email: string { required, email }
+};
+
+let registered = $signal('');
+
 // A stand-in for the API: it answers as a server's validation problem does, a 422 whose body
 // names the field.
 async function register(values) {

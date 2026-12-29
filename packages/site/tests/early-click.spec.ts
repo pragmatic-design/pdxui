@@ -3,9 +3,8 @@
  *
  * The page is served as the server wrote it. Its app's entry runs first and starts hydrating; the
  * chunks the page's demos are defined in come after. A click on «Open Dialog» in that window reached
- * no listener, and once the demo was live nothing dispatched it again. Here every chunk but the entry
- * is held back, the trigger is clicked while its host still waits, and then the chunks are released:
- * the dialog opens and holds the focus.
+ * no listener, and once the demo was live nothing dispatched it again. Hold the dialog demo while the entry
+ * and its static imports load. Release it after the click and check that the dialog opens with focus.
  */
 import { test, expect, hydrated } from './fixture';
 
@@ -17,14 +16,15 @@ test('«Open Dialog» clicked before the demo is live opens the dialog once it i
         document.addEventListener('click', () => clicks++, true);
         Object.defineProperty(document, 'capturedClicks', { get: () => clicks });
     });
-    await page.route(/\/assets\/.+\.js$/, async (route) => {
-        if (!holding || /\/assets\/index-[^/]+\.js$/.test(route.request().url())) return route.continue();
+    await page.route(/\/assets\/comp-dialog-[^/]+\.js$/, async (route) => {
+        if (!holding) return route.continue();
         held.push(() => route.continue());
     });
     await page.goto('/components/pdx-dialog', { waitUntil: 'commit' });
     // The entry has run — hydration is installed, and the app's own host is live — while the demos'
     // chunks are still held.
     await page.waitForFunction(() => !!document.querySelector('app-app') && !document.querySelector('app-app[data-pdx-ssr]'));
+    await expect.poll(() => held.length).toBeGreaterThan(0);
     const trigger = page.getByRole('button', { name: 'Open Dialog', exact: true }).first();
     expect(await trigger.evaluate((el) => !!el.closest('[data-pdx-ssr]')), 'the demo was live before the click: nothing is measured').toBe(true);
     // The page already listens for keyboard shortcuts and focus changes. Those must

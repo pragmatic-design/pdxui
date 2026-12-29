@@ -2,9 +2,18 @@
 
 A right-click menu.
 
+For three to six short, flat actions, import `radialMenu` from
+`@pdxui/ui/context-menu/radial` and bind `:layout="radialMenu"` on
+`pdx-context-menu`. Omit the binding and import for the ordinary list.
+Use the same `items` and `@pdx-select` for both. The menu falls back to the
+list near an edge, at high zoom, with a custom item snippet or when commands
+need separators, shortcuts or longer labels. Give the wrapped target a keyboard
+focus stop. For a visible button bind its click to the menu's `show()` method.
+
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
-| `items` | — | T[] | `[]` | Menu items (static array or function returning items) |
+| `items` | — | T[] \| ((target: Element) => T[]) | `[]` | Menu items or a resolver called with the invocation target. Return an empty array from the resolver to omit the menu. |
+| `layout` | — | typeof radialMenu \| null | `null` | Pass radialMenu for a ring of 3–6 short actions. The usual list handles complex items and tight spaces. |
 | `disabled` | `disabled` | boolean | `false` | Disabled — prevents context menu from opening |
 | `minWidth` | `minwidth` | number | `180` | Min width of the menu panel |
 
@@ -64,6 +73,41 @@ const menuItems = [
 ];
 ```
 
+**Radial review actions** — Click the card, right-click a point or hold on touch. Compare the same commands in a list. A long label or a point near the screen edge also opens the list.
+
+```html
+<div class="review">
+  <pdx-context-menu :ref="menu" :layout="ring ? radialMenu : null" :items="actions" @pdx-select="e => decide(e.detail.key)">
+    <button type="button" class="review-card" @click="menu.show()" aria-haspopup="menu" aria-label="Review cover">
+      <span class="pdx-txt-small pdx-ink-muted">Issue 12 · Cover story</span>
+      <strong>City after rain</strong>
+      <span class="pdx-txt-small">Review artwork</span>
+    </button>
+  </pdx-context-menu>
+  <div class="review-options">
+    <pdx-switch ::checked="ring" label="Radial layout"></pdx-switch>
+    <output aria-live="polite">{{ status }}</output>
+  </div>
+</div>
+```
+
+```js
+import { radialMenu } from '@pdxui/ui/context-menu/radial';
+
+let menu = $signal(null);
+let ring = $signal(true);
+let status = $signal('Awaiting review');
+const actions = $derived([
+  { key: 'approve', label: 'Approve', icon: 'check', disabled: status === 'Approved' },
+  { key: 'flag', label: 'Flag', icon: 'flag', disabled: status === 'Needs changes' },
+  { key: 'hold', label: 'Hold', icon: 'pin', disabled: status === 'On hold' },
+  { key: 'reset', label: 'Reset', icon: 'undo', disabled: status === 'Awaiting review' },
+]);
+function decide(key) {
+  status = key === 'approve' ? 'Approved' : key === 'flag' ? 'Needs changes' : key === 'hold' ? 'On hold' : 'Awaiting review';
+}
+```
+
 **With Disabled Items**
 
 ```html
@@ -72,6 +116,19 @@ const menuItems = [
     <p class="pdx-ink-muted">Right-click — some items disabled</p>
   </div>
 </pdx-context-menu>
+
+<h3>One action on a cell, row or card</h3>
+<p>Use Shift+F10, a right click or a touch hold to inspect a task. The menu reads its current ID after sorting.</p>
+<button type="button" @click="explore = !explore" :aria-expanded="String(explore)">Compare tasks</button>
+@defer (when (explore)) {
+  @if (explore) {
+    <pdx-context-menu :items="actionsFor" @pdx-select="e => e.detail.item.run()">
+      <pdx-data-grid label="Task details" :data="tasks" :columns="fields"></pdx-data-grid>
+      <pdx-kanban label="Task cards" :columns="lanes" ::items="tasks"></pdx-kanban>
+    </pdx-context-menu>
+    <output>{{ inspected }}</output>
+  }
+}
 ```
 
 ```js
@@ -87,5 +144,24 @@ const disabledItems = [
   { key: 'save', label: 'Save', icon: 'save', shortcut: 'Ctrl+S' },
   { key: 'export', label: 'Export', icon: 'download' },
 ];
+let explore = $signal(false);
+let inspected = $signal('Choose a task');
+const fields = [{ field: 'title', header: 'Task', sortable: true }, { field: 'status', header: 'Status' }];
+const lanes = [{ key: 'todo', label: 'To do' }, { key: 'done', label: 'Done' }];
+let tasks = $signal([
+  { id: 'release', title: 'Release notes', status: 'todo' },
+  { id: 'audit', title: 'Audit', status: 'done' },
+]);
+
+function actionsFor(target: Element) {
+  const row = target.closest<HTMLElement>('[data-row-id], [data-part="card"]');
+  const id = row?.dataset.rowId ?? row?.dataset.key;
+  const task = tasks.find(t => t.id === id);
+  if (!task) return [];
+  const actions = [{ key: 'inspect', label: 'Inspect ' + task.title, run: () => { inspected = task.title; } }];
+  const field = target.closest<HTMLElement>('[data-field]')?.dataset.field;
+  if (field === 'status') actions.push({ key: 'status', label: 'Read status', run: () => { inspected = task.status; } });
+  return actions;
+}
 ```
 

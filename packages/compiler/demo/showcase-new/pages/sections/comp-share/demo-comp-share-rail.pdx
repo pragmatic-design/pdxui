@@ -1,0 +1,45 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Keep sharing beside a story</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Scroll the article. Its share buttons stay at the edge until the story ends. A narrow column moves them above the text.</p>
+    <div class="sides" role="group" aria-label="Share position">
+      @for (sides as side; track side) {
+        <button type="button" class="pdx-outline" :aria-pressed="String(placement === side)" @click="placement = side">{{ side }}</button>
+      }
+    </div>
+    <div class="reader" tabindex="0" role="region" aria-label="Field notes">
+      <pdx-share :placement="placement" icon-only url="https://example.org/journal/coast"
+                 :subject="'Salt & light'" :channels="['native', 'telegram', 'bluesky', 'threads', 'pinterest', 'copy']">
+        <article>
+          <span class="pdx-txt-small pdx-ink-muted">COAST JOURNAL / FIELD NOTES</span>
+          <h3 class="pdx-txt-title">Before the first ferry</h3>
+          <p>At six the harbour is quiet enough to hear the ropes rub against the masts. We take the path behind the boatyard and follow the white markers uphill.</p>
+          <img src="/demo-images/ocean.svg" alt="The coastline seen from the headland" />
+          <h4 class="pdx-txt-heading">The cliff path</h4>
+          <p>Beyond the lighthouse the path turns inland. The bakery opens at seven. From the stone steps opposite you can see both the village and the little cove below it.</p>
+          <p>We arrive back at the pier as the ramp comes down. The first passengers are still carrying their coffee.</p>
+        </article>
+      </pdx-share>
+    </div>
+    <h3 class="pdx-txt-heading">Choose your destinations</h3>
+    <p class="pdx-txt-small pdx-ink-muted">Each link opens a draft for the reader to review. Share opens the device menu for other installed apps. No service is contacted until you choose it.</p>
+    <pdx-share label="All destinations" url="https://example.org/journal/coast" :subject="'Salt & light'"
+               :channels="['whatsapp', 'facebook', 'linkedin', 'x', 'telegram', 'bluesky', 'mastodon', 'threads', 'reddit', 'pinterest', 'tumblr', 'line', 'hackernews', 'email', 'native', 'copy']"></pdx-share>
+  </section>
+</template>
+
+<script>
+const sides = ['start', 'end', 'inline'] as const;
+let placement = $signal<'start' | 'end' | 'inline'>('start');
+</script>
+
+<style scoped>
+  section, article { display: grid; gap: var(--pdx-space-md); min-inline-size: 0; }
+  article { max-inline-size: 38rem; margin-inline: auto; line-height: 1.65; }
+  p, h2, h3, h4 { margin: 0; }
+  .sides { display: flex; flex-wrap: wrap; gap: var(--pdx-space-xs); }
+  .sides button { text-transform: capitalize; }
+  .sides [aria-pressed=true] { color: var(--pdx-color-primary-ink); background: var(--pdx-color-primary-soft); border-color: currentColor; }
+  .reader { max-block-size: 23rem; overflow: auto; padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-lg); --pdx-share-max-height: 20rem; }
+  img { inline-size: 100%; block-size: 11rem; object-fit: cover; border-radius: var(--pdx-radius-md); }
+</style>

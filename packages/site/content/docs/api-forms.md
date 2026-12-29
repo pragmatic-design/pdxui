@@ -7,7 +7,7 @@ parent: api
 
 # Forms API
 
-Forms, fields, field arrays, validators, schemas and form-associated custom elements. 49 exports, from `@pdxui/core`.
+Forms, fields, field arrays, validators, schemas and form-associated custom elements. 52 exports, from `@pdxui/core`.
 
 Part of the [API reference](/docs/api), generated from the source by `packages/site/scripts/gen-api.mjs`.
 
@@ -21,12 +21,24 @@ function clearValidationLocale(): void
 
 Clear the locale resolver (for testing).
 
+## `createDraftSaver`
+
+```ts
+import { createDraftSaver } from '@pdxui/core';
+
+function createDraftSaver<T>(initial: T, write: (snapshot: T, signal: AbortSignal) => Promise<void>, equals: (a: T, b: T) => boolean = Object.is): DraftSaver<T>
+```
+
+Serialize whole-record writes across fields. Only the latest waiting snapshot is sent.
+A failed write stops the queue. Read error() and explicitly retry the current draft.
+The application owns validation, persistence and server revision checks.
+
 ## `createFieldArray`
 
 ```ts
 import { createFieldArray } from '@pdxui/core';
 
-function createFieldArray(initialValues: T[]): FieldArray<T>
+function createFieldArray<T>(initialValues: T[]): FieldArray<T>
 ```
 
 A repeating group of fields — the "add another line" pattern.
@@ -69,7 +81,7 @@ list has written. Pick one per name; the comparison is in the recipe "Rows that 
 ```ts
 import { createForm } from '@pdxui/core';
 
-function createForm(config: FormConfig<T>): Form<T>
+function createForm<T extends Record<string, unknown>>(config: FormConfig<T>): Form<T>
 ```
 
 A form as reactive state: values, errors, touched flags, validity and submission, from an initial
@@ -203,6 +215,16 @@ function formFieldValidators(field: FormFieldSchema): Validator<unknown>[]
 
 Build the synchronous rules of a schema field, including rows added after mount.
 
+## `formIssues`
+
+```ts
+import { formIssues } from '@pdxui/core';
+
+function formIssues(form: AnyRecordForm, names?: readonly string[]): { path: string; message: string }[]
+```
+
+Read the current field errors in form order, optionally restricted to fields or subtrees.
+
 ## `getFieldsByPrefix`
 
 ```ts
@@ -269,15 +291,16 @@ its own words, which a page cannot change. Called in a component setup, it guard
 `createForm({ warnUnsaved: true })` installs it for a form; a page whose unsaved work is not a
 form — an editor, a canvas, a draft held in a store — calls it with its own test.
 
-@example
+```
 guardUnsavedWork(() => draft() !== saved());
+```
 
 ## `inheritedForm`
 
 ```ts
 import { inheritedForm } from '@pdxui/core';
 
-function inheritedForm(el: HTMLElement): Form<T>
+function inheritedForm<T extends Record<string, unknown>>(el: HTMLElement): Form<T>
 ```
 
 The form the element `el` sits under, read lazily: what a section's `@form f: Schema from parent;`
@@ -417,7 +440,7 @@ Children use useFieldGroupPath() to build their full dotted path.
 ```ts
 import { provideForm } from '@pdxui/core';
 
-function provideForm(form: Form<T>, element?: HTMLElement): void
+function provideForm<T extends Record<string, unknown>>(form: Form<T>, element?: HTMLElement): void
 ```
 
 Provide a Form instance on a host element.
@@ -442,7 +465,7 @@ function registerFormControl(tagName: string, config?: FormControlConfig): void
 ```
 
 Register a custom element as a form control.
-Once registered, pdx-form-template can render it via JSON schema. Inside <pdx-form :form> a
+Once registered, pdx-form-template can render it via JSON schema. Inside `<pdx-form :form>` a
 control binds its field through its model (`::value="f.x"`, #128).
 
 ## `registerFormFieldType`
@@ -513,7 +536,7 @@ Return undefined to fall back to the message's fallback string.
 ```ts
 import { tryUseForm } from '@pdxui/core';
 
-function tryUseForm(from?: HTMLElement): Form<T> | undefined
+function tryUseForm<T extends Record<string, unknown>>(from?: HTMLElement): Form<T> | undefined
 ```
 
 Try to inject the nearest Form. Returns undefined if none found.
@@ -573,7 +596,7 @@ read it where it is used.
 ```ts
 import { useForm } from '@pdxui/core';
 
-function useForm(): Form<T>
+function useForm<T extends Record<string, unknown>>(): Form<T>
 ```
 
 Inject the nearest Form from an ancestor.
@@ -616,12 +639,23 @@ Without an argument it must be called during setup(). With `from`, it looks up f
 whenever it is called, and an effect whose lookup found nothing runs again when a coordinator is
 provided — the same contract as `tryUseForm(from)`.
 
+## `validateFormGroup`
+
+```ts
+import { validateFormGroup } from '@pdxui/core';
+
+function validateFormGroup(form: AnyRecordForm, names: readonly string[]): Promise<boolean>
+```
+
+Touch and validate the current fields under the given paths without simulating blur.
+A group includes its dotted descendants, including rows added since the previous check.
+
 ## `validateSchema`
 
 ```ts
 import { validateSchema } from '@pdxui/core';
 
-function validateSchema(schema: StandardSchema<T>, values: unknown): Record<string, string>
+function validateSchema<T>(schema: StandardSchema<T>, values: unknown): Record<string, string>
 ```
 
 Run a Standard Schema and return field-keyed errors.

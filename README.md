@@ -1,4 +1,4 @@
-# [![PDX UI. Declare the screen. Compile the wiring. A .pdx file goes through the compiler and comes out as 120+ Web Components, 13 themes and agent skills.](.github/assets/readme-banner.webp)](https://pdxui.com)
+# [![PDX UI. Declare the screen. Compile the wiring. The compiler turns .pdx files into standard Web Components.](.github/assets/readme-banner.webp)](https://pdxui.com)
 
 [![Quality](https://github.com/pragmatic-design/pdxui/actions/workflows/quality.yml/badge.svg)](https://github.com/pragmatic-design/pdxui/actions/workflows/quality.yml)
 [![Component Certification](https://github.com/pragmatic-design/pdxui/actions/workflows/certify.yml/badge.svg)](https://github.com/pragmatic-design/pdxui/actions/workflows/certify.yml)
@@ -13,7 +13,7 @@
 **Solving the frontend for the age of agents. Declare what a screen does; the compiler writes the
 wiring around it.**
 
-PDX UI is a full frontend framework: a compiler, a signal runtime, a router, **120 components**, a
+PDX UI is a full frontend framework: a compiler, a signal runtime, a router, **over 150 UI components**, a
 design system with **13 themes**, a CLI, a language server and agent skills. You write `.pdx`
 single-file components and declare what is specific to the screen: its route, its data, its state,
 its events. The compiler writes what is not: component registration, the route table, lazy loading,
@@ -243,7 +243,7 @@ You still read what the agent wrote. There is less of it, and none of it is plum
 | **Routing** | `@page` routes, nested routes, guards, lazy loading, scroll restoration, keep-alive pages |
 | **Data** | Data sources with paging, sorting, filtering and search; resources with cache and retry; mutations; an HTTP client |
 | **Forms** | Schema-driven forms, validation, field arrays, auto-forms from a schema |
-| **Components** | 120 custom elements: a data grid with views, filters, grouping and CSV/Excel export; inputs, pickers, overlays, navigation, layout, feedback, charts |
+| **Components** | [Browse the catalog](https://pdxui.com/components) for the data grid, pivot grid, Gantt chart, diagrams, form controls and more |
 | **Design system** | Tokens, 13 themes, light and dark, density, a theme engine whose colours are checked against WCAG contrast, and a [theme builder](https://themebuilder.pdxui.com) |
 | **i18n** | Translations with ICU plurals, and dates and numbers in the user's locale |
 | **Tooling** | `pdx dev · build · check · new · theme · mcp`; a language server and a [VS Code extension](packages/vscode-pdx); devtools; test utilities |
@@ -356,7 +356,7 @@ Then pick your way in:
 | [`@pdxui/core`](packages/core) | Signals, templates, components, forms, data, i18n, with no dependencies |
 | [`@pdxui/compiler`](packages/compiler) | The Vite plugin: `.pdx` → Web Components |
 | [`@pdxui/router`](packages/router) | `@page` routing, guards, lazy routes |
-| [`@pdxui/ui`](packages/ui) | 120 components: inputs, forms, data, overlays, navigation, layout |
+| [`@pdxui/ui`](packages/ui) | [Web Components](packages/ui/custom-elements.json) for forms, data, overlays, navigation and layout |
 | [`@pdxui/design`](packages/design) | The CSS design system: tokens, 13 themes, a WCAG-checked theme engine |
 | [`@pdxui/cli`](packages/cli) | `pdx dev · build · check · new · theme · mcp` |
 | [`@pdxui/lsp`](packages/lsp) | The `.pdx` language server; the [VS Code extension](packages/vscode-pdx) uses it |

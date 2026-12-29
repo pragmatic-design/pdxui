@@ -287,12 +287,22 @@ are checked against the manifest above._
 ```
 
 ```js
-const rangePresets = [
-  { label: 'Today', value: ['2026-04-07', '2026-04-07'] },
-  { label: 'Last 7 days', value: ['2026-04-01', '2026-04-07'] },
-  { label: 'Last 30 days', value: ['2026-03-08', '2026-04-07'] },
-  { label: 'This month', value: ['2026-04-01', '2026-04-30'] },
-  { label: 'Last month', value: ['2026-03-01', '2026-03-31'] },
+import { addDays, addMonths, getMonthRange, parseISO, today } from '@pdxui/core';
+import type { DatePreset } from '@pdxui/ui/date-picker';
+
+function monthOf(iso: string): [string, string] {
+  const { year, month } = parseISO(iso);
+  const { start, end } = getMonthRange(year, month);
+  return [start, end];
+}
+
+const now = today();
+const rangePresets: DatePreset[] = [
+  { label: 'Today', value: [now, now] },
+  { label: 'Last 7 days', value: [addDays(now, -6), now] },
+  { label: 'Last 30 days', value: [addDays(now, -29), now] },
+  { label: 'This month', value: monthOf(now) },
+  { label: 'Last month', value: monthOf(addMonths(now, -1)) },
 ];
 ```
 

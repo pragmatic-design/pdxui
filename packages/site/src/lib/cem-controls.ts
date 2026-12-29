@@ -66,7 +66,8 @@ function unionLiterals(typeText: string): string[] {
 export function controlFor(a: CemMember, tag = ''): Control {
     const attr = a.attribute || a.name;
     const typeText = (a.type?.text || '').trim();
-    const def = a.default != null ? String(a.default).replace(/^['"]|['"]$/g, '') : '';
+    // The manifest serializes initializer expressions. Only quoted 'null' is text.
+    const def = a.default != null && a.default !== 'null' && a.default !== 'undefined' ? String(a.default).replace(/^['"]|['"]$/g, '') : '';
     const base = { name: a.name, attr, value: def, description: a.description || '' };
 
     if (typeText === 'boolean') {

@@ -6,6 +6,7 @@
     </p>
 
     <app-demo-comp-aspect-ratio-common-ratios class="demo-section"></app-demo-comp-aspect-ratio-common-ratios>
+    <app-demo-comp-aspect-ratio-media class="demo-section"></app-demo-comp-aspect-ratio-media>
 
     <section>
       <h2 class="pdx-txt-heading section-heading">Props</h2>

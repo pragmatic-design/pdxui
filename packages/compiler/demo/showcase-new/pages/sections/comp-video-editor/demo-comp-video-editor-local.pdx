@@ -1,0 +1,28 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Trim a local recording</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Open your own recording and review a cut without uploading it. Changing the file clears the previous selection and its undo history.</p>
+    <div class="tools">
+      <input type="file" accept="video/*" aria-label="Choose recording" @change="recording = selectedVideo($event)" />
+      @if (recording) { <pdx-button variant="outline" @click="recording = null">Release recording</pdx-button> }
+    </div>
+    @if (recording) {
+      <pdx-video-editor :file="recording" :label="recording.name"></pdx-video-editor>
+    }
+  </section>
+</template>
+
+<script>
+import { selectedVideo } from '../comp-video-player/selection.pdx';
+
+let recording = $signal<File | null>(null);
+</script>
+
+<style scoped>
+section { margin-block-end: var(--pdx-space-3xl); }
+p { margin-block: var(--pdx-space-sm) var(--pdx-space-md); }
+pdx-video-editor { max-inline-size: 46rem; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-sm); margin-block: var(--pdx-space-md); }
+output { display: block; font-size: var(--pdx-text-sm); margin-block: var(--pdx-space-sm); font-variant-numeric: tabular-nums; }
+input { max-inline-size: 100%; }
+</style>

@@ -8,6 +8,7 @@
 
     <!-- From FieldDefinition -->
     <app-demo-comp-auto-form-field-definitions class="demo-section"></app-demo-comp-auto-form-field-definitions>
+    <app-demo-comp-skeleton-source class="demo-section"></app-demo-comp-skeleton-source>
 
     <!-- Server-side lookup -->
     <app-demo-comp-auto-form-server-lookup class="demo-section"></app-demo-comp-auto-form-server-lookup>
@@ -24,6 +25,7 @@
         <div class="opt-row"><code>schema</code><span>FormSchema</span><span>Direct FormSchema JSON (alternative to fields)</span></div>
         <div class="opt-row"><code>source</code><span>DataSource</span><span>DataSource for auto-load/save</span></div>
         <div class="opt-row"><code>record-id</code><span>string</span><span>ID of record to load from DataSource</span></div>
+        <div class="opt-row"><code>loading-mode</code><span>'none' | 'skeleton'</span><span>Reserve fields on first load, keep edits on refresh</span></div>
         <div class="opt-row"><code>layout</code><span>string</span><span>'stack' (default) | 'grid' | 'horizontal'</span></div>
         <div class="opt-row"><code>columns</code><span>number</span><span>Grid columns (default 12)</span></div>
         <div class="opt-row"><code>show-actions</code><span>boolean</span><span>Show Save/Reset buttons (default true)</span></div>

@@ -3,12 +3,13 @@
     <h2 class="pdx-txt-heading section-heading">Children fetched when asked for</h2>
     <p class="pdx-txt-small pdx-ink-muted">
       <code>loadChildren</code> is called the first time a branch opens, and the branch's arrow
-      turns into a spinning ring while it waits. The second server here fails on purpose: the branch stays
-      askable, and <code>pdx-load-error</code> fires rather than the tree emptying itself.
+      turns into a spinning ring while it waits. The first request to cache-01 fails. Open it again to retry.
+      The <code>pdx-load-error</code> event identifies the branch that failed.
     </p>
 
     <div class="demo-stack">
-      <pdx-tree label="Servers" :nodes="servers" :loadChildren="fetchChildren"></pdx-tree>
+      <pdx-tree label="Servers" :nodes="servers" :loadChildren="fetchChildren" @pdx-load-error="failure = $event.detail.id + ': ' + $event.detail.error.message"></pdx-tree>
+      @if (failure) { <p role="alert">{{ failure }}. Open the branch to retry.</p> }
     </div>
 
   </section>
@@ -20,12 +21,22 @@
 const servers = [
   { id: 'web-01', label: 'web-01', isBranch: true },
   { id: 'db-01', label: 'db-01', isBranch: true },
-  { id: 'cache-01', label: 'cache-01 (this one fails)', isBranch: true },
+  { id: 'cache-01', label: 'cache-01', isBranch: true },
 ];
+
+let failure = $signal('');
+let unavailable = true;
 
 const fetchChildren = (node) => new Promise((resolve, reject) => {
   setTimeout(() => {
-    if (node.id === 'cache-01') { reject(new Error('host unreachable')); return; }
+    if (node.id === 'cache-01') {
+      if (unavailable) {
+        unavailable = false;
+        reject(new Error('host unreachable'));
+        return;
+      }
+      failure = '';
+    }
     resolve([
       { id: node.id + '-sda', label: '/dev/sda — 40 GB' },
       { id: node.id + '-sdb', label: '/dev/sdb — 200 GB' },

@@ -56,6 +56,36 @@ test('the keyboard opens it, walks it, and Escape comes back to the trigger', as
     await expect(trigger(page)).toBeFocused();
 });
 
+test('duplicate runs once for the same ticket while another ticket can still be copied', async ({ page }) => {
+    await openTickets(page);
+    const subject = (i: number) => dataRows(page).nth(i).locator('[role="gridcell"]').nth(2);
+    const first = (await subject(0).innerText()).trim();
+    const second = (await subject(1).innerText()).trim();
+    // One browser task keeps all three activations ahead of the simulated write,
+    // regardless of the delay between Playwright commands on the test machine.
+    const states = await page.locator('[data-test="grid"]').evaluate(grid => {
+        const buttons = grid.querySelectorAll<HTMLButtonElement>('.pdx-dg-row-menu-btn');
+        const states = [0, 0, 1].map(i => {
+            buttons[i].click();
+            const copy = Array.from(document.querySelectorAll<HTMLElement>('.pdx-dg-row-menu [role="menuitem"]'))
+                .find(el => /duplicate/i.test(el.textContent ?? ''));
+            if (!copy) throw new Error('Duplicate is missing from the ticket menu');
+            const disabled = copy.getAttribute('aria-disabled') === 'true';
+            copy.click();
+            return disabled;
+        });
+        grid.querySelector<HTMLButtonElement>('[data-field="reference"] .pdx-dg-sort-btn')!.click();
+        return states;
+    });
+    await expect(page.getByRole('dialog').locator('input[name="subject"]')).toHaveValue(second + ' (copy)');
+    expect(await page.locator('[data-test="total"]').innerText()).toBe('38 matching');
+    expect(states).toEqual([false, true, false]);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(subject(0)).toHaveText(second + ' (copy)');
+    await expect(subject(1)).toHaveText(first + ' (copy)');
+});
+
 test('duplicate makes a NEW record from this one, and lands on it', async ({ page }) => {
     await openTickets(page);
     const first = dataRows(page).first();
@@ -139,4 +169,25 @@ test('the two surfaces stay different: a row menu is not the bulk bar', async ({
     expect(bulk.some(a => a.includes('duplicate')), 'a single-record action leaked into the bulk bar').toBe(false);
     expect(bulk.some(a => a.includes('archive'))).toBe(true);
     expect(rowActions.some(a => a.includes('archive')), 'a selection action leaked into the row menu').toBe(false);
+});
+
+test('export checks the current ticket even when a menu opened before a status change', async ({ page }) => {
+    await openTickets(page);
+    await trigger(page).click();
+    const action = item(page, /export/i);
+    await expect(action).toBeVisible();
+    const writes = await action.evaluate(el => {
+        const grid = document.querySelector('[data-test="grid"]') as HTMLElement & {
+            grid: { source: { patch(id: number, patch: unknown): void } };
+        };
+        const create = URL.createObjectURL;
+        let count = 0;
+        URL.createObjectURL = blob => { count++; return create(blob); };
+        try {
+            grid.grid.source.patch(1, { status: 'closed' });
+            (el as HTMLElement).click();
+            return count;
+        } finally { URL.createObjectURL = create; }
+    });
+    expect(writes).toBe(0);
 });

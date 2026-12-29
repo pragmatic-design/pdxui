@@ -34,7 +34,7 @@ are checked against the manifest above._
 
 ```html
 <p class="pdx-txt-small affix-state" aria-live="polite">Affixed: <strong>{{ affixed ? 'yes' : 'no' }}</strong></p>
-<div class="scroll-container" id="affix-container">
+<div class="scroll-container" role="region" aria-label="Filter results" tabindex="0" id="affix-container">
   <div class="scroll-spacer">
     <p class="pdx-txt-small pdx-ink-muted">Scroll down to see the toolbar become sticky.</p>
   </div>
@@ -61,5 +61,37 @@ are checked against the manifest above._
 
 ```js
 let affixed = $signal(false);
+```
+
+**Keep the order total in reach** — Scroll through the items. The action stays at the bottom of this box until its natural position comes into view. Change a quantity and submit without losing your place.
+
+```html
+<div id="order-lines" tabindex="0" role="region" aria-label="Order lines">
+  @for (lines as line; track line.id) {
+    <div class="line">
+      <span>{{ line.name }} · €{{ line.price }} × {{ line.quantity }}</span>
+      <pdx-button variant="outline" size="sm" @click="add(line.id)">Add one</pdx-button>
+    </div>
+  }
+  <pdx-affix target="#order-lines" :offset-bottom="0" @affixed-change="e => pinned = e.detail.value">
+    <div class="checkout">
+      <strong>€{{ total }}</strong>
+      <pdx-button variant="primary" size="sm" @click="submitted = total">Place order</pdx-button>
+    </div>
+  </pdx-affix>
+</div>
+<output aria-live="polite">{{ submitted ? 'Order placed for €' + submitted : pinned ? 'Total pinned' : 'End of order' }}</output>
+```
+
+```js
+let lines = $signal(['Map', 'Compass', 'Lamp', 'Bottle', 'Jacket', 'Gloves', 'Bag', 'Notebook']
+  .map((name, id) => ({ id, name, price: id + 5, quantity: 1 })));
+const total = $derived(lines.reduce((sum, line) => sum + line.price * line.quantity, 0));
+let pinned = $signal(false);
+let submitted = $signal(0);
+function add(id) {
+  lines = lines.map(line => line.id === id ? { ...line, quantity: line.quantity + 1 } : line);
+  submitted = 0;
+}
 ```
 

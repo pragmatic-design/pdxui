@@ -1,0 +1,20 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Session storage</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Choose a list density, reload this tab and check the saved preference. When storage is unavailable, the list still works in memory.</p>
+    <div class="demo-stack">
+      <pdx-switch label="Compact rows" :checked="compact()" @checked-change="compact.set($event.detail.value)" />
+      <ul :style="compact() ? 'line-height:1.6' : 'line-height:2.8'">
+        <li>Import contacts</li>
+        <li>Assign the support team</li>
+        <li>Send the welcome email</li>
+      </ul>
+    </div>
+  </section>
+</template>
+
+<script>
+import { useStorage } from '@pdxui/core';
+
+const compact = useStorage('pdx-demo-compact', false, 'session');
+</script>

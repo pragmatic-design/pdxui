@@ -1,0 +1,16 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Code Editor</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">Edit configuration, check a deployment rule and navigate a large source file. Bind a string for short snippets or share a document to keep edits and selections across views.</p>
+    <app-demo-comp-code-editor-basic class="demo-section"></app-demo-comp-code-editor-basic>
+    <app-demo-comp-code-editor-hints class="demo-section"></app-demo-comp-code-editor-hints>
+    <app-demo-comp-code-editor-context class="demo-section"></app-demo-comp-code-editor-context>
+    <app-demo-comp-code-editor-checks class="demo-section"></app-demo-comp-code-editor-checks>
+    <app-demo-comp-code-editor-large class="demo-section"></app-demo-comp-code-editor-large>
+  </div>
+</template>
+
+<script>
+@page '/components/code-editor';
+@title 'Code Editor — PDX Components';
+</script>

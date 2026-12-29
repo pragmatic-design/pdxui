@@ -1,0 +1,49 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Design a support workflow</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Add a step and drag a filled port to a hollow one, or activate both with Enter. Move a card to reroute its arrows. Preview the result without losing undo history.</p>
+    <div class="commands">
+      <pdx-button size="sm" :disabled="preview" @click="add()">Add step</pdx-button>
+      <pdx-button size="sm" variant="outline" :disabled="preview || !selected" @click="editor.duplicate()">Duplicate</pdx-button>
+      <pdx-button size="sm" variant="outline" :disabled="preview || !selected" @click="editor.remove()">Delete</pdx-button>
+      <pdx-button size="sm" variant="ghost" :disabled="preview || !editor.history.canUndo()" @click="editor.history.undo()">Undo</pdx-button>
+      <pdx-button size="sm" variant="ghost" :disabled="preview || !editor.history.canRedo()" @click="editor.history.redo()">Redo</pdx-button>
+      <pdx-switch label="Preview" ::checked="preview" />
+    </div>
+    <pdx-diagram label="Support workflow" :editor="preview ? null : editor"
+      :graph="preview ? editor.document() : null" :padding="44" :step="8" :height="340" />
+    <output class="pdx-txt-small">{{ editor.document().nodes.length }} steps · {{ editor.document().links.length }} links</output>
+  </section>
+</template>
+
+<script>
+import { createDiagramEditor } from '@pdxui/ui/diagram/editor';
+
+const box = { width: 112, height: 56 };
+const editor = createDiagramEditor({
+  version: 1, nodes: [
+    { ...box, id: 'open', label: 'Request', x: 0, y: 0, shape: 'pill' },
+    { ...box, id: 'triage', label: 'Triage', x: 192, y: 0,
+      ports: [{ id: 'in', x: 0, y: 0.5 }, { id: 'out', x: 0.5, y: 1 }] },
+    { ...box, id: 'fix', label: 'Resolve', x: 192, y: 144,
+      ports: [{ id: 'in', x: 0.5, y: 0 }, { id: 'out', x: 0, y: 0.5 }] },
+  ],
+  links: [
+    { id: 'queue', from: 'open', to: 'triage', toPort: 'in', arrow: 'end' },
+    { id: 'assign', from: 'triage', to: 'fix', fromPort: 'out', toPort: 'in', arrow: 'end', label: 'Assign' },
+  ],
+});
+let preview = $signal(false);
+const selected = $derived(editor.selection().length);
+let sequence = 0;
+function add() {
+  const offset = (sequence % 5) * 16;
+  editor.addNode({ ...box, label: 'Step ' + (++sequence), x: offset, y: 112 + offset });
+}
+</script>
+
+<style scoped>
+  section { display: grid; min-inline-size: 0; gap: var(--pdx-space-sm); }
+  h2, p { margin: 0; }
+  .commands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-xs); }
+</style>

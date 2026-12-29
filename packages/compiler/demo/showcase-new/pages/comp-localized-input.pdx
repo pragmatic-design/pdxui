@@ -12,6 +12,10 @@
 
     <!-- ═══ Edit every language at once ═══ -->
     <app-demo-comp-localized-input-expand class="demo-section"></app-demo-comp-localized-input-expand>
+    <app-demo-comp-localized-input-languages class="demo-section"></app-demo-comp-localized-input-languages>
+    <app-demo-comp-localized-input-rotated class="demo-section"></app-demo-comp-localized-input-rotated>
+
+    <app-demo-comp-localized-input-draft class="demo-section"></app-demo-comp-localized-input-draft>
 
     <!-- ═══ Stacked ═══ -->
     <app-demo-comp-localized-input-stacked class="demo-section"></app-demo-comp-localized-input-stacked>
@@ -34,10 +38,11 @@
         <div class="opt-row"><code>cultures</code><span>string[]</span><span>The culture codes; the current locale's comes first</span></div>
         <div class="opt-row"><code>default-culture</code><span>string</span><span>The culture <code>required-scope="default"</code> asks, and the placeholder of an empty one</span></div>
         <div class="opt-row"><span><code>required</code> / <code>required-scope</code></span><span>boolean / 'all' | 'default'</span><span>Every culture, or the default one</span></div>
-        <div class="opt-row"><code>layout</code><span>'tabs' | 'stacked' | 'flag'</span><span>One culture at a time, all, or one field whose flag prefix is a menu of the cultures</span></div>
+        <div class="opt-row"><code>layout</code><span>'tabs' | 'rail' | 'stacked' | 'flag'</span><span>Tabs above, language codes beside a multiline field, all fields, or a flag menu</span></div>
+        <div class="opt-row"><code>rotated</code><span>boolean</span><span>Show vertical language names in a multiline rail. Flags stay upright.</span></div>
         <div class="opt-row"><code>flags</code><span>boolean</span><span>A decorative flag before each culture's name</span></div>
         <div class="opt-row"><code>regions</code><span>{ [culture]: string }</span><span>The flag's region for a culture: for a bare language, which has none, or to choose another</span></div>
-        <div class="opt-row"><code>expandable</code><span>boolean</span><span>A button in the field's suffix opens every culture in a dialog (tabs and flag layouts)</span></div>
+        <div class="opt-row"><code>expandable</code><span>boolean</span><span>A button in the field's suffix opens every culture in a dialog (tabs, rail and flag layouts)</span></div>
         <div class="opt-row"><span><code>multiline</code> / <code>rows</code></span><span>boolean / number</span><span>A textarea per culture</span></div>
         <div class="opt-row"><span><code>label</code> / <code>aria-label</code></span><span>string</span><span>The field's name; each culture's field is "label (language)"</span></div>
         <div class="opt-row"><span><code>disabled</code> / <code>readonly</code> / <code>error</code></span><span></span><span>As every field</span></div>

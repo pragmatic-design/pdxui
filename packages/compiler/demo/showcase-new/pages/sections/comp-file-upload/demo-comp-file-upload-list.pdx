@@ -2,12 +2,11 @@
   <section>
     <h2 class="pdx-txt-heading section-heading">After a drop</h2>
     <p class="pdx-txt-small pdx-ink-muted">
-      What the field shows once files are in it: images with their thumbnail, any other file with its type, each
-      with its size and a remove button; and a file the checks refuse, said under the zone and not added. The page
-      puts four files in it as a drop would (<code>addFiles()</code>), one over the 1 MB limit. Uploading draws a
-      progress bar on each file while it sends to <code>action</code>; this static site has no server to send to.
+      Choose Preview beside a photo or the visit notes. Press Escape to close the pane.
+      Files stay on this device. The fourth file exceeds the 1 MB upload limit and is
+      rejected before it reaches the list.
     </p>
-    <pdx-file-upload multiple max-size="1048576" label="Attachments" :ref="zone"></pdx-file-upload>
+    <pdx-file-upload multiple show-preview max-size="1048576" label="Attachments" :ref="zone"></pdx-file-upload>
   </section>
 </template>
 
@@ -28,7 +27,7 @@ onMount(() => {
     zone.addFiles([
       picture('mountains.svg', '#bfdbfe', '#475569'),
       picture('sunset.svg', '#fed7aa', '#7c2d12'),
-      new File(['%PDF-1.4 invoice'], 'invoice-2026-11.pdf', { type: 'application/pdf' }),
+      new File(['South entrance\nCheck lighting and replace the old sign before Friday.'], 'visit.txt', { type: 'text/plain' }),
       new File([new Uint8Array(3 * 1024 * 1024)], 'site-visit.mp4', { type: 'video/mp4' }),
     ]);
   });

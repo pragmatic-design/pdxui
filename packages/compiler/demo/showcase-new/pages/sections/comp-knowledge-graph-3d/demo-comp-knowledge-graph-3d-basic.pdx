@@ -1,0 +1,53 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Why did the assistant suggest the train?</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Open 3D and choose Trace from here. Pick Timetable to see the memory and document behind the recommendation. Filter to Source, then select Last trip to check how far the evidence goes.</p>
+    <pdx-switch label="Glowing memory points" ::checked="glow" />
+    <p class="pdx-txt-small pdx-ink-muted">Cyan points are memories, gold marks the answer and green identifies original documents. Turn off the glow to compare shapes.</p>
+    <pdx-switch :disabled="glow" label="Distinguish sources in 3D" ::checked="markers" />
+    <p class="pdx-txt-small pdx-ink-muted">The answer is a gold star, sources are mint squares, the fare is a diamond and a related memory is a small point. Drag to orbit, even with Pan on by holding Alt.</p>
+    <pdx-knowledge-graph-3d label="Travel assistant" :nodes="glow ? lights : markers ? styled : notes" :links="evidence" selected="answer" :height="506">
+      @snippet detail(note) {
+        <p class="pdx-txt-small">{{ note.metadata?.summary }}</p>
+      }
+    </pdx-knowledge-graph-3d>
+  </section>
+</template>
+
+<script>
+import type { KnowledgeNode, KnowledgeLink } from '@pdxui/ui/knowledge-graph/model';
+
+const notes: KnowledgeNode[] = [
+  { id: 'answer', label: 'Take the train', type: 'Answer', metadata: { summary: 'The 08:15 train gets you there before the meeting and fits the travel policy.' } },
+  { id: 'route', label: 'Morning train', type: 'Memory', metadata: { summary: 'Arrival at 09:20 gives you 40 minutes to reach the venue.' } },
+  { id: 'fare', label: 'Fare limit', type: 'Memory', metadata: { summary: 'The return fare is within the approved amount.' } },
+  { id: 'past', label: 'Last trip', type: 'Related note', metadata: { summary: 'A trip on the same line last year. It cannot confirm today’s schedule.' } },
+  { id: 'pdf', label: 'Timetable', type: 'Document', origin: 'Rail bulletin · Table 12', metadata: { summary: 'Weekdays, departure 08:15 and arrival 09:20.' } },
+  { id: 'policy', label: 'Travel policy', type: 'Document', origin: 'Team handbook · Rail', metadata: { summary: 'The company pays for a return ticket up to €95.' } },
+];
+let markers = $signal(true);
+let glow = $signal(false);
+const lights = notes.map((note): KnowledgeNode => ({
+  ...note, appearance3d: { shape: 'glow', radius: note.type === 'Answer' ? 16 : 12,
+    color: note.type === 'Document' ? '#51ebac' : note.type === 'Answer' ? '#ffb52e' : '#32c5ff' },
+}));
+const styled = notes.map((note): KnowledgeNode => {
+  if (note.type === 'Answer') return { ...note, appearance3d: { shape: 'star', color: '#ffc34d', radius: 15 } };
+  if (note.id === 'past') return { ...note, appearance3d: { shape: 'point', radius: 10 } };
+  if (note.id === 'fare') return { ...note, appearance3d: { shape: 'diamond', radius: 10 } };
+  if (note.type === 'Document') return { ...note, appearance3d: { shape: 'square', color: '#55efbb', radius: 8 } };
+  return note;
+});
+const evidence: KnowledgeLink[] = [
+  { id: 'arrival', from: 'answer', to: 'route', kind: 'provenance', label: 'Relies on' },
+  { id: 'cost', from: 'answer', to: 'fare', kind: 'provenance', label: 'Checks price' },
+  { id: 'similar', from: 'answer', to: 'past', kind: 'similarity', directed: false, weight: 0.79, label: 'Same journey' },
+  { id: 'departure', from: 'route', to: 'pdf', kind: 'provenance', label: 'Recorded in' },
+  { id: 'budget', from: 'fare', to: 'policy', kind: 'provenance', label: 'Allowed by' },
+];
+</script>
+
+<style scoped>
+  section { display: grid; min-inline-size: 0; gap: var(--pdx-space-sm); }
+  h2, p { margin: 0; }
+</style>

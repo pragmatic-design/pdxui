@@ -5,6 +5,7 @@ import { defineConfig } from 'vite';
 import { pdx } from '../compiler/src/index';
 import { markdownPlugin } from './src/lib/markdown/vite-markdown';
 import { componentManifestsPlugin } from './src/lib/component-manifests-plugin';
+import { splashPreviewPlugin } from '../compiler/demo/showcase-new/splash-preview-plugin';
 import { demoSourcePlugin } from '../compiler/demo/showcase-new/demo-source.mjs';
 
 // The PDX showcase site — all-PDX. The pdx() plugin auto-discovers the @pdxui/* packages
@@ -14,8 +15,13 @@ export default defineConfig({
     // demoSourcePlugin(): each ported demo section's Source, generated from its file before pdx() (#1604).
     // components: the blocks `pdx add` copies (#1683), so the blocks gallery's <app-*> tags resolve to
     // their files as an app's copies under src/ would.
-    plugins: [markdownPlugin(), componentManifestsPlugin(), demoSourcePlugin(), pdx({ devtools: false, hydrate: true, components: ['../blocks'] })],
-    server: { port: 5300 },
+    plugins: [markdownPlugin(), componentManifestsPlugin(), demoSourcePlugin(), splashPreviewPlugin(), pdx({ devtools: false, hydrate: true, components: ['../blocks'] })],
+    server: {
+        port: 5300,
+        // A retained Playwright run can contain thousands of files. They are
+        // never site inputs and watching each one stalls cold starts on Windows.
+        watch: { ignored: ['**/test-results-kept/**', '**/test-results/**'] },
+    },
     build: {
         outDir: 'dist',
         target: 'es2022',

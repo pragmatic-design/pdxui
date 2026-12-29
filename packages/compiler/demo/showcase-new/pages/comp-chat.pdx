@@ -1,0 +1,14 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Chat</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">Start with a local conversation. Add a streaming assistant for replies that need approval, or connect a shared history for a busy support team.</p>
+    <app-demo-comp-chat-basic class="demo-section"></app-demo-comp-chat-basic>
+    <app-demo-comp-chat-assistant class="demo-section"></app-demo-comp-chat-assistant>
+    <app-demo-comp-chat-history class="demo-section"></app-demo-comp-chat-history>
+  </div>
+</template>
+
+<script>
+@page '/components/chat';
+@title 'Chat — PDX Components';
+</script>

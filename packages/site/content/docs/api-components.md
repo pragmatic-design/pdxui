@@ -7,7 +7,7 @@ parent: api
 
 # Components API
 
-Defining components, lifecycle hooks, provide and inject, slots, themes and schemes, permissions, icons, overlays and positioning, dialog and toast queues, selection, drag, sorting and gestures. 113 exports, from `@pdxui/core`.
+Defining components, lifecycle hooks, provide and inject, slots, themes and schemes, permissions, icons, overlays and positioning, dialog and toast queues, selection, drag, sorting and gestures. 122 exports, from `@pdxui/core`.
 
 Part of the [API reference](/docs/api), generated from the source by `packages/site/scripts/gen-api.mjs`.
 
@@ -80,7 +80,7 @@ Then re-render each instance by clearing DOM and calling body() again.
 ```ts
 import { __view } from '@pdxui/core';
 
-function __view(tag: string, options: ComponentOptions<P, E, M, V>, features: ComponentFeatures = {}): void
+function __view<P extends PropMap, E extends EventMap, M extends ModelMap, V extends VariantMap>(tag: string, options: ComponentOptions<P, E, M, V>, features: ComponentFeatures = {}): void
 ```
 
 Compiler entry for a view with no props, models, typed slots or variant axes.
@@ -112,18 +112,19 @@ Usage:
 ```ts
 import { adaptiveValue } from '@pdxui/core';
 
-function adaptiveValue(adaptive: AdaptiveReturn, values: { desktop: T; mobile: T }): ReadonlySignal<T>
+function adaptiveValue<T>(adaptive: AdaptiveReturn, values: { desktop: T; mobile: T }): ReadonlySignal<T>
 ```
 
 Map a value based on adaptive mode.
 Returns a computed signal that switches between desktop/mobile values.
 
-@example
+```
 const placement = adaptiveValue(adaptive, {
     desktop: 'bottom-start',
     mobile: 'bottom',
 });
 // placement() → 'bottom-start' or 'bottom' based on mode
+```
 
 ## `applySafeArea`
 
@@ -189,6 +190,16 @@ function bindHostAttributes(el: HTMLElement, host: HostBindings, ctx: unknown, t
 
 Compiler entry for hosts with only attributes and variant axes.
 
+## `canonicalShareUrl`
+
+```ts
+import { canonicalShareUrl } from '@pdxui/core';
+
+function canonicalShareUrl(value: string, publicQuery?: readonly string[]): string | null
+```
+
+The absolute HTTP(S) permalink, excluding credentials, fragments and all but explicitly named query keys.
+
 ## `clearGlobalErrorHandlers`
 
 ```ts
@@ -224,7 +235,8 @@ Clear all global providers (for testing).
 ```ts
 import { component } from '@pdxui/core';
 
-function component(tag: string, options: ComponentOptions<P, E, M, V>): void
+function component<P extends PropMap, S extends Record<string, unknown>, E extends EventMap = Record<never, never>, M extends ModelMap = Record<never, never>, const V extends VariantMap = Record<never, never>>(tag: string, options: ComponentOptionsWithSetup<P, S, E, M, V>): void
+function component<P extends PropMap, E extends EventMap = Record<never, never>, M extends ModelMap = Record<never, never>, const V extends VariantMap = Record<never, never>>(tag: string, options: ComponentOptions<P, E, M, V>): void
 ```
 
 Define a function-based Web Component.
@@ -260,7 +272,7 @@ Pure math — does NOT apply styles. Consumer applies x/y to the floating elemen
 ```ts
 import { context } from '@pdxui/core';
 
-function context(name: string): Context<T>
+function context<T>(name: string): Context<T>
 ```
 
 A context token named `name`, for a value of type `T`. Declare it once, in a module, and import it
@@ -304,6 +316,17 @@ the shared overlay stack so a confirm opened from a dialog lands ABOVE it rather
 Closing resolves; dismissing resolves too, with the dismissal value — an unresolved promise on
 Escape is a leaked await.
 
+## `createPermissions`
+
+```ts
+import { createPermissions } from '@pdxui/core';
+
+function createPermissions(initial: string[] | PermissionChecker = []): PermissionScope
+```
+
+Create an isolated set of UI permissions. Create one per request when rendering on
+the server. Pass the scope to descendants by prop or context.
+
 ## `createPortal`
 
 ```ts
@@ -320,12 +343,11 @@ Returns the wrapper element and a dispose function.
 ```ts
 import { createSelection } from '@pdxui/core';
 
-function createSelection(options?: SelectionOptions<K>): Selection<K>
+function createSelection<K = string>(options?: SelectionOptions<K>): Selection<K>
 ```
 
 Create a key-based selection model.
 
-@example
 ```ts
 const sel = createSelection<string>({ mode: 'multiple', behavior: 'toggle' });
 sel.select('item-1');
@@ -345,7 +367,7 @@ function createSlotManager(host: HTMLElement): SlotManager
 Create a slot manager for a compound component.
 Scans the host element for [slot="name"] children.
 
-@example
+```
 const slots = createSlotManager(hostEl);
 
 // Check if header slot is filled
@@ -357,6 +379,19 @@ const content = slots.renderSlot('footer', undefined, () => {
     el.textContent = 'Default footer';
     return el;
 });
+```
+
+## `createSpotlight`
+
+```ts
+import { createSpotlight } from '@pdxui/core';
+
+function createSpotlight(options: SpotlightOptions = {}): Spotlight
+```
+
+Highlight a live control without intercepting clicks, trapping focus or cloning the control.
+Resolve on demand after a virtual scroll. While open, a changed identity is checked again
+before drawing. The owner releases the overlay on disposal.
 
 ## `createTheme`
 
@@ -399,6 +434,19 @@ Tokens become reactive signals that update when the theme changes.
 
 @param prefix - CSS variable prefix to discover (default: '--pdx-')
 @param target - Element to read from (default: document.documentElement)
+
+## `createTour`
+
+```ts
+import { createTour } from '@pdxui/core';
+
+function createTour<Step extends string>(steps: Record<Step, Readonly<Record<string, Step | null>>>, first: Step, checkpoint: Signal<string | null> = signal<string | null>(null)): Tour<Step>
+```
+
+Map the events accepted at each step to their destination. A null destination finishes
+the tour and clears the checkpoint. Calling start() again repeats the tour from the first step.
+Persist a separate completion flag for a one-time tour. Call advance only
+after the application has completed the action the guide describes.
 
 ## `createTransformable`
 
@@ -464,7 +512,8 @@ imported, so throwing here would make the whole module graph unimportable.
 ```ts
 import { defineComponent } from '@pdxui/core';
 
-function defineComponent(tag: string, options: ComponentOptions<P, E, M, V>, features: ComponentFeatures = {}): void
+function defineComponent<P extends PropMap, S extends Record<string, unknown>, E extends EventMap = Record<never, never>, M extends ModelMap = Record<never, never>, const V extends VariantMap = Record<never, never>>(tag: string, options: ComponentOptionsWithSetup<P, S, E, M, V>, features?: ComponentFeatures): void
+function defineComponent<P extends PropMap, E extends EventMap = Record<never, never>, M extends ModelMap = Record<never, never>, const V extends VariantMap = Record<never, never>>(tag: string, options: ComponentOptions<P, E, M, V>, features?: ComponentFeatures): void
 ```
 
 Define a component with the features given and no other (#1246): the definition a compiled `.pdx`
@@ -496,11 +545,12 @@ Discover child elements via DOM query.
 Alternative to provide/inject for simpler compound patterns
 where children are known by selector (e.g. slot-based composition).
 
-@example
+```
 const children = discoverChildren(() => containerEl, {
     selector: 'pdx-tab',
 });
 // children.items() — reactive list of matching elements
+```
 
 ## `dispatchGlobalError`
 
@@ -520,7 +570,7 @@ Called internally by the framework — not typically used by app code.
 ```ts
 import { event } from '@pdxui/core';
 
-function event(options?: { bubbles?: boolean; cancelable?: boolean }): EventSpec<D>
+function event<D = void>(options?: { bubbles?: boolean; cancelable?: boolean }): EventSpec<D>
 ```
 
 Declare an event: `event<number>()`; `event<void>({ bubbles: true })` for one ancestors hear;
@@ -587,10 +637,11 @@ function forwardSlots(source: HTMLElement, target: HTMLElement, slotNames: strin
 Forward slots from outer host to inner component.
 Used when a compound component wraps another compound component.
 
-@example
+```
 // <app-fancy-dialog> wraps <pdx-dialog>
 // Forward 'header' and 'footer' slots to inner dialog
 forwardSlots(outerHost, innerHost, ['header', 'footer']);
+```
 
 ## `getDefaultIconSet`
 
@@ -684,7 +735,7 @@ Restore original content from skeleton.
 ```ts
 import { hostClass } from '@pdxui/core';
 
-function hostClass(read: (ctx: C) => unknown): HostBinder
+function hostClass<C>(read: (ctx: C) => unknown): HostBinder
 ```
 
 `:class` on the host: the object form toggles each class it names, a string adds its classes. A class
@@ -699,7 +750,7 @@ that holds several classes (#1210, pdx-button-group).
 ```ts
 import { hostStyle } from '@pdxui/core';
 
-function hostStyle(read: (ctx: C) => unknown): HostBinder
+function hostStyle<C>(read: (ctx: C) => unknown): HostBinder
 ```
 
 `:style` on the host: the object form sets each property it names (`String(value ?? '')`, so null
@@ -711,7 +762,7 @@ a string is written to `style.cssText`, null as '' (#1240).
 ```ts
 import { inject } from '@pdxui/core';
 
-function inject(token: Context<T>, host?: HTMLElement, ...fallback: [F] | []): T | F
+function inject<T, F = never>(token: Context<T>, host?: HTMLElement, ...fallback: [F] | []): T | F
 ```
 
 The value the nearest provider above `host` provides under `token`: a PDX provider, then any
@@ -746,6 +797,19 @@ there, before the projection, and the components in it do not mount until it put
 The children themselves are projected wherever they are. After the mount, the children projected,
 with those placed into a slot later. Empty for an element that is not a component.
 
+## `matchesPrimaryShortcut`
+
+```ts
+import { matchesPrimaryShortcut } from '@pdxui/core';
+
+function matchesPrimaryShortcut(event: KeyboardEvent, key: string, insideEditor = false): boolean
+```
+
+Match Ctrl or Cmd and a key on a bubbling keydown, without taking ownership.
+Check availability first, then preventDefault to claim the shortcut for the
+nearest scope. Set insideEditor only for a shortcut owned by the active
+editor or dialog, such as closing the palette from its own search field.
+
 ## `measure`
 
 ```ts
@@ -771,7 +835,8 @@ Measure the relative position between two elements.
 ```ts
 import { model } from '@pdxui/core';
 
-function model(defaultValue?: T | (() => T), options?: ModelOptions): ModelSpec<T>
+function model<T>(defaultValue: T | (() => T) | undefined, options: ModelOptions & { form: true }): FormModelSpec<T>
+function model<T>(defaultValue?: T | (() => T), options?: ModelOptions): ModelSpec<T>
 ```
 
 Declare a model: `model<string>('')`, `model<Item[]>(() => [])`, `model<string>('', { form: true })`.
@@ -860,7 +925,7 @@ function onGlobalError(handler: GlobalErrorHandler): () => void
 ```
 
 Register a global error handler. Called for any error not caught by
-a local @try/@catch or <pdx-error-boundary>.
+a local @try/@catch or `<pdx-error-boundary>`.
 
 Return `true` from the handler to suppress the default console.error.
 Multiple handlers are called in registration order; if any returns true,
@@ -1057,7 +1122,8 @@ Declare a prop: `prop<T>(default, { type?, iconName? })`, `prop.required<T>({ ty
 ```ts
 import { provide } from '@pdxui/core';
 
-function provide(token: Context<T>, value: T, host?: HTMLElement): void | (() => void)
+function provide<T>(token: Context<T>, value: T, host: HTMLElement): () => void
+function provide<T>(token: Context<T>, value: T, host?: HTMLElement): void
 ```
 
 Provide a value under `token` on an element (DOM-scoped): descendants inject it. Without an
@@ -1067,8 +1133,8 @@ that withdraws the value so descendants can resolve an outer provider again.
 It answers the Web Components context protocol's `context-request`, from any library: the
 request's `context` is compared with the token by identity. A request with `subscribe: true` is
 answered with the current value of a provided signal, and again on each change until it calls
-the `unsubscribe` it was given, or the host component is destroyed; a plain value is answered
-once, which the protocol allows. A request without `subscribe` gets the value as provided. A
+the `unsubscribe` it was given, the provider is withdrawn or replaced, or its host is destroyed. A plain value is answered
+once. A request without `subscribe` gets the value as provided. A
 provided signal is writable by whoever injects it.
 
 ## `registerContainerQueries`
@@ -1093,7 +1159,6 @@ function registerIconSet(name: string, resolver: IconResolver): void
 Register an icon set with a resolver function.
 The first registered set becomes the default.
 
-@example
 ```ts
 // Sync resolver (icons bundled)
 registerIconSet('lucide', (name) => lucideIcons[name]);
@@ -1134,7 +1199,7 @@ Returns SVG markup string, SVGElement, or null if not found.
 ```ts
 import { responsive } from '@pdxui/core';
 
-function responsive(map: BreakpointMap<T>, base?: T): ReadonlySignal<T>
+function responsive<T>(map: BreakpointMap<T>, base?: T): ReadonlySignal<T>
 ```
 
 Creates a responsive signal that updates when viewport breakpoints change.
@@ -1146,6 +1211,19 @@ Usage:
 @param map - Breakpoint → value mapping
 @param base - Fallback value when no breakpoint matches (below smallest defined)
 @returns ReadonlySignal that updates on viewport changes
+
+## `runCommandShortcut`
+
+```ts
+import { runCommandShortcut } from '@pdxui/core';
+
+function runCommandShortcut(event: KeyboardEvent, commands: readonly { primaryKey?: string; disabled?: boolean; action?: () => void }[]): boolean
+```
+
+Run the only enabled command matching Ctrl or Cmd and its `primaryKey`.
+Call from a panel's bubbling keydown with its current commands. The key is
+KeyboardEvent.key, e.g. 'Enter' or 'j'. Display labels never register keys.
+Returns true after claiming the event. An ambiguous key stays unclaimed.
 
 ## `safeHandler`
 
@@ -1200,10 +1278,11 @@ Usage:
 ```ts
 import { setScheme } from '@pdxui/core';
 
-function setScheme(scheme: 'light' | 'dark' | 'system'): void
+function setScheme(scheme: 'light' | 'dark' | 'system', options?: { persist?: boolean }): void
 ```
 
-Set the color scheme: 'light', 'dark', or 'system'.
+Set the color scheme: 'light', 'dark', or 'system'. With `{ persist: false }`
+the active scheme changes without writing or removing any saved choice.
 'light' and 'dark' set `pdx-scheme` on <html> and persist the choice to localStorage.
 'system' forgets the stored choice and follows `prefers-color-scheme`, live: the page turns dark
 when the OS does, with the page open, until 'light' or 'dark' is chosen. `getScheme()` and
@@ -1214,13 +1293,35 @@ when the OS does, with the page open, until 'light' or 'dark' is chosen. `getSch
 ```ts
 import { setTheme } from '@pdxui/core';
 
-function setTheme(name: string): void
+function setTheme(name: string, options?: { persist?: boolean }): void
 ```
 
 Set the brand theme (e.g. 'material', 'fluent', 'cupertino').
 Sets `pdx-theme` attribute on <html>, persists to localStorage, and — under baseline-2024 or
 without the pdx() plugin — syncs behavior attributes (input-style, tab-style, card-style)
-from the theme's CSS custom properties.
+from the theme's CSS custom properties. Pass `{ persist: false }` when
+the app owns persistence, for example in a shared preference cookie.
+
+## `shareContent`
+
+```ts
+import { shareContent } from '@pdxui/core';
+
+function shareContent(action: ShareAction, content: ShareContent): Promise<ShareResult>
+```
+
+Run directly from a user gesture. Cancellation never writes to the clipboard.
+Permission and clipboard errors reject. A native handoff does not confirm publication.
+
+## `shareHref`
+
+```ts
+import { shareHref } from '@pdxui/core';
+
+function shareHref(channel: ShareLinkChannel, content: ShareContent): string | null
+```
+
+Build a composer link for an ordinary anchor, including in generated HTML. No browser API or network request.
 
 ## `shift`
 
@@ -1264,7 +1365,7 @@ Constrain the floating element's max dimensions to available space.
 ```ts
 import { slot } from '@pdxui/core';
 
-function slot(): SlotSpec<F>
+function slot<F = () => Node>(): SlotSpec<F>
 ```
 
 Declare a slot: `slot<(o: Option) => Node>()`.
@@ -1284,7 +1385,7 @@ The projection a component whose template renders a <slot> is defined with.
 ```ts
 import { slotted } from '@pdxui/core';
 
-function slotted(block: T): T
+function slotted<T extends Node>(block: T): T
 ```
 
 A block the compiler writes among a component's children: projected as one unit, into the slot its
@@ -1322,7 +1423,7 @@ function useAdaptive(options?: AdaptiveOptions): AdaptiveReturn
 
 Determine adaptive mode based on viewport or container width.
 
-@example
+```
 const adaptive = useAdaptive({ breakpoint: 640 });
 
 // In template:
@@ -1331,6 +1432,7 @@ const adaptive = useAdaptive({ breakpoint: 640 });
 } @else {
   <pdx-popover>...</pdx-popover>
 }
+```
 
 ## `useClipboard`
 
@@ -1375,7 +1477,8 @@ the same four lines to paint it, and a board whose cards do not move under the p
 
 Uses PointerEvent for unified touch/mouse/pen support.
 Features: axis constraint, bounds, ghost, auto-scroll, velocity,
-keyboard a11y (Alt+Arrow), long-press activation for touch.
+keyboard dragging (Space to lift, arrows to move, Enter or Space to drop, Escape to cancel),
+and long-press activation for touch.
 
 ## `useDropZone`
 
@@ -1453,7 +1556,7 @@ that stay fixed relative to the visible area (not the scroll content).
 ```ts
 import { useSortable } from '@pdxui/core';
 
-function useSortable(el: () => HTMLElement | null, options: SortableOptions<T>): SortableReturn
+function useSortable<T = unknown>(el: () => HTMLElement | null, options: SortableOptions<T>): SortableReturn
 ```
 
 Drag-to-reorder within a list: pointer handling, the drop indicator, and the reordered result.
@@ -1474,3 +1577,14 @@ const viewport: Readonly<ViewportSignals>
 ```
 
 Centralized viewport signals. One resize listener, many readers; set up on the first read.
+
+## `writeClipboard`
+
+```ts
+import { writeClipboard } from '@pdxui/core';
+
+function writeClipboard(text: string, html?: string): Promise<void>
+```
+
+Write plain text and, where supported, an HTML representation in one clipboard item.
+Rejects if access is unavailable or denied. Use useClipboard for reactive feedback.

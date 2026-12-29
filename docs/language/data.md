@@ -224,7 +224,8 @@ never implicit. `when <expr>` is `save.enabled()`: a call whose turn comes while
 run, and rejects with `ActionDisabledError`. The body, the `when` expression and the options are
 rewritten like the rest of the script, signal reads and writes included. `save` reaches the template
 like a `@fetch`: `execute(arg?)`, `pending()`, `enabled()`, `cancel()`, `data()`, `error()`,
-`state()`. `<pdx-button :action="save" :action-arg="dto">` runs it on click.
+`state()`. `<pdx-button :action="save" :action-arg="dto">` runs it on click. The button
+is disabled while `save.enabled()` is false. A direct call still checks the guard when it starts.
 
 The options are `mutation()`'s: `invalidate` (passed unchanged: an array names cache tags, and a
 `@fetch` is tagged with its own key, so `['GET:/api/users']` reaches it), `optimistic`,
@@ -241,6 +242,22 @@ built yet.
   this position, and `when` comes before `with`.
 - An option not in the list, or a `concurrency` value that is not one of the four, raises
   `PDX_ACTION_UNKNOWN_OPTION` on the declaration.
+- On a `pdx-button` bound directly to a local action, `PDX_ACTION_ARG_TYPE` flags a
+  missing required primitive input or an `:action-arg` of the wrong primitive type. A button
+  with `:ref` may receive its argument imperatively. The check covers
+  string, boolean and number literals and explicitly typed props, signals and derived values.
+  The editor and `pdx check --types` project the binding as a call to `execute` for
+  action names and property paths. This also checks typed imports, aliases and row fields.
+  A missing required object argument therefore produces TypeScript error 2345
+  in the editor and typed checks, outside the primitive-only build check.
+  A named slot or a visible DOM assignment through `getElementById`, `closest`,
+  `querySelector`, `querySelectorAll(...).forEach(...)` or a `for…of` over `querySelectorAll(...)`
+  can supply the argument.
+  A button directly inside a custom element may also receive the argument
+  through its default slot. Explicit bindings are checked in either slot.
+  An intervening native element ends this exemption.
+  A missing required object argument is reported on the action expression itself unless
+  the button has a ref. A supplied argument is checked even when a ref is present.
 - A declaration in no form of `@action` raises `PDX_UNKNOWN_DECLARATION`, and nothing is generated.
 - An action with `agent` is offered to agents, and an agent has no capability a person does not: some
   control of the template must run it — a `:action="name"` binding, or a handler that calls

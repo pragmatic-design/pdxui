@@ -10,10 +10,11 @@
 </template>
 
 <script>
-import { createBackdrop } from '@pdxui/core';
+import { createBackdrop, onDestroy } from '@pdxui/core';
 
 // ── Backdrop ──
 let bdDispose = null;
+onDestroy(() => bdDispose?.());
 function showBdPlain() { showBd(false); }
 function showBdBlur() { showBd(true); }
 function showBd(blur) {

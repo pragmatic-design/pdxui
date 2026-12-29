@@ -49,6 +49,7 @@ const roleOptions = [
     background: var(--pdx-color-surface);
     padding: var(--pdx-space-sm);
     max-width: 480px;
+    container-type: inline-size;
   }
   .record-row {
     display: flex;
@@ -56,6 +57,13 @@ const roleOptions = [
     gap: var(--pdx-space-md);
     padding: var(--pdx-space-xs) var(--pdx-space-sm);
     border-bottom: 1px solid var(--pdx-color-border);
+  }
+  @container (max-width: 22rem) {
+    .record-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--pdx-space-xs);
+    }
   }
   .record-row:last-child { border-bottom: none; }
   .record-label {

@@ -36,17 +36,20 @@ are checked against the manifest above._
 
 ```html
 <div class="demo-container">
-  <pdx-empty-state icon="file-plus" title="No documents" description="Get started by creating your first document." action-label="Create Document" @pdx-action="onAction"></pdx-empty-state>
+  @if (created) {
+    <div class="demo-row">
+      <strong>Untitled document</strong>
+      <pdx-button variant="outline" @click="created = false">Remove</pdx-button>
+    </div>
+  } @else {
+    <pdx-empty-state icon="file-plus" title="No documents" description="Get started by creating your first document."
+      action-label="Create Document" @pdx-action="created = true"></pdx-empty-state>
+  }
 </div>
-<div class="event-log pdx-txt-mono pdx-txt-small" id="action-log">{{ actionLog }}</div>
 ```
 
 ```js
-let actionLog = $signal('Click the action button...');
-
-function onAction() {
-  actionLog = 'pdx-action fired! Create document...';
-}
+let created = $signal(false);
 ```
 
 **Search — No Results**
@@ -61,13 +64,17 @@ function onAction() {
 
 ```html
 <div class="demo-container">
-  <pdx-empty-state icon="alert-triangle" title="Something went wrong" description="We couldn't load the data. Please try again." action-label="Retry" @pdx-action="onRetry"></pdx-empty-state>
+  @if (failed) {
+    <pdx-empty-state icon="alert-triangle" title="Documents unavailable" description="The connection was interrupted."
+      action-label="Retry" @pdx-action="failed = false"></pdx-empty-state>
+  } @else {
+    <ul><li>Meeting notes</li><li>Launch checklist</li></ul>
+    <pdx-button variant="ghost" @click="failed = true">Simulate interruption</pdx-button>
+  }
 </div>
 ```
 
 ```js
-function onRetry() {
-  alert('Retrying...');
-}
+let failed = $signal(true);
 ```
 

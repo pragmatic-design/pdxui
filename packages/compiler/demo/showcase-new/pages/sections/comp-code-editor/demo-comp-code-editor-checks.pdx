@@ -1,0 +1,25 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Check deployment settings in a worker</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Select a diagnostic to jump to its value. Set replicas to at least 2 and turn debug off. Checks run locally after a pause. A new edit cancels the previous check.</p>
+    <pdx-code-editor label="production.json" language="json" ::value="config" :height="180" :analyze="validate"></pdx-code-editor>
+    <details>
+      <summary>Worker source · production.worker.ts</summary>
+      <pre class="pdx-txt-small">{{ workerSource }}</pre>
+    </details>
+  </section>
+</template>
+
+<script>
+import { codeWorker } from '@pdxui/ui/code-editor/worker';
+import workerSource from './production.worker.ts?raw';
+
+let config = $signal('{\n  "region": "eu-central",\n  "replicas": 1,\n  "debug": true\n}');
+const validate = codeWorker(() => new Worker(new URL('./production.worker.ts', import.meta.url), { type: 'module' }));
+</script>
+
+<style scoped>
+  section { display: grid; min-inline-size: 0; gap: var(--pdx-space-sm); }
+  h2, p { margin: 0; }
+  pre { overflow: auto; max-block-size: 20rem; }
+</style>

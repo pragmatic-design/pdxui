@@ -14,6 +14,22 @@
     max-width: 72ch;
 }
 
+/* Inline code can wrap next to punctuation. Leave its trailing edge
+   to the line box on phones, where padding can protrude past it. */
+.page :is(.intro, section > p) code { white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 360px) {
+    .page :is(.intro, section > p) code { padding-inline: 0; }
+}
+
+:is(.page, .demo) > .related-examples {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .5rem 1rem;
+    margin-block: 1rem 1.5rem;
+    font-size: .875rem;
+}
+
 .page > h1 {
     margin-bottom: var(--pdx-space-xs);
 }
@@ -53,8 +69,8 @@
 /* A form field leaves --pdx-form-field-gap below itself except in the design system's containers.
    The demos' own containers already space their children with a gap, and the two would add
    up. Here the container's gap is the spacing. Zero specificity, as the design system's rule is.
-   The site carries the same rule in site.css. */
-:where(.demo-stack, .comp-form, .setting-group, .form-stack, .form-grid, .form-grid-2, .form-grid-3) > pdx-form-field {
+   The site imports this stylesheet for its ported examples. */
+:where(.demo-grid, .demo-stack, .comp-form, .setting-group, .form-stack, .form-grid, .form-grid-2, .form-grid-3) > pdx-form-field {
     margin-block-end: 0;
 }
 
@@ -306,21 +322,36 @@
     scroll-margin-top: 80px;
 }
 
+.demo-section[id],
+.demo section h3[id],
+[data-example-key],
 .page section h3[id] {
     scroll-margin-top: 80px;
 }
 
 /* ─── Responsive ─── */
 @media (max-width: 768px) {
-    .page .opt-header,
+    /* Keep type, default and description available on narrow screens. A
+       selector or union type may be longer than the entire viewport. */
+    .page .opt-header {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
     .page .opt-row {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+        overflow-wrap: anywhere;
         gap: 2px;
     }
 
-    .page .opt-header span:not(:first-child),
-    .page .opt-row span:not(:first-child) {
-        display: none;
+    /* Real tables keep their column relationships and scroll locally. */
+    .page .options-table,
+    .page .props-table {
+        overflow-x: auto;
+    }
+
+    .page table.options-table {
+        display: block;
     }
 
     .page .api-table {
@@ -468,9 +499,17 @@
 /* ─── Page sections, as the shell spaces them ───
    Moved here from app.pdx's scoped block: a scoped style stops at nested components (#152), and
    every page is one. '.app' keeps the specificity the shell's scoped rule had, above '.page section'. */
+/* Keep absolutely positioned content, including off-screen announcements,
+   in the scrolling pane so it cannot extend the document below the shell. */
+.app .content { position: relative; }
 .app .content section { margin-bottom: 3rem; }
 /* The intro is spaced from the first section as the sections are from each other (#1527). */
 .app .content .page > .intro { margin-bottom: 3rem; }
+.app .content .page > [data-service-problem] { margin-bottom: var(--pdx-space-sm); }
+.app .content [data-service-choice] { max-inline-size: 72ch; overflow-wrap: anywhere; }
+.app .content .page > [data-service-choice] { margin-bottom: var(--pdx-space-xl); }
 .app .content section > h2 { margin-bottom: 0.5rem; }
 .app .content section > h3 { margin-top: 1.5rem; margin-bottom: 0.5rem; }
 .app .content section > p { margin-bottom: 1rem; }
+
+[data-service-api] { overflow-wrap: anywhere; }

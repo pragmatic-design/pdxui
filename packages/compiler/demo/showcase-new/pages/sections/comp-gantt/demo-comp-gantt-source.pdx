@@ -1,0 +1,47 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Save and retry</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Select Copy and drag the narrow grip at the top to add one workday. Proofread moves too.
+      Drag the triangle below Copy to change completion. You can also focus a grip and use
+      the arrow keys. Move Proofread above Copy with its grip to save a new row order.
+      The status reads the same DataSource as the timeline. Save changes,
+      then retry the first rejected save.
+    </p>
+    <pdx-gantt label="Editorial calendar" :source="source" :workdays="days" editable reorderable></pdx-gantt>
+    <p class="pdx-txt-small" role="status">{{ state }}</p>
+  </section>
+</template>
+
+<script>
+import { createDataSource, onDestroy } from '@pdxui/core';
+const days = ['2026-06-01', '2026-06-02', '2026-06-03', '2026-06-04', '2026-06-05'];
+type Item = { id: string; title: string; duration: number; progress: number; order?: number; after?: string[] };
+let records: Item[] = [
+  { id: 'copy', title: 'Copy', duration: 2, progress: 30 },
+  { id: 'proof', title: 'Proofread', duration: 1, progress: 0, after: ['copy'] },
+];
+let locked = true;
+const source = createDataSource<Item>({
+  pageSize: 0, history: true,
+  transport: {
+    read: async () => ({ data: records, total: records.length }),
+    update: async (item) => {
+      if (locked) {
+        locked = false;
+        throw new Error('Review in progress');
+      }
+      records = records.map(row => row.id === item.id ? item : row);
+      return item;
+    },
+  },
+});
+const state = $derived((source.hasChanges() ? 'Pending' : 'Saved') + ' · Copy ' +
+  (source.data().find(row => row.id === 'copy')?.progress ?? 0) + '%');
+onDestroy(() => source.dispose());
+</script>
+
+<style scoped>
+  section { margin-block-end: var(--pdx-space-3xl); }
+  p { margin-block: var(--pdx-space-md); }
+</style>

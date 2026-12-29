@@ -95,7 +95,7 @@ per-route guard (`requireAuth()`), and the chrome conditioned on the route rathe
 ## CRUD and forms (proved in the golden app)
 - A data-driven form from `FieldDefinition[]` → `toFormFields(fields)` → a `FormSchema` (the same definition that drives
   the grid columns and the filter builder: "one piece of JSON for the grid, the form and the filters"). enum→a select (with `options`), number→a
-  number-input, date→an input[type=date]. Sections: **`pdx-fieldset`** when you want a visible heading (`legend` + `description`) — `pdx-form-section` renders NO title, its props are `name/label/fields/validate/active` and it is for wizard-style grouping. Multi-step: `pdx-wizard`.
+  number-input, date→an input[type=date]. Sections: **`pdx-fieldset`** for a `legend` and `description`. **`pdx-form-section`** renders `label` as its legend and validates paths in `fields`. In a wizard, set `validate="blocking"` and await `section.canLeave()` before advancing. With `onLeave`, hiding the section runs the check. The default `onSubmit` leaves checks to the form.
 - **An edit fly-out from the list** (canonically `Pragmatic.Design.Builder/golden/app/src/routes/patients.pdx`): an **overlay** — `.patients-page`
   is `position:relative; overflow:hidden` and contains `.main-col` (the page head plus the grid, full width), an `.edit-backdrop`
   (`position:absolute; inset:0`) and the `.edit-panel` (`position:absolute; top:0; right:0; bottom:0; width:420px;
@@ -190,6 +190,13 @@ createForm({
 //   form.setValues(partial) · form.getValues() · form.reset(values?) · form.validate()
 //   form.valid() · form.dirty() · form.handleSubmit(fn)
 ```
+
+Pass the second argument of an `asyncValidators` callback to fetch as its
+`signal` so edits and reset can cancel pending work. For a summary use the
+keys of `form.errors()`, open the containing panel, then focus its named control.
+Return the promise from `onFieldSave`. It serializes one field. For a whole-record
+transport serialize across fields and check for unsaved changes after the queue
+drains, including when a user reverted an edit during a write.
 
 A shipment form whose draft survives closing the tab:
 

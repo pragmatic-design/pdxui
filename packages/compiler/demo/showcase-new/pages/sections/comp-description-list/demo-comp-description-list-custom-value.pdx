@@ -10,6 +10,7 @@
 
 <script>
 import { sanitizeUrl } from '@pdxui/core';
+import '@pdxui/ui/chip';
 
 const customItems = [
   { label: 'Name', value: 'Alice Johnson' },
@@ -22,13 +23,15 @@ const customItems = [
 function renderCustomValue(item) {
   if (item.type === 'badge-success') {
     const span = document.createElement('span');
-    span.style.cssText = 'display:inline-flex;padding:2px 10px;border-radius:9999px;font-size:0.75rem;font-weight:600;background:var(--pdx-color-success);color:#fff';
+    span.style.cssText = 'display:inline-flex;padding:2px 10px;border-radius:9999px;font-size:0.75rem;font-weight:600;background:var(--pdx-color-success-soft);color:var(--pdx-color-success-ink)';
     span.textContent = item.value;
     return span;
   }
   if (item.type === 'link') {
     const a = document.createElement('a');
-    a.href = '#';
+    const url = sanitizeUrl(item.value);
+    if (!url) return null;
+    a.setAttribute('href', url);
     a.className = 'pdx-link';
     a.textContent = item.value;
     return a;
@@ -47,11 +50,11 @@ function renderCustomValue(item) {
   if (item.type === 'progress') {
     const wrap = document.createElement('div');
     wrap.style.cssText = 'display:flex;align-items:center;gap:8px';
-    const bar = document.createElement('div');
-    bar.style.cssText = 'flex:1;height:6px;border-radius:3px;background:var(--pdx-color-inset);max-width:120px';
-    const fill = document.createElement('div');
-    fill.style.cssText = 'height:100%;border-radius:3px;background:var(--pdx-color-primary);width:' + item.value + '%';
-    bar.appendChild(fill);
+    const bar = document.createElement('progress');
+    bar.setAttribute('aria-label', item.label);
+    bar.max = 100;
+    bar.value = Number(item.value);
+    bar.style.cssText = 'min-inline-size:0;max-inline-size:120px;accent-color:var(--pdx-color-primary)';
     wrap.appendChild(bar);
     const text = document.createElement('span');
     text.style.cssText = 'font-size:0.75rem;color:var(--pdx-color-muted)';

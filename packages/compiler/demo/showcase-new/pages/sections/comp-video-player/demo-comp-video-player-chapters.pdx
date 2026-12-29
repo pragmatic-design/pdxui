@@ -1,0 +1,44 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Review selected scenes</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Load the timeline without autoplay. Select a shot to review just that interval. Playback stops at the out point and the original stays intact.</p>
+    <div class="tools">
+      <pdx-button variant="outline" :disabled="available" @click="viewer?.load()">Load timeline</pdx-button>
+      @for (scenes as scene; track scene.start) {
+        <pdx-button :disabled="!available" @click="review(scene)">{{ scene.name }}</pdx-button>
+      }
+    </div>
+    <pdx-video-player :ref="viewer" label="Shot review" src="/demo-images/orbit.webm" poster="/demo-images/orbit.webp"
+      @pdx-video-ready="available = true" @pdx-clip-end="status = 'Selection finished'"
+      @pdx-video-error="failed()"></pdx-video-player>
+    <output>{{ status }}</output>
+  </section>
+</template>
+
+<script>
+import type { PdxVideoPlayerExposed } from '@pdxui/ui/video-player';
+const scenes = [
+  { name: 'Opening', start: 0, end: 2 },
+  { name: 'First pass', start: 2.5, end: 4.5 },
+  { name: 'Return', start: 9, end: 11 },
+];
+let available = $signal(false);
+let viewer = $signal<PdxVideoPlayerExposed | null>(null);
+let status = $signal('');
+function review(scene: typeof scenes[number]) {
+  status = scene.name + ' · ' + scene.start + '–' + scene.end + ' s';
+  void viewer?.playClip(scene.start, scene.end);
+}
+function failed() {
+  available = false;
+  status = 'Load the video and try again.';
+}
+</script>
+
+<style scoped>
+section { margin-block-end: var(--pdx-space-3xl); }
+p { margin-block: var(--pdx-space-sm) var(--pdx-space-md); }
+pdx-video-player { max-inline-size: 46rem; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-sm); margin-block: var(--pdx-space-md); }
+output { display: block; font-size: var(--pdx-text-sm); margin-block: var(--pdx-space-sm); font-variant-numeric: tabular-nums; }
+</style>

@@ -1,0 +1,54 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Check a nested address</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Check delivery before submitting the whole order. The delivery section checks every field below shipping. The invoice reference stays untouched until you check the order.</p>
+    <pdx-form :form="order">
+      <pdx-form-section name="delivery" validate="blocking" fields="shipping" label="Delivery" :ref="delivery">
+        <pdx-form-field label="City" :field="city">
+          <pdx-input name="shipping.city" ::value="city" />
+        </pdx-form-field>
+        <pdx-form-field label="Postal code" :field="postal">
+          <pdx-input name="shipping.postal" ::value="postal" />
+        </pdx-form-field>
+      </pdx-form-section>
+      <pdx-form-section label="Billing" name="billing" fields="reference">
+        <pdx-form-field label="Invoice reference" :field="order.reference">
+          <pdx-input name="reference" ::value="order.reference" />
+        </pdx-form-field>
+      </pdx-form-section>
+      <div class="demo-row">
+        <pdx-button variant="outline" @click="check(false)">Check delivery</pdx-button>
+        <pdx-button @click="check(true)">Check order</pdx-button>
+      </div>
+      <output aria-live="polite">{{ result }}</output>
+    </pdx-form>
+  </section>
+</template>
+
+<script>
+import { createForm, formIssues, onDestroy, required } from '@pdxui/core';
+
+const order = createForm({
+  initialValues: { shipping: { city: '', postal: '' }, reference: '' },
+  validators: {
+    'shipping.city': [required('Enter a city')],
+    'shipping.postal': [required('Enter a postal code')],
+    reference: [required('Enter an invoice reference')],
+  },
+});
+const city = order['shipping.city'];
+const postal = order['shipping.postal'];
+let delivery = $signal(null);
+let result = $signal('');
+async function check(all) {
+  const ok = all ? await order.validate() : await delivery.canLeave();
+  result = ok ? (all ? 'Order ready' : 'Delivery ready')
+    : formIssues(order, all ? undefined : ['shipping']).map(issue => issue.message).join(' · ');
+}
+onDestroy(() => order.dispose());
+</script>
+
+<style scoped>
+  pdx-form { display: block; max-inline-size: 36rem; }
+  .demo-row, output { margin-block-start: var(--pdx-space-md); }
+</style>

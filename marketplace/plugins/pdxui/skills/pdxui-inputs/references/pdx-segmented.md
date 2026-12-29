@@ -136,11 +136,12 @@ function onLayout(e) {
 
 ```html
 <div class="demo-row">
-  <form @submit="onSubmit">
+  <form @submit.prevent="onSubmit">
     <pdx-form-field label="Billing period">
       <pdx-segmented label="Billing period" :value="period" options='[{"label":"Monthly","value":"monthly"},{"label":"Yearly","value":"yearly"}]' name="period" @value-change="onPeriod"></pdx-segmented>
     </pdx-form-field>
     <button type="submit" class="pdx-primary" style="margin-top:var(--pdx-space-sm)">Submit</button>
+    <output class="pdx-txt-small" aria-live="polite">{{ receipt }}</output>
   </form>
 </div>
 ```
@@ -153,11 +154,9 @@ const segmentedPeriod = useSegmentedPeriod();
 const period = $derived(segmentedPeriod.period());
 function onPeriod(e) { segmentedPeriod.onPeriod(e); }
 
-// pdx-ignore PDX_REPEATED_LOGIC: each form demo shows its whole submit handler, so a reader copies one page and has it all
+let receipt = $signal('');
 function onSubmit(e) {
-  e.preventDefault();
-  const data = new FormData(e.target);
-  alert('Period: ' + data.get('period'));
+  receipt = 'Period: ' + new FormData(e.target).get('period');
 }
 ```
 

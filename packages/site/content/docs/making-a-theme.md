@@ -166,6 +166,25 @@ sees it, DTCG export carries it. Raw CSS does none of that. Use it for personali
 genuinely not a token yet (a pseudo-element, a per-component rule), and prefer a token every
 other time.
 
+### Control shapes
+
+Set the radius on a container or a single control. The switch uses the same
+radius on the track and thumb, so the thumb stays visible at either end.
+The code cells keep their size. Leave the properties unset to follow the theme.
+
+```css
+pdx-otp-input { --pdx-otp-radius: 50%; }
+pdx-switch { --pdx-switch-radius: 3px; }
+```
+
+### Select menu density
+
+Set `--pdx-select-option-height` on `pdx-select` independently of the trigger’s
+`size`. For example, use `3rem` for two lines in an item template. A short list
+can grow to fit a taller item. Above 100 options, every row has the same height,
+so allow room for the tallest item. Touch targets keep their theme minimum
+(44px by default). Leave the property unset for 2rem or 36px in a virtual list.
+
 ## 6. DTCG — talking to design tools
 
 Tokens go out and come back in the
@@ -200,7 +219,7 @@ A theme is a CSS file plus one attribute.
 ```
 
 ```ts
-import '@pdxui/design';     // tokens, base components, the shipped themes
+import '@pdxui/design/base';    // tokens, layout and layer order
 import './themes/acme.css';     // yours, after
 ```
 
@@ -233,5 +252,5 @@ a save can add a theme but can never touch the shipped ones.
 - [ ] Checked in **both** schemes. A pair can pass in light and fail in dark.
 - [ ] Checked at a real density, not only `normal`.
 - [ ] `cssOverrides` empty, or each rule justified as "not expressible as a token".
-- [ ] Theme CSS imported **after** `@pdxui/design`.
+- [ ] Theme CSS imported **after** `@pdxui/design/base`.
 - [ ] Looked at the composite screen, not only at isolated components.

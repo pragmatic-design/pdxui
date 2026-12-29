@@ -1,0 +1,72 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Support handoff</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Prepare a sample ticket for the next shift. Only the connection preference is shared across tabs. Each preview pauses after 15 seconds of inactivity.</p>
+    <div class="demo-stack">
+      @if (!timer) {
+        <div class="demo-row">
+          <pdx-button @click="start()">Preview handoff</pdx-button>
+        </div>
+      } @else {
+        @if (timer.isIdle()) {
+          <div class="demo-row">
+            <span role="status">Preview paused</span>
+            <pdx-button @click="resume()">Resume preview</pdx-button>
+          </div>
+        } @else {
+          <pdx-switch label="Include connection" :checked="include()" @checked-change="include.set($event.detail.value)" />
+          <output class="brief">{{ report }}</output>
+          <div class="demo-row">
+            <pdx-button :disabled="!!clipboard?.isPending()" @click="copy()">Copy handoff</pdx-button>
+            <span class="pdx-txt-small pdx-ink-muted">Pauses in {{ seconds }} s</span>
+          </div>
+          <span role="status">{{ copied === report ? 'Copied' : feedback }}</span>
+        }
+        <div class="demo-row">
+          <pdx-button variant="outline" @click="stop()">End preview</pdx-button>
+        </div>
+      }
+    </div>
+  </section>
+</template>
+
+<script>
+import { onDestroy, useClipboard, useIdle, useOnline, useStorage } from '@pdxui/core';
+import type { IdleHandle } from '@pdxui/core';
+
+const connected = useOnline();
+const include = useStorage('pdx-demo-handoff-connection', false);
+const report = $derived('SUP-104 · Retry invoice export' + (include() ? (connected() ? ' · Online' : ' · Offline') : ''));
+let timer = $signal<IdleHandle | null>(null);
+const seconds = $derived(Math.ceil((timer?.msRemaining() ?? 0) / 1000));
+let copied = $signal('');
+let feedback = $signal('');
+let clipboard = $signal<ReturnType<typeof useClipboard> | null>(null);
+function createCopy(owner: IdleHandle) {
+  return useClipboard({
+    onCopy: text => { if (timer === owner && !owner.isIdle()) copied = text; },
+    onError: () => { if (timer === owner && !owner.isIdle()) feedback = 'Select the text and copy it manually.'; },
+  });
+}
+
+function clearFeedback() { feedback = ''; copied = ''; }
+function copy() { clearFeedback(); void clipboard?.copy(report); }
+function start() {
+  timer = useIdle({ after: 15000, crossTab: false, onIdle: clearFeedback });
+  clipboard = createCopy(timer);
+}
+function resume() { timer?.reset(); }
+function stop() { timer?.dispose(); timer = null; clipboard = null; clearFeedback(); }
+onDestroy(stop);
+</script>
+
+<style scoped>
+  .brief {
+    display: block;
+    padding: var(--pdx-space-sm);
+    border-inline-start: 3px solid var(--pdx-color-primary);
+    background: var(--pdx-color-inset);
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+</style>

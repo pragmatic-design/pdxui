@@ -1,5 +1,26 @@
 <template>
   <div class="api">
+    @if (declaration && declaration.package === '@pdxui/ui') {
+      <h3 class="api-h3">TypeScript and :ref</h3>
+      <p>Put the tag in your template and the TypeScript in your script. Keep the ref nullable until mount and after removal. Add the required inputs from the example above.</p>
+      <pre><code>{{ refExample(declaration) }}</code></pre>
+      @if (methods.length === 0) {
+        <p>No custom methods. Bind properties and listen to events on the element.</p>
+      } @else {
+        <p>Use the ref after mount. Call commands from an event handler and check the returned value or promise.</p>
+      }
+    }
+    @if (activates) {
+      <h3 class="api-h3">Native DOM events</h3>
+      <table class="api-table">
+        <thead><tr><th>Event</th><th>PDX</th><th>JavaScript</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>click</code></td><td><code>@click</code></td><td><code>onclick</code></td><td>Activation by pointer, keyboard or <code>click()</code>. Choose one binding to avoid running your handler twice.</td></tr>
+          <tr><td><code>focusin</code></td><td><code>@focusin</code></td><td><code>addEventListener('focusin', handler)</code></td><td>Focus entered the native control. Bubbles to the host.</td></tr>
+          <tr><td><code>focusout</code></td><td><code>@focusout</code></td><td><code>addEventListener('focusout', handler)</code></td><td>Focus left the native control. Bubbles to the host.</td></tr>
+        </tbody>
+      </table>
+    }
     @if (propRows.length > 0) {
       <h3 class="api-h3">Properties</h3>
       <table class="api-table">
@@ -21,11 +42,12 @@
     @if (events.length > 0) {
       <h3 class="api-h3">Events</h3>
       <table class="api-table">
-        <thead><tr><th>Name</th><th>Detail</th><th>Description</th></tr></thead>
+        <thead><tr><th>Name</th><th>Binding</th><th>Detail</th><th>Description</th></tr></thead>
         <tbody>
           @for (events as e; track e.name) {
             <tr>
               <td><code>{{ e.name }}</code></td>
+              <td><code>{{ '@' + e.name }}</code></td>
               <td>@if (e.detail) {<code>{{ e.detail }}</code>}</td>
               <td><app-api-desc :text="e.description || ''"></app-api-desc></td>
             </tr>
@@ -40,7 +62,7 @@
         <thead><tr><th>Name</th><th>Description</th></tr></thead>
         <tbody>
           @for (methods as m; track m.name) {
-            <tr><td><code>{{ signature(m) }}</code></td><td><app-api-desc :text="m.description || ''"></app-api-desc></td></tr>
+            <tr><td><code>{{ signature(m) }}</code>@if (parameters(m)) { <br/><code>{{ parameters(m) }}</code> }</td><td><app-api-desc :text="m.description || ''"></app-api-desc></td></tr>
           }
         </tbody>
       </table>
@@ -89,11 +111,11 @@
 </template>
 
 <script>
-import { getComponent } from '../lib/manifest';
+import { refExample, parameters } from '../lib/ref-example';
+import type { CemDecl } from '../lib/manifest';
 
-@prop tag: string = '';
-
-const _decl = $derived(getComponent(tag) || null);
+@prop declaration: CemDecl | null = null;
+const _decl = $derived(declaration);
 // Every settable prop, by the name a template binds, with its attribute beside it. From `members`,
 // not `attributes`: an array, object or function prop has no attribute, and listing attributes
 // leaves all 95 of them out — pdx-auto-form's `fields`, `schema`, `source`. And an attribute is the
@@ -112,6 +134,7 @@ const events = $derived((_decl && _decl.events) || []);
 const slots = $derived((_decl && _decl.slots) || []);
 const cssProps = $derived((_decl && _decl.cssProperties) || []);
 const methods = $derived(((_decl && _decl.members) || []).filter(m => m.kind === 'method'));
+const activates = $derived(methods.some(m => m.name === 'click'));
 // The call as a reader would write it: the manifest carries each method's `parameters`, read from
 // the declaration, so `startEdit(rowId, field?)` says which argument may be left out.
 // A method with no `parameters` is one the generator could not follow — a call, say — and prints
@@ -128,7 +151,9 @@ const empty = $derived(propRows.length === 0 && events.length === 0 && slots.len
 
 <style scoped>
 /* The tables scroll sideways inside this box on a phone instead of running off the page. */
-.api { overflow-x: auto; }
+.api { overflow-x: auto; max-inline-size: 100%; }
+.api pre { overflow-x: auto; padding: 1rem; border-radius: var(--pdx-radius-md); background: var(--pdx-color-surface); color: var(--pdx-color-text); }
+.api p { margin-block: .6rem; }
 .api-h3 { font-size: 1.05rem; margin: 1.6rem 0 0.6rem; color: var(--ink); }
 .api-h3:first-child { margin-top: 0; }
 .api-h3-note { font-size: 0.78rem; font-weight: 400; color: var(--ink-muted); }

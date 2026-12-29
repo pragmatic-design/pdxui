@@ -1,0 +1,42 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Review several moments</h2>
+    <p>Load the timeline and drag to seek. Choose Select range, then drag to mark a moment. Keep it to return to seeking, or choose a saved moment to revisit it. Escape cancels selection.</p>
+    <pdx-video-player :ref="player" timeline :ranges="saved" ::selection="clip" src="/demo-images/orbit.webm"
+      poster="/demo-images/orbit.webp" label="Orbit review" @pdx-video-ready="loaded = true" />
+    <div class="actions">
+      @if (!loaded) { <pdx-button size="sm" @click="player?.load()">Load timeline</pdx-button> }
+      @if (clip) {
+        <pdx-button size="sm" @click="keep()">Keep moment</pdx-button>
+        <pdx-button size="sm" variant="ghost" @click="clip = null">Deselect</pdx-button>
+      }
+      @for (saved as range, i; track i) {
+        <pdx-button size="sm" variant="outline" @click="recall(range)">{{ range.start.toFixed(2) }} – {{ range.end.toFixed(2) }} s</pdx-button>
+      }
+      @if (saved.length) { <pdx-button size="sm" variant="ghost" @click="saved = []">Clear saved moments</pdx-button> }
+    </div>
+  </section>
+</template>
+
+<script>
+import type { PdxVideoPlayerExposed, VideoClip } from '@pdxui/ui/video-player';
+let player = $signal<PdxVideoPlayerExposed | null>(null);
+let clip = $signal<VideoClip | null>(null);
+let saved = $signal<VideoClip[]>([]);
+let loaded = $signal(false);
+function keep() {
+  if (!clip) return;
+  if (!saved.some(item => item.start === clip?.start && item.end === clip?.end)) saved = [...saved, clip];
+  clip = null;
+}
+function recall(range: VideoClip) {
+  player?.pause();
+  player?.seek(range.start);
+  clip = range;
+}
+</script>
+
+<style scoped>
+  section { display: grid; max-inline-size: 46rem; grid-template-columns: minmax(0, 1fr); gap: var(--pdx-space-sm); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-xs); }
+</style>

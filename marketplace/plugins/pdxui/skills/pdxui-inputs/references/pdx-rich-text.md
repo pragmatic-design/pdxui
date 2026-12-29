@@ -583,6 +583,31 @@ const longDoc = {
     max-height="200px"
   ></pdx-rich-text>
 </div>
+<h3 class="pdx-txt-heading">Review selected text</h3>
+<p>Select words, then press Ctrl or Cmd + Shift + E, or use the Highlight button. Undo restores the previous formatting.</p>
+<pdx-rich-text label="Review draft" toolbar="review | undo redo" :extensions="tools"
+  output="html" value="<p>Check this date before publishing.</p>"></pdx-rich-text>
+```
+
+```js
+import { MinimalKit, marksAtSelection, shortcut, toggleMark } from '@pdxui/ui/rich-text/extensions';
+import type { CommandFn, Extension } from '@pdxui/ui/rich-text/extensions';
+
+const highlight = toggleMark('highlight');
+const review: CommandFn = (state, dispatch) =>
+  state.selection.anchor !== state.selection.head && highlight(state, dispatch);
+const notes: Extension = {
+  name: 'reviewNotes',
+  commands: () => ({ review }),
+  keymap: () => ({ 'Mod-Shift-e': shortcut('highlight', 'editing', review) }),
+  buttons: {
+    review: {
+      icon: 'highlighter', label: 'highlight',
+      isActive: state => marksAtSelection(state.doc, state.selection).some(mark => mark.type === 'highlight'),
+    },
+  },
+};
+const tools = [MinimalKit, notes];
 ```
 
 **Code and tables** — A code block names its language and is highlighted as you type (JS, TS, Python, Java, C#, Go, Rust, HTML, CSS, SQL). A table is a grid of cells, each holding any block; type in a cell, Tab moves to the next and adds a row at the end. Drag across cells, or Shift+click, to select a rectangle and merge it; split a merged cell back. Drag a column's edge to resize it. The table button inserts one from an 8×8 size grid; with the caret in a table it adds and deletes rows and columns, merges and splits, toggles the header row and column, or deletes the table, and the highlight color colours the cell.
@@ -696,6 +721,12 @@ function onPaste(e) {
     :provider="store"
     @value-change="list()"
   ></pdx-rich-text>
+  <button type="button" @click="prepare = true">Prepare an image</button>
+  @defer (when (prepare)) {
+    <p>Rotate or filter a photo, then choose Image and Browse in the toolbar to insert it from the images folder.</p>
+    <pdx-file-upload accept="image/*" :edit="['rotate', 'filter']" max-size="1048576"
+      auto :uploader="saveImage" @pdx-success="list()" label="Add to images"></pdx-file-upload>
+  }
   <ul class="files pdx-txt-small">
     @for (files as file; track file) { <li><code>{{ file }}</code></li> }
   </ul>
@@ -710,6 +741,13 @@ const store: FileProvider = createMemoryFileProvider();
 // The folder the editor uploads to, made up front so the list below has something to read before the
 // first upload (the editor would make it then).
 const folder = store.createFolder('/images');
+let prepare = $signal(false);
+
+async function saveImage(file: File, options: { signal: AbortSignal }) {
+  await folder;
+  return store.upload('/images', file, { signal: options.signal });
+}
+
 let files = $signal<string[]>([]);
 
 async function list(): Promise<void> {

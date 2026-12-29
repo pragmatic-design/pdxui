@@ -3,11 +3,11 @@
     <h1 class="pdx-txt-title">Form Section</h1>
     <p class="pdx-txt-body pdx-ink-muted intro">
       <code>&lt;pdx-form-section&gt;</code> — groups related fields under a labelled heading inside a
-      <code>&lt;pdx-form&gt;</code>. Sections give a long form structure and can scope validation
-      (<code>validate="onLeave" | "onSubmit" | "blocking"</code>) to just their own fields.
+      <code>&lt;pdx-form&gt;</code>. Set <code>fields</code> to a field or group path, then call <code>validateSection()</code> before moving to the next step.
     </p>
 
     <app-demo-comp-form-section-in-a-form class="demo-section"></app-demo-comp-form-section-in-a-form>
+    <app-demo-comp-form-section-delivery class="demo-section"></app-demo-comp-form-section-delivery>
 
     <section>
       <h2 class="pdx-txt-heading section-heading">Reference</h2>
@@ -16,7 +16,7 @@
         <div class="opt-row"><code>name</code><span>string</span><span>Section identifier</span></div>
         <div class="opt-row"><code>label</code><span>string</span><span>Heading shown above the grouped fields</span></div>
         <div class="opt-row"><code>fields</code><span>string</span><span>Comma-separated field names that belong to the section</span></div>
-        <div class="opt-row"><code>validate</code><span>string</span><span>onLeave · onSubmit (default) · blocking</span></div>
+        <div class="opt-row"><code>validate</code><span>string</span><span>onSubmit waits for the form. onLeave checks when hidden. With blocking, await canLeave() before changing steps.</span></div>
         <div class="opt-row"><code>active</code><span>boolean</span><span>Whether the section is currently visible (default true)</span></div>
       </div>
       <p class="pdx-txt-small pdx-ink-muted" style="margin-top:var(--pdx-space-sm)">

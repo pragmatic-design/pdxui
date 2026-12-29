@@ -90,6 +90,7 @@ are checked against the manifest above._
   </ul>
   <p class="pdx-txt-small pdx-ink-muted">A name written in a template is imported by the compiler, so the page ships that icon and no other. A name computed at runtime loads on demand, the first time it is drawn.</p>
 </pdx-dialog>
+<pdx-toast position="top-right"></pdx-toast>
 ```
 
 ```js
@@ -204,18 +205,24 @@ let query = $signal('');
 </div>
 ```
 
-**Basic**
+**Search a directory**
 
 ```html
-<div class="demo-stack">
-  <pdx-form-field label="Basic Search">
-    <pdx-search-input placeholder="Search users..."></pdx-search-input>
-  </pdx-form-field>
+<pdx-form-field label="Find a colleague">
+  <pdx-search-input ::value="query" placeholder="Search by name"></pdx-search-input>
+</pdx-form-field>
+<output>{{ matches.length ? matches.length + ' of ' + people.length : 'No matches' }}</output>
+<ul>
+  @for (matches as person; track person) {
+    <li>{{ person }}</li>
+  }
+</ul>
+```
 
-  <pdx-form-field label="With Keyboard Shortcut">
-    <pdx-search-input placeholder="Search commands..." shortcut="Ctrl+K"></pdx-search-input>
-  </pdx-form-field>
-</div>
+```js
+const people = ['Mira Lee', 'Daniel Rios', 'Avery Evans'];
+let query = $signal('');
+const matches = $derived(people.filter(name => name.toLowerCase().includes(query.trim().toLowerCase())));
 ```
 
 **States**
@@ -240,5 +247,87 @@ let query = $signal('');
   <pdx-search-input placeholder="Default search..."></pdx-search-input>
   <pdx-search-input size="lg" placeholder="Large search..."></pdx-search-input>
 </div>
+```
+
+**Organization chart** — Follow a reporting line, find a colleague or switch to the full outline. Both views keep the same person selected.
+
+```html
+<div class="tools">
+  <pdx-search-input aria-label="Find a colleague" placeholder="Search by name"
+    :value="query" @value-change="query = $event.detail.value"></pdx-search-input>
+  <pdx-segmented label="Directory view" size="sm" :options="views" ::value="view"></pdx-segmented>
+</div>
+@if (query.trim()) {
+  <div class="matches">
+    @for (matches as person; track person.id) {
+      <pdx-button variant="outline" size="sm" @click="visit(person.id)">{{ person.label }}</pdx-button>
+    }
+    @if (!matches.length) { <span>No matches</span> }
+  </div>
+}
+<p class="pdx-txt-small" role="status">{{ active.label }} · {{ active.row.role }} · {{ active.children.length }} direct reports</p>
+@if (view === 'outline') {
+  <pdx-tree label="Reporting lines" selection-mode="single" default-expand-all
+    :nodes="directory.roots" :selected="[active.id]" @pdx-select="select($event.detail.selected)"></pdx-tree>
+} @else {
+  <div class="org">
+    @for (managers as manager; track manager.id) {
+      <button type="button" class="person manager" @click="visit(manager.id)">{{ manager.label }}</button>
+    }
+    <div class="person active">
+      <pdx-avatar :name="active.label" size="sm"></pdx-avatar>
+      <strong>{{ active.label }}</strong>
+      <span>{{ active.row.role }}</span>
+      @if (active.children.length) {
+        <button type="button" class="toggle" :aria-expanded="expanded ? 'true' : 'false'"
+          @click="expanded = !expanded">{{ expanded ? 'Hide reports' : 'Show reports' }}</button>
+      }
+    </div>
+    @if (expanded && active.children.length) {
+      <div class="reports">
+        @for (active.children as person; track person.id) {
+          <button type="button" class="person report" @click="visit(person.id)">
+            <pdx-avatar :name="person.label" size="sm"></pdx-avatar>
+            <strong>{{ person.label }}</strong>
+            <span>{{ person.row.role }}</span>
+          </button>
+        }
+      </div>
+    }
+  </div>
+}
+```
+
+```js
+import { createHierarchy } from '@pdxui/core';
+
+const staff = [
+  { id: 'm', name: 'Mira Patel', role: 'Product', manager: 's' },
+  { id: 's', name: 'Sam Carter', role: 'Director', manager: null },
+  { id: 'e', name: 'Elena Ruiz', role: 'Operations', manager: 's' },
+  { id: 'n', name: 'Noor Ali', role: 'Engineering', manager: 's' },
+  { id: 'k', name: 'Ken Ito', role: 'Research', manager: 'm' },
+  { id: 'd', name: 'Dara Fox', role: 'Design', manager: 'm' },
+  { id: 'r', name: 'Ren Lim', role: 'Logistics', manager: 'e' },
+  { id: 'v', name: 'Vera Rossi', role: 'Platform', manager: 'n' },
+];
+const directory = createHierarchy(staff, { id: p => p.id, label: p => p.name, parent: p => p.manager });
+const views = [{ value: 'chart', label: 'Chart' }, { value: 'outline', label: 'Outline' }];
+let view = $signal('chart');
+let query = $signal('');
+let current = $signal(directory.roots[0].id);
+let expanded = $signal(true);
+const active = $derived(directory.get(current)!);
+const managers = $derived(directory.path(current).slice(0, -1));
+const matches = $derived(directory.find(query, 8));
+
+function select(ids: string[]) {
+  if (ids.length) visit(ids[0]);
+}
+function visit(id: string) {
+  current = id;
+  expanded = true;
+  query = '';
+}
 ```
 

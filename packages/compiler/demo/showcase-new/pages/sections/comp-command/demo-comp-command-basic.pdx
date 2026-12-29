@@ -3,6 +3,7 @@
     <h2 class="pdx-txt-heading section-heading">Basic</h2>
     <p class="pdx-txt-small pdx-ink-muted">
       Press <kbd>Ctrl</kbd>+<kbd>K</kbd> (or <kbd>⌘</kbd>+<kbd>K</kbd>), or click the button.
+      The shortcut leaves text fields and other active dialogs alone.
       Type to filter, <kbd>↑</kbd>/<kbd>↓</kbd> to move, <kbd>Enter</kbd> to run, <kbd>Esc</kbd> to close.
       Items with a <code>group</code> are listed under named groups; "Billing" is <code>disabled</code> — listed,
       skipped by the arrows, never run. A <code>shortcut</code> is shown and announced as a key shortcut.

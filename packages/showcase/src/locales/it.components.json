@@ -6,13 +6,20 @@
     "bulk-actions": {
         "label": "Azioni multiple",
         "clearSelection": "Deseleziona",
-        "selected": "{count} selezionati"
+        "selected": "{count} selezionati",
+        "succeeded": "{count, plural, one {# riuscito} other {# riusciti}}",
+        "failed": "{count, plural, one {# non riuscito} other {# non riusciti}}",
+        "failedItem": "{id}: {reason}",
+        "retryFailed": "Riprova i non riusciti"
     },
     "inline-edit": {
         "empty": "Clicca per modificare",
         "save": "Salva",
         "cancel": "Annulla",
-        "edit": "Modifica {value}"
+        "edit": "Modifica {value}",
+        "yes": "Sì",
+        "no": "No",
+        "label": "Modifica il valore"
     },
     "file-upload": {
         "drop": "Trascina i file qui, o clicca per sceglierli",
@@ -23,7 +30,14 @@
         "tooMany": "Troppi file (massimo {n})",
         "uploadFailed": "Caricamento fallito ({status})",
         "networkError": "Errore di rete",
-        "rejected": "{name}: {reason}"
+        "rejected": "{name}: {reason}",
+        "preview": "Anteprima",
+        "previewName": "Anteprima di {name}",
+        "dropFolder": "Trascina qui una cartella o fai clic per sfogliare",
+        "unreadable": "Impossibile leggerla",
+        "editTitle": "Modifica {name}",
+        "editApply": "Applica",
+        "editCancel": "Annulla"
     },
     "pagination": {
         "label": "Paginazione",
@@ -34,7 +48,8 @@
         "pageSize": "Righe per pagina",
         "range": "{from}–{to} di {total}",
         "none": "0 di 0",
-        "page": "Pagina {n}"
+        "page": "Pagina {n}",
+        "all": "Tutte"
     },
     "router": {
         "loading": "Caricamento…",
@@ -50,7 +65,12 @@
         "expand": "Mostra il percorso"
     },
     "form-template": {
-        "steps": "Passaggi del modulo"
+        "steps": "Passaggi del modulo",
+        "list.add": "+ Aggiungi",
+        "list.remove": "Rimuovi",
+        "list.removeLine": "Rimuovi la riga {n}",
+        "list.cell": "{label}, riga {n}",
+        "list.empty": "Ancora nessun elemento"
     },
     "select": {
         "clear": "Cancella",
@@ -124,7 +144,10 @@
         "decrement": "Diminuisci",
         "empty": "Nessun orario",
         "label": "Orario",
-        "choose": "Scegli un orario"
+        "choose": "Scegli un orario",
+        "back": "Indietro",
+        "apply": "Applica",
+        "cancel": "Annulla"
     },
     "autocomplete": {
         "clear": "Cancella",
@@ -140,7 +163,10 @@
     "tabs": {
         "add": "Aggiungi scheda",
         "more": "Altre schede",
-        "moved": "{label}, posizione {position} di {total}."
+        "moved": "{label}, posizione {position} di {total}.",
+        "close": "Chiudi",
+        "closeOthers": "Chiudi le altre schede",
+        "closeAfter": "Chiudi le schede successive"
     },
     "tag-input": {
         "label": "Etichette",
@@ -160,7 +186,11 @@
         "toggle": "Mostra o nascondi la sezione"
     },
     "form": {
-        "invalid": "{count, plural, one {# campo da correggere} other {# campi da correggere}}"
+        "invalid": "{count, plural, one {# campo da correggere} other {# campi da correggere}}",
+        "unsavedTitle": "Modifiche non salvate",
+        "unsavedMessage": "Ci sono modifiche non salvate. Uscire comunque?",
+        "unsavedLeave": "Esci",
+        "unsavedStay": "Resta"
     },
     "progress": {
         "label": "Avanzamento"
@@ -194,7 +224,8 @@
         "bullet": "{label}: {measure} su obiettivo {target}, nella fascia {band}",
         "noTarget": "nessuno",
         "treemapPath": "Livelli della mappa",
-        "treemapRoot": "Tutto"
+        "treemapRoot": "Tutto",
+        "dataRows": "Visualizza dati del grafico ({n, plural, one {# riga} other {# righe}})"
     },
     "data-grid": {
         "filter.contains": "Contiene",
@@ -273,14 +304,56 @@
         "edit.addRow": "Aggiungi",
         "edit.delete": "Elimina",
         "edit.edit": "Modifica",
-        "edit.dialogTitle": "Modifica record"
+        "edit.dialogTitle": "Modifica record",
+        "width.menu": "Larghezze colonne",
+        "width.one": "Ripristina questa colonna",
+        "width.pair": "Ripristina queste due colonne",
+        "width.all": "Ripristina tutte le larghezze",
+        "width.hint": "Trascina per ridimensionare. Doppio clic per ripristinare. Clic destro per le opzioni.",
+        "filter.in": "Tra",
+        "filter.notin": "Non tra",
+        "filter.between": "Compreso tra",
+        "filter.on": "Il",
+        "filter.notOn": "Non il",
+        "filter.today": "Oggi",
+        "filter.yesterday": "Ieri",
+        "filter.thisweek": "Questa settimana",
+        "filter.thismonth": "Questo mese",
+        "filter.thisyear": "Quest'anno",
+        "filter.last7days": "Ultimi 7 giorni",
+        "filter.last30days": "Ultimi 30 giorni",
+        "filter.short.contains": "contiene",
+        "filter.short.startswith": "inizia",
+        "filter.short.endswith": "finisce",
+        "filter.short.isnull": "vuoto",
+        "filter.short.isnotnull": "non vuoto",
+        "filter.short.in": "tra",
+        "filter.short.notin": "non tra",
+        "filter.short.between": "compreso",
+        "selectScope.page": "{count, plural, one {# selezionato} other {# selezionati}} in questa pagina.",
+        "selectScope.selectAll": "Seleziona tutti i {total}",
+        "selectScope.all": "Tutti i {count} sono selezionati.",
+        "selectScope.clear": "Annulla la selezione",
+        "tree.expand": "Mostra le righe figlie",
+        "tree.collapse": "Nascondi le righe figlie",
+        "error.title": "Impossibile caricare i dati.",
+        "error.retry": "Riprova",
+        "toolbar.sortMenu": "Ordina per",
+        "sort.option": "{column}, {dir}",
+        "edit.undo": "Annulla",
+        "edit.redo": "Ripeti",
+        "row.actions": "Azioni della riga",
+        "pinned.top": "Righe fissate, in alto",
+        "pinned.bottom": "Righe fissate, in basso"
     },
     "sidebar": {
         "label": "Barra laterale"
     },
     "nav-menu": {
         "label": "Navigazione",
-        "badge": "{label}, {badge} nuovi"
+        "badge": "{label}, {badge} nuovi",
+        "noResults": "Nessun risultato",
+        "resultsAvailable": "{n, plural, one {# risultato disponibile} other {# risultati disponibili}}"
     },
     "dialog": {
         "close": "Chiudi la finestra",
@@ -307,6 +380,9 @@
     },
     "empty-state": {
         "title": "Nessun dato"
+    },
+    "textarea": {
+        "words": "{count, plural, one {# parola} other {# parole}}"
     },
     "toast": {
         "dismiss": "Chiudi"

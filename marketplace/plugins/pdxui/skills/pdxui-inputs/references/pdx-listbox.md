@@ -83,6 +83,32 @@ import { people } from './state.pdx';
 let reviewers = $signal(['a', 'k']);
 ```
 
+**Customer cards** — Search by name and pick a customer. The item snippet reads the team from `option.raw`. The list manages selection and skips archived customers.
+
+```html
+<pdx-listbox class="customers" label="Customer directory" :items="customers" filterable
+  label-field="name" value-field="id" disabled-field="archived" ::value="customer">
+  @snippet item(option, selected) {
+    <pdx-avatar size="sm" :name="option.label" aria-hidden="true"></pdx-avatar>
+    <span class="description">
+      <span>{{ option.label }}</span>
+      <small>{{ option.raw.team }}{{ option.raw.archived ? ' (archived)' : '' }}</small>
+    </span>
+    @if (selected) { <span aria-hidden="true">✓</span> }
+  }
+</pdx-listbox>
+<p class="pdx-txt-small">Customer ID <strong>{{ customer ?? '—' }}</strong></p>
+```
+
+```js
+const customers = [
+  { id: 101, name: 'Ada Leone', team: 'Design', archived: false },
+  { id: 102, name: 'Max Rossi', team: 'Support', archived: true },
+  { id: 103, name: 'Sara Costa', team: 'Engineering', archived: false },
+];
+let customer = $signal<number | null>(null);
+```
+
 **In a form** — The listbox is a form field: a form submits its `name` once per chosen value, and a reset clears it.
 
 ```html

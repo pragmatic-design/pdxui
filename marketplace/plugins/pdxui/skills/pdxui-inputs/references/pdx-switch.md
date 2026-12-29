@@ -20,8 +20,9 @@ Toggle a setting on or off.
 
 | Call | Notes |
 |---|---|
-| `focus()` | Moves focus to it. |
-| `blur()` | Removes focus from it. |
+| `click()` | Toggle checked through the native input unless disabled or loading. |
+| `focus(options?)` | Move keyboard focus to the native input. |
+| `blur()` | Release focus from the native input. |
 | `clear()` | Clears the value. |
 
 **Events:** `checked-change` → `detail: { value: boolean }` — Fired when the component writes `checked`. Does not bubble.
@@ -31,6 +32,8 @@ Toggle a setting on or off.
 **States:** `:state(checked)` — It is on.; `:state(invalid)` — `error` is set; the switch is aria-invalid.; `:state(disabled)` — `disabled` is set.; `:state(loading)` — `loading` is set; the switch is aria-busy and takes no toggle.
 
 **Parts:** `[data-part="root"]` — The native checkbox with role="switch", the track drawn; the size variants key by it.; `[data-part="label"]` — The `label` text, when set.; `[data-part="description"]` — The `description` text, when set.
+
+**Tokens:** `--pdx-switch-radius` — Radius of the track and thumb. Unset follows the theme.. Set one at `:root`, on a subtree, or on the element itself.
 
 **Form:** form-associated — inside a `<form>` it submits its value under its `name`, `form.reset()` restores the value it mounted with, and `required` / `error` set its validity.
 

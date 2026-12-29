@@ -26,5 +26,5 @@ let reviewers = $signal(['a', 'k']);
   section { margin-bottom: var(--pdx-space-3xl); }
   .section-heading { margin-bottom: var(--pdx-space-sm); }
   .demo-row { display: flex; gap: var(--pdx-space-lg); align-items: flex-start; flex-wrap: wrap; }
-  .demo-box { width: 18rem; }
+  .demo-box { inline-size: min(100%, 18rem); }
 </style>

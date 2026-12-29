@@ -253,10 +253,12 @@ function closeNested2() { nested2Open = false; }
 <pdx-button variant="outline" size="sm" @click="openFocus">Open (focus on email)</pdx-button>
 <pdx-dialog ::open="focusOpen" title="Login" size="sm" :initialfocus="focusSelector">
   <div class="form-fields">
-    <label class="pdx-txt-small pdx-ink-muted">Username</label>
-    <input type="text" class="pdx-input" placeholder="username" />
-    <label class="pdx-txt-small pdx-ink-muted">Email</label>
-    <input type="email" class="pdx-input focus-email" placeholder="email@example.com" />
+    <label class="pdx-txt-small pdx-ink-muted">Username
+      <input type="text" class="pdx-input" placeholder="username" />
+    </label>
+    <label class="pdx-txt-small pdx-ink-muted">Email
+      <input type="email" class="pdx-input focus-email" placeholder="email@example.com" />
+    </label>
   </div>
   <span slot="footer">
     <pdx-button variant="ghost" size="sm" @click="closeFocus">Cancel</pdx-button>
@@ -273,28 +275,45 @@ function openFocus() { focusOpen = true; }
 function closeFocus() { focusOpen = false; }
 ```
 
-**Non-modal, draggable and resizable** — With `modal="false"` the page stays usable behind the dialog: no backdrop, no focus trap, and Escape closes it only when focus is inside. `draggable` moves it by its header, `resizable` sizes it by its edges and corners, both held in the viewport; with the panel focused, the arrows move it and Alt+arrows size it. `state-key` keeps where it was for the next time. Open both: the one used last comes to the front. Under 768 px it sits at the bottom, full width.
+**Two windows beside a delivery** — Open Notes and start a draft. Open Tools to add the delivery time, then save the note. Both windows leave the order page usable. Click or focus a window to bring it forward.
 
 ```html
 <div class="btn-row">
   <pdx-button variant="primary" size="sm" @click="notesOpen = true">Open notes</pdx-button>
   <pdx-button variant="outline" size="sm" @click="paletteOpen = true">Open tools</pdx-button>
-  <span class="pdx-txt-small pdx-ink-muted">Clicks on the page: {{ clicks }}</span>
-  <pdx-button variant="ghost" size="sm" @click="clicks++">Count a click</pdx-button>
 </div>
+<output class="pdx-txt-small">Order 187 · {{ saved || 'No saved note' }}</output>
+<p class="pdx-txt-small pdx-ink-muted">Drag a title to move a window. Resize Notes by its edges. With the panel focused, use arrows to move and Alt + arrows to resize. Below 768 px the windows dock at the bottom. Widen the page to restore their positions.</p>
 <pdx-dialog ::open="notesOpen" title="Notes" size="sm" modal="false" draggable resizable state-key="showcase-notes">
-  <p>A record's notes beside its list: the page behind keeps working while this is open.</p>
-  <textarea class="pdx-input" rows="4" aria-label="Note"></textarea>
+  <label>Delivery instructions
+    <textarea class="pdx-input" rows="4" ::value="draft"></textarea>
+  </label>
+  <pdx-button slot="footer" size="sm" :disabled="!draft.trim()" @click="save()">Save note</pdx-button>
 </pdx-dialog>
 <pdx-dialog ::open="paletteOpen" title="Tools" size="sm" modal="false" draggable :position="{ x: 48, y: 120 }">
-  <p>A tool palette, moved by its header and opened at a point of the viewport.</p>
+  <p class="pdx-txt-small pdx-ink-muted">Insert a detail from order 187 into your draft.</p>
+  <div class="btn-row">
+    <pdx-button size="sm" @click="insert('Delivery by 16:00.')">Add delivery time</pdx-button>
+    <pdx-button size="sm" variant="outline" @click="insert('Use gate B.')">Add entrance</pdx-button>
+  </div>
 </pdx-dialog>
 ```
 
 ```js
 let notesOpen = $signal(false);
 let paletteOpen = $signal(false);
-let clicks = $signal(0);
+let draft = $signal('');
+let saved = $signal('');
+
+function insert(detail: string) {
+  draft = (draft.trim() + ' ' + detail).trim();
+  notesOpen = true;
+}
+
+function save() {
+  saved = draft.trim();
+  notesOpen = false;
+}
 ```
 
 **Declarative + Programmatic Mix** — A declarative `<pdx-dialog>` with a programmatic `dialog.confirm()` on top.
@@ -311,6 +330,7 @@ let clicks = $signal(0);
     <pdx-button variant="ghost" size="sm" @click="closeDeclarative">Close</pdx-button>
   </span>
 </pdx-dialog>
+<pdx-toast position="top-right"></pdx-toast>
 ```
 
 ```js

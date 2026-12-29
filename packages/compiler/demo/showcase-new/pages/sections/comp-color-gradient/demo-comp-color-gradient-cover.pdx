@@ -1,0 +1,54 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Design a collection cover</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Start with a palette and fine-tune its opacity. The pattern below the gradient shows through transparent colors. The title keeps its own reading surface.</p>
+    <article :style="'--cover:' + background">
+      <div>
+        <span>Field notes · 04</span>
+        <strong>Shorelines</strong>
+      </div>
+    </article>
+    <div class="choices" role="group" aria-label="Cover presets">
+      @for (palettes as option; track option.name) {
+        <button type="button" class="pdx-outline" :aria-pressed="String(background === option.css)" @click="background = option.css">{{ option.name }}</button>
+      }
+    </div>
+    <pdx-color-gradient label="Collection cover" ::value="background"></pdx-color-gradient>
+  </section>
+</template>
+
+<script>
+const palettes = [
+  { name: 'Surf', css: 'linear-gradient(65deg, #075985 0%, #06b6d480 60%, #a7f3d0 100%)' },
+  { name: 'Dusk', css: 'linear-gradient(135deg, #311253 0%, #ec489998 65%, #fde68a 100%)' },
+  { name: 'Ember', css: 'linear-gradient(25deg, #7c2d12 0%, #ea580c99 50%, #ffedd5 100%)' },
+];
+let background = $signal(palettes[0].css);
+</script>
+
+<style scoped>
+  section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pdx-space-md); }
+  p, h2 { margin: 0; }
+  article {
+    display: flex;
+    align-items: end;
+    min-block-size: 13rem;
+    padding: var(--pdx-space-lg);
+    border-radius: var(--pdx-radius-lg);
+    background: var(--cover), repeating-radial-gradient(circle at 85% 140%, var(--pdx-color-surface) 0 8px, var(--pdx-color-primary) 9px 10px);
+  }
+  article div {
+    padding: var(--pdx-space-sm) var(--pdx-space-md);
+    background-color: var(--pdx-color-surface);
+    color: var(--pdx-color-text);
+    border-radius: var(--pdx-radius-lg);
+    overflow-wrap: anywhere;
+  }
+  strong { display: block; font-size: 1.5rem; }
+  .choices { display: flex; flex-wrap: wrap; gap: var(--pdx-space-xs); }
+  .choices button[aria-pressed=true] {
+    background: var(--pdx-color-primary-soft);
+    color: var(--pdx-color-primary-ink);
+    border-color: currentColor;
+  }
+</style>

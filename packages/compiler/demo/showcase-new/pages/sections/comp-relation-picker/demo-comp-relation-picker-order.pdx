@@ -1,0 +1,75 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Assign reviewers to an order</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Search by name, select reviewers and add them to order 184. If a name is missing, create it here. Adding the same person twice keeps one assignment.</p>
+    <div class="demo-row">
+      <pdx-switch label="Allow new reviewers" ::checked="allowed" />
+    </div>
+    <div class="picker">
+      <pdx-relation-picker :source="people" :columns="columns" searchable
+        :create-label="allowed ? 'New reviewer' : ''" add-label="Assign selected"
+        @pdx-create="creating = true" @pdx-pick="assign($event.detail.items)" />
+    </div>
+    @if (creating && allowed) {
+      <div class="demo-row">
+        <pdx-form-field label="Reviewer name"><pdx-input ::value="name" ariaLabel="Reviewer name" /></pdx-form-field>
+        <pdx-button :disabled="!name.trim()" @click="create()">Create and assign</pdx-button>
+        <pdx-button variant="ghost" @click="cancel()">Cancel</pdx-button>
+      </div>
+    }
+    <div class="order">
+      <strong>Order 184 · {{ reviewers.length }} assigned</strong>
+      @for (reviewers as person; track person.id) {
+        <pdx-button variant="outline" size="sm" @click="remove(person.id)">Remove {{ person.name }}</pdx-button>
+      } @empty {
+        <span>Assign a reviewer before requesting approval.</span>
+      }
+      <pdx-button :disabled="!reviewers.length" @click="request()">Request approval</pdx-button>
+      <output aria-live="polite">{{ result }}</output>
+    </div>
+  </section>
+</template>
+
+<script>
+import { createDataSource, onDestroy } from '@pdxui/core';
+
+const directory = ['Alex Park', 'Morgan Blake', 'Noor Malik'].map((name, id) => ({ id: id + 1, name }));
+const people = createDataSource({ data: directory.slice(), pageSize: 0 });
+const columns = [{ field: 'name', header: 'Reviewer' }];
+let allowed = $signal(true);
+let creating = $signal(false);
+let name = $signal('');
+let reviewers = $signal([]);
+let result = $signal('');
+
+function assign(items) {
+  reviewers = [...reviewers, ...items.filter(item => !reviewers.some(person => person.id === item.id))];
+  result = '';
+}
+function remove(id) {
+  reviewers = reviewers.filter(person => person.id !== id);
+  result = '';
+}
+function cancel() { creating = false; name = ''; }
+function create() {
+  const label = name.trim();
+  if (!label || !allowed) return;
+  let person = directory.find(item => item.name.toLowerCase() === label.toLowerCase());
+  if (!person) {
+    person = { id: directory.length + 1, name: label };
+    directory.push(person);
+    people.add(person);
+  }
+  assign([person]);
+  cancel();
+}
+function request() {
+  result = 'Approval requested from ' + reviewers.map(person => person.name).join(', ');
+}
+onDestroy(() => people.dispose());
+</script>
+
+<style scoped>
+  .picker { block-size: 18rem; margin-block: var(--pdx-space-sm); min-inline-size: 0; }
+  .order { display: grid; justify-items: start; gap: var(--pdx-space-sm); padding: var(--pdx-space-md); border-radius: var(--pdx-radius-lg); background: var(--pdx-color-inset); overflow-wrap: anywhere; }
+</style>

@@ -17,6 +17,14 @@ On/off box with an indeterminate state.
 | `checked` | `checked` | boolean | `false` | Whether it is checked / on. |
 | `indeterminate` | `indeterminate` | boolean | `false` |  |
 
+**API (via `:ref`)**
+
+| Call | Notes |
+|---|---|
+| `click()` | Activate the native checkbox, including the tristate cycle, when enabled. |
+| `focus(options?)` | Move keyboard focus to the native input. |
+| `blur()` | Release focus from the native input. |
+
 **Events:** `checked-change` → `detail: { value: boolean }` — Fired when the component writes `checked`. Does not bubble.; `indeterminate-change` → `detail: { value: boolean }` — Fired when the component writes `indeterminate`. Does not bubble.
 
 **States:** `:state(checked)` — It is checked.; `:state(indeterminate)` — It is indeterminate; the box is aria-checked="mixed".; `:state(invalid)` — `error` is set; the box is aria-invalid.; `:state(disabled)` — `disabled` is set.

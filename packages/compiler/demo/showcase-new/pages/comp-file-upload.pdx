@@ -3,11 +3,13 @@
     <h1 class="pdx-txt-title">File Upload</h1>
     <p class="pdx-txt-body pdx-ink-muted intro">
       <code>&lt;pdx-file-upload&gt;</code> — drag-and-drop file upload with validation, image preview, size/count limits.
-      Supports accept filters, custom labels, and sizes. Auto-upload requires a server endpoint (not demoed here).
+      Supports accept filters, custom labels, and sizes. Send files to a URL or supply your own uploader.
     </p>
 
     <!-- ═══ Basic ═══ -->
     <app-demo-comp-file-upload-basic class="demo-section"></app-demo-comp-file-upload-basic>
+
+    <app-demo-comp-file-upload-transfer class="demo-section"></app-demo-comp-file-upload-transfer>
 
     <app-demo-comp-file-upload-list class="demo-section"></app-demo-comp-file-upload-list>
 
@@ -60,6 +62,7 @@
       <h2 class="pdx-txt-heading section-heading">Props Reference</h2>
       <div class="options-table">
         <div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div>
+        <div class="opt-row"><code>concurrency</code><span>number</span><span>Parallel uploads per control (default 3)</span></div>
         <div class="opt-row"><code>accept</code><span>string</span><span>Accepted file types (e.g. "image/*", ".pdf,.doc")</span></div>
         <div class="opt-row"><code>multiple</code><span>boolean</span><span>Allow selecting multiple files</span></div>
         <div class="opt-row"><code>maxSize</code><span>number</span><span>Max file size in bytes (0 = no limit)</span></div>

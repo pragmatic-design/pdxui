@@ -239,10 +239,70 @@ function cancel() { console.log('Cancelled'); }
 `.space`, `.tab`, arrows…) can be combined, as in `@keydown.enter.prevent="submit"`.
 Choose either `.passive` or `.prevent`. A passive listener cannot cancel the default action.
 Combining them or using an unknown modifier raises `PDX_EVENT_MODIFIER`.
+Two identical key filters on the same element trigger `PDX_DUP_SHORTCUT` even if you reorder the modifiers. Route the key through one handler.
+
+For a command local to a panel, bind `@keydown="onShortcut"` on its container. Import
+`matchesPrimaryShortcut` from `@pdxui/core` and check `matchesPrimaryShortcut(event, 'Enter')`
+and the command's availability before calling `event.preventDefault()`. The nearest panel
+claims Ctrl or Cmd + Enter, including when a switch, checkbox or radio has focus.
+The helper leaves typing, composition, held keys and dialogs alone.
+Try [publishing with a workspace permission](/infra/commands).
+Provide a visible button too. Pass a translated label to each surface and announce the result
+in a status region. If an application offers sound, let the user enable it explicitly and
+load its media on demand. Keep the same status text with sound off.
 
 Pass a declared function by name. When a signal holds the callback, use `@click="save()"`.
 For a field of an object held in a signal, bind `::value="{ get: () => user.name, set: rename }"`
 and have `rename` replace the object.
+
+### Give a page its own commands
+
+A global palette can list the shell actions and the active route's contributions
+together. Keep a unique, stable `id` per command. Use a derived array so leaving
+a route drops its actions and a permission change updates `disabled`. If another
+palette owns Ctrl or Cmd + K, set `:hotkey="false"` on the local one.
+
+```pdx
+<template>
+  <section @keydown="runCommandShortcut($event, commands)">
+    <button type="button" @click="open = true">Find action</button>
+    <button type="button" @click="review = !review">Switch page</button>
+    <input aria-label="Note">
+    <output>{{ result }}</output>
+    <pdx-command :hotkey="false" ::open="open" :items="commands"></pdx-command>
+  </section>
+</template>
+
+<script>
+import { runCommandShortcut } from '@pdxui/core';
+
+let open = $signal(false);
+let review = $signal(false);
+let result = $signal('Ready');
+const approve = {
+  id: 'approve', label: 'Approve', primaryKey: 'Enter',
+  action: () => { result = 'Approved'; },
+};
+const draft = {
+  id: 'draft', label: 'Save draft', primaryKey: 'Enter',
+  action: () => { result = 'Saved'; },
+};
+const commands = $derived([review ? approve : draft]);
+</script>
+```
+
+With a button focused, Ctrl or Cmd + Enter runs the command for this page.
+The same key in the note belongs to its editor. `primaryKey` is the exact
+`KeyboardEvent.key` value, such as `'j'` or `'Enter'`. It takes precedence over
+the display-only `shortcut` label. The palette announces the binding. The panel's
+keydown handler registers the behavior without a document listener. Only one
+enabled item with an action can claim a key. On a conflict this panel leaves
+it unclaimed, so a parent scope or the browser may still handle it.
+
+Arrow keys follow the displayed group order and skip disabled entries. If the
+current list changes, the palette follows the highlighted ID while enabled,
+otherwise it highlights the first enabled option. Typing starts a new search.
+Try [the page and ticket examples](/components/pdx-command).
 
 ## Behaviour on an element: `attach:`
 
@@ -388,11 +448,24 @@ let rows = $signal([{ id: 1, label: 'One' }, { id: 2, label: 'Two' }]);
 
 `@move(ms)` animates the move with FLIP — the reconciler measures each item before the change and
 transforms it from where it was, so the browser animates a transform rather than a layout. `@move()`
-takes the default of 300 ms.
+takes the default of 300 ms and uses the browser's `ease` timing. A new move starts at the
+current visual position and cancels only the previous move. Your inline transform and transitions
+survive. Without Web Animations, rows take their final positions immediately.
+
+With reduced motion, enter, exit, stagger, list moves and router transitions go straight to
+the final state. A list skips both rounds of geometry reads. For an animation you drive
+yourself, read `screen.prefersReducedMotion()` from `@pdxui/core` and apply the final value
+when it is true. Cancel the previous animation on reversal or teardown.
 
 Unlike `@stagger` and `@mode`, **`@move` stands alone**: it needs no `@transition` before it. A list
 that should animate its reordering and not animate arrivals is an ordinary thing to want, and the two
 compose when you want both — `@transition('fade') @move(200)`.
+
+In the [request queue](/infra/motion), a card becomes inert as soon as its
+key leaves the list, even if its exit waits for an entrance. Undo can restore
+the key while the old card fades. Only the restored card accepts input. If
+you remove a focused control, move focus to a surviving action after its
+disabled state updates.
 
 This is what makes a drag-sorted list ([`useSortable`](/docs/composables)) or a re-sorting table look
 like one movement instead of a repaint.
@@ -499,6 +572,32 @@ Three limits come with it:
   in development a warning names it.
 - **Find-in-page sees only the rows in view.**
 - **Printing gets only the rows in view.**
+
+## Motion on existing content
+
+Use `attach:motion` on a button, status, card or ordinary element. It adds no wrapper.
+Bind the effect to the state change it explains. The previous animation is
+cancelled on a new value or when the element goes away.
+
+```pdx
+<template>
+  <button @click="count++">Add</button>
+  <output attach:motion="count ? 'pulse' : false">{{ count }}</output>
+</template>
+<script>
+import { motion } from '@pdxui/core';
+let count = $signal(0);
+</script>
+```
+
+Choose `rise`, `pulse`, `shake`, a `keyframes()` configuration, or `false` to skip.
+For scripts that only need this effect, import `animateContent` or `motion` from
+`@pdxui/core/motion` to skip the rest of the framework.
+For a timeline you control, `animateContent(element, effect)` returns the native
+animation. Pause, reverse or cancel it and cancel it on teardown. With reduced
+motion or without Web Animations it returns `null`. Enabling reduced motion
+also cancels an active effect. Keep the final state in the content itself.
+Playback never holds a final frame. See [Animations](/infra/motion) and [coordinated sequences](/docs/composables#coordinate-a-detail-panel).
 
 ## Animating a value yourself
 

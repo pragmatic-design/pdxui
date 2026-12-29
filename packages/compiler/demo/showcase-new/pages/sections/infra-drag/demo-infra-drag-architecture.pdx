@@ -1,0 +1,94 @@
+<template>
+  <section :ref="frame">
+    <h3 class="pdx-txt-heading">How the storefront loads</h3>
+    <p class="pdx-txt-small pdx-ink-muted">Follow a product page request. Switch paths to see when the origin server needs to run.</p>
+    <figure>
+      <div class="controls">
+        <pdx-segmented label="Edge response" size="sm" ::value="path" :options="paths" />
+        <span class="pdx-txt-small pdx-ink-muted">Solid lines show the request path</span>
+      </div>
+      <div class="map" :data-hit="path === 'Cache hit' ? '' : null" attach:show="size.isCompact()"></div>
+      <figcaption class="pdx-txt-small">
+        <output>{{ path === 'Cache hit'
+          ? 'The edge returns a saved copy of the page. No origin request is needed.'
+          : 'The edge finds no copy. The origin queries the catalog and builds the page.' }}</output>
+      </figcaption>
+    </figure>
+  </section>
+</template>
+
+<script>
+import { onDestroy, useContainerSize } from '@pdxui/core';
+import { drawDiagram } from '@pdxui/ui/diagram/view';
+import type { DiagramNode } from '@pdxui/ui/diagram/document';
+
+const paths = ['Cache hit', 'Cache miss'];
+let path = $signal('Cache hit');
+let frame = $signal<HTMLElement | null>(null);
+const size = useContainerSize(() => frame, { compact: 560 });
+onDestroy(size.dispose);
+
+function card(group: SVGGElement, node: DiagramNode) {
+  const shape = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  shape.setAttribute('width', String(node.width));
+  shape.setAttribute('height', String(node.height));
+  shape.setAttribute('rx', '10');
+  group.append(shape);
+  for (const [label, y] of [[node.label, '26'], [String(node.data?.kind), '47']]) {
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttribute('x', String(node.width / 2));
+    text.setAttribute('y', y);
+    text.textContent = label;
+    group.append(text);
+  }
+}
+
+// Only a breakpoint change needs a different drawing. The path switch updates CSS.
+function show(host: Element, narrow: () => boolean) {
+  const compact = narrow();
+  const top = { id: 'in', x: 0.5, y: 0 };
+  const bottom = { id: 'out', x: 0.5, y: 1 };
+  function node(id: string, label: string, kind: string, x: number, y: number) {
+    return { id, label, data: { kind }, x, y, width: 128, height: 62, ports: [top, bottom] };
+  }
+  function link(id: string, from: string, to: string) {
+    const ports = compact ? { fromPort: 'out', toPort: 'in' } : {};
+    return { id, from, to, ...ports, arrow: 'end' as const };
+  }
+  drawDiagram(host, {
+    version: 1,
+    nodes: [
+      node('browser', 'Browser', 'Client', compact ? 76 : 0, compact ? 0 : 76),
+      node('edge', 'Edge', 'Gateway', compact ? 76 : 178, compact ? 98 : 76),
+      node('cache', 'Page cache', 'HTML', compact ? 0 : 356, compact ? 222 : 0),
+      node('origin', 'Origin', 'Web server', compact ? 152 : 356, compact ? 222 : 152),
+      node('catalog', 'Catalog', 'Database', compact ? 152 : 534, compact ? 320 : 152),
+    ],
+    links: [
+      link('request', 'browser', 'edge'),
+      link('lookup', 'edge', 'cache'),
+      link('fetch', 'edge', 'origin'),
+      link('read', 'origin', 'catalog'),
+    ],
+  }, { label: 'Storefront architecture', padding: 10, renderNode: card });
+}
+</script>
+
+<style scoped>
+  section { display: grid; gap: var(--pdx-space-sm); min-inline-size: 0; container-type: inline-size; }
+  h3, p, figure { margin: 0; }
+  figure { border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-lg); overflow: hidden; }
+  .controls, figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--pdx-space-sm); padding: var(--pdx-space-md); }
+  .map {
+    block-size: clamp(224px, 38cqi, 300px);
+    border-block: 1px solid var(--pdx-color-border);
+    background: radial-gradient(var(--pdx-color-border) 1px, transparent 1px) center / 16px 16px;
+  }
+  @container (width < 560px) { .map { block-size: clamp(368px, 134cqi, 440px); } }
+  rect { stroke: var(--pdx-color-primary-ink); stroke-width: 1.5; fill: var(--pdx-color-primary-soft); }
+  text { text-anchor: middle; font-weight: 650; font-size: 16px; fill: var(--pdx-color-primary-ink); }
+  text + text { font-size: 13px; font-weight: 450; }
+  [data-hit] :is([data-node="origin"], [data-node="catalog"]) rect { fill: var(--pdx-color-surface); stroke: var(--pdx-color-muted); }
+  [data-hit] :is([data-node="origin"], [data-node="catalog"]) text { fill: var(--pdx-color-muted); }
+  [data-hit] :is([data-link="fetch"], [data-link="read"]) { stroke-dasharray: 4 5; }
+</style>

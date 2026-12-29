@@ -1,0 +1,132 @@
+<template>
+  <section>
+    <h3 class="pdx-txt-heading">Reuse a flow in another diagram</h3>
+    <p class="pdx-txt-small pdx-ink-muted">Copy the selected steps, then paste them into the draft. Move the copy or undo the paste. The template stays independent.</p>
+    <div class="boards">
+      <div class="panel">
+        <div class="bar">
+          <strong>Template</strong>
+          <pdx-button size="sm" variant="outline" :disabled="!source.selection().length" @click="copy()">Copy selection</pdx-button>
+        </div>
+        <div class="sheet" attach:mountSource></div>
+        <div class="bar">
+          <span class="pdx-txt-small">{{ source.selection().length }} selected</span>
+          <pdx-button size="sm" variant="ghost" @click="selectPair()">Select both</pdx-button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="bar">
+          <strong>Draft</strong>
+          <pdx-button size="sm" :disabled="!buffer" @click="paste()">Paste here</pdx-button>
+        </div>
+        <div class="sheet" attach:mountDraft></div>
+        <div class="bar">
+          <pdx-button size="sm" variant="ghost" :disabled="!draft.history.canUndo()" @click="undo()">Undo draft</pdx-button>
+          <pdx-button size="sm" variant="ghost" :disabled="!draft.history.canRedo()" @click="redo()">Redo draft</pdx-button>
+        </div>
+      </div>
+    </div>
+    <output class="pdx-txt-small">{{ message }}</output>
+    <p class="pdx-txt-small pdx-ink-muted">Buttons keep the copy on this page. For the system clipboard, focus a diagram and use Ctrl or Command with C or V.</p>
+  </section>
+</template>
+
+<script>
+import { attachDiagramEditor, copyDiagram, createDiagramEditor, diagramClipboard, pasteDiagram, type DiagramSurface } from '@pdxui/ui/diagram/editor';
+
+const box = { width: 100, height: 44, y: 0 };
+const source = createDiagramEditor({
+  version: 1,
+  nodes: [
+    { ...box, id: 'receive', label: 'Receive', shape: 'pill', x: 0 },
+    { ...box, id: 'review', label: 'Review', x: 184 },
+  ],
+  links: [{ id: 'ready', from: 'receive', to: 'review', label: 'New', arrow: 'end' }],
+});
+const draft = createDiagramEditor({
+  version: 1,
+  nodes: [{ ...box, id: 'receive', label: 'Archive', shape: 'pill', x: 92 }],
+  links: [],
+});
+let surface = $signal<DiagramSurface | undefined>(undefined);
+let buffer = $signal('');
+let message = $signal('Two steps and one connection are ready to copy.');
+
+function selectPair() {
+  source.select(['receive', 'review']);
+}
+selectPair();
+
+function copied(text: string) {
+  buffer = text;
+  message = 'Selection copied. Paste it into the draft.';
+}
+
+function copy() {
+  const text = copyDiagram(source);
+  if (text) copied(text);
+}
+
+function position() {
+  let bottom = 0;
+  for (const n of draft.document().nodes) bottom = Math.max(bottom, n.y + n.height);
+  return { x: 0, y: bottom + 32 };
+}
+
+function fitDraft() {
+  // A button handler batches edits. Wait for the new scene before measuring it.
+  queueMicrotask(() => surface?.fit());
+}
+
+function pasted() {
+  fitDraft();
+  message = 'Draft updated. ' + draft.selection().length + ' steps selected.';
+}
+
+function paste() {
+  if (buffer && pasteDiagram(draft, buffer, position())) pasted();
+}
+
+function undo() {
+  draft.history.undo();
+  fitDraft();
+  message = 'Last draft change undone.';
+}
+
+function redo() {
+  draft.history.redo();
+  fitDraft();
+  message = 'Draft change restored.';
+}
+
+function mountSource(host: Element) {
+  const view = attachDiagramEditor(host as HTMLElement, source, {
+    label: 'Template', step: 8, tools: [diagramClipboard({ onCopy: copied })],
+  });
+  return () => view.dispose();
+}
+
+function mountDraft(host: Element) {
+  surface = attachDiagramEditor(host as HTMLElement, draft, {
+    label: 'Draft', step: 8, padding: 46,
+    tools: [diagramClipboard({
+      position, onPaste: pasted,
+      onError: () => { message = 'Cannot paste. Copy an editable diagram selection first.'; },
+    })],
+  });
+  return () => { surface?.dispose(); surface = undefined; };
+}
+</script>
+
+<style scoped>
+  section { display: grid; gap: var(--pdx-space-sm); min-inline-size: 0; }
+  h3, p { margin: 0; }
+  .boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--pdx-space-sm); }
+  .panel { min-inline-size: 0; border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-lg); overflow: hidden; }
+  .bar { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: var(--pdx-space-xs); padding: var(--pdx-space-sm); }
+  .sheet {
+    block-size: 206px;
+    border-block: 1px solid var(--pdx-color-border);
+    background: radial-gradient(var(--pdx-color-border) 1px, transparent 1px) center / 16px 16px;
+  }
+</style>

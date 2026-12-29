@@ -7,7 +7,8 @@ description: "Build web app UIs with PDX (@pdxui): the catalogue of its componen
 
 Knowledge + playbook for building UIs on **PDX UI**: the `.pdx` language (SFC:
 `<template>`/`<script>`/`<style scoped>`, signal reactivity, compiled to Web Components) and its
-120 `pdx-*` components.
+`pdx-*` components. The compiler auto-imports tags from installed component packages, including
+`@pdxui/ui` and `@pdxui/router`.
 
 > **Golden rule: search the catalog BEFORE building anything.** The library is large; a component
 > almost always exists already (`pdx-filter-builder`, for one, is easy to rebuild by hand without noticing it is there).
@@ -26,6 +27,7 @@ Knowledge + playbook for building UIs on **PDX UI**: the `.pdx` language (SFC:
 1. **Find the component** — open the **area skill** for props/attributes/events (each is a standalone skill):
    - `pdxui-layout` · `pdxui-navigation` · `pdxui-data` · `pdxui-forms` ·
      `pdxui-inputs` · `pdxui-overlay` · `pdxui-display` · `pdxui-infra`.
+   - Sharing behavior across controls? Consult the [service guide](../pdxui-data-layer/references/composables.md#shared-services) for commands, motion, audio, transfers, tours and browser state.
    - Not sure which area? Use the index [`references/README.md`](references/README.md) (every component, one-liner each).
    - **Beyond one component** — a topic skill each, short, with the site's docs pages as references:
      `pdxui-data-layer` (loading, writing, sharing state) · `pdxui-validation` (forms and their rules) ·
@@ -81,7 +83,10 @@ One line each; `AGENTS.md`, which `pdx new project` writes, carries exactly thes
   inline-edit (data-driven from `FieldDefinition[]` — same JSON drives grid columns + form fields).
 - **inputs** — every control: input/textarea/number/masked/password/otp/search, checkbox/radio/switch/segmented,
   select/autocomplete/tree-select/cascader, date/time/color pickers, slider, rating, tag-input, file-upload, transfer.
-- **overlay** — dialog/alert-dialog, drawer, bottom-sheet, popover, tooltip, toast, banner, block-ui, overlay-outlet.
+- **Interaction** — create `responsive(map, base)` in setup to share breakpoint subscriptions. Read `viewport.width()` for continuous measurements. Pair `onSwipe` with keyboard actions and release listeners when the target changes. A handled swipe takes precedence over router back. For panels release focus, portal and owned stack entries on both close and unmount. Dispose a `createBottomSheet` result before replacing it to cancel a pending dismissal.
+- **Browser services** — In setup, use `useStorage` for preferences, `useOnline` as a connectivity hint and `useClipboard({ onError })` with selectable fallback text. For one write, await `writeClipboard(text, html?)` and handle rejection. The grid emits `pdx-copy-error` on failure. Use `useIdle({ after, crossTab: false })` for a single-tab preview. Dispose the handle when the preview ends and on unmount.
+- **Scoped services** — share one imported context token. Keep request data local. For a portal, publish a read function at the destination and release the provider and portal together with `collectDisposers`. Re-read context after moving a consumer. See [the preview example](../pdxui-data-layer/references/provide-inject.md).
+- **overlay** — dialog/alert-dialog, drawer, bottom-sheet, popover, tooltip, toast, banner, block-ui, overlay-outlet. For optional sound, use `createAudioCue` from `@pdxui/core`, enable it on opt-in, and keep the visible message if `play()` returns false. Play only after an accepted write. Dispose a file cue before replacing it and on unmount.
 - **display** — button(s), icon, badge, chip, avatar(s), card, accordion, carousel, progress, spinner, image, divider.
 - **infra** — provide (DI/context), error-boundary.
 
@@ -91,9 +96,10 @@ Theme via `pdx-theme` + scheme via `pdx-scheme` on `<html>`. Style ONLY with `--
 / `--pdx-shadow-*` / `--pdx-radius-*` tokens — never hardcoded colors (breaks dark). Import
 `@pdxui/design/base` and the one theme the app uses (`@pdxui/design/themes/neutral`), once — that is what
 `pdx new project` writes: each component brings its own CSS, and the compiler imports the sheet of each
-CSS-only class (`.pdx-table`, `.pdx-input`) a template uses. `@pdxui/design` is everything (all thirteen
-themes), for an app with a theme picker; `@pdxui/design/native` adds every CSS-only sheet, for markup no
-compiler sees. Components come from `@pdxui/ui`.
+CSS-only class (`.pdx-table`, `.pdx-input`) a template uses. For an instant picker with all 13 themes,
+keep the base and replace the single theme with `@pdxui/design/themes`. Add `@pdxui/design/native`
+for CSS-only markup outside the compiler, such as CMS content. The full `@pdxui/design` entry also
+loads every component stylesheet. Components come from `@pdxui/ui`.
 
 **Branding, generating a theme, choosing a token, dark mode/density → skill `pdxui-theme`**
 (`pdx theme --brand=#hex --language=X` generates a WCAG-AA-gated theme; 13 shipped themes, 12 design

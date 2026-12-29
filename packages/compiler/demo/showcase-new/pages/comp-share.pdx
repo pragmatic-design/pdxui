@@ -1,0 +1,15 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Share</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">Let readers pass along a public page. Choose a device share sheet, a copy button or ordinary links that work before JavaScript loads.</p>
+    <app-demo-comp-share-basic class="demo-section"></app-demo-comp-share-basic>
+    <app-demo-comp-share-rail class="demo-section"></app-demo-comp-share-rail>
+    <app-demo-comp-share-product class="demo-section"></app-demo-comp-share-product>
+    <app-demo-comp-share-footer class="demo-section"></app-demo-comp-share-footer>
+  </div>
+</template>
+
+<script>
+@page '/components/share';
+@title 'Share — PDX Components';
+</script>

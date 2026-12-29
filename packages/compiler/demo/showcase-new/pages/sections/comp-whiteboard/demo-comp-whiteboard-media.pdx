@@ -1,0 +1,135 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Pin a reference</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Choose a file or paste one on the board. Select its card to preview it. PNG, JPEG, WebP, PDF, MP4, WebM, WAV, Ogg and MP3 up to 2 MiB each. Everything stays on this page.</p>
+    <p>Drop a file, paste it or pick one below. Add notes and drag from a right handle to a left handle to connect them. Settings apply to new connections.</p>
+    <div class="commands">
+      <label>New connector
+        <select class="pdx-input" ::value="routing">
+          <option value="straight">Straight</option><option value="orthogonal">Elbow</option>
+          <option value="vertical">Vertical elbow</option><option value="curve">Curve</option>
+        </select>
+      </label>
+      <label>Arrowheads
+        <select class="pdx-input" ::value="tip">
+          <option value="end">End</option><option value="both">Both</option>
+          <option value="start">Start</option><option value="none">None</option>
+        </select>
+      </label>
+      <label>Line
+        <select class="pdx-input" ::value="stroke">
+          <option value="solid">Solid</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option>
+        </select>
+      </label>
+    </div>
+    <label>Attach a file <input type="file" accept="image/png,image/jpeg,image/webp,application/pdf,video/mp4,video/webm,audio/wav,audio/ogg,audio/mpeg" @change="pick($event)" /></label>
+    @if (message) { <p role="alert">{{ message }}</p> }
+    <pdx-whiteboard :tools="tools" @dragover.prevent="dragFile($event)" @drop.prevent="dropFile($event)" @paste.capture="paste($event)" :board="board" label="References" :height="280" @pdx-ready="view = $event.detail.view" />
+    <div class="commands">
+      <pdx-button size="sm" @click="add()">Add note</pdx-button>
+      <pdx-button size="sm" @click="saved = snapshot()">Save a copy</pdx-button>
+      <pdx-button size="sm" variant="outline" :disabled="!saved" @click="restore()">Reopen copy</pdx-button>
+      <output>{{ board.document().nodes.length }} references</output>
+    </div>
+    @if (preview === false) { <p role="alert">This attachment cannot be opened.</p> }
+    @if (preview) {
+      @defer (immediate) {
+        <pdx-file-preview :file="preview || null">
+          @snippet pdfView(source, name, onError) {
+            @defer (immediate) {
+              <pdx-pdf-viewer :engine="engine" :src="source" :filename="name" :label="name" @pdx-error="onError()" />
+            }
+          }
+        </pdx-file-preview>
+      }
+    }
+  </section>
+</template>
+
+<script>
+import { createWhiteboard, type WhiteboardSurface } from '@pdxui/ui/diagram/board';
+import { insertBoardFile, boardFile } from '@pdxui/ui/diagram/media';
+import { createPdfjsEngine } from '@pdxui/pdf/pdfjs';
+
+import { diagramTouch, diagramClipboard, diagramResize, diagramConnect } from '@pdxui/ui/diagram/editor';
+let routing = $signal<'straight' | 'orthogonal' | 'vertical' | 'curve'>('curve');
+let tip = $signal<'none' | 'both' | 'start' | 'end'>('end');
+let stroke = $signal<'solid' | 'dashed' | 'dotted'>('solid');
+const tools = [diagramTouch(), diagramClipboard(), diagramResize(), diagramConnect({
+  appearance: () => ({ route: routing, arrow: tip, stroke }),
+  role: (node, port) => node.shape === 'frame' || node.data?.board === 'ink' ? false : port.id === 'in' ? 'input' : 'output',
+})];
+function add() {
+  if (!view) return;
+  const { x, y } = view.center();
+  const i = board.document().nodes.length;
+  board.addItem({ kind: 'note', label: 'Idea ' + (i + 1), x: x + (i % 2 ? 18 : -194), y: y - 60 + (i % 5) * 10 });
+}
+function dragFile(e: DragEvent) {
+  if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+}
+function dropFile(e: DragEvent) {
+  const file = e.dataTransfer?.files[0];
+  if (file) insert(file);
+}
+const engine = createPdfjsEngine();
+let board = $signal(createWhiteboard());
+let saved = $signal<ReturnType<typeof snapshot> | null>(null);
+let message = $signal('');
+let view = $signal<WhiteboardSurface | null>(null);
+
+let pending: AbortController | undefined;
+const policy = { maxBytes: 2 * 1024 * 1024 };
+function selection(): File | null | false {
+  const id = board.selection()[0];
+  const item = id ? board.document().nodes.find(n => n.id === id) : undefined;
+  try { return item ? boardFile(item, policy) ?? null : null; }
+  catch { return false; }
+}
+const preview = $derived(selection());
+function snapshot() {
+  return { document: board.save(), routing, tip, stroke };
+}
+function restore() {
+  if (!saved) return;
+  pending?.abort();
+  board = createWhiteboard(saved.document);
+  routing = saved.routing;
+  tip = saved.tip;
+  stroke = saved.stroke;
+  message = '';
+}
+function pick(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = '';
+  if (file) insert(file);
+}
+function paste(e: ClipboardEvent) {
+  const file = e.clipboardData?.files[0];
+  if (!file || (e.target instanceof Element && e.target.closest('input,textarea,[contenteditable]'))) return;
+  e.preventDefault();
+  insert(file);
+}
+async function insert(file: File) {
+  if (!view) return;
+  pending?.abort();
+  const task = pending = new AbortController();
+  const { x, y } = view.center();
+  const offset = (board.document().nodes.length % 4) * 22;
+  message = '';
+  try {
+    await insertBoardFile(board, file, { x: x - 100 + offset, y: y - 70 + offset }, policy, task.signal);
+  } catch (error) {
+    if (!task.signal.aborted) message = error instanceof RangeError ? 'Choose a file up to 2 MiB.' : 'Choose a supported file with matching content.';
+  }
+}
+$effect(() => () => pending?.abort());
+</script>
+
+<style scoped>
+  section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pdx-space-sm); }
+  .commands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-xs); }
+  input { max-inline-size: 100%; }
+  h2, p { margin: 0; }
+</style>

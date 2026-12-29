@@ -142,6 +142,63 @@ import { createForm, required, minLength } from '@pdxui/core';
 const crossForm = createForm({ initialValues: { password: '', confirmPassword: '', startDate: '', endDate: '' }, validators: { password: [required('Password is required'), minLength(6, 'Min 6 characters')], confirmPassword: [required('Confirm is required'), (val) => { const pw = crossForm.password?.value(); return val !== pw ? 'Passwords do not match' : undefined; }], startDate: [required('Start date is required')], endDate: [required('End date is required'), (val) => { const start = crossForm.startDate?.value(); if (start && val && val <= start) return 'End date must be after start date'; return undefined; }] }, validateOn: 'onBlur' });
 ```
 
+**Composition: Registration Form** — Try an incomplete form and correct the highlighted fields. The preview stays on this page. Use sample values only.
+
+```html
+<div class="comp-card">
+  <h3 class="pdx-txt-subheading">Create Account</h3>
+  <pdx-form :form="account" @pdx-submit="preview" @input="result = ''">
+    <div class="comp-form">
+      <pdx-form-field label="First Name" :field="account.first" required size="sm">
+        <pdx-input name="first" ::value="account.first" placeholder="Jane" />
+      </pdx-form-field>
+      <pdx-form-field label="Last Name" :field="account.last" required size="sm">
+        <pdx-input name="last" ::value="account.last" placeholder="Doe" />
+      </pdx-form-field>
+      <pdx-form-field label="Email" :field="account.email" required size="sm" class="full-width">
+        <pdx-input name="email" type="email" ::value="account.email" />
+      </pdx-form-field>
+      <pdx-form-field label="Password" :field="account.password" required size="sm" hint="At least 8 characters" class="full-width">
+        <pdx-password-input name="password" ::value="account.password" />
+      </pdx-form-field>
+      <pdx-form-field label="Terms" :field="account.agree" required size="sm" class="full-width">
+        <pdx-checkbox name="agree" ::checked="account.agree" label="I agree to the Terms of Service and Privacy Policy" />
+      </pdx-form-field>
+    </div>
+    <div class="demo-row">
+      <button type="button" class="pdx-ghost" @click="clearPreview">Cancel</button>
+      <button type="submit" class="pdx-primary">Create Account</button>
+    </div>
+  </pdx-form>
+  <output>{{ result }}</output>
+</div>
+```
+
+```js
+import { createForm, email, minLength, required } from '@pdxui/core';
+
+const account = createForm({
+  initialValues: { first: '', last: '', email: '', password: '', agree: false },
+  validators: {
+    first: [required()],
+    last: [required()],
+    email: [required(), email()],
+    password: [required(), minLength(8)],
+    agree: [accepted => accepted ? undefined : 'Accept the terms to continue.'],
+  },
+});
+let result = $signal('');
+
+function preview() {
+  result = 'Account preview for ' + account.first.value() + ' ' + account.last.value();
+}
+
+function clearPreview() {
+  account.reset();
+  result = '';
+}
+```
+
 **8. All Control Types in Form** — Every pdx-* value control binds a form field through its model.
 
 ```html

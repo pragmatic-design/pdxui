@@ -1,0 +1,27 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Network and viewport</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Resize the window or switch the browser offline. Network status is a hint about connectivity. It cannot verify that a server is reachable.</p>
+    <div class="demo-stack">
+      <output>{{ report }}</output>
+      <div class="demo-row">
+        <pdx-button variant="outline" @click="copy()" :disabled="clipboard.isPending()">Copy report</pdx-button>
+        <span role="status">{{ feedback }}</span>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script>
+import { useOnline, viewport, responsive, useClipboard } from '@pdxui/core';
+
+const connected = useOnline();
+const layout = responsive({ md: 'Tablet', lg: 'Desktop' }, 'Compact');
+const report = $derived((connected() ? 'Online' : 'Offline') + ' · ' + layout() + ' · ' + viewport.width() + ' × ' + viewport.height());
+let feedback = $signal('');
+const clipboard = useClipboard({
+  onCopy: () => { feedback = 'Copied'; },
+  onError: () => { feedback = 'Clipboard unavailable. Select the report to copy it.'; },
+});
+function copy() { void clipboard.copy(report); }
+</script>

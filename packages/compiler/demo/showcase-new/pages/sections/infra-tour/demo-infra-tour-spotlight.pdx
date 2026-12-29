@@ -1,0 +1,102 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Find an invoice in 10,000 rows</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Only the visible rows and a short buffer exist. Jump to the flagged invoice, then review it in place. Press Escape to cancel or scroll away to release the highlight.</p>
+    <div class="demo-row">
+      <pdx-button size="sm" @click="find()">Find invoice 9000</pdx-button>
+      <pdx-button size="sm" variant="outline" @click="back()">Back to first invoice</pdx-button>
+    </div>
+    <div class="ledger">
+      <div class="summary">
+        <strong>Invoice review</strong>
+        <span class="pdx-txt-small pdx-ink-muted">{{ rows.items().length }} rows mounted</span>
+      </div>
+      <div data-invoices role="region" aria-label="Invoices" :ref="viewport">
+        <div class="track" :style="'height:' + rows.totalSize() + 'px'">
+          @for (rows.items() as row; track row.index) {
+            <button type="button" class="invoice" :style="'transform:translateY(' + row.start + 'px)'"
+                    :data-invoice="row.index + 1" @click="review(row.index + 1)">
+              <strong>INV {{ row.index + 1 }}</strong>
+              <span class="pdx-txt-small pdx-ink-muted">{{ customer[row.index % 4] }}</span>
+              <span class="action">{{ reviewed.has(row.index + 1) ? 'Reviewed' : 'Review' }}</span>
+            </button>
+          }
+        </div>
+      </div>
+      <output aria-live="polite">{{ status }}</output>
+    </div>
+  </section>
+</template>
+
+<script>
+import { createSpotlight, createVirtualizer, onDestroy } from '@pdxui/core';
+
+let viewport = $signal(null);
+let status = $signal('Choose an invoice to review');
+let reviewed = $signal(new Set());
+const customer = ['Oak', 'Linen', 'Paper', 'Ink'];
+const rows = createVirtualizer({
+  count: () => 10000, estimateSize: () => 56, uniformEstimate: true,
+  getScrollElement: () => viewport,
+});
+onDestroy(() => rows.dispose());
+
+const light = createSpotlight({
+  focus: true,
+  onDismiss: reason => { status = reason === 'escape' ? 'Review cancelled' : 'Invoice left the list'; },
+});
+function find() {
+  status = 'Review invoice 9000 or press Escape';
+  rows.scrollTo(8999, { align: 'center' });
+  light.show(() => viewport.querySelector('[data-invoice="9000"]'), viewport);
+}
+function review(number) {
+  reviewed = new Set(reviewed).add(number);
+  status = 'Reviewed invoice ' + number;
+  light.hide();
+}
+function back() {
+  light.hide();
+  rows.scrollTo(0);
+  status = 'At first invoice';
+}
+</script>
+
+<style scoped>
+.ledger {
+  margin-block-start: var(--pdx-space-md);
+  border: 1px solid var(--pdx-color-border);
+  border-radius: var(--pdx-radius-lg);
+  background: var(--pdx-color-surface);
+  font-variant-numeric: tabular-nums;
+}
+.summary, output { padding: var(--pdx-space-md); }
+.summary { display: flex; justify-content: space-between; gap: var(--pdx-space-xs); flex-wrap: wrap; }
+output { display: block; font-size: var(--pdx-text-sm); }
+[data-invoices] {
+  block-size: 15rem;
+  overflow: auto;
+  background: var(--pdx-color-inset);
+  border-block: 1px solid var(--pdx-color-border);
+}
+.track { position: relative; }
+.invoice {
+  position: absolute;
+  inset-block-start: 5px;
+  inset-inline: 8px;
+  block-size: 46px;
+  display: flex;
+  align-items: center;
+  gap: var(--pdx-space-sm);
+  padding-inline: var(--pdx-space-sm);
+  color: var(--pdx-color-text);
+  background: var(--pdx-color-surface);
+  border: 1px solid var(--pdx-color-border);
+  border-radius: var(--pdx-radius-md);
+  font: inherit;
+  font-size: var(--pdx-text-sm);
+  cursor: pointer;
+}
+.invoice:hover, .invoice:focus-visible { background: var(--pdx-color-primary-soft); }
+.action { margin-inline-start: auto; color: var(--pdx-color-primary-ink); font-weight: 600; }
+</style>

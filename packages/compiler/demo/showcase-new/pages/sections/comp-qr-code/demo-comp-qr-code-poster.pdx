@@ -1,0 +1,48 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">A guide for the gallery wall</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Use the same address for the QR code and the link. Save the artwork for print with 1.5 mm modules, then check it on a physical proof at the expected viewing distance.</p>
+    <article>
+      <div class="cover">
+        <img src="/demo-images/ocean.svg" alt="" />
+      </div>
+      <div class="copy">
+        <span class="pdx-txt-small pdx-ink-muted">Audio guide · 12 min</span>
+        <strong class="pdx-txt-title">The changing shore</strong>
+        <a :href="address">Open the audio guide</a>
+        <pdx-button variant="outline" @click="save()">Save SVG</pdx-button>
+      </div>
+      <pdx-qr-code :ref="poster" :value="address" level="Q" :module-width="1.5"
+                   label="Scan for the audio guide"></pdx-qr-code>
+    </article>
+  </section>
+</template>
+
+<script>
+import { saveBlob } from '@pdxui/core';
+const address = 'https://example.org/guide/shore';
+let poster = $signal(null);
+function save() {
+  const svg = poster?.toSvg();
+  if (svg) saveBlob(new Blob([svg], { type: 'image/svg+xml' }), 'shore-guide.svg');
+}
+</script>
+
+<style scoped>
+  section, .copy { display: grid; gap: var(--pdx-space-sm); }
+  p, h2 { margin: 0; }
+  article {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    overflow: hidden;
+    border-radius: var(--pdx-radius-lg);
+    border: 1px solid var(--pdx-color-border);
+    background: var(--pdx-color-surface);
+  }
+  .cover { flex: 1 1 8rem; align-self: stretch; position: relative; min-block-size: 7rem; }
+  img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .copy { justify-items: start; padding: var(--pdx-space-md); flex: 2 1 12rem; }
+  pdx-button { margin-block-start: var(--pdx-space-sm); }
+  pdx-qr-code { margin: var(--pdx-space-md) auto; padding-inline: var(--pdx-space-md); }
+</style>

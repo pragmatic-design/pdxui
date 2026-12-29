@@ -1,6 +1,6 @@
 <template>
   <div class="page">
-    <h1 class="pdx-txt-title">Animations</h1>
+    <h1 class="pdx-txt-title">CSS animation presets</h1>
     <p class="pdx-txt-body pdx-ink-muted intro">
       CSS-only entrance animations, stagger delays, hover effects, and transitions.
       <strong>CSS only</strong> — apply classes to trigger. Uses <code>--pdx-duration</code> and <code>--pdx-ease</code> tokens.
@@ -62,7 +62,7 @@
 
 <script>
 @page '/design/animations';
-@title 'Animations';
+@title 'CSS animation presets';
 </script>
 
 <style scoped>

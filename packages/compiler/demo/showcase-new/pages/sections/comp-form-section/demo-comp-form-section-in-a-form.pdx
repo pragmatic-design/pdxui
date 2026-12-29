@@ -9,7 +9,7 @@
           <pdx-form-field :field="profileForm.last" label="Last name"><pdx-input name="last" ::value="profileForm.last" placeholder="Lovelace" /></pdx-form-field>
         </pdx-form-section>
 
-        <pdx-form-section name="contact" label="Contact">
+        <pdx-form-section name="contact" label="Contact" fields="email,phone">
           <pdx-form-field :field="profileForm.email" label="Email"><pdx-input name="email" ::value="profileForm.email" type="email" placeholder="ada@example.com" /></pdx-form-field>
           <pdx-form-field :field="profileForm.phone" label="Phone"><pdx-input name="phone" ::value="profileForm.phone" placeholder="+39 …" /></pdx-form-field>
         </pdx-form-section>
@@ -19,6 +19,10 @@
           <pdx-form-field :field="profileForm.zip" label="ZIP"><pdx-input name="zip" ::value="profileForm.zip" placeholder="10100" /></pdx-form-field>
         </pdx-form-section>
 
+        <div class="demo-row">
+          <pdx-button variant="outline" @click="checkContact()">Check contact</pdx-button>
+          <output>{{ result }}</output>
+        </div>
         <pdx-form-actions submit-label="Save profile" reset-label="Reset"></pdx-form-actions>
       </pdx-form>
     </div>
@@ -26,9 +30,22 @@
 </template>
 
 <script>
-import { createForm } from '@pdxui/core';
+import { createForm, email, formIssues, onDestroy, required } from '@pdxui/core';
 
-const profileForm = createForm({ initialValues: { first: '', last: '', email: '', phone: '', city: '', zip: '' } });
+import type { PdxFormSectionExposed } from '@pdxui/ui/form-section';
+
+@host host;
+const profileForm = createForm({
+  initialValues: { first: '', last: '', email: '', phone: '', city: '', zip: '' },
+  validators: { first: [required('First name is required')], email: [required('Email is required'), email('Enter a valid email')] },
+});
+let result = $signal('');
+async function checkContact() {
+  const section = host.querySelector<HTMLElement & PdxFormSectionExposed>('pdx-form-section[name="contact"]');
+  if (await section?.validateSection()) result = 'Contact checked';
+  else result = formIssues(profileForm, ['email', 'phone']).map(issue => issue.message).join(' · ');
+}
+onDestroy(() => profileForm.dispose());
 </script>
 
 <style scoped>

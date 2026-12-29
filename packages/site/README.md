@@ -70,3 +70,8 @@ packages/site/
   through `postMessage`, each accepting only the other on the site's origin
   (`src/lib/playground-protocol.ts`; `core/tests/playground-invariant.test.ts` holds it). In dev the
   site's own server serves the frame at the same URL.
+  The editor reads `src/lib/pg-example.pdx` as text and the frame uses the compiled version of that
+  same file. Focusing the editor starts loading the compiler and TypeScript. An edit waits for the
+  compiler and the components referenced by the snippet. The last edit wins even if a previous
+  download finishes later. Scripts that construct elements dynamically can still use the full UI
+  registry. To measure changes, check both initial preview and first edit on a cold connection.

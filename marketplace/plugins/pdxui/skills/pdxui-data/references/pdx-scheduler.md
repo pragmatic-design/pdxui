@@ -2,6 +2,8 @@
 
 Events in time: day, week, month, year, agenda and timeline views, by resource.
 
+**Takes a DataSource:** it reads one: see its props.
+
 **Use it when** events live in time and someone plans them: a day or week of slots, by person, room or
 machine, a month, a year, an agenda, or a timeline of resources in rows — moved, resized, created, edited,
 repeated, exported.
@@ -31,6 +33,35 @@ repeated, exported.
 **Composes with** `useDrag` from `@pdxui/core` (an app element dropped on the grid, `external-drop`) ·
 a file input for `importIcs(text)` · `pdx-splitter` beside a list of unplanned work to drag in.
 
+**Gantt.** Pass sorted open ISO dates to `scheduleTasks(tasks, workdays)` from `@pdxui/core`.
+Use `after` for predecessor IDs or `links` for FS, SS, FF and SF links with signed workday
+`lag`. Bound dates with `earliest` and `latestFinish`. A milestone needs `milestone: true`
+and `duration: 0`. Read `critical` and `float` from the returned rows. Add one calendar day
+to a regular task’s inclusive `finish` for the end of its timeline event. Validate in
+`before-move`, commit in `move`, then redraw the plan from one history step. See Gantt · June campaign.
+For editing use `createTaskPlan({ tasks, workdays })` or pass a DataSource in
+`source` instead of `tasks`. Bind both views to `rows()`. Use `preview(id, patch)`
+before the drop, `move(id, day)` for the exact date, and `edit(id, patch)` for
+links and durations. Enable history on a supplied source. After `sync()` check
+the source's `error()` and leave rejected edits available for retry or undo.
+
+Use the Scheduler timeline for resource lanes and Gantt for a dependency
+chart. Import `resourcePlan` from `@pdxui/ui/scheduler/planning`. Supply a
+task array or a DataSource plus a map of resource IDs to positive capacities.
+A task has an id, title, ordered segments and optional `after` task IDs.
+Each segment has a start, an exclusive end, one resource or several, and
+optional units per resource. Use ISO timestamps with offsets across zones.
+
+Bind `plan.events` to Scheduler. Use `plan.change(event.id, to)` during
+before-move or before-resize and prevent the event on conflict. For a split
+use `plan.split(event.id, timestamp)`. Each proposal returns an updated item
+and the conflicts for the resulting window. Commit accepted items with
+`source.update(item)` or replace the corresponding array entry. Invalid
+ranges or unknown resources throw. Capacity, overlapping segments and
+finish-to-start dependencies are checked only for the loaded window.
+Load every relevant assignment and check again on the server when saving.
+Missing predecessors are reported separately.
+
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
 | `resources` | — | SchedulerResource[] | `[]` | The resources: each with its own columns in the time grid, where children are drawn as their leaves; each a row of the timeline, children under their parent. Empty: one column per day, one timeline row. |
@@ -54,7 +85,7 @@ a file input for `importIcs(text)` · `pdx-splitter` beside a list of unplanned 
 | `disabled` | `disabled` | boolean | `false` | Disables interaction and dims the control. |
 | `readonly` | `readonly` | boolean | `false` | No event is moved, resized or created; an event or resource can still allow it for itself. |
 | `preventOverlap` | `preventoverlap` | boolean | `false` | Refuse a move, resize or create that would overlap another event of the same resource. |
-| `createId` | — | () => string | `() => crypto.randomUUID()` | The id of an event the scheduler creates. |
+| `createId` | — | () => string | `recordId` | The id of an event the scheduler creates. |
 | `editor` | `editor` | 'dialog' \| 'none' | `'dialog'` | The built-in editor: `dialog` opens it on Enter or a double click on an event, on Enter on an empty slot, and on a create; `none` leaves those to the app (`event-open`, `slot-open`, `create`). |
 | `exports` | — | ('csv' \| 'xlsx' \| 'ics' \| 'print')[] | `['csv', 'xlsx', 'ics', 'print']` | What the bar's «Export» menu offers, in order: the period's events as CSV or Excel, `events` as iCalendar, and printing the view. Empty hides it. |
 | `loadError` | — | Error \| null | `null` | The error of the app's last load of the events (#1916), or null. While it is set, the error alert takes the view's place under the toolbar: a failed load is not an empty calendar. |
@@ -170,14 +201,28 @@ const bookings = [
 ```html
 <div class="drag-demo">
   <div class="job" :ref="jobEl">Site visit · 1 h</div>
-  <pdx-scheduler label="Rooms, bookable" view="day" :date="today" :resources="rooms" ::events="bookings" :views="['day', 'week']" scroll-to="08:00" prevent-overlap
+  <pdx-scheduler label="Rooms, bookable" view="day" :date="today" :resources="rooms" :events="bookings" :views="['day', 'week']" scroll-to="08:00" prevent-overlap
+    @events-change="commit($event.detail.value)"
     @move="onMove" @resize="onResize" @create="onCreate" @rejected="onRejected"></pdx-scheduler>
+  <div>
+    <button type="button" :disabled="!changes.canUndo()" @click="changes.undo()">Undo booking</button>
+    <button type="button" :disabled="!changes.canRedo()" @click="changes.redo()">Redo booking</button>
+  </div>
 </div>
 <p class="pdx-txt-small pdx-ink-muted" aria-live="polite">{{ last }}</p>
+<div class="dispatch" :ref="panel">
+  <h3 class="pdx-txt-heading">Simultaneous calls</h3>
+  <p>{{ calls.length }} calls start at 10:00. Scroll across the day or switch to the list to read every title.</p>
+  <button type="button" :disabled="adaptive.isMobile()" @click="list = !list">
+    {{ list || adaptive.isMobile() ? 'Show day' : 'Show agenda' }}
+  </button>
+  <pdx-scheduler label="Calls" :date="today" :view="list || adaptive.isMobile() ? 'agenda' : 'day'"
+    :views="['day']" :events="calls" start-hour="09:00" end-hour="12:00" readonly></pdx-scheduler>
+</div>
 ```
 
 ```js
-import { useDrag, onDestroy } from '@pdxui/core';
+import { useDrag, onDestroy, createHistory, useAdaptive } from '@pdxui/core';
 import { at } from './week.pdx';
 
 const today = at(1);
@@ -196,6 +241,20 @@ let jobEl = $signal(null);
 // The card is the app's own element: useDrag makes it a source the scheduler's grid accepts.
 const job = useDrag(() => jobEl, { data: () => ({ title: 'Site visit', duration: 60 }) });
 onDestroy(() => job.dispose());
+
+const changes = createHistory({ limit: 20 });
+function commit(next) {
+  const prior = bookings;
+  bookings = next;
+  changes.push({ undo: () => bookings = prior, redo: () => bookings = next });
+}
+let list = $signal(false);
+let panel = $signal<HTMLElement | null>(null);
+const adaptive = useAdaptive({ container: () => panel, breakpoint: 520 });
+const calls = Array.from({ length: 20 }, (_, i) => ({
+  id: 'call-' + String(i).padStart(2, '0'), title: 'Call ' + (i + 1),
+  start: at(1, '10:00'), end: at(1, '10:' + ['01', '05', '15'][i % 3]),
+}));
 
 function onMove(e) { last = e.detail.event.title + ' moved.'; }
 function onResize(e) { last = e.detail.event.title + ' now ends at ' + e.detail.to.end.slice(11, 16) + '.'; }
@@ -275,6 +334,67 @@ async function importFile(e) {
 }
 ```
 
+**Plan a recording session** — Recording needs both the studio and a producer. Split it to move one part independently. Each room has one place. Editing must follow the final recording. Drag a bar across rows or resize its edge. Try moving editing into the producer's meeting.
+
+```html
+<div class="demo-row">
+  <pdx-button size="sm" :disabled="plan.events.length > 3" @click="split()">Split recording</pdx-button>
+  <pdx-button size="sm" variant="outline" @click="tryMeeting()">Check double booking</pdx-button>
+  <pdx-button size="sm" variant="outline" @click="reset()">Restore plan</pdx-button>
+</div>
+<output>{{ plan.events.length }} segments · {{ message }}</output>
+<pdx-scheduler label="Recording resources" view="timeline" timeline-scale="day" :views="['timeline']"
+  :date="today" :resources="lanes" :events="plan.events" scroll-to="08:00" editor="none"
+  @before-create="$event.preventDefault()" @before-move="check" @before-resize="check" @move="save" @resize="save" />
+```
+
+```js
+import { createDataSource, onDestroy } from '@pdxui/core';
+import { resourcePlan, type ResourceTask } from '@pdxui/ui/scheduler/planning';
+import { at } from './week.pdx';
+
+const today = at(1);
+const capacity = { room: 1, producer: 1, suite: 1 };
+const lanes = [{ id: 'room', label: 'Studio' }, { id: 'producer', label: 'Producer' }, { id: 'suite', label: 'Edit suite' }];
+const tasks: ResourceTask[] = [
+  { id: 'rec', title: 'Record', segments: [{ start: at(1, '09:00'), end: at(1, '11:00'), resource: ['room', 'producer'] }] },
+  { id: 'meet', title: 'Meeting', segments: [{ start: at(1, '12:00'), end: at(1, '13:00'), resource: 'producer' }] },
+  { id: 'edit', title: 'Edit', after: ['rec'], segments: [{ start: at(1, '12:00'), end: at(1, '14:00'), resource: 'suite' }] },
+];
+const schedule = createDataSource({ data: tasks, pageSize: 0 });
+const plan = $derived(resourcePlan(schedule, capacity));
+let message = $signal('Ready');
+type Change = CustomEvent<{ event: { id: string }; to: { start: string; end: string; resource?: string | string[] } }>;
+function check(e: Change) {
+  const proposal = plan.change(e.detail.event.id, e.detail.to);
+  if (proposal.conflicts.length) {
+    e.preventDefault();
+    message = 'Blocked by ' + proposal.conflicts[0].kind;
+  }
+}
+function save(e: Change) {
+  const proposal = plan.change(e.detail.event.id, e.detail.to);
+  if (!proposal.conflicts.length) schedule.update(proposal.item);
+  message = 'Updated ' + proposal.item.title;
+}
+function split() {
+  const first = plan.events.find(item => item.id === 'rec:0')!;
+  const middle = Math.floor((Date.parse(first.start) + Date.parse(first.end)) / 2);
+  const proposal = plan.split(first.id, new Date(middle).toISOString());
+  if (!proposal.conflicts.length) schedule.update(proposal.item);
+  message = 'Recording split in two';
+}
+function tryMeeting() {
+  const test = plan.change('edit:0', { start: at(1, '12:00'), end: at(1, '13:00'), resource: 'producer' });
+  message = test.conflicts.length ? 'Blocked by ' + test.conflicts[0].kind : 'Available';
+}
+function reset() {
+  for (const task of tasks) schedule.update(task);
+  message = 'Ready';
+}
+onDestroy(() => schedule.dispose());
+```
+
 **Timeline** — `view="timeline"` puts each resource on a row along the period: `timeline-scale` is a day of slots, a week or a month of days, or a year of months. A resource's `children` sit under it, and the parent opens and closes with a click, Enter or the arrows. Events that overlap stack in their row. Only the rows and columns in view are drawn, so this fleet of 200 vans costs what a screenful does.
 
 ```html
@@ -301,6 +421,95 @@ const jobs = [
   { id: 'j5', title: 'Inspection', start: at(2, '09:00'), end: at(2, '10:00'), resource: 'south' },
   ...Array.from({ length: 196 }, (_, i) => ({ id: 'f' + i, title: 'Route ' + (i + 1), start: at(1 + (i % 3), '09:00'), end: at(1 + (i % 3), '15:00'), resource: 'v' + i })),
 ];
+```
+
+**Gantt · June campaign** — Design and copy wait for the brief. Publishing needs both. Move a bar along its own row, or focus it and use Space, arrows and Enter. Weekends and June 12 are closed. Bars span elapsed time. Float counts how many workdays a task can slip without delaying the launch. Extend Design and watch how much time Copy gains.
+
+```html
+@if (!opened) {
+  <pdx-button @click="opened = true">Plan the launch</pdx-button>
+}
+@defer (when (opened)) {
+  <div class="tools">
+    <pdx-button size="sm" @click="extend()">Extend design</pdx-button>
+    <pdx-button size="sm" variant="outline" :disabled="!changes?.canUndo()" @click="changes?.undo(); notice = ''">Undo</pdx-button>
+    <pdx-button size="sm" variant="outline" :disabled="!changes?.canRedo()" @click="changes?.redo(); notice = ''">Redo</pdx-button>
+  </div>
+  <p class="pdx-txt-small" role="status">{{ notice }} Publish on {{ release }}.</p>
+  <p class="pdx-txt-small">Critical tasks · {{ critical }}</p>
+  <pdx-scheduler label="Campaign timeline" view="timeline" timeline-scale="month"
+    date="2026-06-01" :views="['timeline']" :resources="lanes" :events="bars"
+    editor="none" readonly @before-move="checkMove" @move="move"></pdx-scheduler>
+  <pdx-data-grid label="Dependencies" :columns="columns" :data="rows"></pdx-data-grid>
+}
+```
+
+```js
+import { addDays, createTaskPlan, isWeekend, type ScheduleTask } from '@pdxui/core';
+
+type Task = ScheduleTask & { title: string };
+type Move = CustomEvent<{ event: { id: string }; to: { start: string; resource?: string } }>;
+const days = Array.from({ length: 30 }, (_, i) => addDays('2026-06-01', i))
+  .filter(day => !isWeekend(day) && day !== '2026-06-12');
+const initial: Task[] = [
+  { id: 'brief', title: 'Brief', duration: 2 },
+  { id: 'design', title: 'Design', duration: 2, after: ['brief'] },
+  { id: 'copy', title: 'Copy', duration: 1, after: ['brief'] },
+  { id: 'publish', title: 'Publish', duration: 1, after: ['design', 'copy'] },
+];
+const columns = [
+  { field: 'title', header: 'Task' }, { field: 'after', header: 'Waits for' },
+  { field: 'duration', header: 'Workdays', type: 'number' },
+  { field: 'float', header: 'Float', type: 'number' },
+  { field: 'start', header: 'Start', minWidth: 120 }, { field: 'finish', header: 'Finish', minWidth: 120 },
+];
+const lanes = initial.map(task => ({ id: task.id, label: task.title }));
+const project = createTaskPlan({ tasks: initial, workdays: days });
+const changes = project.history;
+let opened = $signal(false);
+let notice = $signal('');
+const plan = $derived(project.rows());
+const critical = $derived(plan.filter(row => row.critical).map(row => row.task.title).join(', '));
+const release = $derived(plan.find(row => row.id === 'publish')!.start);
+const rows = $derived(plan.map(({ task, start, finish, float }) => ({
+  ...task, after: task.after?.join(', ') || '—', start, finish, float,
+})));
+const bars = $derived(plan.map(({ task, start, finish }) => ({
+  id: task.id, title: task.title, resource: task.id, start, end: addDays(finish, 1),
+  allDay: true, draggable: true, resizable: false,
+})));
+
+function checkMove(e: Move) {
+  const { event, to } = e.detail;
+  if (to.resource !== event.id) {
+    notice = 'Move a task within its own row.';
+    e.preventDefault();
+    return;
+  }
+  try {
+    const proposed = project.preview(event.id, { earliest: to.start });
+    if (proposed.find(row => row.id === event.id)?.start === to.start) return;
+    notice = 'Choose an open day after all prerequisites.';
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    notice = error.message + '.';
+  }
+  e.preventDefault();
+}
+function move(e: Move) {
+  project.move(e.detail.event.id, e.detail.to.start);
+  notice = '';
+}
+function extend() {
+  try {
+    const design = plan.find(row => row.id === 'design')!.task;
+    project.edit('design', { duration: design.duration + 1 });
+    notice = '';
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    notice = error.message + '.';
+  }
+}
 ```
 
 **What an event draws** — The `event` snippet draws an event's content; the scheduler keeps its place, its size and its accessible name. Without the snippet an event shows its time and title.

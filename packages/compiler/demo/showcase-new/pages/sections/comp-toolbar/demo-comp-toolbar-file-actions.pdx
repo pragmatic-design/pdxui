@@ -1,16 +1,49 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">File Actions Toolbar</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Actions with labels + icon-only buttons + primary CTA.</p>
+    <p class="pdx-txt-small pdx-ink-muted">Save a draft here, start a new one and undo the change. Open restores the last local save.</p>
     <pdx-toolbar bordered label="File actions">
-        <button class="pdx-ghost pdx-btn-xs"><pdx-icon name="file-plus" size="14"></pdx-icon> New</button>
-        <button class="pdx-ghost pdx-btn-xs"><pdx-icon name="folder-open" size="14"></pdx-icon> Open</button>
-        <button class="pdx-ghost pdx-btn-xs"><pdx-icon name="save" size="14"></pdx-icon> Save</button>
-        <span class="pdx-toolbar-sep"></span>
-        <button class="pdx-ghost pdx-btn-xs" aria-label="Undo"><pdx-icon name="undo" size="14"></pdx-icon></button>
-        <button class="pdx-ghost pdx-btn-xs" aria-label="Redo"><pdx-icon name="redo" size="14"></pdx-icon></button>
-        <span class="pdx-toolbar-spacer"></span>
-        <button class="pdx-primary pdx-btn-xs"><pdx-icon name="send" size="14"></pdx-icon> Publish</button>
-      </pdx-toolbar>
+      <button type="button" @click="replaceDraft('')" :disabled="!title" class="pdx-ghost pdx-btn-xs"><pdx-icon name="file-plus" size="14"></pdx-icon> New</button>
+      <button type="button" @click="replaceDraft(saved)" :disabled="!saved || saved === title" class="pdx-ghost pdx-btn-xs"><pdx-icon name="folder-open" size="14"></pdx-icon> Open</button>
+      <button type="button" @click="save(false)" :disabled="!title.trim()" class="pdx-ghost pdx-btn-xs"><pdx-icon name="save" size="14"></pdx-icon> Save</button>
+      <span class="pdx-toolbar-sep"></span>
+      <button type="button" @click="changes.undo()" :disabled="!changes.canUndo()" class="pdx-ghost pdx-btn-xs" aria-label="Undo"><pdx-icon name="undo" size="14"></pdx-icon></button>
+      <button type="button" @click="changes.redo()" :disabled="!changes.canRedo()" class="pdx-ghost pdx-btn-xs" aria-label="Redo"><pdx-icon name="redo" size="14"></pdx-icon></button>
+      <span class="pdx-toolbar-spacer"></span>
+      <button type="button" @click="save(true)" :disabled="!title.trim()" class="pdx-primary pdx-btn-xs"><pdx-icon name="send" size="14"></pdx-icon> Publish</button>
+    </pdx-toolbar>
+    <label>Document title <input type="text" ::value="title"></label>
+    <output>{{ status }}</output>
   </section>
 </template>
+
+<script>
+import { createHistory } from '@pdxui/core';
+
+const changes = createHistory({ limit: 20 });
+let title = $signal('Project brief');
+let saved = $signal('');
+let status = $signal('Local draft');
+
+function replaceDraft(next: string) {
+  const prior = title;
+  title = next;
+  status = next ? 'Opened saved draft' : 'New draft';
+  changes.push({
+    label: status,
+    undo: () => { title = prior; status = 'Draft restored'; },
+    redo: () => { title = next; status = 'Draft reapplied'; },
+  });
+}
+
+function save(publish: boolean) {
+  saved = title.trim();
+  status = (publish ? 'Published ' : 'Saved ') + saved;
+}
+</script>
+
+<style scoped>
+  label { display: grid; gap: var(--pdx-space-xs); margin-block: var(--pdx-space-sm); }
+  input { min-inline-size: 0; }
+  output { overflow-wrap: anywhere; }
+</style>

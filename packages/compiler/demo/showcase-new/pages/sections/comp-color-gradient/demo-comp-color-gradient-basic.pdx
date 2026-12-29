@@ -1,0 +1,31 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Save a brand gradient</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Drag a handle or use arrows to move it. Shift moves ten points. Tap an empty part of the strip to add a color. Save the result, change the angle, then restore the saved version.</p>
+    <form @submit.prevent="save($event)">
+      <pdx-color-gradient name="background" label="Brand background" ::value="brand"></pdx-color-gradient>
+      <output dir="ltr">{{ brand }}</output>
+      <div class="actions">
+        <button type="submit" class="pdx-primary">Save gradient</button>
+        <button type="button" class="pdx-outline" :disabled="!saved || brand === saved" @click="brand = saved">Restore saved</button>
+        <span role="status">{{ !saved ? '' : saved === brand ? 'Saved for this session' : 'Unsaved changes' }}</span>
+      </div>
+    </form>
+  </section>
+</template>
+
+<script>
+let brand = $signal('linear-gradient(115deg, #155e75 0%, #2dd4bf 55%, #fef08a 100%)');
+let saved = $signal('');
+function save(event: SubmitEvent) {
+  const data = new FormData(event.currentTarget as HTMLFormElement);
+  saved = String(data.get('background') ?? '');
+}
+</script>
+
+<style scoped>
+  section, form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pdx-space-md); }
+  p, h2 { margin: 0; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-sm); }
+  output { font-family: monospace; overflow-wrap: anywhere; }
+</style>

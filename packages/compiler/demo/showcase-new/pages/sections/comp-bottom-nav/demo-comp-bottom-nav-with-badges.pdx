@@ -1,30 +1,33 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">With Badges</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Badges show counts on tabs. Click to switch.</p>
+    <p class="pdx-txt-small pdx-ink-muted">Open Messages or Alerts to clear just its unread count. The other badges stay visible.</p>
     <div class="phone-frame">
       <div class="phone-content">
         <p class="pdx-ink-muted pdx-txt-small phone-label" id="badge-label">{{ badgeLabel }}</p>
       </div>
-      <pdx-bottom-nav :items="badgeItems" activekey="messages" @pdx-select="onBadgeSelect"></pdx-bottom-nav>
+      <pdx-bottom-nav :items="badgeItems" :active-key="active" @pdx-select="onBadgeSelect"></pdx-bottom-nav>
     </div>
   </section>
 </template>
 
 <script>
-const badgeItems = [
+import type { BottomNavItem } from '@pdxui/ui/bottom-nav';
+
+let badgeItems = $signal<BottomNavItem[]>([
   { key: 'home', label: 'Home', icon: 'home' },
   { key: 'search', label: 'Search', icon: 'search' },
   { key: 'messages', label: 'Messages', icon: 'message-circle', badge: '3', badgeVariant: 'danger' },
   { key: 'notifications', label: 'Alerts', icon: 'bell', badge: '12', badgeVariant: 'primary' },
   { key: 'profile', label: 'Profile', icon: 'user' },
-];
+]);
 
+let active = $signal('messages');
 let badgeLabel = $signal('Messages');
 
 function onBadgeSelect(e) {
-  const nav = e.target;
-  if (nav) nav.setAttribute('activekey', e.detail.key);
+  active = e.detail.key;
+  badgeItems = badgeItems.map(item => item.key === active ? { ...item, badge: '' } : item);
   badgeLabel = e.detail.item.label;
 }
 </script>

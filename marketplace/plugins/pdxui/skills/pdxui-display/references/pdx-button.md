@@ -2,6 +2,14 @@
 
 Clickable action — 9 variants, sizes, loading and icons.
 
+**Activation.** Bind `@click="save"` to the native click event. In plain TypeScript,
+choose `element.onclick = save` or `element.addEventListener('click', save)`. With a typed
+`:ref`, call `button?.click()` to activate the inner button once, including
+its action and any native form submit or reset. Use `button?.focus({ preventScroll: true })`
+for keyboard focus. A disabled or loading button ignores activation. Use
+`@pdx-action-error` to handle a rejected action. Binding a second handler
+that starts the same write would run it twice.
+
 **A button that runs a write: `:action`.** Give it a `mutation()` — or anything with `execute(arg?)`
 and `pending()` — and what it passes:
 
@@ -30,6 +38,14 @@ no `@click` to write.
 | `actionArg` | — | Record<string, unknown> \| null | `null` | The value a click passes to `action.execute`. |
 | `variant` | `variant` | 'primary' \| 'solid' \| 'secondary' \| 'outline' \| 'ghost' \| 'link' \| 'danger' \| 'success' \| 'warning' \| 'info' | `'primary'` | Visual variant. |
 | `size` | `size` | 'md' \| 'xs' \| 'sm' \| 'lg' \| 'xl' | `'md'` | xs, sm, md (the default), lg or xl — the same scale as pdx-input and pdx-select. |
+
+**API (via `:ref`)**
+
+| Call | Notes |
+|---|---|
+| `click()` | Activate the native button once, including its action and submit or reset behavior. Disabled and loading buttons ignore clicks. |
+| `focus(options?)` | Move keyboard focus to the native button. |
+| `blur()` | Release focus from the native button. |
 
 **Events:** `pdx-action-error` → `detail: { error: unknown }` — When the `action`'s `execute` rejects. The error is the one the action keeps on its `error()`; the button is idle again.
 
@@ -131,51 +147,49 @@ function log(e) {
 }
 ```
 
-**Loading State** — Set `loading` prop. Button becomes disabled with spinner overlay. `aria-busy="true"` set automatically. Click to toggle.
+**Loading State** — Connect a button to an action. During the simulated request only that button shows a spinner, announces that it is busy and prevents repeat submissions. For work managed elsewhere, bind `:loading` directly.
 
 ```html
 <div class="btn-row">
-  <pdx-button variant="primary" :loading="loadingPrimary" @click="toggleLoading">
-    @if (loadingPrimary) { Saving... } @else { Save }
-  </pdx-button>
-  <pdx-button variant="secondary" :loading="loadingSecondary" @click="toggleLoadingSec">
-    @if (loadingSecondary) { Loading... } @else { Load Data }
-  </pdx-button>
-  <pdx-button variant="danger" :loading="loadingDanger" @click="toggleLoadingDanger">
-    @if (loadingDanger) { Deleting... } @else { Delete }
-  </pdx-button>
+  <pdx-button variant="primary" :action="save" @click="buttonConsole.log($event)">Save</pdx-button>
+  <pdx-button variant="secondary" :action="load" @click="buttonConsole.log($event)">Load Data</pdx-button>
+  <pdx-button variant="danger" :action="remove" @click="buttonConsole.log($event)">Delete</pdx-button>
 </div>
+<output>{{ result }}</output>
 ```
 
 ```js
+import { onDestroy } from '@pdxui/core';
 import { useButtonConsole } from './state.pdx';
 
 const buttonConsole = useButtonConsole();
+let result = $signal('');
 
-let loadingPrimary = $signal(false);
-let loadingSecondary = $signal(false);
-let loadingDanger = $signal(false);
-
-function toggleLoading() {
-    if (loadingPrimary) return;
-    loadingPrimary = true;
-    buttonConsole.log({ target: { closest: () => ({ textContent: 'Save', getAttribute: () => 'primary', className: '' }) } });
-    setTimeout(() => { loadingPrimary = false; }, 2000);
+// Stand in for a transport that accepts an AbortSignal.
+async function request(message: string, signal: AbortSignal) {
+  await new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(resolve, 1200);
+    signal.addEventListener('abort', () => {
+      clearTimeout(timer);
+      reject(signal.reason);
+    }, { once: true });
+  });
+  result = message;
 }
-
-function toggleLoadingSec() {
-    if (loadingSecondary) return;
-    loadingSecondary = true;
-    buttonConsole.log({ target: { closest: () => ({ textContent: 'Load Data', getAttribute: () => 'secondary', className: '' }) } });
-    setTimeout(() => { loadingSecondary = false; }, 2000);
+@action save(_: void, { signal }) with { concurrency: 'drop' } {
+  await request('Saved', signal);
 }
-
-function toggleLoadingDanger() {
-    if (loadingDanger) return;
-    loadingDanger = true;
-    buttonConsole.log({ target: { closest: () => ({ textContent: 'Delete', getAttribute: () => 'danger', className: '' }) } });
-    setTimeout(() => { loadingDanger = false; }, 2000);
+@action load(_: void, { signal }) with { concurrency: 'drop' } {
+  await request('Loaded', signal);
 }
+@action remove(_: void, { signal }) with { concurrency: 'drop' } {
+  await request('Deleted', signal);
+}
+onDestroy(() => {
+  save.cancel();
+  load.cancel();
+  remove.cancel();
+});
 ```
 
 **Disabled** — Set `disabled` prop. Click events are blocked. Try clicking — no console output.
@@ -354,6 +368,7 @@ async function onTimerConfirm() {
 <div class="demo-row">
   <pdx-button variant="primary" size="sm" @click="onDialogPlusToast">Confirm + Toast</pdx-button>
 </div>
+<pdx-toast position="top-right"></pdx-toast>
 ```
 
 ```js
@@ -407,6 +422,7 @@ async function onCascade() {
     <pdx-button variant="ghost" size="sm" @click="closeDeclarative">Close</pdx-button>
   </span>
 </pdx-dialog>
+<pdx-toast position="top-right"></pdx-toast>
 ```
 
 ```js
@@ -429,6 +445,164 @@ async function onNestedConfirm() {
         toast.success('Item deleted!');
         declOpen = false;
     }
+}
+```
+
+**Skeleton loading for a grid and two forms** — One DataSource feeds all three views. Set `loading-mode="skeleton"` on each. The demo holds the response so you can inspect the layout. Show the data, edit a city and refresh to see how the form protects your draft.
+
+```html
+<div class="board">
+  @defer (viewport) {
+    <div class="tools">
+      <output><span :class="orders.isLoading() ? 'pending' : ''"></span>{{ orders.isLoading() ? (revision ? 'Refreshing orders' : 'Loading orders') : orders.error() ? 'Request failed' : 'Orders loaded' }}</output>
+      @if (orders.isLoading()) {
+        <pdx-button size="sm" @click="respond()">Show data</pdx-button>
+        <pdx-button size="sm" variant="outline" @click="fail()">Simulate error</pdx-button>
+      } @else {
+        <pdx-button size="sm" @click="orders.refresh()">{{ orders.error() ? 'Retry request' : 'Refresh data' }}</pdx-button>
+        <pdx-button size="sm" variant="outline" @click="restart()">Restart demo</pdx-button>
+      }
+    </div>
+    @for ([orders] as dataset; track dataset) {
+      <h3>Data Grid</h3>
+      <pdx-data-grid :source="dataset" :columns="columns" label="Dispatch orders"
+        loading-mode="skeleton" mobile-layout="cards" :show-footer="false"></pdx-data-grid>
+      <div class="editors">
+        <div>
+          <h3>Form</h3>
+          <pdx-form :form="draft" :source="dataset" record-id="1" loading-mode="skeleton">
+            <pdx-form-field label="Order 1 destination" :field="draft.city">
+              <pdx-input ::value="draft.city"></pdx-input>
+            </pdx-form-field>
+          </pdx-form>
+        </div>
+        <div>
+          <h3>Auto Form</h3>
+          <pdx-auto-form :schema="destinationSchema" :source="dataset" record-id="2" loading-mode="skeleton"
+            :show-actions="false"></pdx-auto-form>
+        </div>
+      </div>
+    }
+  } @placeholder {
+    <div class="initial" aria-hidden="true"><span class="pdx-skeleton"></span><span class="pdx-skeleton"></span><span class="pdx-skeleton"></span></div>
+  } @loading {
+    <div class="initial" role="status">Preparing the views<span class="pdx-skeleton"></span><span class="pdx-skeleton"></span><span class="pdx-skeleton"></span></div>
+  } @error (error, retry) {
+    <p role="alert">Could not load the demo. <button type="button" class="pdx-outline" @click="retry">Retry</button></p>
+  }
+</div>
+```
+
+```js
+import { createDataSource, createForm, onDestroy, type DataResponse } from '@pdxui/core';
+
+type Order = { id: number; city: string; dock: string };
+const columns = [
+  { field: 'id', header: 'Order', width: 110, frozen: 'left' },
+  { field: 'city', header: 'Destination' },
+  { field: 'dock', header: 'Dock', width: 105 },
+];
+const destinationSchema = $derived({ fields: [{ name: 'city', label: 'Order 2 destination', type: 'text' }] });
+const draft = createForm({ initialValues: { city: '' } });
+let revision = $signal(0);
+let reply: (result: DataResponse<Order>) => void;
+let reject: (error: Error) => void;
+
+// Only the demo transport waits for a button. An app supplies its usual read function.
+function source() {
+  return createDataSource<Order>({
+    pageSize: 2,
+    transport: { read: () => new Promise<DataResponse<Order>>((resolve, refuse) => {
+      reply = resolve;
+      reject = refuse;
+    }) },
+  });
+}
+let orders = $signal(source());
+function restart() {
+  const prior = orders;
+  revision = 0;
+  draft.reset({ city: '' });
+  orders = source();
+  prior.dispose();
+}
+function respond() {
+  revision++;
+  reply({ data: [
+    { id: 1, city: revision % 2 ? 'Lyon' : 'Nice', dock: 'A4' },
+    { id: 2, city: revision % 2 ? 'Milan' : 'Turin', dock: 'B8' },
+  ], total: 2 });
+}
+function fail() { reject(new Error('Dispatch is offline')); }
+onDestroy(() => { orders.dispose(); draft.dispose(); });
+```
+
+**Skeletons from a schema** — Start a request, hide a column and finish the request. The heading has one fixed shape. Each row follows the visible fields, even before data arrives. A cached result skips the placeholders entirely.
+
+```html
+<div class="tools">
+  <pdx-button size="sm" @click="toggle()">{{ busy ? 'Finish request' : 'Start request' }}</pdx-button>
+  <pdx-button size="sm" variant="outline" @click="weight = !weight">{{ weight ? 'Hide weight' : 'Show weight' }}</pdx-button>
+  <pdx-button size="sm" variant="outline" :disabled="busy" @click="cached()">Cached response</pdx-button>
+</div>
+<div class="preview" role="region" aria-label="Shipment preview" data-pdx-busy="own"
+  :aria-busy="busy ? 'true' : 'false'">
+  @await (ready) { minMs: 150 } {
+    <strong>Batch {{ batch }}</strong>
+    <table aria-label="Shipments">
+      <thead><tr>@for (columns as col; track col.field) { <th scope="col">{{ col.header }}</th> }</tr></thead>
+      <tbody>
+        @for (shipments as row; track row.id) {
+          <tr>@for (columns as col; track col.field) {
+            <td :class="col.type === 'number' ? 'number' : ''">{{ col.field ? row[col.field] : '' }}</td>
+          }</tr>
+        }
+      </tbody>
+    </table>
+  } @loading {
+    <strong aria-hidden="true"><span class="pdx-skeleton heading"></span></strong>
+    <table aria-hidden="true">
+      <thead><tr>@for (columns as col; track col.field) { <th>{{ col.header }}</th> }</tr></thead>
+      <tbody>
+        @for (slots as slot; track slot) {
+          <tr>@for (columns as col; track col.field) {
+            <td :class="col.type === 'number' ? 'number' : ''"><span class="pdx-skeleton"></span></td>
+          }</tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>
+```
+
+```js
+import { toColumnDefs, type FieldDefinition } from '@pdxui/core';
+
+const fields: FieldDefinition[] = [
+  { field: 'id', label: 'Order' },
+  { field: 'city', label: 'City' },
+  { field: 'kg', label: 'kg', type: 'number' },
+];
+const shipments: Array<Record<string, string | number>> = [
+  { id: 'AX-23', city: 'Lyon', kg: 5 },
+  { id: 'BX-48', city: 'Lisbon', kg: 2 },
+  { id: 'CZ-91', city: 'Milan', kg: 9 },
+];
+const slots = [1, 2, 3];
+let weight = $signal(true);
+let busy = $signal(false);
+let batch = $signal(1);
+const columns = $derived(toColumnDefs(fields.filter(f => weight || f.field !== 'kg')));
+const ready = $derived(!busy);
+
+function toggle() {
+  if (busy) batch++;
+  busy = !busy;
+}
+async function cached() {
+  busy = true;
+  await Promise.resolve();
+  toggle();
 }
 ```
 

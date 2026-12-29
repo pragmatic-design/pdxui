@@ -10,6 +10,8 @@
     <!-- ═══ 1. Object with a nested list ═══ -->
     <app-demo-comp-json-editor-object class="demo-section"></app-demo-comp-json-editor-object>
 
+    <app-demo-comp-json-editor-source class="demo-section"></app-demo-comp-json-editor-source>
+
     <!-- ═══ 2. In a form field ═══ -->
     <app-demo-comp-json-editor-field class="demo-section"></app-demo-comp-json-editor-field>
 

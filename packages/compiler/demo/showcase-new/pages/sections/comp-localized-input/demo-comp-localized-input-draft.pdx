@@ -1,0 +1,69 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Review before saving</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      For a draft, bind a stacked field to a separate value in a dialog.
+      Confirm checks both translations. Cancel and Escape leave the saved text alone.
+      Simulate a change from another editor to see how to avoid overwriting it.
+    </p>
+    <div class="draft-actions">
+      <pdx-button variant="outline" @click="edit">Edit translations</pdx-button>
+      <output>{{ saved.en }} · {{ saved.it }}</output>
+    </div>
+    <pdx-dialog title="Translate product" ::open="editing">
+      <pdx-localized-input layout="stacked" label="Product" flags :cultures="cultures"
+        :regions="regions" ::value="draft" :ref="editor"></pdx-localized-input>
+      @if (editing && saved !== original) {
+        <p role="alert">Another editor changed this product. Reload before saving.</p>
+        <pdx-button variant="outline" @click="edit">Reload translations</pdx-button>
+      } @else {
+        @if (attempted && missing) {
+          <p role="alert">{{ missing === 'it' ? 'Italian' : 'English' }} is required.</p>
+        }
+        <pdx-button variant="ghost" @click="external">Simulate external edit</pdx-button>
+      }
+      <div slot="footer" class="draft-actions">
+        <pdx-button variant="outline" @click="editing = false">Cancel</pdx-button>
+        <pdx-button variant="primary" :disabled="saved !== original" @click="save">Confirm</pdx-button>
+      </div>
+    </pdx-dialog>
+  </section>
+</template>
+
+<script>
+const cultures = ['en', 'it'];
+const regions = { en: 'GB', it: 'IT' };
+let saved = $signal({ en: 'Desk lamp', it: 'Lampada' });
+let original = $signal(saved);
+let draft = $signal<Record<string, string> | null>(null);
+let editing = $signal(false);
+let attempted = $signal(false);
+let editor = $signal<HTMLElement | null>(null);
+const missing = $derived(cultures.find(c => !draft?.[c]?.trim()));
+
+function edit() {
+  original = saved;
+  draft = { ...saved };
+  attempted = false;
+  editing = true;
+}
+
+function external() {
+  saved = { ...saved, en: saved.en + ' II' };
+}
+
+function save() {
+  if (!editing || saved !== original) return;
+  attempted = true;
+  if (missing) {
+    editor?.querySelector<HTMLInputElement>('input[lang="' + missing + '"]')?.focus();
+    return;
+  }
+  saved = { en: draft!.en, it: draft!.it };
+  editing = false;
+}
+</script>
+
+<style scoped>
+  .draft-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-md); }
+</style>

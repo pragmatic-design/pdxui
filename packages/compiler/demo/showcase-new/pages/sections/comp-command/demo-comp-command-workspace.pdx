@@ -1,0 +1,50 @@
+<template>
+  <section @keydown="runCommandShortcut($event, commands)">
+    <h2 class="pdx-txt-heading">Commands for the current page</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Switch pages, then open Page commands. Each page contributes an action to the inbox group. Ctrl or Cmd + Enter runs it while a button here has focus. Try the same shortcut in the note to see how editing takes priority.</p>
+    <div class="tools">
+      <button type="button" class="pdx-outline" :aria-pressed="String(!shipping)" @click="shipping = false">Invoices</button>
+      <button type="button" class="pdx-outline" :aria-pressed="String(shipping)" @click="shipping = true">Shipments</button>
+      <button type="button" class="pdx-primary" @click="opened = true">Page commands</button>
+    </div>
+    <div class="item">
+      <strong>{{ shipping ? 'Shipment · 183' : 'Invoice · 402' }}</strong>
+      <button type="button" class="pdx-ghost" aria-keyshortcuts="Control+Enter Meta+Enter" @click="current.action()">{{ current.label }}</button>
+    </div>
+    <label class="pdx-txt-small">Private note <input class="pdx-input" placeholder="Type here to test shortcuts"></label>
+    <output>{{ lastRun }}</output>
+    <pdx-command :hotkey="false" ::open="opened" :items="commands" placeholder="Search this page"></pdx-command>
+  </section>
+</template>
+
+<script>
+import { runCommandShortcut } from '@pdxui/core';
+
+let shipping = $signal(false);
+let opened = $signal(false);
+let lastRun = $signal('No action yet');
+const shared = [
+  { id: 'inbox', group: 'Inbox', label: 'Open inbox', action: () => { lastRun = 'Inbox opened'; } },
+  { id: 'help', group: 'Support', label: 'Get help', action: () => { lastRun = 'Help requested'; } },
+];
+const invoice = {
+  id: 'approve', group: 'Inbox', label: 'Approve invoice', primaryKey: 'Enter',
+  action: () => { lastRun = 'Invoice approved'; },
+};
+const shipment = {
+  id: 'dispatch', group: 'Inbox', label: 'Dispatch shipment', primaryKey: 'Enter',
+  action: () => { lastRun = 'Shipment dispatched'; },
+};
+const current = $derived(shipping ? shipment : invoice);
+const commands = $derived([...shared, current]);
+</script>
+
+<style scoped>
+  section { display: grid; gap: 12px; margin-block-end: var(--pdx-space-3xl); }
+  h2, p { margin: 0; }
+  .tools, .item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .item { justify-content: space-between; border-block: 1px solid var(--pdx-color-border); padding-block: 8px; }
+  .tools [aria-pressed="true"] { background: var(--pdx-color-primary-soft); color: var(--pdx-color-primary-ink); }
+  label { display: grid; gap: 4px; }
+  output { font-weight: 600; }
+</style>

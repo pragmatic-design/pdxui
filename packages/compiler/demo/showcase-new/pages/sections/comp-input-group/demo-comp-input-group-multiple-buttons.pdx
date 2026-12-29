@@ -1,21 +1,33 @@
 <template>
   <section>
-    <h2 class="pdx-txt-heading section-heading">Multiple Buttons</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Input with multiple action buttons.</p>
-
-    <div class="demo-stack">
-      <pdx-input-group>
-        <pdx-input placeholder="File path..." clearable></pdx-input>
-        <pdx-button variant="outline">Browse</pdx-button>
-        <pdx-button variant="solid">Upload</pdx-button>
-      </pdx-input-group>
-
+    <h2 class="pdx-txt-heading section-heading">Apply a project filter</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Keep typing separate from filtering when a search has a cost. Press Enter or Apply to update the results. Clear restores the full list.</p>
+    <form @submit.prevent="applied = query.trim().toLowerCase()">
       <pdx-input-group size="sm">
-        <span class="pdx-input-addon">Filter:</span>
-        <pdx-input placeholder="Search items..."></pdx-input>
-        <pdx-button variant="outline">Clear</pdx-button>
-        <pdx-button variant="solid">Apply</pdx-button>
+        <pdx-input aria-label="Filter projects" placeholder="Project name" ::value="query"></pdx-input>
+        <button type="button" class="pdx-outline" @click="clearFilter">Clear</button>
+        <button type="submit" class="pdx-primary">Apply</button>
       </pdx-input-group>
-    </div>
+    </form>
+    <ul>
+      @for (results as project; track project) {
+        <li>{{ project }}</li>
+      }
+    </ul>
+    @if (!results.length) {
+      <output>No projects found</output>
+    }
   </section>
 </template>
+
+<script>
+const projects = ['Atlas', 'Pacific', 'Northwind'];
+let query = $signal('');
+let applied = $signal('');
+const results = $derived(projects.filter(name => name.toLowerCase().includes(applied)));
+
+function clearFilter() {
+  query = '';
+  applied = '';
+}
+</script>

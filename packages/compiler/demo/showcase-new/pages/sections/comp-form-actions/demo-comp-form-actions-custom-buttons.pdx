@@ -2,16 +2,21 @@
   <section>
     <h2 class="pdx-txt-heading section-heading">Custom buttons (slot)</h2>
     <p class="pdx-txt-small pdx-ink-muted">Project your own buttons to replace the defaults entirely.</p>
-    <div class="demo-container">
+    <form class="demo-container" @submit.prevent="status = 'Published'" @reset="status = 'Unpublished'">
       <pdx-form-actions align="between">
-        <button class="pdx-ghost pdx-danger">Delete</button>
+        <button type="reset" class="pdx-ghost">Reset</button>
         <span class="spacer"></span>
-        <button class="pdx-outline">Save draft</button>
-        <button class="pdx-primary">Publish</button>
+        <button type="button" class="pdx-outline" @click="status = 'Draft saved'">Save draft</button>
+        <button type="submit" class="pdx-primary">Publish</button>
       </pdx-form-actions>
-    </div>
+      <output>{{ status }}</output>
+    </form>
   </section>
 </template>
+
+<script>
+let status = $signal('Unpublished');
+</script>
 
 <style scoped>
 .spacer { flex: 1; }

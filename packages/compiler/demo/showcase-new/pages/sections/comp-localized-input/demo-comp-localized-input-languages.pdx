@@ -1,0 +1,22 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Language rail</h2>
+    <p class="pdx-txt-small pdx-ink-muted">For a longer text, use <code>layout="rail"</code> with <code>multiline</code>. Pick AR to add an Arabic translation. Its dot clears as you type.</p>
+    <pdx-form-field label="Product description">
+      <pdx-localized-input layout="rail" multiline flags :regions="regions" rows="10" label="Product description"
+        :cultures="cultures" default-culture="en" ::value="description"></pdx-localized-input>
+    </pdx-form-field>
+    <p class="pdx-txt-small pdx-ink-muted">{{ completed }} of {{ cultures.length }} translations complete</p>
+  </section>
+</template>
+
+<script>
+const cultures = ['en', 'it', 'fr', 'ar'];
+const regions = { en: 'GB', it: 'IT', fr: 'FR', ar: 'EG' };
+let description = $signal<Record<string, string> | null>({
+  en: 'Warm, diffused light for evening reading. Turn the oak base to adjust the brightness from a soft glow to full light.',
+  it: 'Una luce calda e diffusa per leggere la sera. Ruota la base in rovere per regolare l’intensità, dal primo chiarore a una luce piena.',
+  fr: 'Une lumière chaude et diffuse pour lire le soir. Tournez le socle en chêne pour régler l’intensité, de la lueur douce à la pleine lumière.',
+});
+const completed = $derived(cultures.filter(lang => description?.[lang]?.trim()).length);
+</script>

@@ -12,6 +12,22 @@ A component is the brick you build with. In PDX a component is a `.pdx` file, an
 **standard Web Component** (an `<app-name>` custom element). That means once defined you use it
 anywhere — in another `.pdx`, in plain HTML, inside React or Vue — with no adapters.
 
+Search the [component catalogue](/components) by name or tag in the component sidebar.
+To find a behavior shared across controls, open [Services and infrastructure](/infra)
+or use the [service guide](/docs/composables#shared-services). For example, start at
+[File Upload](/components/pdx-file-upload) and follow **Related services** to the transfer examples.
+
+Choose a feature tab above the examples, then use an **On this page** link to share
+that section. A [frozen columns example](/components/pdx-data-grid#data-grid-toolbar--sec-frozen-columns)
+opens on the Toolbar tab. Expand **Source** under an example for the code. Save any
+additional files beside it under the names shown, including workers and nested views.
+
+On pages with editable props, select **Open playground** after the first example.
+Change a prop or the slot text, then copy the example with its setup. **Right to left** changes
+the preview direction. **Host state** lets you replace the preview with an empty, loading or
+error message. Returning to **Ready** mounts a new instance. These states belong to the
+example's container. **Last event** shows the event name without logging the user's input.
+
 A file has three blocks:
 
 ```pdx
@@ -824,6 +840,584 @@ given a `host` or variant axes without `{ host: bindHost }` throws in developmen
 form-associated descriptor without `{ form: FormPdxElement }`; a render with a `<slot>` and no
 projection is reported when it mounts. A class that extends `PdxElement` by hand declares
 `static slotProjection = slotProjection` to project its children.
+
+## Play and trim a video
+
+Use [Video Player](/components/pdx-video-player) for product tours, lessons or
+reviewing a recording. The poster can load immediately. No video element or
+media request is created until playback, a seek or an explicit `load()`.
+Browse the transcript before deciding to download the video.
+
+```pdx
+<template>
+  <pdx-video-player label="Orbits" src="/demo-images/orbit.webm"
+    poster="/demo-images/orbit.webp" :cues="cues"></pdx-video-player>
+</template>
+
+<script>
+const cues = [
+  { start: 0, end: 6, text: 'Three moons circle a blue planet.' },
+  { start: 6, end: 12, text: 'The violet moon moves into the foreground.' },
+];
+</script>
+```
+
+Replace the example URLs with your own media. For a local file bind `:file`
+to a File or Blob. The player releases the URL it creates when the source
+changes or the player disconnects. Your app retains ownership of a URL
+you pass through `src`. The two inputs are alternatives, with `file` taking
+precedence. Browser codec support determines which recordings play. For
+reliable seeking, serve remote recordings with HTTP byte-range support.
+Check that a range request returns 206 and a matching Content-Range.
+
+Use seconds for cue times. The same plain text becomes a native caption
+track and a searchable transcript in the page. A transcript button plays
+from its start. Include speech, meaningful sounds and visual information.
+With a player button focused, K toggles playback, Left and Right skip five
+seconds, C toggles captions, M toggles mute and F requests full screen.
+Native controls keep their own keyboard behaviour. Handle `pdx-video-error`
+for blocked playback, an unsupported source or unavailable full screen.
+
+[Video Editor](/components/pdx-video-editor) adds two handles, precise time
+fields, a playhead, mark in and mark out, preview, reset, undo and redo.
+Use **Load timeline** to trim without starting playback, or start with Play.
+
+```pdx
+<template>
+  <pdx-video-editor label="Highlight" src="/demo-images/orbit.webm"
+    poster="/demo-images/orbit.webp" ::value="cut"></pdx-video-editor>
+  <output>{{ cut ? cut.start + ' – ' + cut.end + ' s' : 'Full video' }}</output>
+</template>
+
+<script>
+let cut = $signal<{ start: number; end: number } | null>({ start: 2, end: 6 });
+</script>
+```
+
+Persist the interval alongside a stable asset ID. A null value selects
+the full source. Wait for `pdx-video-ready` before calling `setClip(start, end)`
+or `preview()`. The player alone also offers `playClip(start, end)` after
+metadata arrives. It pauses at the out point and emits `pdx-clip-end`.
+Preview timing follows the browser media clock and is not frame accurate.
+A source replacement clears the editor's undo history. Live sources without
+a finite duration cannot be trimmed.
+
+### Render a selected clip
+
+For a review workflow the interval alone is enough. To render a new file
+provide `:exporter`. An application can load its encoder on demand or request
+a cut from an authorised server. The library ships no codec or multitrack
+timeline. The following adapter uses an asset already stored on your server.
+
+```ts
+import type { VideoExporter } from '@pdxui/ui/video-editor';
+
+const exportHighlight: VideoExporter = async ({ start, end }, signal) => {
+  const response = await fetch('/api/videos/orbits/clip', {
+    method: 'POST', signal,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ start, end }),
+  });
+  if (!response.ok || !response.headers.get('content-type')?.startsWith('video/')) {
+    throw new Error('Cannot render the selection');
+  }
+  return response.blob();
+};
+```
+
+Validate access, bounds and resource limits on the server. Use the
+`pdx-clip-export` event's `detail.blob` to preview or download the result,
+for example with `saveBlob` from `@pdxui/core`. Handle `pdx-clip-error` to
+offer a retry. The signal is aborted on cancellation, a changed interval
+or adapter, a source switch or disconnect. A late result is discarded.
+Local recordings stay on the device unless your own adapter sends them.
+
+## Edit a linear gradient
+
+Use [Color Gradient](/components/pdx-color-gradient) when someone needs to
+design a background and save it as one CSS value. For a solid color use
+[Color Picker](/components/pdx-color-picker) on its own. It does not import
+the gradient editor.
+
+```pdx
+<template>
+  <form>
+    <pdx-color-gradient name="background" label="Cover" ::value="cover"></pdx-color-gradient>
+    <output dir="ltr">{{ cover }}</output>
+  </form>
+</template>
+
+<script>
+let cover = $signal('linear-gradient(115deg, #155e75 0%, #2dd4bf 55%, #fef08a 100%)');
+</script>
+```
+
+The live model is a string. Save the named field through FormData or use
+`::value` for a live preview. Listen to `change` to commit a completed
+drag. Assign the saved string back to `value` to restore it.
+
+- Use `linear-gradient` with an angle in degrees and 2–16 stops in
+  nondecreasing order. Each stop needs a hex color (3, 4, 6 or 8 digits)
+  and an explicit percentage from 0 to 100. Angles and percentages accept
+  up to two decimal places. The editor normalizes angles to one turn and
+  writes six hex digits plus an alpha byte when needed.
+- Two stops at the same percentage create a sharp edge. The circles
+  below the strip let you select either color even when handles coincide.
+  Change opacity independently. The editor keeps the alpha byte when you
+  choose a new color.
+- Click the strip to insert a stop there. **Add stop** chooses the largest
+  gap. Drag, use the number field or move a focused handle with the arrow
+  keys. Shift plus an arrow moves ten points. Home and End reach the
+  neighboring boundaries. Delete removes a stop while at least two remain.
+  The strip runs from 0 on the left to 100 on the right, including in RTL.
+- Call `selectStop(index)` with a zero-based index, `addStop(percent)`,
+  `removeStop()` or `reverseGradient()` from your own controls.
+  `readonly` allows inspection, and `disabled` locks interaction.
+- Unsupported values show a reset action. This includes radial gradients,
+  named colors, variables and omitted positions. The editor only paints
+  parsed stops. Validate saved strings before using them elsewhere as CSS.
+
+## Find a place
+
+Use [Map](/components/pdx-map) for a pickup point, a branch directory or an
+event guide. The list is available immediately, including in generated HTML.
+A map is optional. Choosing a pin or a list entry changes the same ID.
+
+```pdx
+<template>
+  <pdx-map label="Milan" provider="openstreetmap" :items="places"
+           ::selected="destination"></pdx-map>
+  <output>Destination · {{ destination }}</output>
+</template>
+
+<script>
+const places = [
+  { id: 'duomo', label: 'Duomo di Milano', lat: 45.46417, lng: 9.19139 },
+  { id: 'brera', label: 'Pinacoteca di Brera', lat: 45.47194, lng: 9.18806 },
+];
+let destination = $signal('duomo');
+</script>
+```
+
+- Give each place a unique string `id` and a `label`. The optional
+  `description` appears in the list. Missing or invalid decimal coordinates
+  leave the place in the list. Use `pdx-select` to read `event.detail.item`.
+- Bind `:source` to a DataSource to follow its current page. Search and
+  filter on the source. The component's `pageSize` (12 by default) paginates
+  just the list. Pins represent all valid positions on the loaded page.
+- Omit both provider and adapter for a directory without a map. Opening the
+  map loads the renderer and requests visible tiles. Explain who serves the
+  map and what they receive, including the visitor's IP and the requested
+  area. Call `showMap()` only after agreement. `hideMap()` releases the
+  current layer. A new provider requires a new activation. On `pdx-error`
+  the list remains available and the visitor can retry.
+- Drag, pinch or use Ctrl/⌘ + wheel. A plain wheel scrolls the page.
+  Focus the map for arrow keys, +, − and Home to fit. Select a group
+  to zoom in, or choose any individual place in the list.
+
+The OpenStreetMap option uses the public
+[standard tiles](https://operations.osmfoundation.org/policies/tiles/).
+Keep [attribution](https://www.openstreetmap.org/copyright) visible, allow
+the normal referrer and browser cache, and avoid bulk downloads. For a service
+with availability requirements use a suitable tile host or your own adapter.
+
+Pass `:adapter` an object with `name`, `attribution`, optional HTTPS `href`
+and either of the following methods. Keep the object stable across renders.
+
+- `tile(z, x, y)` returns a URL for a 256 px XYZ tile in Web Mercator.
+  Set `maxZoom` for the provider. Use HTTPS or same-origin HTTP in development.
+- `connect(host, context)` mounts your own layer, possibly asynchronously.
+  Load any SDK here. Return `update(points, selectedId)` and `dispose()`,
+  with optional `reveal(id)`, `fit()` and `zoom(factor)`. Points include only
+  `id`, `number`, `label`, `lat` and `lng`. Use `context.select(id)` for a pin,
+  `context.fail(error)` for outages and `context.signal` to cancel work.
+  Release resources in `dispose()`. See the local floor plan in the demo.
+
+## Read a barcode or QR code
+
+Use [Code Scanner](/components/pdx-code-scanner) when people can scan a label
+instead of typing a reference. It handles permission, preview, duplicate
+frames and cleanup. The generators for [barcodes](/components/pdx-barcode)
+and [QR codes](/components/pdx-qr-code) work independently.
+
+```pdx
+<template>
+  <pdx-code-scanner formats="code_128,ean_13" @pdx-scan="receive"
+                    @pdx-scan-start="reference = ''"></pdx-code-scanner>
+  <label>
+    Product reference
+    <pdx-input aria-label="Product reference" ::value="reference"></pdx-input>
+  </label>
+</template>
+
+<script>
+let reference = $signal('');
+function receive(e: CustomEvent) {
+  const codes = e.detail.codes;
+  if (codes.length === 1) reference = codes[0].rawValue;
+}
+</script>
+```
+
+Choose **Start camera** on a secure page or **Choose image** for a local
+photo. Keep manual entry available. Use `source="file"` for photos only,
+`source="camera"` for live video only, or omit it to offer both.
+The default camera preference is rear-facing. Set `facing-mode="user"`
+to prefer the front camera. No microphone is requested.
+
+Use [BarcodeDetector format names](https://developer.mozilla.org/en-US/docs/Web/API/BarcodeDetector/getSupportedFormats_static)
+such as `qr_code`, `ean_8` or `upc_a`. Without a list, the scanner uses all
+available formats. With a list, the browser must support every requested
+format or the app must supply a decoder through `:fallback`. An unsupported
+format is reported before asking for the camera. Browser support varies.
+
+- `pdx-scan-start` identifies the source. Clear any old confirmation or link.
+- `pdx-scan` provides `detail.source` and `detail.codes`, an array of
+  `{ format, rawValue }` entries. A frame can contain several labels.
+  The camera stops before dispatch by default. A photo without a matching
+  code produces a status message and no result event.
+- `pdx-scan-error` provides `detail.source` and `detail.code`. Handle
+  `denied`, `camera`, `unsupported`, `image` and `decode` as appropriate.
+  The scanner never includes the decoded payload in its live status.
+
+For inventory, add `continuous` to keep scanning until the user chooses
+**Stop** or presses **Escape** on a control. Adjacent frames are deduplicated.
+A code can appear again once absent, so keep a set of accepted IDs when a
+bin should count once per order. Call the element's `stop()` to cancel.
+Switching inputs releases the previous session. Hiding the document,
+suspending the page or unmounting stops the camera. Resuming requires a new
+gesture.
+
+Keep the data as text. For an address, verify the destination against
+allowed links and let the user decide whether to follow it. Never inject
+decoded markup or automatically open a URL.
+
+### Use a custom scanner layout
+
+[createCodeReader](/docs/api-browser#createcodereader) works independently
+of the component. Call `reader.scan(file)` for a photo or
+`reader.scan(video, { formats: ['qr_code'] })` on a user gesture with a
+dedicated video element. Await the array of results. An empty array means
+no match in the photo. A null result means cancellation or a failure
+described by `reader.error()`. Show progress with `reader.state()`. To keep
+the camera running, supply a `continuous` callback that receives new results
+and call `reader.cancel()` to finish. Outside component setup, call
+`reader.dispose()` when leaving the screen.
+
+Pass a `fallback(formats, signal)` function to either API for unsupported
+devices. It may import a local decoder on demand and must return an object
+with an async `detect(source)` method yielding the same code entries.
+An empty format list passed to the function means all formats. For a photo
+the method receives an upright ImageBitmap. For live video it receives an
+HTMLVideoElement. Read the pixels during the call, release workers or
+buffers on abort, and keep images on the device. PDX ships no third-party
+decoder with these controls.
+
+## Make a QR code
+
+Use [QR Code](/components/pdx-qr-code) for a ticket, a plain text note or a
+public address. The component encodes the string locally and renders SVG on
+the server and in the browser. The QR contains exactly the data supplied.
+Give visitors a link or readable reference so they can continue on the
+same device. Choose a descriptive label without repeating private content.
+
+```pdx
+<template>
+  <pdx-qr-code :value="guide" level="Q" label="Scan for the shore guide"
+               :size="246" :module-width="1.5"></pdx-qr-code>
+  <a :href="guide">Read the shore guide</a>
+</template>
+
+<script>
+const guide = 'https://example.org/guide/shore';
+</script>
+```
+
+The encoder selects a version from 1 to 40 for one numeric, QR alphanumeric
+or byte segment. Non-ASCII text uses UTF-8 with its encoding declaration.
+Capacity depends on the characters, their encoded length and the chosen
+correction level. Raise `level` for more redundancy, at the cost of density.
+
+| Level | Maximum ASCII bytes in byte mode |
+|---|---:|
+| L | 2,953 |
+| M (default) | 2,331 |
+| Q | 1,663 |
+| H | 1,273 |
+
+Empty input clears the symbol. Overflow or malformed text sets the
+`invalid` state and replaces the previous image with an error. Specify
+`size` in pixels for the preview. For print, `module-width` is the side of
+one cell in millimetres, defaulting to 0.5. Both include the clear margin of
+four cells on every edge. Keep it white. Avoid overlays. Make dense codes
+larger or use shorter data and check a sample with your intended readers.
+
+Call `toSvg()` after rendering to obtain standalone vector artwork with
+physical dimensions. It returns `null` when no symbol is present.
+A QR code is readable by anyone who can see it. Avoid putting credentials
+or private records in a public label or in generated HTML.
+
+## Print a barcode label
+
+Use [Barcode](/components/pdx-barcode) for shelf labels and product numbers.
+Pass a string so that leading zeros survive. Each symbol includes its own
+white margins. Keep them clear when placing artwork beside a label.
+
+```pdx
+<template>
+  <label>Stock reference <input type="text" ::value="sku" /></label>
+  <pdx-barcode :value="sku"></pdx-barcode>
+  <pdx-barcode format="ean8" value="9638507" :module-width="0.4"></pdx-barcode>
+</template>
+
+<script>
+let sku = $signal('B-12-03');
+</script>
+```
+
+| Format | Accepts |
+|---|---|
+| `code128` (default) | 1–128 printable ASCII characters. Numeric runs can use Code Set C. For internal IDs, without GS1 application identifiers. |
+| `ean8` | 7 digits to compute the check digit, 8 to verify it |
+| `ean13` | 12 digits to compute, 13 to verify |
+| `upca` | 11 digits to compute, 12 to verify |
+
+An empty value clears the symbol. Invalid input replaces it with a localized
+error and sets the `invalid` state. With `:show-text="false"` the number stays
+available as the accessible name. Pass `label` to replace that name.
+
+Screen previews shrink to fit their container. For printing, `module-width`
+sets the narrowest bar in millimetres, defaulting to 0.33. Allow enough paper
+for the whole label. At 0.4 mm the 81 modules of the example EAN-8 take 32.4 mm.
+Call `toSvg()` on the rendered element to get a standalone SVG with physical
+dimensions. It returns `null` when there is no label. The print example uses
+`saveBlob` to download it. Print at actual size, disable fit-to-page and test
+the result on the target printer and reader. A matching check digit alone
+does not establish product assignment or print quality.
+
+## Build a public navigation bar
+
+Use [Navigation Menu](/components/pdx-navigation-menu) for site destinations.
+A link navigates directly. Adding a `panel` snippet turns the item into a
+disclosure. Give each panel a stable value so its key survives a label change.
+Use a command menu for actions such as deleting a row.
+
+```pdx
+<template>
+  <pdx-navigation-menu label="Museum" panel-width="full" ::value="open">
+    <pdx-navigation-menu-item label="Visit" value="visit">
+      @snippet panel() {
+        <a href="/visit/hours">Opening hours</a>
+        <a href="/visit/tickets">Buy tickets</a>
+      }
+    </pdx-navigation-menu-item>
+    <pdx-navigation-menu-item label="Collection" href="/collection"></pdx-navigation-menu-item>
+  </pdx-navigation-menu>
+</template>
+
+<script>
+let open = $signal('');
+</script>
+```
+
+By default a desktop panel fits its content and aligns with the start of the
+trigger, subject to the available space. Use `panel-width="full"` to span the
+bar. The bar is as wide as its container. Inside a flex header, allow the
+menu to grow if you want to use the available width. Below 768 CSS pixels
+each section opens in place.
+
+Keep anchors in the snippet for static generation. When scripting is disabled,
+browsers supporting the CSS scripting media feature display the groups in
+normal reading order. To defer a decorative image, wrap just the image in
+`@if (open === 'visit') { … }` and give it explicit dimensions. The links
+stay available and no image request is needed before opening. The journal
+example combines this with a shared article link and a moving cover.
+
+Tab follows document order. Enter, Space or Down opens the panel and moves
+focus into it. Escape returns focus to the trigger. Following a link closes
+the panel. To close it from application code, set the bound value to an empty
+string.
+
+## Public site blocks
+
+The [public sites gallery](/blocks/public-sites) includes the source of each
+block. Copy a block with `npx pdx add` followed by its name. Replace example
+paths with your routes and pass translated content through the properties.
+
+| Block | Where it fits | Configure |
+|---|---|---|
+| `site-masthead` | Site header and expandable directory | `home`, `links`, `current` and `groups` |
+| `story-page` | An article with a sticky share rail | `headline`, `byline`, `summary`, `paragraphs`, `permalink` and optional child content |
+| `release-hero` | Product editions with separate order links | `editions` with stable IDs, name, formatted price, delivery and href |
+| `resource-library` | A searchable list of documents | `items` with title, format in `kind` and a unique href |
+
+The order link goes to the selected edition. Pricing and checkout belong
+to the merchant. The directory uses native disclosure and the resource
+links are available in generated HTML before search starts.
+
+## Cookie preferences
+
+Copy the [Legal block](/blocks/legal) with `npx pdx add cookie-consent`. Mount
+`app-cookie-consent` in a persistent layout. Include your policy with
+`policy-url`, describe required cookies with `essential-description` and
+pass `:purposes` as an array of unique, stable IDs with a label and description
+for each purpose. Use `expanded` to show the switches immediately.
+
+Keep optional scripts, pixels and iframe sources out of the initial HTML.
+Bind `@pdx-consent` on the host. On every event, reconcile active services
+with `$event.detail.allowed` (the complete list of permitted IDs). Start
+only newly allowed services. Stop those in `revoked`, remove their embeds
+and clear their optional data using the provider's API. Recheck permission
+when an asynchronous import resolves. An external player, for example,
+can be mounted with `@if (videoAllowed)` where the handler sets
+`videoAllowed = $event.detail.allowed.includes('video')` and the initial value is false.
+
+Without a `storage-key`, choices last only while the block is mounted.
+A site-specific key opts into local storage and synchronisation across tabs.
+Change `version` when a purpose changes meaning. A different version, a
+different list of IDs or an unreadable record leaves optional services off.
+`reason` is `restore`, `save` or `sync`. The detail also contains `version`,
+`decidedAt` (epoch milliseconds, zero when undecided) and `persisted`.
+The storage record has no built-in expiry. Set the retention policy for
+your site and record decisions on your server if needed. The block supplies
+the controls. Your application enforces the choices.
+
+## Share a public page
+
+Use [Share](/components/pdx-share) for a public article, product or event.
+Use a normal link to visit a profile and a sign-in button to start authentication.
+For an arbitrary value such as an order number, use [Copy Button](/components/pdx-copy-button).
+
+```pdx
+<template>
+  <pdx-share url="https://example.org/journal/coast" subject="Salt and light"
+             :channels="['native', 'copy', 'email', 'linkedin']"></pdx-share>
+</template>
+```
+
+Pass a public, absolute HTTP or HTTPS permalink. PDX removes the query and fragment
+and rejects credentials. It never reads the current page address. Give pages that
+depend on query parameters a stable public path first. Check that the **path**,
+`subject` and `text` are safe to send. A private path stays private only if you
+keep it out of the component.
+
+The default order is `native`, `copy`, `email`. Bind `:channels="['copy']"` for
+a single action. Use `size`, `variant` and `icon-only` for compact layouts.
+`label` names the group, and each action keeps its own accessible name.
+
+| Channel | What the recipient's app gets |
+|---|---|
+| `email` | Subject and a body containing the optional text and link |
+| `linkedin`, `facebook` | Link only. The destination controls the preview |
+| `whatsapp`, `line`, `bluesky`, `mastodon` | One message with the subject, excerpt and link |
+| `x`, `threads`, `telegram` | Link and optional message |
+| `reddit`, `hackernews`, `tumblr` | Link and optional title |
+| `pinterest` | Page URL and description. The reader chooses an image |
+| `native` | The device receives the title, text and link where supported |
+| `copy` | Only the public link |
+
+To keep actions alongside a story, put the article inside Share. The rail
+sticks while the article scrolls. `placement="start"` follows the reading
+direction and `end` uses the opposite side. Below 32rem of available width
+the buttons wrap above the story. Use `--pdx-share-offset` to clear a sticky
+header and `--pdx-share-max-height` to fit a shorter scrolling panel.
+
+```pdx
+<template>
+  <pdx-share placement="start" icon-only url="https://example.org/stories/coast"
+             :channels="['telegram', 'bluesky', 'mastodon', 'native', 'copy']">
+    <article><h2>Before the first ferry</h2><p>A walk along the coast.</p></article>
+  </pdx-share>
+</template>
+```
+
+For another app, offer `native` and `copy`. The reader's device decides
+which apps can receive a link. A sign-in button and a profile link serve
+different purposes and should sit outside the share group.
+
+**Follow a profile.** Copy the `social-links` block with `npx pdx add social-links`.
+Set `profiles` to an array of `{ network, url, label }` records. The publisher
+supplies public HTTPS profile URLs, including any public account ID in the
+query. For a custom layout import `socialProfiles` from
+`@pdxui/ui/share/profiles` to resolve local icons and labels without
+registering the Share element. It accepts the 13 social channels above and
+`instagram`, `youtube`, `tiktok` and `github`. It omits duplicate URLs.
+
+**Sign in.** Copy `login-sso` with `npx pdx add login-sso`. The
+`providers-only` attribute embeds just the buttons. Handle `@pdx-sso` in
+the app, matching `event.detail.provider` to a configured provider. The
+event records a choice. Only the identity flow can establish the session.
+
+Email and social links work in generated HTML. They open external composers
+without loading an SDK. Providers can change their URL formats. Native sharing
+and copying need JavaScript and browser permission. Cancellation leaves the
+clipboard alone. If a browser action fails or is unavailable, the reader can
+select the address manually.
+
+Read `event.detail.channel` and `event.detail.result` in `@pdx-share`.
+Results are `link`, `shared`, `copied`, `cancelled` and `unavailable`. Neither
+opening a link nor handing off to another app confirms publication. Handle
+`@pdx-error` for rejected actions with `detail.channel` and `detail.error`.
+
+For a custom anchor, import `shareHref` from `@pdxui/core` and call
+`shareHref('email', { url, title, text })`. It returns `null` for an invalid
+address. `canonicalShareUrl(url)` applies the same address rules.
+For an article identified by `?p=42`, bind `:public-query="['p']"` on
+`pdx-share`, pass `publicQuery: ['p']` in the share content, or call
+`canonicalShareUrl(url, ['p'])`. Only list keys whose values are public.
+Call
+`shareContent('native', { url, title, text })` or `shareContent('copy', { url })`
+directly from the user gesture. Catch permission failures in your own UI.
+
+## Reusing actions across a region
+
+Wrap a grid and a board in one `pdx-context-menu`. Its `items` can be a
+fixed list or a synchronous function of the element that received the
+gesture. Resolve the closest row (`[data-row-id]`), field (`[data-field]`)
+or card (`[data-part="card"]` with `data-key`) when the menu opens. Look
+up the business record by that key. The row number can change on sort.
+Return an empty list for areas without commands.
+
+The [context menu example](/components/pdx-context-menu) shares one action
+across a row and a card and adds a field-specific action. A right click,
+Menu, Shift+F10 or a touch hold invokes the same resolver. Inputs and
+editable text keep their own menus. Escape restores the previous focus.
+FileManager uses the same gestures and filters its commands by the
+selection and provider capabilities.
+
+### Place frequent actions around the pointer
+
+When reviewing many records, put the same short actions at predictable positions
+around the pointer. The first is at the top. The rest follow clockwise, or
+counterclockwise in RTL. A press and release in the middle makes no selection.
+Select an action with a separate click, tap or Enter.
+
+```pdx
+<template>
+  <pdx-context-menu :ref="menu" :layout="radialMenu" :items="actions" @pdx-select="e => status = e.detail.item.label">
+    <button type="button" aria-haspopup="menu" @click="menu.show()">Review order</button>
+  </pdx-context-menu>
+  <output>{{ status }}</output>
+</template>
+<script>
+import { radialMenu } from '@pdxui/ui/context-menu/radial';
+
+let menu = $signal(null);
+let status = $signal('Pending');
+const actions = [
+  { key: 'approve', label: 'Approve' },
+  { key: 'hold', label: 'Hold' },
+  { key: 'reject', label: 'Reject', danger: true },
+];
+</script>
+```
+
+Omit the layout binding and import to ship the list alone.
+The ring fits three to six ordinary commands. The menu checks the actual labels
+and available room at each opening. Near an edge, with large text, shortcuts,
+separators or a custom item snippet, it can show the same commands as a list.
+Disabled commands keep their positions. Up and Down follow the command order.
+Left and Right follow the ring. Tab closes the menu and continues from the trigger.
 
 ## Icons: a page ships the ones it draws
 

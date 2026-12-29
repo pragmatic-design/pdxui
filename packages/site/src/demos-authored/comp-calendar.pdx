@@ -20,6 +20,8 @@
       </details>
     </section>
 
+    <div id="playground"><app-playground-panel tag="pdx-calendar"></app-playground-panel></div>
+
     <!-- ═══ Range ═══ -->
     <section>
       <h2 class="pdx-txt-heading section-heading">Range</h2>
@@ -62,7 +64,7 @@
 </template>
 
 <script>
-let _keep = $signal(0);
+import '../components/pdx-playground-panel.pdx';
 </script>
 
 <style scoped>

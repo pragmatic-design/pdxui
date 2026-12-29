@@ -1,0 +1,131 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Organization chart</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Follow a reporting line, find a colleague or switch to the full outline.
+      Both views keep the same person selected.
+    </p>
+    <div class="tools">
+      <pdx-search-input aria-label="Find a colleague" placeholder="Search by name"
+        :value="query" @value-change="query = $event.detail.value"></pdx-search-input>
+      <pdx-segmented label="Directory view" size="sm" :options="views" ::value="view"></pdx-segmented>
+    </div>
+    @if (query.trim()) {
+      <div class="matches">
+        @for (matches as person; track person.id) {
+          <pdx-button variant="outline" size="sm" @click="visit(person.id)">{{ person.label }}</pdx-button>
+        }
+        @if (!matches.length) { <span>No matches</span> }
+      </div>
+    }
+    <p class="pdx-txt-small" role="status">{{ active.label }} · {{ active.row.role }} · {{ active.children.length }} direct reports</p>
+    @if (view === 'outline') {
+      <pdx-tree label="Reporting lines" selection-mode="single" default-expand-all
+        :nodes="directory.roots" :selected="[active.id]" @pdx-select="select($event.detail.selected)"></pdx-tree>
+    } @else {
+      <div class="org">
+        @for (managers as manager; track manager.id) {
+          <button type="button" class="person manager" @click="visit(manager.id)">{{ manager.label }}</button>
+        }
+        <div class="person active">
+          <pdx-avatar :name="active.label" size="sm"></pdx-avatar>
+          <strong>{{ active.label }}</strong>
+          <span>{{ active.row.role }}</span>
+          @if (active.children.length) {
+            <button type="button" class="toggle" :aria-expanded="expanded ? 'true' : 'false'"
+              @click="expanded = !expanded">{{ expanded ? 'Hide reports' : 'Show reports' }}</button>
+          }
+        </div>
+        @if (expanded && active.children.length) {
+          <div class="reports">
+            @for (active.children as person; track person.id) {
+              <button type="button" class="person report" @click="visit(person.id)">
+                <pdx-avatar :name="person.label" size="sm"></pdx-avatar>
+                <strong>{{ person.label }}</strong>
+                <span>{{ person.row.role }}</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+    }
+  </section>
+</template>
+
+<script>
+import { createHierarchy } from '@pdxui/core';
+
+const staff = [
+  { id: 'm', name: 'Mira Patel', role: 'Product', manager: 's' },
+  { id: 's', name: 'Sam Carter', role: 'Director', manager: null },
+  { id: 'e', name: 'Elena Ruiz', role: 'Operations', manager: 's' },
+  { id: 'n', name: 'Noor Ali', role: 'Engineering', manager: 's' },
+  { id: 'k', name: 'Ken Ito', role: 'Research', manager: 'm' },
+  { id: 'd', name: 'Dara Fox', role: 'Design', manager: 'm' },
+  { id: 'r', name: 'Ren Lim', role: 'Logistics', manager: 'e' },
+  { id: 'v', name: 'Vera Rossi', role: 'Platform', manager: 'n' },
+];
+const directory = createHierarchy(staff, { id: p => p.id, label: p => p.name, parent: p => p.manager });
+const views = [{ value: 'chart', label: 'Chart' }, { value: 'outline', label: 'Outline' }];
+let view = $signal('chart');
+let query = $signal('');
+let current = $signal(directory.roots[0].id);
+let expanded = $signal(true);
+const active = $derived(directory.get(current)!);
+const managers = $derived(directory.path(current).slice(0, -1));
+const matches = $derived(directory.find(query, 8));
+
+function select(ids: string[]) {
+  if (ids.length) visit(ids[0]);
+}
+function visit(id: string) {
+  current = id;
+  expanded = true;
+  query = '';
+}
+</script>
+
+<style scoped>
+  section { margin-block-end: var(--pdx-space-3xl); }
+  p, .matches { margin-block: var(--pdx-space-md); }
+  .tools, .matches { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-sm); }
+  .tools pdx-search-input { flex: 1 1 14rem; min-inline-size: 0; }
+  .org {
+    container-type: inline-size; display: grid; justify-items: center;
+    padding: var(--pdx-space-md); background: var(--pdx-color-bg);
+    border-radius: var(--pdx-radius-lg); border: 1px solid var(--pdx-color-border);
+  }
+  .person {
+    position: relative; display: grid; justify-items: center; align-content: center;
+    gap: var(--pdx-space-xs); font: inherit; font-size: var(--pdx-text-sm);
+    color: inherit; background: var(--pdx-color-surface); border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-md); padding: var(--pdx-space-md); overflow-wrap: anywhere;
+  }
+  button { cursor: pointer; }
+  button.person:hover { border-color: var(--pdx-color-primary); }
+  .manager { padding-block: var(--pdx-space-sm); margin-block-end: 1rem; }
+  .manager::after, .report::before {
+    content: ''; position: absolute; inset-block-start: 100%; block-size: 1rem;
+    inset-inline-start: 50%; border-inline-start: 1px solid var(--pdx-color-border);
+  }
+  .active { background: var(--pdx-color-primary-soft); color: var(--pdx-color-primary-ink); }
+  .toggle { color: inherit; background: none; border: 0; font: inherit; min-block-size: 2rem; text-decoration: underline; }
+  .reports { inline-size: 100%; display: grid; gap: var(--pdx-space-sm); padding-block-start: 1rem; }
+  .report::before { inset-block-start: -1rem; }
+  @container (max-width: 29rem) {
+    .report { grid-template-columns: auto 1fr; justify-items: start; column-gap: var(--pdx-space-sm); }
+    .report pdx-avatar { grid-row: span 2; align-self: center; }
+    .report:not(:first-child)::before { display: none; }
+  }
+  @container (min-width: 29rem) {
+    .reports { display: flex; justify-content: center; gap: 0; padding-block-start: 2rem; position: relative; }
+    .reports::before { content: ''; position: absolute; inset-block-start: 0; block-size: 1rem; border-inline-start: 1px solid var(--pdx-color-border); }
+    .report { flex: 1; margin-inline: var(--pdx-space-xs); }
+    .report:not(:only-child)::after {
+      content: ''; position: absolute; inset-block-start: -1rem; inset-inline: calc(-1px - var(--pdx-space-xs));
+      border-block-start: 1px solid var(--pdx-color-border);
+    }
+    .report:first-child::after { inset-inline-start: 50%; }
+    .report:last-child::after { inset-inline-end: 50%; }
+  }
+</style>

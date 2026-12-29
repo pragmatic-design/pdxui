@@ -1,0 +1,14 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Code Scanner</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">Check passes, pick stock or read a photo. Camera access starts only on request. These examples use your browser’s detector. Try the manual controls if your device lacks support.</p>
+    <app-demo-comp-code-scanner-basic class="demo-section"></app-demo-comp-code-scanner-basic>
+    <app-demo-comp-code-scanner-inventory class="demo-section"></app-demo-comp-code-scanner-inventory>
+    <app-demo-comp-code-scanner-photo class="demo-section"></app-demo-comp-code-scanner-photo>
+  </div>
+</template>
+
+<script>
+@page '/components/code-scanner';
+@title 'Code Scanner — PDX Components';
+</script>

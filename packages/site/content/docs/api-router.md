@@ -182,7 +182,7 @@ A rejection that is not an Error is wrapped in one, so the reason is always an E
 ```ts
 import { loaderSource } from '@pdxui/router';
 
-function loaderSource(routePath: string | readonly string[]): LoaderSource<T>
+function loaderSource<T = unknown>(routePath: string | readonly string[]): LoaderSource<T>
 ```
 
 The loader of the route `routePath` (its pattern) as a source: the router's per-level state, read.
@@ -409,20 +409,20 @@ The patterns of the registered routes, in the order they were declared.
 ```ts
 import { setQuery } from '@pdxui/router';
 
-function setQuery(params: Record<string, string>): void
+function setQuery(params: Record<string, string>, mode: 'replace' | 'push' = 'replace'): void
 ```
 
-Set the entire query string reactively. Updates URL + signal.
+Replace all query keys. Use push for a committed search the user can return to with Back.
 
 ## `setQueryParam`
 
 ```ts
 import { setQueryParam } from '@pdxui/router';
 
-function setQueryParam(key: string, value: string | null): void
+function setQueryParam(key: string, value: string | null, mode: 'replace' | 'push' = 'replace'): void
 ```
 
-Set or remove a single query param. Pass null to remove.
+Set or remove a single query param. Pass null to remove. Choose push to add a history entry.
 
 ## `SSG_DATA_ID`
 

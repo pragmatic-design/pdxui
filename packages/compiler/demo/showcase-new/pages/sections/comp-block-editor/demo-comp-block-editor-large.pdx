@@ -1,0 +1,38 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Migrate 10,000 notes</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Import a version 1 archive. Only 20 blocks are mounted per page. Jump to the last block and edit it. Save a version 2 snapshot and reopen it to check the last change.</p>
+    @if (archive) {
+      <div class="actions">
+        <pdx-button variant="outline" @click="editor?.goTo(archive.rows().length)">Last block</pdx-button>
+        <pdx-button variant="outline" @click="locked = !locked">{{ locked ? 'Enable editing' : 'Read only' }}</pdx-button>
+        <pdx-button variant="outline" @click="save()">Save archive</pdx-button>
+        <pdx-button variant="outline" :disabled="!snapshot" @click="reopen()">Reopen archive</pdx-button>
+        <output>Revision {{ archive.revision() }} · {{ snapshot.length }} saved characters</output>
+      </div>
+      <pdx-block-editor label="Trip archive" :source="archive" :page-size="20" :readonly="locked" :ref="editor"></pdx-block-editor>
+    } @else {
+      <pdx-button @click="load()">Load 10,000 notes</pdx-button>
+    }
+  </section>
+</template>
+
+<script>
+import { createBlockDocument, type BlockDocument } from '@pdxui/ui/block-editor/document';
+let archive = $signal<BlockDocument | null>(null);
+let editor = $signal<{ goTo(position: number): void } | null>(null);
+let snapshot = $signal('');
+let locked = $signal(false);
+function load() {
+  archive = createBlockDocument({ version: 1, lines: Array.from({ length: 10000 }, (_, i) => 'Note ' + (i + 1) + ' · Venice lagoon survey') });
+}
+function save() { if (archive) snapshot = JSON.stringify(archive.snapshot()); }
+function reopen() { if (snapshot) archive = createBlockDocument(JSON.parse(snapshot)); }
+</script>
+
+<style scoped>
+  section { display: grid; min-inline-size: 0; gap: var(--pdx-space-sm); }
+  h2, p { margin: 0; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-sm); }
+  pre { margin: 0; max-block-size: 16rem; overflow: auto; }
+</style>

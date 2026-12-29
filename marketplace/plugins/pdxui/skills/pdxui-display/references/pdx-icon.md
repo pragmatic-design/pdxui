@@ -60,6 +60,65 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
+**Multiple Icon Sets** — PDX ships the Pragmatic outline set. Choose a set per icon with `set` or change the application default with `setDefaultIconSet` after registration. The Solid example below defines three icons locally. Themes can change stroke weight independently.
+
+```html
+<div class="multi-set-demo">
+  <div class="set-example">
+    <span class="pdx-txt-caption pdx-ink-muted">Default set (pragmatic)</span>
+    <div class="set-row">
+      <pdx-icon name="home" size="lg"></pdx-icon>
+      <pdx-icon name="settings" size="lg"></pdx-icon>
+      <pdx-icon name="user" size="lg"></pdx-icon>
+    </div>
+  </div>
+  <div class="set-example">
+    <span class="pdx-txt-caption pdx-ink-muted">set="solid", registered on this page</span>
+    <div class="set-row">
+      <pdx-icon name="home" set="solid" size="lg"></pdx-icon>
+      <pdx-icon name="settings" set="solid" size="lg"></pdx-icon>
+      <pdx-icon name="user" set="solid" size="lg"></pdx-icon>
+    </div>
+  </div>
+  <div class="set-example">
+    <label class="pdx-txt-caption">Icon preference
+      <select class="pdx-input" ::value="preference">
+        <option value="auto">Match theme</option>
+        <option value="pragmatic">Outline</option>
+        <option value="solid">Solid</option>
+      </select>
+    </label>
+    <div class="set-row">
+      <pdx-icon name="home" :set="chosen" label="Home" size="lg"></pdx-icon>
+      <pdx-icon name="settings" :set="chosen" label="Settings" size="lg"></pdx-icon>
+      <pdx-icon name="user" :set="chosen" label="Account" size="lg"></pdx-icon>
+      <span>{{ chosen }}</span>
+    </div>
+    <p class="pdx-txt-small pdx-ink-muted">Auto uses Solid in Material. The other rows keep their own sets.</p>
+  </div>
+</div>
+<pre><code>{{ markup }}</code></pre>
+<h3 class="pdx-txt-heading">Bring your own Lucide subset</h3>
+<p>Supply a map of trusted SVG strings from your app. This adapter registers only your chosen names. You can also register your own set using the resolver in this example’s source.</p>
+<pre><code>{{ lucide }}</code></pre>
+```
+
+```js
+import { currentTheme, registerIconSet } from '@pdxui/core';
+
+let preference = $signal('auto');
+const chosen = $derived(preference === 'auto' ? (currentTheme() === 'material' ? 'solid' : 'pragmatic') : preference);
+const markup = $derived('<pdx-icon name="home" set="' + chosen + '" />');
+const lucide = "import { registerLucideIcons } from '@pdxui/ui/icon/lucide-icons';\nimport { setDefaultIconSet } from '@pdxui/core';\nimport svgMap from './my-icons';\n\nregisterLucideIcons(svgMap);\nsetDefaultIconSet('lucide');";
+const S = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"';
+const solidIcons = {
+  home: `<svg ${S}><path d="M12 3 2 11h3v10h5v-6h4v6h5V11h3z"/></svg>`,
+  settings: `<svg ${S}><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-2.9a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>`,
+  user: `<svg ${S}><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0z"/></svg>`,
+};
+registerIconSet('solid', (name) => solidIcons[name] ?? '');
+```
+
 **Built-in Pragmatic Icons**
 
 ```html
@@ -110,6 +169,7 @@ are checked against the manifest above._
   </ul>
   <p class="pdx-txt-small pdx-ink-muted">A name written in a template is imported by the compiler, so the page ships that icon and no other. A name computed at runtime loads on demand, the first time it is drawn.</p>
 </pdx-dialog>
+<pdx-toast position="top-right"></pdx-toast>
 ```
 
 ```js
@@ -267,41 +327,6 @@ async function copy(text) {
 
 ```js
 const heart = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
-```
-
-**Multiple Icon Sets** — Register more sets and use them side by side. The first registered is the default; `set` picks another per icon. This page registers a small second set, `solid`, with filled shapes under the same three names: the rows below ask for the same names from each set.
-
-```html
-<div class="multi-set-demo">
-  <div class="set-example">
-    <span class="pdx-txt-caption pdx-ink-muted">Default set (pragmatic)</span>
-    <div class="set-row">
-      <pdx-icon name="home" size="lg"></pdx-icon>
-      <pdx-icon name="settings" size="lg"></pdx-icon>
-      <pdx-icon name="user" size="lg"></pdx-icon>
-    </div>
-  </div>
-  <div class="set-example">
-    <span class="pdx-txt-caption pdx-ink-muted">set="solid", registered on this page</span>
-    <div class="set-row">
-      <pdx-icon name="home" set="solid" size="lg"></pdx-icon>
-      <pdx-icon name="settings" set="solid" size="lg"></pdx-icon>
-      <pdx-icon name="user" set="solid" size="lg"></pdx-icon>
-    </div>
-  </div>
-</div>
-```
-
-```js
-import { registerIconSet } from '@pdxui/core';
-
-const S = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"';
-const solidIcons = {
-  home: `<svg ${S}><path d="M12 3 2 11h3v10h5v-6h4v6h5V11h3z"/></svg>`,
-  settings: `<svg ${S}><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-2.9a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>`,
-  user: `<svg ${S}><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0z"/></svg>`,
-};
-registerIconSet('solid', (name) => solidIcons[name] ?? '');
 ```
 
 **Right-to-left** — An icon that points somewhere — back, forward, a reply — should point the other way in a right-to-left language. `rtl="mirror"` flips it when its context is right-to-left; an icon that is a picture of something (a clock, a search glass) keeps the default, `none`. Both boxes below hold the same two icons; the second box is `dir="rtl"`.

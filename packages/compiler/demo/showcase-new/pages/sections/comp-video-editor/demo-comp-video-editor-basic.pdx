@@ -1,0 +1,25 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Cut a highlight</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Click a frame to seek. Drag across the frames to select a cut, then move it or trim its edges. Shift-drag to scrub. I and O mark the start and end. Escape clears the selection.</p>
+    <pdx-video-editor filmstrip :detached="detached" src="/demo-images/orbit.webm" poster="/demo-images/orbit.webp" label="Orbit highlight"
+      ::value="cut"></pdx-video-editor>
+    <div class="tools">
+      <output>{{ cut ? 'Selection · ' + cut.start.toFixed(2) + ' – ' + cut.end.toFixed(2) + ' s' : 'Full video' }}</output>
+      <pdx-button variant="outline" size="sm" @click="cut = { start: 2, end: 6 }">Restore saved cut</pdx-button>
+      <pdx-button variant="ghost" size="sm" @click="detached = !detached">{{ detached ? 'Dock timeline' : 'Detach timeline' }}</pdx-button>
+    </div>
+  </section>
+</template>
+
+<script>
+let cut = $signal<{ start: number; end: number } | null>(null);
+let detached = $signal(false);
+</script>
+
+<style scoped>
+section { margin-block-end: var(--pdx-space-3xl); max-inline-size: 46rem; }
+p { margin-block: var(--pdx-space-sm) var(--pdx-space-md); }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-sm); margin-block: var(--pdx-space-md); }
+output { margin-inline-end: auto; font-size: var(--pdx-text-sm); font-variant-numeric: tabular-nums; }
+</style>

@@ -1,0 +1,14 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">QR Code</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">Turn a ticket, a message or a public link into a scannable square. Generate it locally, keep the white border clear and offer a way to continue on the same device.</p>
+    <app-demo-comp-qr-code-basic class="demo-section"></app-demo-comp-qr-code-basic>
+    <app-demo-comp-qr-code-text class="demo-section"></app-demo-comp-qr-code-text>
+    <app-demo-comp-qr-code-poster class="demo-section"></app-demo-comp-qr-code-poster>
+  </div>
+</template>
+
+<script>
+@page '/components/qr-code';
+@title 'QR Code — PDX Components';
+</script>

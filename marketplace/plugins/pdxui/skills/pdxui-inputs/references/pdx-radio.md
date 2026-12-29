@@ -14,6 +14,14 @@ Pick a single option from a set.
 | `size` | `size` | 'md' \| 'sm' \| 'lg' | `'md'` | sm, md (the default) or lg: the circle's size. |
 | `checked` | `checked` | boolean | `false` | Whether it is checked / on. |
 
+**API (via `:ref`)**
+
+| Call | Notes |
+|---|---|
+| `click()` | Select this option through the native radio group when enabled. |
+| `focus(options?)` | Move keyboard focus to the native input. |
+| `blur()` | Release focus from the native input. |
+
 **Events:** `checked-change` → `detail: { value: boolean }` — Fired when the component writes `checked`. Does not bubble.
 
 **States:** `:state(checked)` — It is the one selected.; `:state(invalid)` — `error` is set; the radio is aria-invalid.; `:state(disabled)` — `disabled` is set.

@@ -1,0 +1,32 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">10,000 tasks</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Scroll across a year of work and down to the last team. The task column stays pinned.
+      Focus the grip beside Team 1 and press End to move its entire branch to the bottom.
+      Only the visible rows and date headings are rendered.
+    </p>
+    @if (open) {
+      <pdx-gantt label="Production" editable reorderable :tasks="tasks" :workdays="days" :day-width="48" :max-height="340"></pdx-gantt>
+    } @else {
+      <pdx-button @click="open = true">Open 10,000 tasks</pdx-button>
+    }
+  </section>
+</template>
+
+<script>
+import { addDays, isWeekend } from '@pdxui/core';
+let open = $signal(false);
+const days = $derived(open ? Array.from({ length: 365 }, (_, i) => addDays('2026-01-01', i))
+  .filter(day => !isWeekend(day)) : []);
+const tasks = $derived(open ? Array.from({ length: 10000 }, (_, i) => ({
+  id: String(i), title: i % 100 ? 'Task ' + i : 'Team ' + (1 + i / 100),
+  parent: i % 100 ? String(i - i % 100) : null,
+  duration: 2, earliest: days[Math.round((i % 100) / 99 * (days.length - 2))],
+})) : []);
+</script>
+
+<style scoped>
+  section { margin-block-end: var(--pdx-space-3xl); }
+  p { margin-block: var(--pdx-space-md); }
+</style>

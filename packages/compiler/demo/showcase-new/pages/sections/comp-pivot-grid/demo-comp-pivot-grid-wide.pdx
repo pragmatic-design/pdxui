@@ -1,0 +1,62 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Ten years of deliveries</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Explore 5,000 warehouses across 120 months. Scroll in either direction.
+      Open a month’s menu to freeze it beside the warehouse names or hide it.
+      Drag a divider or focus a month and press Alt + Left or Right. Double-click
+      the divider to reset both widths. Collapse a year and expand it to see the saved widths.
+    </p>
+    @if (deliveries.length) {
+      <pdx-switch label="Simulate an aggregate endpoint" ::checked="windowed"></pdx-switch>
+      @if (windowed) {
+        <p role="status" class="pdx-txt-small">{{ receipt }}</p>
+      } @else {
+        <pdx-button size="sm" variant="outline" @click="addUnit()">Add a unit to Depot 1</pdx-button>
+      }
+      <pdx-pivot-grid :remote="windowed ? readWindow : null" :aggregate="update"
+        @pdx-request-detail="showDetail($event.detail.rowId, $event.detail.columnId)" resizable column-menu freezable hideable :data="deliveries" :layout="layout" label="Warehouse deliveries" :labels="['Units']"></pdx-pivot-grid>
+    } @else {
+      <pdx-button @click="load()">Analyze 20,000 deliveries</pdx-button>
+    }
+  </section>
+</template>
+
+<script>
+import { createPivotUpdater, pivotMatrix, pivotView, type PivotRequest, type PivotMatrix } from '@pdxui/core';
+
+type Delivery = { warehouse: string; year: number; month: string; units: number };
+let deliveries = $signal<Delivery[]>([]);
+const layout = { rows: ['warehouse'], columns: ['year', 'month'], measures: ['units'] } as const;
+const update = createPivotUpdater<Delivery>();
+let windowed = $signal(false);
+let receipt = $signal('');
+let summary: PivotMatrix<Delivery> | undefined;
+function addUnit() {
+  deliveries = deliveries.map((item, i) => i ? item : { ...item, units: item.units + 1 });
+  summary = undefined;
+}
+async function readWindow(query: PivotRequest<Delivery>, signal: AbortSignal) {
+  // The endpoint is simulated in this tab. The grid only receives the window.
+  signal.throwIfAborted();
+  summary ??= pivotMatrix(deliveries, query.layout);
+  const slice = pivotView(summary, query.options).slice(query.range);
+  receipt = 'Received ' + slice.rows.length + ' of ' + slice.rowCount + ' warehouses with global totals.';
+  return slice;
+}
+function showDetail(rowId: string, columnId: string) {
+  receipt = (summary?.records(rowId, columnId).length ?? 0) + ' matching deliveries in the source.';
+}
+function load() {
+  deliveries = Array.from({ length: 20000 }, (_, i) => ({
+    warehouse: 'Depot ' + (1 + i % 5000), year: 2017 + Math.floor(i % 120 / 12),
+    month: String(i % 12 + 1).padStart(2, '0'), units: 10 + i % 31,
+  }));
+}
+</script>
+
+<style scoped>
+  pdx-pivot-grid { margin-block-start: var(--pdx-space-md); }
+  section { margin-block: var(--pdx-space-2xl); }
+  p { margin-block: var(--pdx-space-md); }
+</style>

@@ -1,11 +1,59 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">Loading</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Skeleton placeholders while data loads.</p>
+    <p class="pdx-txt-small pdx-ink-muted">Keep the last result for short requests. After 150 ms, show a placeholder for each visible column.</p>
     <div class="demo-row">
-      <pdx-statistic :loading="true"></pdx-statistic>
-      <pdx-statistic :loading="true"></pdx-statistic>
-      <pdx-statistic :loading="true"></pdx-statistic>
+      <pdx-button size="sm" :disabled="busy" @click="refresh(0)">Cached result</pdx-button>
+      <pdx-button size="sm" :disabled="busy" @click="refresh(1800)">Slow request</pdx-button>
+      <pdx-button size="sm" @click="showOrders = !showOrders">{{ showOrders ? 'Hide orders' : 'Show orders' }}</pdx-button>
+    </div>
+    <div class="metrics" data-pdx-busy="own" :aria-busy="busy ? 'true' : 'false'">
+      @for (visible as column; track column.title) {
+        <pdx-statistic :title="column.title" :value="column.value" :loading="pending" :precision="0"></pdx-statistic>
+      }
     </div>
   </section>
 </template>
+
+<script>
+import { onDestroy } from '@pdxui/core';
+
+const columns = [
+  { title: 'Visits', value: '8250' },
+  { title: 'Orders', value: '427' },
+  { title: 'Returns', value: '12' },
+];
+let showOrders = $signal(true);
+const visible = $derived(columns.filter(column => showOrders || column.title !== 'Orders'));
+let busy = $signal(false);
+let pending = $signal(false);
+let delay: ReturnType<typeof setTimeout>;
+let response: ReturnType<typeof setTimeout>;
+
+function refresh(ms: number) {
+  if (busy) return;
+  busy = true;
+  delay = setTimeout(() => { pending = true; }, 150);
+  // Simulated response. In an app release the busy state in the request's finally block.
+  response = setTimeout(() => {
+    clearTimeout(delay);
+    pending = false;
+    busy = false;
+  }, ms);
+}
+
+onDestroy(() => {
+  clearTimeout(delay);
+  clearTimeout(response);
+});
+</script>
+
+<style scoped>
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+    gap: var(--pdx-space-md);
+    margin-block-start: var(--pdx-space-md);
+  }
+  .metrics pdx-statistic { min-block-size: 6rem; }
+</style>

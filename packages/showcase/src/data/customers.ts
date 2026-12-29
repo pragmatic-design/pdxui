@@ -81,6 +81,8 @@ export const customerTransport: typeof store.transport = {
     ...store.transport,
     async create(values) { const created = await store.transport.create(values); bump(); return created; },
     async update(row) { const saved = await store.transport.update(row); bump(); return saved; },
+    async createMany(list) { const created = await store.transport.createMany(list); bump(); return created; },
+    async destroyMany(ids) { const removed = await store.transport.destroyMany(ids); bump(); return removed; },
     async destroy(row) { await store.transport.destroy(row); bump(); },
 };
 export const resetCustomers = (): void => { store.reset(); bump(); };
@@ -99,7 +101,7 @@ export function allCustomers(): readonly Customer[] {
 }
 export const refuseNextArchive = store.refuseNextDestroy;
 /** Many at once, in one round trip — what `/customers/import` commits with. */
-export const importCustomers = store.createMany;
+export const importCustomers = customerTransport.createMany;
 
 /**
  * Which columns of a file mean which field of a customer.

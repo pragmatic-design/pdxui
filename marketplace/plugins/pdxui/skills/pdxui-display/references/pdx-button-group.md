@@ -19,23 +19,28 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Action Group** — Visual grouping only, no selection logic: each button does its own action.
+**Action Group** — Align the preview, save a position and try another. Cancel restores the last saved position. Use a toggle group instead for a persistent selection.
 
 ```html
 <div class="demo-row">
   <pdx-button-group>
-    <pdx-button variant="secondary">Left</pdx-button>
-    <pdx-button variant="secondary">Center</pdx-button>
-    <pdx-button variant="secondary">Right</pdx-button>
+    <pdx-button variant="secondary" @click="alignment = 'left'">Left</pdx-button>
+    <pdx-button variant="secondary" @click="alignment = 'center'">Center</pdx-button>
+    <pdx-button variant="secondary" @click="alignment = 'right'">Right</pdx-button>
   </pdx-button-group>
 </div>
-
+<output :style="'text-align:' + alignment">Quarterly update</output>
 <div class="demo-row">
   <pdx-button-group>
-    <pdx-button variant="primary">Save</pdx-button>
-    <pdx-button variant="outline">Cancel</pdx-button>
+    <pdx-button variant="primary" @click="saved = alignment">Save</pdx-button>
+    <pdx-button variant="outline" @click="alignment = saved">Cancel</pdx-button>
   </pdx-button-group>
 </div>
+```
+
+```js
+let alignment = $signal('left');
+let saved = $signal('left');
 ```
 
 **Orientation** — `orientation="vertical"` stacks buttons vertically.
@@ -73,17 +78,17 @@ are checked against the manifest above._
   <div class="demo-row">
     <span class="pdx-txt-caption pdx-ink-muted" style="min-width:60px">sm:</span>
     <pdx-button-group variant="outline" size="sm">
-      <pdx-button>Small</pdx-button>
-      <pdx-button>Buttons</pdx-button>
-      <pdx-button>Group</pdx-button>
+      <pdx-button>Day</pdx-button>
+      <pdx-button>Week</pdx-button>
+      <pdx-button>Month</pdx-button>
     </pdx-button-group>
   </div>
   <div class="demo-row">
     <span class="pdx-txt-caption pdx-ink-muted" style="min-width:60px">lg:</span>
     <pdx-button-group variant="secondary" size="lg">
-      <pdx-button>Large</pdx-button>
-      <pdx-button>Buttons</pdx-button>
-      <pdx-button>Group</pdx-button>
+      <pdx-button>Day</pdx-button>
+      <pdx-button>Week</pdx-button>
+      <pdx-button>Month</pdx-button>
     </pdx-button-group>
   </div>
 </div>

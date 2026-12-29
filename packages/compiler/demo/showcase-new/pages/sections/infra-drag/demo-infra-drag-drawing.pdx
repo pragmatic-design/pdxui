@@ -1,0 +1,77 @@
+<template>
+  <section>
+    <h3 class="pdx-txt-heading">Connected steps</h3>
+    <p class="pdx-txt-small pdx-ink-muted">Drag Review and watch both arrows. Hold Shift to move Review and Publish together. Use the arrow keys to move a focused step or Escape to cancel a drag.</p>
+    <div class="board">
+      <svg viewBox="0 0 540 192" aria-label="Article workflow" role="group" attach:connect>
+        <defs>
+          <marker id="article-arrow" markerWidth="7" markerHeight="7" refX="7" refY="3.5" orient="auto">
+            <polygon points="0,0 7,3.5 0,7"></polygon>
+          </marker>
+        </defs>
+        <g marker-end="url(#article-arrow)">
+          <path data-link="submit" d="M142 96L214 96"></path>
+          <path data-link="approve" d="M326 96L398 96"></path>
+        </g>
+        <g data-node="draft" tabindex="0" role="group" aria-label="Draft" transform="translate(30 72)">
+          <rect width="112" height="48" rx="10"></rect>
+          <text x="56" y="30">Draft</text>
+        </g>
+        <g data-node="review" tabindex="0" role="group" aria-label="Review" transform="translate(214 72)">
+          <rect width="112" height="48" rx="10"></rect>
+          <text x="56" y="30">Review</text>
+        </g>
+        <g data-node="publish" tabindex="0" role="group" aria-label="Publish" transform="translate(398 72)">
+          <rect width="112" height="48" rx="10"></rect>
+          <text x="56" y="30">Publish</text>
+        </g>
+      </svg>
+    </div>
+    <div class="controls">
+      <pdx-button variant="outline" size="sm" :disabled="!changes.canUndo()" @click="changes.undo()">Undo</pdx-button>
+      <pdx-button variant="outline" size="sm" :disabled="!changes.canRedo()" @click="changes.redo()">Redo</pdx-button>
+      <output class="pdx-txt-small pdx-ink-muted">Moves · {{ changes.size() }}</output>
+    </div>
+  </section>
+</template>
+
+<script>
+import { createHistory } from '@pdxui/core';
+import { drawSvg, attachDrawingDrag } from '@pdxui/ui/drawing';
+
+const changes = createHistory();
+
+function connect(element: Element) {
+  const root = element as SVGSVGElement;
+  const nodes = ['draft', 'review', 'publish'].map((id, i) => ({
+    id, x: 30 + 184 * i, y: 72, width: 112, height: 48,
+  }));
+  const scene = drawSvg(root, nodes, [
+    { id: 'submit', from: 'draft', to: 'review' },
+    { id: 'approve', from: 'review', to: 'publish' },
+  ]);
+  const stop = attachDrawingDrag(root, scene, {
+    step: 8,
+    bounds: { x: 6, y: 8, width: 528, height: 176 },
+    group: (id, event) => id === 'review' && event.shiftKey && event.type === 'pointerdown' ? ['review', 'publish'] : [id],
+    commit: entry => changes.push(entry),
+  });
+  return () => { stop(); changes.clear(); };
+}
+</script>
+
+<style scoped>
+  section { display: grid; gap: var(--pdx-space-sm); }
+  h3, p { margin: 0; }
+  .board { border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-lg); background: radial-gradient(var(--pdx-color-border) 1px, transparent 1px) center / 16px 16px; }
+  svg { display: block; width: 100%; user-select: none; }
+  path { stroke: var(--pdx-color-muted); stroke-width: 2; }
+  polygon { fill: var(--pdx-color-muted); }
+  [data-node] * { touch-action: none; cursor: grab; }
+  rect { fill: var(--pdx-color-surface); stroke: var(--pdx-color-border); stroke-width: 2; }
+  text { text-anchor: middle; font-weight: 600; font-size: 17px; fill: currentColor; }
+  [data-node="review"] rect { fill: var(--pdx-color-primary-soft); stroke: var(--pdx-color-primary-ink); }
+  [data-node="review"] text { fill: var(--pdx-color-primary-ink); }
+  [data-node]:focus-visible rect { stroke: currentColor; stroke-width: 3; }
+  .controls { display: flex; align-items: center; gap: var(--pdx-space-sm); }
+</style>

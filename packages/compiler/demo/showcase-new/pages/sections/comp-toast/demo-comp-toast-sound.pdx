@@ -1,0 +1,77 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Optional sound</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Choose a short audio file on this device. It stays local. The notification works even when sound is off.</p>
+    <div class="controls">
+      <input hidden type="file" accept="audio/*" aria-label="Notification sound" :ref="picker" @change="choose" />
+      <pdx-button variant="outline" @click="picker?.click()">Choose sound</pdx-button>
+      <span class="filename">{{ filename || 'No file selected' }}</span>
+      <pdx-switch label="Enable sound" :checked="enabled" @checked-change="toggle($event.detail.value)" :disabled="!filename" />
+    </div>
+    <div class="controls">
+      <pdx-button variant="primary" @click="notify()">Send notification</pdx-button>
+      <pdx-button variant="outline" :disabled="!enabled" @click="preview()">Test sound</pdx-button>
+      <pdx-button variant="ghost" :disabled="!enabled" @click="stop()">Stop</pdx-button>
+    </div>
+    <p class="pdx-txt-small" role="status">{{ status }}</p>
+  </section>
+</template>
+
+<script>
+import { createAudioCue, onDestroy } from '@pdxui/core';
+import type { AudioCue } from '@pdxui/core';
+import { toast } from '@pdxui/ui/toast';
+
+let picker = $signal<HTMLInputElement | null>(null);
+let filename = $signal('');
+let enabled = $signal(false);
+let status = $signal('Sound off');
+let cue: AudioCue | undefined;
+let turn = 0;
+
+function choose(event: Event) {
+  const file = (event.target as HTMLInputElement).files?.[0];
+  if (!file) return;
+  turn++;
+  cue?.dispose();
+  cue = createAudioCue(file);
+  enabled = false;
+  filename = file.name;
+  status = 'Sound off';
+}
+
+function toggle(active: boolean) {
+  enabled = active;
+  turn++;
+  cue?.setEnabled(active);
+  status = active ? 'Sound enabled' : 'Sound off';
+}
+
+async function preview() {
+  if (!enabled || !cue) return;
+  const current = ++turn;
+  const started = await cue.play();
+  if (turn === current) status = started ? 'Playback started' : 'Sound unavailable';
+}
+
+function notify() {
+  toast.info('A ticket has been assigned to you.');
+  void preview();
+}
+
+function stop() {
+  turn++;
+  cue?.stop();
+  status = 'Stopped';
+}
+
+onDestroy(() => {
+  turn++;
+  cue?.dispose();
+});
+</script>
+
+<style scoped>
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-sm); margin-block: var(--pdx-space-sm); }
+  .filename { min-inline-size: 0; overflow-wrap: anywhere; }
+</style>

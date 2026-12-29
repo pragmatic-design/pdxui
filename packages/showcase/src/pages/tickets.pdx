@@ -225,6 +225,7 @@ import { registerDemo } from '../demo';
 import { toast } from '@pdxui/ui/toast';
 import { createAnswer } from '../data/answer';
 import { createListActions } from '../data/list-actions';
+import { createRowAction } from '../data/row-action';
 import { createUrlFilter, FILTER_PARAMS } from '../data/url-filter';
 import { createLiveList } from '../data/live-list';
 import { bulkActionSet, dispatchBulk } from '../tickets/bulk-actions';
@@ -285,6 +286,9 @@ const priorityOptions = $derived([
   { value: 'high', label: $t('tickets.priority.high') },
 ]);
 
+const duplicate = createRowAction(source, duplicateRecord, showCopy, message => answer.refused(message));
+onDestroy(duplicate.dispose);
+
 const columns = $derived([
   // `searchable`: what the toolbar's search looks in; `quickFilter`: the chips on screen before any
   // filter is set.
@@ -331,11 +335,12 @@ const columns = $derived([
     cell: rowMenu({
       label: (row) => $t('tickets.rowActions', { reference: String(row.reference) }),
       items: [
-        { key: 'duplicate', icon: 'copy', label: $t('tickets.row.duplicate'), onSelect: duplicateRecord },
+        { key: 'duplicate', icon: 'copy', label: $t('tickets.row.duplicate'),
+          disabled: duplicate.disabled, onSelect: duplicate.onSelect },
         // Refused PER ROW, not for the whole screen: a closed ticket's record is archived. A rule
         // that refuses everything is satisfied by refusing everything, and teaches nothing.
         { key: 'export', icon: 'download', label: $t('tickets.row.export'),
-          disabled: (row) => row.status === 'closed',
+          disabled: exportDisabled,
           disabledReason: $t('tickets.row.exportDenied'),
           onSelect: exportRecord },
         { key: 'print', icon: 'printer', label: $t('tickets.row.print'), onSelect: () => window.print() },
@@ -419,7 +424,7 @@ let gridEl = $signal(null);
 // were before it, so the undo restores what CHANGED and not what was asked.
 let outcomeText = $signal('');
 let outcomeReason = $signal('');
-let bulkBefore = $signal([]);
+let undoPartial: (() => Promise<void>) | null = null;
 
 // ─── The answer to an action and the round-trip ───────────────────
 //
@@ -490,18 +495,19 @@ function armBulkRefusal() { refuseOneOfNextBulk(); }
 // ─── What ONE record affords ───────────────────────────────────────
 
 /** A new record made from this one, opened where an edit opens. */
-async function duplicateRecord(row) {
+function duplicateRecord(rec: Ticket, signal: AbortSignal) {
   answer.clearRefusal();
-  const rec = source.getById(Number(row.id)) ?? row;
   // The fields the server takes, named: the id, the reference and the opened date are ITS to
   // assign, and a copy that carried them over would be the same record twice.
-  const copy = await ticketTransport.create({
+  return ticketTransport.create({
     subject: `${rec.subject} (copy)`,
     customer: rec.customer,
     priority: rec.priority,
     status: rec.status,
-  });
-  await source.refresh();
+  }, signal);
+}
+
+function showCopy(copy: Ticket) {
   // RULE 2: the copy is visible where the action happened — it opens in the drawer,
   // which IS the confirmation. Nothing else is drawn. Announced, because a row appearing is not
   // an event a screen reader notices.
@@ -509,9 +515,12 @@ async function duplicateRecord(row) {
   answer.visible($t('tickets.row.duplicated', { reference: copy.reference }));
 }
 
+function exportDisabled(row) { return row.status === 'closed'; }
+
 /** This record, as the CSV the toolbar writes for the list. */
 function exportRecord(row) {
-  const rec = source.getById(Number(row.id)) ?? row;
+  const rec = source.getById(Number(row.id));
+  if (!rec || exportDisabled(rec)) return;
   // The columns the reader sees, under the headers they read, through their own formatter — so
   // the file says «Closed» and «High» where the screen does, not `closed` and `high`. The two
   // control columns are not data.
@@ -526,10 +535,11 @@ function onDrawerSave(e) { return list.save(e.detail?.values ?? {}); }
 
 // In place: one field, no drawer. The change goes to the server and the row is re-read.
 async function onInlineSubject(e) {
-  if (!current) return;
-  await ticketTransport.update({ ...current, subject: String(e.detail?.value ?? '') });
+  const ticket = current;
+  if (!ticket) return;
+  await ticketTransport.update({ ...ticket, subject: String(e.detail?.value ?? '') });
   await source.refresh();
-  current = source.getById(current.id) ?? null;
+  if (current === ticket) current = source.getById(ticket.id) ?? null;
 }
 
 // ─── Delete, optimistically, with an undo ──────────────────────────────────────
@@ -538,7 +548,6 @@ async function onInlineSubject(e) {
 function onBulkAction(e) {
   return dispatchBulk(e.detail?.key ?? e.detail?.action, {
     delete: deleteSelected,
-    close: closeSelected,
     pick: (kind) => { picking = kind; },
     status: (value) => {
       picking = null;
@@ -561,24 +570,21 @@ function onBulkAction(e) {
 async function applyBulk(patch, describe) {
   answer.clearRefusal();
   outcomeText = '';
-  const ids = selectedIds.slice();
+  // Each selection change publishes a new array, even if the same ids are reselected.
+  const ids = selectedIds;
   if (ids.length === 0) return;
-  // BEFORE the write: the undo is built from what the rows held, per row, not from the patch.
-  const before = ids.map(id => source.getById(id)).filter(Boolean).map(r => ({ ...r }));
-
-  const { changed, refused } = await bulkUpdateTickets(ids, patch);
+  undoPartial = null;
+  const { changed, refused, undo } = await bulkUpdateTickets(ids, patch);
   await source.refresh();
 
-  // Only the ones that actually moved are the undo's business.
-  const restore = before.filter(r => changed.some(c => c.id === r.id));
-
+  // Each message owns its undo, even while a later operation is on screen.
+  const restore = async () => {
+    await undo();
+    await source.refresh();
+  };
   if (refused.length === 0) {
-    clearSelection();
-    bulkBefore = [];
-    // Rule 1: reversible, and a selection can span pages, so the way back travels
-    // with the message rather than waiting on a screen the visitor may have left.
-    answer.reversible(describe(changed.length), $t('tickets.undo'), undoBulk);
-    bulkBefore = restore;
+    if (selectedIds === ids) clearSelection();
+    if (changed.length) answer.reversible(describe(changed.length), $t('tickets.undo'), restore);
     return;
   }
 
@@ -586,29 +592,19 @@ async function applyBulk(patch, describe) {
   // The SERVER's words. A sentence the page invented would be the same sentence for every reason
   // a server can have, which is how an application stops telling the truth.
   outcomeReason = refused[0].reason;
-  bulkBefore = restore;
+  undoPartial = restore;
   // Exactly the refused ones stay checked, so the next attempt is a click and not a re-selection.
   // Only the grid can do this, through `setSelectedIds`: `clearSelection()` and «keep everything»
   // are the only other moves an application has.
-  if (gridEl) gridEl.setSelectedIds(refused.map(r => r.id));
+  if (gridEl && selectedIds === ids) gridEl.setSelectedIds(refused.map(r => r.id));
 }
 
 async function undoBulk() {
-  const rows = bulkBefore;
-  if (rows.length === 0) return;
-  for (const row of rows) await ticketTransport.update(row);
-  bulkBefore = [];
+  const restore = undoPartial;
+  if (!restore) return;
+  undoPartial = null;
   outcomeText = '';
-  await source.refresh();
-}
-
-async function closeSelected() {
-  for (const id of selectedIds) {
-    const row = source.getById(id);
-    if (row) await ticketTransport.update({ ...row, status: 'closed' });
-  }
-  clearSelection();
-  await source.refresh();
+  await restore();
 }
 
 async function deleteSelected() {

@@ -105,7 +105,7 @@ function openSized(s) { sizedSize = s; sizedOpen = true; }
 function closeSized() { sizedOpen = false; }
 ```
 
-**Form Drawer** — Real-world example: settings form in a drawer with header, body (scrollable), and footer actions.
+**Form Drawer** — Edit a local copy. Save Changes keeps the new profile. Cancel or Escape discards the draft.
 
 ```html
 <pdx-button variant="primary" @click="openForm">Edit Profile</pdx-button>
@@ -116,34 +116,49 @@ function closeSized() { sizedOpen = false; }
   </span>
   <div class="form-stack">
     <pdx-form-field label="Full Name" size="sm">
-      <pdx-input value="Alessandro Saiani" placeholder="Full name"></pdx-input>
+      <pdx-input ::value="profile['fullName']" placeholder="Full name"></pdx-input>
     </pdx-form-field>
     <pdx-form-field label="Email" size="sm">
-      <pdx-input type="email" value="alex@pragmatic.dev"></pdx-input>
+      <pdx-input type="email" ::value="profile['email']"></pdx-input>
     </pdx-form-field>
     <pdx-form-field label="Bio" size="sm">
-      <pdx-textarea placeholder="Tell us about yourself" rows="3"></pdx-textarea>
+      <pdx-textarea ::value="profile['bio']" placeholder="Tell us about yourself" rows="3"></pdx-textarea>
     </pdx-form-field>
     <pdx-form-field label="Role" size="sm">
-      <pdx-input value="Lead Architect" placeholder="Your role"></pdx-input>
+      <pdx-input ::value="profile['role']" placeholder="Your role"></pdx-input>
     </pdx-form-field>
     <pdx-form-field label="Notifications" size="sm">
-      <pdx-switch label="Email notifications" checked></pdx-switch>
+      <pdx-switch label="Email notifications" ::checked="profile['notify']"></pdx-switch>
     </pdx-form-field>
   </div>
   <span slot="footer">
-    <pdx-button variant="ghost" size="sm" @click="closeForm">Cancel</pdx-button>
-    <pdx-button variant="primary" size="sm" @click="closeForm">Save Changes</pdx-button>
+    <pdx-button variant="ghost" size="sm" @click="formOpen = false">Cancel</pdx-button>
+    <pdx-button variant="primary" size="sm" @click="saveForm">Save Changes</pdx-button>
   </span>
 </pdx-drawer>
+<output>{{ summary }}</output>
 ```
 
 ```js
-// Form drawer
-let formOpen = $signal(false);
+import { createForm } from '@pdxui/core';
 
-function openForm() { formOpen = true; }
-function closeForm() { formOpen = false; }
+const profile = createForm({
+  initialValues: { fullName: 'Alex Lee', email: 'alex@example.com', bio: '', role: 'Lead architect', notify: true },
+});
+let formOpen = $signal(false);
+let summary = $signal('');
+
+function openForm() {
+  profile.reset();
+  formOpen = true;
+}
+
+function saveForm() {
+  const values = profile.getValues();
+  profile.reset(values);
+  summary = 'Saved ' + values.fullName;
+  formOpen = false;
+}
 ```
 
 **Keyboard**

@@ -2,11 +2,17 @@
   <section>
     <h2 class="pdx-txt-heading section-heading">Column Resize</h2>
     <p class="pdx-txt-small pdx-ink-muted">
-      Drag column borders to resize. Columns are resizable by default.
-      Set <code>resizable: false</code> on a column to disable.
+      Drag a divider to give space to one column and take it from its neighbour.
+      To resize Salary, drag the line between Role and Salary.
+      Right-click or tap a divider for reset options, or press Shift+F10 on its header.
+      Double-click to reset the pair.
+      Name takes one share of the free space, Email takes two and Role fits its contents.
     </p>
     <div class="demo-container">
-      <pdx-data-grid :source="resizeDS" :columns="resizeColumns" hover striped></pdx-data-grid>
+      <pdx-data-grid :ref="table" resize-mode="fit" :source="resizeDS" :columns="resizeColumns" hover striped></pdx-data-grid>
+    </div>
+    <div class="demo-row">
+      <pdx-button variant="outline" @click="table?.grid?.resetWidths()">Reset column widths</pdx-button>
     </div>
   </section>
 </template>
@@ -15,11 +21,12 @@
 import { data } from './state.pdx';
 import { createDataSource } from '@pdxui/core';
 
+let table = $signal(null);
 const resizeColumns = [
-  { field: 'name', header: 'Name (resizable)', width: 180 },
-  { field: 'email', header: 'Email (resizable)', width: 220 },
-  { field: 'role', header: 'Role (fixed)', width: 120, resizable: false },
-  { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', width: 120 },
+  { field: 'name', header: 'Name', width: '*' },
+  { field: 'email', header: 'Email', width: '2*' },
+  { field: 'role', header: 'Role', width: 'content' },
+  { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR' },
 ];
 
 const resizeDS = createDataSource({ data: data.slice(), pageSize: 0 });

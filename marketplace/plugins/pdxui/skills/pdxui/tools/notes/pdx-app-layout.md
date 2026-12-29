@@ -20,6 +20,12 @@ the regions; a production build says nothing.
 `:class` on a region is safe: the layout adds its class with `classList.add`, so both survive. Each
 region is also the part of its name (`[data-part="navbar"]`), and the `<main>` is `[data-part="main"]`.
 
+**Let the layout run its own menu button.** Put a named
+`<button type="button" data-navbar-toggle>Menu</button>` inside the header and give the navbar
+a unique `id`. The layout wires the first marked button to that ID, handles the click and updates
+`aria-expanded` on desktop collapse, mobile dismissal and breakpoint changes. Adding a second
+click handler would toggle twice. A local boolean can drift when the backdrop closes the drawer.
+
 **Its states are on the host, not on the navbar.** Style the collapsed rail from
 `pdx-app-layout:state(navbar-collapsed) .my-nav-item`, the open mobile drawer from `:state(drawer-open)`;
 the old `.pdx-app-navbar-collapsed` class is not written any more.

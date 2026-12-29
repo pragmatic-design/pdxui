@@ -1,0 +1,38 @@
+import { test, expect, hydrated } from './fixture';
+
+test('named ports, orthogonal routes and terminals survive a drag and document round trip', async ({ page }) => {
+    await page.goto('/components/pdx-diagram', { waitUntil: 'domcontentloaded' });
+    await hydrated(page);
+    const demo = page.locator('app-demo-comp-diagram-ports');
+    await expect(demo.locator('[data-port]')).toHaveCount(12);
+    await demo.scrollIntoViewIfNeeded();
+    await demo.locator('[data-ports=review] [data-port=south]').press('Enter');
+    await demo.locator('[data-ports=revise] [data-port=west]').press('Enter');
+    const label = demo.locator('[data-link-label]').filter({ hasText: 'Retry' });
+    await expect(label).toHaveCount(1);
+    const id = await label.getAttribute('data-link-label');
+    expect(id).toBeTruthy();
+    const retry = demo.locator('[data-link="' + id + '"]');
+    await expect(retry).toHaveAttribute('stroke-dasharray', '7 5');
+    await expect(retry).toHaveAttribute('d', /^M.+V.+H.+V/);
+    await expect(retry).toHaveAttribute('marker-end', /url/);
+    const sync = demo.locator('[data-link=sync]');
+    await expect(sync).toHaveAttribute('marker-start', /url/);
+    await expect(sync).toHaveAttribute('marker-end', /url/);
+    const ready = demo.locator('[data-link=ok]');
+    await expect(ready).toHaveAttribute('d', /^M.+H.+V.+H/);
+    const before = await ready.getAttribute('d');
+    const card = (await demo.locator('[data-node=review]').boundingBox())!;
+    await page.mouse.move(card.x + card.width / 2, card.y + card.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(card.x + card.width / 2 + 28, card.y + card.height / 2 + 15, { steps: 4 });
+    await expect(ready).not.toHaveAttribute('d', before!);
+    await page.mouse.up();
+    await demo.getByRole('button', { name: 'Save routes' }).click();
+    await demo.getByRole('button', { name: 'Undo' }).click();
+    await expect(ready).toHaveAttribute('d', before!);
+    await demo.getByRole('button', { name: 'Reopen routes' }).click();
+    await expect(ready).not.toHaveAttribute('d', before!);
+    await expect(demo.locator('[data-link-label]').filter({ hasText: 'Retry' })).toHaveCount(1);
+    await expect(retry).toHaveAttribute('d', /^M.+V.+H.+V/);
+});

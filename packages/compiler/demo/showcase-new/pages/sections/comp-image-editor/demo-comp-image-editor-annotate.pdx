@@ -10,12 +10,17 @@
       opacity and angle, duplicates it and changes the drawing order. Annotations turn and flip with the image.
     </p>
     <pdx-image-editor :src="photo" ::edits="edits" tool="annotate" :stickers="stickers" label="Landscape photo"></pdx-image-editor>
+    <p class="pdx-txt-small">Open Layers to hide or lock an item. Select the caption to edit the typeface and opacity. Keep a project copy, then try changing the drawing order and restore the copy.</p>
+    <div class="demo-row">
+      <pdx-button size="sm" :disabled="!photo" @click="saveProject()">Save project</pdx-button>
+      <pdx-button size="sm" variant="outline" :disabled="!project" @click="restore()">Restore project</pdx-button>
+    </div>
     <pre class="edits"><code>{{ JSON.stringify(edits.annotations.map((a) => a.kind)) }}</code></pre>
   </section>
 </template>
 
 <script>
-import { emptyEdits, type ImageEdits } from '@pdxui/ui/image-editor';
+import { emptyEdits, isImageEdits, type ImageEdits } from '@pdxui/ui/image-editor';
 import { onMount } from '@pdxui/core';
 import { sampleImage } from './sample-image.pdx';
 
@@ -35,6 +40,14 @@ function stamp(): string {
 }
 
 let stickers = $signal<{ id: string; label: string; src: string }[]>([]);
+let project = $signal('');
+function saveProject() {
+  if (photo) project = JSON.stringify(edits);
+}
+function restore() {
+  const snapshot = JSON.parse(project);
+  if (isImageEdits(snapshot)) edits = snapshot;
+}
 let photo = $signal<Blob | null>(null);
 let edits = $signal<ImageEdits>({
   ...emptyEdits(),

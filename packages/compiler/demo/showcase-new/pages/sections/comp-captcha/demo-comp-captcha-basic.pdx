@@ -1,0 +1,61 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Request a callback</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Choose a challenge or an email link. Only the chosen method starts. Both are simulations on this page. No provider is contacted and no email is sent.</p>
+    <form @submit.prevent="send($event)" @reset="result = ''">
+      <fieldset>
+        <legend class="pdx-txt-small">Verify before sending</legend>
+        <pdx-captcha name="proof" :provider="challenge" :alternative="email"></pdx-captcha>
+      </fieldset>
+      <div class="actions">
+        <button type="submit" class="pdx-primary">Send request</button>
+        <button type="reset" class="pdx-outline">Clear form</button>
+      </div>
+      <output>{{ result }}</output>
+    </form>
+  </section>
+</template>
+
+<script>
+import '@pdxui/design/surfaces/buttons.css';
+import type { CaptchaProvider } from '@pdxui/core';
+let result = $signal('');
+
+// Local fixtures only. A production adapter loads its widget inside mount.
+function local(label: string, action: string, response: string): CaptchaProvider {
+  return {
+    label,
+    mount(container, context) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'pdx-outline';
+      button.textContent = action;
+      button.addEventListener('click', () => {
+        button.disabled = true;
+        context.complete(response, 60000);
+      }, { signal: context.signal });
+      container.append(button);
+    },
+  };
+}
+const challenge = local('Local challenge', 'Complete demo challenge', 'local-challenge');
+const email = local('Use email', 'Confirm demo link', 'local-email');
+
+function send(event: SubmitEvent) {
+  const form = event.currentTarget as HTMLFormElement;
+  const data = new FormData(form);
+  if (!data.get('proof')) return;
+  // A real endpoint verifies the proof before it schedules anything.
+  form.reset();
+  result = 'Demo request accepted. The response has been cleared.';
+}
+</script>
+
+<style scoped>
+  section, form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pdx-space-md); }
+  p, h2 { margin: 0; }
+  fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+  legend { margin-block-end: var(--pdx-space-xs); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--pdx-space-sm); }
+  output:empty { display: none; }
+</style>

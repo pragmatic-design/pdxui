@@ -1,0 +1,249 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Order workspace</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Use sample data only. This tab keeps your draft. Local storage simulates a shared server. Try the same order in another tab to create a conflict.</p>
+    <div class="workspace">
+      <div class="demo-row controls">
+        <h3 class="pdx-txt-heading">{{ record.id }}</h3>
+        <pdx-button variant="outline" size="sm" :disabled="busy || switching" @click="changeOrder()">Open {{ next.id }}</pdx-button>
+      </div>
+      <label class="mode pdx-txt-small">Save mode
+        <select class="pdx-input" :disabled="busy || switching" @change="changeMode($event)">
+          <option value="onSubmit">Manual</option>
+          <option value="immediate">Immediate</option>
+          <option value="onBlur">On blur</option>
+          <option value="onChange">After a pause · 600 ms</option>
+        </select>
+      </label>
+      @for ([form] as fields; track fields) {
+        <pdx-form :form="fields" summary="Fields to correct" :scroll-to-error="false">
+          <pdx-tabs label="Order details" value="customer">
+            <div class="pdx-tabs" role="tablist">
+              <button type="button" class="pdx-tab" data-tab="customer">Customer</button>
+              <button type="button" class="pdx-tab" data-tab="shipping">Shipping</button>
+            </div>
+            <div data-tab-panel="customer" class="fields">
+              <pdx-form-field :field="fields.customer" label="Customer name" required>
+                <pdx-input name="customer" ::value="fields.customer" />
+              </pdx-form-field>
+              <pdx-form-field :field="fields.email" label="Email" required>
+                <pdx-input name="email" type="email" ::value="fields.email" />
+              </pdx-form-field>
+              <p class="pdx-txt-small pdx-ink-muted">Use taken@example.test to try the async email check.</p>
+            </div>
+            <div data-tab-panel="shipping" class="fields">
+              <pdx-form-field :field="fields.city" label="Delivery city" required>
+                <pdx-input name="city" ::value="fields.city" />
+              </pdx-form-field>
+              <div><pdx-button variant="outline" size="sm" @click="checkShipping()">Check shipping</pdx-button></div>
+            </div>
+          </pdx-tabs>
+        </pdx-form>
+      }
+      <div class="demo-row controls">
+        <pdx-switch label="Reject next save" ::checked="rejectNext" />
+        @if (!switching) {
+          <pdx-button :disabled="busy" @click="saveOrder()">Save order</pdx-button>
+        }
+      </div>
+      @if (switching) {
+        <div class="notice" role="group" aria-label="Unsaved changes">
+          <strong>Save before opening {{ next.id }}?</strong>
+          <div class="demo-row">
+            <pdx-button :disabled="busy" @click="saveAndSwitch()">Save and switch</pdx-button>
+            <pdx-button variant="outline" :disabled="busy" @click="discard()">Discard changes</pdx-button>
+            <pdx-button variant="ghost" :disabled="busy" @click="switching = false">Stay</pdx-button>
+          </div>
+        </div>
+      }
+      <div class="receipt">
+        <div class="demo-row controls">
+          <strong>Saved version · {{ remote.revision }}</strong>
+          <span data-result role="status">{{ status }}</span>
+        </div>
+        <p data-confirmed>{{ remote.values.customer }} · {{ remote.values.email }} · {{ remote.values.city }}</p>
+        @if (conflict) {
+          <p class="pdx-txt-small">Compare this version with your draft above before choosing.</p>
+          <div class="demo-row">
+            <pdx-button variant="outline" :disabled="busy" @click="reload()">Use saved version</pdx-button>
+            <pdx-button :disabled="busy" @click="replace()">Save my version</pdx-button>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+</template>
+
+<script>
+import { batch, createDraftSaver, createForm, email, formIssues, guardUnsavedWork, onDestroy, required, useStorage, validateFormGroup } from '@pdxui/core';
+import type { SaveMode } from '@pdxui/core';
+import '@pdxui/ui/overlay-outlet';
+
+type Order = { customer: string; email: string; city: string };
+type Snapshot = { revision: number; values: Order };
+
+function orderRecord(id: string, values: Order) {
+  return {
+    id,
+    shared: useStorage<Snapshot>('sample-order-' + id, { revision: 1, values }),
+    draft: useStorage<Snapshot | null>('draft-' + id, null, 'session'),
+  };
+}
+const records = [
+  orderRecord('ORD-101', { customer: 'Mira Lee', email: 'mira@example.test', city: 'London' }),
+  orderRecord('ORD-102', { customer: 'Uma Patel', email: 'uma@example.test', city: 'New York' }),
+];
+let index = $signal(0);
+const record = $derived(records[index]);
+const next = $derived(records[1 - index]);
+const remote = $derived(record.shared());
+let mode = $signal<SaveMode>('onSubmit');
+let rejectNext = $signal(false);
+let switching = $signal(false);
+let note = $signal(record.draft() ? 'Draft restored' : 'No changes');
+let revision = $signal(record.draft()?.revision ?? remote.revision);
+
+function same(a: Order, b: Order) {
+  return a.customer === b.customer && a.email === b.email && a.city === b.city;
+}
+
+function writer() {
+  const target = record;
+  return createDraftSaver(remote, async (snapshot: Snapshot, signal: AbortSignal) => {
+    // Simulate a remote write. A real server must check the revision atomically.
+    await Promise.resolve();
+    if (signal.aborted) return;
+    if (rejectNext) {
+      rejectNext = false;
+      throw new Error('Save failed. Try again.');
+    }
+    // A queued edit can follow our own acknowledged write, never a peer edit.
+    const base = Math.max(revision, snapshot.revision);
+    if (target.shared().revision !== base) throw new Error('Conflict');
+    const update = { revision: base + 1, values: snapshot.values };
+    batch(() => {
+      revision = update.revision;
+      target.shared.set(update);
+    });
+  }, (a, b) => same(a.values, b.values) && b.revision === target.shared().revision && same(b.values, target.shared().values));
+}
+
+function editor() {
+  const f = createForm({
+    initialValues: remote.values,
+    saveMode: mode,
+    saveDebounce: mode === 'onBlur' ? 0 : 600,
+    validateOn: 'onSubmit',
+    validators: {
+      customer: [required('Enter a customer name')],
+      email: [required('Enter an email'), email('Enter a valid email')],
+      city: [required('Enter a delivery city')],
+    },
+    asyncValidators: {
+      email: async (value: string) => value === 'taken@example.test' ? 'Email already in use' : undefined,
+    },
+  });
+  const draft = record.draft();
+  if (draft) f.setValues(draft.values);
+  f.onFieldSave(() => {
+    if (form === f && !switching && (dirty || saver.saving()) && !conflict && !saver.error()) return saveOrder();
+  });
+  return f;
+}
+
+let saver = $signal(writer());
+let form = $signal(editor());
+const values = $derived({ customer: form.customer.value(), email: form.email.value(), city: form.city.value() });
+const dirty = $derived(!same(values, saver.saved().values));
+const busy = $derived(saver.saving() || form.state() === 'validating');
+const issues = $derived(formIssues(form));
+const conflict = $derived(remote.revision !== revision);
+const status = $derived(busy ? 'Saving…' : conflict ? 'Conflict · newer version available' :
+  saver.error() ? 'Save failed. Try again.' : issues.length ? 'Check the highlighted fields' :
+  note === 'Shipping checked' ? note : dirty && note !== 'Draft restored' ? 'Unsaved changes' : note);
+
+guardUnsavedWork(() => dirty || saver.saving());
+$effect(() => {
+  record.draft.set(dirty ? { revision, values } : null);
+});
+
+async function saveOrder(expected = revision) {
+  const editing = form;
+  if (remote.revision !== expected || !(await editing.validate()) || form !== editing || remote.revision !== expected) return false;
+  const snapshot = editing.getValues();
+  const accepted = await saver.save({ revision: expected, values: snapshot });
+  if (!accepted || form !== editing || !same(snapshot, values)) return false;
+  note = 'Saved';
+  return true;
+}
+
+async function checkShipping() {
+  const editing = form;
+  const ok = await validateFormGroup(editing, ['city']);
+  if (form === editing) note = ok ? 'Shipping checked' : 'Check shipping';
+}
+
+function release() {
+  form.dispose();
+  saver.dispose();
+}
+
+function load(which: number) {
+  release();
+  batch(() => {
+    switching = false;
+    index = which;
+    const draft = record.draft();
+    revision = draft?.revision ?? remote.revision;
+    saver = writer();
+    form = editor();
+    note = draft ? 'Draft restored' : 'No changes';
+  });
+}
+
+function changeMode(event: Event) {
+  mode = (event.target as HTMLSelectElement).value as SaveMode;
+  load(index);
+}
+function changeOrder() {
+  if (dirty) switching = true;
+  else load(1 - index);
+}
+function discard() {
+  record.draft.set(null);
+  load(1 - index);
+}
+function reload() {
+  record.draft.set(null);
+  load(index);
+}
+async function replace() {
+  await saveOrder(remote.revision);
+}
+async function saveAndSwitch() {
+  if (await saveOrder()) load(1 - index);
+}
+onDestroy(release);
+</script>
+
+<style scoped>
+  .workspace, .receipt, .notice, .mode { display: grid; gap: var(--pdx-space-sm); }
+  .workspace {
+    max-inline-size: 40rem;
+    grid-template-columns: minmax(0, 1fr);
+    margin-block-start: var(--pdx-space-md);
+    padding: var(--pdx-space-md);
+    background: var(--pdx-color-surface);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-lg);
+    overflow-wrap: anywhere;
+  }
+  .controls { justify-content: space-between; }
+  .fields:not([hidden]) { display: grid; gap: var(--pdx-space-md); padding-block: var(--pdx-space-md); }
+  .mode { gap: var(--pdx-space-2xs); }
+  .mode select { inline-size: 100%; }
+  .receipt, .notice { padding: var(--pdx-space-sm); border-radius: var(--pdx-radius-md); }
+  .receipt { background: var(--pdx-color-inset); }
+  .notice { background: var(--pdx-color-warning-soft); color: var(--pdx-color-warning-ink); }
+  .receipt p, .workspace h3, .fields p { margin: 0; }
+</style>

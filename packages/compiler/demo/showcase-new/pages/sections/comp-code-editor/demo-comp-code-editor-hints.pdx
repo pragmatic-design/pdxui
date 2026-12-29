@@ -1,0 +1,15 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Complete a function call</h2>
+    <p>At the end of the last line press Ctrl + Space. Choose with arrows and Enter. After the opening parenthesis, Ctrl + Shift + Space shows the signature. Escape closes suggestions.</p>
+    <div class="demo-row">
+      <button type="button" class="pdx-outline" :aria-pressed="String(typed)" @click="typed = !typed">{{ typed ? 'Use JavaScript' : 'Use TypeScript' }}</button>
+    </div>
+    <pdx-code-editor :language="typed ? 'typescript' : 'javascript'" label="Freight" ::value="code" :height="190" />
+  </section>
+</template>
+
+<script>
+let typed = $signal(true);
+let code = $signal('function freight(weight, rate) {\n  return weight * rate;\n}\n\nfre');
+</script>

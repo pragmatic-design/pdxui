@@ -1,16 +1,27 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">Loading Overlay (CSS)</h2>
-    <p class="pdx-txt-small pdx-ink-muted"><code>.pdx-loading-overlay</code> adds a frosted overlay with spinner on any container.</p>
-    <div class="comp-card pdx-loading-overlay" style="min-height:120px">
-      <h3 class="pdx-txt-subheading">Content Below</h3>
-      <p class="pdx-txt-small">This content is covered by the loading overlay.</p>
+    <p class="pdx-txt-small pdx-ink-muted">Keep the last result in place during a refresh. Toggle the request to inspect both states.</p>
+    <div role="region" data-pdx-busy="own" aria-label="Dashboard" :aria-busy="loading ? 'true' : 'false'"
+      :class="loading ? 'comp-card pdx-loading-overlay' : 'comp-card'" style="min-height:120px">
+      <h3 class="pdx-txt-subheading">Open tickets</h3>
+      <p class="pdx-txt-body">{{ tickets }} waiting for review</p>
     </div>
+    <pdx-button variant="outline" @click="toggleRefresh">{{ loading ? 'Finish loading' : 'Start loading' }}</pdx-button>
   </section>
 </template>
 
+<script>
+let loading = $signal(false);
+let tickets = $signal(12);
+
+function toggleRefresh() {
+  if (loading) tickets += 1;
+  loading = !loading;
+}
+</script>
+
 <style scoped>
-  /* Moved here from the page's scoped block: a scoped style stops at nested components (#152). */
   .comp-card h3 { margin: 0 0 var(--pdx-space-sm); }
   .comp-card p { margin: 0; }
 </style>

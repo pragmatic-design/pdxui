@@ -6,6 +6,19 @@
         <p class="pdx-ink-muted">Right-click — some items disabled</p>
       </div>
     </pdx-context-menu>
+
+    <h3>One action on a cell, row or card</h3>
+    <p>Use Shift+F10, a right click or a touch hold to inspect a task. The menu reads its current ID after sorting.</p>
+    <button type="button" @click="explore = !explore" :aria-expanded="String(explore)">Compare tasks</button>
+    @defer (when (explore)) {
+      @if (explore) {
+        <pdx-context-menu :items="actionsFor" @pdx-select="e => e.detail.item.run()">
+          <pdx-data-grid label="Task details" :data="tasks" :columns="fields"></pdx-data-grid>
+          <pdx-kanban label="Task cards" :columns="lanes" ::items="tasks"></pdx-kanban>
+        </pdx-context-menu>
+        <output>{{ inspected }}</output>
+      }
+    }
   </section>
 </template>
 
@@ -22,6 +35,25 @@ const disabledItems = [
   { key: 'save', label: 'Save', icon: 'save', shortcut: 'Ctrl+S' },
   { key: 'export', label: 'Export', icon: 'download' },
 ];
+let explore = $signal(false);
+let inspected = $signal('Choose a task');
+const fields = [{ field: 'title', header: 'Task', sortable: true }, { field: 'status', header: 'Status' }];
+const lanes = [{ key: 'todo', label: 'To do' }, { key: 'done', label: 'Done' }];
+let tasks = $signal([
+  { id: 'release', title: 'Release notes', status: 'todo' },
+  { id: 'audit', title: 'Audit', status: 'done' },
+]);
+
+function actionsFor(target: Element) {
+  const row = target.closest<HTMLElement>('[data-row-id], [data-part="card"]');
+  const id = row?.dataset.rowId ?? row?.dataset.key;
+  const task = tasks.find(t => t.id === id);
+  if (!task) return [];
+  const actions = [{ key: 'inspect', label: 'Inspect ' + task.title, run: () => { inspected = task.title; } }];
+  const field = target.closest<HTMLElement>('[data-field]')?.dataset.field;
+  if (field === 'status') actions.push({ key: 'status', label: 'Read status', run: () => { inspected = task.status; } });
+  return actions;
+}
 </script>
 
 <style scoped>
