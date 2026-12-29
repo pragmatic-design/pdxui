@@ -64,6 +64,16 @@ let save = $signal(() => 1);
         expect(warnings('@click="save"').map(w => w.code)).toContain('PDX_HANDLER_SIGNAL');
         expect(warnings('@click="save()"').map(w => w.code)).not.toContain('PDX_HANDLER_SIGNAL');
     });
+    it('reports the same keyboard shortcut twice on an element, regardless of modifier order', () => {
+        const conflict = warnings('@keydown.enter.prevent="save()" @keydown.prevent.enter="save()"');
+        expect(conflict.some(w => w.code === 'PDX_DUP_SHORTCUT' && w.message.includes('Duplicate'))).toBe(true);
+        for (const attrs of [
+            '@keydown.enter="save()" @keydown.escape="save()"',
+            '@keydown.enter="save()" @keyup.enter="save()"',
+            '@keydown.capture.enter="save()" @keydown.enter="save()"',
+        ]) expect(warnings(attrs).map(w => w.code)).not.toContain('PDX_DUP_SHORTCUT');
+    });
+
     it.each(['click.ctrl', 'keydown.entr', 'click.passive.prevent'])('flags %s', event => {
         expect(warnings(`@${event}="save()"`).map(w => w.code)).toContain('PDX_EVENT_MODIFIER');
         expect(warnings('@changed.once="save()"').map(w => w.code)).not.toContain('PDX_EVENT_MODIFIER');

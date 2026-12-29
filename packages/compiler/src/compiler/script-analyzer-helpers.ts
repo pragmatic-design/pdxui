@@ -618,8 +618,6 @@ export function normalizeStatementsWithOrigins(script: string): { text: string; 
         for (let k = 0; k < text.length; k++) from.push(start < 0 ? -1 : start + k);
     };
     let depth = 0;
-    let inString = false;
-    let stringChar = '';
     // Track the last significant (non-whitespace) code char so we can decide whether
     // a `/` opens a regex literal (after operators/`(`/`,`/`=` etc.) or is division.
     let lastSignificant = '';
@@ -627,17 +625,11 @@ export function normalizeStatementsWithOrigins(script: string): { text: string; 
     for (let i = 0; i < script.length; i++) {
         const ch = script[i];
 
-        if (inString) {
-            emit(ch, i);
-            if (ch === '\\') { i++; emit(script[i] ?? '', i); continue; }
-            if (ch === stringChar) inString = false;
-            continue;
-        }
-
         if (ch === '"' || ch === "'" || ch === '`') {
-            inString = true;
-            stringChar = ch;
-            emit(ch, i);
+            // A nested template can contain its own semicolons and quotes.
+            const end = skipNonCode(script, i)!;
+            emit(script.slice(i, end), i);
+            i = end - 1;
             lastSignificant = ch;
             continue;
         }

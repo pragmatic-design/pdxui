@@ -15,6 +15,8 @@ export type { BrowserTarget } from './compiler/compile-context';
 export { LANGUAGE_CHANGES, languageChanges, removedExport, setLanguageChangesForTests } from './language/changes';
 export { projectTagRenames } from './language/app-prefix';
 export { importedLocalNames } from './compiler/import-names';
+export { projectedButtons } from './language/slot-markup';
+export { buttonArgumentMatcher } from './compiler/validate-action-arguments';
 export { parseActionDecl, type ActionDecl } from './compiler/action-decl';
 export { typeToSchema, type JsonSchema } from './compiler/type-schema';
 export { stringContextKeys, contextTokenName, LIBRARY_CONTEXT_TOKENS, type ContextTokenRef } from './language/context-keys';

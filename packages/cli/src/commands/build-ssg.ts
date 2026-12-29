@@ -92,7 +92,7 @@ export async function buildSsg(
                 rollupOptions: { input: SSG_ENTRY_ID, output: { entryFileNames: 'ssg-entry.mjs', format: 'es' } },
             },
         });
-        return await generate(serverDir, outDir, resolved.ssgRoutes, resolved.ssgOrigin, (html, route) => preloads.api()?.retargetPreloads(html, route) ?? html);
+        return await generate(serverDir, outDir, resolved.ssgRoutes, resolved.ssgOrigin, (html, route, tags) => preloads.api()?.retargetPreloads(html, route, tags) ?? html);
     } finally {
         rmSync(serverDir, { recursive: true, force: true });
     }
@@ -128,7 +128,7 @@ async function generate(
     /** `ssg.origin`: what a relative fetch is resolved against while the routes render (#239). */
     origin: string | null,
     /** A page for `route` announcing that route's chunks instead of the landing route's. */
-    retarget: (html: string, route: string) => string,
+    retarget: (html: string, route: string, tags?: string[]) => string,
 ): Promise<SsgReport> {
     const built = readFileSync(join(outDir, 'index.html'), 'utf-8');
     const parts = bodyParts(built);
@@ -175,7 +175,7 @@ async function generate(
     for (const page of rendered.pages) {
         const file = pageFile(page.path);
         mkdirSync(dirname(join(outDir, file)), { recursive: true });
-        writeFileSync(join(outDir, file), retarget(generatedPage(parts, page.html, page.head), page.route));
+        writeFileSync(join(outDir, file), retarget(generatedPage(parts, page.html, page.head), page.route, page.tags));
         report.pages.push({ path: page.path, file, skipped: page.skipped });
     }
     return report;

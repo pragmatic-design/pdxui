@@ -81,6 +81,54 @@ console.log(count, label);
         expect(read, 'the read follows both declarations').toBeGreaterThan(second);
     });
 
+    it.each([false, true])('initialises late cells before eager reads without moving unrelated snapshots (production %s)', production => {
+        for (const invoke of ['effect(() => window.saved = count);', 'record();', 'window.saved = count;']) {
+            const { code } = compile(`
+<template><p>{{ count }}</p></template>
+<script>
+const rows = [1];
+function record() { window.saved = count; }
+rows.push(2);
+${invoke}
+rows.push(3);
+let count = $signal(rows.length);
+const history = $store({ size: rows.length });
+window.size = history.size;
+</script>
+`, 'immediate.pdx', [], undefined, { production });
+            const start = at(code, 'setup(ctx) {') + 'setup(ctx) {'.length;
+            const setup = code.slice(start, at(code.slice(start), 'return {') + start);
+            const run = new Function('signal', 'store', 'window', 'ctx', 'effect', setup);
+            const win = {};
+            const cell = (v: unknown) => Object.assign(() => v, { peek: () => v });
+            run(cell, (v: unknown) => v, win, { el: { setAttribute() {} } }, (fn: () => void) => fn());
+            expect(win).toEqual({ saved: 2, size: 3 });
+        }
+    });
+
+    it.each([false, true])('takes snapshots after preceding mutations in source order (production %s)', production => {
+        const { code } = compile(`
+<template><p>{{ final }}</p></template>
+<script>
+const board = ['first'];
+board.push('second');
+let count = $signal(board.length);
+board.push('third');
+const checkpoint = $store({ items: board.slice(), count });
+board.push('fourth');
+let final = $signal(board.length);
+window.saved = [count, checkpoint, final];
+</script>
+`, 'checkpoint.pdx', [], undefined, { production });
+        const start = at(code, 'setup(ctx) {') + 'setup(ctx) {'.length;
+        const setup = code.slice(start, at(code.slice(start), 'return {') + start);
+        const run = new Function('signal', 'store', 'window', 'ctx', setup);
+        const win: Record<string, unknown> = {};
+        const cell = (v: unknown) => Object.assign(() => v, { peek: () => v });
+        run(cell, (v: unknown) => v, win, { el: { setAttribute() {} } });
+        expect(win.saved).toEqual([2, { items: ['first', 'second', 'third'], count: 2 }, 4]);
+    });
+
     it('control — a signal from a literal is still declared before the body', () => {
         const { code } = compile(`
 <template><p>{{ n }}</p></template>

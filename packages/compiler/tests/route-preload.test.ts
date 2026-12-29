@@ -11,7 +11,31 @@
 // This file measures the choice — which chunks, and which deliberately not. The effect on the
 // browser is `packages/showcase/tests/first-paint-waves.spec.ts`, which counts the waves.
 import { describe, it, expect } from 'vitest';
-import { routePreloadFiles, preloadedFiles, preloadTags, pageTags, type BundleChunk, type ScannedRoute } from '../src/plugin-utils';
+import { routePreloadFiles, preloadedFiles, preloadTags, pageTags, renderedStyles, type BundleChunk, type ScannedRoute } from '../src/plugin-utils';
+
+it('inlines a merged view and its shared styles once without following cycles or duplicating the route', () => {
+    const bundle: Record<string, BundleChunk> = {};
+    for (const id of ['root', 'route', 'shared', 'chart', 'map']) {
+        bundle[id] = {
+            type: 'chunk', fileName: id + '.js', isEntry: id === 'root',
+            moduleIds: [`/src/${id}.pdx`],
+            viteMetadata: { importedCss: new Set([id + '.css']) },
+        };
+        bundle[id + '.css'] = { type: 'asset', fileName: id + '.css', source: '.' + id + '{}' };
+    }
+    bundle.chart.imports = ['shared.js', 'route.js', 'root.js'];
+    bundle.shared.imports = ['chart.js'];
+    const hosts = new Map([['app-chart', '/src/chart.pdx'], ['app-map', '/src/map.pdx']]);
+    const styles = renderedStyles(bundle, hosts, new Map([['/:view', ['route.css']]]), '/', new Set());
+    const css = styles('/:view', ['app-chart', 'app-chart', 'unknown']);
+    expect(css.match(/<style[^>]*>[^<]+/g)).toEqual([
+        '<style data-pdx-route-css="shared.css">.shared{}',
+        '<style data-pdx-route-css="chart.css">.chart{}',
+    ]);
+    expect(css).not.toContain('.js');
+    expect(styles('/:view', ['app-map'])).not.toContain('chart.css');
+    expect(styles('/:view', [])).toBe('');
+});
 
 const route = (path: string, file: string): ScannedRoute => ({ path, file, tag: `pdx-${path.slice(1) || 'home'}` });
 
@@ -53,6 +77,27 @@ describe('the chunks a landing route needs', () => {
 
     it('and what that chunk imports statically, which is the wave after it', () => {
         expect(routePreloadFiles(BUNDLE, ROUTES, ['/'])).toContain('assets/pdx-icon-CCC.js');
+    });
+
+    it('follows static imports without hoisting and stops at cycles, externals and the entry', () => {
+        const bundle = {
+            ...BUNDLE,
+            'assets/pdx-icon-CCC.js': {
+                ...BUNDLE['assets/pdx-icon-CCC.js'],
+                imports: ['shared.js', 'external-package'],
+            },
+            shared: {
+                type: 'chunk', fileName: 'shared.js', imports: ['assets/pdx-icon-CCC.js', 'assets/index-AAA.js'],
+                viteMetadata: { importedCss: new Set(['shared.css', 'assets/pdx-icon-III.css']) },
+            },
+        };
+        const files = routePreloadFiles(bundle, ROUTES, ['/']);
+        expect(files).toContain('shared.js');
+        expect(files).toContain('shared.css');
+        expect(new Set(files).size).toBe(files.length);
+        expect(files).not.toContain('assets/index-AAA.js');
+        expect(files).not.toContain('external-package');
+        expect(files).not.toContain('assets/tickets-DDD.js');
     });
 
     it('matches a path that Windows wrote with backslashes', () => {

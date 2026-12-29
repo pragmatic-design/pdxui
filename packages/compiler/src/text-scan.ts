@@ -113,7 +113,7 @@ export function elementBodies(source: string, name: string): string[] {
 }
 
 /** `source` without its `<!-- … -->` comments. An opened comment that never closes stays, as before. */
-export function removeHtmlComments(source: string): string {
+export function removeHtmlComments(source: string, preserveOffsets = false): string {
     let out = '';
     let from = 0;
     for (;;) {
@@ -122,6 +122,7 @@ export function removeHtmlComments(source: string): string {
         const close = source.indexOf('-->', open + 4);
         if (close === -1) break;
         out += source.slice(from, open);
+        if (preserveOffsets) out += ' '.repeat(close + 3 - open);
         from = close + 3;
     }
     return out + source.slice(from);

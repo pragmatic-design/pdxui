@@ -24,7 +24,7 @@ import { existsSync, readFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { parseTs } from './compiler/parse-ts';
 import { moduleDir } from './module-dir';
-import { removeHtmlComments } from './text-scan';
+import { isSpace, removeHtmlComments } from './text-scan';
 import type { ValidationWarning } from './compiler/validate';
 
 /** Each class of the CSS-only tier, and the entries whose selectors name it. */
@@ -172,7 +172,18 @@ const CLASS = /(?<![<\w/-])pdx-[\w-]*[\w](?![\w-]|\s*=)/g;
 function templateNames(template: string, classes: Set<string>, prefixes: Set<string>): void {
     const text = removeHtmlComments(template);
     for (const m of text.matchAll(PREFIX)) prefixes.add(m[1]);
-    for (const m of text.matchAll(CLASS)) classes.add(m[0]);
+    for (const m of text.matchAll(CLASS)) {
+        // A bare name between tags is text, e.g. <code>pdx-progress</code>.
+        // Keep expressions outside opening tags: @let can supply a class too.
+        let left = m.index - 1;
+        while (isSpace(text[left])) left--;
+        if (text[left] === '>') {
+            let right = m.index + m[0].length;
+            while (isSpace(text[right])) right++;
+            if (text[right] === '<') continue;
+        }
+        classes.add(m[0]);
+    }
 }
 
 /** What a script asks of the tier: the classes and run-time prefixes it writes, and whether it uses core's drop zones. */

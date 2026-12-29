@@ -46,7 +46,7 @@ function collectVars(node: ts.Node, into: Set<string>): void {
 }
 
 /** The scope a node opens, with what it declares; null for a node that opens none. */
-function scopeOf(node: ts.Node): Set<string> | null {
+export function scopeOf(node: ts.Node): Set<string> | null {
     const s = new Set<string>();
     if (isFunctionLike(node)) {
         if (ts.isFunctionExpression(node) && node.name) s.add(node.name.text);
@@ -71,7 +71,7 @@ function scopeOf(node: ts.Node): Set<string> | null {
 }
 
 /** Whether `id` stands where a name is READ, not declared, keyed or labelled. */
-function isRead(id: ts.Identifier): boolean {
+export function isRead(id: ts.Identifier): boolean {
     const p = id.parent;
     if (!p) return true;
     if (ts.isPropertyAccessExpression(p)) return p.expression === id;

@@ -24,7 +24,8 @@ const SPLASH_ID = 'pdx-splash';
 // not swallow the first click on the app under it.
 const SPLASH_STYLE = `<style id="${SPLASH_ID}-style">
 #${SPLASH_ID}{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;background:var(--pdx-color-bg,Canvas);color:var(--pdx-color-text,CanvasText);font:600 1.25rem/1.3 var(--pdx-font-sans,system-ui,sans-serif);transition:opacity .2s ease}
-#${SPLASH_ID} img{max-width:96px;max-height:96px}
+#${SPLASH_ID} span{max-width:100%;overflow-wrap:anywhere;text-align:center}
+#${SPLASH_ID} img{max-width:min(96px,100%);max-height:96px}
 #${SPLASH_ID}.pdx-splash-leaving{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){#${SPLASH_ID}{transition:none}}
 </style>`;
@@ -53,11 +54,13 @@ export function injectSplash(html: string, options: SplashOptions = {}): string 
     const body = findOpenTag(html, 'body');
     if (!body) return html;
 
-    const title = escapeHtml(options.title ?? pageTitle(html));
+    // The title from the document is already HTML text (pageTitle stops at the first '<').
+    const title = options.title === undefined ? pageTitle(html) : escapeHtml(options.title);
     const logo = options.logo ? `<img src="${escapeHtml(options.logo)}" alt="">` : '';
     const min = options.minDuration && options.minDuration > 0 ? ` data-min-duration="${Math.round(options.minDuration)}"` : '';
-    const element = `<div id="${SPLASH_ID}" aria-hidden="true"${min}>${logo}<span>${title}</span></div>`;
-    const attrs = /\baria-busy\s*=/.test(body.attrs) ? body.attrs : `${body.attrs} aria-busy="true"`;
+    const keep = /\saria-busy(?=[\s=]|$)/i.test(body.attrs);
+    const element = `<div id="${SPLASH_ID}" aria-hidden="true"${min}${keep ? ' data-keep-busy' : ''}>${logo}<span>${title}</span></div>`;
+    const attrs = keep ? body.attrs : `${body.attrs} aria-busy="true"`;
 
     html = html.slice(0, body.start) + `<body${attrs}>\n${element}` + html.slice(body.end);
     return html.includes('</head>') ? html.replace('</head>', `${SPLASH_STYLE}\n</head>`) : SPLASH_STYLE + html;

@@ -285,7 +285,7 @@ export function rewriteAst(code: string, signalNames: Set<string>, callableNames
         // the signal FUNCTION where a value is meant.
         if (ts.isShorthandPropertyAssignment(node) && callableNames.has(node.name.text) && !shadowed(node.name.text) &&
             !isDestructuringAssignmentTarget(node.name)) {
-            edits.push({ start: node.name.getEnd(), end: node.name.getEnd(), text: `: ${node.name.text}()` });
+            edits.push({ start: node.name.getEnd(), end: node.name.getEnd(), text: untracked ? `: ${node.name.text}.peek()` : `: ${node.name.text}()` });
             return true;
         }
 
@@ -296,7 +296,7 @@ export function rewriteAst(code: string, signalNames: Set<string>, callableNames
                 return true;
             }
             if (callableNames.has(node.text)) {
-                edits.push({ start: node.getStart(sf), end: node.getEnd(), text: `${node.text}()` });
+                edits.push({ start: node.getStart(sf), end: node.getEnd(), text: untracked ? `${node.text}.peek()` : `${node.text}()` });
                 return true;
             }
         }

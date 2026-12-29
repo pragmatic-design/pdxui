@@ -150,6 +150,25 @@ describe('finding the routes in a project', () => {
 describe('injecting the store hook imports the author did not write', () => {
     const registry = () => new Map([['cart', '/proj/src/cart.pdx']]);
 
+    it.each(["import 'example';", "import { useCart } from './cart.pdx';"])('keeps printed %s separate from a store import', example => {
+        const head = "import { html } from '@pdxui/core';\n\nimport 'virtual:demo.css';";
+        const body = `const cart = useCart();\nconst demo = html\`<pre>\n${example}\n</pre>\`;`;
+        const insert = vi.fn();
+        const code = injectStoreImports(head + '\n' + body, '/proj/src/app.pdx', registry(), insert);
+        expect(code).toBe(head + "\nimport { useCart } from './cart.pdx';\n" + body);
+        expect(insert).toHaveBeenCalledWith(3, 1);
+    });
+
+    it('recognises a real template call even with a longer hook name in the header', () => {
+        const code = "import { useCartItems } from './items';\nconst demo = html`<p>${useCart()}</p>`;";
+        expect(injectStoreImports(code, '/proj/src/app.pdx', registry())).toContain("import { useCart } from './cart.pdx';");
+    });
+
+    it('does not pull in a store used only in sample text', () => {
+        const code = 'const demo = html`<pre>useCart()</pre>`;';
+        expect(injectStoreImports(code, '/proj/src/app.pdx', registry())).toBe(code);
+    });
+
     it('does nothing when no store is registered', () => {
         const code = 'const c = useCart();';
         expect(injectStoreImports(code, '/proj/src/app.pdx', new Map())).toBe(code);
@@ -198,6 +217,25 @@ describe('injecting the component imports for tags used in the template', () => 
         r.registerUiManifest();
         return r;
     };
+
+    it.each(["import 'example';", "import '@pdxui/ui/button';"])('keeps printed %s separate from component registration', example => {
+        const head = "import { html } from '@pdxui/core';\n\nimport 'virtual:demo.css';";
+        const body = `const demo = html\`<pre>\n${example}\n</pre><pdx-button></pdx-button>\`;`;
+        const insert = vi.fn();
+        const code = injectComponentImports(head + '\n' + body, 'a.pdx', '<template><pdx-button/></template>', uiResolver(), undefined, insert);
+        expect(code).toBe(head + "\nimport '@pdxui/ui/button';\n" + body);
+        expect(insert).toHaveBeenCalledWith(3, 1);
+    });
+
+    it('registers the sheet even when its import appears in a code sample', () => {
+        const resolver = uiResolver();
+        resolver.registerClassSheets();
+        const source = '<template><table class="pdx-table"></table></template>';
+        const sheet = injectComponentImports('x', 'a.pdx', source, resolver).split('\n')[0];
+        expect(sheet).toContain('@pdxui/design/');
+        const code = 'const sample = html`<pre>\n' + sheet + '\n</pre>`;';
+        expect(injectComponentImports(code, 'a.pdx', source, resolver)).toBe(sheet + '\n' + code);
+    });
 
     it('does nothing when the resolver knows no components', () => {
         const code = 'export default {};';

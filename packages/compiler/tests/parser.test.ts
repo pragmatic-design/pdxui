@@ -5,6 +5,23 @@ import { parseTemplate } from '../src/parser/template';
 // ─── SFC Parser ────────────────────────────────────────────────────
 
 describe('parseSFC', () => {
+    it('keeps CSS examples inside script strings out of the component styles', () => {
+        const source = `<template><p>Preview</p></template>
+<script>const example = '<style scoped>.sample { color: red }</style>';</script>
+<style scoped>.live { color: blue }</style>`;
+        const result = parseSFC(source);
+        expect(result.errors).toBeUndefined();
+        expect(result.styles.map(s => s.content)).toEqual(['.live { color: blue }']);
+        expect(result.style?.start).toBe(source.indexOf('.live'));
+    });
+
+    it('keeps adjacent external and inline styles even without a newline', () => {
+        const source = '<style src="./a.css"/><style scoped>.next { display: grid }</style>';
+        const result = parseSFC(source);
+        expect(result.errors).toBeUndefined();
+        expect(result.styles.map(s => s.src || s.content)).toEqual(['./a.css', '.next { display: grid }']);
+    });
+
     it('extracts template block', () => {
         const result = parseSFC('<template><div>Hello</div></template>');
         expect(result.template?.content).toBe('<div>Hello</div>');

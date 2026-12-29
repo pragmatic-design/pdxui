@@ -32,6 +32,22 @@ describe('a setup returns what the code outside it reads (#1289)', () => {
         expect(setupReturn(pdx('<p>{{ shown }}</p>', script), false)).toEqual(['shown', 'count', 'bump']);
     });
 
+    it.each([false, true])('only returns functions declared in the outer scope (production %s)', production => {
+        const source = pdx('<button @click="submit">Run</button>', `
+const stream = async function* () {
+    await new Promise(resolve => {
+        function abort() { resolve('aborted'); }
+        abort();
+    });
+};
+if (stream) {
+    async function local() { return 1; }
+    void local();
+}
+function submit() { return stream(); }`);
+        expect(setupReturn(source, production)).toEqual(production ? ['submit'] : ['stream', 'submit']);
+    });
+
     it('a name only a handler of the template reads is kept', () => {
         expect(setupReturn(pdx('<button @click="bump">{{ shown }}</button>', script), true)).toEqual(['shown', 'bump']);
     });

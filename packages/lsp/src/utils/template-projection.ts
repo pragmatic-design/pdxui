@@ -10,8 +10,10 @@
 // showcase that are not errors, so the script stays in the lenient program (./ts-service).
 
 import type { TemplateNode } from '@pdxui/compiler';
-import { parseDeferTriggers } from '@pdxui/compiler';
+import { parseDeferTriggers, projectedButtons } from '@pdxui/compiler';
 import { SegmentMap } from './segment-map';
+import { buttonAction } from './action-projection';
+import { attributeValue, QUOTED_ATTRIBUTE } from './template-attributes';
 import { handlerEventType } from './handler-event';
 
 export interface TemplateProjection { code: string; map: SegmentMap; }
@@ -86,13 +88,6 @@ export function enclosingComponentTag(content: string, offset: number): { name: 
     return null;
 }
 
-/** The value of attribute `name` in an opening tag as written, `:items="users"` → `users`; null if absent. */
-function attributeValue(tag: string, name: string): string | null {
-    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    // Match: ` name="value"` after a blank. Groups: [1]=the value
-    return new RegExp(`(?<=\\s)${escaped}\\s*=\\s*"([^"]*)"`).exec(tag)?.[1] ?? null;
-}
-
 /** The name a type parameter declares: `T` in `T extends { id: string }`. */
 const typeParameterName = (g: string): string => /^\s*([A-Za-z_$][\w$]*)/.exec(g)?.[1] ?? g.trim();
 
@@ -106,6 +101,7 @@ export function projectTemplate(
     ast: TemplateNode[], templateContent: string, templateStart: number, genBase: number,
     resolveType?: ResolveType,
     resolveSnippet?: ResolveSnippet,
+    imperativeArgument?: (id?: string) => boolean,
 ): TemplateProjection {
     const map = new SegmentMap();
     const masks = maskedRanges(templateContent);
@@ -150,17 +146,18 @@ export function projectTemplate(
         // type is known, it checks the type (`:count="'x'"` on a number → an error).
         // Identifiers (loosely-typed signals) are NOT checked → 0 false positives.
         const tagRe = /<([\w-]+)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
+        let projected: Set<number> | undefined;
         let tm: RegExpExecArray | null;
         while ((tm = tagRe.exec(htmlContent))) {
             const tag = tm[1];
             const attrsRegion = tm[2];
             const attrsBase = tm.index + 1 + tag.length; // the attribute region's offset in the content
-            const bindRe = /([:@]{1,2}[\w.-]+)\s*=\s*"([^"]*)"/g;
-            let bm: RegExpExecArray | null;
-            while ((bm = bindRe.exec(attrsRegion))) {
-                const name = bm[1], expr = bm[2];
+            const action = tag === 'pdx-button' ? buttonAction(attrsRegion) : null;
+            for (const bm of attrsRegion.matchAll(QUOTED_ATTRIBUTE)) {
+                const name = bm[1], expr = bm[2] ?? bm[3];
+                if (!name.startsWith(':') && !name.startsWith('@')) continue;
                 if (!expr.trim() || expr.includes('${')) continue; // raw interpolation → skip
-                const exprAbs = baseOff + attrsBase + bm.index + bm[0].indexOf('"') + 1;
+                const exprAbs = baseOff + attrsBase + bm.index + bm[0].length - 1 - expr.length;
                 if (inMask(exprAbs)) continue;
                 cursor = exprAbs;
                 const bare = name.replace(/^[:@]+/, '');
@@ -181,9 +178,24 @@ export function projectTemplate(
                     // A block body: a handler may be several statements, `save(); count += 2`, which
                     // a parenthesised expression cannot hold (#487). A reference, a call, a lambda and
                     // a mutation are each a statement as well.
-                    emit(`(($event: ${eventType}) => { `);
+                    // Model dispatch as a separate path in the virtual render function.
+                    // The IIFE inherits the enclosing @if narrowing. The return keeps
+                    // its assignments out of subsequent bindings and other handlers.
+                    emit(`if (true as boolean) { (($event: ${eventType}) => { `);
                     map.add(gen, templateStart + exprAbs, expr.length); emit(expr);
-                    emit('; })(null!);\n');
+                    emit('; })(null!); return; }\n');
+                } else if (action?.omitted && !imperativeArgument?.(action.id) && name === ':action') {
+                    if ((projected ??= projectedButtons(htmlContent)).has(tm.index)) continue;
+                    // A button sends null. Accept actions with no parameter and
+                    // optional parameters too. Map the failure to the action itself.
+                    emit('((a: { execute: ((arg: null) => unknown) | ((arg: undefined) => unknown) | (() => unknown) } | null | undefined) => a)(');
+                    map.add(gen, templateStart + exprAbs, expr.length); emit(expr);
+                    emit(');\n');
+                } else if (action && (name === ':action-arg' || name === ':actionArg')) {
+                    // Reuse the call signature in this scope. Only the original argument is mapped.
+                    emit('(' + action.target + ')?.execute(');
+                    map.add(gen, templateStart + exprAbs, expr.length); emit(expr);
+                    emit(');\n');
                 } else if (modelType) {
                     // A value of the model's type, or a form field of it (#128).
                     emit(`__pdxBind<${modelType}>(`);

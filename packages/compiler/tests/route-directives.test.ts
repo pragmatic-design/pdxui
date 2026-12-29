@@ -4,6 +4,16 @@ import { describe, it, expect } from 'vitest';
 import { analyzeScript } from '../src/compiler/script-analyzer';
 
 describe('route directives', () => {
+    it('keeps derived values outside a multiline loader when its source is prepended', () => {
+        const a = analyzeScript(`@page '/gallery/:name';
+@loader item: load;
+async function load({ params }) {
+    return params.name;
+}
+const tag = $derived('app-' + item.data());`, 'gallery.pdx');
+        expect(a.deriveds[0].bodyLine).toBe(a.body.split('\n').length);
+    });
+
     it('detects @page with path', () => {
         const a = analyzeScript(`
             @page '/users';

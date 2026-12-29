@@ -50,6 +50,8 @@ const CATALOGUE = Object.entries(DIAGNOSTICS).flatMap(([code, entry]) => entry.e
 const TYPE_ERRORS_SHOWN: Record<string, { tsCode: number; why: string }[]> = {
     // The defect the example shows IS the misspelt name.
     'diagnostics catalogue PDX_UNDECLARED_REF (bad)': [{ tsCode: 2552, why: 'the misspelling it shows' }],
+    // The bad binding passes a boolean to execute(number). The corrected example must stay clean.
+    'diagnostics catalogue PDX_ACTION_ARG_TYPE (bad)': [{ tsCode: 2345, why: 'the incompatible button argument it shows' }],
     'diagnostics catalogue PDX_ATTACH_UNKNOWN (bad)': [{ tsCode: 2552, why: 'the misspelt attachment it shows' }],
     // The defect it shows: a quoted type drops the field, in the compiler and in the editor alike,
     // so the name it would have declared is not there.
@@ -62,7 +64,9 @@ const TYPE_ERRORS_SHOWN: Record<string, { tsCode: number; why: string }[]> = {
     'diagnostics catalogue PDX_RUNE_MEMBER (bad)': [{ tsCode: 2339, why: 'the member it calls, which the rune has not' }],
 };
 
-const EXAMPLES = [...docsExamples(), ...skillExamples().filter(e => !e.partial), ...languageExamples(), ...CATALOGUE].map(e => ({
+// TypeScript limits spelling suggestions per program. Check intentional misspellings
+// first so adding unrelated examples cannot turn the expected TS2552 into TS2304.
+const EXAMPLES = [...CATALOGUE, ...docsExamples(), ...skillExamples().filter(e => !e.partial), ...languageExamples()].map(e => ({
     ...e,
     path: join(SITE, '__published-examples__', e.filename),
 }));

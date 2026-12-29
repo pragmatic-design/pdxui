@@ -46,6 +46,20 @@ const VOID_ELEMENTS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img'
  * self-closing tag open nothing.
  */
 export function enclosingTag(text: string, index: number): string | null {
+    return walkTags(text, index);
+}
+
+/** Offsets of buttons directly projected into a component's default slot.
+ * Scan a raw HTML block once, even when it contains many action buttons. */
+export function projectedButtons(text: string): Set<number> {
+    const offsets = new Set<number>();
+    walkTags(text, text.length, (tag, start, parent) => {
+        if (tag === 'pdx-button' && parent?.includes('-')) offsets.add(start);
+    });
+    return offsets;
+}
+
+function walkTags(text: string, index: number, visit?: (tag: string, start: number, parent?: string) => void): string | null {
     const stack: string[] = [];
     // Match: a comment, or the start of an opening or closing tag. Groups: [1]=`/` [2]=the tag name
     const re = /<!--[\s\S]*?-->|<(\/?)([A-Za-z][\w-]*)/g;
@@ -60,6 +74,7 @@ export function enclosingTag(text: string, index: number): string | null {
         const end = tagEnd(text, m.index);
         if (end === -1 || end >= index) break;
         re.lastIndex = end + 1;
+        visit?.(name, m.index, stack.at(-1));
         if (!selfClosing(text, end) && !VOID_ELEMENTS.has(name)) stack.push(name);
     }
     return stack.at(-1) ?? null;

@@ -78,7 +78,7 @@ export function docsExamples(): PublishedExample[] {
 }
 
 /** A .pdx construct: a block directive, or a template block. The script block is `sfcScript`. */
-export const PDX_CONSTRUCT = /@(?:if|for|switch|require|show|portal|defer|await|try|let|render|raw|hydrate)\b|<template[\s>]/;
+export const PDX_CONSTRUCT = /@(?:snippet|if|for|switch|require|show|portal|defer|await|try|let|render|raw|hydrate)\b|<template[\s>]/;
 
 // Match: any opening script tag, whatever its case and spacing. Groups: [1]=its attributes
 const SCRIPT_TAG = /<script\b([^>]*)>/gi;
@@ -121,11 +121,13 @@ export function skillExamples(): PublishedExample[] {
         for (const m of text.matchAll(FENCE)) {
             const [lang = '', ...meta] = m[1].trim().split(/\s+/);
             if (lang !== 'html' && lang !== 'pdx') continue;
-            if (!PDX_CONSTRUCT.test(m[2]) && !sfcScript(m[2])) continue;
+            const source = skillFile(m[2], text.slice(m.index + m[0].length));
+            // A form or an action can be the only PDX construct in the paired script.
+            if (!PDX_CONSTRUCT.test(m[2]) && !sfcScript(m[2]) && !/^\s*@(?:action|form)\s+/m.test(source)) continue;
             const line = text.slice(0, m.index).split('\n').length;
             found.push({
                 where: `${relative(PLUGINS, file).replace(/\\/g, '/')}:${line}`,
-                source: skillFile(m[2], text.slice(m.index + m[0].length)),
+                source,
                 filename: `skill-example-${found.length}.pdx`,
                 partial: meta.includes('partial'),
             });

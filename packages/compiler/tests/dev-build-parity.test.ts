@@ -50,12 +50,35 @@ function isCalled(code: string, name: string): boolean {
 const inLoop = (inner: string) => `@for (docs as doc; track doc.id) {\n  ${inner}\n}`;
 
 for (const [mode, opts] of Object.entries(MODES)) {
+    it.each([':value', ':value.once', '::value', '::value.number'])('select %s applies its initial value after its options mount in ' + mode, binding => {
+        const code = compileWith(`<select ${binding}="picked">@for (kindOptions as item; track item.value) {
+            <option :value="item.value">{{ item.label }}</option>
+        }</select>`, opts);
+        const insertion = code.lastIndexOf('.replaceWith(');
+        expect(insertion).toBeGreaterThan(0);
+        const apply = code.lastIndexOf(binding.startsWith(':value') ? 'bindNativeProperty(' : 'bindTwoWay(');
+        expect(apply, code).toBeGreaterThan(insertion);
+    });
+
     describe(`inside @for — ${mode}`, () => {
         it('a plain constant is read, never called', () => {
             const code = compileWith(inLoop('<pdx-select :options="kindOptions"></pdx-select>'), opts);
             expect(isCalled(code, 'kindOptions'),
                 `kindOptions is a const array and was emitted as a call:\n    ${around(code, 'kindOptions')}`)
                 .toBe(false);
+        });
+
+        it('passes a reader to each branch, text and property binding even when the signal is hoisted', () => {
+            const code = compileWith(inLoop('@if (picked) { <input :value="picked"><span>{{ picked }}</span> }'), opts);
+            if (mode === 'dev') {
+                expect(code).toMatch(/whenBlock\(\s*ctx\.picked\s*,/);
+                expect(code).toMatch(/bindNativeProperty\([^;]*ctx\.picked\s*,/);
+                expect(code).toMatch(/bindText\([^;]*ctx\.picked\s*,/);
+            } else {
+                expect(code).toMatch(/whenBlock\(\s*__li\d+_picked\s*,/);
+                expect(code).toMatch(/bindNativeProperty\([^;]*__li\d+_picked\s*[,)]/);
+                expect(code).toMatch(/bind(?:Text|Interpolation)\([^;]*__li\d+_picked\s*[,)]/);
+            }
         });
 
         if (mode !== 'dev') {

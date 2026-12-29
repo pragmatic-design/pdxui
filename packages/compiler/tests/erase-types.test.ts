@@ -38,6 +38,20 @@ function bump(): void { n++; }
 
 describe('TypeScript in a .pdx script', () => {
     for (const [label, opts] of [['dev', {}], ['production', { production: true }]] as const) {
+        it(`${label}: a function type argument leaves its call and source marker intact`, () => {
+            const source = `<template><p>Preview</p></template>
+<script>
+import { context } from '@pdxui/core';
+const draft = context<() => number>('draft-revision');
+const writer = context<(next: number) => void>('write');
+</script>`;
+            const { code } = compile(source, 'preview.pdx', [], undefined, opts);
+            expect(code).not.toContain('@pdx-at');
+            expect(code).toMatch(/const draft = context\s*\('draft-revision'\)/);
+            expect(code).toMatch(/const writer = context\s*\('write'\)/);
+            parses(code);
+        });
+
         it(`${label}: the module parses as JavaScript, with every runtime statement kept`, () => {
             const { code } = compile(TYPED, 'typed.pdx', [], undefined, opts);
             parses(code);

@@ -68,6 +68,14 @@ export const DEFECTS: Record<string, DiagnosticEntry> = {
         example: { bad: pdx('<button @click="save">Save</button>', 'let save = $signal(() => 1);'), good: pdx('<button @click="save()">Save</button>', 'let save = $signal(() => 1);') },
         reproducedIn: `${T}language-integrity.test.ts`,
     },
+    PDX_DUP_SHORTCUT: {
+        severity: 'warn', category: 'defect',
+        summary: 'The same filtered keyboard binding appears twice on one element.',
+        explanation: 'Modifier order does not distinguish two handlers on the same element. Both can run on a single keystroke.',
+        fix: 'Route the key through one handler or use different keys.',
+        example: { bad: pdx('<button @keydown.enter.prevent="save()" @keydown.prevent.enter="save()">Save</button>', 'function save() {}'), good: pdx('<button @keydown.enter.prevent="save()">Save</button>', 'function save() {}') },
+        reproducedIn: `${T}language-integrity.test.ts`,
+    },
     PDX_EVENT_MODIFIER: {
         severity: 'error', category: 'defect',
         summary: 'An unknown event modifier or incompatible passive and prevent modifiers.',
@@ -722,6 +730,17 @@ export const DEFECTS: Record<string, DiagnosticEntry> = {
             good: pdx('<p>{{ user.data()?.name }}</p>', "@page '/users/:id';\n@loader user: loadUser { staleTime: 30_000 };\nasync function loadUser() { return { name: 'Ada' }; }"),
         },
         reproducedIn: `${T}loader-options.test.ts`,
+    },
+    PDX_ACTION_ARG_TYPE: {
+        severity: 'error', category: 'defect',
+        summary: 'A button omits a required primitive argument or passes the wrong type to an `@action`.',
+        explanation: 'A pdx-button passes its actionArg unchanged to execute. A missing argument defaults to null. A required string, number or boolean needs a matching value.',
+        fix: 'Bind the value the action expects or correct the declared parameter type.',
+        example: {
+            bad: pdx('<pdx-button :action="save" :action-arg="true">Save</pdx-button>', '@action save(id: number) { await Promise.resolve(id); }'),
+            good: pdx('<pdx-button :action="save" :action-arg="7">Save</pdx-button>', '@action save(id: number) { await Promise.resolve(id); }'),
+        },
+        reproducedIn: `${T}action-argument.test.ts`,
     },
     PDX_AGENT_ACTION_UNBOUND: {
         severity: 'error', category: 'defect',

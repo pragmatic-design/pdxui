@@ -16,6 +16,11 @@ describe('a block written as HTML', () => {
             .toBe(' <div class="card" hidden><p>Hi <!---->!</p></div>');
     });
 
+    it('keeps an empty textarea in HTML with the following anchor outside it', () => {
+        expect(blockHtml(root(el('textarea'), anchor()))).toBe('<textarea></textarea><!---->');
+        expect(blockHtml(root(el('textarea', [anchor()])))).toBeNull();
+    });
+
     it('escapes text and attribute values for HTML', () => {
         expect(blockHtml(root(el('p', [text('a < b & c > d')], [['title', 'say "hi" & <go>']]))))
             .toBe('<p title="say &quot;hi&quot; &amp; &lt;go>">a &lt; b &amp; c &gt; d</p>');

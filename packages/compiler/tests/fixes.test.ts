@@ -146,7 +146,7 @@ describe('bound names on the inline path', () => {
         const code = inline('<div :class="cls" :style="stl"></div>', "let cls = $signal('a');\nlet stl = $signal('');");
         expect(code).not.toMatch(/(?:assignBoundProperty|bindComponentProp)\(__el\d+, "(class|style)"/);
         expect(code, 'the bindings themselves were dropped').toContain('ctx.cls()');
-        expect(code).toContain('ctx.stl()');
+        expect(code).toMatch(/bindStyleText\(__el\d+, ctx\.stl\)/);
     });
 });
 
@@ -255,14 +255,14 @@ let items = $signal([1, 2, 3]);
         expect(out).not.toMatch(/\$\{ctx\.items\.length\}/);
     });
 
-    it('reads a bare signal by calling it', () => {
+    it('passes the bare signal as the interpolation reader', () => {
         const out = compile(`
 <template><span>{{ count }}</span></template>
 <script>
 let count = $signal(0);
 </script>`, 'x.pdx').code;
 
-        expect(out).toMatch(/bindInterpolation\(__t\d+,\(\)=>ctx\.count\(\)\)/);
+        expect(out).toMatch(/bindInterpolation\(__t\d+,ctx\.count\)/);
     });
 
     it('reads a @for item through its row getter, then the property — never calls the property', () => {

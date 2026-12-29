@@ -2,10 +2,10 @@ import { existsSync } from 'fs';
 import { dirname, join } from 'path';
 
 /** Whether `name` is installed where Node would find it from `root`: a `node_modules` on the way up. */
-function installed(root: string, name: string): boolean {
+function installed(root: string, name: string): string | undefined {
     for (let dir = root; ; dir = dirname(dir)) {
-        if (existsSync(join(dir, 'node_modules', name, 'package.json'))) return true;
-        if (dirname(dir) === dir) return false;
+        if (existsSync(join(dir, 'node_modules', name, 'package.json'))) return join(dir, 'node_modules', name);
+        if (dirname(dir) === dir) return undefined;
     }
 }
 
@@ -33,7 +33,11 @@ export function devtoolsOptimizeDeps(root: string, devtools: boolean, coreAliase
     return devtools && !coreAliased && installed(root, '@pdxui/core') ? ['@pdxui/core/devtools'] : [];
 }
 
-export function pdfOptimizeDeps(root: string): { include: string[]; exclude: string[] } {
-    const include = installed(root, 'pdfjs-dist') ? ['pdfjs-dist', 'pdfjs-dist/build/pdf.worker.min.mjs'] : [];
-    return { include, exclude: ['@pdxui/pdf'] };
+export function pdfOptimizeDeps(root: string, engine?: string): { include: string[]; exclude: string[]; alias?: string } {
+    // In a pnpm workspace the aliased PDF engine may have its own installation,
+    // invisible from the site root. Pre-bundle that same copy, including its worker.
+    const app = installed(root, 'pdfjs-dist');
+    const alias = !app && engine ? installed(dirname(engine), 'pdfjs-dist') : undefined;
+    const include = app || alias ? ['pdfjs-dist', 'pdfjs-dist/build/pdf.worker.min.mjs'] : [];
+    return { include, exclude: ['@pdxui/pdf'], ...(alias && { alias: alias.replaceAll('\\', '/') }) };
 }

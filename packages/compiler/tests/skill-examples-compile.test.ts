@@ -24,7 +24,7 @@ import { skillExamples, skillFile, resolveStub, PDX_CONSTRUCT } from './support/
  */
 const SHOWS_A_WARNING: Record<string, string[]> = {};
 
-it.each(['if', 'for', 'switch', 'require', 'show', 'portal', 'defer', 'await', 'try', 'let', 'render', 'raw', 'hydrate'])(
+it.each(['snippet', 'if', 'for', 'switch', 'require', 'show', 'portal', 'defer', 'await', 'try', 'let', 'render', 'raw', 'hydrate'])(
     'extracts a standalone @%s template fragment', directive => {
         expect(PDX_CONSTRUCT.test('@' + directive + (directive === 'let' ? ' total = 2;' : ' (x) { <b>ok</b> }'))).toBe(true);
     });
@@ -83,7 +83,89 @@ describe('the .pdx examples in the skills', () => {
         // + pdx-image-editor's «Saving to a file store» section (#1860): the folder a @for, the
         // failure under an @if.
         // + pdx-rich-text's «Images through a file provider» section (#1712): the stored files a @for.
-        expect(COMPILED.map(e => e.where)).toHaveLength(61);
+        // + Listbox customer cards (@if) and the Command demo's shared @action.
+        expect(COMPILED.some(e => e.where.includes('pdx-command.md') && e.source.includes('@action archive'))).toBe(true);
+        // + localized-input draft confirmation and the nested form's navigable summary.
+        expect(COMPILED.some(e => e.where.includes('pdx-localized-input.md') && e.source.includes('editing && saved'))).toBe(true);
+        expect(COMPILED.some(e => e.where.includes('pdx-form.md') && e.source.includes('summary="Fields to correct"')
+            && e.source.includes('name="customer.email"') && e.source.includes('name="shipping.street"'))).toBe(true);
+        expect(COMPILED.some(e => e.where.includes('pdx-form.md') && e.source.includes('summary="Check your address"')
+            && e.source.includes(':save="register"') && e.source.includes('<script>\n@form signup:'))).toBe(true);
+        expect(COMPILED.some(e => e.where.includes('pdx-form.md') && /<script>[\s\S]*@form basicForm:/.test(e.source))).toBe(true);
+        expect(COMPILED.some(e => e.where.includes('pdx-form-field.md') && e.source.includes('<script>\n@form contact:'))).toBe(true);
+        expect(COMPILED.some(e => e.where.includes('pdx-statistic.md') && e.source.includes('track column.title'))).toBe(true);
+        expect(COMPILED.some(e => e.where.includes('pdx-time-picker.md') && e.source.includes(':dial="analogDial"') && e.source.includes('import { analogDial }'))).toBe(true);
+        expect(COMPILED.some(e => e.where.includes('pdx-recurrence-editor.md') && e.source.includes('@for (dates'))).toBe(true);
+        expect(COMPILED.some(e => e.where.includes('pdx-kanban.md') && e.source.includes('@snippet cardContent(ticket)') && e.source.includes('changeKanbanColumns(columns'))).toBe(true);
+        expect(COMPILED.some(e => e.where.includes('pdx-filter-builder.md') && e.source.includes('@if (advanced)'))).toBe(true);
+        expect(COMPILED.some(e => e.where.includes('pdx-list.md') && e.source.includes('@snippet item(person)'))).toBe(true);
+        expect(COMPILED.some(e => e.where.includes('pdx-context-menu.md') && e.source.includes('@defer (when (explore))'))).toBe(true);
+        expect(COMPILED.some(e => e.where.includes('pdx-tabs.md') && e.source.includes('@for (copy as item; track item.lang)'))).toBe(true);
+        expect(COMPILED.some(e => e.where.includes('pdx-file-upload.md') && e.source.includes('@if (stopped)') && e.source.includes('createChunkTransfer'))).toBe(true);
+        // Interactive examples with a block directive, including the live
+        // invoice detail and delivery window on the Pivot page.
+        for (const [component, block] of [
+            ['affix', '@for (lines as line'],
+            ['aspect-ratio', '@if (video)'],
+            ['block-editor', '@if (saved)'],
+            ['block-editor', '@snippet media(ref)'],
+            ['block-editor', '@if (archive)'],
+            ['chat', '@snippet tools()'],
+            ['chat', '@snippet proposal(offer)'],
+            ['chat', '@snippet bubble(entry)'],
+            ['code-editor', '@snippet tools()'],
+            ['code-editor', '@if (source)'],
+            ['code-editor', ':complete="fields"'],
+            ['whiteboard', '@paste.capture="paste($event)"'],
+            ['data-grid', '@if (source)'],
+            ['diff-viewer', '@snippet discussion(line)'],
+            ['diff-viewer', '@if (result)'],
+            ['edit-drawer', '@if (conflict)'],
+            ['gantt', '@if (open)'],
+            ['knowledge-graph', 'note.metadata?.summary'],
+            ['knowledge-graph', ':link-source="links"'],
+            ['knowledge-graph', '@if (index)'],
+            ['knowledge-graph-3d', 'note.metadata?.summary'],
+            ['knowledge-graph-3d', ':link-source="links"'],
+            ['knowledge-graph-3d', '@if (index)'],
+            ['barcode', '@for (bins as bin'],
+            ['barcode', '@for (options as option'],
+            ['barcode', '@for (sizes as size'],
+            ['qr-code', '@for (sessions as item'],
+            ['qr-code', '@for (levels as item'],
+            ['code-scanner', '@for (bins as bin'],
+            ['code-scanner', '@for (values as value'],
+            ['navigation-menu', "@if (open === 'routes')"],
+            ['navigation-menu-item', "@if (open === 'routes')"],
+            ['org-chart', '@if (open)'],
+            ['org-chart', '@snippet person(row)'],
+            ['pivot-grid', '@snippet detail(records, coverage)'],
+            ['pivot-grid', '@if (deliveries.length)'],
+            ['relation-picker', '@for (reviewers as person'],
+            ['diagram', '@if (editor)'],
+            ['workflow', '@if (count === 2)'],
+            ['workflow-editor', '@if (stored)'],
+            ['workflow-editor', '@if (version)'],
+            ['scroll-spy', '@for (step as item'],
+            ['speech-button', '@snippet actions()'],
+            ['color-gradient', '@for (palettes as option; track option.name)'],
+            ['data-grid', ':pdf-export="preview"'],
+            ['video-player', '@if (local)'],
+            ['video-editor', '@if (recording)'],
+            ['captcha', '@form draft:'],
+            ['captcha', "status === 'pending'"],
+            ['share', '@for (sides as side'],
+            ['share', '@defer (when (showLogin))'],
+            ['file-preview', '@snippet pdfView(source, name, onError)'],
+            ['auto-form', 'Retry loading the grid'],
+        ]) {
+            expect(COMPILED.some(e => e.where.includes('pdx-' + component + '.md') && e.source.includes(block)), component).toBe(true);
+        }
+        // Also compile the @form declarations of Basic, signup and contact with their markup.
+        // Includes the whiteboard media example, with its own local file policy.
+        // The puzzle, contextual completions and the opt-in player timeline add three runnable examples.
+        // Auto Form loads its companion grid when the example enters the viewport.
+        expect(COMPILED.map(e => e.where)).toHaveLength(195);
     });
 
     it('skips only what says it is partial — and nothing does today', () => {

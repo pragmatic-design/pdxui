@@ -22,7 +22,7 @@ function inline(template: string, script = "let url = $signal('/');"): string {
 describe('inlineBindings: a URL binding is sanitised', () => {
     it(':href goes through core\'s bindUrl, never straight into the element', () => {
         const code = inline('<a :href="url">Go</a>');
-        expect(code).toMatch(/bindUrl\(\w+, "href", "href", \(\)=>ctx\.url\(\)\)/);
+        expect(code).toMatch(/bindUrl\(\w+, "href", "href", ctx\.url\)/);
         expect(code, 'the raw value must not be assigned').not.toMatch(/\["href"\] = /);
         expect(code).toMatch(/import \{[^}]*\bbindUrl\b[^}]*\} from '@pdxui\/core'/);
         expect(() => new Function(code.replace(/^import .*$/gm, '')), 'the emitted module must parse').not.toThrow();
@@ -30,7 +30,7 @@ describe('inlineBindings: a URL binding is sanitised', () => {
 
     it(':src on an image too', () => {
         const code = inline('<img :src="url" />');
-        expect(code).toMatch(/bindUrl\(\w+, "src", "src", \(\)=>ctx\.url\(\)\)/);
+        expect(code).toMatch(/bindUrl\(\w+, "src", "src", ctx\.url\)/);
         expect(code, 'the raw value must not be assigned').not.toMatch(/\["src"\] = /);
     });
 
@@ -47,8 +47,8 @@ describe('the controls', () => {
     it(':title and :value still compile to a direct assignment, with no sanitiser', () => {
         const code = inline('<input :title="url" :value="url" />');
         // Core's property binding (#1207): null goes to clearBoundProperty, anything else is assigned.
-        expect(code).toMatch(/bindNativeProperty\(\w+, "title", "title", \(\)=>ctx\.url\(\)(?:, __g)?\)/);
-        expect(code).toMatch(/bindNativeProperty\(\w+, "value", "value", \(\)=>ctx\.url\(\)(?:, __g)?\)/);
+        expect(code).toMatch(/bindNativeProperty\(\w+, "title", "title", ctx\.url(?:, __g)?\)/);
+        expect(code).toMatch(/bindNativeProperty\(\w+, "value", "value", ctx\.url(?:, __g)?\)/);
         expect(code).not.toContain('sanitizeBoundUrl');
     });
 });
@@ -59,7 +59,7 @@ describe('a snippet body, built inline', () => {
         const source = "<template>\n<pdx-list>@snippet item(row) { <a :href=\"url\">Go</a> }</pdx-list>\n</template>\n<script>\nlet url = $signal('/');\n</script>";
         const code = compile(source, 'slot-url.pdx', [], undefined, { production: true }).code;
         // The template's only <a> is the snippet's.
-        expect(code).toMatch(/bindUrl\(\w+, "href", "href", \(\)=>ctx\.url\(\)\)/);
+        expect(code).toMatch(/bindUrl\(\w+, "href", "href", ctx\.url\)/);
         expect(code, 'the raw value must not be assigned').not.toMatch(/\["href"\] = (ctx\.|__b)/);
         expect(code).not.toMatch(/html`/);
     });

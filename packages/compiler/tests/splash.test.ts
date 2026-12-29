@@ -37,6 +37,17 @@ describe('injectSplash', () => {
         expect(html).toContain('<div id="pdx-splash" aria-hidden="true" data-min-duration="400"><img src="/logo.svg" alt=""><span>Acme &lt;Desk&gt;</span></div>');
     });
 
+    it('preserves title character references without turning them into markup or double escaping them', () => {
+        const html = injectSplash(PAGE.replace('PDX Service Desk', 'Tea &amp; Coffee &lt;shop&gt; &#x2665;'));
+        expect(html).toContain('<span>Tea &amp; Coffee &lt;shop&gt; &#x2665;</span>');
+        expect(injectSplash(PAGE, { title: '&lt;shop&gt;' })).toContain('<span>&amp;lt;shop&amp;gt;</span>');
+    });
+
+    it('distinguishes existing application busy state from similar attributes', () => {
+        expect(injectSplash(PAGE.replace('<body', '<body aria-busy="true"'))).toContain('data-keep-busy');
+        expect(injectSplash(PAGE.replace('<body', '<body data-aria-busy="local"'))).toContain('class="app" aria-busy="true"');
+    });
+
     it('is idempotent: Vite transforms the page more than once', () => {
         const once = injectSplash(PAGE);
         expect(injectSplash(once)).toBe(once);

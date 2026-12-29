@@ -1,8 +1,15 @@
 // Tests for DTS (.d.ts) type generation.
 
 import { describe, it, expect } from 'vitest';
-import { generateDts } from '../src/compiler/dts-generator';
+import { exposedMembers, generateDts } from '../src/compiler/dts-generator';
 import type { DtsInput } from '../src/compiler/dts-generator';
+
+it('retains the declared object API on an exposed constant', () => {
+    const body = 'const api: { reset(): void } = { reset() {} };';
+    expect(exposedMembers({ exposes: ['api'], body, signals: [], deriveds: [] })).toEqual([
+        { name: 'api', type: '{ reset(): void }', readonly: true },
+    ]);
+});
 
 describe('DTS Generator', () => {
     it('generates Props interface', () => {

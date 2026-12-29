@@ -157,6 +157,39 @@ describe('a generated page carries its route\'s stylesheet', () => {
     const inlined = (html: string): Map<string, string> =>
         new Map([...html.matchAll(/<style data-pdx-route-css="assets\/([a-z]+)-[^"]*\.css">([\s\S]*?)<\/style>/g)].map((m) => [m[1], m[2]]));
 
+    it('inlines only the loader-selected view for each concrete path', async () => {
+        const view = (name: string) => '<template><h1>' + name + '</h1></template>\n<style scoped>\nh1 { --view-' + name + ': 1; }\n</style>\n';
+        const at = app('lazy-css', {
+            'src/main.js': FILES['src/main.js'],
+            'src/gallery.pdx': `<template><component :is="tag" /></template>
+<script>
+@page '/gallery/:name';
+@prop name: string = '';
+@loader item: load;
+import { loadView } from './views.js';
+async function load({ params }) {
+    if (params.name === 'first') await import('./first.pdx');
+    else await loadView();
+    return params.name;
+}
+const tag = $derived('app-' + name);
+</script>`,
+            'src/views.js': `export function loadView() { return import('./second.pdx'); }`,
+            'src/first.pdx': view('first'),
+            'src/second.pdx': view('second'),
+        });
+        roots.push(at);
+        const config = { ...resolveConfig({}, at), ssgRoutes: ['/gallery/first', '/gallery/second'] };
+        await buildSsg(at, config, join(at, 'dist'), false);
+        for (const [name, other] of [['first', 'second'], ['second', 'first']]) {
+            const html = readFileSync(join(at, 'dist', 'gallery', name, 'index.html'), 'utf8');
+            expect(html).toContain('<h1>' + name + '</h1>');
+            const head = html.split('</head>')[0];
+            expect(head).toContain('--view-' + name);
+            expect(head).not.toContain('--view-' + other);
+        }
+    }, 180_000);
+
     it('inline in its head, not a preload: the page paints with it', async () => {
         const page = await built('styled', { ...FILES, 'src/about.pdx': styled(FILES['src/about.pdx']) });
         const about = page('about/index.html');

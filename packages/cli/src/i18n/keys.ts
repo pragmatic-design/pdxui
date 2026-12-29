@@ -38,17 +38,22 @@ export interface UsedKeys {
  */
 export const COMPONENT_STRING_NAMESPACES: readonly string[] = [
     'alert-dialog', 'app-layout', 'app-shell', 'auto-form', 'autocomplete', 'avatar-group', 'badge',
-    'banner', 'bottom-nav', 'bottom-sheet', 'breadcrumb', 'bulk-actions', 'calendar', 'carousel',
-    'cascader', 'chart', 'chip', 'color-picker', 'command', 'context-menu', 'copy-button', 'data-error', 'data-grid',
-    'date-picker', 'dialog', 'drawer', 'dropdown-menu', 'edit-drawer', 'empty-state', 'entity-grid',
-    'error-boundary', 'fab', 'field', 'field-group', 'field-list', 'fieldset', 'file-manager', 'file-upload',
-    'filter-builder', 'form', 'form-actions', 'form-template', 'image', 'image-editor', 'infinite-scroll',
-    'inline-edit', 'input', 'json-editor', 'kanban', 'list', 'listbox', 'localized-input', 'mention',
-    'menubar', 'nav-menu', 'navbar', 'notification-center', 'number-input', 'otp-input', 'overlay', 'page-header',
-    'pagination', 'password-input', 'pdf-viewer', 'popconfirm', 'popover', 'progress', 'rating', 'recurrence-editor', 'relation-picker', 'rich-text',
-    'router', 'scheduler', 'search-input', 'select', 'shared', 'sidebar', 'signature-pad', 'slider',
-    'sortable-list', 'sparkline', 'spinner', 'split-button', 'splitter', 'switch', 'tabs', 'tag-input',
-    'time-picker', 'timeline', 'toast', 'toolbar', 'transfer', 'tree-select', 'validation', 'wizard',
+    'banner', 'barcode', 'block-editor', 'bottom-nav', 'bottom-sheet', 'breadcrumb', 'bulk-actions',
+    'calendar', 'captcha', 'carousel', 'cascader', 'chart', 'chat', 'chip', 'code-editor', 'code-scanner',
+    'color-gradient', 'color-picker', 'command', 'context-menu', 'copy-button', 'data-error', 'data-grid',
+    'date-picker', 'diagram', 'diagram-resize', 'dialog', 'diff-viewer', 'drawer', 'dropdown-menu',
+    'edit-drawer', 'empty-state', 'entity-grid', 'error-boundary', 'fab', 'field', 'field-group',
+    'field-list', 'fieldset', 'file-manager', 'file-upload', 'filter-builder', 'form', 'form-actions',
+    'form-template', 'gantt', 'image', 'image-editor', 'infinite-scroll', 'inline-edit', 'input',
+    'json-editor', 'kanban', 'kanban-tools', 'knowledge-graph', 'knowledge-graph-3d', 'list', 'listbox',
+    'localized-input', 'map', 'mention', 'menubar', 'nav-menu', 'navbar', 'notification-center',
+    'number-input', 'org-chart', 'otp-input', 'overlay', 'page-header', 'pagination', 'password-input',
+    'pdf-viewer', 'pivot-grid', 'popconfirm', 'popover', 'progress', 'qr-code', 'rating',
+    'recurrence-editor', 'relation-picker', 'rich-text', 'router', 'scheduler', 'search-input', 'select',
+    'share', 'shared', 'sidebar', 'signature-pad', 'slider', 'sortable-list', 'sparkline', 'speech-button',
+    'spinner', 'split-button', 'splitter', 'switch', 'tabs', 'tag-input', 'textarea', 'time-picker',
+    'timeline', 'toast', 'toolbar', 'transfer', 'tree-select', 'validation', 'video-editor', 'video-player',
+    'wizard', 'workflow', 'workflow-editor',
 ];
 
 /**

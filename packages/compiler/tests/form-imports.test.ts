@@ -21,6 +21,14 @@ describe('schema imports', () => {
         expect(emitted(script(literal), tag, production)).toContain('@pdxui/ui/auto-form/basic');
     });
 
+    it.each([true, false])('an escaped static source sample is not a second schema binding, production=%s', production => {
+        const sample = '<pre><code>&lt;pdx-auto-form :schema="schema"&gt; const schema = &#36;derived(...)</code></pre>';
+        expect(emitted(script(literal), tag + sample, production)).toContain('@pdxui/ui/auto-form/basic');
+        for (const live of ['{{ schema }}', '<span :value="schema"></span>', '@if (schema) { yes }']) {
+            expect(emitted(script(literal), tag + '<code>' + live + '</code>', production)).toMatch(/auto-form['"]/);
+        }
+    });
+
     it('can prove a local factory with dynamic options and two closed branches', () => {
         const factory = "function fields(item: unknown) { const list = [item]; return " + literal + "; }";
         expect(emitted(factory + script("list.length ? fields(1) : fields(null)"))).toContain('@pdxui/ui/auto-form/basic');

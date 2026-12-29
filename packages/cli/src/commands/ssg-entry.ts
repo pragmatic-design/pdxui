@@ -33,6 +33,7 @@ export interface SsgRender {
         /** The pattern of the route the path matched. */
         readonly route: string;
         readonly html: string;
+        readonly tags?: string[];
         readonly skipped: { tag: string; reason: string; global?: string; at?: string }[];
         /** The head the route's components set: `@title`, `@meta`, `useHead`. */
         readonly head: PageHead;
@@ -123,10 +124,10 @@ ${imports}
             skippedRoutes.push({ path, reason: SKIPPED[route.skipped] });
             continue;
         }
-        const { html: rendered, skipped, head } = renderToStringWithReport(() => html(strings));
+        const { html: rendered, skipped, head, tags } = renderToStringWithReport(() => html(strings));
         // The loaders' results, after the markup they rendered: the client keeps them at boot (#239).
         const data = route.data && route.data.length > 0 ? ssgDataScript(route.data, builtAt) : '';
-        pages.push({ path, route: route.route, html: rendered + data, head, skipped: skipped.map((s) => ({ tag: s.tag, reason: s.reason, ...(s.global ? { global: s.global } : {}), ...(s.at ? { at: s.at } : {}) })) });
+        pages.push({ path, route: route.route, html: rendered + data, head, tags, skipped: skipped.map((s) => ({ tag: s.tag, reason: s.reason, ...(s.global ? { global: s.global } : {}), ...(s.at ? { at: s.at } : {}) })) });
     }
     return { pages, skippedRoutes };
 }

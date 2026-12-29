@@ -44,7 +44,7 @@ export const PARSER_VOID = new Set([
  */
 const EXCLUDED = new Set([
     'select', 'option', 'optgroup', 'datalist',
-    'script', 'style', 'textarea', 'title', 'xmp', 'iframe', 'noembed', 'noframes', 'noscript', 'plaintext',
+    'script', 'style', 'title', 'xmp', 'iframe', 'noembed', 'noframes', 'noscript', 'plaintext',
     'html', 'head', 'body', 'frameset', 'frame', 'template', 'image', 'math', 'nobr',
     'rb', 'rt', 'rtc', 'rp', 'param', 'keygen', 'basefont', 'bgsound',
 ]);
@@ -196,7 +196,9 @@ function keeps(n: MarkupNode, parent: string | null = null): boolean {
                 if (!svgKeeps(name, SVG_ATTRS) || name.includes(':') || name.toLowerCase() === 'xmlns') return false;
             }
         } else {
-            if (EXCLUDED.has(lower)) return false;
+            // An empty textarea (typically bound through ::value) has no
+            // RCDATA to reinterpret. Even a single anchor requires the builder.
+            if (EXCLUDED.has(lower) || (lower === 'textarea' && n.kids.length)) return false;
             // A table element under the wrong parent (the top level is rootKeepsTable's), or holding
             // what its content model moves out.
             const wanted = TABLE_PARENT[lower];

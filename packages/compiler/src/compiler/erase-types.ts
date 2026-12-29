@@ -76,6 +76,10 @@ function collect(code: string, sf: ts.SourceFile): { ranges: Range[]; unsupporte
         // on every node, cost more than its parse did (#454).
         if (LEAF_KINDS.has(n.kind)) return;
         if (WALK_ONLY_KINDS.has(n.kind)) { ts.forEachChild(n, visit); return; }
+        // Its enclosing annotation or type argument list already covers the entire type.
+        // Check before isFunctionLike: a function type returns via =>, so searching for a
+        // colon before that return type can erase the enclosing call or a source marker.
+        if (ts.isTypeNode(n) && !ts.isExpressionWithTypeArguments(n)) return;
         // Read once, as the parser stored them: `ts.getModifiers` allocates for every node. The
         // decorators in the list are never one of the kinds looked for.
         const modifiers = ts.canHaveModifiers(n) ? n.modifiers : undefined;
@@ -126,8 +130,6 @@ function collect(code: string, sf: ts.SourceFile): { ranges: Range[]; unsupporte
         if (ts.isNonNullExpression(n)) blank(n.end - 1, n.end);
         if (ts.isCallExpression(n) || ts.isNewExpression(n) || ts.isTaggedTemplateExpression(n) || ts.isExpressionWithTypeArguments(n)) angled(n.typeArguments);
 
-        // A type node is never walked into: everything in it went with its range.
-        if (ts.isTypeNode(n) && !ts.isExpressionWithTypeArguments(n)) return;
         ts.forEachChild(n, visit);
     };
     visit(sf);

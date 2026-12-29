@@ -38,6 +38,14 @@ describe('pdfOptimizeDeps', () => {
         expect(pdfOptimizeDeps(app(false)).include).toEqual([]);
     });
 
+    it('finds the optional dependency next to a workspace PDF engine used through an alias', () => {
+        const site = app(false);
+        const engine = join(app(true), 'src', 'pdfjs.ts');
+        expect(pdfOptimizeDeps(site, engine).alias).toMatch(/node_modules\/pdfjs-dist$/);
+        expect(pdfOptimizeDeps(site, engine).include).toEqual(['pdfjs-dist', 'pdfjs-dist/build/pdf.worker.min.mjs']);
+        expect(pdfOptimizeDeps(site, join(app(false), 'src', 'pdfjs.ts')).include).toEqual([]);
+    });
+
     it('never pre-bundles @pdxui/pdf, whose worker URL is relative to its own file', () => {
         expect(pdfOptimizeDeps(app(false)).exclude).toEqual(['@pdxui/pdf']);
         expect(pdfOptimizeDeps(app(true)).exclude).toEqual(['@pdxui/pdf']);

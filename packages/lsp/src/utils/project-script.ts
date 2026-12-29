@@ -2,7 +2,8 @@
 // they declare typed at the end, the $… runes left to their ambient declarations. Split from
 // ts-service.ts, which hosts the language service that reads it.
 
-import { analyzeScript, DECORATOR_RUNES, eventEmitterName, isReservedWord, parseActionDecl, parseFetchDecl, parseVariantsBlock, propOptionsOf, readModelOptions, routeParamsTypeOf, withoutStatementEnd } from '@pdxui/compiler';
+import { analyzeScript, DECORATOR_RUNES, eventEmitterName, isReservedWord, parseFetchDecl, parseVariantsBlock, propOptionsOf, readModelOptions, routeParamsTypeOf, withoutStatementEnd } from '@pdxui/compiler';
+import { projectAction } from './action-projection';
 import { routeNameTypes } from './route-name-types';
 import { formTypeOf } from './form-types';
 import { pagePaths } from './page-paths';
@@ -35,28 +36,6 @@ function topLevelCommaSplit(text: string): string[] {
     }
     out.push(text.slice(start));
     return out.filter(e => e.trim());
-}
-
-/**
- * An `@action` (#501) projected: `inPlace`, the same length as `text`, with the head turned into
- * `;async(params)=>` before the body and everything after the body blanked — the body is checked
- * where it is written — and `decl`, appended after the script, which declares `name` as core's
- * Mutation typed by the first parameter and by what a copy of the body returns. Null when the text is
- * not a form of `@action` (the compiler reports it), or the head is too short to hold the arrow.
- */
-function projectAction(text: string): { inPlace: string; decl: string } | null {
-    const d = parseActionDecl(text);
-    if (!d) return null;
-    const arrow = `;async(${d.params})=>`;
-    if (arrow.length > d.bodyStart) return null;
-    const keep = (str: string) => str.replace(/[^\n]/g, ' ');
-    const inPlace = arrow + keep(text.slice(arrow.length, d.bodyStart)) + text.slice(d.bodyStart, d.end) + keep(text.slice(d.end));
-    // The copy types `{ signal }`, which the script's lenient check leaves `any` in place.
-    const typedParams = d.params.replace(/\{\s*signal\s*\}\s*$/, '{ signal }: { signal: AbortSignal }');
-    const fn = `__pdx_action_${d.name}`;
-    const input = d.hasInput ? (d.inputType ?? 'any') : 'void';
-    const decl = `var ${d.name}: import('@pdxui/core').Mutation<Awaited<ReturnType<typeof ${fn}>>, ${input}>; async function ${fn}(${typedParams}) {${d.body}}`;
-    return { inPlace, decl };
 }
 
 /** Text the projection inserts, at an offset of the script; the virtual file maps around it. */

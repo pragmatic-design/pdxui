@@ -231,6 +231,12 @@ describe('a part on several elements', () => {
         expect(code).not.toMatch(/bindRef\(__el\d+,ctx\.x\)/);
     });
 
+    it.each([false, true])('passes the writable part signal to each row (production %s)', production => {
+        const source = pdx('@if (a) { @for (items as it; track it) { <button data-part="x">{{ it }}</button> } }', SCRIPT);
+        const { code } = compile(source, 'test.pdx', undefined, undefined, { production });
+        expect(code).toMatch(/bindParts\(__el\d+,ctx\.x\)/);
+    });
+
     it('on two siblings: an array', () => {
         const code = many('<b data-part="x">1</b><i data-part="x">2</i>');
         expect(code).toContain('const __x = signal([]');

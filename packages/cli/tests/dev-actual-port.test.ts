@@ -20,7 +20,6 @@ const tmpRoot = (name: string): string =>
 
 describe('pdx dev', () => {
     let root: string;
-    let prevCwd: string;
     let blocker: Server | undefined;
     let server: ViteDevServer | undefined;
 
@@ -28,8 +27,10 @@ describe('pdx dev', () => {
         root = tmpRoot('dev-port');
         mkdirSync(root, { recursive: true });
         writeFileSync(join(root, 'index.html'), '<!DOCTYPE html><html><body></body></html>\n');
-        prevCwd = process.cwd();
-        process.chdir(root);
+        // Pass a real project to the command without making it the OS working
+        // directory inherited by child processes. Windows can hold that
+        // directory past server.close() while the optimizer shuts down.
+        vi.spyOn(process, 'cwd').mockReturnValue(root);
     });
 
     afterEach(async () => {
@@ -37,7 +38,6 @@ describe('pdx dev', () => {
         await new Promise<void>((resolve) => (blocker ? blocker.close(() => resolve()) : resolve()));
         server = undefined;
         blocker = undefined;
-        process.chdir(prevCwd);
         vi.restoreAllMocks();
         removeTree(root);
     }, REMOVE_TREE_HOOK_TIMEOUT);
@@ -51,6 +51,7 @@ describe('pdx dev', () => {
 
         server = await (devCmd as any).run({ args: { port: String(taken), host: 'localhost', open: false } });
 
+        expect(server!.config.root).toBe(root.replaceAll('\\', '/'));
         const actual = (server!.httpServer!.address() as AddressInfo).port;
         expect(actual, 'Vite should have moved off the occupied port').not.toBe(taken);
         const printed = success.mock.calls.map((call) => String(call[0])).join('\n');

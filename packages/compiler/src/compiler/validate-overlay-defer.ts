@@ -24,7 +24,7 @@ import type { PropsLookup } from './compile-context';
 interface Overlay { tag: string; start: number; end: number }
 
 /** The child lists a node renders at once, and those it renders only once deferred. */
-function children(node: TemplateNode): { now: TemplateNode[][]; deferred: TemplateNode[][] } {
+export function templateChildren(node: TemplateNode): { now: TemplateNode[][]; deferred: TemplateNode[][] } {
     if (node.type === 'defer') {
         // The placeholder, the loading and the error bodies render before or without the body.
         return { now: [node.placeholder, node.loading, node.error].filter((b): b is TemplateNode[] => !!b), deferred: [node.body] };
@@ -107,7 +107,7 @@ function overlaysOf(ast: TemplateNode[], modelsOf: ModelsLookup, propsOf: PropsL
                 }
                 continue;
             }
-            const { now, deferred: later } = children(node);
+            const { now, deferred: later } = templateChildren(node);
             for (const body of now) visit(body, deferred);
             for (const body of later) visit(body, true);
         }

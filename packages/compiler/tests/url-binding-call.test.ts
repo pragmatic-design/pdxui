@@ -15,7 +15,7 @@ function render(template: string, script = "let rows = $signal([{ href: '/a' }])
 describe('a URL binding is one call to bindUrl', () => {
     it(':href at the top level: the call, with no inline sanitizeBoundUrl', () => {
         const out = render('<a :href="link">x</a>');
-        expect(out).toMatch(/bindUrl\(__el\d+, "href", "href", \(\)=>ctx.link\(\)\)/);
+        expect(out).toMatch(/bindUrl\(__el\d+, "href", "href", ctx\.link\)/);
         expect(out).not.toContain('sanitizeBoundUrl');
     });
 
@@ -27,7 +27,7 @@ describe('a URL binding is one call to bindUrl', () => {
 
     it(':xlink:href, an attribute only, names no property', () => {
         const out = render('<svg><use :xlink:href="link"></use></svg>');
-        expect(out).toMatch(/bindUrl\(__el\d+, "xlink:href", null, \(\)=>ctx.link\(\)\)/);
+        expect(out).toMatch(/bindUrl\(__el\d+, "xlink:href", null, ctx\.link\)/);
     });
 
     it('a constant URL is the call with its once flag', () => {
@@ -39,12 +39,12 @@ describe('a URL binding is one call to bindUrl', () => {
 describe('a component prop binding is one call to bindComponentProp', () => {
     it('<pdx-x :title> is the call, with no inline assignBoundProperty effect', () => {
         const out = render('<pdx-x :title="label"></pdx-x>');
-        expect(out).toMatch(/bindComponentProp\(__el\d+, "title", \(\)=>ctx.label\(\)\)/);
+        expect(out).toMatch(/bindComponentProp\(__el\d+, "title", ctx\.label\)/);
         expect(out).not.toMatch(/effect\(\(\) => \{[^}]*assignBoundProperty/);
     });
 
     it("a component's URL prop is bindUrl's", () => {
         const out = render('<pdx-x :href="link"></pdx-x>');
-        expect(out).toMatch(/bindUrl\(__el\d+, "href", "href", \(\)=>ctx.link\(\)\)/);
+        expect(out).toMatch(/bindUrl\(__el\d+, "href", "href", ctx\.link\)/);
     });
 });

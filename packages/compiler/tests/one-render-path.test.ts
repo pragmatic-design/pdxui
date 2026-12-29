@@ -32,6 +32,8 @@ describe('one render path', () => {
         const render = (code: string) => code.slice(code.indexOf('render:'));
         const dev = compile(SFC, 'one.pdx').code;
         const prod = compile(SFC, 'one.pdx', [], undefined, { production: true }).code;
-        expect(render(dev)).toBe(render(prod));
+        expect(render(dev)).toContain('bindInterpolation(__t1,ctx.count);');
+        expect(render(dev)).toContain('whenBlock(ctx.on,');
+        expect(render(prod)).toBe(render(dev));
     });
 });

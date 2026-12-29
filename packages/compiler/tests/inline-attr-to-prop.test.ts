@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { compile } from '../src/plugin';
 import { parseTemplate } from '../src/parser/template';
-import { generateInlineNodes, ATTR_TO_PROP } from '../src/compiler/codegen-template-inline';
+import { generateInlineNodes, ATTR_TO_PROP, GLOBAL_ALIASES } from '../src/compiler/codegen-template-inline';
 import { createCompileContext } from '../src/compiler/compile-context';
 import { withBlockCopies, stubStaticBlock } from './stub-block-copies';
 // The generated code imports them from core; the harness hands it the real ones, so the stub cases
@@ -44,7 +44,7 @@ function parses(code: string): void {
 function writesProperty(code: string, attr: string, prop: string, read: string): void {
     const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     expect(code).toMatch(new RegExp(
-        `bind(?:NativeProperty|AttributeOrProperty)\\(__el\\d+, "${attr}", "${prop}", \\(\\)=>${esc(read)}(?:, __g)?\\);`,
+        `bind(?:NativeProperty|AttributeOrProperty)\\(__el\\d+, "${attr}", "${prop}", ${esc(read)}(?:, __g)?\\);`,
     ));
 }
 
@@ -194,16 +194,16 @@ describe('inlineBindings: names core maps through ATTR_TO_PROP', () => {
     it(':for, :tabindex and :readonly compile to htmlFor, tabIndex and readOnly', () => {
         const code = inline('<label :for="label"></label><div :tabindex="id"></div><input :readonly="id" />');
         parses(code);
-        writesProperty(code, 'for', 'htmlFor', 'ctx.label()');
-        writesProperty(code, 'tabindex', 'tabIndex', 'ctx.id()');
-        writesProperty(code, 'readonly', 'readOnly', 'ctx.id()');
+        writesProperty(code, 'for', 'htmlFor', 'ctx.label');
+        writesProperty(code, 'tabindex', 'tabIndex', 'ctx.id');
+        writesProperty(code, 'readonly', 'readOnly', 'ctx.id');
         expect(code).not.toMatch(/\["(for|tabindex|readonly)"\]/);
     });
 
     it(':maxlength and :colspan too', () => {
         const code = inline('<input :maxlength="id" /><td :colspan="id"></td>');
-        writesProperty(code, 'maxlength', 'maxLength', 'ctx.id()');
-        writesProperty(code, 'colspan', 'colSpan', 'ctx.id()');
+        writesProperty(code, 'maxlength', 'maxLength', 'ctx.id');
+        writesProperty(code, 'colspan', 'colSpan', 'ctx.id');
     });
 
     it('the built element receives the mapped property', () => {
@@ -305,8 +305,8 @@ describe('inlineBindings: a property going to null is cleared by its type, as co
 describe('the controls', () => {
     it(':value and :disabled still assign the property as written', () => {
         const code = inline('<input :value="label" :disabled="id" />');
-        writesProperty(code, 'value', 'value', 'ctx.label()');
-        writesProperty(code, 'disabled', 'disabled', 'ctx.id()');
+        writesProperty(code, 'value', 'value', 'ctx.label');
+        writesProperty(code, 'disabled', 'disabled', 'ctx.id');
     });
 
     it('a static class with no binding is still set once, as written', () => {
@@ -320,14 +320,40 @@ describe('the controls', () => {
 });
 
 describe('the table is core\'s ATTR_TO_PROP', () => {
-    it('matches renderer/template.ts', () => {
-        const src = readFileSync(join(__dirname, '..', '..', 'core', 'src', 'renderer', 'template.ts'), 'utf8');
+    it('matches renderer/property-aliases.ts', () => {
+        const src = readFileSync(join(__dirname, '..', '..', 'core', 'src', 'renderer', 'property-aliases.ts'), 'utf8');
         // Match: const ATTR_TO_PROP: Record<string, string> = { … };  Groups: [1]=the entries
         const m = src.match(/const ATTR_TO_PROP: Record<string, string> = \{([^}]*)\}/);
-        expect(m, 'ATTR_TO_PROP not found in template.ts').not.toBeNull();
+        expect(m, 'ATTR_TO_PROP not found in property-aliases.ts').not.toBeNull();
         // Match: class: 'className'  Groups: [1]=attribute [2]=property
         const core = Object.fromEntries([...m![1].matchAll(/(\w+):\s*'(\w+)'/g)].map(x => [x[1], x[2]]));
         expect(Object.keys(core).length).toBeGreaterThan(10);
         expect(ATTR_TO_PROP).toEqual(core);
+        const globals = src.match(/const GLOBAL_ALIASES = new Set\(\[([^\]]+)\]\)/);
+        expect(globals).not.toBeNull();
+        expect(GLOBAL_ALIASES).toEqual(new Set([...globals![1].matchAll(/'(\w+)'/g)].map(entry => entry[1])));
     });
 });
+
+for (const production of [false, true]) {
+    it(`keeps component-specific props separate from native aliases (production ${production})`, () => {
+        const source = `<template>
+          <pdx-kanban :readonly="locked" :tabindex="size"></pdx-kanban>
+          <pdx-input :maxlength="size" :readonly="true"></pdx-input>
+          <pdx-label :for="target"></pdx-label>
+          <pdx-tag-input :max-length="size"></pdx-tag-input>
+          <textarea :readonly="locked" :maxlength="size"></textarea>
+        </template>
+        <script>
+        let locked = $signal(false);
+        let size = $signal(10);
+        let target = $signal('name');
+        </script>`;
+        const { code } = compile(source, 'aliases.pdx', [], undefined, { production });
+        const bound = [...code.matchAll(/bindComponentProp\(\w+, "(\w+)",/g)].map(m => m[1]);
+        expect(bound).toEqual(['readonly', 'tabIndex', 'maxlength', 'for', 'maxLength']);
+        expect(code).not.toMatch(/(?:assignBoundProperty|bindComponentProp)\(\w+, "readOnly"/);
+        expect(code).toContain('"readonly", "readOnly"');
+        expect(code).toContain('"maxlength", "maxLength"');
+    });
+}

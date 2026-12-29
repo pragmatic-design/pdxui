@@ -99,6 +99,15 @@ describe('pdx check — diagnostics found while generating code', COMMAND, () =>
         return JSON.parse(printed!);
     }
 
+    it('reports an incompatible button argument at the binding and exits with an error', async () => {
+        writeFileSync(join(root, 'save.pdx'),
+            '<template>\n  <pdx-button :action="save" :action-arg="true">Save</pdx-button>\n</template>\n'
+            + '<script>\n@action save(id: number) { await Promise.resolve(id); }\n</script>');
+        const issues = (await checkJson()).files.flatMap(f => f.warnings).filter(w => w.code === 'PDX_ACTION_ARG_TYPE');
+        expect(issues).toEqual([expect.objectContaining({ line: 2, severity: 'error' })]);
+        expect(exitSpy).toHaveBeenCalledWith(1);
+    });
+
     it('reports PDX_UNKNOWN_PROP for a bound name the component does not declare, with its line', async () => {
         writeFileSync(join(root, 'shell.pdx'),
             '<template>\n  <pdx-app-layout :withBordr="on"></pdx-app-layout>\n</template>\n' +

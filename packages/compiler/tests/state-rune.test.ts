@@ -24,6 +24,15 @@ describe('@state compiles into the descriptor and an effect', () => {
         expect(code).toContain('ctx.states({ expanded: ()=>__open() });');
     });
 
+    it('reuses prop readers for states, leaving function calls and composite expressions lazy', () => {
+        const { code } = compile(pdx([
+            '@prop active: boolean = false;', '@prop ready: boolean = false;',
+            '@state busy = !!active;', '@state ready = ready;', '@state idle = !active;',
+            'function test() { return ready; }', '@state ok = test();',
+        ].join('\n')), 'test.pdx');
+        expect(code).toContain('ctx.states({ busy: active, ready: ready, idle: ()=>!active(), ok: ()=>test() });');
+    });
+
     it('takes any boolean expression, read reactively', () => {
         const { code } = compile(pdx('let count = $signal(0);\n@state busy = count > 0;'), 'test.pdx');
         expect(code).toContain('busy: ()=>__count() > 0');
