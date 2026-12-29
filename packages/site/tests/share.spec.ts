@@ -92,7 +92,7 @@ test('article links and social profiles stay local until activation and expose o
         expect(link).not.toContain('private');
     }
     await expect(social.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute('rel', 'noopener noreferrer');
-    await expect(footer.getByRole('link', { name: 'Follow on LinkedIn' })).toHaveAttribute('href', /^https:\/\/www.linkedin.com\/company\//);
+    await expect(footer.getByRole('link', { name: 'Follow on LinkedIn' })).toHaveAttribute('href', /^https:\/\/www\.linkedin\.com\/company\//);
     await expect(page.locator('app-comp-share details.source-block')).toHaveCount(4);
     await page.getByRole('button', { name: 'Open playground' }).click();
     await expect(page.locator('.pp-stage pdx-share a')).toHaveAttribute('href', /^mailto:/);

@@ -110,7 +110,6 @@ pdx-block-editor .pdx-be-line textarea {
     overflow: auto;
 }
 pdx-block-editor textarea:not(:where(pdx-block-editor [data-pdx-root] *, pdx-slider *, :is(button,input,select,textarea)[class*="pdx-"]))::placeholder { color: var(--pdx-color-muted); opacity: 1; }
-pdx-block-editor .pdx-be-line textarea:focus { background: var(--pdx-color-inset); }
 pdx-block-editor [data-type=heading] .pdx-be-line {
     font-size: var(--pdx-text-xl);
     line-height: 1.35;
