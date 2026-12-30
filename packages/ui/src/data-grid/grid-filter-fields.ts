@@ -15,6 +15,12 @@ export function isColumnFiltered(gc: GridContext, field: string): boolean {
     return Object.hasOwn(gc.popoverFilters, field);
 }
 
+/** A column's header filter button, as the header is now. */
+export function columnFunnel(gc: GridContext, field: string): HTMLElement | null {
+    return gc.getHeaderEl?.()?.querySelector<HTMLElement>(
+        `[role="columnheader"][data-field="${CSS.escape(field)}"] .pdx-dg-filter-icon`) ?? null;
+}
+
 /** Convert AnyColumn to FilterFieldInfo for the shared module. */
 export function colToFieldInfo(col: AnyColumn): FilterFieldInfo {
     return {

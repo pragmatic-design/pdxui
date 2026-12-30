@@ -11,7 +11,7 @@ import {
     stateToFilter, makeFilterDialog, createEmptyState,
 } from '../shared/filter-popover';
 import type { FilterConditionState } from '../shared/filter-popover';
-import { colToFieldInfo } from './grid-filter-fields';
+import { colToFieldInfo, columnFunnel } from './grid-filter-fields';
 
 // ─── Popover management ─────────────────────────────────────
 
@@ -46,15 +46,9 @@ export async function openFilterPopover(
     };
     // Focus returns to this column's funnel as it is at close: the header is rebuilt — on Apply
     // always, to mark the column filtered — and the anchor may be gone by then.
-    const opener = () => funnelOf(gc, col.field) ?? (anchorEl.isConnected ? anchorEl : null);
+    const opener = () => columnFunnel(gc, col.field) ?? (anchorEl.isConnected ? anchorEl : null);
 
     return openFilterPopoverFor(fieldInfo, state, anchorEl, callbacks, { opener, current, owner: gc, pointer, source: gc.grid?.source });
-}
-
-/** A column's header filter button, as the header is now. */
-function funnelOf(gc: GridContext, field: string): HTMLElement | null {
-    return gc.getHeaderEl?.()?.querySelector<HTMLElement>(
-        `[role="columnheader"][data-field="${CSS.escape(field)}"] .pdx-dg-filter-icon`) ?? null;
 }
 
 // ─── The page's popover (grid-specific) ────────────────────
@@ -79,7 +73,7 @@ function openCustomPopover(
     // A dialog like the built-in popover. Apply and Clear close THIS popover, not through
     // closeFilterPopover(), which closes the shared one and would leave a custom popover open after Apply.
     const dialog = makeFilterDialog(popover, () => col.header,
-        () => funnelOf(gc, col.field) ?? (anchorEl.isConnected ? anchorEl : null), () => dialog.closing(cleanup));
+        () => columnFunnel(gc, col.field) ?? (anchorEl.isConnected ? anchorEl : null), () => dialog.closing(cleanup));
     const applyFn = () => dialog.closing(() => { applyPopoverFilters(gc); cleanup(); });
     const clearFn = () => dialog.closing(() => { delete gc.popoverFilters[col.field]; applyPopoverFilters(gc); cleanup(); });
     const content = draw(applyFn, clearFn);
