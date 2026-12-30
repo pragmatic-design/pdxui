@@ -160,7 +160,7 @@ interface Tracker {
      * The sources, in the order the last run read them. Kept, and rewritten in place: during a run
      * `deps[0..cursor)` is what this run has read, without repeats.
      */
-    readonly deps: Set<Subscriber>[];
+    deps: Set<Subscriber>[];
     /** How far into `deps` this run has read. */
     cursor: number;
     /** Sources a read moved out of their place, checked at the end of the run. */
@@ -377,7 +377,19 @@ export function collectIfAny<T>(fn: () => T): [T, Dispose | undefined] {
         spareScope = scope;
         return [result, undefined];
     }
+    scope.disposers = exactSize(scope.disposers);
     return [result, disposerOf(scope)];
+}
+
+/**
+ * A copy of a short array that holds what it has and no more. An empty array that is pushed to once is
+ * given room for 17 entries, 76 bytes for one or two of them; a row of a list keeps four such arrays —
+ * its effects, its scope's disposers, an effect's sources and its cleanups — which were 304 of the
+ * bytes a js-framework-benchmark row adds (measured with bench-retainers.mjs). The copy is made once,
+ * when the array has been filled, and the first one is garbage of the young generation.
+ */
+function exactSize<T>(filled: T[]): T[] {
+    return filled.length === 0 || filled.length > 4 ? filled : filled.slice();
 }
 
 /** The effects a value row's build creates at its top (#1237), or null outside one: see {@link collectRowRuns}. */
@@ -402,7 +414,7 @@ export function collectRowRuns<T>(fn: () => T): [T, (() => void)[] | null] {
     rowRunsNested = false;
     try {
         const result = fn();
-        return [result, rowRunsNested ? null : runs];
+        return [result, rowRunsNested ? null : exactSize(runs)];
     } finally {
         rowRuns = prev;
         rowRunsScope = prevScope;
@@ -897,7 +909,7 @@ export interface EffectOptions {
  * a computed written the long way round.
  */
 export function effect(fn: () => void | (() => void), options?: EffectOptions): Dispose {
-    const cleanups: (() => void)[] = [];
+    let cleanups: (() => void)[] = [];
     let disposed = false;
     // The sources this effect reads, kept between runs (#116): `tracker`, declared once `run` exists.
     /** The computeds the last run read, with their values: what a «maybe» is checked against. */
@@ -982,6 +994,9 @@ export function effect(fn: () => void | (() => void), options?: EffectOptions): 
         catch (cleanup) { throw new AggregateError([error, cleanup], 'Effect setup and cleanup failed', { cause: cleanup }); }
         throw error;
     }
+    // What the first run filled is kept at its size (exactSize): most effects read one or two sources.
+    tracker.deps = exactSize(tracker.deps);
+    cleanups = exactSize(cleanups);
     // Inert (#1237): its first run read no source and left no cleanup, so nothing can run it again and
     // nothing is left to dispose. It is not registered with its scope — a binding of a plain value,
     // written once, holds no scope. An inspected effect keeps its entry, which the inspector lists.

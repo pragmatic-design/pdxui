@@ -108,8 +108,13 @@ const kindOf = (i) => {
 const groups = new Map();
 for (let i = 0; i < count; i++) {
     if (nodes[i * NF + nId] <= lastBefore) continue;
-    const holders = [...new Set(holdersOf[i].map(([p, e]) => `${kindOf(p)} --${edgeLabel(e)}`))].sort().slice(0, 4);
-    const key = `${kindOf(i)}\n          held by ${holders.join('  |  ')}`;
+    // An array's backing store is held by the array alone, which says nothing: it is named by its
+    // size — room to spare shows there — and by what holds the array.
+    const store = typeOf(i) === 'array' && holdersOf[i].length === 1 && edgeLabel(holdersOf[i][0][1]) === 'internal:elements';
+    const held = store ? holdersOf[holdersOf[i][0][0]] : holdersOf[i];
+    const holders = [...new Set(held.map(([p, e]) => `${kindOf(p)} --${edgeLabel(e)}`))].sort().slice(0, 4);
+    const kind = store ? `backing store of ${nodes[i * NF + nSize]} B, of the array` : kindOf(i);
+    const key = `${kind}\n          held by ${holders.join('  |  ')}`;
     const group = groups.get(key) ?? { count: 0, size: 0 };
     group.count++;
     group.size += nodes[i * NF + nSize];
