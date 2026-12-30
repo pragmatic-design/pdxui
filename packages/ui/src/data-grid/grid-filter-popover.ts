@@ -52,7 +52,7 @@ export async function openFilterPopover(
 }
 
 /** A column's header filter button, as the header is now. */
-function funnelOf(gc: GridContext, field: string): HTMLElement | null {
+export function funnelOf(gc: GridContext, field: string): HTMLElement | null {
     return gc.getHeaderEl?.()?.querySelector<HTMLElement>(
         `[role="columnheader"][data-field="${CSS.escape(field)}"] .pdx-dg-filter-icon`) ?? null;
 }

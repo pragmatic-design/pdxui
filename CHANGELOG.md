@@ -1115,6 +1115,16 @@ attributes to a wrapper or put listeners and two-way bindings on a concrete comp
 - `pdx-scheduler`'s tokens (`--pdx-scheduler-slot-height` and the rest) apply when set on the element,
   on a subtree or at `:root`, as documented (#1996). The stylesheet declared them on the scheduler's
   inner root, which hid every value set above it.
+- A narrow `pdx-scheduler` keeps its period inside the bar. The period is on one line, and on a narrow
+  scheduler it has a row to itself: a date longer than that row (a week across two years, a long
+  weekday, another language) went past the edge. It takes a second line there now.
+- A narrow `pdx-scheduler`'s bar is two rows whatever its buttons measure: the buttons and the view
+  menu, then the period with Export at its end. The rows were what fitted, and with wider letters
+  (another font, another language) Export went to a third row.
+- A click on a `pdx-data-grid` column's filter button opens the filter when the grid draws its header
+  again before the filter panel has loaded. The panel loads on the first click, and a header drawn
+  again meanwhile (rows arriving, a sort) replaced the button: the click was dropped and nothing
+  opened. The filter opens on the button in its place.
 - A `top` or `bottom` `pdx-drawer` starts swipe-to-close only from its header, and every drawer closes
   only on a swipe toward its own edge (#1996). A touch anywhere in the panel, a field under the
   on-screen keyboard included, dragged it, and a swipe away from the edge closed it too.

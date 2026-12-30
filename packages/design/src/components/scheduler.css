@@ -65,21 +65,44 @@ pdx-scheduler {
     display: none;
 }
 
-/* Narrow (#1020, part 11a): the views go into their menu, and the bar takes two rows — the buttons,
-   then the period across the width — instead of four. The view chosen stays the view. */
+/* Narrow (#1020, part 11a): the views go into their menu, and the bar takes two rows instead of
+   four: the buttons and the view menu, then the period with Export at its end. The rows are a grid's,
+   not what happens to fit: wrapping put Export on a third row as soon as the buttons' letters were
+   wider (another font, another language). The view chosen stays the view. */
 @container pdx-scheduler (width < 40rem) {
+    .pdx-scheduler-toolbar {
+        display: grid;
+        grid-template-columns: auto auto auto minmax(0, 1fr) auto;
+    }
+
     .pdx-scheduler-views {
         display: none;
     }
 
     .pdx-scheduler-view-menu {
         display: inline-block;
-        margin-inline-start: auto;
+        grid-row: 1;
+        grid-column: 4 / -1;
+        justify-self: end;
     }
 
     .pdx-scheduler-period {
-        order: 1;
-        flex-basis: 100%;
+        grid-row: 2;
+        grid-column: 1 / -1;
+        /* Nothing can move away to make room on this row: a date longer than it (a long weekday, a
+           week across two years, another language) takes a second line instead of going past the
+           edge. */
+        white-space: normal;
+    }
+
+    .pdx-scheduler-toolbar:has(.pdx-scheduler-export) .pdx-scheduler-period {
+        grid-column: 1 / 5;
+    }
+
+    .pdx-scheduler-export {
+        grid-row: 2;
+        grid-column: 5;
+        justify-self: end;
     }
 
     .pdx-scheduler-export-icon {

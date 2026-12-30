@@ -49,6 +49,48 @@ test.describe('the bar on a phone (390px)', () => {
         expect(await s.evaluate((el) => (el as unknown as { view: string }).view)).toBe('week');
         await expect(s.locator('[role="columnheader"]').filter({ hasText: 'Sun 27' })).toHaveCount(1);
     });
+
+    // Two rows whatever the buttons measure: wider letters (another font, another language) put
+    // Export on a third row. A 240px scheduler is where every font does.
+    test('the bar takes two rows on a small phone (360px) too, with nothing past its edge', async ({ page }) => {
+        const s = await open(page, 360);
+        expect(await barRows(s)).toBe(2);
+        const past = await s.locator('[data-part="toolbar"]').evaluate((bar) => {
+            const edge = bar.getBoundingClientRect().right;
+            return [...bar.querySelectorAll<HTMLElement>(':scope > *')]
+                .filter((el) => el.getClientRects().length > 0 && el.getBoundingClientRect().right > edge + 0.5)
+                .map((el) => el.dataset.part ?? el.className);
+        });
+        expect(past).toEqual([]);
+        // The period and Export share the second row: the date first, Export at the end.
+        const period = (await s.locator('[data-part="period"]').boundingBox())!;
+        const exportButton = (await s.locator('[data-part="exportButton"]').boundingBox())!;
+        expect(exportButton.y).toBeLessThan(period.y + period.height);
+        expect(exportButton.y + exportButton.height).toBeGreaterThan(period.y);
+        expect(exportButton.x).toBeGreaterThanOrEqual(period.x + period.width - 0.5);
+    });
+
+    // The period is the date on screen, so its width changes with the day and the language: a page
+    // that shows today fitted one day and was 17px past the edge the next. These are long ones.
+    for (const [name, props] of [
+        ['a day with a long weekday and month', { view: 'day', date: '2026-09-30' }],
+        ['a week across two years', { view: 'week', date: '2026-12-30' }],
+        ['a day in German', { view: 'day', date: '2026-09-30', locale: 'de-DE' }],
+        ['a week across two years in Portuguese', { view: 'week', date: '2026-12-30', locale: 'pt-BR' }],
+    ] as const) {
+        test(`the period stays inside the bar: ${name}`, async ({ page }) => {
+            const s = await open(page, 390);
+            await s.evaluate((el, p) => Object.assign(el, p), props);
+            const period = s.locator('[data-part="period"]');
+            await expect(period).not.toHaveText('');
+            const { text, past } = await period.evaluate((el) => ({
+                text: el.textContent,
+                past: Math.round(el.getBoundingClientRect().right - el.parentElement!.getBoundingClientRect().right),
+            }));
+            expect(past, `«${text}» past the bar's right edge, in px`).toBeLessThanOrEqual(0);
+            expect(await barRows(s)).toBeLessThanOrEqual(3);
+        });
+    }
 });
 
 test('wide (1280px), the view buttons are there and the menu is not', async ({ page }) => {

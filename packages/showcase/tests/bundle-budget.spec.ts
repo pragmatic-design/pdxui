@@ -908,7 +908,11 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // Styles measure 77.7 KiB including file preview and accessible focus and selection
 // states. The initial limits are independent of total shipped JS (558.5 KiB,
 // including deferred media, grid edits, form write errors and gesture cleanup).
-const BUDGET_KB = { entry: 38.7, js: 558.8, css: 78.0, blocking: 95.6 };
+// js 558.8 → 559.0 (the owner's standing rule; CI and this machine read 558.9, entry, css and blocking
+// within theirs): a click on a column's funnel goes on from the funnel that took its place when the
+// grid draws its header again while the filter panel loads. The lookup is in the panel's chunk; what
+// the grid's own chunk carries is the hand-over, and the renamed chunks' hashes moved the rest.
+const BUDGET_KB = { entry: 38.7, js: 559.0, css: 78.0, blocking: 95.6 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
@@ -1173,7 +1177,10 @@ test('the stylesheets a first paint waits for carry no text field the landing ro
 // Intake renders remote grid pickers, a wizard and two coordinated forms.
 // More capable grid, upload and field controls bring that route to 254.5 KiB.
 // Form routes (including autosave and error navigation) move the median from a 132.5 KiB ceiling to 134.8 KiB measured.
-const ROUTE_BUDGET_KB = { heaviest: 255, standard: 245.8, median: 135.5 };
+// heaviest 255 → 255.2 (the owner's standing rule; /intake's scripts and styles were 260,991 B, 129 B
+// under the ceiling, and are 261,108 B here; CI read 261,149 B before the lookup moved to the panel's
+// chunk): the same hand-over in the grid's chunk, which /intake loads for its pickers.
+const ROUTE_BUDGET_KB = { heaviest: 255.2, standard: 245.8, median: 135.5 };
 
 /** Every path in the entry's route table. */
 function routePaths(): string[] {
