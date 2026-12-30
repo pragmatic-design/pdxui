@@ -22,10 +22,8 @@ export interface SelectionSiteCode {
     body: string;
 }
 
-// Match: a whole `effect(()=>{…});` statement. Groups: [1]=its body
-const EFFECT = /^effect\(\(\)=>\{([\s\S]*)\}\);$/;
-// Match: a quoted string with its escapes — groups: none
-const STRING = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g;
+/** How a whole `effect(()=>{…});` statement opens and closes. */
+const OPENS = 'effect(()=>{', CLOSES = '});';
 // Match: an identifier that is not a member name — groups: none
 const NAME = /(?<![\w$.])[A-Za-z_$][\w$]*/g;
 // Match: an element the generator named — groups: none
@@ -38,12 +36,11 @@ const INERT = new Set(['__on', '__c', 'const', 'String', 'classText', 'true', 'f
  * expression in the render's form (`row().id`).
  */
 export function selectionSiteOf(line: string, key: string): SelectionSiteCode | null {
-    const effect = EFFECT.exec(line);
-    if (!effect || !key || line.includes('`')) return null;
+    if (!key || !line.startsWith(OPENS) || !line.endsWith(CLOSES) || line.includes('`')) return null;
     // Every `__sel_name.is(key)` becomes `__on`: one selector, read with this row's key and no other
     // argument. Found by position and compared as text — the read is exactly `key)` or it is not one —
     // so no pattern has to guess where an argument ends.
-    const source = effect[1];
+    const source = line.slice(OPENS.length, -CLOSES.length);
     const SELECTOR = '__sel_';
     let selector: string | null = null;
     let body = '';
@@ -60,10 +57,22 @@ export function selectionSiteOf(line: string, key: string): SelectionSiteCode | 
     if (selector === null) return null;
     body += source.slice(from);
     let el: string | null = null;
-    for (const [name] of body.replace(STRING, '""').matchAll(NAME)) {
+    for (const [name] of withoutStrings(body).matchAll(NAME)) {
         if (INERT.has(name)) continue;
         if (!ELEMENT.test(name) || (el !== null && el !== name)) return null;
         el = name;
     }
     return el === null ? null : { el, selector, body };
+}
+
+/** `code` with every quoted string emptied: a name inside one is not a name. Read by position, escapes skipped. */
+function withoutStrings(code: string): string {
+    let out = '';
+    for (let i = 0; i < code.length; i++) {
+        const quote = code[i];
+        if (quote !== '"' && quote !== "'") { out += quote; continue; }
+        out += '""';
+        for (i++; i < code.length && code[i] !== quote; i++) if (code[i] === '\\') i++;
+    }
+    return out;
 }
