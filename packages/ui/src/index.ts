@@ -164,6 +164,7 @@ import './workflow-editor/pdx-workflow-editor.pdx';
 import './knowledge-graph/pdx-knowledge-graph.pdx';
 import './knowledge-graph-3d/pdx-knowledge-graph-3d.pdx';
 import './code-editor/pdx-code-editor.pdx';
+import './code-viewer/pdx-code-viewer.pdx';
 import './block-editor/pdx-block-editor.pdx';
 import './diff-viewer/pdx-diff-viewer.pdx';
 import './chat/pdx-chat.pdx';

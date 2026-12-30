@@ -2,12 +2,12 @@
   <section>
     <h2 class="pdx-txt-heading section-heading">Multiple Icon Sets</h2>
     <p class="pdx-txt-small pdx-ink-muted">
-      PDX ships the Pragmatic outline set. Choose a set per icon with <code>set</code> or change the application default with <code>setDefaultIconSet</code> after registration. The Solid example below defines three icons locally. Themes can change stroke weight independently.
+      PDX includes the Pragmatic outline set. This example registers three solid icons locally. Use <code>set</code> on one icon or call <code>setDefaultIconSet</code> after registration to change the default across your app.
     </p>
 
     <div class="multi-set-demo">
       <div class="set-example">
-        <span class="pdx-txt-caption pdx-ink-muted">Default set (pragmatic)</span>
+        <span class="pdx-txt-caption pdx-ink-muted">Pragmatic · Built-in outline</span>
         <div class="set-row">
           <pdx-icon name="home" size="lg"></pdx-icon>
           <pdx-icon name="settings" size="lg"></pdx-icon>
@@ -15,14 +15,14 @@
         </div>
       </div>
       <div class="set-example">
-        <span class="pdx-txt-caption pdx-ink-muted">set="solid", registered on this page</span>
+        <span class="pdx-txt-caption pdx-ink-muted">Solid · Registered locally</span>
         <div class="set-row">
           <pdx-icon name="home" set="solid" size="lg"></pdx-icon>
           <pdx-icon name="settings" set="solid" size="lg"></pdx-icon>
           <pdx-icon name="user" set="solid" size="lg"></pdx-icon>
         </div>
       </div>
-      <div class="set-example">
+      <div class="set-preference">
         <label class="pdx-txt-caption">Icon preference
           <select class="pdx-input" ::value="preference">
             <option value="auto">Match theme</option>
@@ -36,12 +36,12 @@
           <pdx-icon name="user" :set="chosen" label="Account" size="lg"></pdx-icon>
           <span>{{ chosen }}</span>
         </div>
-        <p class="pdx-txt-small pdx-ink-muted">Auto uses Solid in Material. The other rows keep their own sets.</p>
+        <p class="pdx-txt-small pdx-ink-muted">Match theme uses Solid with Material and Pragmatic with other themes.</p>
       </div>
     </div>
     <pre><code>{{ markup }}</code></pre>
     <h3 class="pdx-txt-heading">Bring your own Lucide subset</h3>
-    <p>Supply a map of trusted SVG strings from your app. This adapter registers only your chosen names. You can also register your own set using the resolver in this example’s source.</p>
+    <p>Pass a map of trusted SVG strings to <code>registerLucideIcons</code>. Only the names you include become available. Set Lucide as the default to use those names without adding <code>set</code> to every icon.</p>
     <pre><code>{{ lucide }}</code></pre>
   </section>
 </template>
@@ -66,23 +66,34 @@ registerIconSet('solid', (name) => solidIcons[name] ?? '');
   pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: var(--pdx-space-md); background: var(--pdx-color-surface); }
   .multi-set-demo {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     gap: var(--pdx-space-md);
-    margin-top: var(--pdx-space-md);
+    margin-block: var(--pdx-space-md);
   }
   .set-example {
-    display: flex;
-    flex-direction: column;
-    gap: var(--pdx-space-xs);
-  }
-  .set-row {
-    display: flex;
+    flex: 1 1 16rem;
+    display: grid;
     gap: var(--pdx-space-md);
-    align-items: center;
-    padding: var(--pdx-space-sm);
+    padding: var(--pdx-space-md);
     background: var(--pdx-color-surface);
     border: 1px solid var(--pdx-color-border);
     border-radius: var(--pdx-radius-md);
-    width: fit-content;
   }
+  .set-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--pdx-space-lg);
+  }
+  .set-preference {
+    flex: 1 1 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--pdx-space-sm) var(--pdx-space-lg);
+  }
+  .set-preference label { display: grid; gap: var(--pdx-space-xs); inline-size: min(100%, 16rem); }
+  .set-preference .set-row { min-block-size: 2.5rem; }
+  .set-preference p { flex-basis: 100%; }
+  h3 { margin-block: var(--pdx-space-xl) var(--pdx-space-sm); }
 </style>

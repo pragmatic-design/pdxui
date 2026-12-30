@@ -42,6 +42,7 @@
 <script>
 import { onMount } from '@pdxui/core';
 import { watchGallery } from './gallery-sections';
+import { watchSources } from './source-viewer';
 import { currentPath, navigate } from '@pdxui/router';
 import '@pdxui/router/outlet';
 import '@pdxui/router/link';
@@ -96,6 +97,7 @@ let tocNavEl = $signal(null);
 let wide = $signal(typeof matchMedia !== 'undefined' && !matchMedia('(max-width: 768px)').matches);
 let menuButton = $signal(null);
 let searchField = $signal(null);
+onMount(() => watchSources());
 onMount(() => {
     const media = matchMedia('(max-width: 768px)');
     const sync = () => {

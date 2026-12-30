@@ -96,9 +96,9 @@ pdx-diff-viewer button[data-line]:not(:where(pdx-diff-viewer [data-pdx-root] *, 
 }
 pdx-diff-viewer .pdx-dv-sign { font-weight: 600; text-align: center; color: var(--_dv-ink, inherit); }
 pdx-diff-viewer [role=code] { background: transparent; padding: 0 var(--pdx-space-xs) 0 0; white-space: pre-wrap; tab-size: 4; }
-pdx-diff-viewer [data-token=keyword] { color: var(--pdx-color-primary-ink); }
+pdx-diff-viewer :is([data-token=keyword], [data-token=tag], [data-token=selector], [data-token=function]) { color: var(--pdx-color-primary-ink); }
 pdx-diff-viewer [data-token=string] { color: var(--pdx-color-success-ink); }
-pdx-diff-viewer [data-token=literal] { color: var(--pdx-color-warning-ink); }
+pdx-diff-viewer :is([data-token=literal], [data-token=directive], [data-token=attribute], [data-token=type], [data-token=property], [data-token=variable]) { color: var(--pdx-color-warning-ink); }
 pdx-diff-viewer [data-token=comment] { color: var(--pdx-color-muted); }
 pdx-diff-viewer mark [data-token] { color: inherit; }
 pdx-diff-viewer mark { color: var(--_dv-ink); background: color-mix(in srgb, currentColor 10%, var(--_dv-fill)); font-weight: 600; }

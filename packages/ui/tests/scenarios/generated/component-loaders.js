@@ -35,6 +35,7 @@ export const LOADERS = new Map([
     ['pdx-chip', () => import('@pdxui/ui/chip')],
     ['pdx-code-editor', () => import('@pdxui/ui/code-editor')],
     ['pdx-code-scanner', () => import('@pdxui/ui/code-scanner')],
+    ['pdx-code-viewer', () => import('@pdxui/ui/code-viewer')],
     ['pdx-col', () => import('@pdxui/ui/col')],
     ['pdx-color-gradient', () => import('@pdxui/ui/color-gradient')],
     ['pdx-color-picker', () => import('@pdxui/ui/color-picker')],

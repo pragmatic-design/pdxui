@@ -134,7 +134,16 @@
     opacity: 0.6;
 }
 
-.page .source-block pre {
+/* The disclosure owns the outer frame. Avoid nested rounded corners where
+   the summary meets the viewer toolbar or the unenhanced code. */
+details.source-block > pdx-code-viewer .pdx-cv-panel,
+details.source-block > pre {
+    border: 0;
+    border-radius: 0;
+}
+details.source-block[open] > summary { border-block-end: 1px solid var(--pdx-color-border); }
+
+.page .source-block > pre {
     margin: 0;
     padding: var(--pdx-space-md);
     font-size: var(--pdx-text-xs);
@@ -143,7 +152,7 @@
     background: var(--pdx-color-surface);
 }
 
-.page .source-block code {
+.page .source-block > pre > code {
     font-family: var(--pdx-font-mono);
     font-size: inherit;
     padding: 0;
@@ -269,7 +278,7 @@
 }
 
 /* ─── Inline code ─── */
-.page code {
+.page code:not(pre code) {
     font-family: var(--pdx-font-mono);
     font-size: 0.85em;
     padding: 1px 5px;

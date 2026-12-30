@@ -327,6 +327,14 @@
       "development": "./src/components/layered/knowledge-graph-3d.css",
       "default": "./dist/components/knowledge-graph-3d.css"
     },
+    "./components/code-viewer": {
+      "development": "./src/components/layered/code-viewer.css",
+      "default": "./dist/components/code-viewer.css"
+    },
+    "./components/code-viewer.css": {
+      "development": "./src/components/layered/code-viewer.css",
+      "default": "./dist/components/code-viewer.css"
+    },
     "./components/code-editor": {
       "development": "./src/components/layered/code-editor.css",
       "default": "./dist/components/code-editor.css"

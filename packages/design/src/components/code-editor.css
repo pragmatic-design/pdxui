@@ -196,9 +196,9 @@ pdx-code-editor .pdx-ce-paint {
     border: 0;
     color: inherit;
 }
-pdx-code-editor .pdx-ce-paint [data-token=keyword] { color: var(--pdx-color-primary-ink); }
+pdx-code-editor .pdx-ce-paint :is([data-token=keyword], [data-token=tag], [data-token=selector], [data-token=function]) { color: var(--pdx-color-primary-ink); }
 pdx-code-editor .pdx-ce-paint [data-token=string] { color: var(--pdx-color-success-ink); }
-pdx-code-editor .pdx-ce-paint [data-token=literal] { color: var(--pdx-color-warning-ink); }
+pdx-code-editor .pdx-ce-paint :is([data-token=literal], [data-token=directive], [data-token=attribute], [data-token=type], [data-token=property], [data-token=variable]) { color: var(--pdx-color-warning-ink); }
 pdx-code-editor .pdx-ce-paint [data-token=comment] { color: var(--pdx-color-muted); }
 @media (forced-colors: none) {
     pdx-code-editor .pdx-ce-body:has(> .pdx-ce-paint:not([hidden])) > textarea {

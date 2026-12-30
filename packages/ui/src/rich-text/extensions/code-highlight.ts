@@ -1,5 +1,5 @@
 // ── Code Block Syntax Highlighting ────────────────────────────────
-// Zero-dep tokenizer for 10 major languages.
+import { pdxTokens } from '../../code-editor/pdx-color';
 // Uses simple regex-based tokenization (not a full parser).
 // Produces span elements with class names for styling.
 
@@ -96,6 +96,14 @@ LANGS.rs = LANGS.rust;
 // ── Tokenize ──────────────────────────────────────────────────
 
 export function tokenize(code: string, language: string): Token[] {
+  if (language.toLowerCase() === 'pdx') {
+    return pdxTokens(code).map(({ token, text }) => ({
+      type: token === 'string' || token === 'comment' ? token : token === 'literal' ? 'number'
+        : token === 'tag' || token === 'type' || token === 'selector' ? 'type' : token === 'function' ? 'function'
+        : token === 'attribute' || token === 'property' || token === 'variable' ? 'variable' : token ? 'keyword' : 'plain',
+      value: text,
+    }));
+  }
   const lang = LANGS[language.toLowerCase()];
   if (!lang) return [{ type: 'plain', value: code }];
 
@@ -247,7 +255,7 @@ export function highlightToHTML(code: string, language: string): string {
 /** List of supported languages */
 export const SUPPORTED_LANGUAGES = [
   'javascript', 'typescript', 'python', 'java', 'csharp',
-  'go', 'rust', 'html', 'css', 'sql',
+  'go', 'rust', 'html', 'css', 'sql', 'pdx',
 ];
 
 /**
@@ -256,7 +264,7 @@ export const SUPPORTED_LANGUAGES = [
  */
 export const LANGUAGE_NAMES: Readonly<Record<string, string>> = {
   javascript: 'JavaScript', typescript: 'TypeScript', python: 'Python', java: 'Java', csharp: 'C#',
-  go: 'Go', rust: 'Rust', html: 'HTML', css: 'CSS', sql: 'SQL',
+  go: 'Go', rust: 'Rust', html: 'HTML', css: 'CSS', sql: 'SQL', pdx: 'PDX',
 };
 
 /** Aliases */

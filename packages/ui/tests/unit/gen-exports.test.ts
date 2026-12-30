@@ -44,7 +44,7 @@ describe('gen-exports adds what the manifest has and the exports map does not', 
     });
 
     it('exports source documents and workers separately without loading the editor', () => {
-        for (const name of ['document', 'worker']) {
+        for (const name of ['document', 'worker', 'color', 'json-color', 'pdx-color']) {
             const path = './src/code-editor/' + name + '.ts';
             const result = computeExports({}, [], (file: string) => file === path).exports;
             expect(result['./code-editor/' + name]).toEqual({
@@ -138,7 +138,7 @@ describe('gen-exports adds what the manifest has and the exports map does not', 
             [mod('src/otp-input/pdx-otp-input.ts', 'pdx-otp-input')],
             exists,
         );
-        expect(Object.keys(exports)).toEqual(['./otp-input', './manifest', './icons/*', './locales', './locales/*', './block-editor/document', './code-editor/document', './code-editor/worker', './code-editor/color', './code-editor/json-color', './diff-viewer/model', './share/profiles', './chat/session', './knowledge-graph/model', './drawing', './diagram/editor', './diagram/view', './diagram/document', './diagram/mermaid', './video-editor/sequence', './video-player/providers', './scheduler/planning', './map/providers', './diagram/media', './diagram/board', './diagram/workflow', './diagram/authoring', './package.json']);
+        expect(Object.keys(exports)).toEqual(['./otp-input', './manifest', './icons/*', './locales', './locales/*', './block-editor/document', './code-editor/document', './code-editor/worker', './code-editor/color', './code-editor/json-color', './code-editor/pdx-color', './diff-viewer/model', './share/profiles', './chat/session', './knowledge-graph/model', './drawing', './diagram/editor', './diagram/view', './diagram/document', './diagram/mermaid', './video-editor/sequence', './video-player/providers', './scheduler/planning', './map/providers', './diagram/media', './diagram/board', './diagram/workflow', './diagram/authoring', './package.json']);
         expect(removed).toEqual(['./pin-input ← ./src/pin-input/pdx-pin-input.ts']);
     });
 

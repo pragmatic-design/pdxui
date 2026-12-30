@@ -2,8 +2,7 @@
   <div class="page">
     <h1 class="pdx-txt-title">Icon</h1>
     <p class="pdx-txt-body pdx-ink-muted intro">
-      <code>&lt;pdx-icon&gt;</code> — universal icon component. Renders SVG from registered sets, inline markup, or URL.
-      Theme-reactive weight, optical size compensation, RTL mirroring, accessibility built-in.
+      Compare the same icons in two sets, then try changing their size, weight and color. The examples also cover accessible labels and right-to-left layouts.
     </p>
 
     <!-- ═══ Multiple Icon Sets ═══ -->

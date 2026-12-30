@@ -188,6 +188,7 @@ const componentList: NavItem[] = [
     ]},
     { key: '/components/rich-text', label: 'Rich Text', icon: 'type' },
     { key: '/components/code-editor', label: 'Code Editor', icon: 'braces' },
+    { key: '/components/code-viewer', label: 'Code Viewer', icon: 'code' },
     { key: '/components/block-editor', label: 'Block Editor', icon: 'file-text' },
     { key: '/components/chat', label: 'Chat', icon: 'message-circle' },
     { key: '/components/speech-button', label: 'Speech Button', icon: 'mic' },

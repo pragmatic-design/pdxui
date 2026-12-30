@@ -1,0 +1,11 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Read a PDX component</h2>
+    <p>Follow the same counter through an HTML template, a reactive script and scoped CSS. Lines 2 and 6 connect the click handler to its state. Search for count or copy the complete file.</p>
+    <pdx-code-viewer language="pdx" label="Counter.pdx" :value="snippet" highlight-lines="2,6" searchable></pdx-code-viewer>
+  </section>
+</template>
+
+<script>
+const snippet = '<template>\n  <button @click="count++">{{ count }}</button>\n</template>\n\n<script>\nlet count = $signal(0);\n<\/script>\n\n<style scoped>\nbutton {\n  padding: var(--pdx-space-sm) 1rem;\n  border-radius: 0.5rem;\n}\n</style>';
+</script>

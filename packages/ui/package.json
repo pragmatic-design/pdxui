@@ -1004,6 +1004,16 @@
       "types": "./dist/scheduler/planning.d.ts",
       "import": "./dist/scheduler/planning.js"
     },
+    "./code-viewer": {
+      "development": "./src/code-viewer/pdx-code-viewer.pdx",
+      "types": "./dist/code-viewer/pdx-code-viewer.d.ts",
+      "import": "./dist/code-viewer/pdx-code-viewer.js"
+    },
+    "./code-editor/pdx-color": {
+      "development": "./src/code-editor/pdx-color.ts",
+      "types": "./dist/code-editor/pdx-color.d.ts",
+      "import": "./dist/code-editor/pdx-color.js"
+    },
     "./form-template/basic": {
       "development": "./src/form-template/pdx-form-template.pdx",
       "types": "./dist/form-template/pdx-form-template.d.ts",

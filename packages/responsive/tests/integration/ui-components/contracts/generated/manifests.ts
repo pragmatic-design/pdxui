@@ -34,6 +34,7 @@ import { checkbox } from '../../../../manifests/checkbox.manifest';
 import { chip } from '../../../../manifests/chip.manifest';
 import { codeEditor } from '../../../../manifests/code-editor.manifest';
 import { codeScanner } from '../../../../manifests/code-scanner.manifest';
+import { codeViewer } from '../../../../manifests/code-viewer.manifest';
 import { col } from '../../../../manifests/col.manifest';
 import { colorGradient } from '../../../../manifests/color-gradient.manifest';
 import { colorPicker } from '../../../../manifests/color-picker.manifest';
@@ -221,7 +222,7 @@ const variantAxes: Record<string, ManifestVariantAxis[]> = {
 };
 
 /** Every component manifest, with the scenarios its variants generate. */
-export const manifests: ComponentManifest[] = [accordion, affix, alertDialog, appLayout, appShell, aspectRatio, autoForm, autocomplete, avatarGroup, avatar, badge, banner, barcode, blockEditor, blockUi, bottomNav, bottomSheet, breadcrumb, bulkActions, buttonGroup, button, calendar, captcha, card, carousel, cascader, chart, chat, checkboxGroup, checkbox, chip, codeEditor, codeScanner, col, colorGradient, colorPicker, command, contextMenu, copyButton, dataGrid, dataSource, datePicker, descriptionList, diagram, dialog, diffViewer, divider, drawer, dropdownMenu, editDrawer, emptyState, entityGrid, errorBoundary, fab, fieldGroup, fieldList, fieldset, fileManager, filePreview, fileUpload, filterBuilder, flag, formActions, formField, formSection, formTemplate, form, gantt, highlight, icon, imageEditor, image, infiniteScroll, inlineEdit, inputGroup, input, jsonEditor, kanban, kbd, knowledgeGraph3d, knowledgeGraph, label, list, listbox, localizedInput, map, maskedInput, masonry, mention, menu, menubar, meter, navMenu, navbar, navigationMenu, notificationCenter, numberInput, orgChart, otpInput, overlayOutlet, pageHeader, pagination, passwordInput, pdfViewer, pivotGrid, popconfirm, popover, progress, provide, qrCode, radioGroup, radio, rating, recurrenceEditor, relationPicker, relativeTime, richText, row, scheduler, scrollArea, scrollSpy, searchInput, segmented, select, share, sidebar, signaturePad, slider, sortableList, sparkline, speechButton, spinner, splitButton, splitter, statistic, switchToggle, tab, table, tabs, tagInput, textarea, timePicker, timeline, toast, toggleButton, toggleGroup, toggle, toolbar, tooltip, transfer, treeSelect, tree, videoEditor, videoPlayer, whiteboard, wizard, workflowEditor, workflow].map((m) => withVariantScenarios(m, variantAxes[m.name]));
+export const manifests: ComponentManifest[] = [accordion, affix, alertDialog, appLayout, appShell, aspectRatio, autoForm, autocomplete, avatarGroup, avatar, badge, banner, barcode, blockEditor, blockUi, bottomNav, bottomSheet, breadcrumb, bulkActions, buttonGroup, button, calendar, captcha, card, carousel, cascader, chart, chat, checkboxGroup, checkbox, chip, codeEditor, codeScanner, codeViewer, col, colorGradient, colorPicker, command, contextMenu, copyButton, dataGrid, dataSource, datePicker, descriptionList, diagram, dialog, diffViewer, divider, drawer, dropdownMenu, editDrawer, emptyState, entityGrid, errorBoundary, fab, fieldGroup, fieldList, fieldset, fileManager, filePreview, fileUpload, filterBuilder, flag, formActions, formField, formSection, formTemplate, form, gantt, highlight, icon, imageEditor, image, infiniteScroll, inlineEdit, inputGroup, input, jsonEditor, kanban, kbd, knowledgeGraph3d, knowledgeGraph, label, list, listbox, localizedInput, map, maskedInput, masonry, mention, menu, menubar, meter, navMenu, navbar, navigationMenu, notificationCenter, numberInput, orgChart, otpInput, overlayOutlet, pageHeader, pagination, passwordInput, pdfViewer, pivotGrid, popconfirm, popover, progress, provide, qrCode, radioGroup, radio, rating, recurrenceEditor, relationPicker, relativeTime, richText, row, scheduler, scrollArea, scrollSpy, searchInput, segmented, select, share, sidebar, signaturePad, slider, sortableList, sparkline, speechButton, spinner, splitButton, splitter, statistic, switchToggle, tab, table, tabs, tagInput, textarea, timePicker, timeline, toast, toggleButton, toggleGroup, toggle, toolbar, tooltip, transfer, treeSelect, tree, videoEditor, videoPlayer, whiteboard, wizard, workflowEditor, workflow].map((m) => withVariantScenarios(m, variantAxes[m.name]));
 
 /**
  * The blocks of `packages/blocks` (#1683), each as one scenario: axe, Tab reach and visual, in three
@@ -1517,6 +1518,8 @@ export const scenarioPage: Record<string, string> = {
     "code-scanner-basic": "tier-6",
     "code-scanner-disabled": "tier-6",
     "code-scanner-basic-rtl": "tier-6",
+    "code-viewer-basic": "tier-6",
+    "code-viewer-basic-rtl": "tier-6",
     "col-halves": "tier-3",
     "col-asymmetric": "tier-3",
     "gradient-stops": "tier-3",

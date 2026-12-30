@@ -47,7 +47,7 @@ it.each(['development', 'production'] as const)('the root registers both router 
  * gzipped KB of the stylesheets the build emits for it (`cssKb`): a consumer with no dynamic import has
  * only stylesheets its first paint waits for.
  */
-async function initialKb(code: string, mode: 'development' | 'production' = 'production', lazyPage?: string): Promise<{ kb: number; allJsKb(): number; cssKb: number; initialCssKb: number; initialCss: string; css: string; modules: string[]; deferredModules: string[]; text: string; deferred: string }> {
+async function initialKb(code: string, mode: 'development' | 'production' = 'production', lazyPage?: string): Promise<{ kb: number; allJsKb(): number; lazyIncludes(path: string): boolean; cssKb: number; initialCssKb: number; initialCss: string; css: string; modules: string[]; deferredModules: string[]; text: string; deferred: string }> {
     const CONSUMER = '\0consumer';
     const result = await build({
         configFile: false,
@@ -105,7 +105,12 @@ async function initialKb(code: string, mode: 'development' | 'production' = 'pro
     const initialCssKb = Math.round(initialBytes / 1024 * 10) / 10;
     const initialCss = sheets.filter(sheet => initialSheets.has(sheet.fileName)).map(sheet => sheet.source).join('\n');
     const allJsKb = () => [...chunks.values()].reduce((sum, chunk) => sum + gzipSync(chunk.code, { level: 9 }).length, 0) / 1024;
-    return { allJsKb, initialCssKb, initialCss, css: sheets.map(sheet => sheet.source).join('\n'), kb: Math.round((bytes / 1024) * 10) / 10, cssKb: Math.round((cssBytes / 1024) * 10) / 10, modules, deferredModules, text, deferred };
+    // Shared static dependencies of lazy chunks are not direct dynamic imports.
+    function lazyIncludes(path: string) {
+        return [...chunks.values()].some(chunk => !seen.has(chunk.fileName) &&
+            Object.keys(chunk.modules).some(m => m.endsWith(path)));
+    }
+    return { allJsKb, lazyIncludes, initialCssKb, initialCss, css: sheets.map(sheet => sheet.source).join('\n'), kb: Math.round((bytes / 1024) * 10) / 10, cssKb: Math.round((cssBytes / 1024) * 10) / 10, modules, deferredModules, text, deferred };
 }
 
 it('a directory leaves KPI comparison on the lazy dashboard', async () => {
@@ -681,7 +686,9 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // 578.9 (measured here: 578.9): +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row.
     // 579.0 (measured here: 579): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row.
     // 579.1 (measured here: 579.1): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 579.1 },
+    // Code Viewer brought the full catalogue to 582.6 KiB. Mixed web syntax
+    // and section-start tracking bring it to 584.0. Measure single entries below.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 584 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
@@ -1225,11 +1232,30 @@ describe('what each public entry costs an app', () => {
         expectCost(worker.kb, 0.3, 'worker.kb'); // Measured 0.3 KiB.
     });
 
+    it('keeps code viewing independent from editing and fetches syntax on demand', async () => {
+        const viewer = await initialKb("import '@pdxui/ui/code-viewer';");
+        expect(registered(viewer.text)).toEqual(['pdx-button', 'pdx-code-viewer', 'pdx-copy-button']);
+        expect(viewer.modules.some(m => m.endsWith('/code-editor/script-words.js'))).toBe(false);
+        expect(viewer.lazyIncludes('/code-editor/script-words.js')).toBe(true);
+        expectCost(viewer.kb, 22, 'viewer.kb');
+        // The optional scanner now handles HTML, PDX expressions, JS and CSS together (24.586 KiB total).
+        expectCost(viewer.allJsKb(), 24.7, 'viewer.allJsKb()');
+        expectCost(viewer.cssKb, 3.1, 'viewer.cssKb');
+        for (const name of ['color', 'json-color', 'pdx-color']) {
+            const path = '/code-editor/' + name + '.js';
+            expect(viewer.modules.some(m => m.endsWith(path))).toBe(false);
+            expect(viewer.deferredModules.some(m => m.endsWith(path))).toBe(true);
+        }
+        expect(viewer.modules.concat(viewer.deferredModules).some(m => /\/code-editor\/(native|analysis|worker|document|pdx-code-editor)\.js$/.test(m))).toBe(false);
+    });
+
     it('defers the native editor and analysis and never imports the worker factory implicitly', async () => {
         const editor = await initialKb("import '@pdxui/ui/code-editor';");
         expect(registered(editor.text)).toEqual(['pdx-code-editor']);
+        expect(editor.modules.some(m => m.endsWith('/code-editor/script-words.js'))).toBe(false);
+        expect(editor.lazyIncludes('/code-editor/script-words.js')).toBe(true);
         expect(registered(editor.deferred)).toEqual([]);
-        for (const name of ['native', 'window', 'analysis', 'color', 'json-color', 'suggest']) {
+        for (const name of ['native', 'window', 'analysis', 'color', 'json-color', 'pdx-color', 'suggest']) {
             const path = '/code-editor/' + name + '.js';
             expect(editor.modules.some(m => m.endsWith(path))).toBe(false);
             expect(editor.deferredModules.some(m => m.endsWith(path))).toBe(true);
@@ -1237,7 +1263,8 @@ describe('what each public entry costs an app', () => {
         expect(editor.modules.concat(editor.deferredModules).some(m => m.endsWith('/code-editor/worker.js'))).toBe(false);
         // Caret positioning and SQL/Python keywords add 0.6 KiB across optional chunks.
         expectCost(editor.kb, 22.2, 'editor.kb'); // Measured 22 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row. Then 22.1 (measured 22.1): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row. Then 22.2 (measured 22.2): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
-        expectCost(editor.allJsKb(), 27.9, 'editor.allJsKb()'); // Measured 27.498 KiB. Then 27.7 (measured 27.683): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row. Then 27.9 (measured 27.805): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
+        // HTML and CSS share the deferred PDX grammar with the source viewer.
+        expectCost(editor.allJsKb(), 29.2, 'editor.allJsKb()'); // Measured 27.498 KiB. Then 27.7 (measured 27.683): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row. Then 27.9 (measured 27.805): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
         expectCost(editor.cssKb, 1.7, 'editor.cssKb'); // Measured 1.6 KiB.
     });
 
