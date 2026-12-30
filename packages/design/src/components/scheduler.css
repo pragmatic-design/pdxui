@@ -80,6 +80,10 @@ pdx-scheduler {
     .pdx-scheduler-period {
         order: 1;
         flex-basis: 100%;
+        /* It has the row to itself here, so nothing can move away to make room: a date longer than
+           the scheduler (a long weekday, a week across two years, another language) takes a second
+           line instead of going past the edge. */
+        white-space: normal;
     }
 
     .pdx-scheduler-export-icon {
