@@ -22,6 +22,7 @@ runs from the repository root; the outputs are from one run on the `pilot-mount`
 | `retainers.mjs <dir> <tag> [paths] [--mounts <n>]` | the strong reference chains that keep a removed component alive |
 | `heap-diff.mjs <dir> <tag> [rounds]` | the kinds of object that grow between two heap snapshots of a tag's mounts |
 | `bench-heap.mjs <jfb clone> <page> [top]` | what a js-framework-benchmark row costs in the heap, by kind of object ([bench-heap.mjs](#bench-heapmjs)) |
+| `bench-retainers.mjs <jfb clone> <page> [min per row]` | what holds each of those objects: the function, array or scope a row's bytes belong to ([bench-retainers.mjs](#bench-retainersmjs)) |
 | `css-retention.mjs <css> [from to] \| --each … \| --inner …` | bisects a stylesheet for the rules that make Chromium keep removed elements |
 
 An **action** is `name[:arg,arg…]`, a call of the page's `window.__<name>(…args)`: `mount:conditions,100`
@@ -312,6 +313,28 @@ node packages/showcase/tools/perf/bench-heap.mjs <jfb clone> frameworks/keyed/va
 
 Measured 2026-11-19: vanillajs adds 220 B of JS heap a row, PDX 2308 on `main` before #1204. Their DOM
 costs the same; PDX's difference is three signals and two effects a row.
+
+### bench-retainers.mjs
+
+Where a row's bytes come from. `bench-heap.mjs` counts the objects a row adds; this one names them and
+says what holds each: a closure by its function and its `line:column` in the bundle, a closure scope by
+the variables it keeps, and beside each the edges that retain it (`--property:deps`, `--context:cleanups`,
+`--internal:elements`). Read the line in the bundle and the object is a line of the runtime or of the
+code the compiler emitted for the row.
+
+```
+cd <jfb clone>/frameworks/keyed/pdx
+npx vite build --minify false --outDir dist-debug --base /frameworks/keyed/pdx/dist-debug/
+node packages/showcase/tools/perf/bench-retainers.mjs <jfb clone> frameworks/keyed/pdx/dist-debug/index.html
+```
+
+The second fill's objects are told from the page's by their id, which is above every id of the snapshot
+taken before the fill. A backing store allocated with room to spare shows as `array (object elements)`
+held by `object Array --internal:elements`: an empty array that was pushed to once holds 17 slots.
+
+Measured 2026-12-30 on `main`, JS heap a row: vanillajs 220 B, thane 218, ivi 525, Solid 988, Svelte
+1011, PDX 1793, React 1896. Of PDX's bytes beyond the DOM, a row's two effects, its selector entry (a
+whole signal) and the room to spare of four arrays are three quarters.
 
 ### css-retention.mjs
 
