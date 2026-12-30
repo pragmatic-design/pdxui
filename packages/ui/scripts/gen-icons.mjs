@@ -56,6 +56,8 @@ const GLYPHS = {
     PLUS: 'plus', MINUS: 'minus', DOWNLOAD: 'download', EXTERNAL_LINK: 'external-link',
     // pdx-copy-button's three states (#1678).
     COPY: 'copy', ALERT: 'alert-circle',
+    // Code Viewer's full-screen toolbar.
+    MINIMIZE: 'minimize',
     // File Preview needs these four decorations without loading the icon catalogue.
     FILE: 'file', FILE_TEXT: 'file-text', FOLDER: 'folder', IMAGE: 'image',
 };

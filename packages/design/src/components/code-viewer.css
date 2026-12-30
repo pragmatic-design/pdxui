@@ -48,8 +48,9 @@ pdx-code-viewer .pdx-cv-panel button:is(:hover:enabled, [aria-pressed=true]) {
     background: var(--pdx-color-primary-soft);
 }
 pdx-code-viewer .pdx-cv-panel :is(button, input, pre):focus-visible {
-    outline: 2px solid var(--pdx-color-focus);
-    outline-offset: -2px;
+    /* A two-pixel inset loses perimeter area where the panel clips the corners. */
+    outline: 3px solid var(--pdx-color-focus);
+    outline-offset: -3px;
 }
 pdx-code-viewer .pdx-cv-find input {
     flex: 1 1 9rem;

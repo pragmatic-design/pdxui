@@ -61,7 +61,7 @@ import downIcon from '../icon/pragmatic/chevron-down';
 import closeIcon from '../icon/pragmatic/x';
 import findIcon from '../icon/pragmatic/search';
 import expandIcon from '../icon/pragmatic/maximize';
-import collapseIcon from '../icon/pragmatic/minimize';
+import { GLYPH_MINIMIZE as collapseIcon } from '../shared/glyph-data';
 import '../copy-button/pdx-copy-button.pdx';
 import '@pdxui/design/components/code-viewer.css';
 

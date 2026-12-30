@@ -222,7 +222,7 @@ export const PRAGMATIC_LOADERS: Record<string, () => Promise<{ default: string }
     "message-square-plus": () => import('./pragmatic/message-square-plus').then(({ body }) => frame(body)),
     "mic": () => import('./pragmatic/mic'),
     "mic-off": () => import('./pragmatic/mic-off').then(({ body }) => frame(body)),
-    "minimize": () => import('./pragmatic/minimize'),
+    "minimize": () => import('./pragmatic/minimize').then(({ body }) => frame(body)),
     "minus": () => import('./pragmatic/minus'),
     "minus-circle": () => import('./pragmatic/minus-circle').then(({ body }) => frame(body)),
     "monitor": () => import('./pragmatic/monitor').then(({ body }) => frame(body)),
