@@ -230,6 +230,15 @@ and `node scripts/bench-jfb/bench-replay.mjs <folder>` prints, per metric, the p
 ln(ratio) within runs of the same code, for the medians and for the means. It reads a folder of
 same-runner A/B rounds (`<ref>-r<n>`, jfb results) as well.
 
+For a table to quote, run the `Benchmark (comparison)` workflow from the Actions tab: five whole runs
+of PDX, vanillajs, svelte, solid, lit and vue, each on a runner of its own, in a little over two
+hours. Its summary gives every median with the lowest and the highest of the five runs, times as
+ratios to vanillajs inside their own run, and lists the rows where PDX's whole range is below, or
+above, every other framework's; on any other row the runs do not tell the frameworks apart.
+`node scripts/bench-jfb/compare.mjs <bench-1.json> …` builds that table from the files `--json`
+writes, and `compare.test.mjs` tests it. Selecting a row among 10,000 is in each run's log, not in
+the table.
+
 ### How signals flush
 
 `pnpm --filter @pdxui/core run bench` times one event handler's writes under two flush strategies:

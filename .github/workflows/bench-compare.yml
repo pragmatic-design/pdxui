@@ -1,0 +1,97 @@
+name: Benchmark (comparison)
+
+# js-framework-benchmark with PDX beside svelte, solid, lit and vue, for a table that can be quoted:
+# five whole runs, each on a runner of its own with nothing else working, and the spread of the five
+# beside every median (scripts/bench-jfb/compare.mjs). The nightly job measures PDX against vanillajs
+# alone and holds it to thresholds; this one holds nothing, and says where PDX stands.
+#
+# Run by hand, from the Actions tab. A pull request runs it only when it changes this file or the
+# script that builds the table, so a change to the comparison is measured before it lands. It is not
+# a required check.
+#
+# One run of six frameworks takes about as long as the nightly's three runs of two: a little over two
+# hours. The five run side by side, so the table arrives in that time.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/bench-jfb/compare.mjs'
+      - '.github/workflows/bench-compare.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bench-compare-${{ github.ref }}
+  cancel-in-progress: true
+
+# Set before Chromium starts, for the reason quality.yml gives (#63).
+env:
+  FC_FONTATIONS: '1'
+  DBUS_SESSION_BUS_ADDRESS: 'disabled:'
+
+jobs:
+  run:
+    name: run ${{ matrix.run }} of 5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      # A run that fails loses only itself: the table says how many runs it stands on.
+      fail-fast: false
+      matrix:
+        run: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with: { version: 10.8.1 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Build (every package)
+        run: pnpm build
+      # The runner's Chrome: the benchmark drives the browser it is given, and downloads none.
+      - name: Chrome
+        id: chrome
+        shell: bash
+        run: |
+          path="$(command -v google-chrome)"
+          "$path" --version
+          echo "path=$path" >> "$GITHUB_OUTPUT"
+      - name: js-framework-benchmark, one run of every framework
+        shell: bash
+        run: pnpm bench:jfb --headless --chrome "${{ steps.chrome.outputs.path }}" --json bench-${{ matrix.run }}.json 2>&1 | tee bench-${{ matrix.run }}.log
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: bench-run-${{ matrix.run }}
+          path: |
+            bench-${{ matrix.run }}.json
+            bench-${{ matrix.run }}.log
+
+  table:
+    name: comparison table
+    needs: run
+    # With a failed run too: the table stands on the runs that completed.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: bench-run-*
+          path: runs
+          merge-multiple: true
+      - name: The table, with the spread of the runs
+        shell: bash
+        run: node scripts/bench-jfb/compare.mjs runs/bench-*.json --expect 5 --json comparison.json | tee comparison.md
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: comparison
+          path: |
+            comparison.json
+            comparison.md
