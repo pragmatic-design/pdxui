@@ -50,6 +50,26 @@ test.describe('the bar on a phone (390px)', () => {
         await expect(s.locator('[role="columnheader"]').filter({ hasText: 'Sun 27' })).toHaveCount(1);
     });
 
+    // Two rows whatever the buttons measure: wider letters (another font, another language) put
+    // Export on a third row. A 240px scheduler is where every font does.
+    test('the bar takes two rows on a small phone (360px) too, with nothing past its edge', async ({ page }) => {
+        const s = await open(page, 360);
+        expect(await barRows(s)).toBe(2);
+        const past = await s.locator('[data-part="toolbar"]').evaluate((bar) => {
+            const edge = bar.getBoundingClientRect().right;
+            return [...bar.querySelectorAll<HTMLElement>(':scope > *')]
+                .filter((el) => el.getClientRects().length > 0 && el.getBoundingClientRect().right > edge + 0.5)
+                .map((el) => el.dataset.part ?? el.className);
+        });
+        expect(past).toEqual([]);
+        // The period and Export share the second row: the date first, Export at the end.
+        const period = (await s.locator('[data-part="period"]').boundingBox())!;
+        const exportButton = (await s.locator('[data-part="exportButton"]').boundingBox())!;
+        expect(exportButton.y).toBeLessThan(period.y + period.height);
+        expect(exportButton.y + exportButton.height).toBeGreaterThan(period.y);
+        expect(exportButton.x).toBeGreaterThanOrEqual(period.x + period.width - 0.5);
+    });
+
     // The period is the date on screen, so its width changes with the day and the language: a page
     // that shows today fitted one day and was 17px past the edge the next. These are long ones.
     for (const [name, props] of [
