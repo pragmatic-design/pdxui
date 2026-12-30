@@ -57,7 +57,7 @@ export function combineRuns(runs) {
 
 const UNITS = { cpu: 'ms', memory: 'MB', size: 'KB', paint: 'ms' };
 
-function unitOf(metric) {
+export function unitOf(metric) {
     const id = Number(metric.slice(0, 2));
     if (id < 20) return UNITS.cpu;
     if (id < 40) return UNITS.memory;
@@ -68,7 +68,7 @@ function format(value) {
     return Math.abs(value) >= 100 ? value.toFixed(0) : value.toFixed(1);
 }
 
-function geometricMean(ratios) {
+export function geometricMean(ratios) {
     return Math.exp(ratios.reduce((sum, r) => sum + Math.log(r), 0) / ratios.length);
 }
 
