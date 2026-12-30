@@ -170,4 +170,3 @@ function saveForm() {
   <div>Swipe toward the drawer's edge to dismiss (touch): from the inner edge of a side drawer, from the header of a top or bottom one</div>
 </div>
 ```
-

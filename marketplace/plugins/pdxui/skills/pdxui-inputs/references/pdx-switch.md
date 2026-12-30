@@ -127,4 +127,3 @@ are checked against the manifest above._
   </div>
 </div>
 ```
-

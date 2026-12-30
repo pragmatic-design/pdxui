@@ -54,7 +54,7 @@ Knowledge + playbook for building UIs on **PDX UI**: the `.pdx` language (SFC:
    that cost the most: **a transform on an open drawer's panel throws fixed overlays off screen**
    (do not set one yourself); **the grid's selection
    reaches the DataSource only if the source opted into `selection`**; **`data-region` accepts exactly four
-   names and an unknown one drops out**; **a trailing comma in `$derived(...)` kills the reactivity**; and the
+   names and an unknown one drops out**; and the
    token scale is named (`2xs…3xl`), never numeric — `--pdx-space-4` silently removes your padding.
    ⚠️ A summary ages faster than the page it summarises: if this paragraph and `gotchas.md` ever
    disagree, the page wins and this one is stale.

@@ -60,12 +60,12 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Multiple Icon Sets** — PDX ships the Pragmatic outline set. Choose a set per icon with `set` or change the application default with `setDefaultIconSet` after registration. The Solid example below defines three icons locally. Themes can change stroke weight independently.
+**Multiple Icon Sets** — PDX includes the Pragmatic outline set. This example registers three solid icons locally. Use `set` on one icon or call `setDefaultIconSet` after registration to change the default across your app.
 
 ```html
 <div class="multi-set-demo">
   <div class="set-example">
-    <span class="pdx-txt-caption pdx-ink-muted">Default set (pragmatic)</span>
+    <span class="pdx-txt-caption pdx-ink-muted">Pragmatic · Built-in outline</span>
     <div class="set-row">
       <pdx-icon name="home" size="lg"></pdx-icon>
       <pdx-icon name="settings" size="lg"></pdx-icon>
@@ -73,14 +73,14 @@ are checked against the manifest above._
     </div>
   </div>
   <div class="set-example">
-    <span class="pdx-txt-caption pdx-ink-muted">set="solid", registered on this page</span>
+    <span class="pdx-txt-caption pdx-ink-muted">Solid · Registered locally</span>
     <div class="set-row">
       <pdx-icon name="home" set="solid" size="lg"></pdx-icon>
       <pdx-icon name="settings" set="solid" size="lg"></pdx-icon>
       <pdx-icon name="user" set="solid" size="lg"></pdx-icon>
     </div>
   </div>
-  <div class="set-example">
+  <div class="set-preference">
     <label class="pdx-txt-caption">Icon preference
       <select class="pdx-input" ::value="preference">
         <option value="auto">Match theme</option>
@@ -94,12 +94,12 @@ are checked against the manifest above._
       <pdx-icon name="user" :set="chosen" label="Account" size="lg"></pdx-icon>
       <span>{{ chosen }}</span>
     </div>
-    <p class="pdx-txt-small pdx-ink-muted">Auto uses Solid in Material. The other rows keep their own sets.</p>
+    <p class="pdx-txt-small pdx-ink-muted">Match theme uses Solid with Material and Pragmatic with other themes.</p>
   </div>
 </div>
 <pre><code>{{ markup }}</code></pre>
 <h3 class="pdx-txt-heading">Bring your own Lucide subset</h3>
-<p>Supply a map of trusted SVG strings from your app. This adapter registers only your chosen names. You can also register your own set using the resolver in this example’s source.</p>
+<p>Pass a map of trusted SVG strings to <code>registerLucideIcons</code>. Only the names you include become available. Set Lucide as the default to use those names without adding <code>set</code> to every icon.</p>
 <pre><code>{{ lucide }}</code></pre>
 ```
 
@@ -392,4 +392,3 @@ const heart = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill=
   </div>
 </div>
 ```
-

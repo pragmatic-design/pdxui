@@ -1,6 +1,6 @@
 ---
 name: pdxui-setup
-description: "PDX (@pdxui) project setup and build: installing, the Vite plugin, the pdx CLI (dev, build, check, new, analyze, theme, i18n), dev interpreted vs production compiled, first-screen preloading, CDN and framework interop, devtools. Use when starting, building or shipping a .pdx app."
+description: "PDX (@pdxui) project setup and build: installing, the Vite plugin, the pdx CLI (dev, build, check, new, analyze, theme, i18n), on-demand compilation and production optimizations, first-screen preloading, CDN and framework interop, devtools. Use when starting, building or shipping a .pdx app."
 ---
 
 # PDX · Setup, build and tooling
@@ -13,7 +13,7 @@ How a project is installed, run and built. How its files are written is `pdxui-l
 | --- | --- | --- |
 | a project | `pnpm add @pdxui/core @pdxui/compiler`, `pdx()` in the Vite config | [getting-started](references/getting-started.md) § Installation |
 | the CLI | `npm i -D @pdxui/cli`, then `npx pdx …` | [cli](references/cli.md) § The commands |
-| the daily loop | `npx pdx dev`: interpreted, HMR, no build | [cli](references/cli.md) § pdx dev |
+| the daily loop | `npx pdx dev`: Vite compiles requested files and HMR applies edits | [cli](references/cli.md) § pdx dev |
 | the production build | `npx pdx build` | [cli](references/cli.md) § pdx build · [compiler](references/compiler.md) § Dual mode |
 | a CI gate | `npx pdx check`: the defects, no build | [cli](references/cli.md) § pdx check |
 | a design review | `npx pdx check --design`: adds the heuristics and cross-file rules (`category: "design"`) | [cli](references/cli.md) § pdx check |

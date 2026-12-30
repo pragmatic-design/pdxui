@@ -369,4 +369,3 @@ function onSizeSelect(e) {
   <pdx-file-upload disabled></pdx-file-upload>
 </div>
 ```
-

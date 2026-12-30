@@ -160,4 +160,3 @@ const tasks = $derived(open ? Array.from({ length: 10000 }, (_, i) => ({
   duration: 2, earliest: days[Math.round((i % 100) / 99 * (days.length - 2))],
 })) : []);
 ```
-

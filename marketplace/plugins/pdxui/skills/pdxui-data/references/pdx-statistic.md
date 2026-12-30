@@ -244,4 +244,3 @@ const summary = $derived(amount === null
   <pdx-statistic title="Churn" value="2.4" suffix="%" trend="down" trend-value="-0.8%" :trend-color="false"></pdx-statistic>
 </div>
 ```
-

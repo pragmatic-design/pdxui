@@ -2153,6 +2153,41 @@ Call `replace` with the current authorized snapshot when permissions change.
 A link never permits traversal through an unavailable node. The graph
 does not fetch an origin or interpret a label as HTML.
 
+## Reading source files
+
+Use [Code Viewer](https://pdxui.com/components/pdx-code-viewer) for a snippet, a log or a group of
+related files. It displays the original text without executing it. The example
+below calls attention to the two lines that calculate the price.
+
+```pdx
+<template>
+  <pdx-code-viewer label="price.ts" language="typescript" :value="source"
+    highlight-lines="2-3" searchable wrap></pdx-code-viewer>
+</template>
+
+<script>
+const source = 'export function price(total: number) {\n  const fee = total < 75 ? 4.5 : 0;\n  return total + fee;\n}';
+</script>
+```
+
+Set `language="pdx"` for components. The viewer recognises HTML and PDX
+bindings in the template, JavaScript and TypeScript in the script and CSS
+in the style block. Code Editor and rich text code blocks use the same PDX
+lexer. For a single language the viewer accepts `html`, `css`, `javascript`,
+`typescript`, `python`, `sql`, `json` and plain `text`. Language modules load
+on demand. A custom `:tokenize` function can return an array of
+`{ text, token? }` runs. Their text must reproduce the input exactly.
+
+Pass `:files` with a unique `name`, a `value` and an optional `language` per file
+to show file buttons. The selected file takes precedence over `value`.
+`selectFile(0)` opens the first file. A change emits `pdx-file-change` with
+`index` and `name`. Use `goTo(42)` for a one-based line number.
+
+Only 250 lines are rendered per page. Find searches the entire selected file
+by line and Copy includes the whole file. For very long pages or dense
+minified input, the built-in highlighters fall back to plain text. A multi-line
+comment or string that crosses a page boundary can lose its colour.
+
 ## Editing source files
 
 Use [Code Editor](https://pdxui.com/components/pdx-code-editor) for editable source text. A text
@@ -2220,7 +2255,8 @@ replacing the document discards the old draft. The root must match the
 schema kind or be null. Validate individual field rules separately.
 
 For a coloured diff, import `scriptTokens` from `@pdxui/ui/code-editor/color`
-or `jsonTokens` from `@pdxui/ui/code-editor/json-color` and pass it as
+or `jsonTokens` from `@pdxui/ui/code-editor/json-color`. For PDX files, import
+`pdxTokens` from `@pdxui/ui/code-editor/pdx-color`. Pass the function as
 `:tokenize` to Diff Viewer. Colour is computed for each visible line.
 Multi-line comments may lose their colour across lines. The change mark
 takes precedence over the syntax colour. With no tokenizer, the viewer
@@ -2392,7 +2428,7 @@ Call `refresh()` on an open manager after writes from another client.
 
 #### pdx-code-editor
 
-Use `language` for lexical highlighting in JavaScript, TypeScript, SQL, Python
+Use `language` for lexical highlighting in PDX, HTML, CSS, JavaScript, TypeScript, SQL, Python
 or JSON. Set `autoSuggest` with `complete(context, signal)` to open a list
 at the caret as the user types. Use the end of `context.before` to identify
 the receiver and filter your schema with `context.prefix`. Pass the signal to

@@ -68,7 +68,7 @@ const AREAS = [
     tags: ['pdx-form','pdx-auto-form','pdx-form-template','pdx-json-editor','pdx-form-field','pdx-form-section','pdx-form-actions','pdx-fieldset','pdx-field-group','pdx-field-list','pdx-input-group','pdx-inline-edit','pdx-wizard'] },
   { id: 'inputs', title: 'Inputs (form controls)', blurb: 'Every input and selection control.',
     desc: 'PDX input controls for .pdx forms. Use text, number, masked, password, OTP, localized input, rich text, code editor, block editor, diff viewer, checkbox, radio, switch, select, listbox, autocomplete, date/time/color pickers, recurrence, slider, file upload, file preview and image editor.',
-    tags: ['pdx-input','pdx-textarea','pdx-rich-text','pdx-code-editor','pdx-block-editor','pdx-diff-viewer','pdx-number-input','pdx-masked-input','pdx-password-input','pdx-otp-input','pdx-search-input','pdx-checkbox','pdx-checkbox-group','pdx-radio','pdx-radio-group','pdx-switch','pdx-toggle','pdx-toggle-group','pdx-segmented','pdx-select','pdx-listbox','pdx-autocomplete','pdx-tree-select','pdx-cascader','pdx-date-picker','pdx-time-picker','pdx-recurrence-editor','pdx-color-picker','pdx-slider','pdx-rating','pdx-tag-input','pdx-mention','pdx-file-upload','pdx-image-editor','pdx-transfer'] },
+    tags: ['pdx-input','pdx-textarea','pdx-rich-text','pdx-code-editor','pdx-code-viewer','pdx-block-editor','pdx-diff-viewer','pdx-number-input','pdx-masked-input','pdx-password-input','pdx-otp-input','pdx-search-input','pdx-checkbox','pdx-checkbox-group','pdx-radio','pdx-radio-group','pdx-switch','pdx-toggle','pdx-toggle-group','pdx-segmented','pdx-select','pdx-listbox','pdx-autocomplete','pdx-tree-select','pdx-cascader','pdx-date-picker','pdx-time-picker','pdx-recurrence-editor','pdx-color-picker','pdx-slider','pdx-rating','pdx-tag-input','pdx-mention','pdx-file-upload','pdx-image-editor','pdx-transfer'] },
   { id: 'overlay', title: 'Overlay & feedback', blurb: 'Dialog, drawer, popover, toast, banner.',
     desc: 'PDX overlays and feedback for .pdx apps. Use dialog, alert-dialog, drawer, edit-drawer, relation-picker, bottom-sheet, popover, popconfirm, tooltip, toast, notification-center, overlay-outlet, banner or block-ui. Includes props and events.',
     tags: ['pdx-dialog','pdx-alert-dialog','pdx-drawer','pdx-edit-drawer','pdx-relation-picker','pdx-bottom-sheet','pdx-popover','pdx-popconfirm','pdx-tooltip','pdx-toast','pdx-banner','pdx-block-ui','pdx-overlay-outlet'] },
@@ -472,6 +472,41 @@ function examplesByTag() {
 }
 const EXAMPLES = examplesByTag();
 
+// Short paths for the two largest workflows. Preserve the aggregate URLs for existing links.
+function writeActions(dir, c) {
+  const grid = c.tag === 'pdx-data-grid';
+  const actions = join(dir, 'references', c.tag);
+  mkdirSync(actions, { recursive: true });
+  const lines = grid ? [
+    '# Data Grid', '',
+    'Choose a grid for records that share columns and need sorting, paging or editing. Use a list for free-form rows.', '',
+    'Start with [a complete grid and remote filter](../../recipes/remote-filter.md). Bind a DataSource to `:source` and typed columns to `:columns`.',
+    'For a bulk operation, [select matching IDs](../../recipes/select-matching.md) and send them only after confirmation.', '',
+    '- Give each leaf column a field, including command columns. Only groups may omit it.',
+    '- A normal server page cannot stand in for all matching records. Handle `all: true` in the transport.', '',
+  ] : [
+    '# Form', '',
+    'Use a form to coordinate input values, validation and submission. A single filter can bind directly to a signal.', '',
+    'Start with [a complete form and draft saver](../../recipes/save-draft.md). Bind the form to `:form` and the model to `::value`.',
+    'Use `@pdx-submit` for the final validated submission.', '',
+    '- Read the snapshot from `form.getValues()`. A field is not a callable signal.',
+    '- Keep the draft button `type="button"` so it cannot also submit the form.', '',
+  ];
+  lines.push('[Complete API and all examples](../' + c.tag + '.md)', '', '## Examples by task', '');
+  const used = new Set();
+  for (const { title, desc, blocks } of EXAMPLES.get(c.tag)) {
+    const slug = title.toLowerCase().replace(/^\d+\.\s+/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (!slug || used.has(slug)) throw new Error('Ambiguous task in ' + c.tag + ': ' + title);
+    used.add(slug);
+    lines.push('- [' + title + '](' + slug + '.md)');
+    const example = ['# ' + title, '', desc, '', '[All tasks](index.md) · [Component API](../' + c.tag + '.md)', '',
+      'Demo excerpt. Combine the template and script sections in a `.pdx` file. An ellipsis indicates omitted code.', ''];
+    for (const b of blocks) example.push('```' + b.lang, b.code, '```', '');
+    writeFileSync(join(actions, slug + '.md'), example.join('\n'));
+  }
+  writeFileSync(join(actions, 'index.md'), lines.join('\n') + '\n');
+}
+
 /** A component's page: the catalogue entry, then how it is used. */
 function renderPage(c) {
   const lines = [renderComp(c), '', '#### Examples', '',
@@ -495,7 +530,10 @@ for (const a of areasWith) {
   mkdirSync(dir, { recursive: true });
   rmSync(join(dir, 'references'), { recursive: true, force: true });
   mkdirSync(join(dir, 'references'), { recursive: true });
-  for (const c of items) writeFileSync(join(dir, 'references', `${c.tag}.md`), renderPage(c) + '\n');
+  for (const c of items) {
+    writeFileSync(join(dir, 'references', `${c.tag}.md`), renderPage(c));
+    if (c.tag === 'pdx-data-grid' || c.tag === 'pdx-form') writeActions(dir, c);
+  }
   // One description, quoted: `when_to_use` reaches Claude Code only, and an unquoted ": " is not
   // valid YAML. Codex cuts each entry at its share of the listing budget.
   const fm = ['---', `name: pdxui-${a.id}`, `description: ${JSON.stringify(a.desc)}`, '---', ''];
@@ -508,6 +546,19 @@ for (const a of areasWith) {
     '> **Names.** Bind a prop by its kebab-case name, `:max-height="620"`, `:empty-title="t"`: the component',
     '> receives the camelCase prop (`maxHeight`). In a `.pdx` template the camelCase form, `:maxHeight`, compiles',
     '> to the same binding. **Attr** is the HTML attribute for a static value — `maxheight`, and `max-height` too.', '',
+    ...(a.id === 'data' && items.some(c => c.tag === 'pdx-data-grid') ? [
+      '## Data Grid tasks', '',
+      '- [Load a remote filter](recipes/remote-filter.md) for a searchable list of allowed values.',
+      '- [Select matching rows across pages](recipes/select-matching.md) for a bulk action.',
+      '- [Choose another grid task](references/pdx-data-grid/index.md) for editing, paging, grouping and export.',
+      'Read the full [grid reference](references/pdx-data-grid.md) for column options and additional examples.', '',
+    ] : []),
+    ...(a.id === 'forms' && items.some(c => c.tag === 'pdx-form') ? [
+      '## Form tasks', '',
+      '- [Save a draft](recipes/save-draft.md) while the user continues editing.',
+      '- [Choose another form task](references/pdx-form/index.md) for validation, field arrays and submission.',
+      '- [Form reference](references/pdx-form.md) for validation, field arrays, submit and server errors.', '',
+    ] : []),
     ...(a.id === 'infra' ? [
       'For behavior shared by several controls, use the [service guide](../pdxui-data-layer/references/composables.md#shared-services).',
       'It maps each problem to a component or service and a runnable demo.', '',

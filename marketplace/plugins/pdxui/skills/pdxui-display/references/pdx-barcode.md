@@ -128,4 +128,3 @@ function download() {
   if (svg) saveBlob(new Blob([svg], { type: 'image/svg+xml' }), 'label-96385074.svg');
 }
 ```
-

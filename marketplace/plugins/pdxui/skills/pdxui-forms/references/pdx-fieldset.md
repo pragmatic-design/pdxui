@@ -105,4 +105,3 @@ let collapsed1 = $signal(false);
   </pdx-fieldset>
 </div>
 ```
-

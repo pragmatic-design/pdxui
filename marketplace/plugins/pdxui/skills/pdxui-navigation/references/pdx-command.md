@@ -189,4 +189,3 @@ function onFile(e) {
   lastFile = (e.detail && e.detail.label) || '—';
 }
 ```
-

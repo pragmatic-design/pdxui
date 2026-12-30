@@ -18,22 +18,30 @@ returns a PDF from your server. Without it the user chooses the destination
 in the browser print dialog. Keep `@pdxui/pdf/chromium` on the server.
 Neither path needs the viewer or `pdfjs-dist`.
 
-**A column** (`ColumnDef`, from `@pdxui/core`). `columns: array` on its own says nothing, and the
-type lives in core rather than next to the component, so it is written out here:
+**Column layout and remote filters.** Use `ColumnDef` from `@pdxui/core` as the contract.
+For the full set of options, follow the imported type to its declaration in the installed
+package (`@pdxui/core/dist/data/data-grid-types.d.ts`). Import from the package root.
+Only a group can omit `field`. Use a stable field for a command column. Numeric widths
+are pixels, `content` fits values, and `*` and `2*` share remaining space in a 1:2 ratio.
 
 ```ts
-{
-  field: string;              // dotted paths work: 'address.city'
-  header?: string;            // default: the field, humanised
-  width?: number; minWidth?: number; maxWidth?: number; flex?: number;
-  type?: ColumnType;          // infers filter, sort, format and editor defaults
-  currency?: string;          // ISO 4217, for a 'currency' column; none = a plain number, two decimals
-  sortable?: boolean; filterable?: boolean; resizable?: boolean; reorderable?: boolean;
-  editable?: boolean | ((row) => boolean);
-  align?: 'left' | 'center' | 'right';
-  cell?: CellSpec;            // ← an OBJECT from a builder below, never a function
-  format?: string | ((value, row) => string);   // shown as TEXT: markup is written out, not parsed
-}
+import type { ColumnDef } from '@pdxui/core';
+
+const columns = [
+  { field: 'id', width: 'content', frozen: 'left' },
+  { header: 'Customer', children: [
+    { field: 'name', width: '2*' },
+    { field: 'city', width: '*', filterMultiple: true,
+      filterOptionsSource: async (query, request) => {
+        const response = await fetch('/cities?q=' + encodeURIComponent(query), {
+          signal: request?.signal,
+        });
+        if (!response.ok) throw new Error('Could not load cities');
+        return response.json() as Promise<{ label: string; value: string }[]>;
+      } },
+  ] },
+  { field: 'actions', command: true, width: 'content' },
+] satisfies ColumnDef[];
 ```
 
 ⚠️ **`cell:` takes a `CellSpec`, the object a builder returns, never a function.**
@@ -1649,4 +1657,3 @@ const emptyData = [];
   </table>
 </div>
 ```
-

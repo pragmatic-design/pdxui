@@ -244,4 +244,3 @@ const slotDlItems = [
   { label: 'Uptime', value: '99.97%' },
 ];
 ```
-

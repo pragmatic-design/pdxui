@@ -1,6 +1,6 @@
 ### `<pdx-rich-text>`
 
-A WYSIWYG editor.
+Format text, add links and insert images.
 
 **Takes a DataSource:** bind one to `:source`.
 
@@ -993,4 +993,3 @@ const sampleDoc = {
   </a>
 </div>
 ```
-

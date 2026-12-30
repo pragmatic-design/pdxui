@@ -248,4 +248,3 @@ Green (+) / red (−) toggle button. Press +/- keys or click. Visually distinct 
   <div>Invalid chars blocked — only digits, one decimal separator</div>
 </div>
 ```
-

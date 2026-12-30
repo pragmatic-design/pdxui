@@ -171,4 +171,3 @@ const profiles: SocialProfile[] = [
   { network: 'hackernews', url: 'https://news.ycombinator.com/user?id=example', label: 'Follow on Hacker News' },
 ];
 ```
-

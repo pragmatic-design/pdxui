@@ -159,4 +159,3 @@ function onSubmit(e) {
   receipt = 'Period: ' + new FormData(e.target).get('period');
 }
 ```
-

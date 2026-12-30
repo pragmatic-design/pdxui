@@ -29,6 +29,7 @@ prop. Link clicks respect reduced motion.
 | `sectionSelector` | `sectionselector` | string | `'[data-section]'` | CSS selector for sections to observe |
 | `linkSelector` | `linkselector` | string | `'[data-spy-link]'` | CSS selector for nav links to highlight |
 | `offset` | `offset` | number | `100` | Offset from top for activation threshold (px) |
+| `strategy` | `strategy` | 'visible' \| 'start' | `'visible'` | Use start for ordered headings. The last one above the offset stays active until the next. |
 | `smoothScroll` | `smoothscroll` | boolean | `true` | Smooth scroll to section on link click |
 
 **API (via `:ref`)**
@@ -121,4 +122,3 @@ let serving = $signal(false);
 let active = $signal('');
 const step = $derived(serving ? steps : steps.slice(0, 3));
 ```
-

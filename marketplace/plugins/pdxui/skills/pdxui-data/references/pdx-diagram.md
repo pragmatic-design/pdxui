@@ -342,4 +342,3 @@ function show(host: Element, narrow: () => boolean) {
   }, { label: 'Storefront architecture', padding: 10, renderNode: card });
 }
 ```
-

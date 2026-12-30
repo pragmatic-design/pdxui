@@ -164,4 +164,3 @@ are checked against the manifest above._
   <pdx-form-field label="Large (size=&quot;lg&quot;)"><pdx-otp-input length="4" size="lg"></pdx-otp-input></pdx-form-field>
 </div>
 ```
-

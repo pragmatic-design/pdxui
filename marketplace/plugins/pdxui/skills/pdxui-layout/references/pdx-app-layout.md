@@ -173,4 +173,3 @@ let page2 = $signal('Overview');
 ```js
 let page3 = $signal('Home');
 ```
-

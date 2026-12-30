@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 1695 keys in 120 translation namespaces.
+> Generated from the sources. 1708 keys in 121 translation namespaces.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -194,6 +194,19 @@ and the other `{name}`s are placeholders, filled at render: keep them in the tra
 | `code-scanner` | `start` | `Start camera` | `@pdxui/ui/src/code-scanner/scanner-strings.ts` |
 | `code-scanner` | `stop` | `Stop` | `@pdxui/ui/src/code-scanner/scanner-strings.ts` |
 | `code-scanner` | `unsupported` | `Code scanning is unavailable for this format.` | `@pdxui/ui/src/code-scanner/scanner-strings.ts` |
+| `code-viewer` | `close` | `Close search` | `@pdxui/ui/src/code-viewer/code-viewer-strings.ts` |
+| `code-viewer` | `code` | `Source code` | `@pdxui/ui/src/code-viewer/code-viewer-strings.ts` |
+| `code-viewer` | `collapse` | `Exit full screen` | `@pdxui/ui/src/code-viewer/code-viewer-strings.ts` |
+| `code-viewer` | `expand` | `Full screen` | `@pdxui/ui/src/code-viewer/code-viewer-strings.ts` |
+| `code-viewer` | `files` | `Source files` | `@pdxui/ui/src/code-viewer/code-viewer-strings.ts` |
+| `code-viewer` | `find` | `Find in file` | `@pdxui/ui/src/code-viewer/code-viewer-strings.ts` |
+| `code-viewer` | `missing` | `No matches` | `@pdxui/ui/src/code-viewer/code-viewer-strings.ts` |
+| `code-viewer` | `more` | `Show more lines` | `@pdxui/ui/src/code-viewer/code-viewer-strings.ts` |
+| `code-viewer` | `next` | `Next match` | `@pdxui/ui/src/code-viewer/code-viewer-strings.ts` |
+| `code-viewer` | `plain` | `Showing plain text` | `@pdxui/ui/src/code-viewer/code-viewer-strings.ts` |
+| `code-viewer` | `previous` | `Previous match` | `@pdxui/ui/src/code-viewer/code-viewer-strings.ts` |
+| `code-viewer` | `previousLines` | `Show previous lines` | `@pdxui/ui/src/code-viewer/code-viewer-strings.ts` |
+| `code-viewer` | `wrap` | `Wrap lines` | `@pdxui/ui/src/code-viewer/code-viewer-strings.ts` |
 | `color-gradient` | `add` | `Add stop` | `@pdxui/ui/src/color-gradient/color-gradient-strings.ts` |
 | `color-gradient` | `angle` | `Angle` | `@pdxui/ui/src/color-gradient/color-gradient-strings.ts` |
 | `color-gradient` | `gradient` | `Gradient` | `@pdxui/ui/src/color-gradient/color-gradient-strings.ts` |

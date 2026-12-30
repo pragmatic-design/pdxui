@@ -133,4 +133,3 @@ function reset() {
   selected = '';
 }
 ```
-

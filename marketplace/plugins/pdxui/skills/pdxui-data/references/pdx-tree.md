@@ -1,6 +1,6 @@
 ### `<pdx-tree>`
 
-A hierarchy the user navigates.
+Navigate a hierarchy and load branches on demand.
 
 **Use it when** the hierarchy stays on the page and is navigated — a folder pane, a category tree, an org
 chart — and selecting is a consequence, not the purpose. **Not when** a form field's value is picked from a
@@ -371,4 +371,3 @@ import { docs } from './state.pdx';
 ```js
 import { files } from './state.pdx';
 ```
-

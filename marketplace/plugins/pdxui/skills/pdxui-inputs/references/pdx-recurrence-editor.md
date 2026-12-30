@@ -79,4 +79,3 @@ function onSubmit(e: SubmitEvent) {
   submitted = String(new FormData(e.target as HTMLFormElement).get('repeat') ?? '');
 }
 ```
-

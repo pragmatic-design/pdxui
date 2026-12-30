@@ -142,4 +142,3 @@ function onSubmit(e) {
 const customers = Array.from({ length: 5000 }, (_, i) => ({ value: 'c' + (i + 1), label: 'Customer ' + (i + 1) }));
 let chosen = $signal(null);
 ```
-

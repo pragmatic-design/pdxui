@@ -98,4 +98,3 @@ const actions = [{
 
 function onClear() { ids = [1, 2, 3]; attempts = 0; }
 ```
-

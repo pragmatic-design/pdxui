@@ -107,4 +107,3 @@ function save(publish: boolean) {
 ```js
 let zoom = $signal(100);
 ```
-

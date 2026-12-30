@@ -75,4 +75,3 @@ are checked against the manifest above._
 ```html
 <pdx-calendar inline weekNumbers min="2026-06-08" max="2026-06-26"></pdx-calendar>
 ```
-

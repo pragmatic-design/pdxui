@@ -162,4 +162,3 @@ let perms = $signal([
     { label: 'Admin', description: 'Manage users and settings', on: false },
 ]);
 ```
-

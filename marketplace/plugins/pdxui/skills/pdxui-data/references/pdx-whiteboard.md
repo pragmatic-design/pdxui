@@ -97,11 +97,11 @@ function restore() {
     </select>
   </label>
 </div>
-<label>Attach a file <input type="file" accept="image/png,image/jpeg,image/webp,application/pdf,video/mp4,video/webm,audio/wav,audio/ogg,audio/mpeg" @change="pick($event)" /></label>
+<label>Attach a file <input type="file" :disabled="!view" accept="image/png,image/jpeg,image/webp,application/pdf,video/mp4,video/webm,audio/wav,audio/ogg,audio/mpeg" @change="pick($event)" /></label>
 @if (message) { <p role="alert">{{ message }}</p> }
 <pdx-whiteboard :tools="tools" @dragover.prevent="dragFile($event)" @drop.prevent="dropFile($event)" @paste.capture="paste($event)" :board="board" label="References" :height="280" @pdx-ready="view = $event.detail.view" />
 <div class="commands">
-  <pdx-button size="sm" @click="add()">Add note</pdx-button>
+  <pdx-button size="sm" :disabled="!view" @click="add()">Add note</pdx-button>
   <pdx-button size="sm" @click="saved = snapshot()">Save a copy</pdx-button>
   <pdx-button size="sm" variant="outline" :disabled="!saved" @click="restore()">Reopen copy</pdx-button>
   <output>{{ board.document().nodes.length }} references</output>
@@ -167,6 +167,7 @@ function snapshot() {
 function restore() {
   if (!saved) return;
   pending?.abort();
+  view = null;
   board = createWhiteboard(saved.document);
   routing = saved.routing;
   tip = saved.tip;
@@ -359,4 +360,3 @@ function file(image: boolean) {
   input.click();
 }
 ```
-

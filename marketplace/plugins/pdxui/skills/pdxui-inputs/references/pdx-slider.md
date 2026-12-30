@@ -168,4 +168,3 @@ let scale = $signal<'100' | '150'>('100');
 const scales = [{ value: '100', label: '0–100 °C' }, { value: '150', label: '0–150 °C' }];
 const maxTemp = $derived(Number(scale));
 ```
-

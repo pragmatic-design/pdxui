@@ -330,4 +330,3 @@ function visit(id: string) {
   query = '';
 }
 ```
-

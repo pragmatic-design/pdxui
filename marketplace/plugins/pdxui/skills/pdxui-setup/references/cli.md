@@ -14,7 +14,7 @@ It needs Node 22.17 or later, the first release where Node's own `fs.glob` is st
 
 ```bash
 npm i -D @pdxui/cli   # once per app
-npx pdx dev       # interpreted dev server + HMR — your daily loop
+npx pdx dev       # on-demand compilation + HMR — your daily loop
 npx pdx build     # compiled, optimized build — for production
 npx pdx check     # validation + PDX_* diagnostics (no build)
 npx pdx explain   # what a PDX_* code means, and what to write instead
@@ -35,9 +35,8 @@ npx pdx migrate   # rewrite the forms the beta removed, list the ones to rewrite
 npx pdx dev
 ```
 
-You wait for no compilation: the runtime interprets `.pdx` on the fly, with hot-reload. Change a
-component and see it update instantly. It's by design that development does *not* require a build —
-the build is only for production.
+Vite compiles each requested `.pdx` file. Hot module replacement (HMR) updates the running
+app as you edit. Production builds add optimizations to the same rendering path.
 
 ## pdx build — production
 

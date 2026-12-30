@@ -716,4 +716,3 @@ function respond() {
 function fail() { reject(new Error('Dispatch is offline')); }
 onDestroy(() => { orders.dispose(); draft.dispose(); });
 ```
-

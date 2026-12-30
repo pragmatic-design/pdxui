@@ -183,4 +183,3 @@ let current = $signal('Dashboard');
 let narrow = $signal(false);
 const links = $derived(destinations.map(label => ({ key: label, label, active: label === current })));
 ```
-

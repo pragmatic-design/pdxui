@@ -1,6 +1,6 @@
 ### `<pdx-video-player>`
 
-Play local or remote video on request with captions, transcript navigation, speed controls and timed previews.
+Play local or remote video. Enable the timeline for clip selection or open the Video Editor extension for editing tools.
 
 Prefer `<pdx-video-player timeline ::selection="clip" :ranges="saved" />`
 for reviewing a recording. Bind a direct `src` or `file`. The usual player
@@ -24,7 +24,7 @@ play, seek or `load()`. A poster is independent. Bind `:cues` to plain
 `{ start, end, text }` entries in seconds to supply both native captions
 and a clickable transcript. Wait for `pdx-video-ready` before calling
 `playClip(start, end)`. Handle `pdx-clip-end` and `pdx-video-error`.
-The app owns URLs it creates. Use `pdx-video-editor` for adjustable bounds.
+The app owns URLs it creates. Use the player timeline for clip selection. Choose the editor extension for editing workflows.
 
 To control a YouTube reference, import `youtubePlayer` from
 `@pdxui/ui/video-player/providers`. After consent, create one adapter with
@@ -32,13 +32,18 @@ To control a YouTube reference, import `youtubePlayer` from
 `<pdx-video-player>`. Use an eleven-character video ID. A local `file`
 takes precedence over the provider, which takes precedence over `src`.
 
-The first play, seek or `load()` mounts a privacy-enhanced embed and loads
-the [YouTube IFrame API](https://developers.google.com/youtube/iframe_api_reference)
-asynchronously. Keep the iframe visible. The player forwards play, pause,
-seek, volume, mute and supported speeds. If the API is blocked, the iframe
-retains its own controls. Unmount the player or clear the provider to
-release it. To supply your own iframe without the API, use
-`youtubeSource(id, startSeconds).url` from the same module after consent.
+Choose how much control the app needs after consent.
+
+- **Iframe controls**. With no SDK on the page, `youtubePlayer(id, startSeconds)` embeds the
+  player on first use and leaves controls to YouTube. It does not request the SDK.
+  For an iframe even on a page with the SDK, use `youtubeSource(id, startSeconds).url`.
+- **SDK already loaded**. The same adapter detects `window.YT.Player` and connects the
+  external play, pause, seek and volume controls.
+- **Explicit SDK loading**. Use `youtubePlayer(id, startSeconds, { loadSdk: true })`
+  only if your policy allows the YouTube script to run in the app page. If it is blocked,
+  the iframe retains its controls. Browser autoplay rules can still require a click inside it.
+
+Keep the iframe visible. Clear the provider or unmount the player to release it.
 Sampling, trim preview, custom captions and export require a local file or
 direct media URL. Availability depends on browser settings and the owner.
 
@@ -209,4 +214,3 @@ import { selectedVideo } from './selection.pdx';
 
 let local = $signal<File | null>(null);
 ```
-

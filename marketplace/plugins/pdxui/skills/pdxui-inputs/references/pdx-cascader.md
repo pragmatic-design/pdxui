@@ -169,4 +169,3 @@ function loadRegions(node) {
 ```js
 import { locations } from './state.pdx';
 ```
-

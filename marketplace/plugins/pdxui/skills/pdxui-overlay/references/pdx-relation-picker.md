@@ -146,4 +146,3 @@ function request() {
 }
 onDestroy(() => people.dispose());
 ```
-

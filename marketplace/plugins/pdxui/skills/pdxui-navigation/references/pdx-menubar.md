@@ -305,4 +305,3 @@ const disabledMenubar = [
   },
 ];
 ```
-

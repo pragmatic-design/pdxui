@@ -196,4 +196,3 @@ let hslOutput = $signal('hsl(258, 90%, 66%)');
   </div>
 </div>
 ```
-

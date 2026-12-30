@@ -235,4 +235,3 @@ const contentSpan = $derived(12 - sidebarSpan);
   </pdx-row>
 </div>
 ```
-

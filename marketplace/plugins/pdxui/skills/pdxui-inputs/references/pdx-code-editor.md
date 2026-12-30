@@ -50,7 +50,7 @@ Use language="text" for a plain document. JSON and script colouring load separat
 | `file` | — | CodeDocument \| null | `null` | A shared document takes precedence over value. Edits publish patches without serializing the file. |
 | `label` | `label` | string | `''` | Visible label text. |
 | `height` | `height` | number | `320` |  |
-| `language` | `language` | 'text' \| 'json' \| 'javascript' \| 'typescript' \| 'python' \| 'sql' | `'text'` | Lexical colour hints for visible lines. Does not run the source. |
+| `language` | `language` | 'text' \| 'json' \| 'javascript' \| 'typescript' \| 'python' \| 'sql' \| 'pdx' \| 'html' \| 'css' | `'text'` | Lexical colour hints for visible lines. Does not run the source. |
 | `readonly` | `readonly` | boolean | `false` | Makes the value read-only — visible but not editable. |
 | `lineNumbers` | `linenumbers` | boolean | `true` |  |
 | `analyze` | — | CodeAnalyzer \| null | `null` | Optional checks after a pause in editing. The signal aborts on changes or unmount. |
@@ -209,4 +209,3 @@ function open() {
 }
 function move(line: number) { editor?.goTo(line); }
 ```
-

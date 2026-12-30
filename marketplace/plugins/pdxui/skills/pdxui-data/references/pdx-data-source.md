@@ -209,4 +209,3 @@ const pickedCityLabel = $derived(() => {
 function onCountryPick(e) { pickedCountry = e.detail.value ?? e.detail; pickedCity = null; }
 function onCityPick(e) { pickedCity = e.detail.value ?? e.detail; }
 ```
-

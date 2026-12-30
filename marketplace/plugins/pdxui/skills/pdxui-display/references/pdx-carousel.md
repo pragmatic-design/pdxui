@@ -173,4 +173,3 @@ const slotSlides = [
   { title: 'Pricing', desc: 'Simple, transparent plans for every size.' },
 ];
 ```
-

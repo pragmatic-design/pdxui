@@ -86,4 +86,3 @@ function showAgain() { autoBanner?.show(); }
   <pdx-banner variant="info" :showIcon="false">A banner without the leading icon.</pdx-banner>
 </div>
 ```
-

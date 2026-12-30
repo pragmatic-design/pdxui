@@ -1,6 +1,6 @@
 # Component catalogue — index by area
 
-> 158 components across 8 areas. Each area is a **skill of its own**, `pdxui-<area>`
+> 159 components across 8 areas. Each area is a **skill of its own**, `pdxui-<area>`
 > (with its props/events catalogue). **Look here before building: the component almost always exists already.**
 
 ## Layout & shell — skill `pdxui-layout`
@@ -9,15 +9,7 @@ Page structure and application shell.
 
 - `<pdx-affix>` — Pin an element while scrolling.
 - `<pdx-app-layout>` — App shell: header, left/right sidebars, footer, and everything else as the main area.
-- `<pdx-app-shell>` — An application's chrome, drawn from a navigation model: a rail of the reader's own entries — home,
-favourites, recents — and a catalogue of every entry the app has, grouped and searchable, beside
-it. Entries the reader has no permission for are not drawn. A choice goes through the router when
-one runs. It adapts to its own width, not the window's: the full rail from `--pdx-app-shell-wide`
-(1024px), the rail collapsed to its icons from `--pdx-app-shell-compact` (600px), and below that a
-modal drawer opened from the bar.
-
-The app fills three slots: `brand` (the rail's head), `bar` (the top bar: title, search, the
-profile menu) and `foot` (the rail's foot: environment, version); the page goes in the default slot.
+- `<pdx-app-shell>` — Combine navigation, a header and a workspace.
 - `<pdx-aspect-ratio>` — Lock content to a fixed ratio.
 - `<pdx-col>` — A responsive grid column.
 - `<pdx-masonry>` — A staggered, Pinterest-style grid.
@@ -40,14 +32,14 @@ Navigation, menus, entries, pagination.
 - `<pdx-context-menu>` — A right-click menu.
 - `<pdx-dropdown-menu>` — A button that opens an action menu.
 - `<pdx-fab>` — A floating action button.
-- `<pdx-link>` — A link that navigates without a reload and marks itself active.
+- `<pdx-link>` — Navigate between routes without reloading the page.
 - `<pdx-menu>` — A list of actions.
 - `<pdx-menubar>` — A desktop-style menu bar.
 - `<pdx-nav-menu>` — A multi-level navigation menu.
 - `<pdx-navigation-menu>` — A site's horizontal navigation whose items open panels of links: a mega menu.
 - `<pdx-navigation-menu-item>` — One entry of a navigation menu: a link, or a trigger with its panel.
 - `<pdx-pagination>` — Page through long results.
-- `<pdx-router-outlet>` — Where the page the current route matches is rendered.
+- `<pdx-router-outlet>` — Display the page for the current route.
 - `<pdx-split-button>` — A primary action plus a menu.
 - `<pdx-tabs>` — Switch between panels.
 
@@ -57,7 +49,7 @@ Grids, charts, lists and data sources.
 
 - `<pdx-bulk-actions>` — An action bar for the current selection.
 - `<pdx-calendar>` — A month calendar surface.
-- `<pdx-chart>` — Charts from your data.
+- `<pdx-chart>` — Compare data series and explore individual points.
 - `<pdx-chat>` — Send messages, follow a long conversation and review optional streaming replies before taking action.
 - `<pdx-data-grid>` — Sortable, filterable, virtual data table.
 - `<pdx-data-source>` — One reactive source of rows for grids, lists, selects, charts and forms.
@@ -78,17 +70,14 @@ Grids, charts, lists and data sources.
 - `<pdx-pivot-grid>` — Compare measures across two hierarchies and inspect the underlying records.
 - `<pdx-relative-time>` — Auto-updating “3 days ago”.
 - `<pdx-scheduler>` — Events in time: day, week, month, year, agenda and timeline views, by resource.
-- `<pdx-sortable-list>` — A list the user can put in another order, by dragging a row's handle or from the keyboard alone.
-
-It emits `pdx-reorder` with the indices and never writes to `items`: the application applies the
-move, so the array it owns stays the one source of truth.
+- `<pdx-sortable-list>` — Reorder a list with a pointer or the keyboard.
 - `<pdx-sparkline>` — A tiny inline trend chart.
 - `<pdx-speech-button>` — Dictate into a selection, review a draft or add voice to a chat while keeping keyboard input available.
 - `<pdx-statistic>` — A big number with label and trend.
 - `<pdx-timeline>` — A vertical sequence of events.
-- `<pdx-tree>` — A hierarchy the user navigates.
+- `<pdx-tree>` — Navigate a hierarchy and load branches on demand.
 - `<pdx-video-editor>` — Trim an interval with two handles or exact times, undo changes and export through an application adapter.
-- `<pdx-video-player>` — Play local or remote video on request with captions, transcript navigation, speed controls and timed previews.
+- `<pdx-video-player>` — Play local or remote video. Enable the timeline for clip selection or open the Video Editor extension for editing tools.
 - `<pdx-whiteboard>` — Gather notes, images and sketches on a local canvas and save the board for another session.
 - `<pdx-workflow>` — Follow a request through a diagram, inspect its decisions and replay failure and recovery from an array or DataSource.
 - `<pdx-workflow-editor>` — Build a process with decisions, correct ambiguous outcomes, try paths and publish a validated definition.
@@ -122,6 +111,7 @@ Every input and selection control.
 - `<pdx-checkbox>` — On/off box with an indeterminate state.
 - `<pdx-checkbox-group>` — A managed set of checkboxes.
 - `<pdx-code-editor>` — Edit source files with a continuous viewport, find and replace, undo and optional diagnostics.
+- `<pdx-code-viewer>` — Read, search and copy highlighted code, compare files and call attention to specific lines.
 - `<pdx-color-picker>` — Choose a color visually.
 - `<pdx-date-picker>` — Pick a date from a calendar.
 - `<pdx-diff-viewer>` — Review source changes side by side or inline, search both versions and open a discussion on any line.
@@ -140,7 +130,7 @@ Every input and selection control.
 - `<pdx-radio-group>` — A managed set of radios.
 - `<pdx-rating>` — Star rating with halves and tooltips.
 - `<pdx-recurrence-editor>` — Edit how often something repeats, as an RFC 5545 RRULE, with a summary in words.
-- `<pdx-rich-text>` — A WYSIWYG editor.
+- `<pdx-rich-text>` — Format text, add links and insert images.
 - `<pdx-search-input>` — Search box with clear and shortcuts.
 - `<pdx-segmented>` — A compact set of exclusive options.
 - `<pdx-select>` — A searchable dropdown select.
@@ -183,7 +173,7 @@ Visual primitives and simple containers.
 - `<pdx-avatar-group>` — Stacked avatars with an overflow count.
 - `<pdx-badge>` — A small count or status dot on anything.
 - `<pdx-barcode>` — Print Code 128, EAN and UPC labels with check digits and adjustable module width.
-- `<pdx-button>` — Clickable action — 9 variants, sizes, loading and icons.
+- `<pdx-button>` — Trigger an action with an optional icon or loading state.
 - `<pdx-button-group>` — Joined buttons that read as one control.
 - `<pdx-card>` — A surface for grouped content.
 - `<pdx-carousel>` — A swipeable slideshow.
@@ -192,10 +182,7 @@ Visual primitives and simple containers.
 - `<pdx-color-gradient>` — Edit a linear gradient with draggable color stops, opacity and angle, then save its CSS value.
 - `<pdx-copy-button>` — Copy a value to the clipboard, with a copied state a screen reader hears.
 - `<pdx-divider>` — A plain or labeled separating line.
-- `<pdx-flag>` — A country's or region's flag, 4:3, drawn as an image from its own SVG: a page loads the flags it
-shows, one small module each, not the set. Named by the region in the page's language, or hidden
-from assistive technology when `decorative` (the name is said beside it). A region it has no flag
-for draws nothing. The drawings are flag-icons' (MIT), taken by `scripts/gen-flags.mjs`.
+- `<pdx-flag>` — Show a country or region flag beside a label.
 - `<pdx-highlight>` — Mark the matches of a query in a text, case- and accent-insensitive.
 - `<pdx-icon>` — Crisp SVG icons from a shared set.
 - `<pdx-image>` — Lazy, responsive image with placeholder.

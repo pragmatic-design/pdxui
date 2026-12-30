@@ -305,4 +305,3 @@ const teamData = [
   { id: 'frank', name: 'Frank', team: 'alpha' },
 ];
 ```
-

@@ -212,4 +212,3 @@ function onChange(e: CustomEvent) {
   markup = (e.currentTarget as HTMLElement & { getMentionMarkup(): string }).getMentionMarkup();
 }
 ```
-

@@ -148,4 +148,3 @@ import type { KnowledgeGraph } from '@pdxui/ui/knowledge-graph/model';
 
 let index = $signal<KnowledgeGraph | null>(null);
 ```
-

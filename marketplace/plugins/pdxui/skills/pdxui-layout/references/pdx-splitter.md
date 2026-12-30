@@ -170,4 +170,3 @@ const idePanesV = [
   { min: 15, defaultSize: 35 },
 ];
 ```
-

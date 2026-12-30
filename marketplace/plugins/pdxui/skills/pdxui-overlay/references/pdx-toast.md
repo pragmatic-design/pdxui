@@ -327,4 +327,3 @@ import { toast } from '@pdxui/ui/toast';
 function showPersistent() { toast.warning('Action required: verify your email.', { duration: 0 }); }
 function showLong() { toast.info('This toast lasts 8 seconds. Hover to pause the progress bar.', { duration: 8000 }); }
 ```
-

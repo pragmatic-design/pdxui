@@ -89,4 +89,3 @@ function publish(): Promise<void> {
   return new Promise((resolve) => setTimeout(() => { published = published + 1; resolve(); }, 1500));
 }
 ```
-

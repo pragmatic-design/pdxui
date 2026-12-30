@@ -163,4 +163,3 @@ function review(e: CustomEvent) {
   values = e.detail.codes.map(code => code.rawValue);
 }
 ```
-

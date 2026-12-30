@@ -77,4 +77,3 @@ let created = $signal(false);
 ```js
 let failed = $signal(true);
 ```
-

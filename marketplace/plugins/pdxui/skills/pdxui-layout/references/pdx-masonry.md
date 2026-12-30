@@ -56,4 +56,3 @@ const orders = [80, 130, 90, 150, 100, 170, 110, 140, 120, 160, 85, 145]
   .map((height, index) => ({ id: index + 1, height }));
 const visible = $derived(shortlist ? orders.filter(order => order.id % 3 === 0) : orders);
 ```
-

@@ -137,4 +137,3 @@ let current = $signal(1);
   </table>
 </div>
 ```
-

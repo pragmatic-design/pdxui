@@ -92,4 +92,3 @@ let review = $signal(false);
 ```js
 let status = $signal('Unpublished');
 ```
-

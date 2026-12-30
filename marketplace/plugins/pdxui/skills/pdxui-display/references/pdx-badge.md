@@ -240,4 +240,3 @@ function clearNotif() {
   </div>
 </div>
 ```
-

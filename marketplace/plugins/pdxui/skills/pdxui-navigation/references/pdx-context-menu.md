@@ -164,4 +164,3 @@ function actionsFor(target: Element) {
   return actions;
 }
 ```
-

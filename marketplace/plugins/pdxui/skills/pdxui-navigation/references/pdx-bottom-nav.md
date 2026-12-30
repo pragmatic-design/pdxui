@@ -84,4 +84,3 @@ function onBadgeSelect(e) {
   badgeLabel = e.detail.item.label;
 }
 ```
-

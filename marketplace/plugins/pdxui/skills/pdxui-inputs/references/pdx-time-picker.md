@@ -230,4 +230,3 @@ function duration() {
   return Math.floor(d / 60) + ' h ' + String(d % 60).padStart(2, '0') + ' min';
 }
 ```
-
