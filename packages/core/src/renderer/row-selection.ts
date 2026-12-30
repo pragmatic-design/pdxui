@@ -35,8 +35,13 @@ export function selectRow<T>(el: Element, site: SelectionSite, selector: Selecto
     site(el, selector.at(key));
 }
 
+/** What a list needs of a selector, whatever its keys are: to be told the key left and the key reached. */
+export interface FollowedSelector {
+    follow(fn: (previous: unknown, next: unknown) => void): () => void;
+}
+
 /** A selector a list follows, with the sites its rows carry for it. */
-export type RowSelection = [selector: Selector<never>, ...sites: SelectionSite[]];
+export type RowSelection = [selector: FollowedSelector, ...sites: SelectionSite[]];
 
 /**
  * The option of a list whose rows carry selection sites: the list follows each selector, and on a
@@ -47,7 +52,7 @@ export type RowSelection = [selector: Selector<never>, ...sites: SelectionSite[]
 export function rowSelections(selections: RowSelection[]): (rows: () => readonly MappedItem<unknown>[]) => void {
     return (rows) => {
         for (const [selector, ...sites] of selections) {
-            onDispose((selector as Selector<unknown>).follow((previous, next) => {
+            onDispose(selector.follow((previous, next) => {
                 let pending = 2;
                 for (const row of rows()) {
                     const on = row.key === next;
