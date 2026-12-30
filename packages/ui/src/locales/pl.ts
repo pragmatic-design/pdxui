@@ -100,6 +100,13 @@ const pl: UiLocale = {
             regenerate: 'Wygeneruj ponownie', historyFailed: 'Nie można wczytać wiadomości.',
             loading: 'Wczytywanie wiadomości…', suggestions: 'Sugerowane wiadomości',
         },
+        'code-viewer': {
+            code: 'Kod źródłowy', files: 'Pliki źródłowe', wrap: 'Zawijaj wiersze',
+            expand: 'Pełny ekran', collapse: 'Wyjdź z trybu pełnoekranowego', find: 'Znajdź w pliku',
+            previous: 'Poprzedni wynik', next: 'Następny wynik', more: 'Pokaż więcej wierszy',
+            close: 'Zamknij wyszukiwanie', previousLines: 'Pokaż poprzednie wiersze', missing: 'Brak wyników',
+            plain: 'Wyświetlany jest zwykły tekst',
+        },
         'code-editor': {
             noHints: 'Brak pasujących sugestii',
             code: 'Kod źródłowy', find: 'Znajdź', previous: 'Poprzedni', next: 'Dalej', replace: 'Zamień',

@@ -86,6 +86,13 @@ const ko: UiLocale = {
             stop: '답변 중지', failed: '답변을 완료하지 못했습니다.', retry: '다시 시도', regenerate: '다시 생성',
             historyFailed: '메시지를 불러오지 못했습니다.', loading: '메시지 불러오는 중…', suggestions: '추천 메시지',
         },
+        'code-viewer': {
+            code: '소스 코드', files: '소스 파일', wrap: '자동 줄 바꿈',
+            expand: '전체 화면', collapse: '전체 화면 종료', find: '파일에서 찾기',
+            previous: '이전 일치 항목', next: '다음 일치 항목', more: '더 많은 줄 표시',
+            close: '검색 닫기', previousLines: '이전 줄 표시', missing: '일치하는 항목 없음',
+            plain: '일반 텍스트로 표시 중',
+        },
         'code-editor': {
             noHints: '일치하는 제안 없음',
             code: '소스 코드', find: '찾기', previous: '이전', next: '다음', replace: '바꾸기', all: '모두 바꾸기', with: '바꿀 내용',

@@ -99,6 +99,13 @@ const es: UiLocale = {
             retry: 'Volver a intentar', regenerate: 'Regenerar', historyFailed: 'No se pudieron cargar los mensajes.',
             loading: 'Cargando mensajes…', suggestions: 'Mensajes sugeridos',
         },
+        'code-viewer': {
+            code: 'Código fuente', files: 'Archivos fuente', wrap: 'Ajustar líneas',
+            expand: 'Pantalla completa', collapse: 'Salir de pantalla completa', find: 'Buscar en el archivo',
+            previous: 'Coincidencia anterior', next: 'Coincidencia siguiente', more: 'Mostrar más líneas',
+            close: 'Cerrar búsqueda', previousLines: 'Mostrar líneas anteriores', missing: 'Sin coincidencias',
+            plain: 'Se muestra texto sin formato',
+        },
         'code-editor': {
             noHints: 'No hay sugerencias coincidentes',
             code: 'Código fuente', find: 'Buscar', previous: 'Anterior', next: 'Siguiente', replace: 'Reemplazar',

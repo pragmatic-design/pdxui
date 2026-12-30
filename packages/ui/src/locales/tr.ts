@@ -97,6 +97,13 @@ const tr: UiLocale = {
             failed: 'Yanıt tamamlanamadı.', retry: 'Yeniden dene', regenerate: 'Yeniden oluştur',
             historyFailed: 'Mesajlar yüklenemedi.', loading: 'Mesajlar yükleniyor…', suggestions: 'Önerilen mesajlar',
         },
+        'code-viewer': {
+            code: 'Kaynak kodu', files: 'Kaynak dosyaları', wrap: 'Satırları kaydır',
+            expand: 'Tam ekran', collapse: 'Tam ekrandan çık', find: 'Dosyada bul',
+            previous: 'Önceki eşleşme', next: 'Sonraki eşleşme', more: 'Daha fazla satır göster',
+            close: 'Aramayı kapat', previousLines: 'Önceki satırları göster', missing: 'Eşleşme yok',
+            plain: 'Düz metin gösteriliyor',
+        },
         'code-editor': {
             noHints: 'Eşleşen öneri yok',
             code: 'Kaynak kodu', find: 'Bul', previous: 'Önceki', next: 'İleri', replace: 'Değiştir',

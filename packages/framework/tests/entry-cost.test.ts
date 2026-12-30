@@ -1237,8 +1237,9 @@ describe('what each public entry costs an app', () => {
         expect(registered(viewer.text)).toEqual(['pdx-button', 'pdx-code-viewer', 'pdx-copy-button']);
         expect(viewer.modules.some(m => m.endsWith('/code-editor/script-words.js'))).toBe(false);
         expect(viewer.lazyIncludes('/code-editor/script-words.js')).toBe(true);
-        expectCost(viewer.kb, 22, 'viewer.kb');
-        // The optional scanner now handles HTML, PDX expressions, JS and CSS together (24.586 KiB total).
+        // Replacing glyphs with three labeled SVG buttons brings the entry to 22.1 KiB.
+        // The total including the deferred mixed-syntax scanner measures 24.680 KiB.
+        expectCost(viewer.kb, 22.1, 'viewer.kb');
         expectCost(viewer.allJsKb(), 24.7, 'viewer.allJsKb()');
         expectCost(viewer.cssKb, 3.1, 'viewer.cssKb');
         for (const name of ['color', 'json-color', 'pdx-color']) {

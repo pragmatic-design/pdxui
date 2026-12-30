@@ -40,8 +40,8 @@ pdx-code-viewer :is(.pdx-cv-files, .pdx-cv-find, .pdx-cv-actions, .pdx-cv-pages)
     cursor: pointer;
     overflow-wrap: anywhere;
 }
-pdx-code-viewer .pdx-cv-actions > button span { display: flex; }
-pdx-code-viewer .pdx-cv-actions svg { inline-size: 1rem; block-size: 1rem; }
+pdx-code-viewer :is(.pdx-cv-actions, .pdx-cv-find) > button span { display: flex; }
+pdx-code-viewer :is(.pdx-cv-actions, .pdx-cv-find) svg { inline-size: 1rem; block-size: 1rem; }
 pdx-code-viewer .pdx-cv-panel button:disabled { opacity: .55; cursor: default; }
 pdx-code-viewer .pdx-cv-panel button:is(:hover:enabled, [aria-pressed=true]) {
     color: var(--pdx-color-primary-ink);

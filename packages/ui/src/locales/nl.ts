@@ -98,6 +98,13 @@ const nl: UiLocale = {
             regenerate: 'Opnieuw genereren', historyFailed: 'Kan de berichten niet laden.', loading: 'Berichten laden…',
             suggestions: 'Voorgestelde berichten',
         },
+        'code-viewer': {
+            code: 'Broncode', files: 'Bronbestanden', wrap: 'Regels afbreken',
+            expand: 'Volledig scherm', collapse: 'Volledig scherm verlaten', find: 'Zoeken in bestand',
+            previous: 'Vorig resultaat', next: 'Volgend resultaat', more: 'Meer regels tonen',
+            close: 'Zoeken sluiten', previousLines: 'Vorige regels tonen', missing: 'Geen resultaten',
+            plain: 'Platte tekst wordt weergegeven',
+        },
         'code-editor': {
             noHints: 'Geen passende suggesties',
             code: 'Broncode', find: 'Zoeken', previous: 'Vorige', next: 'Volgende', replace: 'Vervangen',

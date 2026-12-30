@@ -1042,6 +1042,33 @@
       }
     ]
   },
+  "pdx-scroll-spy": {
+    "members": [
+      {
+        "add": 3,
+        "value": {
+          "kind": "field",
+          "name": "strategy",
+          "description": "Use start for ordered headings. The last one above the offset stays active until the next.",
+          "type": { "text": "'visible' | 'start'" },
+          "default": "'visible'",
+          "attribute": "strategy"
+        }
+      }
+    ],
+    "attributes": [
+      {
+        "add": 3,
+        "value": {
+          "name": "strategy",
+          "fieldName": "strategy",
+          "description": "Use start for ordered headings. The last one above the offset stays active until the next.",
+          "type": { "text": "'visible' | 'start'" },
+          "default": "'visible'"
+        }
+      }
+    ]
+  },
   "pdx-select": {
     "members": [
       {

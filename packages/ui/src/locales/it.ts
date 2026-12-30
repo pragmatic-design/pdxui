@@ -95,6 +95,13 @@ const it: UiLocale = {
             retry: 'Riprova', regenerate: 'Rigenera', historyFailed: 'Impossibile caricare i messaggi.',
             loading: 'Caricamento messaggi…', suggestions: 'Messaggi suggeriti',
         },
+        'code-viewer': {
+            code: 'Codice sorgente', files: 'File sorgente', wrap: 'Vai a capo',
+            expand: 'Schermo intero', collapse: 'Esci da schermo intero', find: 'Cerca nel file',
+            previous: 'Risultato precedente', next: 'Risultato successivo', more: 'Mostra altre righe',
+            close: 'Chiudi ricerca', previousLines: 'Mostra righe precedenti', missing: 'Nessun risultato',
+            plain: 'Testo senza formattazione',
+        },
         'code-editor': {
             noHints: 'Nessun suggerimento corrispondente',
             code: 'Codice sorgente', find: 'Trova', previous: 'Indietro', next: 'Avanti', replace: 'Sostituisci',

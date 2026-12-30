@@ -39,7 +39,7 @@ export interface UsedKeys {
 export const COMPONENT_STRING_NAMESPACES: readonly string[] = [
     'alert-dialog', 'app-layout', 'app-shell', 'auto-form', 'autocomplete', 'avatar-group', 'badge',
     'banner', 'barcode', 'block-editor', 'bottom-nav', 'bottom-sheet', 'breadcrumb', 'bulk-actions',
-    'calendar', 'captcha', 'carousel', 'cascader', 'chart', 'chat', 'chip', 'code-editor', 'code-scanner',
+    'calendar', 'captcha', 'carousel', 'cascader', 'chart', 'chat', 'chip', 'code-editor', 'code-scanner', 'code-viewer',
     'color-gradient', 'color-picker', 'command', 'context-menu', 'copy-button', 'data-error', 'data-grid',
     'date-picker', 'diagram', 'diagram-resize', 'dialog', 'diff-viewer', 'drawer', 'dropdown-menu',
     'edit-drawer', 'empty-state', 'entity-grid', 'error-boundary', 'fab', 'field', 'field-group',

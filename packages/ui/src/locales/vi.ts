@@ -98,6 +98,13 @@ const vi: UiLocale = {
             failed: 'Không thể hoàn tất câu trả lời.', retry: 'Thử lại', regenerate: 'Tạo lại',
             historyFailed: 'Không thể tải tin nhắn.', loading: 'Đang tải tin nhắn…', suggestions: 'Tin nhắn gợi ý',
         },
+        'code-viewer': {
+            code: 'Mã nguồn', files: 'Tệp nguồn', wrap: 'Ngắt dòng',
+            expand: 'Toàn màn hình', collapse: 'Thoát toàn màn hình', find: 'Tìm trong tệp',
+            previous: 'Kết quả trước', next: 'Kết quả tiếp theo', more: 'Hiện thêm dòng',
+            close: 'Đóng tìm kiếm', previousLines: 'Hiện các dòng trước', missing: 'Không có kết quả',
+            plain: 'Đang hiển thị văn bản thuần túy',
+        },
         'code-editor': {
             noHints: 'Không có gợi ý phù hợp',
             code: 'Mã nguồn', find: 'Tìm', previous: 'Trước', next: 'Tiếp theo', replace: 'Thay thế',

@@ -28,9 +28,9 @@
       <div class="pdx-cv-find">
         <input type="search" :ref="input" :aria-label="text('find')" :placeholder="text('find')" ::value="term" @keydown="onKey" />
         <output>{{ !term ? '' : hits.length ? (cursor + 1) + ' / ' + hits.length : text('missing') }}</output>
-        <button type="button" :aria-label="text('previous')" :disabled="!hits.length" @click="advance(-1)">↑</button>
-        <button type="button" :aria-label="text('next')" :disabled="!hits.length" @click="advance(1)">↓</button>
-        <button type="button" :aria-label="text('close')" @click="toggleFind()">×</button>
+        <button type="button" :aria-label="text('previous')" :disabled="!hits.length" @click="advance(-1)" :title="text('previous')"><span aria-hidden="true" :innerHTML="upIcon"></span></button>
+        <button type="button" :aria-label="text('next')" :disabled="!hits.length" @click="advance(1)" :title="text('next')"><span aria-hidden="true" :innerHTML="downIcon"></span></button>
+        <button type="button" :aria-label="text('close')" @click="toggleFind()" :title="text('close')"><span aria-hidden="true" :innerHTML="closeIcon"></span></button>
       </div>
     }
     @if (failed) { <span role="status">{{ text('plain') }}</span> }
@@ -56,6 +56,9 @@ import { onMount } from '@pdxui/core';
 import { drawCode, findLines, pageSize, scanner, type SourceFile } from './view';
 import type { Tokenizer } from '../code-editor/scan';
 import { text } from './code-viewer-strings';
+import upIcon from '../icon/pragmatic/chevron-up';
+import downIcon from '../icon/pragmatic/chevron-down';
+import closeIcon from '../icon/pragmatic/x';
 import findIcon from '../icon/pragmatic/search';
 import expandIcon from '../icon/pragmatic/maximize';
 import collapseIcon from '../icon/pragmatic/minimize';

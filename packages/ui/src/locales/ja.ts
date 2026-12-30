@@ -86,6 +86,13 @@ const ja: UiLocale = {
             stop: '返信を停止', failed: '返信を完了できませんでした。', retry: '再試行', regenerate: '再生成', historyFailed: 'メッセージを読み込めませんでした。',
             loading: 'メッセージを読み込み中…', suggestions: 'メッセージの候補',
         },
+        'code-viewer': {
+            code: 'ソースコード', files: 'ソースファイル', wrap: '行を折り返す',
+            expand: '全画面表示', collapse: '全画面表示を終了', find: 'ファイル内を検索',
+            previous: '前の一致箇所', next: '次の一致箇所', more: 'さらに行を表示',
+            close: '検索を閉じる', previousLines: '前の行を表示', missing: '一致する項目がありません',
+            plain: 'プレーンテキストで表示中',
+        },
         'code-editor': {
             noHints: '一致する候補はありません',
             code: 'ソースコード', find: '検索', previous: '前へ', next: '次へ', replace: '置換', all: 'すべて置換', with: '置換後の文字列',

@@ -98,6 +98,13 @@ const pt: UiLocale = {
             regenerate: 'Gerar novamente', historyFailed: 'Não foi possível carregar as mensagens.',
             loading: 'Carregando mensagens…', suggestions: 'Mensagens sugeridas',
         },
+        'code-viewer': {
+            code: 'Código-fonte', files: 'Arquivos de origem', wrap: 'Quebrar linhas',
+            expand: 'Tela cheia', collapse: 'Sair da tela cheia', find: 'Buscar no arquivo',
+            previous: 'Resultado anterior', next: 'Próximo resultado', more: 'Mostrar mais linhas',
+            close: 'Fechar busca', previousLines: 'Mostrar linhas anteriores', missing: 'Nenhum resultado',
+            plain: 'Exibindo texto sem formatação',
+        },
         'code-editor': {
             noHints: 'Nenhuma sugestão correspondente',
             code: 'Código-fonte', find: 'Localizar', previous: 'Anterior', next: 'Avançar', replace: 'Substituir',

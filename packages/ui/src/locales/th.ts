@@ -96,6 +96,13 @@ const th: UiLocale = {
             failed: 'ตอบไม่สำเร็จ', retry: 'ลองอีกครั้ง', regenerate: 'สร้างใหม่', historyFailed: 'โหลดข้อความไม่ได้',
             loading: 'กำลังโหลดข้อความ…', suggestions: 'ข้อความแนะนำ',
         },
+        'code-viewer': {
+            code: 'ซอร์สโค้ด', files: 'ไฟล์ต้นฉบับ', wrap: 'ตัดบรรทัด',
+            expand: 'เต็มหน้าจอ', collapse: 'ออกจากโหมดเต็มหน้าจอ', find: 'ค้นหาในไฟล์',
+            previous: 'ผลลัพธ์ก่อนหน้า', next: 'ผลลัพธ์ถัดไป', more: 'แสดงบรรทัดเพิ่มเติม',
+            close: 'ปิดการค้นหา', previousLines: 'แสดงบรรทัดก่อนหน้า', missing: 'ไม่พบผลลัพธ์',
+            plain: 'กำลังแสดงข้อความธรรมดา',
+        },
         'code-editor': {
             noHints: 'ไม่มีคำแนะนำที่ตรงกัน',
             code: 'ซอร์สโค้ด', find: 'ค้นหา', previous: 'ก่อนหน้า', next: 'ถัดไป', replace: 'แทนที่',

@@ -411,6 +411,19 @@ exports[`observed attributes > are the ones each component has always observed 1
     "formats",
     "source",
   ],
+  "pdx-code-viewer": [
+    "copyable",
+    "expandable",
+    "highlight-lines",
+    "highlightlines",
+    "label",
+    "language",
+    "line-numbers",
+    "linenumbers",
+    "searchable",
+    "value",
+    "wrap",
+  ],
   "pdx-col": [
     "lg",
     "md",
@@ -1581,6 +1594,7 @@ exports[`observed attributes > are the ones each component has always observed 1
     "sectionselector",
     "smooth-scroll",
     "smoothscroll",
+    "strategy",
   ],
   "pdx-search-input": [
     "aria-label",

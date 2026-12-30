@@ -100,6 +100,13 @@ const fr: UiLocale = {
             retry: 'Réessayer', regenerate: 'Régénérer', historyFailed: 'Impossible de charger les messages.',
             loading: 'Chargement des messages…', suggestions: 'Messages suggérés',
         },
+        'code-viewer': {
+            code: 'Code source', files: 'Fichiers sources', wrap: 'Renvoyer à la ligne',
+            expand: 'Plein écran', collapse: 'Quitter le plein écran', find: 'Rechercher dans le fichier',
+            previous: 'Résultat précédent', next: 'Résultat suivant', more: 'Afficher plus de lignes',
+            close: 'Fermer la recherche', previousLines: 'Afficher les lignes précédentes', missing: 'Aucun résultat',
+            plain: 'Affichage en texte brut',
+        },
         'code-editor': {
             noHints: 'Aucune suggestion correspondante',
             code: 'Code source', find: 'Rechercher', previous: 'Précédent', next: 'Suivant', replace: 'Remplacer',

@@ -104,6 +104,13 @@ const he: UiLocale = {
             failed: 'לא ניתן להשלים את התשובה.', retry: 'ניסיון נוסף', regenerate: 'יצירה מחדש',
             historyFailed: 'לא ניתן לטעון את ההודעות.', loading: 'טעינת הודעות…', suggestions: 'הודעות מוצעות',
         },
+        'code-viewer': {
+            code: 'קוד מקור', files: 'קובצי מקור', wrap: 'גלישת שורות',
+            expand: 'מסך מלא', collapse: 'יציאה ממסך מלא', find: 'חיפוש בקובץ',
+            previous: 'התאמה קודמת', next: 'התאמה הבאה', more: 'הצגת שורות נוספות',
+            close: 'סגירת החיפוש', previousLines: 'הצגת שורות קודמות', missing: 'אין התאמות',
+            plain: 'מוצג טקסט פשוט',
+        },
         'code-editor': {
             noHints: 'אין הצעות מתאימות',
             code: 'קוד מקור', find: 'חיפוש', previous: 'הקודם', next: 'הבא', replace: 'החלפה', all: 'החלפת הכול',
