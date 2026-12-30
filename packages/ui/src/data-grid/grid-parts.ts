@@ -4,7 +4,7 @@ import type { GridContext, AnyColumn } from './grid-context';
 import { canFilter, isEditableColumn } from './grid-context';
 import { prefetchModule, prefetchTags, type LazyTag } from '../shared/lazy-tags';
 import { filterInputTag, filterControls } from '../shared/filter-fields';
-import { colToFieldInfo, columnFunnel } from './grid-filter-fields';
+import { colToFieldInfo } from './grid-filter-fields';
 import type * as ExportModule from './grid-export';
 import { shownColumns } from './grid-copy';
 import type * as ColumnMenuModule from './grid-column-menu';
@@ -73,11 +73,10 @@ export const filterPopoverPart = gridPart<typeof FilterPopoverModule>(() => impo
 
 /** Headers, chips and the public API anchor the same lazy panel. */
 export function openColumnFilter(gc: GridContext, col: AnyColumn, anchor: HTMLElement, pointer = false): Promise<void> {
-    // A header drawn again while the panel loads (rows arriving, a column added) replaces its funnel:
-    // the click goes on from the funnel in its place. Any other anchor has to stay in the page.
-    const funnel = anchor.classList.contains('pdx-dg-filter-icon');
-    const live = () => anchor.isConnected ? anchor : funnel ? columnFunnel(gc, col.field) : null;
-    return openPanel(gc, live, filterPopoverPart, (m, current, at) => m.openFilterPopover(gc, col, at, current, pointer));
+    // A header or a chip drawn again while the panel loads (rows arriving, a sort) is no longer the
+    // element clicked: the click goes on from the column's funnel as the header is then.
+    return openPanel(gc, anchor, filterPopoverPart, (m, current, at) => m.openFilterPopover(gc, col, at, current, pointer),
+        m => m.funnelOf(gc, col.field));
 }
 
 /** Prepare only panels reachable through this grid's toolbar or header (#1975). */
@@ -127,31 +126,27 @@ export function cancelPanel(gc: GridContext, part?: GridPart<unknown>): void {
 }
 
 /**
- * Open a lazy panel on `anchor`: the element, or what finds it now, for an anchor the grid may draw
- * again while the panel loads. The panel opens on the anchor as it is once the module is in.
+ * Open a lazy panel on `anchor`. `moved` finds the element to open on when the grid has drawn the
+ * anchor again while the module loaded; without it, an anchor gone from the page opens nothing.
  */
-export async function openPanel<T>(gc: GridContext, anchor: HTMLElement | (() => HTMLElement | null), part: GridPart<T>, open: (mod: T, current: () => boolean, anchor: HTMLElement) => void | Promise<void>): Promise<void> {
+export async function openPanel<T>(gc: GridContext, at: HTMLElement, part: GridPart<T>, open: (mod: T, current: () => boolean, anchor: HTMLElement) => void | Promise<void>, moved?: (mod: T) => HTMLElement | null): Promise<void> {
     cancelPanel(gc);
-    const live = typeof anchor === 'function' ? anchor : () => (anchor.isConnected ? anchor : null);
-    const first = live();
-    // Nothing in the page to open on: as before, nothing opens.
-    if (!first) return;
-    const doc = first.ownerDocument;
+    let anchor = at;
+    const doc = anchor.ownerDocument;
     const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') cancel(); };
     const cancel = () => {
         doc.removeEventListener('keydown', escape, true);
         pending.delete(gc);
     };
-    const current = () => pending.get(gc)?.cancel === cancel && live() !== null;
+    const current = () => pending.get(gc)?.cancel === cancel && anchor.isConnected;
     pending.set(gc, { part, cancel });
     doc.addEventListener('keydown', escape, true);
     try {
         const mod = await part.load();
-        const at = live();
-        if (at && current()) await open(mod, current, at);
+        if (!anchor.isConnected && moved) anchor = moved(mod) ?? anchor;
+        if (current()) await open(mod, current, anchor);
     } catch (error) {
-        const at = live();
-        if (at && current()) loadError(at, error);
+        if (current()) loadError(anchor, error);
     } finally {
         if (pending.get(gc)?.cancel === cancel) cancel();
     }
