@@ -15,29 +15,6 @@ function readVar(el: Element, name: string, fallback: string): string {
     return getComputedStyle(el).getPropertyValue(name).trim() || fallback;
 }
 
-/** Resolve a CSS color to a canvas-compatible rgb/hex string.
- *  Handles oklch(), light-dark(), var() etc. by letting the browser resolve it. */
-function resolveColor(el: Element, cssColor: string): string {
-    if (!cssColor || cssColor === 'undefined') return '';
-    // Already a simple color
-    if (cssColor.startsWith('#') || cssColor.startsWith('rgb')) return cssColor;
-
-    // Use a temp element to force browser resolution
-    const tmp = document.createElement('div');
-    tmp.style.color = cssColor;
-    (el as HTMLElement).appendChild(tmp);
-    const resolved = getComputedStyle(tmp).color;
-    tmp.remove();
-    return resolved || cssColor;
-}
-
-/** Read a CSS custom property and resolve to canvas-compatible color. */
-function readColor(el: Element, name: string, fallback: string): string {
-    const raw = readVar(el, name, '');
-    if (!raw) return fallback;
-    return resolveColor(el, raw) || fallback;
-}
-
 /** The semantic colours a series may ask for by name (`color: 'danger'`). */
 const SEMANTIC = ['primary', 'accent', 'info', 'success', 'warning', 'danger'] as const;
 
@@ -70,31 +47,58 @@ export function sparklineInk(el: Element, color: string): string {
  * and the primary, dark in both schemes for its white label, read at 1.66:1 on a dark card.
  */
 export function resolveTheme(el: Element): ChartTheme {
-    const palette: string[] = [];
-    for (const token of PALETTE_TOKENS) {
-        const c = readColor(el, token, '');
-        if (c) palette.push(c);
+    // Resolve light-dark(), currentColor and other contextual colours in one style pass.
+    // Interleaving a DOM insertion and a computed style read for every token forces
+    // repeated recalculation across the page, particularly in a gallery of charts.
+    const style = getComputedStyle(el);
+    const raw = (key: string) => style.getPropertyValue(key).trim();
+    const keys = [...PALETTE_TOKENS, ...SEMANTIC.map(name => '--pdx-color-' + name),
+        '--pdx-color-text', '--pdx-color-muted', '--pdx-color-border', '--pdx-color-surface',
+        '--pdx-color-inset', '--pdx-color-focus'];
+    const colors: Record<string, string> = {};
+    const probes = new Map<string, HTMLElement>();
+    for (const key of keys) {
+        const color = raw(key);
+        if (!color || color === 'undefined') continue;
+        colors[key] = color;
+        if (/^(#|rgb)/.test(color)) continue;
+        const probe = document.createElement('span');
+        probe.style.color = color;
+        probes.set(key, probe);
+    }
+    const fontFamily = raw('--pdx-font-sans') || 'system-ui, sans-serif';
+    const fontSize = parseFloat(raw('--pdx-text-sm')) || 13;
+    if (probes.size) {
+        const batch = document.createElement('div');
+        batch.hidden = true;
+        batch.append(...probes.values());
+        el.appendChild(batch);
+        try {
+            for (const [key, probe] of probes) {
+                colors[key] = getComputedStyle(probe).color || colors[key];
+            }
+        } finally {
+            batch.remove();
+        }
     }
 
+    const palette = PALETTE_TOKENS.map(key => colors[key]).filter(Boolean);
     const semantic: Record<string, string> = {};
     for (const name of SEMANTIC) {
-        const c = readColor(el, `--pdx-color-${name}`, '');
-        if (c) semantic[name] = c;
+        const color = colors['--pdx-color-' + name];
+        if (color) semantic[name] = color;
     }
-
-    const finalPalette = palette.length >= 3 ? palette : FALLBACK_PALETTE;
-
     return {
-        palette: finalPalette,
+        palette: palette.length >= 3 ? palette : FALLBACK_PALETTE,
         semantic,
-        textColor: readColor(el, '--pdx-color-text', '#333'),
-        mutedColor: readColor(el, '--pdx-color-muted', '#999'),
-        gridColor: readColor(el, '--pdx-color-border', '#e0e0e0'),
-        bgColor: readColor(el, '--pdx-color-surface', '#fff'),
-        insetColor: readColor(el, '--pdx-color-inset', ''),
-        focusColor: readColor(el, '--pdx-color-focus', ''),
-        fontFamily: readVar(el, '--pdx-font-sans', 'system-ui, sans-serif'),
-        fontSize: parseFloat(readVar(el, '--pdx-text-sm', '13')) || 13,
+        textColor: colors['--pdx-color-text'] || '#333',
+        mutedColor: colors['--pdx-color-muted'] || '#999',
+        gridColor: colors['--pdx-color-border'] || '#e0e0e0',
+        bgColor: colors['--pdx-color-surface'] || '#fff',
+        insetColor: colors['--pdx-color-inset'] || '',
+        focusColor: colors['--pdx-color-focus'] || '',
+        fontFamily,
+        fontSize,
     };
 }
 
