@@ -261,7 +261,8 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // <pdx-router-outlet> as it said it did (#1994). The outlet's `define` was in a hashed chunk of the
     // router's dist that `sideEffects` did not list, so these builds dropped it — the 12.7 was an app
     // without its outlet, the bug, not a cost; the sources always carried it.
-    { name: '@pdxui/framework', code: "import { signal } from '@pdxui/framework'; globalThis.out = signal(0);", ceiling: 20.1 },
+    // 20.2 (measured here: 20.2): +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row.
+    { name: '@pdxui/framework', code: "import { signal } from '@pdxui/framework'; globalThis.out = signal(0);", ceiling: 20.2 },
     // 1.6, from 3.6 (#1246): core's modules that did work at load — viewport, adaptive, online, rtl,
     // the overlay stack, the context protocol, the theme, the splash — left `sideEffects`, and a
     // signal no longer brings them. The same for `@pdxui/core` below.
@@ -677,7 +678,8 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     //   captcha                          +18,402 B = 577,386 B
     //   Pivot Grid                       +15,137 B = 592,523 B (578.6 KiB)
     // Applications importing one widget pay its separate entry cost below.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 578.8 },
+    // 578.9 (measured here: 578.9): +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 578.9 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
@@ -956,7 +958,7 @@ describe('what each public entry costs an app', () => {
         expect(modules.some(m => m.includes('/knowledge-graph-3d/') || /\/diagram\/(renderer|board|mermaid|interaction|authoring)\.js$/.test(m))).toBe(false);
         expect(modules.some(m => m.endsWith('/diagram/component.js') || m.endsWith('/diagram/diagram-strings.js'))).toBe(false);
         // The shared map accepts an optional projection, without loading its implementation.
-        expectCost(viewer.kb, 23.1, 'viewer.kb'); // Measured 23 KiB.
+        expectCost(viewer.kb, 23.2, 'viewer.kb'); // Measured 23.2 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row.
         expectCost(viewer.cssKb, 1.6, 'viewer.cssKb'); // Measured 1.6 KiB.
         expectCost(viewer.allJsKb(), 29.5, 'viewer.allJsKb()'); // Measured 29.316 KiB.
     });
@@ -1060,7 +1062,7 @@ describe('what each public entry costs an app', () => {
         const map = await initialKb("import '@pdxui/ui/map';");
         console.log('[entry-cost] map (KiB gzip) JS/total/CSS', map.kb, map.allJsKb(), map.cssKb);
         expectCost(map.kb, 16.8, 'map.kb'); // Measured 16.6 KiB.
-        expectCost(map.allJsKb(), 19.7, 'map.allJsKb()'); // Measured 19.643 KiB.
+        expectCost(map.allJsKb(), 19.8, 'map.allJsKb()'); // Measured 19.738 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row.
         expectCost(map.cssKb, 1.3, 'map.cssKb'); // Measured 1.2 KiB.
         expect(registered(map.text)).toEqual(['pdx-map']);
         expect(map.text).not.toContain('tile.openstreetmap.org');
@@ -1232,7 +1234,7 @@ describe('what each public entry costs an app', () => {
         }
         expect(editor.modules.concat(editor.deferredModules).some(m => m.endsWith('/code-editor/worker.js'))).toBe(false);
         // Caret positioning and SQL/Python keywords add 0.6 KiB across optional chunks.
-        expectCost(editor.kb, 21.9, 'editor.kb'); // Measured 21.9 KiB.
+        expectCost(editor.kb, 22.0, 'editor.kb'); // Measured 22 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row.
         expectCost(editor.allJsKb(), 27.6, 'editor.allJsKb()'); // Measured 27.498 KiB.
         expectCost(editor.cssKb, 1.7, 'editor.cssKb'); // Measured 1.6 KiB.
     });
@@ -1256,11 +1258,11 @@ describe('what each public entry costs an app', () => {
             expect(viewer.modules.some(m => m.endsWith(path))).toBe(false);
             expect(viewer.deferredModules.some(m => m.endsWith(path))).toBe(true);
         }
-        expectCost(viewer.kb, 23.8, 'viewer.kb'); // Measured 23.8 KiB.
+        expectCost(viewer.kb, 23.9, 'viewer.kb'); // Measured 23.9 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row.
         // The button's hit surface adds 0.1.
         expectCost(viewer.cssKb, 2.2, 'viewer.cssKb'); // Measured 2.0 KiB, plus CI's margin.
         // Optional scene with point and star markers. The initial renderer budget is unchanged.
-        expectCost(viewer.allJsKb(), 37.1, 'viewer.allJsKb()'); // Measured 37.068 KiB.
+        expectCost(viewer.allJsKb(), 37.2, 'viewer.allJsKb()'); // Measured 37.192 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts).
     });
 
     it('can author and try a workflow without importing the SVG surface or registration code', async () => {
@@ -1283,10 +1285,10 @@ describe('what each public entry costs an app', () => {
         expect(editor.modules.concat(editor.deferredModules).some(m => /\/diagram\/(board|pen|minimap|mermaid)\.js$/.test(m))).toBe(false);
         // Shared cubic routing adds about 0.1 KiB to the SVG viewer and each diagram consumer.
         // Unlink ships with the editor. The navigation chevrons ship with the lazy viewer.
-        expectCost(editor.kb, 24.8, 'editor.kb'); // Measured 24.8 KiB.
+        expectCost(editor.kb, 24.9, 'editor.kb'); // Measured 24.9 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row.
         expectCost(editor.initialCssKb, 1.3, 'editor.initialCssKb'); // Measured 1.3 KiB.
         expectCost(editor.cssKb, 2.5, 'editor.cssKb'); // Measured 2.5 KiB.
-        expectCost(editor.allJsKb(), 39.6, 'editor.allJsKb()'); // Measured 39.59 KiB.
+        expectCost(editor.allJsKb(), 39.7, 'editor.allJsKb()'); // Measured 39.654 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts).
     });
 
     it('keeps workflow validation headless and the viewer independent of diagram editing', async () => {
@@ -1374,7 +1376,7 @@ describe('what each public entry costs an app', () => {
         // 12,024 → 12,063 B gzip for shared selection snapshots and undoable
         // layer insertions. Clipboard serialisation and native events stay optional.
         // Smooth wheel deltas add 136 B here and about 0.1 KiB with board or clipboard tools.
-        expectCost(interactive.kb, 12.2, 'interactive.kb'); // Measured 12.2 KiB.
+        expectCost(interactive.kb, 12.3, 'interactive.kb'); // Measured 12.3 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row.
         for (const entry of [headless, interactive]) {
             expect(entry.modules.some(m => m.endsWith('/diagram/authoring.js'))).toBe(false);
             expect(entry.modules.some(m => m.endsWith('/diagram/mermaid.js'))).toBe(false);
@@ -1456,7 +1458,7 @@ describe('what each public entry costs an app', () => {
         expect(view.modules.some(m => m.endsWith('/diagram/editor.js') || m.endsWith('/drawing/drag.js'))).toBe(false);
         console.log('[entry-cost] two-finger viewer and editor', view.kb, edit.kb, 'KiB gzip');
         expectCost(view.kb, 5.4, 'view.kb'); // Measured 5.4 KiB.
-        expectCost(edit.kb, 12.6, 'edit.kb'); // Measured 12.6 KiB.
+        expectCost(edit.kb, 12.7, 'edit.kb'); // Measured 12.7 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row.
     });
 
     it('only a consumer that opts into audio imports the cue player', async () => {
@@ -1479,7 +1481,7 @@ describe('what each public entry costs an app', () => {
         const { text, deferred, kb, initialCssKb, css, initialCss } = await initialKb("import '@pdxui/ui/kanban';");
         const tools = ['pdx-kanban-tools', 'pdx-toolbar', 'pdx-select', 'pdx-input', 'pdx-popover'];
         console.log('[entry-cost] Kanban', kb, 'KiB initial JS,', initialCssKb, 'KiB initial CSS');
-        expectCost(kb, 37.6, 'kb'); // Measured 37.6 KiB.
+        expectCost(kb, 37.7, 'kb'); // Measured 37.7 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row.
         expectCost(initialCssKb, 3.8, 'initialCssKb'); // Measured 3.7 KiB.
         expect(registered(text)).not.toContain('pdx-dropdown-menu');
         expect(css).toContain('.pdx-kanban[data-reorder]');
@@ -1574,7 +1576,7 @@ describe('what each public entry costs an app', () => {
         console.log('[entry-cost] org-chart', chart.kb, 'KiB JS,', chart.initialCssKb, 'KiB initial CSS,', chart.cssKb, 'KiB emitted CSS');
         expect(registered(chart.text)).toContain('pdx-org-chart');
         // Zoom about a card within the scroll window, including virtualized directories.
-        expectCost(chart.kb, 32.0, 'chart.kb'); // Measured 31.9 KiB.
+        expectCost(chart.kb, 32.1, 'chart.kb'); // Measured 32.1 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row.
         expectCost(chart.initialCssKb, 2.2, 'chart.initialCssKb'); // Measured 2.2 KiB.
         expectCost(chart.cssKb, 2.5, 'chart.cssKb'); // Measured 2.5 KiB.
         expect(registered(chart.text + chart.deferred)).not.toContain('pdx-gantt');
@@ -1592,7 +1594,7 @@ describe('what each public entry costs an app', () => {
         // 2778 B JS and 144 B CSS gzip. Ordering also applies to read-only plans.
         // The shared context menu now restores Tab order and accepts a layout hook.
         expect(gantt.modules.some(path => path.endsWith('/context-menu/radial.js'))).toBe(false);
-        expectCost(gantt.kb, 40.2, 'gantt.kb'); // Measured 40.2 KiB.
+        expectCost(gantt.kb, 40.3, 'gantt.kb'); // Measured 40.3 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row.
         expectCost(gantt.initialCssKb, 3.2, 'gantt.initialCssKb'); // Measured 3.2 KiB.
         expectCost(gantt.cssKb, 3.5, 'gantt.cssKb'); // Measured 3.5 KiB.
         expect(registered(gantt.text + gantt.deferred)).not.toContain('pdx-diagram');
