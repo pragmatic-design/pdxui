@@ -79,6 +79,12 @@ export interface CompileContext {
     /** The signals a keyed selector is declared for at the top of the render (#117; inline-keyed-selector). */
     readonly selectors: Set<string>;
 
+    /**
+     * In the body of a value row: its track key in the render's form, and the selection sites its
+     * bindings were written as, by selector (inline-row-selection). Null anywhere else.
+     */
+    rowSelection: { key: string; sites: Map<string, string[]> } | null;
+
     /** Names that are NOT signals — form refs, resources, functions. callSignals() skips adding (). */
     nonSignalNames: Set<string> | null;
 
@@ -228,6 +234,7 @@ export function createCompileContext(options?: {
         slotNames: new Set(),
         scriptSnippets: new Set(),
         selectors: new Set(),
+        rowSelection: null,
         nonSignalNames: null,
         stateSignalNames: null,
         declaredNames: null,

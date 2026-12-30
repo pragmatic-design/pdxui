@@ -41,8 +41,8 @@ export function eachDestructured<T>(
 }
 
 /** The list options of a compiled `@for`: its transitions and its `@empty` (#1233), when it has them. */
-function forOptions(transitions: TransitionOptions | undefined, empty: ListEmpty | undefined): RepeatOptions | undefined {
-    return transitions || empty ? { transitions, empty } : undefined;
+function forOptions(transitions: TransitionOptions | undefined, empty: ListEmpty | undefined, rows?: RepeatOptions['rows']): RepeatOptions | undefined {
+    return transitions || empty || rows ? { transitions, empty, rows } : undefined;
 }
 
 /**
@@ -77,7 +77,9 @@ export function eachStatic<T>(
     key: string | ((item: T, index: number) => unknown),
     renderFn: (item: () => T, index: () => number) => Node,
     options?: TransitionOptions,
-    empty?: ListEmpty
+    empty?: ListEmpty,
+    /** The selections its rows show, followed by the list: `rowSelections(…)` (row-selection.ts). */
+    rows?: RepeatOptions['rows']
 ): DocumentFragment {
-    return mountList(items, rowKey(key), staticRowRenderer(renderFn), forOptions(options, empty));
+    return mountList(items, rowKey(key), staticRowRenderer(renderFn), forOptions(options, empty, rows));
 }

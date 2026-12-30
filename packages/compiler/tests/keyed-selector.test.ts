@@ -16,7 +16,9 @@ describe('a keyed selector for `key === signal` in a @for', () => {
     it('the comparison becomes is(key), with one selector declared for the render', () => {
         const out = render(ROWS(':class="row.id === selected ? \'danger\' : \'\'"'));
         expect(out).toMatch(/const __sel_selected=selector\(\(\)=>ctx\.selected\(\)\);/);
-        expect(out).toMatch(/__sel_selected\.is\(row\(\)\.id\)/);
+        // A binding that follows from the comparison alone is the list's to write (row-selection.test.ts):
+        // the row hands the selector its key. Any other reads it through is(key), as below.
+        expect(out).toMatch(/selectRow\(__el\d+,__ss\d+,__sel_selected,row\(\)\.id\)/);
         expect(out).not.toMatch(/row\(\)\.id === ctx\.selected\(\)/);
     });
 

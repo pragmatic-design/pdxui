@@ -7,7 +7,7 @@ parent: api
 
 # Rendering API
 
-Templates, lists, conditional and deferred blocks, error boundaries, portals, transitions, keyframes, springs, tweens, the virtualizer, rendering to a string for static generation, and what a .pdx compiled to hydrate calls. 117 exports, from `@pdxui/core` and `@pdxui/core/hydrate` and `@pdxui/core/server-dom` and `@pdxui/core/server`.
+Templates, lists, conditional and deferred blocks, error boundaries, portals, transitions, keyframes, springs, tweens, the virtualizer, rendering to a string for static generation, and what a .pdx compiled to hydrate calls. 119 exports, from `@pdxui/core` and `@pdxui/core/hydrate` and `@pdxui/core/server-dom` and `@pdxui/core/server`.
 
 Part of the [API reference](/docs/api), generated from the source by `packages/site/scripts/gen-api.mjs`.
 
@@ -770,7 +770,7 @@ inside a binding (`${() => item().name}`) — a read while the row is built is a
 ```ts
 import { eachStatic } from '@pdxui/core';
 
-function eachStatic<T>(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: () => T, index: () => number) => Node, options?: TransitionOptions, empty?: ListEmpty): DocumentFragment
+function eachStatic<T>(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: () => T, index: () => number) => Node, options?: TransitionOptions, empty?: ListEmpty, rows?: RepeatOptions['rows']): DocumentFragment
 ```
 
 {@link eachRow} with static rows (#1233) and value rows (#1237): what `@for` compiles to when the row
@@ -1275,6 +1275,30 @@ it does NOT create a separate effect per item.
 @param defaultFn - Built-in default renderer
 @param scopeMapper - Converts (item, index) to the slot scope object
 @param options - Transition options for enter/exit/move animations
+
+## `rowSelections`
+
+```ts
+import { rowSelections } from '@pdxui/core';
+
+function rowSelections(selections: RowSelection[]): (rows: () => readonly MappedItem<unknown>[]) => void
+```
+
+The option of a list whose rows carry selection sites: the list follows each selector, and on a
+change writes the sites of the row it left and of the row it reached. The rows are found by their
+key among the list's own — no row registers itself, so none has anything to let go of when it is
+removed. Only this list's sites are written: an element inside a row may carry another list's.
+
+## `selectRow`
+
+```ts
+import { selectRow } from '@pdxui/core';
+
+function selectRow<T>(el: Element, site: SelectionSite, selector: Selector<T>, key: T): void
+```
+
+In a row keyed `key`: `el` shows whether `selector` is at that key. Written now, by `site`, and
+again by the row's list when the selection reaches or leaves the row ({@link rowSelections}).
 
 ## `serverElement`
 

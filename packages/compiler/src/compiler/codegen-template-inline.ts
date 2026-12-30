@@ -37,6 +37,7 @@ import { isStaticRow, isValueRow } from './static-rows';
 import { specialisedClassBinding } from './inline-class-binding';
 import { delegableHandler } from './inline-event-delegation';
 import { rewriteKeyedSelectors, selectorName } from './inline-keyed-selector';
+import { selectionSiteOf } from './inline-row-selection';
 import { decodeEntities } from './html-entities';
 
 // ─── Constants ────────────────────────────────────────────────────
@@ -264,8 +265,28 @@ class InlineGen {
      */
     private sole: string | null | undefined = undefined;
     private out(line: string): void {
-        if (!this.tree.discarding()) this.lines.push(this.pending + line);
+        // Asked only for a line that is written: a site declares itself before the list.
+        if (!this.tree.discarding()) this.lines.push(this.pending + this.selectionSite(line));
         this.pending = '';
+    }
+
+    /**
+     * `line`, or — in a value row, when it is an effect that follows from the row's selection alone —
+     * the call that writes it as a selection site (inline-row-selection.ts): the site is declared once
+     * before the list, beside the rows' handlers, and the list follows the selector for its rows.
+     */
+    private selectionSite(line: string): string {
+        const row = this.ctx.rowSelection;
+        if (!row || this.ctx.rowHandlers === null || !line.startsWith('effect(')) return line;
+        const found = selectionSiteOf(line, row.key);
+        if (!found) return line;
+        const site = this.v('ss');
+        this.ctx.rowHandlers.push(`const ${site}=(${found.el},__on)=>{${found.body}};`);
+        let sites = row.sites.get(found.selector);
+        if (!sites) row.sites.set(found.selector, (sites = []));
+        sites.push(site);
+        this.imports.add('selectRow');
+        return `selectRow(${found.el},${site},${found.selector},${row.key});`;
     }
 
     /**
@@ -1313,8 +1334,27 @@ class InlineGen {
         // Only a row whose bindings are local to its static tree can return a bare
         // element. Blocks and transitions may need sibling markers or a live range.
         const generate = () => this.block(node.body, false, this.hostChild(), isStatic).code;
+        // A value row's bindings that follow from its selection alone are written as selection sites,
+        // which the list follows (inline-row-selection.ts): the row's key, as `read` compares it.
+        const outerSelection = this.ctx.rowSelection;
+        const selection = isStatic && !constantItem && !this.ctx.ssr && node.track.trim()
+            ? { key: '', sites: new Map<string, string[]>() } : null;
+        const valueRow = selection
+            ? () => {
+                selection.key = callSignals(prefixCtx(this.ctx.rowKeys[this.ctx.rowKeys.length - 1], this.ctx), this.ctx);
+                this.ctx.rowSelection = selection;
+                try { return generate(); } finally { this.ctx.rowSelection = outerSelection; }
+            }
+            : () => {
+                this.ctx.rowSelection = null;
+                try { return generate(); } finally { this.ctx.rowSelection = outerSelection; }
+            };
         let body = this.rowBody(() => withLoopScope(node, rows, this.ctx, () => withRowKey(node, this.ctx,
-            constantItem ? () => withRowValue(node.item.trim(), this.ctx, generate) : generate)));
+            constantItem ? () => withRowValue(node.item.trim(), this.ctx, valueRow) : valueRow)));
+        // The selectors the list follows, each with the sites its rows carry: eachStatic's last argument.
+        const followed = selection && selection.sites.size > 0
+            ? `,rowSelections([${[...selection.sites].map(([sel, sites]) => `[${sel},${sites.join(',')}]`).join(',')}])` : '';
+        if (followed) this.imports.add('rowSelections');
         const params = node.index ? `${node.item},${node.index}` : node.item;
         // A list's transitions run with core's listAnimation, named here (#1246): a list with none
         // brings no animation code into the bundle.
@@ -1355,11 +1395,11 @@ class InlineGen {
             this.imports.add('listEmpty');
             const emptyBody = this.sub(node.emptyBody);
             this.pending = templateMark(this.ctx, node.exprOffset);
-            this.out(`const ${cf}=${helper}(${arrowOf(`(${items})??[]`)},${keyArg},(${params})=>{${body}}${transition || ',undefined'},listEmpty(()=>{${emptyBody}}));`);
+            this.out(`const ${cf}=${helper}(${arrowOf(`(${items})??[]`)},${keyArg},(${params})=>{${body}}${transition || ',undefined'},listEmpty(()=>{${emptyBody}})${followed});`);
             this.place(cf);
         } else {
             this.pending = templateMark(this.ctx, node.exprOffset);
-            this.out(`const ${cf}=${helper}(${arrowOf(items)},${keyArg},(${params})=>{${body}}${transition});`);
+            this.out(`const ${cf}=${helper}(${arrowOf(items)},${keyArg},(${params})=>{${body}}${followed ? `${transition || ',undefined'},undefined${followed}` : transition});`);
             this.place(cf);
         }
     }

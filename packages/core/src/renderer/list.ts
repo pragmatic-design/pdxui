@@ -109,6 +109,11 @@ export interface RepeatOptions {
      * and disposed when the first row comes.
      */
     empty?: ListEmpty;
+    /**
+     * Given, once, how to read the list's rows as they are now: what follows a selection across them
+     * (row-selection.ts). Called in the list's scope, where an `onDispose` ends with the list.
+     */
+    rows?: (rows: () => readonly MappedItem<unknown>[]) => void;
 }
 
 /**
@@ -272,6 +277,8 @@ export function followList<T>(
         pending = null;
         mapped = reconcile(list, keys, renderer, mapped, startMarker, endMarker, transitions, slice);
     });
+
+    options?.rows?.(() => mapped as MappedItem<unknown>[]);
 
     // Teardown: dispose every surviving item's effects when the enclosing scope
     // is torn down. Removed items are disposed during reconcile; this covers the

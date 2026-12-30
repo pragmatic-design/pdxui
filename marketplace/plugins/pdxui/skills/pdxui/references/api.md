@@ -16,7 +16,7 @@ to make visible.
 
 ## @pdxui/core
 
-587 value exports.
+589 value exports.
 
 ### `__adoptStyles`
 
@@ -2648,7 +2648,7 @@ inside a binding (`${() => item().name}`) — a read while the row is built is a
 ```ts
 import { eachStatic } from '@pdxui/core';
 
-function eachStatic<T>(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: () => T, index: () => number) => Node, options?: TransitionOptions, empty?: ListEmpty): DocumentFragment
+function eachStatic<T>(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: () => T, index: () => number) => Node, options?: TransitionOptions, empty?: ListEmpty, rows?: RepeatOptions['rows']): DocumentFragment
 ```
 
 {@link eachRow} with static rows (#1233) and value rows (#1237): what `@for` compiles to when the row
@@ -5851,6 +5851,19 @@ does not — duplicate, print, open in a new tab — have nowhere else to live. 
 `aria-haspopup="menu"`, the menu is the grid's own (arrows, type-ahead, Escape back to the
 trigger), and a click on either never reaches the row underneath.
 
+### `rowSelections`
+
+```ts
+import { rowSelections } from '@pdxui/core';
+
+function rowSelections(selections: RowSelection[]): (rows: () => readonly MappedItem<unknown>[]) => void
+```
+
+The option of a list whose rows carry selection sites: the list follows each selector, and on a
+change writes the sites of the row it left and of the row it reached. The rows are found by their
+key among the list's own — no row registers itself, so none has anything to let go of when it is
+removed. Only this list's sites are written: an element inside a row may carry another list's.
+
 ### `rtlTransformX`
 
 ```ts
@@ -6048,6 +6061,17 @@ function selector<T>(source: () => T): Selector<T>
 ```
 
 A selector over `source`, compared with `Object.is`.
+
+### `selectRow`
+
+```ts
+import { selectRow } from '@pdxui/core';
+
+function selectRow<T>(el: Element, site: SelectionSite, selector: Selector<T>, key: T): void
+```
+
+In a row keyed `key`: `el` shows whether `selector` is at that key. Written now, by `site`, and
+again by the row's list when the selection reaches or leaves the row ({@link rowSelections}).
 
 ### `serverElement`
 
