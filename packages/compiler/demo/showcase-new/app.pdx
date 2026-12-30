@@ -97,8 +97,8 @@ let tocNavEl = $signal(null);
 let wide = $signal(typeof matchMedia !== 'undefined' && !matchMedia('(max-width: 768px)').matches);
 let menuButton = $signal(null);
 let searchField = $signal(null);
-onMount(() => watchSources());
 onMount(() => {
+    const stopSources = watchSources();
     const media = matchMedia('(max-width: 768px)');
     const sync = () => {
         wide = !media.matches;
@@ -110,6 +110,7 @@ onMount(() => {
     const stop = watchGallery(pageContent.querySelector('pdx-router-outlet'), rebuildToc);
     return () => {
         media.removeEventListener('change', sync);
+        stopSources();
         stop();
         tocObserverRef?.disconnect();
     };

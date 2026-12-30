@@ -3718,6 +3718,7 @@ exports[`compile golden — demo corpus > showcase-new/app.pdx 1`] = `
 ============================================================
 import { assignBoundProperty, bindAttribute, bindAttributeOrProperty, bindComponentProp, bindGroup, bindRef, computed, defineComponent, effect, eventHandler, onMount, signal, staticBlock, staticMarkup, whenBlock } from '@pdxui/core';
 import { watchGallery } from './gallery-sections';
+import { watchSources } from './source-viewer';
 import { currentPath, navigate } from '@pdxui/router';
 import '@pdxui/router/outlet';
 import '@pdxui/router/link';
@@ -3831,8 +3832,9 @@ defineComponent('app-app', {
     ctx.track(() => {
     path();
     if (__pageContent()) __pageContent().scrollTop = 0;
-}, { name: "app.pdx:116" });
+}, { name: "app.pdx:119" });
     onMount(() => {
+    const stopSources = watchSources();
     const media = matchMedia('(max-width: 768px)');
     const sync = () => {
         __wide.setRaw(!media.matches);
@@ -3844,6 +3846,7 @@ defineComponent('app-app', {
     const stop = watchGallery(__pageContent().querySelector('pdx-router-outlet'), rebuildToc);
     return () => {
         media.removeEventListener('change', sync);
+        stopSources();
         stop();
         tocObserverRef?.disconnect();
     };
@@ -5245,6 +5248,32 @@ __pdx_pushRoute({path:"/components/code-scanner",tag:"app-comp-code-scanner",tit
 "
 `;
 
+exports[`compile golden — demo corpus > showcase-new/pages/comp-code-viewer.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core';
+
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Code Viewer</h1> <p class="pdx-txt-body pdx-ink-muted intro">Let readers inspect code, find a line and copy the original file. Choose Code Editor instead when the reader needs to change the source.</p> <app-demo-comp-code-viewer-basic class="demo-section"></app-demo-comp-code-viewer-basic> <app-demo-comp-code-viewer-files class="demo-section"></app-demo-comp-code-viewer-files> <app-demo-comp-code-viewer-large class="demo-section"></app-demo-comp-code-viewer-large></div>'));
+defineComponent('app-comp-code-viewer', {
+  props: {},
+  setup(ctx) {
+    useHead({ title: "Code Viewer — PDX Components" });
+
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    return __frag;
+  })(),
+});
+
+// Auto-route: @page '/components/code-viewer'
+if(!globalThis.__pdx_routes)globalThis.__pdx_routes=[];
+const __pdx_pushRoute=(r)=>{const i=globalThis.__pdx_routes.findIndex(x=>x.path===r.path);if(i>=0)globalThis.__pdx_routes[i]=r;else globalThis.__pdx_routes.push(r);globalThis.__pdx_routeRegistered&&globalThis.__pdx_routeRegistered(r.path);};
+__pdx_pushRoute({path:"/components/code-viewer",tag:"app-comp-code-viewer",title:"Code Viewer — PDX Components",lazy:true,file:'./comp-code-viewer.pdx'});
+"
+`;
+
 exports[`compile golden — demo corpus > showcase-new/pages/comp-color-gradient.pdx 1`] = `
 "// 0 warning(s)
 
@@ -6628,7 +6657,7 @@ import { registerPragmaticIcons } from '@pdxui/ui/icon/pragmatic-icons';
   __pdx_style.textContent = "\\n  @scope ([data-pdx-7pw0dv]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n\\n  :scope .options-table { --opt-cols-3: 80px 80px 1fr; }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Icon</h1> <p class="pdx-txt-body pdx-ink-muted intro"><code>&lt;pdx-icon&gt;</code> — universal icon component. Renders SVG from registered sets, inline markup, or URL.\\n      Theme-reactive weight, optical size compensation, RTL mirroring, accessibility built-in.</p>  <app-demo-comp-icon-icon-sets class="demo-section"></app-demo-comp-icon-icon-sets>  <app-demo-comp-icon-built-in class="demo-section"></app-demo-comp-icon-built-in>  <app-demo-comp-icon-sizes class="demo-section"></app-demo-comp-icon-sizes>  <app-demo-comp-icon-weight class="demo-section"></app-demo-comp-icon-weight>  <app-demo-comp-icon-color class="demo-section"></app-demo-comp-icon-color>  <app-demo-comp-icon-accessibility class="demo-section"></app-demo-comp-icon-accessibility>  <app-demo-comp-icon-inline-svg class="demo-section"></app-demo-comp-icon-inline-svg>  <app-demo-comp-icon-rtl class="demo-section"></app-demo-comp-icon-rtl>  <app-demo-comp-icon-spin class="demo-section"></app-demo-comp-icon-spin>  <app-demo-comp-icon-composition class="demo-section"></app-demo-comp-icon-composition>  <section><h2 class="pdx-txt-heading section-heading">Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div> <div class="opt-row"><code>name</code><span>string</span><span>Icon name from registered set</span></div> <div class="opt-row"><code>set</code><span>string</span><span>Icon set name (default: first registered)</span></div> <div class="opt-row"><code>svg</code><span>string</span><span>Inline SVG markup</span></div> <div class="opt-row"><code>src</code><span>string</span><span>URL to external SVG file</span></div> <div class="opt-row"><code>size</code><span>string</span><span>xs(12) sm(16) md(20) lg(24) xl(32), or a number of pixels</span></div> <div class="opt-row"><code>weight</code><span>string</span><span>thin(1) light(1.5) regular(2) bold(2.5)</span></div> <div class="opt-row"><code>label</code><span>string</span><span>Accessible name (enables role="img")</span></div> <div class="opt-row"><code>rtl</code><span>string</span><span>\\'mirror\\' flips it in a right-to-left context; \\'none\\' (default)</span></div> <div class="opt-row"><code>spin</code><span>boolean</span><span>Turns it, for a loading indicator</span></div></div></section></div>'));
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Icon</h1> <p class="pdx-txt-body pdx-ink-muted intro">Compare the same icons in two sets, then try changing their size, weight and color. The examples also cover accessible labels and right-to-left layouts.</p>  <app-demo-comp-icon-icon-sets class="demo-section"></app-demo-comp-icon-icon-sets>  <app-demo-comp-icon-built-in class="demo-section"></app-demo-comp-icon-built-in>  <app-demo-comp-icon-sizes class="demo-section"></app-demo-comp-icon-sizes>  <app-demo-comp-icon-weight class="demo-section"></app-demo-comp-icon-weight>  <app-demo-comp-icon-color class="demo-section"></app-demo-comp-icon-color>  <app-demo-comp-icon-accessibility class="demo-section"></app-demo-comp-icon-accessibility>  <app-demo-comp-icon-inline-svg class="demo-section"></app-demo-comp-icon-inline-svg>  <app-demo-comp-icon-rtl class="demo-section"></app-demo-comp-icon-rtl>  <app-demo-comp-icon-spin class="demo-section"></app-demo-comp-icon-spin>  <app-demo-comp-icon-composition class="demo-section"></app-demo-comp-icon-composition>  <section><h2 class="pdx-txt-heading section-heading">Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div> <div class="opt-row"><code>name</code><span>string</span><span>Icon name from registered set</span></div> <div class="opt-row"><code>set</code><span>string</span><span>Icon set name (default: first registered)</span></div> <div class="opt-row"><code>svg</code><span>string</span><span>Inline SVG markup</span></div> <div class="opt-row"><code>src</code><span>string</span><span>URL to external SVG file</span></div> <div class="opt-row"><code>size</code><span>string</span><span>xs(12) sm(16) md(20) lg(24) xl(32), or a number of pixels</span></div> <div class="opt-row"><code>weight</code><span>string</span><span>thin(1) light(1.5) regular(2) bold(2.5)</span></div> <div class="opt-row"><code>label</code><span>string</span><span>Accessible name (enables role="img")</span></div> <div class="opt-row"><code>rtl</code><span>string</span><span>\\'mirror\\' flips it in a right-to-left context; \\'none\\' (default)</span></div> <div class="opt-row"><code>spin</code><span>boolean</span><span>Turns it, for a loading indicator</span></div></div></section></div>'));
 defineComponent('app-comp-icon', {
   props: {},
   setup(ctx) {
@@ -8363,7 +8392,7 @@ import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core
   __pdx_style.textContent = "\\n@scope ([data-pdx-plh3yi]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">ScrollSpy</h1> <p class="pdx-txt-body pdx-ink-muted intro"><code>&lt;pdx-scroll-spy&gt;</code> — automatically highlights navigation links based on which section\\n      is currently visible. Uses IntersectionObserver.</p> <app-demo-comp-scroll-spy-live class="demo-section"></app-demo-comp-scroll-spy-live> <app-demo-comp-scroll-spy-recipe class="demo-section"></app-demo-comp-scroll-spy-recipe> <section><h2 class="pdx-txt-heading section-heading">Props</h2> <div class="options-table"><table><thead><tr><th>Prop</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>section-selector</code></td><td>String</td><td>\\'[data-section]\\'</td><td>CSS selector for sections</td></tr><tr><td><code>link-selector</code></td><td>String</td><td>\\'[data-spy-link]\\'</td><td>CSS selector for nav links</td></tr><tr><td><code>offset</code></td><td>Number</td><td>100</td><td>Activation threshold from top (px)</td></tr><tr><td><code>smooth-scroll</code></td><td>Boolean</td><td>true</td><td>Smooth scroll on link click</td></tr></tbody></table></div></section> <section><h2 class="pdx-txt-heading section-heading">Events</h2> <div class="options-table"><table><thead><tr><th>Event</th><th>Detail</th><th>Description</th></tr></thead><tbody><tr><td><code>section-change</code></td><td>{ value: string }</td><td>The section in view changed: its <code>data-section</code>, or its id. Read-only, so not a model: <code>::section</code> is an error. Its link is <code>aria-current="page"</code>, with no class</td></tr></tbody></table></div></section></div>'));
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">ScrollSpy</h1> <p class="pdx-txt-body pdx-ink-muted intro"><code>&lt;pdx-scroll-spy&gt;</code> — automatically highlights navigation links based on which section\\n      is currently visible. Use <code>strategy="start"</code> for an article outline. The current heading stays active while you read the content below it.</p> <app-demo-comp-scroll-spy-live class="demo-section"></app-demo-comp-scroll-spy-live> <app-demo-comp-scroll-spy-recipe class="demo-section"></app-demo-comp-scroll-spy-recipe> <section><h2 class="pdx-txt-heading section-heading">Props</h2> <div class="options-table"><table><thead><tr><th>Prop</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>section-selector</code></td><td>String</td><td>\\'[data-section]\\'</td><td>CSS selector for sections</td></tr><tr><td><code>link-selector</code></td><td>String</td><td>\\'[data-spy-link]\\'</td><td>CSS selector for nav links</td></tr><tr><td><code>strategy</code></td><td>\\'visible\\' | \\'start\\'</td><td>\\'visible\\'</td><td>Track the first visible section, or the last heading to cross the offset in reading order.</td></tr><tr><td><code>offset</code></td><td>Number</td><td>100</td><td>Activation threshold from top (px)</td></tr><tr><td><code>smooth-scroll</code></td><td>Boolean</td><td>true</td><td>Smooth scroll on link click</td></tr></tbody></table></div></section> <section><h2 class="pdx-txt-heading section-heading">Events</h2> <div class="options-table"><table><thead><tr><th>Event</th><th>Detail</th><th>Description</th></tr></thead><tbody><tr><td><code>section-change</code></td><td>{ value: string }</td><td>The section in view changed: its <code>data-section</code>, or its id. Read-only, so not a model: <code>::section</code> is an error. Its link is <code>aria-current="page"</code>, with no class</td></tr></tbody></table></div></section></div>'));
 defineComponent('app-comp-scroll-spy', {
   props: {},
   setup(ctx) {
@@ -18998,6 +19027,82 @@ const guide = 'https://example.org/guide/shore';
 "
 `;
 
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-code-viewer/demo-comp-code-viewer-basic.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { assignBoundProperty, defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
+
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Read a PDX component</h2> <p>Follow the same counter through an HTML template, a reactive script and scoped CSS. Lines 2 and 6 connect the click handler to its state. Search for count or copy the complete file.</p> <pdx-code-viewer language="pdx" label="Counter.pdx" highlight-lines="2,6" searchable></pdx-code-viewer></section>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;return [n1];};
+defineComponent('app-demo-comp-code-viewer-basic', {
+  props: {},
+  setup(ctx) {
+const snippet = '<template>\\n  <button @click="count++">{{ count }}</button>\\n</template>\\n\\n<script>\\nlet count = $signal(0);\\n<\\/script>\\n\\n<style scoped>\\nbutton {\\n  padding: var(--pdx-space-sm) 1rem;\\n  border-radius: 0.5rem;\\n}\\n</style>';
+    return { snippet };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    const [__el3]=__walk0(__frag);
+    { assignBoundProperty(__el3, "value", ctx.snippet); }
+    return __frag;
+  })(),
+});
+"
+`;
+
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-code-viewer/demo-comp-code-viewer-files.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { bindComponentProp, defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
+
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Inspect a shipping policy</h2> <p>Switch between the implementation, the rate configuration and the reporting query. Each file has its own language. Copy always uses the selected file.</p> <pdx-code-viewer searchable wrap></pdx-code-viewer></section>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;return [n1];};
+defineComponent('app-demo-comp-code-viewer-files', {
+  props: {},
+  setup(ctx) {
+const files = [
+      { name: 'delivery.ts', language: 'typescript', value: "import policy from './rates.json';\\n\\nexport function fee(total: number) {\\n  return total >= policy.freeFrom ? 0 : policy.fee;\\n}" },
+      { name: 'rates.json', language: 'json', value: '{\\n  "freeFrom": 75,\\n  "fee": 4.5\\n}' },
+      { name: 'orders.sql', language: 'sql', value: 'SELECT region, SUM(delivery_fee) AS revenue\\nFROM orders\\nGROUP BY region\\nORDER BY revenue DESC;' },
+    ];
+    return { files };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    const [__el3]=__walk0(__frag);
+    bindComponentProp(__el3, "files", ()=>ctx.files);
+    return __frag;
+  })(),
+});
+"
+`;
+
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-code-viewer/demo-comp-code-viewer-large.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { bindComponentProp, defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
+
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Find an entry in a deployment log</h2> <p>Search for retry to jump to line 843. The viewer renders up to 250 lines at a time. Copy includes the entire log.</p> <pdx-code-viewer label="deployment.log" highlight-lines="842-844" searchable></pdx-code-viewer></section>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;return [n1];};
+defineComponent('app-demo-comp-code-viewer-large', {
+  props: {},
+  setup(ctx) {
+const log = Array.from({ length: 1500 }, (_, i) => 'Upload ' + (i + 1) + ' · ' + (i === 842 ? 'Retry after connection loss' : 'Confirmed')).join('\\n');
+    return { log };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    const [__el3]=__walk0(__frag);
+    bindComponentProp(__el3, "value", ()=>ctx.log);
+    return __frag;
+  })(),
+});
+"
+`;
+
 exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-color-gradient/demo-comp-color-gradient-band.pdx 1`] = `
 "// 0 warning(s)
 
@@ -29361,10 +29466,10 @@ import { bindComponentProp, bindInterpolation, bindTwoWay, computed, currentThem
 {
   let __pdx_style = document.getElementById("pdx-s-4hq41m");
   if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-4hq41m"; document.head.appendChild(__pdx_style); }
-  __pdx_style.textContent = "\\n  @scope ([data-pdx-4hq41m]) to ([data-pdx-root] \\u003E *) {:scope pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: var(--pdx-space-md); background: var(--pdx-color-surface); }\\n  :scope .multi-set-demo {\\n    display: flex;\\n    flex-direction: column;\\n    gap: var(--pdx-space-md);\\n    margin-top: var(--pdx-space-md);\\n  }\\n  :scope .set-example {\\n    display: flex;\\n    flex-direction: column;\\n    gap: var(--pdx-space-xs);\\n  }\\n  :scope .set-row {\\n    display: flex;\\n    gap: var(--pdx-space-md);\\n    align-items: center;\\n    padding: var(--pdx-space-sm);\\n    background: var(--pdx-color-surface);\\n    border: 1px solid var(--pdx-color-border);\\n    border-radius: var(--pdx-radius-md);\\n    width: fit-content;\\n  }\\n}";
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-4hq41m]) to ([data-pdx-root] \\u003E *) {:scope pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: var(--pdx-space-md); background: var(--pdx-color-surface); }\\n  :scope .multi-set-demo {\\n    display: flex;\\n    flex-wrap: wrap;\\n    gap: var(--pdx-space-md);\\n    margin-block: var(--pdx-space-md);\\n  }\\n  :scope .set-example {\\n    flex: 1 1 16rem;\\n    display: grid;\\n    gap: var(--pdx-space-md);\\n    padding: var(--pdx-space-md);\\n    background: var(--pdx-color-surface);\\n    border: 1px solid var(--pdx-color-border);\\n    border-radius: var(--pdx-radius-md);\\n  }\\n  :scope .set-row {\\n    display: flex;\\n    flex-wrap: wrap;\\n    align-items: center;\\n    gap: var(--pdx-space-lg);\\n  }\\n  :scope .set-preference {\\n    flex: 1 1 100%;\\n    display: flex;\\n    flex-wrap: wrap;\\n    align-items: end;\\n    gap: var(--pdx-space-sm) var(--pdx-space-lg);\\n  }\\n  :scope .set-preference label { display: grid; gap: var(--pdx-space-xs); inline-size: min(100%, 16rem); }\\n  :scope .set-preference .set-row { min-block-size: 2.5rem; }\\n  :scope .set-preference p { flex-basis: 100%; }\\n  :scope h3 { margin-block: var(--pdx-space-xl) var(--pdx-space-sm); }\\n}";
 }
 
-const __blk0=staticBlock((__frag,__d)=>{const __el0=__d.createElement('section');__frag.appendChild(__el0);const __el1=__d.createElement('h2');__el0.appendChild(__el1);__el1.setAttribute("class", "pdx-txt-heading section-heading");__el1.appendChild(__d.createTextNode("Multiple Icon Sets"));__el0.appendChild(__d.createTextNode(" "));const __el2=__d.createElement('p');__el0.appendChild(__el2);__el2.setAttribute("class", "pdx-txt-small pdx-ink-muted");__el2.appendChild(__d.createTextNode("PDX ships the Pragmatic outline set. Choose a set per icon with "));const __el3=__d.createElement('code');__el2.appendChild(__el3);__el3.appendChild(__d.createTextNode("set"));__el2.appendChild(__d.createTextNode(" or change the application default with "));const __el4=__d.createElement('code');__el2.appendChild(__el4);__el4.appendChild(__d.createTextNode("setDefaultIconSet"));__el2.appendChild(__d.createTextNode(" after registration. The Solid example below defines three icons locally. Themes can change stroke weight independently."));__el0.appendChild(__d.createTextNode(" "));const __el5=__d.createElement('div');__el0.appendChild(__el5);__el5.setAttribute("class", "multi-set-demo");const __el6=__d.createElement('div');__el5.appendChild(__el6);__el6.setAttribute("class", "set-example");const __el7=__d.createElement('span');__el6.appendChild(__el7);__el7.setAttribute("class", "pdx-txt-caption pdx-ink-muted");__el7.appendChild(__d.createTextNode("Default set (pragmatic)"));__el6.appendChild(__d.createTextNode(" "));const __el8=__d.createElement('div');__el6.appendChild(__el8);__el8.setAttribute("class", "set-row");const __el9=__d.createElement('pdx-icon');__el8.appendChild(__el9);__el9.setAttribute("name", "home");__el9.setAttribute("size", "lg");__el8.appendChild(__d.createTextNode(" "));const __el10=__d.createElement('pdx-icon');__el8.appendChild(__el10);__el10.setAttribute("name", "settings");__el10.setAttribute("size", "lg");__el8.appendChild(__d.createTextNode(" "));const __el11=__d.createElement('pdx-icon');__el8.appendChild(__el11);__el11.setAttribute("name", "user");__el11.setAttribute("size", "lg");__el5.appendChild(__d.createTextNode(" "));const __el12=__d.createElement('div');__el5.appendChild(__el12);__el12.setAttribute("class", "set-example");const __el13=__d.createElement('span');__el12.appendChild(__el13);__el13.setAttribute("class", "pdx-txt-caption pdx-ink-muted");__el13.appendChild(__d.createTextNode("set=\\"solid\\", registered on this page"));__el12.appendChild(__d.createTextNode(" "));const __el14=__d.createElement('div');__el12.appendChild(__el14);__el14.setAttribute("class", "set-row");const __el15=__d.createElement('pdx-icon');__el14.appendChild(__el15);__el15.setAttribute("name", "home");__el15.setAttribute("set", "solid");__el15.setAttribute("size", "lg");__el14.appendChild(__d.createTextNode(" "));const __el16=__d.createElement('pdx-icon');__el14.appendChild(__el16);__el16.setAttribute("name", "settings");__el16.setAttribute("set", "solid");__el16.setAttribute("size", "lg");__el14.appendChild(__d.createTextNode(" "));const __el17=__d.createElement('pdx-icon');__el14.appendChild(__el17);__el17.setAttribute("name", "user");__el17.setAttribute("set", "solid");__el17.setAttribute("size", "lg");__el5.appendChild(__d.createTextNode(" "));const __el18=__d.createElement('div');__el5.appendChild(__el18);__el18.setAttribute("class", "set-example");const __el19=__d.createElement('label');__el18.appendChild(__el19);__el19.setAttribute("class", "pdx-txt-caption");__el19.appendChild(__d.createTextNode("Icon preference\\n          "));const __el20=__d.createElement('select');__el19.appendChild(__el20);__el20.setAttribute("class", "pdx-input");const __el21=__d.createElement('option');__el20.appendChild(__el21);__el21.setAttribute("value", "auto");__el21.appendChild(__d.createTextNode("Match theme"));__el20.appendChild(__d.createTextNode(" "));const __el22=__d.createElement('option');__el20.appendChild(__el22);__el22.setAttribute("value", "pragmatic");__el22.appendChild(__d.createTextNode("Outline"));__el20.appendChild(__d.createTextNode(" "));const __el23=__d.createElement('option');__el20.appendChild(__el23);__el23.setAttribute("value", "solid");__el23.appendChild(__d.createTextNode("Solid"));__el18.appendChild(__d.createTextNode(" "));const __el24=__d.createElement('div');__el18.appendChild(__el24);__el24.setAttribute("class", "set-row");const __el25=__d.createElement('pdx-icon');__el24.appendChild(__el25);__el25.setAttribute("name", "home");__el25.setAttribute("label", "Home");__el25.setAttribute("size", "lg");__el24.appendChild(__d.createTextNode(" "));const __el26=__d.createElement('pdx-icon');__el24.appendChild(__el26);__el26.setAttribute("name", "settings");__el26.setAttribute("label", "Settings");__el26.setAttribute("size", "lg");__el24.appendChild(__d.createTextNode(" "));const __el27=__d.createElement('pdx-icon');__el24.appendChild(__el27);__el27.setAttribute("name", "user");__el27.setAttribute("label", "Account");__el27.setAttribute("size", "lg");__el24.appendChild(__d.createTextNode(" "));const __el28=__d.createElement('span');__el24.appendChild(__el28);const __t29=__d.createTextNode('');__el28.appendChild(__t29);__el18.appendChild(__d.createTextNode(" "));const __el30=__d.createElement('p');__el18.appendChild(__el30);__el30.setAttribute("class", "pdx-txt-small pdx-ink-muted");__el30.appendChild(__d.createTextNode("Auto uses Solid in Material. The other rows keep their own sets."));__el0.appendChild(__d.createTextNode(" "));const __el31=__d.createElement('pre');__el0.appendChild(__el31);const __el32=__d.createElement('code');__el31.appendChild(__el32);const __t33=__d.createTextNode('');__el32.appendChild(__t33);__el0.appendChild(__d.createTextNode(" "));const __el34=__d.createElement('h3');__el0.appendChild(__el34);__el34.setAttribute("class", "pdx-txt-heading");__el34.appendChild(__d.createTextNode("Bring your own Lucide subset"));__el0.appendChild(__d.createTextNode(" "));const __el35=__d.createElement('p');__el0.appendChild(__el35);__el35.appendChild(__d.createTextNode("Supply a map of trusted SVG strings from your app. This adapter registers only your chosen names. You can also register your own set using the resolver in this example’s source."));__el0.appendChild(__d.createTextNode(" "));const __el36=__d.createElement('pre');__el0.appendChild(__el36);const __el37=__d.createElement('code');__el36.appendChild(__el37);const __t38=__d.createTextNode('');__el37.appendChild(__t38);});
+const __blk0=staticBlock((__frag,__d)=>{const __el0=__d.createElement('section');__frag.appendChild(__el0);const __el1=__d.createElement('h2');__el0.appendChild(__el1);__el1.setAttribute("class", "pdx-txt-heading section-heading");__el1.appendChild(__d.createTextNode("Multiple Icon Sets"));__el0.appendChild(__d.createTextNode(" "));const __el2=__d.createElement('p');__el0.appendChild(__el2);__el2.setAttribute("class", "pdx-txt-small pdx-ink-muted");__el2.appendChild(__d.createTextNode("PDX includes the Pragmatic outline set. This example registers three solid icons locally. Use "));const __el3=__d.createElement('code');__el2.appendChild(__el3);__el3.appendChild(__d.createTextNode("set"));__el2.appendChild(__d.createTextNode(" on one icon or call "));const __el4=__d.createElement('code');__el2.appendChild(__el4);__el4.appendChild(__d.createTextNode("setDefaultIconSet"));__el2.appendChild(__d.createTextNode(" after registration to change the default across your app."));__el0.appendChild(__d.createTextNode(" "));const __el5=__d.createElement('div');__el0.appendChild(__el5);__el5.setAttribute("class", "multi-set-demo");const __el6=__d.createElement('div');__el5.appendChild(__el6);__el6.setAttribute("class", "set-example");const __el7=__d.createElement('span');__el6.appendChild(__el7);__el7.setAttribute("class", "pdx-txt-caption pdx-ink-muted");__el7.appendChild(__d.createTextNode("Pragmatic · Built-in outline"));__el6.appendChild(__d.createTextNode(" "));const __el8=__d.createElement('div');__el6.appendChild(__el8);__el8.setAttribute("class", "set-row");const __el9=__d.createElement('pdx-icon');__el8.appendChild(__el9);__el9.setAttribute("name", "home");__el9.setAttribute("size", "lg");__el8.appendChild(__d.createTextNode(" "));const __el10=__d.createElement('pdx-icon');__el8.appendChild(__el10);__el10.setAttribute("name", "settings");__el10.setAttribute("size", "lg");__el8.appendChild(__d.createTextNode(" "));const __el11=__d.createElement('pdx-icon');__el8.appendChild(__el11);__el11.setAttribute("name", "user");__el11.setAttribute("size", "lg");__el5.appendChild(__d.createTextNode(" "));const __el12=__d.createElement('div');__el5.appendChild(__el12);__el12.setAttribute("class", "set-example");const __el13=__d.createElement('span');__el12.appendChild(__el13);__el13.setAttribute("class", "pdx-txt-caption pdx-ink-muted");__el13.appendChild(__d.createTextNode("Solid · Registered locally"));__el12.appendChild(__d.createTextNode(" "));const __el14=__d.createElement('div');__el12.appendChild(__el14);__el14.setAttribute("class", "set-row");const __el15=__d.createElement('pdx-icon');__el14.appendChild(__el15);__el15.setAttribute("name", "home");__el15.setAttribute("set", "solid");__el15.setAttribute("size", "lg");__el14.appendChild(__d.createTextNode(" "));const __el16=__d.createElement('pdx-icon');__el14.appendChild(__el16);__el16.setAttribute("name", "settings");__el16.setAttribute("set", "solid");__el16.setAttribute("size", "lg");__el14.appendChild(__d.createTextNode(" "));const __el17=__d.createElement('pdx-icon');__el14.appendChild(__el17);__el17.setAttribute("name", "user");__el17.setAttribute("set", "solid");__el17.setAttribute("size", "lg");__el5.appendChild(__d.createTextNode(" "));const __el18=__d.createElement('div');__el5.appendChild(__el18);__el18.setAttribute("class", "set-preference");const __el19=__d.createElement('label');__el18.appendChild(__el19);__el19.setAttribute("class", "pdx-txt-caption");__el19.appendChild(__d.createTextNode("Icon preference\\n          "));const __el20=__d.createElement('select');__el19.appendChild(__el20);__el20.setAttribute("class", "pdx-input");const __el21=__d.createElement('option');__el20.appendChild(__el21);__el21.setAttribute("value", "auto");__el21.appendChild(__d.createTextNode("Match theme"));__el20.appendChild(__d.createTextNode(" "));const __el22=__d.createElement('option');__el20.appendChild(__el22);__el22.setAttribute("value", "pragmatic");__el22.appendChild(__d.createTextNode("Outline"));__el20.appendChild(__d.createTextNode(" "));const __el23=__d.createElement('option');__el20.appendChild(__el23);__el23.setAttribute("value", "solid");__el23.appendChild(__d.createTextNode("Solid"));__el18.appendChild(__d.createTextNode(" "));const __el24=__d.createElement('div');__el18.appendChild(__el24);__el24.setAttribute("class", "set-row");const __el25=__d.createElement('pdx-icon');__el24.appendChild(__el25);__el25.setAttribute("name", "home");__el25.setAttribute("label", "Home");__el25.setAttribute("size", "lg");__el24.appendChild(__d.createTextNode(" "));const __el26=__d.createElement('pdx-icon');__el24.appendChild(__el26);__el26.setAttribute("name", "settings");__el26.setAttribute("label", "Settings");__el26.setAttribute("size", "lg");__el24.appendChild(__d.createTextNode(" "));const __el27=__d.createElement('pdx-icon');__el24.appendChild(__el27);__el27.setAttribute("name", "user");__el27.setAttribute("label", "Account");__el27.setAttribute("size", "lg");__el24.appendChild(__d.createTextNode(" "));const __el28=__d.createElement('span');__el24.appendChild(__el28);const __t29=__d.createTextNode('');__el28.appendChild(__t29);__el18.appendChild(__d.createTextNode(" "));const __el30=__d.createElement('p');__el18.appendChild(__el30);__el30.setAttribute("class", "pdx-txt-small pdx-ink-muted");__el30.appendChild(__d.createTextNode("Match theme uses Solid with Material and Pragmatic with other themes."));__el0.appendChild(__d.createTextNode(" "));const __el31=__d.createElement('pre');__el0.appendChild(__el31);const __el32=__d.createElement('code');__el31.appendChild(__el32);const __t33=__d.createTextNode('');__el32.appendChild(__t33);__el0.appendChild(__d.createTextNode(" "));const __el34=__d.createElement('h3');__el0.appendChild(__el34);__el34.setAttribute("class", "pdx-txt-heading");__el34.appendChild(__d.createTextNode("Bring your own Lucide subset"));__el0.appendChild(__d.createTextNode(" "));const __el35=__d.createElement('p');__el0.appendChild(__el35);__el35.appendChild(__d.createTextNode("Pass a map of trusted SVG strings to "));const __el36=__d.createElement('code');__el35.appendChild(__el36);__el36.appendChild(__d.createTextNode("registerLucideIcons"));__el35.appendChild(__d.createTextNode(". Only the names you include become available. Set Lucide as the default to use those names without adding "));const __el37=__d.createElement('code');__el35.appendChild(__el37);__el37.appendChild(__d.createTextNode("set"));__el35.appendChild(__d.createTextNode(" to every icon."));__el0.appendChild(__d.createTextNode(" "));const __el38=__d.createElement('pre');__el0.appendChild(__el38);const __el39=__d.createElement('code');__el38.appendChild(__el39);const __t40=__d.createTextNode('');__el39.appendChild(__t40);});
 const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n3=n2.firstChild;const n4=n3.firstChild.nextSibling;const n5=n3.nextSibling.nextSibling;const n6=n5.firstChild;const n7=n6.nextSibling.nextSibling;const n8=n7.nextSibling.nextSibling;const n9=n8.nextSibling.nextSibling;const n10=n9.firstChild;const n11=n1.nextSibling.nextSibling;const n12=n11.firstChild;const n13=n12.firstChild;const n14=n11.nextSibling.nextSibling.nextSibling.nextSibling.nextSibling.nextSibling;const n15=n14.firstChild;const n16=n15.firstChild;return [n4,n6,n7,n8,n10,n13,n16];};
 defineComponent('app-demo-comp-icon-icon-sets', {
   props: {},
@@ -29389,14 +29494,14 @@ defineComponent('app-demo-comp-icon-icon-sets', {
   },
   render: (ctx) => (() => {
     const __frag=__blk0();
-    const [__el20,__el25,__el26,__el27,__t29,__t33,__t38]=__walk0(__frag);
+    const [__el20,__el25,__el26,__el27,__t29,__t33,__t40]=__walk0(__frag);
     bindTwoWay(__el20, 'value', ctx.preference);
     bindComponentProp(__el25, "set", ()=>ctx.chosen());
     bindComponentProp(__el26, "set", ()=>ctx.chosen());
     bindComponentProp(__el27, "set", ()=>ctx.chosen());
     bindInterpolation(__t29,()=>ctx.chosen());
     bindInterpolation(__t33,()=>ctx.markup());
-    bindInterpolation(__t38,()=>ctx.lucide,true);
+    bindInterpolation(__t40,()=>ctx.lucide,true);
     return __frag;
   })(),
 });
@@ -48596,7 +48701,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-white
 "// 0 warning(s)
 
 ============================================================
-import { assignBoundProperty, bindComponentProp, bindGroup, bindInterpolation, bindText, bindTwoWay, bindUrl, computed, defer, defineComponent, eventHandler, signal, staticBlock, staticMarkup, whenBlock } from '@pdxui/core';
+import { assignBoundProperty, bindComponentProp, bindGroup, bindInterpolation, bindNativeProperty, bindText, bindTwoWay, bindUrl, computed, defer, defineComponent, eventHandler, signal, staticBlock, staticMarkup, whenBlock } from '@pdxui/core';
 import { createWhiteboard                         } from '@pdxui/ui/diagram/board';
 import { insertBoardFile, boardFile } from '@pdxui/ui/diagram/media';
 import { createPdfjsEngine } from '@pdxui/pdf/pdfjs';
@@ -48669,6 +48774,7 @@ const tools = [diagramTouch(), diagramClipboard(), diagramResize(), diagramConne
     function restore() {
       if (!__saved()) return;
       pending?.abort();
+      __view.setRaw(null);
       __board.setRaw(createWhiteboard(__saved().document));
       __routing.setRaw(__saved().routing);
       __tip.setRaw(__saved().tip);
@@ -48700,7 +48806,7 @@ const tools = [diagramTouch(), diagramClipboard(), diagramResize(), diagramConne
         if (!task.signal.aborted) __message.setRaw(error instanceof RangeError ? 'Choose a file up to 2 MiB.' : 'Choose a supported file with matching content.');
       }
     }
-    ctx.track(() => () => pending?.abort(), { name: "demo-comp-whiteboard-media.pdx:127" });
+    ctx.track(() => () => pending?.abort(), { name: "demo-comp-whiteboard-media.pdx:128" });
     ctx.el.setAttribute('data-pdx-bbti61', '');
     return { routing: __routing, tip: __tip, stroke: __stroke, tools, add, dragFile, dropFile, engine, board: __board, saved: __saved, message: __message, view: __view, pending, policy, selection, preview, snapshot, restore, pick, paste, insert };
   },
@@ -48711,6 +48817,7 @@ const tools = [diagramTouch(), diagramClipboard(), diagramResize(), diagramConne
     bindTwoWay(__el6, 'value', ctx.routing);
     bindTwoWay(__el12, 'value', ctx.tip);
     bindTwoWay(__el18, 'value', ctx.stroke);
+    bindNativeProperty(__el23, "disabled", "disabled", ()=>!ctx.view(), __g);
     __el23.addEventListener('change', eventHandler(($event) => ctx.pick($event), ctx.el, 'change'));
     const __cf26=whenBlock(ctx.message,()=>{const __frag=__blk0();const [__t25]=__walk0(__frag);bindInterpolation(__t25,ctx.message);return __frag;},null);
     __m27.replaceWith(__cf26);
@@ -48721,6 +48828,7 @@ const tools = [diagramTouch(), diagramClipboard(), diagramResize(), diagramConne
     bindComponentProp(__el28, "board", ()=>ctx.board());
     { assignBoundProperty(__el28, "height", 280); }
     __el28.addEventListener('pdx-ready', eventHandler(($event) => ctx.view.setRaw($event.detail.view), ctx.el, 'pdx-ready'));
+    bindComponentProp(__el30, "disabled", ()=>!ctx.view(), __g);
     __el30.addEventListener('click', eventHandler(() => ctx.add(), ctx.el, 'click'));
     __el31.addEventListener('click', eventHandler(() => ctx.saved.setRaw(ctx.snapshot()), ctx.el, 'click'));
     bindComponentProp(__el32, "disabled", ()=>!ctx.saved(), __g);

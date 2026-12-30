@@ -34,6 +34,7 @@ export const NO_IMPORT_TAGS: readonly string[] = [
     'pdx-cluster',
     'pdx-code-editor',
     'pdx-code-scanner',
+    'pdx-code-viewer',
     'pdx-col',
     'pdx-color-gradient',
     'pdx-color-picker',
