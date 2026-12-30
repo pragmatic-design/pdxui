@@ -68,7 +68,7 @@ import { describePage } from '../lib/canonical';
 import { watchGallery } from '../../../compiler/demo/showcase-new/gallery-sections';
 import { onCleanup } from '@pdxui/core';
 import { currentParams } from '@pdxui/router';
-import { followLink } from '../lib/follow-link';
+import { directoryLink, followLink } from '../lib/follow-link';
 import list from '../demos/infra-index.json';
 import { loadService } from '../lib/service-pages';
 import { lookupKey } from '../lib/directory';
@@ -115,10 +115,7 @@ let filter = $signal('All');
 const query = $derived(lookupKey(search));
 const matches = $derived(topics.filter(t => (filter === 'All' || t.area === filter) && t.key.includes(query)));
 function reset() { search = ''; filter = 'All'; }
-function visit(event) {
-  followLink(event);
-  if (event.defaultPrevented) expanded = false;
-}
+const visit = directoryLink(() => { expanded = false; });
 
 let galleryRoot = $signal(null);
 $effect(() => {

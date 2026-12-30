@@ -193,8 +193,8 @@ function prettyName(t) { return shortName(t).split('-').map(w => w.charAt(0).toU
 
 const _decl = $derived(getComponent(currentParams().tag || '') || null);
 const tag = $derived(_decl ? _decl.tagName : (currentParams().tag || 'unknown'));
-let copyText = $signal('Copy Markdown');
-$watch(tag, () => { copyText = 'Copy Markdown'; });
+let copyResult = $signal({ name: '', label: '' });
+const copyText = $derived(copyResult.name === tag ? copyResult.label : 'Copy Markdown');
 async function copyReference() {
   const name = tag;
   try {
@@ -202,9 +202,9 @@ async function copyReference() {
       if (!response.ok || response.headers.get('content-type')?.includes('text/html')) throw new Error('Missing reference');
       return response.text();
     }));
-    if (name === tag) copyText = 'Copied';
+    if (name === tag) copyResult = { name, label: 'Copied' };
   } catch {
-    if (name === tag) copyText = 'Copy failed. Retry';
+    if (name === tag) copyResult = { name, label: 'Copy failed. Retry' };
   }
 }
 const displayName = $derived(prettyName(tag));
@@ -264,8 +264,9 @@ function selectView(event) {
   if (top !== null) window.scrollTo({ top, behavior: 'instant' });
   link.focus({ preventScroll: true });
 }
-function stepView(event) {
-  const tabs = Array.from(event.currentTarget.querySelectorAll('[role=tab]'));
+function stepView(event: KeyboardEvent) {
+  if (!(event.currentTarget instanceof HTMLElement) || !(event.target instanceof HTMLElement)) return;
+  const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[role=tab]'));
   const index = tabs.indexOf(event.target);
   if (index < 0) return;
   let next;
@@ -438,7 +439,7 @@ describePage(() => displayName + ' · ' + (summary || 'Component examples and AP
   position: sticky; top: var(--header-height); z-index: 15; display: flex; align-items: center;
   padding: .35rem; gap: .35rem; background: color-mix(in srgb, var(--surface) 92%, transparent);
   backdrop-filter: blur(16px); border: 1px solid var(--outline); border-radius: .9rem;
-  box-shadow: inset 0 1px 0 #ffffff08, 0 6px 22px #0000000a;
+  box-shadow: var(--section-nav-shadow);
 }
 .section-tabs { display: flex; overflow-x: auto; scrollbar-width: thin; gap: .25rem; }
 .cmp-body .section-tabs a {

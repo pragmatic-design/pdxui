@@ -94,18 +94,18 @@ const navCurrent = $derived((currentMeta && currentMeta.frontmatter.parent) || c
 const currentTitle = $derived((currentMeta && currentMeta.frontmatter.title) || 'Getting started');
 
 let wide = $signal(false);
-let copyLabel = $signal('Copy Markdown');
+let copyResult = $signal({ slug: '', label: '' });
+const copyLabel = $derived(copyResult.slug === current ? copyResult.label : 'Copy Markdown');
 let copying = $signal(false);
-$watch(current, () => { copyLabel = 'Copy Markdown'; });
 async function copyPage() {
   const slug = doc.data()?.slug;
   if (!slug || copying) return;
   copying = true;
   try {
     await copyDocMarkdown(slug);
-    if (doc.data()?.slug === slug) copyLabel = 'Copied';
+    if (doc.data()?.slug === slug) copyResult = { slug, label: 'Copied' };
   } catch {
-    if (doc.data()?.slug === slug) copyLabel = 'Copy failed. Retry';
+    if (doc.data()?.slug === slug) copyResult = { slug, label: 'Copy failed. Retry' };
   } finally {
     copying = false;
   }

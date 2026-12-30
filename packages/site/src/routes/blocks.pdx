@@ -81,7 +81,7 @@ import { describePage } from '../lib/canonical';
 @loader page: loadPage;
 @title `${current ? current.title + ' — Blocks' : 'Blocks'} — PDX`;
 import { currentParams } from '@pdxui/router';
-import { followLink } from '../lib/follow-link';
+import { directoryLink, followLink } from '../lib/follow-link';
 import { loadBlocksPage } from '../lib/blocks-pages';
 import categories from '../demos/blocks-index.json';
 import { lookupKey } from '../lib/directory';
@@ -104,10 +104,7 @@ const matches = $derived(categories.map(c => !query || lookupKey(c.title).includ
   ...c, items: c.items.filter(entry => lookupKey(entry.name).includes(query) || lookupKey(entry.title).includes(query)),
 }).filter(c => c.items.length));
 const count = $derived(matches.reduce((n, c) => n + c.items.length, 0));
-function visit(event) {
-  followLink(event);
-  if (event.defaultPrevented) expanded = false;
-}
+const visit = directoryLink(() => { expanded = false; });
 
 // A client-side navigation mounts the lazy gallery after the URL already contains the fragment.
 $effect(() => {

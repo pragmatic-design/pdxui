@@ -27,11 +27,12 @@ import { onMount } from '@pdxui/core';
 @prop tag: string = '';
 
 let expanded = $signal(false);
-let loaded = $signal(false);
+let loadedTag = $signal('');
+const loaded = $derived(loadedTag === tag && !!tag);
 let returnTo = null;
 function openFromLink() {
     expanded = location.hash === '#playground' || location.hash.endsWith('--playground');
-    if (expanded) loaded = true;
+    if (expanded) loadedTag = tag;
     if (!expanded && returnTo) {
         const button = returnTo;
         returnTo = null;
@@ -40,7 +41,7 @@ function openFromLink() {
         });
     }
 }
-$watch(tag, () => { loaded = false; openFromLink(); });
+$watch(tag, openFromLink);
 onMount(() => {
     openFromLink();
     window.addEventListener('hashchange', openFromLink);
@@ -49,7 +50,7 @@ onMount(() => {
 function toggle(event) {
     if (expanded) {
         returnTo = event.currentTarget;
-        loaded = false;
+        loadedTag = '';
     }
     location.hash = expanded ? 'examples' : 'playground';
 }

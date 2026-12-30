@@ -220,17 +220,13 @@ function goFromMenu(e) { menuOpen = false; followLink(e); }
 .site-brand .brand-logo {
   width: 35px; height: 35px; background: none;
   display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 1.75px;
-  transform: rotate(45deg) scale(.71); filter: drop-shadow(0 1px 2px #0003);
+  transform: rotate(45deg) scale(.71); filter: var(--brand-mark-shadow);
 }
 .brand-logo i {
   border-radius: 1.65px;
   background: linear-gradient(72deg, var(--lo), var(--mid) 36%, var(--hi) 59%, var(--mid) 75%, var(--lo));
-  box-shadow: inset 0 0 0 .92px #ffffff5e, inset 0 -2px 2px #0003;
+  box-shadow: var(--brand-tile-shadow);
 }
-.brand-logo i:nth-child(1) { --lo: #e28709; --mid: #ffc027; --hi: #fff4ab; }
-.brand-logo i:nth-child(2) { --lo: #848791; --mid: #d2d3d9; --hi: #fff; }
-.brand-logo i:nth-child(3) { --lo: #ab280c; --mid: #f76315; --hi: #ffbd79; }
-.brand-logo i:nth-child(4) { --lo: #131317; --mid: #2e3036; --hi: #595962; }
 .site-brand .brand-name { font-size: 21px; letter-spacing: -.7px; }
 .site-brand .brand-ui { font-size: 11px; vertical-align: 3px; }
 
@@ -245,9 +241,9 @@ function goFromMenu(e) { menuOpen = false; followLink(e); }
   margin: calc(var(--header-height) + .5rem) auto 0; width: min(900px, 96vw);
   max-height: calc(100dvh - var(--header-height) - 1rem); padding: 0; color: var(--ink);
   background: var(--surface); border: 1px solid var(--outline); border-radius: 1rem;
-  box-shadow: 0 18px 70px #0005;
+  box-shadow: var(--catalog-shadow);
 }
-#catalog::backdrop { background: #04050948; }
+#catalog::backdrop { background: var(--catalog-backdrop); }
 #catalog > p { padding: .8rem 1rem; }
 .site-nav { display: flex; align-items: center; gap: clamp(1rem, 1.55vw, 2.25rem); }
 .site-header .site-nav .nav-link {
@@ -289,7 +285,7 @@ function goFromMenu(e) { menuOpen = false; followLink(e); }
   position: absolute; inset-inline-end: 1.35rem; bottom: -3rem;
   display: inline-flex; align-items: center; gap: .45rem; height: 44px; padding: 0 1rem;
   border-radius: 99px; border: 1px solid var(--outline); background: var(--surface);
-  color: var(--ink); font: 550 .85rem var(--font-body); cursor: pointer; box-shadow: 0 5px 25px #0002;
+  color: var(--ink); font: 550 .85rem var(--font-body); cursor: pointer; box-shadow: var(--back-top-shadow);
 }
 .back-top svg, .back-top:hover { color: var(--gold); }
 .back-top:hover { border-color: currentColor; }
