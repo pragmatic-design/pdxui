@@ -40,16 +40,25 @@ const INERT = new Set(['__on', '__c', 'const', 'String', 'classText', 'true', 'f
 export function selectionSiteOf(line: string, key: string): SelectionSiteCode | null {
     const effect = EFFECT.exec(line);
     if (!effect || !key || line.includes('`')) return null;
-    // Match: the keyed selector read of this row's key. Groups: [1]=the selector
-    const read = /(__sel_[A-Za-z_$][\w$]*)\.is\(([^()]*(?:\(\))?[^()]*)\)/g;
+    // Every `__sel_name.is(key)` becomes `__on`: one selector, read with this row's key and no other
+    // argument. Found by position and compared as text — the read is exactly `key)` or it is not one —
+    // so no pattern has to guess where an argument ends.
+    const source = effect[1];
+    const SELECTOR = '__sel_';
     let selector: string | null = null;
-    let other = false;
-    const body = effect[1].replace(read, (whole: string, name: string, arg: string) => {
-        if (arg !== key || (selector !== null && selector !== name)) { other = true; return whole; }
+    let body = '';
+    let from = 0;
+    for (let at = source.indexOf(SELECTOR); at >= 0; at = source.indexOf(SELECTOR, from)) {
+        let end = at + SELECTOR.length;
+        while (end < source.length && /[\w$]/.test(source[end])) end++;
+        const name = source.slice(at, end);
+        if (!source.startsWith(`.is(${key})`, end) || (selector !== null && selector !== name)) return null;
         selector = name;
-        return '__on';
-    });
-    if (other || selector === null || body.includes('__sel_')) return null;
+        body += source.slice(from, at) + '__on';
+        from = end + key.length + 5;
+    }
+    if (selector === null) return null;
+    body += source.slice(from);
     let el: string | null = null;
     for (const [name] of body.replace(STRING, '""').matchAll(NAME)) {
         if (INERT.has(name)) continue;
