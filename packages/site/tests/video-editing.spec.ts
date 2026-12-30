@@ -275,6 +275,8 @@ test('reversible sequence edits and unsupported effects', async ({ page }) => {
     const run = (name: string) => demo.getByRole('group', { name: 'Assembly', exact: true }).getByRole('button', { name, exact: true }).click();
     await run('Split');
     await expect(cuts).toHaveCount(3);
+    // Finish scrolling before the context menu opens. A scroll dismisses the menu.
+    await cuts.first().evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await cuts.first().click({ button: 'right' });
     await page.getByRole('menuitem', { name: 'Copy' }).click();
     await run('Paste');

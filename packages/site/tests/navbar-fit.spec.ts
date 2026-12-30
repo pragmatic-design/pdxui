@@ -13,14 +13,21 @@ test.beforeEach(async ({ page }) => {
 
 test('in the demo column the navbar collapses instead of running past its edge', async ({ page }) => {
     const navbar = page.locator('pdx-navbar').first();
-    const overflow = await navbar.evaluate((host) => {
+    // Exercise both sides of the container breakpoint. At desktop width the
+    // documentation column now fits the expanded links.
+    await page.setViewportSize({ width: 1440, height: 800 });
+    const toggle = navbar.getByRole('button', { name: 'Toggle menu' });
+    await expect(toggle).toBeHidden();
+    const overflow = () => navbar.evaluate((host) => {
         const right = host.getBoundingClientRect().right;
         return [...host.querySelectorAll('*')]
             .filter((e) => (e as HTMLElement).offsetParent !== null && e.getBoundingClientRect().right > right + 0.5)
             .map((e) => `${e.tagName.toLowerCase()}.${e.className}`);
     });
-    expect(overflow).toEqual([]);
-    await expect(navbar.getByRole('button', { name: 'Toggle menu' })).toBeVisible();
+    expect(await overflow()).toEqual([]);
+    await page.setViewportSize({ width: 960, height: 800 });
+    await expect(toggle).toBeVisible();
+    expect(await overflow()).toEqual([]);
     // The bell's count sits on the bell.
     const badge = await navbar.locator('.pdx-navbar-badge').evaluate((b) => {
         const bell = b.parentElement!.getBoundingClientRect();
@@ -31,6 +38,7 @@ test('in the demo column the navbar collapses instead of running past its edge',
 });
 
 test('the mobile menu opens on its first link and Escape closes it back to the toggle', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
     const navbar = page.locator('pdx-navbar').first();
     const toggle = navbar.getByRole('button', { name: 'Toggle menu' });
     await toggle.click();

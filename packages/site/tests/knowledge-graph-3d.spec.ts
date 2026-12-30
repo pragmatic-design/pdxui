@@ -239,9 +239,12 @@ test('camera moves never upload the graph again and incoming links preserve the 
     await page.mouse.up();
     await expect.poll(position).toEqual(initial);
     await host.locator('[data-command=pan]').click();
-    await page.mouse.move(box.x + 25, box.y + 55);
+    // Revealing the toolbar can scroll the document. Pan on the canvas at its new position.
+    await canvas.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const panBox = (await canvas.boundingBox())!;
+    await page.mouse.move(panBox.x + 25, panBox.y + 55);
     await page.mouse.down();
-    await page.mouse.move(box.x + 55, box.y + 95, { steps: 3 });
+    await page.mouse.move(panBox.x + 55, panBox.y + 95, { steps: 3 });
     await page.mouse.up();
     await expect.poll(position).not.toEqual(initial);
     const moved = await position();
