@@ -42,24 +42,28 @@ describe('the statement a selection site is read from', () => {
 });
 
 describe('a selection in a value row', () => {
-    it('is one site before the list, a selectRow in the row, and the list follows the selector', () => {
+    it('is one site before the list, a selectRow in the row, and the list follows the signal', () => {
         const out = render(ROWS(':class="row.id === selected ? \'danger\' : \'\'"', '{{ row.label }}'));
         expect(out).toMatch(/const (__ss\d+)=\((__el\d+),__on\)=>\{const __c=!!\(__on\);\2\.classList\.toggle\("danger",__c\);\};/);
-        expect(out).toMatch(/selectRow\(__el\d+,__ss\d+,__sel_selected,row\(\)\.id\);/);
-        expect(out).toMatch(/,undefined,undefined,rowSelections\(\[\[__sel_selected,__ss\d+\]\]\)\);/);
-        expect(out, 'no read of the selector is left in the row').not.toContain('__sel_selected.is(');
+        expect(out, 'what the key is compared with, read by one function for the row and the list').toMatch(/const (__sr\d+)=\(\)=>ctx\.selected\(\);/);
+        expect(out).toMatch(/selectRow\(__el\d+,__ss\d+,row\(\)\.id,__sr\d+\);/);
+        expect(out).toMatch(/,undefined,undefined,rowSelections\(\[\[__sr\d+,__ss\d+\]\]\)\);/);
+        expect(out, 'no row reads the signal in an effect: no selector is declared for it').not.toContain('__sel_selected');
         expect(out.indexOf('const __ss'), 'the site is declared before the list').toBeLessThan(out.indexOf('eachStatic('));
+        expect(out).not.toContain('selector(');
+        expect(out, 'the read is not lifted into a computed, as a read written in the row would be').not.toContain('computed(');
     });
 
-    it('carries every site of the row, grouped by selector', () => {
+    it('carries every site of the row, grouped by the signal it follows', () => {
         const out = render(ROWS(':class.on="row.id === selected" :show="row.id === selected" :style.color="row.id === other ? \'red\' : \'\'"'));
         expect(out.match(/selectRow\(/g)).toHaveLength(3);
-        expect(out).toMatch(/rowSelections\(\[\[__sel_selected,__ss\d+,__ss\d+\],\[__sel_other,__ss\d+\]\]\)/);
+        expect(out).toMatch(/rowSelections\(\[\[(__sr\d+),__ss\d+,__ss\d+\],\[(?!\1)__sr\d+,__ss\d+\]\]\)/);
+        expect(out.match(/const __sr\d+=/g), 'one reader per signal, however many sites').toHaveLength(2);
     });
 
     it('keeps `@empty` in its place before the selections', () => {
         const out = render('<ul>@for (rows as row; track row.id) {<li :class.on="row.id === selected">x</li>} @empty {<li>none</li>}</ul>');
-        expect(out).toMatch(/,undefined,listEmpty\(\(\)=>\{[\s\S]*\}\),rowSelections\(\[\[__sel_selected,__ss\d+\]\]\)\);/);
+        expect(out).toMatch(/,undefined,listEmpty\(\(\)=>\{[\s\S]*\}\),rowSelections\(\[\[__sr\d+,__ss\d+\]\]\)\);/);
     });
 
     it('a binding that reads more than the selection keeps its effect', () => {
@@ -67,12 +71,20 @@ describe('a selection in a value row', () => {
         expect(out).toContain('__sel_selected.is(row().id)');
         expect(out).not.toContain('selectRow(');
         expect(out).not.toContain('rowSelections(');
+        expect(out).toMatch(/const __sel_selected=selector\(/);
     });
 
     it('a row that is not a value row keeps its effect: it reads its index', () => {
         const out = render('<ul>@for (rows as row, i; track row.id) {<li :class.on="row.id === selected">{{ i }}</li>}</ul>');
         expect(out).toContain('__sel_selected.is(row().id)');
         expect(out).not.toContain('selectRow(');
+    });
+
+    it('a signal read by a site and by an effect keeps the keyed selector, which answers both', () => {
+        const out = render(ROWS(':class.on="row.id === selected" :title="row.id === selected"'));
+        expect(out).toContain('selectRow(');
+        expect(out).toContain('__sel_selected.is(row().id)');
+        expect(out.match(/const __sel_selected=selector\(/g)).toHaveLength(1);
     });
 
     it('a list with no selection is called as before', () => {

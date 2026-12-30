@@ -1,13 +1,12 @@
 // A selection in a list, followed by the list: `row.id === selected` on a row's element is written
-// when the row is built and again when the selection reaches or leaves that row, by one follower of the
-// selector for the whole list. Read through `selector.is()` instead, every row held an effect and a
-// signal of its own for a change that touches two rows: 640 of the bytes a js-framework-benchmark row
-// added to the heap (bench-retainers.mjs).
+// when the row is built and again when the selection reaches or leaves that row, by one effect of the
+// list. Read through a keyed selector's `is()` instead, every row held an effect and a signal of its
+// own for a change that touches two rows: 640 of the bytes a js-framework-benchmark row added to the
+// heap (bench-retainers.mjs).
 
 import { describe, it, expect } from 'vitest';
 import { eachStatic } from '../src/renderer/helpers';
 import { selectRow, rowSelections, type SelectionSite } from '../src/renderer/row-selection';
-import { selector } from '../src/reactivity/selector';
 import { signal, collectDisposers, effect } from '../src/reactivity/signal';
 
 interface Row { id: number; label: string }
@@ -20,19 +19,23 @@ function mount(initial: Row[], start = 0) {
     const selected = signal(start);
     const ul = document.createElement('ul');
     let writes = 0;
+    let reads = 0;
     const [frag, dispose] = collectDisposers(() => {
-        const sel = selector(() => selected());
+        const source = () => { reads++; return selected(); };
         const site: SelectionSite = (el, on) => { writes++; el.classList.toggle('on', on); };
         return eachStatic(() => items(), 'id', (item) => {
             const li = document.createElement('li');
             li.textContent = item().label;
-            selectRow(li, site, sel, item().id);
+            selectRow(li, site, item().id, source);
             return li;
-        }, undefined, undefined, rowSelections([[sel, site]]));
+        }, undefined, undefined, rowSelections([[source, site]]));
     });
     ul.appendChild(frag);
     const on = () => [...ul.querySelectorAll('li.on')].map((li) => li.textContent);
-    return { items, selected, ul, on, dispose, writes: () => writes, resetWrites: () => { writes = 0; } };
+    return {
+        items, selected, ul, on, dispose,
+        writes: () => writes, reads: () => reads, reset: () => { writes = 0; reads = 0; },
+    };
 }
 
 describe('a selection followed by its list', () => {
@@ -44,11 +47,36 @@ describe('a selection followed by its list', () => {
 
     it('writes the row it leaves and the row it reaches, and no other', () => {
         const list = mount(rows(1000), 3);
-        list.resetWrites();
+        list.reset();
         list.selected.set(700);
         expect(list.on()).toEqual(['row 700']);
         expect(list.writes()).toBe(2);
         list.dispose();
+    });
+
+    it('is followed by one effect, however many rows there are: a change reads the signal once', () => {
+        const list = mount(rows(1000), 3);
+        list.reset();
+        list.selected.set(4);
+        expect(list.reads()).toBe(1);
+        list.dispose();
+    });
+
+    it('does not subscribe what builds a row to the selection', () => {
+        const items = signal(rows(2));
+        const selected = signal(1);
+        let builds = 0;
+        const site: SelectionSite = (el, on) => { el.classList.toggle('on', on); };
+        const [, dispose] = collectDisposers(() => {
+            // A row built inside an effect, as a hand-written caller might build one.
+            effect(() => {
+                builds++;
+                for (const item of items()) selectRow(document.createElement('li'), site, item.id, () => selected());
+            });
+        });
+        selected.set(2);
+        expect(builds).toBe(1);
+        dispose();
     });
 
     it('shows the selection on a row built after it was made', () => {
@@ -86,12 +114,13 @@ describe('a selection followed by its list', () => {
         list.dispose();
     });
 
-    it('stops following when the list is disposed', () => {
+    it('stops following when the scope the list was rendered in is disposed', () => {
         const list = mount(rows(3), 1);
         list.dispose();
-        list.resetWrites();
+        list.reset();
         list.selected.set(2);
         expect(list.writes()).toBe(0);
+        expect(list.reads()).toBe(0);
     });
 
     it('writes an element below the row, and only the sites of its own list', () => {
@@ -100,7 +129,7 @@ describe('a selection followed by its list', () => {
         const ul = document.createElement('ul');
         const foreign: string[] = [];
         const [frag, dispose] = collectDisposers(() => {
-            const sel = selector(() => selected());
+            const source = () => selected();
             const site: SelectionSite = (el, on) => { el.setAttribute('aria-selected', String(on)); };
             // A site of another list, on an element inside this list's row: a child component's own row.
             const other: SelectionSite = (el) => { foreign.push(el.localName); };
@@ -108,10 +137,10 @@ describe('a selection followed by its list', () => {
                 const li = document.createElement('li');
                 const a = li.appendChild(document.createElement('a'));
                 const b = li.appendChild(document.createElement('b'));
-                selectRow(a, site, sel, item().id);
-                selectRow(b, other, sel, item().id);
+                selectRow(a, site, item().id, source);
+                selectRow(b, other, item().id, source);
                 return li;
-            }, undefined, undefined, rowSelections([[sel, site]]));
+            }, undefined, undefined, rowSelections([[source, site]]));
         });
         ul.appendChild(frag);
         foreign.length = 0;
@@ -126,15 +155,15 @@ describe('a selection followed by its list', () => {
         const selected = signal(1);
         const ul = document.createElement('ul');
         const [frag, dispose] = collectDisposers(() => {
-            const sel = selector(() => selected());
+            const source = () => selected();
             const cls: SelectionSite = (el, on) => { el.classList.toggle('on', on); };
             const aria: SelectionSite = (el, on) => { el.setAttribute('aria-current', String(on)); };
             return eachStatic(() => items(), 'id', (item) => {
                 const li = document.createElement('li');
-                selectRow(li, cls, sel, item().id);
-                selectRow(li, aria, sel, item().id);
+                selectRow(li, cls, item().id, source);
+                selectRow(li, aria, item().id, source);
                 return li;
-            }, undefined, undefined, rowSelections([[sel, cls, aria]]));
+            }, undefined, undefined, rowSelections([[source, cls, aria]]));
         });
         ul.appendChild(frag);
         selected.set(2);
@@ -142,15 +171,25 @@ describe('a selection followed by its list', () => {
         dispose();
     });
 
-    it('still answers a row that reads the selector in an effect', () => {
+    it('follows two signals, each with its own sites', () => {
+        const items = signal(rows(3));
         const selected = signal(1);
-        const seen: boolean[] = [];
-        const [, dispose] = collectDisposers(() => {
-            const sel = selector(() => selected());
-            effect(() => { seen.push(sel.is(2)); });
+        const hovered = signal(2);
+        const ul = document.createElement('ul');
+        const [frag, dispose] = collectDisposers(() => {
+            const sel = () => selected(), hov = () => hovered();
+            const on: SelectionSite = (el, v) => { el.classList.toggle('on', v); };
+            const hot: SelectionSite = (el, v) => { el.classList.toggle('hot', v); };
+            return eachStatic(() => items(), 'id', (item) => {
+                const li = document.createElement('li');
+                selectRow(li, on, item().id, sel);
+                selectRow(li, hot, item().id, hov);
+                return li;
+            }, undefined, undefined, rowSelections([[sel, on], [hov, hot]]));
         });
-        selected.set(2);
-        expect(seen).toEqual([false, true]);
+        ul.appendChild(frag);
+        hovered.set(3);
+        expect([...ul.querySelectorAll('li')].map((li) => li.className)).toEqual(['on', '', 'hot']);
         dispose();
     });
 });

@@ -1732,7 +1732,7 @@ exports[`compile golden — demo corpus > infra/demo-scrollbar.pdx 1`] = `
 "// 0 warning(s)
 
 ============================================================
-import { __rowBlock, bindGroup, bindInterpolation, bindRef, bindText, defineComponent, delegate, eachStatic, effect, eventHandler, onDestroy, onMount, rowSelections, selectRow, selector, signal, staticBlock, staticMarkup, useScrollbar } from '@pdxui/core';
+import { __rowBlock, bindGroup, bindInterpolation, bindRef, bindText, defineComponent, delegate, eachStatic, effect, eventHandler, onDestroy, onMount, rowSelections, selectRow, signal, staticBlock, staticMarkup, useScrollbar } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-4mmvf3");
@@ -1800,8 +1800,7 @@ const options = [
   },
   render: (ctx) => (() => {
     const __frag=__blk1();
-    const [__el6,__t25,__el30,__el31,__el32,__el33,__el56,__el68,__m74,__t77]=__walk1(__frag);
-    const __sel_selected=selector(()=>ctx.selected());
+    const [__el6,__t25,__el30,__el31,__el32,__el33,__el56,__el68,__m75,__t78]=__walk1(__frag);
     const __g=[];
     bindRef(__el6,ctx.box1Ref);
     bindText(__t25,ctx.scrollTop1,__g);
@@ -1813,9 +1812,10 @@ const options = [
     bindRef(__el68,ctx.box4Ref);
     const __rh70=eventHandler((__e,opt)=>(() => ctx.selectOption(opt()))(__e), ctx.el, 'click');
     const __ss71=(__el69,__on)=>{const __c=!!(__on);__el69.classList.toggle("active",__c);};
-    const __cf73=eachStatic(()=>ctx.options,(opt) => opt,(opt)=>{const __frag=__blk0();const __el69=__frag;const __t72=__frag.firstChild;delegate(ctx.el,__el69,'click',__rh70,opt);selectRow(__el69,__ss71,__sel_selected,opt());bindInterpolation(__t72,()=>opt(),true);return __frag;},undefined,undefined,rowSelections([[__sel_selected,__ss71]]));
-    __m74.replaceWith(__cf73);
-    bindText(__t77,ctx.selected,__g);
+    const __sr72=()=>ctx.selected();
+    const __cf74=eachStatic(()=>ctx.options,(opt) => opt,(opt)=>{const __frag=__blk0();const __el69=__frag;const __t73=__frag.firstChild;delegate(ctx.el,__el69,'click',__rh70,opt);selectRow(__el69,__ss71,opt(),__sr72);bindInterpolation(__t73,()=>opt(),true);return __frag;},undefined,undefined,rowSelections([[__sr72,__ss71]]));
+    __m75.replaceWith(__cf74);
+    bindText(__t78,ctx.selected,__g);
     bindGroup(__g);
     return __frag;
   })(),

@@ -190,11 +190,19 @@ import { scenarioDist } from './scenarios-build';
  * Measured again after the review fixes to the form, the router outlet and the row codegen:
  * 51,347 B through validation and 1,629 B for navigation. The 180 B are not broken down by
  * module, and the first cap, which had 33 B of room, moves from 51,200 to 51,500 B.
+ *
+ * benchmark js 10.5 → 10.9 (measured here: 10.7, from 10.3; +0.2 for CI) and crud js 51.7 → 51.9
+ * (measured: 51.8): what a list row keeps in the heap went from 1,793 to 947 bytes on the benchmark
+ * page (packages/showcase/tools/perf/bench-heap.mjs), and the code that does it is in the bundle.
+ * Core keeps short arrays at their size (about 50 B gzip, in every app). A list follows the selection
+ * its rows show with one effect of its own (core/renderer/row-selection.ts, about 0.3 KB in an app
+ * that has one) where every row held an effect and a signal for it; the keyed selector it replaces
+ * leaves that bundle, and the difference is what is counted here.
  */
 const BUDGET_KB: Record<string, { js: number; css: number }> = {
     hello: { js: 6.3, css: 0 },
-    benchmark: { js: 10.5, css: 0 },
-    crud: { js: 51.7, css: 8.2 },
+    benchmark: { js: 10.9, css: 0 },
+    crud: { js: 51.9, css: 8.2 },
     dashboard: { js: 18.3, css: 10.6 },
 };
 /**

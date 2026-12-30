@@ -13,12 +13,12 @@ function render(template: string): string {
 const ROWS = (attrs: string, text = 'x') => `<ul>@for (rows as row; track row.id) {<li ${attrs}>${text}</li>}</ul>`;
 
 describe('a keyed selector for `key === signal` in a @for', () => {
-    it('the comparison becomes is(key), with one selector declared for the render', () => {
+    it('the comparison is not read by every row: a selection its list follows', () => {
         const out = render(ROWS(':class="row.id === selected ? \'danger\' : \'\'"'));
-        expect(out).toMatch(/const __sel_selected=selector\(\(\)=>ctx\.selected\(\)\);/);
         // A binding that follows from the comparison alone is the list's to write (row-selection.test.ts):
-        // the row hands the selector its key. Any other reads it through is(key), as below.
-        expect(out).toMatch(/selectRow\(__el\d+,__ss\d+,__sel_selected,row\(\)\.id\)/);
+        // no selector is declared for it. Any other reads the signal through is(key), as below.
+        expect(out).toMatch(/selectRow\(__el\d+,__ss\d+,row\(\)\.id,__sr\d+\)/);
+        expect(out).not.toContain('selector(');
         expect(out).not.toMatch(/row\(\)\.id === ctx\.selected\(\)/);
     });
 

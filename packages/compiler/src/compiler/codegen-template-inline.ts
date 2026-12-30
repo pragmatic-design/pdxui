@@ -282,11 +282,19 @@ class InlineGen {
         if (!found) return line;
         const site = this.v('ss');
         this.ctx.rowHandlers.push(`const ${site}=(${found.el},__on)=>{${found.body}};`);
-        let sites = row.sites.get(found.selector);
-        if (!sites) row.sites.set(found.selector, (sites = []));
-        sites.push(site);
+        // What the key is compared with, read by a function declared beside the site: by the row as it
+        // is built, outside any effect, and by the list's one effect. Declared there, and not written
+        // in the row, it is not a read the loop lifts into a computed.
+        const signal = found.selector.slice(selectorName('').length);
+        let followed = row.sites.get(signal);
+        if (!followed) {
+            followed = { source: this.v('sr'), sites: [] };
+            row.sites.set(signal, followed);
+            this.ctx.rowHandlers.push(`const ${followed.source}=()=>ctx.${signal}();`);
+        }
+        followed.sites.push(site);
         this.imports.add('selectRow');
-        return `selectRow(${found.el},${site},${found.selector},${row.key});`;
+        return `selectRow(${found.el},${site},${row.key},${followed.source});`;
     }
 
     /**
@@ -1338,7 +1346,7 @@ class InlineGen {
         // which the list follows (inline-row-selection.ts): the row's key, as `read` compares it.
         const outerSelection = this.ctx.rowSelection;
         const selection = isStatic && !constantItem && !this.ctx.ssr && node.track.trim()
-            ? { key: '', sites: new Map<string, string[]>() } : null;
+            ? { key: '', sites: new Map<string, { source: string; sites: string[] }>() } : null;
         const valueRow = selection
             ? () => {
                 selection.key = callSignals(prefixCtx(this.ctx.rowKeys[this.ctx.rowKeys.length - 1], this.ctx), this.ctx);
@@ -1351,9 +1359,9 @@ class InlineGen {
             };
         let body = this.rowBody(() => withLoopScope(node, rows, this.ctx, () => withRowKey(node, this.ctx,
             constantItem ? () => withRowValue(node.item.trim(), this.ctx, valueRow) : valueRow)));
-        // The selectors the list follows, each with the sites its rows carry: eachStatic's last argument.
+        // What the list follows, each with the sites its rows carry: eachStatic's last argument.
         const followed = selection && selection.sites.size > 0
-            ? `,rowSelections([${[...selection.sites].map(([sel, sites]) => `[${sel},${sites.join(',')}]`).join(',')}])` : '';
+            ? `,rowSelections([${[...selection.sites.values()].map((f) => `[${f.source},${f.sites.join(',')}]`).join(',')}])` : '';
         if (followed) this.imports.add('rowSelections');
         const params = node.index ? `${node.item},${node.index}` : node.item;
         // A list's transitions run with core's listAnimation, named here (#1246): a list with none
@@ -1615,7 +1623,12 @@ class InlineGen {
             : this.ctx.ssr ? this.tree.serverLiteral(this.imports) : this.blockResult();
         const prologue = this.ctx.ssr || sole ? [] : this.tree.prologue(this.hoists, this.imports, this.ctx);
         // One keyed selector per signal a @for compares its key with (#117), owned by the render.
-        const selectors = [...this.ctx.selectors].map(n => `const ${selectorName(n)}=selector(()=>ctx.${n}());`);
+        // A signal every comparison of which became a selection site is followed by its lists, which
+        // read it themselves: no selector is declared for it, and the keyed selector stays out of a
+        // bundle that has no other use for it.
+        const written = [...leading, ...lines, ret].join('\n');
+        const selectors = [...this.ctx.selectors].filter(n => written.includes(`${selectorName(n)}.is(`))
+            .map(n => `const ${selectorName(n)}=selector(()=>ctx.${n}());`);
         if (selectors.length > 0) this.imports.add('selector');
         const body = [...leading, ...prologue, ...selectors, ...lines].map(l => '    ' + l).join('\n');
         return `(() => {\n${body}\n    return ${ret};\n  })()`;

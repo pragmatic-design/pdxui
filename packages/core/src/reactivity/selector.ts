@@ -4,9 +4,6 @@
 // `selector(() => selected())` keeps one signal per key that is being read; `is(key)` reads that one,
 // and a change of the source from `a` to `b` sets the signals of `a` and `b` only. A key's signal
 // exists while something reads it: each reader holds it, and lets go when it re-runs or is disposed.
-//
-// A list whose rows show the selection does not read it per row at all (renderer/row-selection.ts): a
-// row asks `at(key)` once, as it is built, and the list is told of each change through `follow`.
 
 import { signal, effect, untracked, onCleanup, batch, _getCurrentEffect } from './signal';
 import type { Signal } from '../utils/types';
@@ -15,13 +12,6 @@ import type { Signal } from '../utils/types';
 export interface Selector<T> {
     /** Is the source `key`? Subscribes the caller to `key` alone. */
     is(key: T): boolean;
-    /** Is the source `key`, now? Subscribes nothing: what a row shows as it is built. */
-    at(key: T): boolean;
-    /**
-     * Call `fn` with the key the source left and the key it reached, on every change, after the readers
-     * of `is` have been told. Returns what stops it.
-     */
-    follow(fn: (previous: T, next: T) => void): () => void;
 }
 
 interface KeySignal { value: Signal<boolean>; readers: number }
@@ -30,7 +20,6 @@ interface KeySignal { value: Signal<boolean>; readers: number }
 export function selector<T>(source: () => T): Selector<T> {
     const keys = new Map<T, KeySignal>();
     let current = untracked(source);
-    let followers: Set<(previous: T, next: T) => void> | null = null;
     effect(() => {
         const next = source();
         if (Object.is(next, current)) return;
@@ -40,8 +29,6 @@ export function selector<T>(source: () => T): Selector<T> {
             keys.get(previous)?.value.set(false);
             keys.get(next)?.value.set(true);
         });
-        // Untracked: what a follower reads as it writes its rows is not what this effect follows.
-        if (followers) untracked(() => { for (const fn of followers!) fn(previous, next); });
     });
     return {
         is(key: T): boolean {
@@ -59,11 +46,6 @@ export function selector<T>(source: () => T): Selector<T> {
                 if (--held.readers === 0 && keys.get(key) === held) keys.delete(key);
             });
             return held.value();
-        },
-        at: (key: T): boolean => Object.is(current, key),
-        follow(fn) {
-            (followers ??= new Set()).add(fn);
-            return () => { followers?.delete(fn); };
         },
     };
 }

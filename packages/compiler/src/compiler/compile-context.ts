@@ -81,9 +81,10 @@ export interface CompileContext {
 
     /**
      * In the body of a value row: its track key in the render's form, and the selection sites its
-     * bindings were written as, by selector (inline-row-selection). Null anywhere else.
+     * bindings were written as, by the signal they compare the key with — each with the name of the
+     * function that reads it (inline-row-selection). Null anywhere else.
      */
-    rowSelection: { key: string; sites: Map<string, string[]> } | null;
+    rowSelection: { key: string; sites: Map<string, { source: string; sites: string[] }> } | null;
 
     /** Names that are NOT signals — form refs, resources, functions. callSignals() skips adding (). */
     nonSignalNames: Set<string> | null;
