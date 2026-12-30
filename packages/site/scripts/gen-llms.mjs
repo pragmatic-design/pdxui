@@ -11,8 +11,6 @@ import { discoverComponentPackages } from '../../compiler/src/discover-component
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const SITE = join(__dirname, '..');
-// The site's own dependencies, as an app's would be read.
-const MANIFESTS = discoverComponentPackages(SITE, SITE).map(p => p.manifest);
 const DOCS = join(SITE, 'content', 'docs');
 const PUBLIC = join(SITE, 'public');
 
@@ -39,20 +37,73 @@ const docs = docFiles.map(f => {
     return { slug: f.replace(/\.md$/, ''), title: data.title || f, description: data.description || '', body, order: Number(data.order || 999) };
 }).sort((a, b) => a.order - b.order);
 
-const comps = MANIFESTS.flatMap(file => JSON.parse(readFileSync(file, 'utf-8')).modules)
-    .map(m => m.declarations[0]).filter(Boolean).sort((a, b) => a.order - b.order);
+const packages = discoverComponentPackages(SITE, SITE);
+const comps = packages.flatMap(pkg => {
+    const version = JSON.parse(readFileSync(join(dirname(pkg.manifest), 'package.json'), 'utf8')).version;
+    return JSON.parse(readFileSync(pkg.manifest, 'utf8')).modules.flatMap(m => m.declarations || [])
+        .filter(c => c.tagName).map(c => ({ ...c, pkg: pkg.name, version }));
+}).sort((a, b) => a.order - b.order);
+const uiCount = comps.filter(c => c.pkg === '@pdxui/ui').length;
+const routerCount = comps.filter(c => c.pkg === '@pdxui/router').length;
+const showcase = join(SITE, '../compiler/demo/showcase-new');
+const services = JSON.parse(readFileSync(join(showcase, 'service-topics.json'), 'utf8'));
+const reference = join(PUBLIC, 'reference');
+mkdirSync(reference, { recursive: true });
+
+function componentCard(c) {
+    const tag = c.tagName;
+    const subpath = tag === 'pdx-router-outlet' ? 'outlet' : tag === 'pdx-icon' ? 'icon/pdx-icon' : tag.slice(4);
+    const specifier = c.pkg + '/' + subpath;
+    const lines = [
+        '# ' + tag, '', c.summary || c.description || '', '',
+        '[Examples and API](https://pdxui.com/components/' + tag + ')',
+        '', 'Package: `' + c.pkg + '@' + c.version + '`. Explicit import: `import \''
+            + specifier + '\';`.', '',
+        'The compiler imports template tags automatically. This ref example shows the binding. Supply the data and slots your use case needs.', '',
+        '```pdx', '<template>', '  <' + tag + ' :ref="control"></' + tag + '>', '</template>', '<script>',
+        ...(c.pkg === '@pdxui/ui' ? ["import type {} from '" + specifier + "';",
+            "type Control = HTMLElementTagNameMap['" + tag + "'];"] : ['type Control = HTMLElement;']),
+        'let control = $signal<Control | null>(null);', '</script>', '```', '',
+    ];
+    const api = (c.members || []).filter(m => m.kind === 'method' || (m.kind === 'field' && m.readonly));
+    function section(title, members, format) {
+        if (!members?.length) return;
+        lines.push('## ' + title, '', ...members.map(m => '- `' + format(m) + '`' + (m.description ? ' — ' + m.description : '')), '');
+    }
+    const fields = (c.members || []).filter(m => m.kind === 'field' && !m.readonly);
+    const carried = new Set(fields.map(m => m.attribute));
+    const props = [...fields, ...(c.attributes || []).filter(a => !carried.has(a.name))];
+    section('Props', props, a => a.name + (a.attribute && a.attribute !== a.name ? ' (' + a.attribute + ')' : '') + ': ' + (a.type?.text || 'unknown') + (a.default === undefined ? '' : ' = ' + a.default));
+    if (api.some(m => m.name === 'click')) {
+        lines.push('## Native DOM events', '', 'Bind `@click` in PDX, or use `onclick` or `addEventListener("click", handler)` in JavaScript. Choose one. Use `focusin` and `focusout` for focus changes.', '');
+    }
+    section('Events', c.events, e => e.name + ': ' + (e.detail ? 'CustomEvent<' + e.detail + '>' : e.type?.text || 'CustomEvent'));
+    section('Slots', c.slots, s => s.name || '(default)');
+    section('API (via a ref)', api, m => {
+        if (m.kind === 'field') return m.name + ': ' + (m.type?.text || 'unknown') + ' (read-only)';
+        const params = m.parameters?.map(p => p.name + (p.optional ? '?' : '') + ': ' + (p.type?.text || 'unknown')).join(', ');
+        const result = m.return?.type?.text || (c.pkg === '@pdxui/ui' ? "ReturnType<Control['" + m.name + "']>" : 'unknown');
+        return m.name + '(' + (params ?? '...args') + '): ' + result;
+    });
+    return lines.join('\n');
+}
 
 // ── llms.txt (index) ──
 let idx = `# PDX UI\n\n`;
-idx += `> Solving the frontend for the age of agents. A full framework (compiler, signal runtime, router, ${comps.length} components, 13 themes, CLI, language server, agent skills) whose compiler turns declarative .pdx files into standard Web Components. Agent-native: one way to write each thing, a JSON manifest for every component, structured diagnostics.\n\n`;
+idx += `> Solving the frontend for the age of agents. A full framework (compiler, signal runtime, router, ${comps.length} components including ${uiCount} UI components and ${routerCount} router elements, 13 themes, CLI, language server, agent skills) whose compiler turns declarative .pdx files into standard Web Components. Agent-native: one way to write each thing, a JSON manifest for every component, structured diagnostics.\n\n`;
 idx += `## Instructions\n${INSTRUCTIONS.map(i => `- ${i}`).join('\n')}\n\n`;
 idx += `## Docs\n${docs.map(d => `- [${d.title}](/docs/${d.slug}): ${d.description}`).join('\n')}\n\n`;
+idx += '## Services\n' + services.map(({ label, slug }) => {
+    const source = readFileSync(join(showcase, 'pages/infra-' + slug + '.pdx'), 'utf8');
+    const api = [...source.matchAll(/data-service-api="([^"]+)"/g)].map(m => m[1]);
+    return '- [' + label + '](/infra/' + slug + ')' + (api.length ? ' — ' + api.join(', ') : '');
+}).join('\n') + '\n\n';
 idx += `## Components\n${comps.map(c => {
     const props = (c.attributes || []).map(a => a.name).join(', ');
     // One line per component: the description is JSDoc prose and wraps, and copied as it is it
     // would split the entry, leaving the rest of the sentence on a line of its own.
     const said = (c.summary || c.description || c.category).replace(/\s*\n\s*/g, ' ');
-    return `- [${c.tagName}](/components/${c.tagName}): ${said}${props ? ` — props: ${props}` : ''}`;
+    return `- [${c.tagName}](/components/${c.tagName}): ${said} [Markdown](/reference/${c.tagName}.md)${props ? ` — props: ${props}` : ''}`;
 }).join('\n')}\n`;
 
 // ── llms-full.txt (the complete dump) ──
@@ -62,22 +113,9 @@ let full = idx + `\n---\n\n# Documentation (complete)\n\n`;
 for (const d of docs) full += `## ${d.title}\n\n${d.body.trim()}\n\n`;
 full += `\n---\n\n# Component API\n\n`;
 for (const c of comps) {
-    full += `## ${c.tagName}\n`;
-    if (c.summary || c.description) full += `${c.summary || c.description}\n`;
-    if (c.attributes?.length) full += `\nProps:\n${c.attributes.map(a => `- ${a.name}: ${a.type?.text || ''}${a.default !== undefined ? ` = ${a.default}` : ''}${a.description ? ` — ${a.description}` : ''}`).join('\n')}\n`;
-    if (c.events?.length) full += `\nEvents:\n${c.events.map(e => `- ${e.name}${e.description ? ` — ${e.description}` : ''}`).join('\n')}\n`;
-    if (c.slots?.length) full += `\nSlots:\n${c.slots.map(s => `- ${s.name || '(default)'}${s.description ? ` — ${s.description}` : ''}`).join('\n')}\n`;
-    // What a ref reaches: without it, the page an agent reads to learn this library lists the props
-    // and stops, and `wizard.goNext()` and `grid.startEdit(rowId, field?)` are invisible. The signature comes from
-    // the manifest's `parameters`; a member with none prints bare rather than asserting one.
-    const api = (c.members || []).filter(m => m.kind === 'method' || (m.kind === 'field' && m.readonly));
-    if (api.length) full += `\nAPI (via a ref):\n${api.map(m => {
-        const call = m.kind === 'method'
-            ? (m.parameters ? `${m.name}(${m.parameters.map(p => p.name + (p.optional ? '?' : '')).join(', ')})` : m.name)
-            : `${m.name}${m.type?.text ? `: ${m.type.text}` : ''} (read-only)`;
-        return `- ${call}${m.description ? ` — ${m.description}` : ''}`;
-    }).join('\n')}\n`;
-    full += `\n`;
+    const card = componentCard(c);
+    writeFileSync(join(reference, c.tagName + '.md'), card);
+    full += card.replace(/^#/gm, '##') + '\n';
 }
 
 /**

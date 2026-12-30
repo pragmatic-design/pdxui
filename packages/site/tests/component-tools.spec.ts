@@ -114,6 +114,30 @@ test('sequence puzzle accepts the next number and supports an alternate method',
     await expect(demo.locator('pdx-captcha')).toHaveJSProperty('state', 'ready');
 });
 
+test('the reference demo waits for the board before accepting notes or files', async ({ page }) => {
+    let release!: () => void;
+    const ready = new Promise<void>(resolve => { release = resolve; });
+    await page.route(/\/surface-[\w-]+\.js$/, async route => {
+        await ready;
+        await route.continue();
+    });
+    const demo = page.locator('app-demo-comp-whiteboard-media');
+    const add = demo.getByRole('button', { name: 'Add note', exact: true });
+    const file = demo.getByLabel('Attach a file');
+    try {
+        await page.goto('/components/pdx-whiteboard', { waitUntil: 'domcontentloaded' });
+        await hydrated(page);
+        await expect(add).toBeDisabled();
+        await expect(file).toBeDisabled();
+    } finally {
+        release();
+    }
+    await expect(add).toBeEnabled();
+    await expect(file).toBeEnabled();
+    await add.click();
+    await expect(demo.locator('[data-port=out]')).toHaveCount(1);
+});
+
 test('pick a curved two-ended connector for new links on the board', async ({ page }) => {
     await page.goto('/components/pdx-whiteboard');
     await hydrated(page);

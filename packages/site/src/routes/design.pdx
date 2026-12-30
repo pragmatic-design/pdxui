@@ -88,6 +88,7 @@
 </template>
 
 <script>
+import { describePage } from '../lib/canonical';
 @page '/design', '/design/:topic';
 @loader page: loadPage;
 @title `${topic ? pretty(topic) + ' — Design' : 'Design'} — PDX`;
@@ -132,6 +133,7 @@ const showIndex = $derived(!currentParams().topic);
 const showTopic = $derived(!!currentParams().topic);
 // The topic whose page the loader imported: its tag is defined by the time this renders it.
 const topicTag = $derived(page.data()?.topic ? 'app-design-' + page.data().topic : '');
+describePage(() => topic ? 'Explore ' + pretty(topic) + ' with PDX design tokens, CSS and examples.' : 'PDX themes, design tokens, CSS components and layout utilities.');
 </script>
 
 <style scoped>

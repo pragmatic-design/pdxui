@@ -13,7 +13,32 @@ export const SITE = 'https://pdxui.com';
 /** The absolute address of a path on the site: no query, no trailing slash but the root's. */
 export function canonicalUrl(path: string): string {
     const clean = path.split(/[?#]/)[0].replace(/\/+$/, '');
-    return SITE + (clean || '/');
+    return SITE + (clean === '/docs/getting-started' ? '/docs' : clean || '/');
+}
+
+/** Routes read their own data so descriptions stay in the page chunk. */
+export function describePage(read: () => string): void {
+    const tags = (content: string) => [
+        { name: 'description', content },
+        { property: 'og:description', content },
+        { name: 'twitter:description', content },
+    ];
+    if (typeof window === 'undefined') {
+        useHead({ meta: tags(read()) });
+        return;
+    }
+    effect(() => {
+        for (const tag of tags(read())) {
+            const key = tag.property ? 'property' : 'name';
+            const name = tag.property ?? tag.name!;
+            const el = headTag('meta[' + key + '="' + name + '"]', () => {
+                const meta = document.createElement('meta');
+                meta.setAttribute(key, name);
+                return meta;
+            });
+            el.setAttribute('content', tag.content);
+        }
+    });
 }
 
 /** Keep the page's canonical link and og:url on `path()`. */

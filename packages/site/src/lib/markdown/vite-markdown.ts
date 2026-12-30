@@ -4,6 +4,7 @@
 
 import type { Plugin } from 'vite';
 import MarkdownIt from 'markdown-it';
+import { headingIds } from './heading-ids.mjs';
 import { createHighlighter, type Highlighter } from 'shiki';
 import { readFileSync } from 'fs';
 import { resolve, dirname } from 'path';
@@ -41,14 +42,6 @@ export interface DocModule {
 const THEME = 'github-dark';
 const LANGS = ['ts', 'tsx', 'js', 'jsx', 'json', 'html', 'css', 'bash', 'sh', 'text'];
 
-/** kebab id from heading text: "Getting Started" → "getting-started". */
-function slugify(text: string): string {
-    return text.toLowerCase().trim()
-        .replace(/[^\w\s-]/g, '')
-        .replace(/\s+/g, '-')
-        .replace(/-+/g, '-');
-}
-
 /** Minimal YAML-ish frontmatter parser (key: value per line). */
 function parseFrontmatter(src: string): { data: Record<string, string | number>; content: string } {
     const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(src);
@@ -65,14 +58,18 @@ function parseFrontmatter(src: string): { data: Record<string, string | number>;
     return { data, content: src.slice(m[0].length) };
 }
 
-/** Headings (h2/h3) for the TOC, with ids matching the rendered anchors. */
-function extractHeadings(content: string): DocHeading[] {
-    const out: DocHeading[] = [];
-    for (const line of content.split(/\r?\n/)) {
-        const m = /^(#{2,3})\s+(.+?)\s*#*$/.exec(line);
-        if (m) out.push({ depth: m[1].length, text: m[2].trim(), id: slugify(m[2].trim()) });
-    }
-    return out;
+// Index the tokens we render. A heading inside a fenced example is not an anchor.
+function headingsOf(tokens: ReturnType<MarkdownIt['parse']>): DocHeading[] {
+    const next = headingIds();
+    const headings: DocHeading[] = [];
+    tokens.forEach((token, i) => {
+        if (token.type !== 'heading_open' || !/^h[234]$/.test(token.tag)) return;
+        const text = tokens[i + 1].content.trim();
+        const id = next(text);
+        token.attrSet('id', id);
+        if (token.tag !== 'h4') headings.push({ depth: Number(token.tag.slice(1)), text, id });
+    });
+    return headings;
 }
 
 /** markdown-it with Shiki highlighting and heading ids: built once per plugin. */
@@ -96,15 +93,6 @@ async function createRenderer(): Promise<MarkdownIt> {
             }
         },
     });
-    // Inject id on h2/h3 so TOC anchors resolve.
-    md.renderer.rules.heading_open = (tokens, idx, options, _env, self) => {
-        const level = Number(tokens[idx].tag.slice(1));
-        if (level === 2 || level === 3) {
-            const inline = tokens[idx + 1];
-            if (inline && inline.type === 'inline') tokens[idx].attrSet('id', slugify(inline.content));
-        }
-        return self.renderToken(tokens, idx, options);
-    };
     return md;
 }
 
@@ -143,8 +131,11 @@ export function markdownPlugin(): Plugin {
             const md = await renderer;
 
             const { data, content } = parseFrontmatter(src);
-            const html = md.render(content);
-            const headings = extractHeadings(content);
+            const env = {};
+            const tokens = md.parse(content, env);
+            const headings = headingsOf(tokens);
+            if (params.has('symbols')) return { code: 'export default ' + JSON.stringify(headings), map: null };
+            const html = md.renderer.render(tokens, md.options, env);
             const slug = file.replace(/\\/g, '/').split('/').pop()!.replace(/\.md$/, '');
 
             const mod: DocModule = { frontmatter: data, html, headings, slug };

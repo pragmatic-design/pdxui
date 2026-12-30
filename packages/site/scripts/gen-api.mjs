@@ -16,6 +16,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync, rmSync } from 'no
 import { join, dirname, resolve, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
+import { headingIds } from '../src/lib/markdown/heading-ids.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const SITE = join(__dirname, '..');
@@ -265,7 +266,10 @@ function entryLines(depth, name, { signature, doc, specifier }) {
     // both renderers, including a template's @if, and preserve explicit fences.
     if (doc) {
         const [prose, ...examples] = doc.split(/^@example\b[ \t]*/m);
-        if (prose.trim()) lines.push(prose.trimEnd(), '');
+        // Generated prose is Markdown. Keep literal HTML inside code spans or fences,
+        // and escape stray tag openers outside them in both the site and skill.
+        if (prose.trim()) lines.push(prose.trimEnd().split(/(```[\s\S]*?```|`[^`\n]*`)/g)
+            .map((part, index) => index % 2 ? part : part.replaceAll('<', '&lt;')).join(''), '');
         for (const example of examples) {
             const code = example.trim();
             if (code.startsWith('```')) lines.push(code, '');
@@ -274,9 +278,6 @@ function entryLines(depth, name, { signature, doc, specifier }) {
     }
     return lines;
 }
-
-/** The id the site's markdown gives the heading of `name` (vite-markdown.ts, `slugify`). */
-const anchorOf = (name) => name.toLowerCase().replace(/[^\w-]/g, '');
 
 /**
  * The site's reference: `api.md`, the index, and one `api-<module>.md` per entry of MODULE_PAGES.
@@ -300,6 +301,7 @@ function renderPages() {
     const sorted = (list) => [...list].sort((a, b) => a[0].localeCompare(b[0]));
 
     const files = new Map();
+    const anchors = new Map();
     for (const page of MODULE_PAGES) {
         const entries = sorted(byPage.get(page.slug));
         if (entries.length === 0) throw new Error(`gen-api: ${page.slug} has no exports — drop it from MODULE_PAGES`);
@@ -319,7 +321,11 @@ function renderPages() {
             'Part of the [API reference](/docs/api), generated from the source by `packages/site/scripts/gen-api.mjs`.',
             '',
         ];
-        for (const [name, info] of entries) lines.push(...entryLines('##', name, info));
+        const nextId = headingIds();
+        for (const [name, info] of entries) {
+            anchors.set(page.slug + '/' + name, nextId(name));
+            lines.push(...entryLines('##', name, info));
+        }
         files.set(`${page.slug}.md`, lines.join('\n'));
     }
 
@@ -353,7 +359,7 @@ function renderPages() {
     const all = [];
     for (const page of MODULE_PAGES) for (const [name] of byPage.get(page.slug)) all.push([name, page.slug]);
     all.sort((a, b) => a[0].localeCompare(b[0]));
-    index.push(all.map(([name, slug]) => `[\`${name}\`](/docs/${slug}#${anchorOf(name)})`).join(' · '), '');
+    index.push(all.map(([name, slug]) => `[\`${name}\`](/docs/${slug}#${anchors.get(slug + '/' + name)})`).join(' · '), '');
     files.set('api.md', index.join('\n'));
     return files;
 }

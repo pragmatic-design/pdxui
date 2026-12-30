@@ -1,7 +1,3 @@
-// The Components page's preview avatar shows the person it names (#1921).
-//
-// The page wrote <pdx-avatar name="Ada Lovelace">, and pdx-avatar read the person's name from `alt`:
-// the preview showed "?", hidden from screen readers. `name` is the avatar's prop for a person now.
 import { test, expect } from './fixture';
 
 test('advanced timeline stays reachable from the player without a second catalog entry', async ({ page }) => {
@@ -14,23 +10,24 @@ test('advanced timeline stays reachable from the player without a second catalog
     await expect(page.getByRole('link', { name: 'Back to Video player' })).toHaveAttribute('href', '/components/pdx-video-player');
 });
 
-test('the preview avatar shows Ada Lovelace\'s initials and is named after her', async ({ page }) => {
-    await page.goto('/components', { waitUntil: 'networkidle' });
-    const box = page.locator('pdx-avatar[name="Ada Lovelace"] [data-part="root"]').first();
-    await expect(box.locator('[data-part="fallback"]')).toHaveText('AL');
+// On the Avatar page, name supplies both initials and the accessible name (#1921).
+test('the avatar derives its fallback and accessible name from the person', async ({ page }) => {
+    await page.goto('/components/pdx-avatar', { waitUntil: 'networkidle' });
+    const box = page.locator('.cmp-gallery pdx-avatar[name="Jane Doe"] [data-part="root"]').first();
+    await expect(box.locator('[data-part="fallback"]')).toHaveText('JD');
     await expect(box).toHaveAttribute('role', 'img');
-    await expect(box).toHaveAttribute('aria-label', 'Ada Lovelace');
+    await expect(box).toHaveAttribute('aria-label', 'Jane Doe');
 });
 
-test('the preview registers its controls and icons without loading unrelated widgets', async ({ page }) => {
+test('the catalogue registers its controls and icons without loading unrelated widgets', async ({ page }) => {
     await page.goto('/components', { waitUntil: 'networkidle' });
-    const tags = await page.locator('.ci-preview').evaluate(el =>
+    const tags = await page.locator('.comp-index').evaluate(el =>
         [...el.querySelectorAll('*')].filter(n => n.localName.startsWith('pdx-') && !customElements.get(n.localName)).map(n => n.localName));
     expect(tags).toEqual([]);
     const cards = page.locator('.ci-card');
     expect(await cards.count()).toBeGreaterThan(100);
     await expect(cards.locator('pdx-icon svg')).toHaveCount(await cards.count());
-    expect(await page.evaluate(() => ['pdx-data-grid', 'pdx-rich-text', 'pdx-scheduler'].filter(tag => customElements.get(tag)))).toEqual([]);
+    expect(await page.evaluate(() => ['pdx-avatar', 'pdx-switch', 'pdx-segmented', 'pdx-data-grid', 'pdx-rich-text', 'pdx-scheduler'].filter(tag => customElements.get(tag)))).toEqual([]);
 });
 
 test('opening the button playground leaves unrelated widgets unregistered', async ({ page }) => {
@@ -182,6 +179,7 @@ for (const tag of ['pdx-pdf-viewer', 'pdx-image-editor']) {
 test('playground navigation links demonstrate a click without leaving the example', async ({ page }) => {
     await page.goto('/components/pdx-navigation-menu');
     await page.getByRole('button', { name: 'Open playground' }).click();
+    await expect(page).toHaveURL(/\/components\/pdx-navigation-menu#playground$/);
     const before = page.url();
     await page.locator('.pp-stage').getByRole('link', { name: 'Overview' }).click();
     await expect(page.locator('.pp-event')).toContainText('click');

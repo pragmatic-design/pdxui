@@ -35,6 +35,16 @@ describe('the pdx examples the site publishes', () => {
         expect(all.some(e => e.where.includes('permissions.md') && e.source.includes('context.complete('))).toBe(true);
     });
 
+    it('can replace src/App.pdx with the literal first example and register the scaffold host', () => {
+        const guide = readFileSync(join(DOCS, 'getting-started.md'), 'utf8').replace(/\r\n/g, '\n');
+        const source = /^```pdx\n([\s\S]*?)^```$/m.exec(guide)?.[1];
+        expect(source).toContain('<template>');
+        expect(source).toContain('@click="count++"');
+        const { code } = compileOf({ source: source!, filename: 'App.pdx' });
+        expect(code).toMatch(/['"]app-root['"]/);
+        expect(code).toContain('Add one');
+    });
+
     it('every one compiles', () => {
         const broken: string[] = [];
         for (const f of all) {

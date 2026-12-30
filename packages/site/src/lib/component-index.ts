@@ -42,17 +42,31 @@ export function readDeclarations(packages: PackageManifest[]): CemDecl[] {
 // Reduce the shared navigation at build time. The site keeps its public tag URLs.
 // Feature tabs have no card of their own and several tags can share one demo.
 function galleryGroups() {
+    const icons = new Map<string, string>();
     const groups: [string, string[]][] = [];
     function visit(items: NavItem[], path: string[]) {
         const pages: string[] = [];
         for (const item of items) {
             if (item.children) visit(item.children, [...path, item.label]);
-            else if (item.key.startsWith('/components/')) pages.push(item.key.slice('/components/'.length));
+            else if (item.key.startsWith('/components/')) {
+                const name = item.key.slice('/components/'.length);
+                pages.push(name);
+                if (item.icon) icons.set(name, item.icon);
+            }
         }
         if (pages.length) groups.push([path.join(' / '), pages]);
     }
     visit(componentItems, []);
-    return groups;
+    return { groups, icons };
+}
+
+const { groups, icons } = galleryGroups();
+
+export function catalogIcon(tag: string): string {
+    const name = tag.slice(4);
+    if (name === 'link') return 'link';
+    if (name === 'router-outlet') return 'layout';
+    return icons.get(galleryAliases[name] || name) ?? 'box';
 }
 
 /** Follow the gallery navigation. Keep other packages and any new tags reachable. */
@@ -67,7 +81,7 @@ function byCategory(decls: CemDecl[]): { category: string; items: CemDecl[] }[] 
         pages.set(page, items);
     }
     const result = new Map<string, CemDecl[]>();
-    for (const [category, names] of galleryGroups()) {
+    for (const [category, names] of groups) {
         const items = names.flatMap(name => pages.get(name) ?? []).filter(d => pending.delete(d));
         if (items.length) result.set(category, items);
     }
@@ -83,8 +97,7 @@ export function componentIndex(decls: CemDecl[]) {
     return byCategory(decls).map(({ category, items }) => ({
         category,
         items: items.map(({ tagName, summary, description }) => {
-            const text = summary || description || summaries[tagName] || '';
-            return { tagName, summary: text.length > 90 ? text.slice(0, 88) + '…' : text };
+            return { tagName, icon: catalogIcon(tagName), summary: summaries[tagName] || summary || description || '' };
         }),
     }));
 }

@@ -311,7 +311,7 @@ test('playground pins an independent reference, scrubs all clips and exports a r
         await blank.emulateMedia({ reducedMotion: 'no-preference' });
         await blank.goto('/playground', { waitUntil: 'domcontentloaded' });
         await expect(blank.locator('.pg-status')).toHaveText('✓ compiled', { timeout: 15_000 }); // Allow a cold preview frame to render the precompiled example.
-        await blank.locator('.pg-editor').fill(source);
+        await blank.locator('.pg-editor textarea').fill(source);
         const previewFrame = blank.frameLocator('iframe.pg-frame').locator('#preview');
         await previewFrame.getByRole('button', { name: 'Play' }).click();
         expect(await samples(previewFrame.locator('.lane b'))).toEqual(preview);

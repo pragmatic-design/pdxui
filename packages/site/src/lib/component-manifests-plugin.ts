@@ -8,11 +8,11 @@
 import type { Plugin } from 'vite';
 import { readFileSync } from 'fs';
 import { discoverComponentPackages } from '../../../compiler/src/discover-component-packages.mjs';
+import { PRAGMATIC_SVGS } from '../../../ui/src/icon/pragmatic-icon-data';
 import { ComponentResolver } from '../../../compiler/src/component-resolver';
-import { componentIndex, readDeclarations } from './component-index';
+import { catalogIcon, componentIndex, readDeclarations } from './component-index';
 import { galleryAliases, galleryExtensions, galleryPlayground } from '../../../compiler/demo/showcase-new/gallery-aliases';
 import topics from '../../../compiler/demo/showcase-new/service-topics.json';
-import { iconFor } from './component-icons';
 
 // Resolve both directions at build time. Pages ship only their own ordinary links.
 const related: Record<string, string[]> = {
@@ -59,6 +59,7 @@ const ICONS = 'virtual:pdx-index-icons';
 const LOADERS = 'virtual:pdx-playground-loaders';
 const FRAME_LOADERS = 'virtual:pdx-frame-loaders';
 const ID = 'virtual:pdx-component-manifests';
+const SYMBOLS = 'virtual:pdx-search-symbols';
 const COUNT = 'virtual:pdx-ui-count';
 const INDEX = 'virtual:pdx-component-index';
 
@@ -80,9 +81,6 @@ export function componentManifestsPlugin(packageRoot?: string): Plugin {
     return {
         name: 'pdx-component-manifests',
         configResolved(config) { root = packageRoot ?? config.root; },
-        transformIndexHtml(html) {
-            if (html.includes('__PDX_UI_COUNT__')) return html.replaceAll('__PDX_UI_COUNT__', String(uiCount()));
-        },
         // Both apps compile the same gallery template. Keep the panel outside
         // the example so Copy and standalone builds only include the demo.
         transform: {
@@ -134,7 +132,7 @@ export function componentManifestsPlugin(packageRoot?: string): Plugin {
             if (cache && file.endsWith('.json')) cache = undefined;
         },
         resolveId(id) {
-            return [ID, COUNT, INDEX, ICONS, LOADERS, FRAME_LOADERS].includes(id) || id.startsWith(DETAIL) ? '\0' + id : null;
+            return [ID, SYMBOLS, COUNT, INDEX, ICONS, LOADERS, FRAME_LOADERS].includes(id) || id.startsWith(DETAIL) ? '\0' + id : null;
         },
         load(id) {
             const frame = id === '\0' + FRAME_LOADERS;
@@ -147,9 +145,15 @@ export function componentManifestsPlugin(packageRoot?: string): Plugin {
                     ? resolver.tags.filter(tag => resolver.resolve(tag)!.importPath.startsWith('@pdxui/ui/'))
                     : resolver.tags;
                 if (id === '\0' + ICONS) {
-                    const icons = [...new Set(tags.map(iconFor))];
-                    const imports = icons.map((icon, i) => `import i${i} from "@pdxui/ui/icons/${icon}";`);
-                    return [...imports, 'export default {' + icons.map((name, i) => JSON.stringify(name) + ':i' + i).join(',') + '};'].join('\n');
+                    const icons = [...new Set([...tags.map(catalogIcon), ...topics.map(topic => topic.icon)])];
+                    // Build one shared, lazy palette for the index and menu. Importing each icon
+                    // separately here makes opening the dialog fetch over a hundred tiny chunks.
+                    const palette = Object.fromEntries(icons.map(name => {
+                        const svg = PRAGMATIC_SVGS[name];
+                        if (!svg) this.error('Unknown catalog icon ' + name);
+                        return [name, svg];
+                    }));
+                    return 'export default ' + JSON.stringify(palette) + ';';
                 }
                 // Static template tags are already auto-imported. The playground
                 // also constructs elements by name, including aliases and slot children.
@@ -158,10 +162,18 @@ export function componentManifestsPlugin(packageRoot?: string): Plugin {
                 ).join(',') + '};';
             }
             const detail = id.startsWith('\0' + DETAIL);
-            if (!detail && id !== '\0' + ID && id !== '\0' + INDEX && id !== '\0' + COUNT) return null;
+            if (!detail && id !== '\0' + SYMBOLS && id !== '\0' + ID && id !== '\0' + INDEX && id !== '\0' + COUNT) return null;
             const decls = declarations();
             for (const file of files) this.addWatchFile(file);
             if (id === '\0' + COUNT) return 'export default ' + uiCount() + ';';
+            if (id === '\0' + SYMBOLS) {
+                const symbols = decls.map(d => [
+                    d.tagName,
+                    d.members?.filter(m => m.kind === 'method').map(m => m.name) ?? [],
+                    d.events?.map(e => e.name) ?? [],
+                ]);
+                return 'export default ' + JSON.stringify(symbols) + ';';
+            }
             if (detail) {
                 const tag = id.slice(DETAIL.length + 1);
                 const decl = decls.find(d => d.tagName === tag);

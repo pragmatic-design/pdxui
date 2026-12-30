@@ -1,12 +1,12 @@
 <template>
-  <div class="cmp shell-wrap">
+  <div class="cmp shell-wrap" :data-view="view">
     <!-- Sidebar: components by category -->
     <nav class="cmp-nav" aria-label="Components">
       <a class="cmp-nav-back" href="/components" @click="goFromNav">← All components</a>
       <!-- Narrow screens only: the links sit behind this, so the page starts with its component. -->
       <button type="button" class="cmp-nav-toggle" aria-controls="cmp-nav-list" :aria-expanded="nav.open ? 'true' : 'false'" @click="nav.open = !nav.open">Components <span class="cmp-nav-chevron" aria-hidden="true">▾</span></button>
       <div id="cmp-nav-list" :class="nav.open ? 'cmp-nav-list open' : 'cmp-nav-list'">
-        <input type="search" class="cmp-search" aria-label="Find a component or service" placeholder="Find a component or service" ::value="{ get: () => nav.search, set: searchCatalog }" />
+        <input type="search" class="cmp-search" aria-label="Find a component or service" placeholder="Search catalog" ::value="{ get: () => nav.search, set: searchCatalog }" />
         <a class="cmp-nav-back" href="/infra" @click="goFromNav">Services and infrastructure</a>
         <span class="cmp-nav-count" role="status">{{ query ? matches + ' matches' : '' }}</span>
         @if (query) {
@@ -26,28 +26,52 @@
     <!-- Body -->
     <article class="cmp-body">
       <header class="cmp-head">
-        <span class="cmp-kicker">Component</span>
-        <h1 class="cmp-title metal-gradient">{{ displayName }}</h1>
-        <code class="cmp-tag">&lt;{{ tag }}&gt;</code>
+        <div class="cmp-heading">
+          <h1 class="cmp-title">{{ displayName }}</h1>
+          <code class="cmp-tag">&lt;{{ tag }}&gt;</code>
+        </div>
         <p class="cmp-summary" :style="summary ? '' : 'display:none'"><app-api-desc :text="summary"></app-api-desc></p>
       </header>
 
-      @if (galleryTabs.length > 1) {
-        <div class="cmp-examples" role="tablist" aria-label="Examples" @keydown="stepTab">
-          @for (galleryTabs as t; track t.name) {
-            <button type="button" role="tab" :id="'feature-' + t.name" aria-controls="demos" :tabindex="t.name === activeTab ? 0 : -1" :aria-selected="t.name === activeTab ? 'true' : 'false'" :class="t.name === activeTab ? 'cmp-ex active' : 'cmp-ex'" @click="selectTab(t.name)">{{ t.label }}</button>
+      <nav class="section-bar" aria-label="Component sections">
+        <div class="section-tabs" role="tablist" aria-label="Component sections" @keydown="stepView">
+          @for (views as item; track item.id) {
+            <a :id="'view-' + item.id" :href="'#' + item.id" role="tab" aria-controls="component-view" @click="selectView"
+              :aria-selected="(view || 'examples') === item.id ? 'true' : 'false'"
+              :tabindex="!view || view === item.id ? 0 : -1">{{ item.label }}</a>
           }
         </div>
-      }
-
-      <!-- Playground (skipped for data-driven components) -->
+        <button type="button" class="wide-toggle" :aria-pressed="nav.wide ? 'true' : 'false'" @click="nav.wide = !nav.wide" aria-label="Full width" :title="nav.wide ? 'Show sidebars' : 'Use full width'">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M2 5v14M22 5v14M5 12h14M9 8l-4 4 4 4M15 8l4 4-4 4" />
+          </svg>
+        </button>
+      </nav>
+      <div id="component-view" :ref="viewRef" :role="view ? 'tabpanel' : null" :aria-labelledby="view ? 'view-' + view : null">
+      <div id="examples">
+        @if (galleryToc.length > 1) {
+          <select class="example-index" aria-label="Jump to an example" @change="jumpToExample">
+            <option value="">Jump to an example</option>
+            @for (galleryToc as item; track item.id) {
+              <option :value="item.id">{{ item.text }}</option>
+            }
+          </select>
+        }
+        @if (galleryTabs.length > 1) {
+          <div class="cmp-examples" role="tablist" aria-label="Examples" @keydown="stepTab">
+            @for (galleryTabs as t; track t.name) {
+              <button type="button" role="tab" :id="'feature-' + t.name" aria-controls="demos" :tabindex="t.name === activeTab ? 0 : -1" :aria-selected="t.name === activeTab ? 'true' : 'false'" :class="t.name === activeTab ? 'cmp-ex active' : 'cmp-ex'" @click="selectTab(t.name)">{{ t.label }}</button>
+            }
+          </div>
+        }
+      </div>
       @if (showPlayground && !inlinePanel) {
         <section id="playground" class="cmp-section">
           <app-playground-panel :tag="tag"></app-playground-panel>
         </section>
       }
 
-      <section id="demos" class="cmp-section" :role="galleryTabs.length > 1 ? 'tabpanel' : null" :aria-labelledby="galleryTabs.length > 1 ? 'feature-' + activeTab : null">
+      <section id="demos" class="cmp-section" :role="view !== 'playground' && galleryTabs.length > 1 ? 'tabpanel' : null" :aria-labelledby="view !== 'playground' && galleryTabs.length > 1 ? 'feature-' + activeTab : null">
         @if (galleryFailed) {
           <p role="alert">Examples could not be loaded. Reload to try again.</p>
         }
@@ -62,9 +86,18 @@
       </section>
 
       <!-- API -->
-      <section id="api" class="cmp-section">
+      <section id="api" class="cmp-section" :data-error="apiFailed ? 'true' : null">
         <h2 class="cmp-h2">API</h2>
         @if (declaration) {
+          <nav class="api-jumps" aria-label="API sections">
+            @if (hasProperties) { <a href="#api-properties">Properties</a> }
+            @if (nativeEvents) { <a href="#api-native-events">Native events</a> }
+            @if (declaration.events?.length) { <a href="#api-events">Events</a> }
+            @if (hasMethods) { <a href="#api-methods">Methods</a> }
+            @if (declaration.slots?.length) { <a href="#api-slots">Slots</a> }
+            <a :href="'/reference/' + tag + '.md'">Markdown</a>
+            <button type="button" aria-live="polite" @click="copyReference">{{ copyText }}</button>
+          </nav>
           <app-api-tables :declaration="declaration"></app-api-tables>
         } @else if (apiFailed) {
           <p role="alert">API details could not be loaded. Reload the page to try again.</p>
@@ -75,42 +108,52 @@
       @if (hasA11y) {
         <app-cmp-a11y :tag="tag"></app-cmp-a11y>
       }
+      </div>
     </article>
 
     <!-- On-this-page -->
     <aside class="cmp-toc">
       <span class="cmp-toc-title">On this page</span>
-      @if (showPlayground && !inlinePanel) { <a class="cmp-toc-link" href="#playground">Playground</a> }
-      @if (hasGallery) {
-        @for (galleryToc as t; track t.id) {
-          <a class="cmp-toc-link" :href="'#' + t.id">{{ t.text }}</a>
+      <pdx-scroll-spy class="outline-spy" strategy="start" :offset="156" :smoothScroll="false"
+        sectionSelector=".cmp-body [data-outline-example]" linkSelector=".cmp-toc-link" @section-change="followOutline">
+        @if (showPlayground && !inlinePanel) { <a class="cmp-toc-link" href="#playground">Playground</a> }
+        @if (hasGallery) {
+          @for (galleryToc as t; track t.id) {
+            <a class="cmp-toc-link" :href="'#' + t.id">{{ t.text }}</a>
+          }
         }
-      }
-      @if (showFallback) {
-        <a class="cmp-toc-link" href="#overview">Overview</a>
-        <a class="cmp-toc-link" href="#demos">Examples</a>
-      }
-      <a class="cmp-toc-link" href="#api">API</a>
-      @if (hasA11y) { <a class="cmp-toc-link" href="#a11y">Accessibility</a> }
+        @if (showFallback) {
+          <a class="cmp-toc-link" href="#overview">Overview</a>
+          <a class="cmp-toc-link" href="#demos">Examples</a>
+        }
+        <a class="cmp-toc-link" href="#api">API</a>
+        @if (hasA11y) { <a class="cmp-toc-link" href="#a11y">Accessibility</a> }
+      </pdx-scroll-spy>
     </aside>
   </div>
 </template>
 
 <script>
+import { describePage } from '../lib/canonical';
 @page '/components/:tag';
 @loader gallery: loadFirstGallery;
 @title `${displayName} — Components — PDX`;
+import { copyMarkdown } from '../lib/doc-pages';
 import { onMount, store } from '@pdxui/core';
 import { gallerySections, revealSection } from '../../../compiler/demo/showcase-new/gallery-sections';
 import { currentParams } from '@pdxui/router';
 import { followLink } from '../lib/follow-link';
+import { followOutline } from '../lib/outline';
 import { getComponent, loadDeclaration } from '../lib/manifest';
 import topics from '../../../compiler/demo/showcase-new/service-topics.json';
 import categories from 'virtual:pdx-component-index';
 import { contentOf, a11yOf, shortName } from '../lib/component-content';
 import { galleryBase, hasInlinePlayground, featureTabs, hasGalleryModule, prepareGallery } from '../lib/component-galleries';
-// Load the panel and API tables on this route, outside index.html's eager glob, so
-// the manifest is in this page's chunks and not in the entry (#1067).
+// Register the example and reference controls only on this route (#1067).
+import '../components/pdx-api-desc.pdx';
+import '../components/pdx-cmp-a11y.pdx';
+import '../components/pdx-demo.pdx';
+import '../components/pdx-cmp-fallback.pdx';
 import '../components/pdx-api-tables.pdx';
 import '../components/pdx-playground-panel.pdx';
 
@@ -123,7 +166,14 @@ async function loadFirstGallery({ params }) {
 }
 
 // The component list on narrow screens: closed by default, closed again once a component is chosen.
-const nav = store({ open: false, search: '' });
+const nav = store({ open: false, search: '', wide: false });
+function jumpToExample(event) {
+  const select = event.currentTarget;
+  if (select.value) {
+    location.hash = select.value;
+    select.value = '';
+  }
+}
 function searchCatalog(value: string) { nav.search = value; }
 function matchKey(value) { return value.toLowerCase().replace(/^pdx-/, '').replace(/[^a-z0-9]/g, ''); }
 const query = $derived(matchKey(nav.search));
@@ -143,6 +193,20 @@ function prettyName(t) { return shortName(t).split('-').map(w => w.charAt(0).toU
 
 const _decl = $derived(getComponent(currentParams().tag || '') || null);
 const tag = $derived(_decl ? _decl.tagName : (currentParams().tag || 'unknown'));
+let copyText = $signal('Copy Markdown');
+$watch(tag, () => { copyText = 'Copy Markdown'; });
+async function copyReference() {
+  const name = tag;
+  try {
+    await copyMarkdown(fetch('/reference/' + name + '.md').then(response => {
+      if (!response.ok || response.headers.get('content-type')?.includes('text/html')) throw new Error('Missing reference');
+      return response.text();
+    }));
+    if (name === tag) copyText = 'Copied';
+  } catch {
+    if (name === tag) copyText = 'Copy failed. Retry';
+  }
+}
 const displayName = $derived(prettyName(tag));
 const _doc = $derived(contentOf(tag));
 
@@ -151,6 +215,9 @@ const declaration = $derived(gallery.data()?.declaration?.tagName === tag ? gall
 // Without the declaration (its chunk failed to load), the index's short summary, which this page already holds.
 const _indexed = $derived(categories.flatMap(group => group.items).find(item => item.tagName === tag));
 const summary = $derived(_doc && _doc.summary ? _doc.summary : (declaration ? (declaration.summary || declaration.description || '') : (_indexed?.summary || '')));
+const hasProperties = $derived(declaration?.attributes?.length || declaration?.members?.some(m => m.kind === 'field' && !m.readonly));
+const nativeEvents = $derived(declaration?.members?.some(m => m.kind === 'method' && m.name === 'click'));
+const hasMethods = $derived(declaration?.members?.some(m => m.kind === 'method'));
 const hasA11y = $derived(a11yOf(tag).keyboard.length > 0 || !!a11yOf(tag).notes);
 
 // Galleries to skip → graceful placeholder (none currently — splitter/filter-builder render fine in
@@ -170,19 +237,81 @@ const _isDataDriven = $derived(_dataDriven.includes(_short) || !_isLibrary);
 // No playground for a component that draws nothing outside an app — or outside a router.
 const showPlayground = $derived(!_isDataDriven);
 
+const views = $derived([
+  { id: 'examples', label: 'Examples' },
+  ...(showPlayground ? [{ id: 'playground', label: 'Playground' }] : []),
+  { id: 'api', label: 'API' },
+  ...(hasA11y ? [{ id: 'a11y', label: 'Accessibility' }] : []),
+]);
+
+// Server HTML exposes the whole reference. After activation the URL selects one view.
+let view = $signal('');
+let tabScroll = null;
+function selectView(event) {
+  if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.button !== 0) return;
+  event.preventDefault();
+  const link = event.currentTarget;
+  // Changing tabs at the top should keep the heading in place. From further down,
+  // bring the start of the new panel back beneath the sticky navigation.
+  const bar = link.closest('.section-bar');
+  const top = bar.getBoundingClientRect().top > parseFloat(getComputedStyle(bar).top) ? window.scrollY : null;
+  if (location.hash === link.hash) {
+    if (top === null) viewRef.scrollIntoView({ block: 'start' });
+    return;
+  }
+  tabScroll = top;
+  location.hash = link.hash;
+  if (top !== null) window.scrollTo({ top, behavior: 'instant' });
+  link.focus({ preventScroll: true });
+}
+function stepView(event) {
+  const tabs = Array.from(event.currentTarget.querySelectorAll('[role=tab]'));
+  const index = tabs.indexOf(event.target);
+  if (index < 0) return;
+  let next;
+  if (event.key === 'Home') next = 0;
+  else if (event.key === 'End') next = tabs.length - 1;
+  else if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+  else if (event.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length;
+  else if (event.key === ' ') next = index;
+  else return;
+  event.preventDefault();
+  tabs[next].click();
+  tabs[next].focus({ preventScroll: true });
+}
+
 const galleryTabs = $derived(featureTabs(_base));
 // A section on a feature tab is shareable without changing the public component route.
 // Keep the server and first client render on the same tab until hydration finishes.
 let _picked = $signal('');
 function readFeature() {
-  _picked = location.hash.slice(1).split('--')[0];
+  const hash = location.hash.slice(1);
+  const before = view;
+  if (/^(?:api(?:-|$)|(?:method|prop|event|native|slot|css|readonly)-)/.test(hash)) view = 'api';
+  else if (hash === 'a11y' && hasA11y) view = 'a11y';
+  else if ((hash === 'playground' || hash.endsWith('--playground')) && showPlayground) view = 'playground';
+  else view = 'examples';
+
+  // A fragment can point inside a previously hidden panel.
+  const top = tabScroll;
+  tabScroll = null;
+  if (top !== null) window.scrollTo({ top, behavior: 'instant' });
+  else if (before !== view && hash && (view !== 'examples' || hash === 'examples')) requestAnimationFrame(() => {
+    if (location.hash.slice(1) !== hash || !viewRef) return;
+    const target = viewRef.querySelector('#' + CSS.escape(hash));
+    target?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  });
+  // A local jump to the API keeps the example the reader was working on.
+  if (!hash || galleryTabs.some(t => hash === t.name || hash.startsWith(t.name + '--'))) {
+    _picked = hash.split('--')[0];
+  }
 }
 onMount(() => {
   readFeature();
   window.addEventListener('hashchange', readFeature);
   return () => window.removeEventListener('hashchange', readFeature);
 });
-$watch(tag, readFeature);
+$watch(tag, () => { _picked = ''; readFeature(); });
 const activeTab = $derived(galleryTabs.some(t => t.name === _picked)
   ? _picked
   : (galleryTabs.length ? galleryTabs[0].name : _base));
@@ -207,6 +336,7 @@ function stepTab(event) {
 }
 
 // Gallery: the ported showcase page (<app-comp-NAME>) when one exists for this tag.
+let viewRef = $signal(null);
 let galleryRef = $signal(null);
 const _galleryName = $derived(activeTab || _base);
 const _galleryKey = $derived(_galleryName);
@@ -264,8 +394,26 @@ $effect(() => {
     const _el = _ref.querySelector(_tag);
     if (_el && _el.querySelectorAll('section').length > 0) {
       const _items = gallerySections(_el, _prefix);
+      for (const item of _items) {
+        if (!item.target.closest('#playground')) item.target.setAttribute('data-outline-example', '');
+      }
       _toc = { key: _key, items: _items.map(({ id, text }) => ({ id, text })) };
-      revealSection(_items);
+      const fragment = location.hash;
+      if (fragment && view === 'examples') {
+        // Nested grids lay out rows after their heading exists. Wait for the gallery's
+        // height to settle before resolving a shared example (including legacy links).
+        let height = _el.offsetHeight;
+        let stable = 0;
+        const placeExample = () => {
+          if (_stale() || location.hash !== fragment || view !== 'examples') return;
+          const next = _el.offsetHeight;
+          stable = height === next ? stable + 1 : 0;
+          height = next;
+          if (stable >= 2 || ++_tries >= 20) revealSection(_items);
+          else requestAnimationFrame(placeExample);
+        };
+        requestAnimationFrame(placeExample);
+      }
       return;
     }
     if (++_tries < 20) { requestAnimationFrame(_check); return; }
@@ -273,30 +421,89 @@ $effect(() => {
   };
   requestAnimationFrame(_check);
 });
+describePage(() => displayName + ' · ' + (summary || 'Component examples and API reference.'));
 </script>
 
 <style scoped>
 .cmp {
-  /* Wider than the default --content-w (1400) so live galleries (grids, charts, wizards,
-     wide inputs) get real horizontal room; trimmed side rails + gap feed the centre.
-     Kept moderate so content doesn't stretch edge-to-edge on large monitors. */
-  max-width: 1760px;
   display: grid; grid-template-columns: 200px minmax(0, 1fr) 160px; gap: 2rem;
   padding-top: 2.5rem; padding-bottom: 4rem; align-items: start;
 }
 /* The ported demo host fills the centre column so its inner .page/.demo-container can too. */
 .cmp-gallery > * { display: block; width: 100%; }
 /* The sections these pieces render lay out as the page's own. */
-.cmp-body > app-cmp-fallback, .cmp-body > app-cmp-a11y { display: contents; }
+#demos > app-cmp-fallback { display: contents; }
 
+.section-bar {
+  position: sticky; top: var(--header-height); z-index: 15; display: flex; align-items: center;
+  padding: .35rem; gap: .35rem; background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(16px); border: 1px solid var(--outline); border-radius: .9rem;
+  box-shadow: inset 0 1px 0 #ffffff08, 0 6px 22px #0000000a;
+}
+.section-tabs { display: flex; overflow-x: auto; scrollbar-width: thin; gap: .25rem; }
+.cmp-body .section-tabs a {
+  font-size: .92rem; font-weight: 550; letter-spacing: -.015em; white-space: nowrap;
+  padding: .65rem 1rem; border-radius: .62rem; color: var(--ink-variant); text-decoration: none;
+}
+.cmp-body .section-tabs a:hover { color: var(--ink); background: var(--surface-high); }
+.cmp-body .section-tabs a[aria-selected=true] { color: var(--gold); background: color-mix(in srgb, var(--gold-display) 13%, transparent); }
+.section-tabs a:focus-visible { outline-offset: -2px; }
+#component-view, #api { scroll-margin-block-start: 9rem; }
+.api-jumps button { font: inherit; color: var(--gold); border: 0; background: transparent; cursor: pointer; }
+.api-jumps { display: flex; flex-wrap: wrap; gap: .5rem 1.15rem; font-size: .93rem; }
+.api-jumps a { text-underline-offset: .25em; }
+.cmp-body > #component-view > app-cmp-a11y { display: contents; }
+@media (max-width: 370px) {
+  .cmp .cmp-body .section-tabs a { font-size: .79rem; padding-inline: .42rem; }
+}
+.cmp:is([data-view="playground"], [data-view="api"], [data-view="a11y"]) .cmp-toc,
+.cmp:is([data-view="playground"], [data-view="api"], [data-view="a11y"]) #examples,
+.cmp:is([data-view="api"], [data-view="a11y"]) :is(#demos, #playground),
+.cmp:is([data-view="examples"], [data-view="playground"], [data-view="a11y"]) #api:not([data-error]),
+.cmp:is([data-view="examples"], [data-view="playground"], [data-view="api"]) #component-view > app-cmp-a11y { display: none; }
+
+@media (min-width: 1441px) {
+  .cmp:is([data-view="playground"], [data-view="api"], [data-view="a11y"]) .cmp-body { grid-column: 2 / -1; }
+  .cmp:has(.wide-toggle[aria-pressed=true]) .cmp-body { grid-column: 1 / -1; }
+}
+#examples { display: flow-root; scroll-margin-top: 8rem; }
+.cmp-body { min-width: 0; }
+.cmp .cmp-nav-link, .cmp .cmp-toc-link { color: var(--ink-variant); font-family: var(--font-body); }
+.cmp .cmp-nav-link:hover, .cmp .cmp-nav-link.active, .cmp .cmp-toc-link:hover { color: var(--gold); }
+.cmp .cmp-nav-link.active { background: color-mix(in srgb, var(--gold-display) 9%, transparent); }
+.cmp-heading { display: flex; align-items: center; gap: .5rem 1rem; flex-wrap: wrap; }
+.cmp-heading .cmp-tag { color: var(--gold); overflow-wrap: anywhere; }
+.wide-toggle { margin-inline-start: auto; display: grid; place-items: center; border: 0; background: transparent; padding: .6rem; cursor: pointer; border-radius: .5rem; color: var(--ink-variant); }
+.wide-toggle:hover, .wide-toggle[aria-pressed=true] { background: var(--surface-high); color: var(--gold); }
+@media (min-width: 1101px) {
+.cmp:has(.wide-toggle[aria-pressed=true]) { max-width: none; grid-template-columns: minmax(0, 1fr); }
+.cmp:has(.wide-toggle[aria-pressed=true]) .cmp-nav,
+.cmp:has(.wide-toggle[aria-pressed=true]) .cmp-toc { display: none; }
+}
+.example-index { width: 12rem; max-width: 100%; margin-top: .9rem; padding: .5rem; font: inherit; font-size: .86rem; background: var(--surface); color: var(--ink); border: 1px solid var(--outline); border-radius: .55rem; }
+@media (min-width: 1441px) { .cmp:has(.wide-toggle[aria-pressed=false]) .example-index { display: none; } }
+@media (max-width: 1100px) { .wide-toggle { display: none; } }
+@media (min-width: 1110px) { .example-index { float: right; margin-inline-start: .5rem; } }
+#demos { clear: both; }
+.cmp .cmp-nav, .cmp .cmp-toc { scrollbar-width: thin; }
+.cmp .cmp-toc { max-height: calc(100dvh - 100px); overflow: auto; }
+@media (min-width: 1101px) and (max-width: 1440px) {
+  .cmp { grid-template-columns: 210px minmax(0, 1fr); gap: 1.5rem; }
+  .cmp .cmp-toc { grid-column: 2; position: static; flex-direction: row; flex-wrap: wrap; gap: .4rem 1rem; }
+}
+@media (max-width: 640px) {
+  .cmp.shell-wrap { padding: 1.25rem 1rem 3rem; gap: 1rem; }
+  .cmp-body .section-tabs a { font-size: .85rem; padding-inline: .62rem; }
+  .cmp .cmp-examples { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+}
 /* Feature tabs stay above the examples even on narrow screens. */
-.cmp-examples { display: flex; flex-wrap: wrap; gap: .25rem; margin-block: 1.25rem; border-block-end: 1px solid var(--outline); }
+.cmp-examples { display: flex; flex-wrap: wrap; gap: .25rem; margin-block: .7rem 0; border-block-end: 1px solid var(--outline); }
 .cmp-ex { padding: .65rem .8rem; color: var(--ink-muted); font: inherit; font-size: .9rem; border: 0; background: transparent; border-block-end: 2px solid transparent; cursor: pointer; }
 .cmp-ex:hover { color: var(--ink); background: color-mix(in srgb, var(--gold-display) 5%, transparent); }
 .cmp-ex.active { color: var(--gold); border-color: currentColor; }
 
 /* Sidebar */
-.cmp-nav { display: flex; flex-direction: column; gap: 0.08rem; position: sticky; top: 80px; max-height: calc(100vh - 100px); overflow-y: auto; }
+.cmp-nav { display: flex; flex-direction: column; gap: 0.08rem; position: sticky; top: 96px; max-height: calc(100vh - 100px); overflow-y: auto; }
 .cmp-search { inline-size: 100%; min-inline-size: 0; padding: .6rem; color: var(--ink); background: transparent; border: 1px solid var(--outline); border-radius: .5rem; margin-block-end: .6rem; }
 .cmp-nav-count { font-size: .82rem; color: var(--ink-muted); }
 .cmp-nav-back { color: var(--ink-muted); text-decoration: none; font-size: 0.82rem; margin-bottom: 0.8rem; }
@@ -311,18 +518,17 @@ $effect(() => {
 
 /* Body */
 .cmp-head { margin-bottom: 1rem; }
-.cmp-kicker { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); font-weight: 600; }
-.cmp-title { font-family: var(--font-heading); font-size: 2rem; margin: 0.2rem 0 0; }
+.cmp .cmp-title { font-family: var(--font-heading); font-size: clamp(2rem, 3vw, 2.8rem); font-weight: 700; letter-spacing: -.045em; color: var(--ink); background: none; -webkit-text-fill-color: currentColor; margin: 0.2rem 0 0; }
 .cmp-tag { display: inline-block; margin-top: 0.3rem; font-family: var(--font-mono); font-size: 0.85rem; color: var(--ink-muted); }
-.cmp-summary { margin-top: 0.5rem; color: var(--ink-variant); font-size: 1.05rem; max-width: 60ch; overflow-wrap: anywhere; }
-.cmp-section { margin-top: 2.6rem; }
+.cmp-summary { margin-top: 0.5rem; color: var(--ink-variant); font-size: 1.05rem; margin-bottom: 0; overflow-wrap: anywhere; }
+.cmp-section { margin-top: 1.15rem; }
 .cmp-h2 { font-size: 1.35rem; margin: 0 0 0.6rem; }
 .cmp-lead { color: var(--ink-muted); font-size: 0.92rem; margin: 0 0 0.4rem; }
 /* The placeholder and the keyboard table are styled by app-cmp-fallback and app-cmp-a11y, which
    render them: a scoped style stops at nested components (#152). */
 
 /* TOC */
-.cmp-toc { display: flex; flex-direction: column; gap: 0.15rem; position: sticky; top: 80px; }
+.cmp-toc { display: flex; flex-direction: column; gap: 0.15rem; position: sticky; top: 96px; }
 .cmp-toc-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); font-weight: 600; margin-bottom: 0.5rem; }
 .cmp-toc-link { color: var(--ink-muted); text-decoration: none; font-size: 0.82rem; padding: 2px 0; }
 .cmp-toc-link:hover { color: var(--gold); }

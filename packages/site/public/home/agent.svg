@@ -1,0 +1,170 @@
+<svg id="still" viewBox="0 0 720 640" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    svg#still:target * { animation: none }
+    text { font: 600 18px 'Segoe UI', sans-serif; fill: #f7f0dc }
+    .code text { font: 16px Consolas, monospace; fill: #fee7ad }
+    .value { fill: #a9decc }
+    @media (prefers-reduced-motion: no-preference) {
+      .agent, .source, .preview { animation: rise .75s cubic-bezier(.15,.8,.2,1) backwards }
+      .source { animation-delay: .12s }
+      .preview { animation-delay: .34s }
+      .eyes { transform-origin: 360px 187px; animation: look 1.48s ease-in-out }
+      .code text { animation: type .28s var(--at) ease-out backwards }
+      .trend { stroke-dasharray: 1; animation: trace .67s .74s cubic-bezier(.3,0,.2,1) backwards }
+      .area { animation: fade .55s .9s backwards }
+      .end { animation: fade .25s 1.32s backwards }
+      .pulse { animation: send .76s .43s ease-in-out both }
+      @keyframes rise { from { transform: translateY(36px); opacity: 0 } }
+      @keyframes type { from { opacity: 0; transform: translateX(-8px) } }
+      @keyframes look {
+        0%, 35% { transform: translate(-13px,5px) }
+        43% { transform: translate(0,5px) scaleY(.1) }
+        51%, 81% { transform: translate(14px,4px) }
+      }
+      @keyframes trace { from { stroke-dashoffset: 1 } }
+      @keyframes fade { from { opacity: 0 } }
+      @keyframes send { from { stroke-dashoffset: .18 } to { stroke-dashoffset: -1 } }
+    }
+  </style>
+  <defs>
+    <linearGradient id="frame" x1="0" x2=".95" y1="0" y2="1">
+      <stop stop-color="#fff5c3"/><stop offset=".25" stop-color="#c88a37"/>
+      <stop offset=".48" stop-color="#644529"/><stop offset=".78" stop-color="#ecb954"/><stop offset="1" stop-color="#805c33"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".24" y2="1">
+      <stop stop-color="#fff7c0"/><stop offset=".35" stop-color="#ffce69"/><stop offset=".8" stop-color="#d48722"/><stop offset="1" stop-color="#723e0e"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".84" y2="1">
+      <stop stop-color="#403e3b"/><stop offset=".23" stop-color="#29282b"/><stop offset=".72" stop-color="#131419"/><stop offset="1" stop-color="#1b1918"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".18" y2="1">
+      <stop stop-color="#ffdf91"/><stop offset=".055" stop-color="#645647"/><stop offset=".28" stop-color="#37373d"/>
+      <stop offset=".62" stop-color="#141418"/><stop offset=".94" stop-color="#27242a"/><stop offset="1" stop-color="#786042"/>
+    </linearGradient>
+    <linearGradient id="screen" x2="0" y2="1">
+      <stop stop-color="#191a1f"/><stop offset=".55" stop-color="#08090e"/><stop offset="1" stop-color="#181716"/>
+    </linearGradient>
+    <linearGradient id="fill" x2="0" y2="1">
+      <stop stop-color="#fbb738" stop-opacity=".55"/><stop offset="1" stop-color="#ffa420" stop-opacity=".02"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#ffd477"/><stop offset=".34" stop-color="#f5a129" stop-opacity=".43"/><stop offset="1" stop-color="#ed9300" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="64" height="32" patternUnits="userSpaceOnUse">
+      <path d="M0 16 32 0 64 16 32 32Z" stroke="#fabc59" stroke-width=".75" opacity=".34"/>
+      <circle cx="32" r="1.7" fill="#ffdd91"/>
+    </pattern>
+    <radialGradient id="fade"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+    <mask id="floor"><ellipse cx="360" cy="425" rx="360" ry="184" fill="url(#fade)"/></mask>
+    <g id="spark">
+      <circle r="35" fill="url(#light)" opacity=".55"/>
+      <path d="M0-15Q1-1 14 0Q1 1 0 15Q-1 1-14 0Q-1-1 0-15Z" fill="#ffe59e"/>
+    </g>
+    <g id="panel">
+      <rect x="-2" y="10" width="273" height="213" rx="19" fill="#141317" stroke="url(#frame)"/>
+      <rect x="-1" y="4" width="273" height="213" rx="19" fill="#393433" stroke="#514535"/>
+      <rect width="273" height="213" rx="19" fill="url(#glass)" stroke="url(#frame)" stroke-width="1.5"/>
+      <path d="M1 53H272" stroke="#fff1d3" opacity=".15"/>
+      <path d="M2 122V20Q2 2 20 2H247L13 179Q2 171 2 157Z" fill="white" opacity=".024"/>
+    </g>
+    <g id="ear">
+      <rect x="216" y="157" width="43" height="75" rx="17" fill="#18171b" stroke="url(#frame)" stroke-width="2"/>
+      <rect x="212" y="173" width="11" height="41" rx="5" fill="url(#gold)"/>
+      <rect x="222" y="154" width="31" height="76" rx="13" fill="url(#gold)"/>
+      <path d="M233 164V219" stroke="#704212" stroke-width="2"/>
+      <path d="M230 164V219" stroke="#ffe59e" stroke-width="2"/>
+    </g>
+    <g id="eye">
+      <ellipse rx="39" ry="42" fill="url(#light)" opacity=".35"/>
+      <rect x="-10" y="-19" width="20" height="38" rx="10" fill="url(#gold)"/>
+      <rect x="-7" y="-17" width="14" height="32" rx="7" fill="#ffe3a0"/>
+      <path d="M-4-10V-6" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <path id="signal" pathLength="1" d="M195 472V500L345 555Q360 561 375 555L525 500V472"/>
+  </defs>
+  <ellipse cx="360" cy="258" rx="344" ry="245" fill="url(#light)" opacity=".36"/>
+  <path d="M0 237H720V623H0Z" mask="url(#floor)" fill="url(#grid)"/>
+  <g stroke="#ffce79" stroke-width="1" opacity=".26" stroke-dasharray="2 7">
+    <path d="M94 331C71 147 211 47 360 47S648 158 626 331"/>
+    <path d="M131 328C97 188 208 76 360 76S622 188 589 328"/>
+  </g>
+  <g fill="#ffd47e">
+    <circle cx="163" cy="137" r="3"/><circle cx="188" cy="101" r="2"/><circle cx="574" cy="144" r="2.5"/>
+    <circle cx="465" cy="64" r="2"/><circle cx="100" cy="216" r="2"/><circle cx="604" cy="222" r="2"/>
+  </g>
+  <use href="#spark" transform="translate(144 181) scale(.83)"/>
+  <use href="#spark" transform="translate(536 102) scale(.65)"/>
+  <use href="#spark" transform="translate(569 190)"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <use href="#signal" stroke="#d49134" stroke-width="1.6"/>
+    <use href="#signal" y="10" stroke="#dfb46c" opacity=".5" stroke-width="1"/>
+    <use href="#signal" class="pulse" stroke="#ffecaf" stroke-width="4" stroke-dasharray=".17 1.1" stroke-dashoffset="-1"/>
+    <circle cx="360" cy="558" r="48" fill="url(#light)" opacity=".47"/>
+    <path d="m349 547 15 11-15 11m14-22 15 11-15 11" stroke="#ffcf72" stroke-width="4"/>
+  </g>
+  <!-- The agent's shell, visor and four-part PDX badge. -->
+  <g class="agent">
+    <path d="M288 272Q309 255 360 255T432 272Q463 301 465 369L360 434 255 369Q257 301 288 272Z" fill="url(#rim)" stroke="url(#frame)" stroke-width="2"/>
+    <path d="M305 268Q361 303 415 268L399 375 360 400 321 375Z" fill="url(#glass)" stroke="#d1af65" stroke-opacity=".46"/>
+    <g transform="translate(360 323) rotate(45)">
+      <rect x="-16" y="-16" width="15" height="15" rx="1.5" fill="url(#gold)"/>
+      <rect x="1" y="-16" width="15" height="15" rx="1.5" fill="#dddde2"/>
+      <rect x="-16" y="1" width="15" height="15" rx="1.5" fill="#f97324"/>
+      <rect x="1" y="1" width="15" height="15" rx="1.5" fill="#595962"/>
+    </g>
+    <g transform="rotate(-4 360 184)">
+      <path d="M362 112 377 65" stroke="#48392a" stroke-width="9"/>
+      <path d="M360 112 375 65" stroke="url(#gold)" stroke-width="4"/>
+      <circle cx="376" cy="64" r="44" fill="url(#light)" opacity=".6"/>
+      <circle cx="376" cy="64" r="11" fill="url(#gold)" stroke="#ffeca1"/>
+      <circle cx="373" cy="60" r="4" fill="#fff6d8"/>
+      <use href="#ear"/><use href="#ear" transform="translate(720 0) scale(-1 1)"/>
+      <rect x="240" y="101" width="240" height="173" rx="72" fill="#18171a" stroke="url(#frame)" stroke-width="2"/>
+      <rect x="239" y="95" width="242" height="171" rx="72" fill="url(#rim)" stroke="url(#frame)" stroke-width="2"/>
+      <path d="M255 146Q268 104 314 102H410Q443 102 462 132" fill="none" stroke="#fff9db" stroke-width="1.4" opacity=".5"/>
+      <rect x="253" y="120" width="214" height="132" rx="55" fill="#0b0a0c" stroke="#ffda8b" stroke-opacity=".38"/>
+      <rect x="258" y="125" width="204" height="121" rx="51" fill="url(#screen)" stroke="#3b3634" stroke-width="2"/>
+      <path d="M262 182Q262 130 314 129H407Q439 129 449 154Q367 141 263 196Z" fill="#fff" opacity=".055"/>
+      <path d="M293 239Q313 245 340 244H410" stroke="#fdd479" opacity=".26" stroke-width="1.4" stroke-linecap="round"/>
+      <g class="eyes"><use href="#eye" x="318" y="182"/><use href="#eye" x="402" y="182"/></g>
+      <path d="M346 207Q360 221 374 207" stroke="#ffd574" stroke-width="4.5" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- From a PDX declaration to a rendered chart. -->
+  <g class="source">
+    <g transform="matrix(.96 .245 0 1 57 246)">
+      <use href="#panel"/>
+      <path d="M29 20 21 27 29 34M44 20 52 27 44 34M40 16 33 38" stroke="#ffce6f" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"/>
+      <text x="66" y="33">App.pdx</text>
+      <g fill="#e1dbc7" opacity=".6"><circle cx="221" cy="27" r="3"/><circle cx="233" cy="27" r="3"/><circle cx="245" cy="27" r="3"/></g>
+      <path d="M27 90V173" stroke="#ffda90" opacity=".27"/>
+      <g class="code">
+        <text x="22" y="81" style="--at:.25s">&lt;pdx-chart</text>
+        <text x="43" y="104" style="--at:.34s">type=<tspan class="value">"line"</tspan></text>
+        <text x="43" y="127" style="--at:.43s">:data=<tspan class="value">"sales"</tspan></text>
+        <text x="43" y="150" style="--at:.51s">x-field=<tspan class="value">"month"</tspan></text>
+        <text x="43" y="173" style="--at:.59s">y-field=<tspan class="value">"revenue"</tspan></text>
+        <text x="22" y="196" style="--at:.67s">/&gt;</text>
+      </g>
+      <path d="M50 182V199" stroke="#ffcb64" stroke-width="2"/>
+    </g>
+  </g>
+  <g class="preview">
+    <g transform="matrix(.96 -.245 0 1 401 313)">
+      <use href="#panel"/>
+      <text x="22" y="34">Revenue</text>
+      <rect x="203" y="14" width="48" height="26" rx="13" fill="#f3b84c" opacity=".16"/>
+      <path d="M216 32 224 25 230 29 238 21M232 21H238V27" stroke="#ffda80" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+      <path d="M22 85H251M22 119H251M22 153H251M22 187H251" stroke="#fff2cd" stroke-opacity=".18" stroke-dasharray="3 4"/>
+      <path class="area" d="M23 162 56 143 86 150 120 111 148 126 186 91 215 107 247 80V187H23Z" fill="url(#fill)"/>
+      <path class="trend" d="M23 162 56 143 86 150 120 111 148 126 186 91 215 107 247 80" pathLength="1" stroke="#ffcd69" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <g class="end">
+        <circle cx="247" cy="80" r="31" fill="url(#light)" opacity=".75"/>
+        <circle cx="247" cy="80" r="6" fill="#fff6bf" stroke="#ffbb48" stroke-width="2"/>
+      </g>
+    </g>
+  </g>
+  <use href="#spark" transform="translate(56 359) scale(.75)"/>
+  <use href="#spark" transform="translate(594 262) scale(.68)"/>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" color="#b4a1f4" viewBox="0 0 380 147" fill="none">
+<path d="M37 20h306" stroke="currentColor" stroke-width="1" opacity="0.17"/>
+<path d="M37 48h306" stroke="currentColor" stroke-width="1" opacity="0.17"/>
+<path d="M37 76h306" stroke="currentColor" stroke-width="1" opacity="0.17"/>
+<path d="M37 104h306" stroke="currentColor" stroke-width="1" opacity="0.17"/>
+<path d="M37 132h306" stroke="currentColor" stroke-width="1" opacity="0.17"/>
+<defs>
+<linearGradient id="area" x2="0" y2="1">
+<stop stop-color="currentColor" stop-opacity=".38"/>
+<stop offset="1" stop-color="currentColor" stop-opacity=".01"/>
+</linearGradient>
+</defs>
+<path d="M37 106 Q55 103 71 80 T107 72 T146 63 T185 71 T224 60 T265 35 T305 46 T343 16V132H37Z" fill="url(#area)"/>
+<path d="M37 116q22-30 47-18t50-5t50 13t49-11t53-12t57-14" stroke="currentColor" stroke-width="2" opacity="0.5"/>
+<path d="M37 106 Q55 103 71 80 T107 72 T146 63 T185 71 T224 60 T265 35 T305 46 T343 16" stroke="currentColor" stroke-width="2.7" opacity="1"/>
+<path d="M224 19V132" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+<circle cx="224" cy="60" r="12" fill="currentColor" opacity="0.2"/>
+<circle cx="224" cy="60" r="5" fill="currentColor" opacity="1"/>
+</svg>

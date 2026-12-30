@@ -1,95 +1,154 @@
 <template>
-  <div class="blocks shell-wrap">
-    <nav class="cmp-nav">
-      <span class="cmp-nav-cat">Blocks</span>
-      @for (categories as c; track c.slug) {
-        <a :class="c.slug === category ? 'cmp-nav-link active' : 'cmp-nav-link'" :href="'/blocks/' + c.slug" @click="followLink">{{ c.title }}</a>
-      }
-    </nav>
-
-    <article class="cmp-body">
-      @if (showIndex) {
-        <header class="cmp-head">
-          <span class="cmp-kicker">Blocks</span>
-          <h1 class="cmp-title metal-gradient">Screens to start from</h1>
-          <p class="cmp-summary">Ready compositions of the components — a page for an address with no route,
-            a sidebar, a sign-in — copied into your app as source with <code>npx pdx add &lt;block&gt;</code>.
-            Once copied, the files are yours: change the layout, the text, which components it uses.
-            The blocks are those of the CLI you run; <code>npx pdx add</code> alone lists them.</p>
-        </header>
-        <div class="blocks-grid">
-          @for (categories as c; track c.slug) {
-            <a class="blocks-card glass" :href="'/blocks/' + c.slug" @click="followLink">
-              <span class="blocks-card-title">{{ c.title }}</span>
-            </a>
+  <div class="blocks directory shell-wrap">
+    @if (category) {
+      <div class="directory-layout">
+        <aside class="directory-rail">
+          <a class="rail-back" href="/blocks" @click="followLink">← All blocks</a>
+          <button type="button" class="rail-toggle" :aria-expanded="expanded ? 'true' : 'false'" aria-controls="block-categories" @click="expanded = !expanded">Categories <b aria-hidden="true">⌄</b></button>
+          <nav id="block-categories" :class="expanded ? 'rail-items open' : 'rail-items'" aria-label="Block categories">
+            @for (categories as c; track c.slug) {
+              <a :href="'/blocks/' + c.slug" :aria-current="c.slug === category ? 'page' : null" @click="visit">{{ c.title }} <small>{{ c.items.length }}</small></a>
+            }
+          </nav>
+          @if (current && current.items.length > 1) {
+            <nav class="rail-sections" aria-label="On this page">
+              <h2>On this page</h2>
+              @for (current.items as item; track item.name) {
+                <a :href="'#block-' + item.name">{{ item.title }}</a>
+              }
+            </nav>
           }
+        </aside>
+        <article class="directory-content">
+          <div class="blocks-gallery" :ref="gallery">
+            @if (categoryTag) {
+              <component :is="categoryTag" />
+            }
+          </div>
+        </article>
+      </div>
+    } @else {
+      <header class="directory-head">
+        <div>
+          <div class="directory-label">Source library</div>
+          <h1>UI <em>blocks</em></h1>
+          <p>Start from a working layout. Try any of the {{ total }} blocks, then copy its source into your app and change the markup, styles and behavior.</p>
         </div>
+        <aside class="directory-panel directory-tip">
+          <strong>Try a sign-in screen</strong>
+          <p>Run this in your PDX project. Run <code>npx pdx add</code> on its own to list the blocks available in your CLI.</p>
+          <div class="block-command"><code>{{ command }}</code><pdx-copy-button :value="command" size="sm" variant="ghost"></pdx-copy-button></div>
+        </aside>
+      </header>
+      <div class="directory-tools">
+        <app-directory-search label="Search blocks" hint="Search blocks or CLI names" ::value="search" :count="count"></app-directory-search>
+        <a class="directory-link" href="/docs/cli" @click="followLink">CLI guide ↗</a>
+      </div>
+      @if (!count) {
+        <div class="directory-empty"><strong>No matches</strong><button type="button" @click="search = ''">Show all blocks</button></div>
       }
-      @if (showCategory) {
-        <a class="cmp-nav-back" href="/blocks" @click="followLink">← Blocks</a>
-        <div class="blocks-gallery">
-          @if (categoryTag) {
-            <component :is="categoryTag" />
-          }
-        </div>
-      }
-    </article>
+      <div class="blocks-grid">
+        @for (matches as c; track c.slug) {
+          <section class="block-group">
+            <h2>
+              <a class="blocks-card" :href="'/blocks/' + c.slug" @click="followLink">
+                <div class="block-art" aria-hidden="true">
+                  <svg viewBox="0 0 240 110" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="28" y="6" width="184" height="98" rx="8" opacity=".55"/>
+                    <path d="M28 22h184M38 14h1m5 0h1m5 0h1" opacity=".65"/>
+                    <path :d="picture(c.slug).layout" opacity=".55"/>
+                    <path :d="picture(c.slug).accent" stroke-width="3"/>
+                  </svg>
+                </div>
+                <span>{{ c.title }}<b aria-hidden="true"></b></span>
+              </a>
+            </h2>
+            <ul>
+              @for (c.items as entry; track entry.name) {
+                <li><a :href="'/blocks/' + c.slug + '#block-' + entry.name" @click="followLink">{{ entry.title }} <code>{{ entry.name }}</code></a></li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    }
   </div>
 </template>
 
 <script>
+import { describePage } from '../lib/canonical';
 @page '/blocks', '/blocks/:category';
 @loader page: loadPage;
-@title `${category ? titleOf(category) + ' — Blocks' : 'Blocks'} — PDX`;
+@title `${current ? current.title + ' — Blocks' : 'Blocks'} — PDX`;
 import { currentParams } from '@pdxui/router';
 import { followLink } from '../lib/follow-link';
 import { loadBlocksPage } from '../lib/blocks-pages';
-import _categories from '../demos/blocks-index.json';
+import categories from '../demos/blocks-index.json';
+import { lookupKey } from '../lib/directory';
+import '../components/pdx-directory-search.pdx';
+import '../styles/directory.css';
 
-// The category's ported gallery (<app-blocks-SLUG>), imported before the page shows, so the template
-// renders it and a generated page holds it (lib/blocks-pages.ts).
 async function loadPage({ params }) {
   return loadBlocksPage(params.category);
 }
-// Local const so the template recognises it as a (non-signal) iterable, not a callable signal.
-const categories: { slug: string; title: string }[] = _categories;
-function titleOf(slug: string): string {
-  return categories.find((c) => c.slug === slug)?.title ?? slug;
-}
-
+const command = 'npx pdx add login-centered';
+const total = categories.reduce((n, c) => n + c.items.length, 0);
 const category = $derived(currentParams().category || '');
-const showIndex = $derived(!currentParams().category);
-const showCategory = $derived(!!currentParams().category);
-// The category whose gallery the loader imported: its tag is defined by the time this renders it.
+const current = $derived(categories.find(c => c.slug === category));
 const categoryTag = $derived(page.data()?.category ? 'app-blocks-' + page.data().category : '');
+let expanded = $signal(false);
+let search = $signal('');
+let gallery = $signal<HTMLElement | null>(null);
+const query = $derived(lookupKey(search.replace(/^(?:npx\s+)?pdx\s+add\s+/i, '')));
+const matches = $derived(categories.map(c => !query || lookupKey(c.title).includes(query) ? c : {
+  ...c, items: c.items.filter(entry => lookupKey(entry.name).includes(query) || lookupKey(entry.title).includes(query)),
+}).filter(c => c.items.length));
+const count = $derived(matches.reduce((n, c) => n + c.items.length, 0));
+function visit(event) {
+  followLink(event);
+  if (event.defaultPrevented) expanded = false;
+}
+
+// A client-side navigation mounts the lazy gallery after the URL already contains the fragment.
+$effect(() => {
+  const root = gallery, tag = categoryTag;
+  if (!root || !tag || typeof window === 'undefined') return;
+  const hash = location.hash;
+  if (!hash.startsWith('#block-')) return;
+  const selector = '#' + CSS.escape(hash.slice(1));
+  // Hydrating a live demo above the anchor can move it well after the first frames.
+  // Follow actual layout changes until the reader takes over scrolling.
+  const controller = new AbortController();
+  const observer = new ResizeObserver(align);
+  let position = -1;
+  function stop() {
+    observer.disconnect();
+    controller.abort();
+  }
+  function align() {
+    if (!root.isConnected || location.hash !== hash) return stop();
+    const target = root.querySelector(selector);
+    if (!target) return;
+    const top = Math.round(target.getBoundingClientRect().top + window.scrollY);
+    if (top === position) return;
+    position = top;
+    target.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
+  for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'hashchange']) {
+    window.addEventListener(type, stop, { capture: true, passive: true, signal: controller.signal });
+  }
+  observer.observe(root);
+  return stop;
+});
+
+function picture(slug) { return art[slug] || art.navigation; }
+const art = {
+  legal: { layout: 'M45 37h46m-46 8h90M45 58h150v34H45zM54 68h92m-92 7h66m-66 7h79', accent: 'M158 76h25m-25 5h25' },
+  navigation: { layout: 'M82 22v82M41 49h26M41 60h24M41 71h18M96 35h102v22H96zm0 30h47v25H96zm55 0h47v25h-47z', accent: 'M41 37h27M105 46h32' },
+  'public-sites': { layout: 'M44 60h75M44 67h59M134 36h63v51h-63zM135 79l20-21 11 10 12-15 18 21', accent: 'M44 40h45M44 48h63M44 82h27' },
+  records: { layout: 'M47 35h146v57H47zM47 49h146M47 63h146M47 77h146M115 35v57m43-57v57M69 56h32m-32 14h25m-25 14h30', accent: 'M55 42h24m92 14h12m-12 14h12m-12 14h12' },
+  results: { layout: 'M108 48a12 12 0 1 1 24 0 12 12 0 1 1-24 0M81 69h78m-65 7h52', accent: 'M115 48l4 4 7-8M107 88h26' },
+  'sign-in-up': { layout: 'M78 30h84v66H78zM90 50h60v10H90zm0 16h60v10H90zM97 55h20m-20 16h13', accent: 'M109 40h22M92 85h56' },
+};
+describePage(() => current ? current.title + ' blocks for PDX. ' + current.items.map(item => item.title).join(', ') : 'Browse reusable PDX interface blocks and copy the command to install each one.');
 </script>
-
-<style scoped>
-.blocks {
-  display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 2.5rem;
-  padding-top: 2.5rem; padding-bottom: 4rem; align-items: start;
-}
-.cmp-nav { display: flex; flex-direction: column; gap: 0.08rem; position: sticky; top: 80px; max-height: calc(100vh - 100px); overflow-y: auto; }
-.cmp-nav-cat { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); font-weight: 700; margin: 0 0 0.4rem; }
-.cmp-nav-link { color: var(--ink-muted); text-decoration: none; font-size: 0.85rem; padding: 0.22rem 0.6rem; border-radius: 7px; border-left: 2px solid transparent; }
-.cmp-nav-link:hover { color: var(--ink); background: color-mix(in srgb, var(--gold-display) 5%, transparent); }
-.cmp-nav-link.active { color: var(--gold); border-left-color: var(--gold); background: color-mix(in srgb, var(--gold-display) 7%, transparent); }
-
-.cmp-head { margin-bottom: 1.5rem; }
-.cmp-kicker { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); font-weight: 600; }
-.cmp-title { font-family: var(--font-heading); font-size: 2rem; margin: 0.2rem 0 0; }
-.cmp-summary { margin-top: 0.5rem; color: var(--ink-variant); font-size: 1.05rem; max-width: 60ch; overflow-wrap: anywhere; }
-.cmp-nav-back { display: inline-block; color: var(--ink-muted); text-decoration: none; font-size: 0.82rem; margin-bottom: 1rem; }
-.cmp-nav-back:hover { color: var(--gold); }
-
-.blocks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.8rem; }
-.blocks-card { display: flex; flex-direction: column; gap: 0.25rem; padding: 1rem 1.1rem; border-radius: 14px; text-decoration: none; border: 1px solid var(--outline); transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s; }
-.blocks-card:hover { transform: translateY(-3px); border-color: var(--gold); box-shadow: var(--glow-gold); }
-.blocks-card-title { font-family: var(--font-heading); font-weight: 700; color: var(--ink); }
-
-@media (max-width: 1000px) {
-  /* minmax(0, 1fr): a bare 1fr grows to its widest child's min-content. */
-  .blocks { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-  .cmp-nav { position: static; max-height: none; flex-direction: row; flex-wrap: wrap; gap: 0.4rem; }
-}
-</style>

@@ -108,7 +108,7 @@ export function bindAttribute(el: Element, attr: string, value: unknown, mode?: 
 const groupedAttribute: GroupWrite = (g, at, v) => writeAttribute(g[at + 1] as Element, g[at + 2] as string, v);
 
 /**
- * `:attr` that the element certainly has as a property (`disabled` on an <input>), bound as `attr`.
+ * `:attr` that the element certainly has as a property (`disabled` on an `<input>`), bound as `attr`.
  * With `once`, `value` is the value itself, written once with no effect (#1270); with a group, the
  * binding is added to it (#1275).
  */

@@ -62,7 +62,7 @@ test('the playground shows the starting component and compiles an edit', async (
     await preview.locator('#preview pdx-button button').click();
     await expect(preview.locator('#preview pdx-button')).toContainText('Clicked 1 times');
     // And it still compiles what the reader types.
-    await page.locator('.pg-editor').fill('<template><p class="probe">typed</p></template>\n<script>\n</script>');
+    await page.locator('.pg-editor textarea').fill('<template><p class="probe">typed</p></template>\n<script>\n</script>');
     await expect(preview.locator('#preview .probe')).toHaveText('typed');
 });
 
@@ -73,7 +73,7 @@ test('the playground starts with only the example and upgrades tags introduced b
     const preview = page.frameLocator('iframe.pg-frame').locator('#preview');
     const registrations = () => preview.evaluate(() => ['pdx-button', 'pdx-switch', 'pdx-data-grid'].map(tag => !!customElements.get(tag)));
     expect(await registrations()).toEqual([true, false, false]);
-    const editor = page.locator('.pg-editor');
+    const editor = page.locator('.pg-editor textarea');
     const initial = await editor.inputValue();
     const compiler = /\/playground-codegen-[\w-]+\.js$/;
     const initialResources = await preview.evaluate(() => performance.getEntriesByType('resource').map(entry => entry.name));
@@ -92,7 +92,7 @@ test('an edit superseded while a component is downloading never mounts', async (
     await page.goto('/playground', { waitUntil: 'domcontentloaded' });
     const preview = page.frameLocator('iframe.pg-frame').locator('#preview');
     await expect(preview.locator('pdx-button button')).toBeVisible();
-    const editor = page.locator('.pg-editor');
+    const editor = page.locator('.pg-editor textarea');
     let release!: () => void;
     const pending = new Promise<void>(resolve => { release = resolve; });
     const isSwitch = /\/pdx-switch-[\w-]+\.js$/;
@@ -120,10 +120,10 @@ test('an edit superseded while a component is downloading never mounts', async (
 test('the playground reports a compile error and a runtime error from its frame', async ({ page }) => {
     await page.goto('/playground', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('.pg-status')).toHaveText('✓ compiled', { timeout: 15_000 });
-    await page.locator('.pg-editor').fill('<template><p>{{ </p></template>\n<script>\n</script>');
+    await page.locator('.pg-editor textarea').fill('<template><p>{{ </p></template>\n<script>\n</script>');
     await expect(page.locator('.pg-status')).toHaveText('✗ compile error');
     await expect(page.locator('.pg-error')).toContainText('Unclosed interpolation');
-    await page.locator('.pg-editor').fill('<template><p>{{ boom() }}</p></template>\n<script>\nfunction boom() { throw new Error("thrown on render"); }\n</script>');
+    await page.locator('.pg-editor textarea').fill('<template><p>{{ boom() }}</p></template>\n<script>\nfunction boom() { throw new Error("thrown on render"); }\n</script>');
     await expect(page.locator('.pg-status')).toHaveText('✗ runtime error');
     await expect(page.locator('.pg-error')).toHaveText('thrown on render');
 });

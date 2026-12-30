@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { playgroundExamples } from './src/lib/playground-examples-plugin';
 // A relative import (not through the package): esbuild bundles this config, and it resolves the
 // compiler's extensionless internal imports. Importing '@pdxui/compiler' would externalise it
 // and Node ESM would fail on './plugin'. The same pattern as the showcase.
@@ -15,7 +16,7 @@ export default defineConfig({
     // demoSourcePlugin(): each ported demo section's Source, generated from its file before pdx() (#1604).
     // components: the blocks `pdx add` copies (#1683), so the blocks gallery's <app-*> tags resolve to
     // their files as an app's copies under src/ would.
-    plugins: [markdownPlugin(), componentManifestsPlugin(), demoSourcePlugin(), splashPreviewPlugin(), pdx({ devtools: false, hydrate: true, components: ['../blocks'] })],
+    plugins: [markdownPlugin(), componentManifestsPlugin(), demoSourcePlugin(), playgroundExamples(), splashPreviewPlugin(), pdx({ devtools: false, hydrate: true, components: ['../blocks'] })],
     server: {
         port: 5300,
         // A retained Playwright run can contain thousands of files. They are

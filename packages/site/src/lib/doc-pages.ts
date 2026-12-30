@@ -27,3 +27,24 @@ export async function loadDocPage(slug: string | undefined): Promise<DocPage> {
     const doc = await loaderBySlug[known]();
     return { slug: known, html: doc.html, headings: doc.headings.map((h) => ({ ...h })) };
 }
+
+// Keep the original Markdown out of the rendered page and the initial JS.
+// The caller asks for a single source only when the reader chooses Copy.
+const sources = import.meta.glob<string>('../../content/docs/**/*.md', { query: '?raw', import: 'default' });
+
+export async function copyDocMarkdown(slug: string): Promise<void> {
+    const source = sources['../../content/docs/' + slug + '.md'];
+    if (!source) throw new Error('No Markdown source for ' + slug);
+    await copyMarkdown(source());
+}
+
+export async function copyMarkdown(text: Promise<string>): Promise<void> {
+    if (typeof ClipboardItem !== 'undefined' && navigator.clipboard.write) {
+        // Hand the promise to the clipboard during the user gesture, including in Safari.
+        await navigator.clipboard.write([new ClipboardItem({
+            'text/plain': text.then(content => new Blob([content], { type: 'text/plain' })),
+        })]);
+    } else {
+        await navigator.clipboard.writeText(await text);
+    }
+}

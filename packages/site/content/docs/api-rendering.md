@@ -359,7 +359,7 @@ function bindAttributeOrProperty(el: Element, attr: string, prop: string, value:
 
 `:attr` on an element that may or may not have the property: asked at each write, as core's
 `bindProperty` asks (`prop in el`). A name the element does not have — `:itemprop`, `:for` on a
-<div> — is its attribute; assigning it would set an expando nothing reads. With `once`, `value` is the
+&lt;div> — is its attribute; assigning it would set an expando nothing reads. With `once`, `value` is the
 value itself, written once with no effect (#1270); with a group, the binding is added to it (#1275).
 
 ## `bindComponentProp`
@@ -430,7 +430,7 @@ function bindNativeProperty(el: Element, attr: string, prop: string, value: () =
 function bindNativeProperty(el: Element, attr: string, prop: string, value: unknown, once: 1): void
 ```
 
-`:attr` that the element certainly has as a property (`disabled` on an <input>), bound as `attr`.
+`:attr` that the element certainly has as a property (`disabled` on an `<input>`), bound as `attr`.
 With `once`, `value` is the value itself, written once with no effect (#1270); with a group, the
 binding is added to it (#1275).
 
@@ -526,7 +526,7 @@ function bindUrl(el: Element, attr: string, prop: string | null, value: unknown,
 never becomes a live link. Written out, each one was its own effect of about 120 bytes gzip.
 
 `prop` is the property the URL is written to: a component's prop (assigned before its upgrade, as
-`assignBoundProperty` does) or a plain element's own property (`href` on an <a>). A plain element
+`assignBoundProperty` does) or a plain element's own property (`href` on an &lt;a>). A plain element
 that does not have it, and `null` for a name that is only an attribute (`xlink:href`, SVG), write
 the attribute. With `once`, `value` is the value itself, written once with no effect (#1270); with a
 group, the binding is added to it (#1275).

@@ -85,7 +85,7 @@ import { injectSafeAreaCSS } from '@pdxui/core';
 function injectSafeAreaCSS(): void
 ```
 
-Inject a <style> with CSS custom properties for safe area insets.
+Inject a `<style>` with CSS custom properties for safe area insets.
 Usage in CSS: `padding-bottom: var(--pdx-safe-bottom, 0px);`
 
 ## `isSplashUp`

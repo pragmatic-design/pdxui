@@ -12,6 +12,7 @@ import { test, expect, type Page } from './fixture';
 
 async function openApi(page: Page, tag: string): Promise<void> {
     await page.goto(`/components/${tag}`, { waitUntil: 'domcontentloaded' });
+    await page.locator('#view-api').click();
     await page.locator('.api .api-table').first().waitFor();
 }
 
@@ -28,6 +29,43 @@ async function propRows(page: Page): Promise<Record<string, string[]>> {
         return out;
     });
 }
+
+test('Properties keeps identifiers and short values together while leaving room for descriptions', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openApi(page, 'pdx-data-grid');
+    const table = page.locator('#api-properties + table');
+    for (const width of [1280, 1920, 2560, 390]) {
+        await page.setViewportSize({ width, height: 800 });
+        const layout = await table.evaluate((el: HTMLTableElement) => {
+            const wrapped = [];
+            for (const row of el.tBodies[0].rows) {
+                for (const cell of Array.from(row.cells).slice(0, 4)) {
+                    const code = cell.querySelector('code');
+                    if (!code?.textContent || code.textContent.length > 20) continue;
+                    const range = new Range();
+                    range.selectNodeContents(code);
+                    if (range.getClientRects().length > 1) wrapped.push(code.textContent);
+                }
+            }
+            return {
+                wrapped,
+                width: el.clientWidth,
+                description: el.tHead!.rows[0].cells[4].offsetWidth,
+                overflow: el.scrollWidth - el.clientWidth,
+                pageOverflow: document.body.scrollWidth - innerWidth,
+            };
+        });
+        expect(layout.wrapped).toEqual([]);
+        expect(layout.pageOverflow).toBe(0);
+        expect(layout.description).toBeGreaterThanOrEqual(220);
+        if (width >= 1280) {
+            expect(layout.overflow).toBeLessThanOrEqual(1);
+            expect(layout.width).toBeGreaterThan(width - 320);
+        } else {
+            expect(layout.overflow).toBeGreaterThan(0);
+        }
+    }
+});
 
 test('property-only props are listed, with no attribute', async ({ page }) => {
     await openApi(page, 'pdx-auto-form');

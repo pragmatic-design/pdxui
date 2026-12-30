@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" color="#6ed4cc" viewBox="0 0 380 147" fill="none">
+<rect x="42" y="14" width="51" height="4" rx="3" fill="currentColor" opacity="0.63"/>
+<rect x="42" y="25" width="140" height="24" rx="4" fill="currentColor" opacity="0.08"/>
+<path d="M46 25h132q4 0 4 4v16q0 4-4 4h-132q-4 0-4-4v-16q0-4 4-4Z" stroke="currentColor" stroke-width="1" opacity="0.43"/>
+<rect x="52" y="35" width="63" height="4" rx="3" fill="currentColor" opacity="0.54"/>
+<rect x="198" y="14" width="38" height="4" rx="3" fill="currentColor" opacity="0.63"/>
+<rect x="198" y="25" width="140" height="24" rx="4" fill="currentColor" opacity="0.08"/>
+<path d="M202 25h132q4 0 4 4v16q0 4-4 4h-132q-4 0-4-4v-16q0-4 4-4Z" stroke="currentColor" stroke-width="1" opacity="0.43"/>
+<rect x="208" y="35" width="77" height="4" rx="3" fill="currentColor" opacity="0.54"/>
+<rect x="42" y="60" width="62" height="4" rx="3" fill="currentColor" opacity="0.63"/>
+<rect x="42" y="71" width="296" height="24" rx="4" fill="currentColor" opacity="0.08"/>
+<path d="M46 71h288q4 0 4 4v16q0 4-4 4h-288q-4 0-4-4v-16q0-4 4-4Z" stroke="currentColor" stroke-width="1" opacity="0.43"/>
+<rect x="52" y="81" width="102" height="4" rx="3" fill="currentColor" opacity="0.54"/>
+<path d="M315 81l5 5 5-5" stroke="currentColor" stroke-width="1.8" opacity="0.84"/>
+<rect x="42" y="114" width="13" height="13" rx="3" fill="currentColor" opacity="0.18"/>
+<path d="M45 120l3 3 6-7" stroke="currentColor" stroke-width="1.8" opacity="1"/>
+<rect x="64" y="118" width="71" height="5" rx="3" fill="currentColor" opacity="0.5"/>
+<rect x="247" y="108" width="91" height="25" rx="6" fill="currentColor" opacity="0.86"/>
+<rect x="269" y="118" width="46" height="5" rx="3" fill="#121317" opacity="1"/>
+</svg>
