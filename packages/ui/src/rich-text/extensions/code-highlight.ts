@@ -12,75 +12,77 @@ export type TokenType = 'keyword' | 'string' | 'comment' | 'number' | 'operator'
 
 // ── Tokenizer Engine ──────────────────────────────────────────
 
+// Allocate lookup sets only for languages the document actually uses.
+function vocabulary(source: string) {
+  let words: Set<string> | undefined;
+  return (word: string) => (words ??= new Set(source.split(' '))).has(word);
+}
+
 interface LangDef {
-  keywords: string[];
-  types?: string[];
+  keywords: (word: string) => boolean;
+  types?: (word: string) => boolean;
   comment: { line?: string; blockStart?: string; blockEnd?: string };
   string: string[];     // quote chars
-  templateString?: boolean;
-  numberPattern?: RegExp;
   operators?: string[];
 }
 
 const LANGS: Record<string, LangDef> = {
   javascript: {
-    keywords: ['const','let','var','function','return','if','else','for','while','do','switch','case','break','continue','new','delete','typeof','instanceof','in','of','class','extends','import','export','default','from','async','await','try','catch','finally','throw','yield','this','super','null','undefined','true','false','void'],
-    types: ['Array','Object','String','Number','Boolean','Map','Set','Promise','Date','RegExp','Error','Symbol','BigInt'],
+    keywords: vocabulary('const let var function return if else for while do switch case break continue new delete typeof instanceof in of class extends import export default from async await try catch finally throw yield this super null undefined true false void'),
+    types: vocabulary('Array Object String Number Boolean Map Set Promise Date RegExp Error Symbol BigInt'),
     comment: { line: '//', blockStart: '/*', blockEnd: '*/' },
     string: ["'", '"', '`'],
-    templateString: true,
     operators: ['=>', '===', '!==', '==', '!=', '>=', '<=', '&&', '||', '??', '?.', '++', '--', '**', '...'],
   },
   typescript: {
-    keywords: ['const','let','var','function','return','if','else','for','while','do','switch','case','break','continue','new','delete','typeof','instanceof','in','of','class','extends','import','export','default','from','async','await','try','catch','finally','throw','yield','this','super','null','undefined','true','false','void','type','interface','enum','namespace','declare','abstract','implements','readonly','as','is','keyof','infer','never','unknown','any'],
-    types: ['Array','Object','String','Number','Boolean','Map','Set','Promise','Date','RegExp','Error','Symbol','BigInt','Record','Partial','Required','Readonly','Pick','Omit','Exclude','Extract'],
+    keywords: vocabulary('const let var function return if else for while do switch case break continue new delete typeof instanceof in of class extends import export default from async await try catch finally throw yield this super null undefined true false void type interface enum namespace declare abstract implements readonly as is keyof infer never unknown any'),
+    types: vocabulary('Array Object String Number Boolean Map Set Promise Date RegExp Error Symbol BigInt Record Partial Required Readonly Pick Omit Exclude Extract'),
     comment: { line: '//', blockStart: '/*', blockEnd: '*/' },
     string: ["'", '"', '`'],
-    templateString: true,
     operators: ['=>', '===', '!==', '==', '!=', '>=', '<=', '&&', '||', '??', '?.', '++', '--', '**', '...'],
   },
   python: {
-    keywords: ['def','return','if','elif','else','for','while','break','continue','pass','class','import','from','as','try','except','finally','raise','with','yield','lambda','and','or','not','in','is','True','False','None','global','nonlocal','del','assert','async','await'],
-    types: ['int','float','str','bool','list','dict','tuple','set','bytes','type','object','Exception'],
+    keywords: vocabulary('def return if elif else for while break continue pass class import from as try except finally raise with yield lambda and or not in is True False None global nonlocal del assert async await'),
+    types: vocabulary('int float str bool list dict tuple set bytes type object Exception'),
     comment: { line: '#' },
     string: ["'", '"', "'''", '"""'],
   },
   java: {
-    keywords: ['public','private','protected','static','final','abstract','class','interface','extends','implements','new','return','if','else','for','while','do','switch','case','break','continue','try','catch','finally','throw','throws','import','package','this','super','void','null','true','false','instanceof','synchronized','volatile','transient','native','enum','record','var','sealed','permits'],
-    types: ['int','long','double','float','boolean','char','byte','short','String','Integer','Long','Double','Float','Boolean','List','Map','Set','Optional','Stream'],
+    keywords: vocabulary('public private protected static final abstract class interface extends implements new return if else for while do switch case break continue try catch finally throw throws import package this super void null true false instanceof synchronized volatile transient native enum record var sealed permits'),
+    types: vocabulary('int long double float boolean char byte short String Integer Long Double Float Boolean List Map Set Optional Stream'),
     comment: { line: '//', blockStart: '/*', blockEnd: '*/' },
     string: ['"'],
   },
   csharp: {
-    keywords: ['public','private','protected','internal','static','readonly','const','class','struct','record','interface','enum','abstract','sealed','virtual','override','new','return','if','else','for','foreach','while','do','switch','case','break','continue','try','catch','finally','throw','using','namespace','this','base','null','true','false','typeof','is','as','in','out','ref','params','async','await','yield','var','dynamic','partial','where','get','set','init','required','field'],
-    types: ['int','long','double','float','decimal','bool','char','byte','string','object','void','Task','List','Dictionary','IEnumerable','Action','Func','Span','ReadOnlySpan'],
+    keywords: vocabulary('public private protected internal static readonly const class struct record interface enum abstract sealed virtual override new return if else for foreach while do switch case break continue try catch finally throw using namespace this base null true false typeof is as in out ref params async await yield var dynamic partial where get set init required field'),
+    types: vocabulary('int long double float decimal bool char byte string object void Task List Dictionary IEnumerable Action Func Span ReadOnlySpan'),
     comment: { line: '//', blockStart: '/*', blockEnd: '*/' },
     string: ['"', "'"],
   },
   go: {
-    keywords: ['func','return','if','else','for','range','switch','case','break','continue','go','select','chan','defer','fallthrough','goto','map','struct','interface','type','package','import','const','var','nil','true','false','iota'],
-    types: ['int','int8','int16','int32','int64','uint','uint8','uint16','uint32','uint64','float32','float64','complex64','complex128','bool','byte','rune','string','error','any'],
+    keywords: vocabulary('func return if else for range switch case break continue go select chan defer fallthrough goto map struct interface type package import const var nil true false iota'),
+    types: vocabulary('int int8 int16 int32 int64 uint uint8 uint16 uint32 uint64 float32 float64 complex64 complex128 bool byte rune string error any'),
     comment: { line: '//', blockStart: '/*', blockEnd: '*/' },
     string: ['"', "'", '`'],
   },
   rust: {
-    keywords: ['fn','let','mut','const','return','if','else','for','while','loop','match','break','continue','struct','enum','impl','trait','pub','use','mod','crate','self','super','where','async','await','move','ref','type','dyn','unsafe','extern','as','in','true','false'],
-    types: ['i8','i16','i32','i64','i128','u8','u16','u32','u64','u128','f32','f64','bool','char','str','String','Vec','Option','Result','Box','Rc','Arc','HashMap','HashSet','usize','isize'],
+    keywords: vocabulary('fn let mut const return if else for while loop match break continue struct enum impl trait pub use mod crate self super where async await move ref type dyn unsafe extern as in true false'),
+    types: vocabulary('i8 i16 i32 i64 i128 u8 u16 u32 u64 u128 f32 f64 bool char str String Vec Option Result Box Rc Arc HashMap HashSet usize isize'),
     comment: { line: '//', blockStart: '/*', blockEnd: '*/' },
     string: ['"'],
   },
   html: {
-    keywords: [],
+    keywords: vocabulary(''),
     comment: { blockStart: '<!--', blockEnd: '-->' },
     string: ['"', "'"],
   },
   css: {
-    keywords: ['import','media','keyframes','font-face','supports','layer','container','var','calc','min','max','clamp'],
+    keywords: vocabulary('import media keyframes font-face supports layer container var calc min max clamp'),
     comment: { blockStart: '/*', blockEnd: '*/' },
     string: ['"', "'"],
   },
   sql: {
-    keywords: ['SELECT','FROM','WHERE','AND','OR','NOT','IN','IS','NULL','INSERT','INTO','VALUES','UPDATE','SET','DELETE','CREATE','TABLE','ALTER','DROP','INDEX','JOIN','LEFT','RIGHT','INNER','OUTER','ON','GROUP','BY','ORDER','ASC','DESC','HAVING','LIMIT','OFFSET','UNION','ALL','DISTINCT','AS','CASE','WHEN','THEN','ELSE','END','EXISTS','BETWEEN','LIKE','COUNT','SUM','AVG','MAX','MIN'],
+    keywords: vocabulary('SELECT FROM WHERE AND OR NOT IN IS NULL INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE ALTER DROP INDEX JOIN LEFT RIGHT INNER OUTER ON GROUP BY ORDER ASC DESC HAVING LIMIT OFFSET UNION ALL DISTINCT AS CASE WHEN THEN ELSE END EXISTS BETWEEN LIKE COUNT SUM AVG MAX MIN'),
     comment: { line: '--', blockStart: '/*', blockEnd: '*/' },
     string: ["'"],
   },
@@ -110,70 +112,46 @@ export function tokenize(code: string, language: string): Token[] {
   const tokens: Token[] = [];
   let i = 0;
 
+  // Coalesce as we scan. Each run is allocated once, even for long sequences
+  // of plain text, whitespace and punctuation.
+  function emit(type: TokenType, value: string) {
+    const last = tokens[tokens.length - 1];
+    if (last?.type === type) last.value += value;
+    else tokens.push({ type, value });
+    i += value.length;
+  }
+
+  const atCursor = (value: string) => code.startsWith(value, i);
+  const { blockStart, blockEnd, line } = lang.comment;
   while (i < code.length) {
-    // Block comment
-    if (lang.comment.blockStart && code.startsWith(lang.comment.blockStart, i)) {
-      const end = code.indexOf(lang.comment.blockEnd!, i + lang.comment.blockStart.length);
-      const endIdx = end === -1 ? code.length : end + lang.comment.blockEnd!.length;
-      tokens.push({ type: 'comment', value: code.slice(i, endIdx) });
-      i = endIdx;
+    if (blockStart && blockEnd && atCursor(blockStart)) {
+      const end = code.indexOf(blockEnd, i + blockStart.length);
+      emit('comment', code.slice(i, end < 0 ? code.length : end + blockEnd.length));
       continue;
     }
-
-    // Line comment
-    if (lang.comment.line && code.startsWith(lang.comment.line, i)) {
+    if (line && atCursor(line)) {
       const end = code.indexOf('\n', i);
-      const endIdx = end === -1 ? code.length : end;
-      tokens.push({ type: 'comment', value: code.slice(i, endIdx) });
-      i = endIdx;
+      emit('comment', code.slice(i, end < 0 ? code.length : end));
       continue;
     }
-
-    // Strings
-    let matched = false;
-    for (const quote of (lang.string ?? [])) {
-      if (code.startsWith(quote, i)) {
-        const endIdx = findStringEnd(code, i + quote.length, quote);
-        tokens.push({ type: 'string', value: code.slice(i, endIdx) });
-        i = endIdx;
-        matched = true;
-        break;
-      }
-    }
-    if (matched) continue;
-
-    // Numbers
-    const numMatch = code.slice(i).match(/^(?:0x[\da-fA-F]+|0b[01]+|0o[0-7]+|\d+\.?\d*(?:e[+-]?\d+)?)/);
-    if (numMatch && (i === 0 || !/\w/.test(code[i - 1]))) {
-      tokens.push({ type: 'number', value: numMatch[0] });
-      i += numMatch[0].length;
+    const quote = lang.string.find(atCursor);
+    if (quote) {
+      emit('string', code.slice(i, findStringEnd(code, i + quote.length, quote)));
       continue;
     }
-
-    // Multi-char operators
-    if (lang.operators) {
-      let opMatch = false;
-      for (const op of lang.operators) {
-        if (code.startsWith(op, i)) {
-          tokens.push({ type: 'operator', value: op });
-          i += op.length;
-          opMatch = true;
-          break;
-        }
-      }
-      if (opMatch) continue;
+    const number = code.slice(i).match(/^(?:0x[\da-fA-F]+|0b[01]+|0o[0-7]+|\d+\.?\d*(?:e[+-]?\d+)?)/);
+    if (number && (i === 0 || !/\w/.test(code[i - 1]))) {
+      emit('number', number[0]);
+      continue;
     }
-
-    // Single-char operators/punctuation
     const ch = code[i];
-    if ('+-*/%=<>!&|^~?:'.includes(ch)) {
-      tokens.push({ type: 'operator', value: ch });
-      i++;
+    const op = lang.operators?.find(atCursor);
+    if (op || '+-*/%=<>!&|^~?:'.includes(ch)) {
+      emit('operator', op || ch);
       continue;
     }
     if ('(){}[].,;@#'.includes(ch)) {
-      tokens.push({ type: 'punctuation', value: ch });
-      i++;
+      emit('punctuation', ch);
       continue;
     }
 
@@ -183,35 +161,23 @@ export function tokenize(code: string, language: string): Token[] {
       const word = wordMatch[0];
       let type: TokenType = 'plain';
 
-      if (lang.keywords.includes(word)) {
+      if (lang.keywords(word)) {
         type = 'keyword';
-      } else if (lang.types?.includes(word)) {
+      } else if (lang.types?.(word)) {
         type = 'type';
       } else if (code[i + word.length] === '(') {
         type = 'function';
-      } else if (word[0] === word[0].toUpperCase() && word[0] !== word[0].toLowerCase()) {
+      } else if (/^[A-Z]/.test(word)) {
         type = 'type'; // PascalCase → likely a type
       }
 
-      tokens.push({ type, value: word });
-      i += word.length;
+      emit(type, word);
       continue;
     }
-
-    // Whitespace and newlines
-    const wsMatch = code.slice(i).match(/^\s+/);
-    if (wsMatch) {
-      tokens.push({ type: 'plain', value: wsMatch[0] });
-      i += wsMatch[0].length;
-      continue;
-    }
-
-    // Unknown character
-    tokens.push({ type: 'plain', value: ch });
-    i++;
+    emit('plain', code.slice(i).match(/^\s+/)?.[0] ?? ch);
   }
 
-  return mergeAdjacentTokens(tokens);
+  return tokens;
 }
 
 function findStringEnd(code: string, start: number, quote: string): number {
@@ -223,19 +189,6 @@ function findStringEnd(code: string, start: number, quote: string): number {
     i++;
   }
   return code.length;
-}
-
-function mergeAdjacentTokens(tokens: Token[]): Token[] {
-  const result: Token[] = [];
-  for (const t of tokens) {
-    const last = result[result.length - 1];
-    if (last && last.type === t.type) {
-      last.value += t.value;
-    } else {
-      result.push({ ...t });
-    }
-  }
-  return result;
 }
 
 // ── Render to HTML ────────────────────────────────────────────
