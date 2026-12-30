@@ -402,8 +402,8 @@ let rowRunsNested = false;
 /**
  * Run a value row's build (#1237) and collect the effects it creates at its top — in the current scope,
  * outside any other effect — so that a new item for the row's key runs them again on it, the row's
- * nodes kept. They are kept registered even when their first run read no signal: a new item is what
- * runs them next. The runs, or null when an effect was created below the top (a block's), whose
+ * nodes kept. One whose first run read no signal is kept as its function alone, a lean run: a new
+ * item is what runs it next ({@link runRowRuns}). The runs, or null when an effect was created below the top (a block's), whose
  * reads of the item only the block's own effect could reach: such a row is built again instead.
  */
 export function collectRowRuns<T>(fn: () => T): [T, (() => void)[] | null] {
@@ -420,6 +420,63 @@ export function collectRowRuns<T>(fn: () => T): [T, (() => void)[] | null] {
         rowRunsScope = prevScope;
         rowRunsNested = prevNested;
     }
+}
+
+/** The reader a lean run is tracked as, made at the first one: never run, it shows what a run subscribed to. */
+let leanTracker: Tracker | null = null;
+const leanCleanups: (() => void)[] = [];
+
+/**
+ * Run a lean binding under the lean reader. True when the run read no source and left no cleanup: it
+ * stays lean. What it did read or leave is released here, also when it throws.
+ */
+function leanRunStays(fn: () => void | (() => void)): boolean {
+    const t = leanTracker ??= newTracker(() => {});
+    // A lean run inside another — a binding whose write updates a second list — has no reader free.
+    if (t.active) return false;
+    const prevEffect = currentEffect;
+    const prevCleanups = currentCleanups;
+    const prevTracker = currentTracker;
+    beginTracking(t);
+    currentEffect = t.sub;
+    currentCleanups = leanCleanups;
+    currentTracker = t;
+    let stays = false;
+    try {
+        const result = fn();
+        if (typeof result === 'function') leanCleanups.push(result);
+        stays = t.cursor === 0 && leanCleanups.length === 0;
+    } finally {
+        currentEffect = prevEffect;
+        currentCleanups = prevCleanups;
+        currentTracker = prevTracker;
+        endTracking(t);
+        if (!stays) {
+            for (const source of t.deps) source.delete(t.sub);
+            t.deps.length = 0;
+            drainCleanups(leanCleanups);
+        }
+    }
+    return stays;
+}
+
+/**
+ * Run a value row's runs again, for its new item ({@link collectRowRuns}).
+ *
+ * An entry is an effect's run, or a LEAN run: the function of a binding whose run read no source and
+ * left no cleanup, for which `effect` keeps no effect — and a row all of whose bindings are lean keeps
+ * no scope either. Whether an item is reactive cannot be known when the row is compiled (it may be a
+ * store's proxy), so a lean run asks again each time, running tracked.
+ *
+ * False when a lean run read a source or left a cleanup: the row can no longer be updated as it is,
+ * and its list builds it again for the item, where that binding is an effect from its first run.
+ */
+export function runRowRuns(runs: (() => void)[]): boolean {
+    for (const run of runs) {
+        if ((run as Tracked).__pdx_tracker !== undefined) run();
+        else if (!leanRunStays(run)) return false;
+    }
+    return true;
 }
 
 /** {@link collectDisposers}, and the scope it collected into: what a container suspends. */
@@ -975,9 +1032,10 @@ export function effect(fn: () => void | (() => void), options?: EffectOptions): 
     if (name) (run as { __pdx_name?: string }).__pdx_name = name;
     const inspected = DEV ? registerEffect(name ?? '(anonymous)', run) : null;
     // A value row's own binding (#1237, collectRowRuns): kept, to run again for the row's next item.
-    let rowRun = false;
+    let rowKept: (() => void)[] | null = null;
+    let rowAt = 0;
     if (rowRuns !== null) {
-        if (currentOwner === rowRunsScope && currentEffect === null) { rowRuns.push(run); rowRun = true; }
+        if (currentOwner === rowRunsScope && currentEffect === null) { rowKept = rowRuns; rowAt = rowRuns.length; rowRuns.push(run); }
         else rowRunsNested = true;
     }
     const dispose: Dispose = () => {
@@ -1000,7 +1058,10 @@ export function effect(fn: () => void | (() => void), options?: EffectOptions): 
     // Inert (#1237): its first run read no source and left no cleanup, so nothing can run it again and
     // nothing is left to dispose. It is not registered with its scope — a binding of a plain value,
     // written once, holds no scope. An inspected effect keeps its entry, which the inspector lists.
-    if (!rowRun && tracker.deps.length === 0 && cleanups.length === 0 && !inspected) {
+    // A value row's binding is kept as a lean run: the function itself, which the row's next item runs
+    // again (runRowRuns), and this effect is let go.
+    if (tracker.deps.length === 0 && cleanups.length === 0 && !inspected) {
+        if (rowKept !== null) rowKept[rowAt] = fn as () => void;
         disposed = true;
         return dispose;
     }

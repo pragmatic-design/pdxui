@@ -198,11 +198,19 @@ import { scenarioDist } from './scenarios-build';
  * its rows show with one effect of its own (core/renderer/row-selection.ts, about 0.3 KB in an app
  * that has one) where every row held an effect and a signal for it; the keyed selector it replaces
  * leaves that bundle, and the difference is what is counted here.
+ *
+ * benchmark js 10.9 → 11.1 (measured here: 10.9, from 10.7; +0.2 for CI) and crud js 51.9 → 52.0
+ * (measured: 51.9, from 51.8): a row whose bindings read no signal keeps their functions and no
+ * effect, and no scope (core's runRowRuns). The heap a benchmark row adds went from 947 to 567 bytes,
+ * and its script time to 0.93 creating 1,000 rows, 0.95 updating every tenth and 0.90 replacing them,
+ * measured in alternated pairs at CPU 4×. The code that asks, at each new item, whether a binding has
+ * become reactive is about 170 B gzip in an app with such a list: the crud page's first cap, which
+ * measured 51,347 B, reads 51,507 B and moves from 51,500 to 51,700 B.
  */
 const BUDGET_KB: Record<string, { js: number; css: number }> = {
     hello: { js: 6.3, css: 0 },
-    benchmark: { js: 10.9, css: 0 },
-    crud: { js: 51.9, css: 8.2 },
+    benchmark: { js: 11.1, css: 0 },
+    crud: { js: 52.0, css: 8.2 },
     dashboard: { js: 18.3, css: 10.6 },
 };
 /**
@@ -404,7 +412,7 @@ test('the crud page only downloads navigation on opting into a summary, even aft
         await expect(buttons).toHaveCount(2);
         expect(requested.filter(file => file === summary[0])).toHaveLength(1);
         console.log('[crud] JS gzip through validation', plain, 'B, extra for navigation', bytes() - plain, 'B');
-        expect(plain).toBeLessThanOrEqual(51_500);
+        expect(plain).toBeLessThanOrEqual(51_700);
         expect(bytes() - plain).toBeLessThanOrEqual(1700);
     } finally {
         await closeScenarioServer(server);

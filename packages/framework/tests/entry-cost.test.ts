@@ -679,7 +679,8 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     //   Pivot Grid                       +15,137 B = 592,523 B (578.6 KiB)
     // Applications importing one widget pay its separate entry cost below.
     // 578.9 (measured here: 578.9): +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 578.9 },
+    // 579.0 (measured here: 579): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 579.0 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
@@ -960,7 +961,7 @@ describe('what each public entry costs an app', () => {
         // The shared map accepts an optional projection, without loading its implementation.
         expectCost(viewer.kb, 23.2, 'viewer.kb'); // Measured 23.2 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row.
         expectCost(viewer.cssKb, 1.6, 'viewer.cssKb'); // Measured 1.6 KiB.
-        expectCost(viewer.allJsKb(), 29.5, 'viewer.allJsKb()'); // Measured 29.316 KiB.
+        expectCost(viewer.allJsKb(), 29.6, 'viewer.allJsKb()'); // Measured 29.316 KiB. Then 29.6 (measured 29.512): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row.
     });
 
     it('compares lines and indexes review rows independently of the diff viewer', async () => {
@@ -981,7 +982,7 @@ describe('what each public entry costs an app', () => {
         const viewer = await initialKb("import '@pdxui/ui/diff-viewer';");
         expect(registered(viewer.text)).toEqual(['pdx-diff-viewer']);
         expect(viewer.deferredModules).toHaveLength(0);
-        expectCost(viewer.kb, 23.4, 'viewer.kb'); // Measured 23.3 KiB.
+        expectCost(viewer.kb, 23.5, 'viewer.kb'); // Measured 23.3 KiB. Then 23.5 (measured 23.5): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row.
         expectCost(viewer.cssKb, 1.6, 'viewer.cssKb'); // Measured 1.5 KiB.
     });
 
@@ -1010,8 +1011,8 @@ describe('what each public entry costs an app', () => {
         expectCost(player.initialCssKb, 1.4, 'player.initialCssKb'); // Measured 1.3 KiB.
         // Progress keeps remote metadata alive without masking stalled seeks.
         // 33.317 KiB including the deferred sampler. The initial cap stays fixed.
-        expectCost(player.allJsKb(), 33.4, 'player.allJsKb()'); // Measured 33.317 KiB.
-        expectCost(player.kb, 23.3, 'player.kb'); // Measured 23.2 KiB.
+        expectCost(player.allJsKb(), 33.6, 'player.allJsKb()'); // Measured 33.317 KiB. Then 33.6 (measured 33.526): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row.
+        expectCost(player.kb, 23.4, 'player.kb'); // Measured 23.2 KiB. Then 23.4 (measured 23.4): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row.
         expectCost(player.cssKb, 3.9, 'player.cssKb'); // Measured 3.8 KiB.
         // Filmstrip commands are optional. The decoder and frame sampler must stay deferred.
         expect(editor.modules.some(id => id.endsWith('/video-editor/filmstrip.js'))).toBe(false);
@@ -1019,7 +1020,7 @@ describe('what each public entry costs an app', () => {
         // Transport events let one decoder preview a sequence. The range handles
         // overlay the filmstrip while frame composition stays in the lazy chunk.
         // The same controls can drive an existing player and display saved ranges.
-        expectCost(editor.kb, 30.2, 'editor.kb'); // Measured 30.2 KiB.
+        expectCost(editor.kb, 30.4, 'editor.kb'); // Measured 30.2 KiB. Then 30.4 (measured 30.4): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row.
         // The button's hit surface (hover lift and pressed scale keep the resting area) adds 0.1.
         expectCost(editor.cssKb, 3.5, 'editor.cssKb'); // Measured 3.3 KiB, plus CI's margin.
     });
@@ -1049,7 +1050,7 @@ describe('what each public entry costs an app', () => {
         console.log('[entry-cost] color picker / gradient (JS, CSS KiB gzip)', color.kb, color.cssKb, gradient.kb, gradient.cssKb);
         expectCost(color.kb, 22.2, 'color.kb'); // Measured 22 KiB.
         expectCost(color.cssKb, 4.6, 'color.cssKb'); // Measured 4.5 KiB.
-        expectCost(gradient.kb, 25.7, 'gradient.kb'); // Measured 25.5 KiB.
+        expectCost(gradient.kb, 25.8, 'gradient.kb'); // Measured 25.5 KiB. Then 25.8 (measured 25.8): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row.
         expectCost(gradient.cssKb, 5.5, 'gradient.cssKb'); // Measured 5.3 KiB.
         expect(registered(color.text)).toEqual(['pdx-color-picker']);
         expect(color.modules.concat(color.deferredModules).some(id => id.includes('/color-gradient/'))).toBe(false);
@@ -1109,7 +1110,7 @@ describe('what each public entry costs an app', () => {
     it('renders linear labels without a reader, graphics library or another component', async () => {
         const label = await initialKb("import '@pdxui/ui/barcode';");
         console.log('[entry-cost] linear labels (KiB gzip) JS/CSS', label.kb, label.cssKb);
-        expectCost(label.kb, 14.2, 'label.kb'); // Measured 14.1 KiB.
+        expectCost(label.kb, 14.3, 'label.kb'); // Measured 14.1 KiB. Then 14.3 (measured 14.3): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row.
         expectCost(label.cssKb, 0.4, 'label.cssKb'); // Measured 0.3 KiB.
         expect(registered(label.text)).toEqual(['pdx-barcode']);
         expect(label.deferredModules).toHaveLength(0);
@@ -1205,9 +1206,9 @@ describe('what each public entry costs an app', () => {
             expect(editor.modules.some(m => m.endsWith(path))).toBe(false);
             expect(editor.deferredModules.some(m => m.endsWith(path))).toBe(true);
         }
-        expectCost(editor.kb, 30.9, 'editor.kb'); // Measured 30.9 KiB.
+        expectCost(editor.kb, 31.0, 'editor.kb'); // Measured 30.9 KiB. Then 31.0 (measured 31): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row.
         // Keyboard editing and caret recovery stay eager. Drag and commands stay lazy (32.17 KiB total).
-        expectCost(editor.allJsKb(), 32.3, 'editor.allJsKb()'); // Measured 32.208 KiB.
+        expectCost(editor.allJsKb(), 32.5, 'editor.allJsKb()'); // Measured 32.208 KiB. Then 32.5 (measured 32.409): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row.
         expectCost(editor.cssKb, 1.7, 'editor.cssKb'); // Measured 1.6 KiB.
     });
 
@@ -1234,8 +1235,8 @@ describe('what each public entry costs an app', () => {
         }
         expect(editor.modules.concat(editor.deferredModules).some(m => m.endsWith('/code-editor/worker.js'))).toBe(false);
         // Caret positioning and SQL/Python keywords add 0.6 KiB across optional chunks.
-        expectCost(editor.kb, 22.0, 'editor.kb'); // Measured 22 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row.
-        expectCost(editor.allJsKb(), 27.6, 'editor.allJsKb()'); // Measured 27.498 KiB.
+        expectCost(editor.kb, 22.1, 'editor.kb'); // Measured 22 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row. Then 22.1 (measured 22.1): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row.
+        expectCost(editor.allJsKb(), 27.7, 'editor.allJsKb()'); // Measured 27.498 KiB. Then 27.7 (measured 27.683): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row.
         expectCost(editor.cssKb, 1.7, 'editor.cssKb'); // Measured 1.6 KiB.
     });
 
@@ -1258,11 +1259,11 @@ describe('what each public entry costs an app', () => {
             expect(viewer.modules.some(m => m.endsWith(path))).toBe(false);
             expect(viewer.deferredModules.some(m => m.endsWith(path))).toBe(true);
         }
-        expectCost(viewer.kb, 23.9, 'viewer.kb'); // Measured 23.9 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row.
+        expectCost(viewer.kb, 24.0, 'viewer.kb'); // Measured 23.9 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row. Then 24.0 (measured 24): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row.
         // The button's hit surface adds 0.1.
         expectCost(viewer.cssKb, 2.2, 'viewer.cssKb'); // Measured 2.0 KiB, plus CI's margin.
         // Optional scene with point and star markers. The initial renderer budget is unchanged.
-        expectCost(viewer.allJsKb(), 37.2, 'viewer.allJsKb()'); // Measured 37.192 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts).
+        expectCost(viewer.allJsKb(), 37.3, 'viewer.allJsKb()'); // Measured 37.192 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts). Then 37.3 (measured 37.269): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row.
     });
 
     it('can author and try a workflow without importing the SVG surface or registration code', async () => {
@@ -1285,10 +1286,10 @@ describe('what each public entry costs an app', () => {
         expect(editor.modules.concat(editor.deferredModules).some(m => /\/diagram\/(board|pen|minimap|mermaid)\.js$/.test(m))).toBe(false);
         // Shared cubic routing adds about 0.1 KiB to the SVG viewer and each diagram consumer.
         // Unlink ships with the editor. The navigation chevrons ship with the lazy viewer.
-        expectCost(editor.kb, 24.9, 'editor.kb'); // Measured 24.9 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row.
+        expectCost(editor.kb, 25.0, 'editor.kb'); // Measured 24.9 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row. Then 25.0 (measured 25): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row.
         expectCost(editor.initialCssKb, 1.3, 'editor.initialCssKb'); // Measured 1.3 KiB.
         expectCost(editor.cssKb, 2.5, 'editor.cssKb'); // Measured 2.5 KiB.
-        expectCost(editor.allJsKb(), 39.7, 'editor.allJsKb()'); // Measured 39.654 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts).
+        expectCost(editor.allJsKb(), 39.8, 'editor.allJsKb()'); // Measured 39.654 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts). Then 39.8 (measured 39.782): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row.
     });
 
     it('keeps workflow validation headless and the viewer independent of diagram editing', async () => {
@@ -1303,7 +1304,7 @@ describe('what each public entry costs an app', () => {
             expect(entry.modules.some(m => /\/diagram\/(interaction|editor|authoring|board|pen|minimap|resize|connect|mermaid)\.js$/.test(m))).toBe(false);
             expect(entry.deferredModules).toHaveLength(0);
         }
-        expectCost(viewer.kb, 22.7, 'viewer.kb'); // Measured 22.6 KiB.
+        expectCost(viewer.kb, 22.8, 'viewer.kb'); // Measured 22.6 KiB. Then 22.8 (measured 22.8): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row.
         expectCost(viewer.initialCssKb, 1.3, 'viewer.initialCssKb'); // Measured 1.2 KiB.
         console.log('[entry-cost] workflow model, viewer, styles', bare.kb, viewer.kb, viewer.initialCssKb, 'KiB gzip');
     });
@@ -1481,7 +1482,7 @@ describe('what each public entry costs an app', () => {
         const { text, deferred, kb, initialCssKb, css, initialCss } = await initialKb("import '@pdxui/ui/kanban';");
         const tools = ['pdx-kanban-tools', 'pdx-toolbar', 'pdx-select', 'pdx-input', 'pdx-popover'];
         console.log('[entry-cost] Kanban', kb, 'KiB initial JS,', initialCssKb, 'KiB initial CSS');
-        expectCost(kb, 37.7, 'kb'); // Measured 37.7 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row.
+        expectCost(kb, 37.8, 'kb'); // Measured 37.7 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row. Then 37.8 (measured 37.8): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row.
         expectCost(initialCssKb, 3.8, 'initialCssKb'); // Measured 3.7 KiB.
         expect(registered(text)).not.toContain('pdx-dropdown-menu');
         expect(css).toContain('.pdx-kanban[data-reorder]');
@@ -1594,7 +1595,7 @@ describe('what each public entry costs an app', () => {
         // 2778 B JS and 144 B CSS gzip. Ordering also applies to read-only plans.
         // The shared context menu now restores Tab order and accepts a layout hook.
         expect(gantt.modules.some(path => path.endsWith('/context-menu/radial.js'))).toBe(false);
-        expectCost(gantt.kb, 40.3, 'gantt.kb'); // Measured 40.3 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row.
+        expectCost(gantt.kb, 40.4, 'gantt.kb'); // Measured 40.3 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row. Then 40.4 (measured 40.4): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row.
         expectCost(gantt.initialCssKb, 3.2, 'gantt.initialCssKb'); // Measured 3.2 KiB.
         expectCost(gantt.cssKb, 3.5, 'gantt.cssKb'); // Measured 3.5 KiB.
         expect(registered(gantt.text + gantt.deferred)).not.toContain('pdx-diagram');
@@ -1664,7 +1665,7 @@ describe('what each public entry costs an app', () => {
     it('a filter builder defers the saved views editor', async () => {
         const { text, deferred, css, kb, cssKb, initialCssKb } = await initialKb("import '@pdxui/ui/filter-builder';");
         console.log('[entry-cost] filter builder', kb, 'KiB initial JS,', initialCssKb, 'KiB initial CSS,', cssKb, 'KiB emitted CSS gzip');
-        expectCost(kb, 31.4, 'kb'); // 31.2 KiB with lazy saved views.
+        expectCost(kb, 31.5, 'kb'); // 31.2 KiB with lazy saved views. Then 31.5 (measured 31.5): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row.
         expectCost(cssKb, 16.5, 'cssKb'); // Measured 15.1 KiB.
         expect(initialCssKb).toBeGreaterThan(0);
         expectCost(initialCssKb, 6.6, 'initialCssKb'); // Measured 6.4 KiB.
@@ -1700,7 +1701,7 @@ describe('what each public entry costs an app', () => {
         expect(upload.initialCss).not.toContain('.pdx-file-manager-preview-content');
         expect(upload.css).toContain('.pdx-file-manager-preview-content');
         console.log('[file upload KiB]', upload.kb, upload.initialCssKb);
-        expectCost(upload.kb, 33.3, 'upload.kb'); // Measured 33.2 KiB.
+        expectCost(upload.kb, 33.4, 'upload.kb'); // Measured 33.2 KiB. Then 33.4 (measured 33.4): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row.
         expectCost(upload.initialCssKb, 3.3, 'upload.initialCssKb'); // Measured 3.1 KiB.
     }, 120_000);
 

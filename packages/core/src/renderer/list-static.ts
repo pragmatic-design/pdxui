@@ -4,9 +4,10 @@
 // something in it registers one.
 //
 // A static row's bindings are written once; a kept key whose item is replaced is a row built again in
-// its place, since nothing in it could update. A value row's bindings keep their effects — the ones
-// that read a signal stay subscribed, the others are kept too (core's collectRowRuns) — and a new item
-// for its key is written to the row's cell and those effects run again on it: the row's nodes stay, as
+// its place, since nothing in it could update. A value row's bindings are kept — the ones that read a
+// signal as effects, subscribed; the others as their function alone, with no effect and no scope
+// (core's collectRowRuns and runRowRuns) — and a new item for its key is written to the row's cell and
+// those bindings run again on it: the row's nodes stay, as
 // a reactive row's do when its item signal is set. Measured on js-framework-benchmark's
 // `update every 10th row`, which replaces each tenth object: building those rows again was 2.4× the
 // script time of the item signal.
@@ -15,7 +16,7 @@
 // renderer for it: a list of reactive rows, which never calls this module, does not bring it into a
 // bundle.
 
-import { collectIfAny, collectRowRuns, untracked } from '../reactivity/signal';
+import { collectIfAny, collectRowRuns, runRowRuns, untracked } from '../reactivity/signal';
 import { createRow, type MappedItem, type RowCell, type RowRenderer } from './list';
 import { placePartNodes } from './part-nodes';
 
@@ -54,9 +55,8 @@ function updateRow<T>(m: MappedItem<T>, item: T): boolean {
     if (!cell || cell.runs === null) return false;
     cell.item = item;
     m.item = item;
-    const runs = cell.runs;
-    for (let i = 0; i < runs.length; i++) runs[i]();
-    return true;
+    // False when a binding reads a signal for the first time on this item: the row is built again.
+    return runRowRuns(cell.runs);
 }
 
 /**
