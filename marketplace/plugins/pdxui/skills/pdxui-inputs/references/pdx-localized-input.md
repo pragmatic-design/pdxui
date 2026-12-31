@@ -253,4 +253,3 @@ function onSubmit(e) {
   submitted = 'title: ' + data.get('title') + '\nsubtitle: ' + data.get('subtitle');
 }
 ```
-

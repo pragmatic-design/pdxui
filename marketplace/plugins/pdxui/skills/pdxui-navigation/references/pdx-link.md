@@ -1,6 +1,6 @@
 ### `<pdx-link>`
 
-A link that navigates without a reload and marks itself active.
+Navigate between routes without reloading the page.
 
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
@@ -42,4 +42,3 @@ are checked against the manifest above._
 ```html
 <pdx-link to="/reports/archive" prefetch="never">Archive</pdx-link>
 ```
-

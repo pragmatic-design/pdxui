@@ -187,4 +187,3 @@ const slotTimelineItems = [
   { title: 'Testing', description: 'QA and integration tests in progress.', date: 'Apr 2026', status: 'warning' },
 ];
 ```
-

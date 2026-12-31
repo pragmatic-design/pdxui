@@ -23,7 +23,7 @@ export const PG_HEIGHT = 'pdx-playground:height';
 export const PG_FRAME_URL = '/playground-frame/index.html';
 
 export interface PlaygroundTheme { theme: string; scheme: string }
-export interface PlaygroundRun extends PlaygroundTheme { type: typeof PG_RUN; src: string }
+export interface PlaygroundRun extends PlaygroundTheme { type: typeof PG_RUN; src: string; group?: string }
 export interface PlaygroundThemeChange extends PlaygroundTheme { type: typeof PG_THEME }
 /** What the frame accepts. */
 export type PlaygroundToFrame = PlaygroundRun | PlaygroundThemeChange | { type: typeof PG_EDIT; changed: boolean };

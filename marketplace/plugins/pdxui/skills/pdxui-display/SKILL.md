@@ -20,7 +20,7 @@ Each page has the props, events, slots and API, the notes, and the examples of t
 - [`<pdx-avatar-group>`](references/pdx-avatar-group.md) — Stacked avatars with an overflow count.
 - [`<pdx-badge>`](references/pdx-badge.md) — A small count or status dot on anything.
 - [`<pdx-barcode>`](references/pdx-barcode.md) — Print Code 128, EAN and UPC labels with check digits and adjustable module width.
-- [`<pdx-button>`](references/pdx-button.md) — Clickable action — 9 variants, sizes, loading and icons.
+- [`<pdx-button>`](references/pdx-button.md) — Trigger an action with an optional icon or loading state.
 - [`<pdx-button-group>`](references/pdx-button-group.md) — Joined buttons that read as one control.
 - [`<pdx-card>`](references/pdx-card.md) — A surface for grouped content.
 - [`<pdx-carousel>`](references/pdx-carousel.md) — A swipeable slideshow.
@@ -29,10 +29,7 @@ Each page has the props, events, slots and API, the notes, and the examples of t
 - [`<pdx-color-gradient>`](references/pdx-color-gradient.md) — Edit a linear gradient with draggable color stops, opacity and angle, then save its CSS value.
 - [`<pdx-copy-button>`](references/pdx-copy-button.md) — Copy a value to the clipboard, with a copied state a screen reader hears.
 - [`<pdx-divider>`](references/pdx-divider.md) — A plain or labeled separating line.
-- [`<pdx-flag>`](references/pdx-flag.md) — A country's or region's flag, 4:3, drawn as an image from its own SVG: a page loads the flags it
-shows, one small module each, not the set. Named by the region in the page's language, or hidden
-from assistive technology when `decorative` (the name is said beside it). A region it has no flag
-for draws nothing. The drawings are flag-icons' (MIT), taken by `scripts/gen-flags.mjs`.
+- [`<pdx-flag>`](references/pdx-flag.md) — Show a country or region flag beside a label.
 - [`<pdx-highlight>`](references/pdx-highlight.md) — Mark the matches of a query in a text, case- and accent-insensitive.
 - [`<pdx-icon>`](references/pdx-icon.md) — Crisp SVG icons from a shared set.
 - [`<pdx-image>`](references/pdx-image.md) — Lazy, responsive image with placeholder.

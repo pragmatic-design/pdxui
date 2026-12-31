@@ -191,4 +191,3 @@ function onSubmit(e) {
   result = 'Submitted: ' + new FormData(e.target).get('score');
 }
 ```
-

@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { playgroundExamples } from './src/lib/playground-examples-plugin';
 // Relative, as in vite.config.ts and for the same reason.
 import { pdx } from '../compiler/src/index';
 import { componentManifestsPlugin } from './src/lib/component-manifests-plugin';
@@ -14,7 +15,7 @@ import { componentManifestsPlugin } from './src/lib/component-manifests-plugin';
 // dist/assets/ with the site's, hashed, so the two never collide.
 export default defineConfig({
     // `preloadRoutes: []`: the frame shows no route, and the site's first screen is not its own.
-    plugins: [componentManifestsPlugin(), pdx({ devtools: false, preloadRoutes: [] })],
+    plugins: [componentManifestsPlugin(), playgroundExamples(), pdx({ devtools: false, preloadRoutes: [] })],
     publicDir: false,
     build: {
         outDir: 'dist',

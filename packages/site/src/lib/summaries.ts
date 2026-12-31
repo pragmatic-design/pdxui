@@ -1,9 +1,14 @@
-// Curated one-line summaries for the component index — the manifest carries almost none.
-// Keyed by tag. Used as a fallback when the CEM has no summary/description.
+// Short descriptions for the directory. The full API descriptions stay on detail pages.
 
 export const summaries: Record<string, string> = {
     // ── Atoms ──────────────────────────────────────────────
-    'pdx-button': 'Clickable action — 9 variants, sizes, loading and icons.',
+    'pdx-button': 'Trigger an action with an optional icon or loading state.',
+    'pdx-flag': 'Show a country or region flag beside a label.',
+    'pdx-tree': 'Navigate a hierarchy and load branches on demand.',
+    'pdx-app-shell': 'Combine navigation, a header and a workspace.',
+    'pdx-sortable-list': 'Reorder a list with a pointer or the keyboard.',
+    'pdx-link': 'Navigate between routes without reloading the page.',
+    'pdx-router-outlet': 'Display the page for the current route.',
     'pdx-button-group': 'Joined buttons that read as one control.',
     'pdx-map': 'Choose places in a directory, load a map on request and synchronize pins with selection.',
     'pdx-code-scanner': 'Read barcodes and QR codes from a photo or camera, with one-shot and continuous capture.',
@@ -54,7 +59,7 @@ export const summaries: Record<string, string> = {
     'pdx-color-gradient': 'Edit a linear gradient with draggable color stops, opacity and angle, then save its CSS value.',
     'pdx-color-picker': 'Choose a color visually.',
     'pdx-file-manager': 'A folder\'s files over a provider: browse, upload, rename, delete, or pick files.',
-    'pdx-video-player': 'Play local or remote video on request with captions, transcript navigation, speed controls and timed previews.',
+    'pdx-video-player': 'Play local or remote video. Enable the timeline for clip selection or open the Video Editor extension for editing tools.',
     'pdx-video-editor': 'Trim an interval with two handles or exact times, undo changes and export through an application adapter.',
     'pdx-pdf-viewer': 'A PDF document\'s pages over an engine: zoom, rotate, go to a page, select its text.',
     'pdx-file-preview': 'Review a local attachment or a stored document before opening or sharing it.',
@@ -141,6 +146,7 @@ export const summaries: Record<string, string> = {
     'pdx-speech-button': 'Dictate into a selection, review a draft or add voice to a chat while keeping keyboard input available.',
     'pdx-chat': 'Send messages, follow a long conversation and review optional streaming replies before taking action.',
     'pdx-diff-viewer': 'Review source changes side by side or inline, search both versions and open a discussion on any line.',
+    'pdx-code-viewer': 'Read, search and copy highlighted code, compare files and call attention to specific lines.',
     'pdx-code-editor': 'Edit source files with a continuous viewport, find and replace, undo and optional diagnostics.',
     'pdx-knowledge-graph-3d': 'Explore connected memories in three dimensions and trace their sources across a shared map and list.',
     'pdx-workflow-editor': 'Build a process with decisions, correct ambiguous outcomes, try paths and publish a validated definition.',
@@ -152,10 +158,10 @@ export const summaries: Record<string, string> = {
     'pdx-select': 'A searchable dropdown select.',
     'pdx-autocomplete': 'Suggestions as you type.',
     'pdx-auto-form': 'A form generated from a schema.',
-    'pdx-chart': 'Charts from your data.',
+    'pdx-chart': 'Compare data series and explore individual points.',
     'pdx-sparkline': 'A tiny inline trend chart.',
     'pdx-filter-builder': 'Build complex filters visually.',
-    'pdx-rich-text': 'A WYSIWYG editor.',
+    'pdx-rich-text': 'Format text, add links and insert images.',
     'pdx-entity-grid': 'A CRUD grid: create, edit, delete, bulk.',
     'pdx-edit-drawer': 'A drawer holding a schema-driven form.',
     'pdx-bulk-actions': 'An action bar for the current selection.',

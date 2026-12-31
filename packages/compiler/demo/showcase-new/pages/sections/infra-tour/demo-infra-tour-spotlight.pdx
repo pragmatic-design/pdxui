@@ -97,6 +97,8 @@ output { display: block; font-size: var(--pdx-text-sm); }
   font-size: var(--pdx-text-sm);
   cursor: pointer;
 }
+/* Leave room for the focus ring when scrollIntoView rounds to a CSS pixel. */
+.invoice { scroll-margin-block: .25rem; }
 .invoice:hover, .invoice:focus-visible { background: var(--pdx-color-primary-soft); }
 .action { margin-inline-start: auto; color: var(--pdx-color-primary-ink); font-weight: 600; }
 </style>

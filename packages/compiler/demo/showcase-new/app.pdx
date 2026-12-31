@@ -42,6 +42,7 @@
 <script>
 import { onMount } from '@pdxui/core';
 import { watchGallery } from './gallery-sections';
+import { watchSources } from './source-viewer';
 import { currentPath, navigate } from '@pdxui/router';
 import '@pdxui/router/outlet';
 import '@pdxui/router/link';
@@ -97,6 +98,7 @@ let wide = $signal(typeof matchMedia !== 'undefined' && !matchMedia('(max-width:
 let menuButton = $signal(null);
 let searchField = $signal(null);
 onMount(() => {
+    const stopSources = watchSources();
     const media = matchMedia('(max-width: 768px)');
     const sync = () => {
         wide = !media.matches;
@@ -108,6 +110,7 @@ onMount(() => {
     const stop = watchGallery(pageContent.querySelector('pdx-router-outlet'), rebuildToc);
     return () => {
         media.removeEventListener('change', sync);
+        stopSources();
         stop();
         tocObserverRef?.disconnect();
     };

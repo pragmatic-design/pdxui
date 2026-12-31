@@ -1,0 +1,11 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Find an entry in a deployment log</h2>
+    <p>Search for retry to jump to line 843. The viewer renders up to 250 lines at a time. Copy includes the entire log.</p>
+    <pdx-code-viewer label="deployment.log" :value="log" highlight-lines="842-844" searchable></pdx-code-viewer>
+  </section>
+</template>
+
+<script>
+const log = Array.from({ length: 1500 }, (_, i) => 'Upload ' + (i + 1) + ' · ' + (i === 842 ? 'Retry after connection loss' : 'Confirmed')).join('\n');
+</script>

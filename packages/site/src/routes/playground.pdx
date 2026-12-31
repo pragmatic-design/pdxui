@@ -8,8 +8,13 @@
 
     <div class="pg-grid">
       <div class="pg-pane">
-        <span class="pg-label">Editor — .pdx</span>
-        <textarea class="pg-editor" spellcheck="false" :ref="editorRef" @focus="onEditorFocus" @input="onInput"></textarea>
+        <span class="pg-label">Editor · Ctrl + Space for suggestions</span>
+        <pdx-code-editor class="pg-editor" label="Example.pdx" language="pdx" auto-suggest :height="460"
+          :value="sourceText" :complete="complete" :readonly="loadingExample" @focusin="onEditorFocus" @pdx-edit="onInput" />
+        @if (files.length) {
+          <p class="pg-note">Supporting files are included in the preview. Edit the main component above.</p>
+          <pdx-code-viewer :files="files" searchable />
+        }
       </div>
       <div class="pg-pane">
         <span class="pg-label">Preview</span>
@@ -25,22 +30,32 @@
 </template>
 
 <script>
+import { describePage } from '../lib/canonical';
 @page '/playground';
 @title 'Playground — PDX';
 import { onMount, onDestroy } from '@pdxui/core';
+import { currentQuery } from '@pdxui/router';
+import { playgroundHints } from '../lib/playground-hints';
+import { exampleFor } from '../lib/playground-example';
 import { DEFAULT_SRC } from '../lib/playground-default';
 import { PG_EDIT, PG_FRAME_URL, PG_HEIGHT, PG_READY, PG_RUN, PG_STATUS, PG_THEME } from '../lib/playground-protocol';
 
 // The preview is a frame, a build of its own: the compiler and the whole of core, which the source
 // typed here may import from, load in it and never with the site's pages (playground-frame.ts).
 const frameUrl = PG_FRAME_URL;
-let editorRef = $signal(null);
+let files = $signal([]);
+let loadingExample = $signal(false);
+let _missingExample = false;
+let group = '';
+function complete(context, signal) {
+  return playgroundHints(context, sourceText, signal);
+}
 let frameRef = $signal(null);
 let frameHeight = $signal(200);
 let status = $signal('loading…');
 let buildError = $signal('');
 let ok = $signal(true);
-let _src = $signal(DEFAULT_SRC);
+let sourceText = $signal(DEFAULT_SRC);
 let _ready = $signal(false);
 let _timer = 0;
 
@@ -56,8 +71,9 @@ function sendToFrame(message) {
 }
 
 function runBuild() {
-  if (!_ready) return;
-  sendToFrame({ type: PG_RUN, src: _src, ...siteTheme() });
+  // A slow frame must not overwrite an invalid link with a successful starter build.
+  if (!_ready || loadingExample || _missingExample) return;
+  sendToFrame({ type: PG_RUN, src: sourceText, group, ...siteTheme() });
 }
 
 function onEditorFocus() {
@@ -66,14 +82,15 @@ function onEditorFocus() {
 
 function onInput(e) {
   sendToFrame({ type: PG_EDIT, changed: true });
-  _src = e.target.value;
+  _missingExample = false;
+  sourceText = e.target.value;
   status = 'building…';
   clearTimeout(_timer);
   _timer = setTimeout(runBuild, 250);
 }
 
 // Only the frame this page holds, on this origin, is heard. It sends what a run gave and how tall it
-// is; the source goes the other way only, from the textarea.
+// is; the source goes the other way only, from the editor.
 function onFrameMessage(e) {
   if (!frameRef || e.source !== frameRef.contentWindow || e.origin !== location.origin) return;
   const _data = e.data;
@@ -90,18 +107,39 @@ function onFrameMessage(e) {
 }
 
 onMount(() => {
-  const _ed = editorRef;
-  if (_ed) _ed.value = _src;
+  const key = currentQuery().example;
+  let active = true;
+  if (key) {
+    loadingExample = true;
+    exampleFor(key).then(example => {
+      if (!active) return;
+      if (!example) throw new Error('Example unavailable');
+      group = example.group;
+      files = example.files;
+      sourceText = example.source;
+      loadingExample = false;
+      runBuild();
+    }).catch(() => {
+      if (!active) return;
+      loadingExample = false;
+      _missingExample = true;
+      status = 'Example unavailable';
+      ok = false;
+      buildError = 'This example could not be loaded. Check the link or edit the starter in the editor.';
+    });
+  }
   window.addEventListener('message', onFrameMessage);
   // A theme or scheme picked in the header reaches the preview without compiling again.
   const _themeWatch = new MutationObserver(() => sendToFrame({ type: PG_THEME, ...siteTheme() }));
   _themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['pdx-theme', 'pdx-scheme'] });
   onDestroy(() => {
+    active = false;
     window.removeEventListener('message', onFrameMessage);
     _themeWatch.disconnect();
     clearTimeout(_timer);
   });
 });
+describePage(() => 'Edit a .pdx file, inspect diagnostics and preview a running Web Component in your browser.');
 </script>
 
 <style scoped>
@@ -112,16 +150,16 @@ onMount(() => {
 .pg-status.ok { color: var(--status-ok); border-color: color-mix(in srgb, var(--status-ok) 40%, transparent); }
 .pg-status.err { color: var(--status-err); border-color: color-mix(in srgb, var(--status-err) 40%, transparent); }
 .page-sub { color: var(--ink-muted); margin-top: 0.5rem; }
-.page-sub code { color: var(--gold-fixed); }
-.pg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; margin-top: 1.6rem; align-items: start; }
+.page-sub code { color: var(--gold); }
+.pg-grid { display: grid; gap: 1.4rem; margin-top: 1.6rem; align-items: start; }
 .pg-pane { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
 .pg-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }
 .pg-editor {
-  width: 100%; min-height: 420px; padding: 1.1rem; border-radius: 14px; resize: vertical;
-  background: var(--code-bg); border: 1px solid var(--outline); color: var(--code-ink);
-  font-family: var(--font-mono); font-size: 0.86rem; line-height: 1.6; white-space: pre; tab-size: 2;
+  width: 100%; min-width: 0;
 }
-.pg-editor:focus { outline: none; border-color: var(--gold); box-shadow: var(--glow-gold); }
+.pg-note { margin: .75rem 0 0; color: var(--ink-variant); font-size: .9rem; }
+.playground.shell-wrap { width: min(94%, 1720px); max-width: none; }
+.pg-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
 .pg-preview { min-height: 200px; border-radius: 14px; overflow: hidden; }
 /* The frame's body carries the 2rem the pane had (playground-frame.css); its height is the one the
    frame reports. */

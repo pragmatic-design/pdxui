@@ -71,6 +71,7 @@ for (const tag of ['checkbox', 'radio', 'switch', 'toggle']) {
 test('button API teaches DOM activation, event binding and the PDX action error separately', async ({ page }) => {
     await page.goto('/components/pdx-button');
     await hydrated(page);
+    await page.locator('#view-api').click();
     const api = page.locator('#api');
     await expect(api.locator('pre').first()).toContainText('control?.click()');
     await expect(api).toContainText('@click=');

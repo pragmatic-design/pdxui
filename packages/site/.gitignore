@@ -3,6 +3,7 @@ node_modules/
 *.local
 public/llms.txt
 public/llms-full.txt
+public/reference/
 .playwright-mcp/
 public/integrations/
 

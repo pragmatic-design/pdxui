@@ -100,4 +100,3 @@ const shortItems = [
   { key: 'comments', label: 'Comments', icon: 'message-circle' },
 ];
 ```
-

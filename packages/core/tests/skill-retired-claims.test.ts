@@ -39,6 +39,9 @@ function pages(): { file: string; text: string }[] {
 
 /** Each measured. Left column: what must not be claimed. Right: what is true. */
 const RETIRED: [string, string][] = [
+    ['a trailing comma in `$derived(...)` kills the reactivity', 'the compiler accepts a trailing comma (#208)'],
+    ['No `@pdxui/ui` event bubbles', 'synthetic pdx-load-error can bubble'],
+    ['interpreted, HMR', 'Vite compiles requested .pdx modules'],
     // The USE, not the word: a page that says "there is no __dataGrid" is telling the truth, and a
     // guard that cannot tell the two apart gets deleted the first time it cries wolf.
     ['el.__dataGrid.',

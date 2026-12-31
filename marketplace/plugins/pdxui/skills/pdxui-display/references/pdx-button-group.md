@@ -144,4 +144,3 @@ let last = $signal('');
 
 function act(name) { last = name; }
 ```
-

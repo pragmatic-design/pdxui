@@ -325,6 +325,8 @@ function saveMove() { void save(before, 'move'); }
   }
   .tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pdx-space-xs); }
   .panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pdx-space-sm); inline-size: min(17rem, 100vw - 4.5rem); padding: var(--pdx-space-2xs); margin: calc(-1 * var(--pdx-space-2xs)); max-block-size: 65dvh; overflow-y: auto; }
+  /* Leave room for the trigger even halfway down the viewport. */
+  .settings { max-block-size: min(65dvh, max(7rem, 50dvh - 4.5rem)); }
   .sound { border-block-start: 1px solid var(--pdx-color-border); padding-block-start: var(--pdx-space-sm); overflow-wrap: anywhere; }
   .sound summary { cursor: pointer; }
   [role="status"] { min-block-size: 1.5em; margin-block: var(--pdx-space-sm); }

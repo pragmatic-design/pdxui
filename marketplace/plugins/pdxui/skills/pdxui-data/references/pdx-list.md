@@ -505,4 +505,3 @@ const contacts = Array.from({ length: 5000 }, (_, i) => {
 
 let picked = $signal([]);
 ```
-

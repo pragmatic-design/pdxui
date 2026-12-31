@@ -270,4 +270,3 @@ function onPick(e: CustomEvent<{ entries: FileEntry[] }>): void {
   picked = e.detail.entries.map((f) => f.path).join(', ');
 }
 ```
-

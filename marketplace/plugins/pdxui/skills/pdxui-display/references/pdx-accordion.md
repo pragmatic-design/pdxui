@@ -198,4 +198,3 @@ are checked against the manifest above._
   <div><kbd>Home</kbd> / <kbd>End</kbd> First / last trigger</div>
 </div>
 ```
-

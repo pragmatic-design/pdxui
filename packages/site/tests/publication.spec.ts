@@ -72,6 +72,6 @@ test('the landing page states the beta status in text a screen reader reaches', 
 test('the landing install matches the quick start: runtime, compiler and the CLI', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
     const install = page.locator('.cta app-code');
-    await expect(install).toContainText('@pdxui/core @pdxui/compiler');
-    await expect(install).toContainText('-D @pdxui/cli');
+    await expect(install).toContainText('pnpm add @pdxui/core @pdxui/router @pdxui/ui @pdxui/design');
+    await expect(install).toContainText('pnpm add -D @pdxui/compiler @pdxui/cli');
 });

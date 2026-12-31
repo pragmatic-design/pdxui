@@ -21,13 +21,13 @@ Each page has the props, events, slots and API, the notes, and the examples of t
 - [`<pdx-context-menu>`](references/pdx-context-menu.md) — A right-click menu.
 - [`<pdx-dropdown-menu>`](references/pdx-dropdown-menu.md) — A button that opens an action menu.
 - [`<pdx-fab>`](references/pdx-fab.md) — A floating action button.
-- [`<pdx-link>`](references/pdx-link.md) — A link that navigates without a reload and marks itself active.
+- [`<pdx-link>`](references/pdx-link.md) — Navigate between routes without reloading the page.
 - [`<pdx-menu>`](references/pdx-menu.md) — A list of actions.
 - [`<pdx-menubar>`](references/pdx-menubar.md) — A desktop-style menu bar.
 - [`<pdx-nav-menu>`](references/pdx-nav-menu.md) — A multi-level navigation menu.
 - [`<pdx-navigation-menu>`](references/pdx-navigation-menu.md) — A site's horizontal navigation whose items open panels of links: a mega menu.
 - [`<pdx-navigation-menu-item>`](references/pdx-navigation-menu-item.md) — One entry of a navigation menu: a link, or a trigger with its panel.
 - [`<pdx-pagination>`](references/pdx-pagination.md) — Page through long results.
-- [`<pdx-router-outlet>`](references/pdx-router-outlet.md) — Where the page the current route matches is rendered.
+- [`<pdx-router-outlet>`](references/pdx-router-outlet.md) — Display the page for the current route.
 - [`<pdx-split-button>`](references/pdx-split-button.md) — A primary action plus a menu.
 - [`<pdx-tabs>`](references/pdx-tabs.md) — Switch between panels.

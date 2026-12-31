@@ -183,4 +183,3 @@ let open = $signal('');
 import { parallax } from '@pdxui/core/motion';
 let open = $signal('');
 ```
-

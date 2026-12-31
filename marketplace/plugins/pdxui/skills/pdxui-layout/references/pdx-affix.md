@@ -94,4 +94,3 @@ function add(id) {
   submitted = 0;
 }
 ```
-

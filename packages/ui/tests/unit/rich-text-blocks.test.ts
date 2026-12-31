@@ -109,7 +109,7 @@ describe('pdx-rich-text — code blocks', () => {
         press();
         expect(view.state.doc.content[0].type, 'a press in a code block toggled it').toBe('codeBlock');
         const items = radios();
-        expect(texts(items)).toEqual(['Plain text', 'JavaScript', 'TypeScript', 'Python', 'Java', 'C#', 'Go', 'Rust', 'HTML', 'CSS', 'SQL']);
+        expect(texts(items)).toEqual(['Plain text', 'JavaScript', 'TypeScript', 'Python', 'Java', 'C#', 'Go', 'Rust', 'HTML', 'CSS', 'SQL', 'PDX']);
         expect(checked(items)).toBe(0);
         items[2].click();
         expect(view.state.doc.content[0].attrs.language).toBe('typescript');

@@ -12,6 +12,7 @@
 // Uses IntersectionObserver for efficient scroll detection.
 // pdx-ignore-file PDX_DOCUMENT_QUERY: the sections and links it watches are the page's, outside the component, found by the selectors the app passes
 import { untracked } from '@pdxui/core';
+import { watchStarts } from './starts';
 @host host;
 
 // The section in view is a read-only output (#289): announced like a model's event, `{ value }`,
@@ -24,6 +25,8 @@ import { untracked } from '@pdxui/core';
 @prop linkSelector: string = '[data-spy-link]';
 /** Offset from top for activation threshold (px) */
 @prop offset: number = 100;
+/** Use start for ordered headings. The last one above the offset stays active until the next. */
+@prop strategy: 'visible' | 'start' = 'visible';
 /** Smooth scroll to section on link click */
 @prop smoothScroll: boolean = true;
 
@@ -57,6 +60,8 @@ $effect(() => {
   const links = linkSelector;
   const top = Math.max(0, offset);
   const smooth = smoothScroll;
+  const starts = strategy === 'start';
+  let stopStarts: (() => void) | undefined;
   if (typeof window === 'undefined') return;
   let frame = 0;
   let observer: IntersectionObserver | null = null;
@@ -66,7 +71,7 @@ $effect(() => {
 
   function mark(id: string) {
     for (const link of nav) {
-      if (id && linkKey(link) === id) link.setAttribute('aria-current', 'page');
+      if (id && linkKey(link) === id) link.setAttribute('aria-current', starts ? 'location' : 'page');
       else link.removeAttribute('aria-current');
     }
     if (id === getActiveSection()) return;
@@ -89,6 +94,8 @@ $effect(() => {
   }
 
   function disconnect() {
+    stopStarts?.();
+    stopStarts = undefined;
     observer?.disconnect();
     observer = null;
     for (const link of nav) link.removeEventListener('click', navigate);
@@ -113,6 +120,10 @@ $effect(() => {
     if (!found.length) { mark(''); return; }
     root = scrollRoot(found[0], found[found.length - 1]);
     if (smooth) for (const link of nav) link.addEventListener('click', navigate);
+    if (starts) {
+      stopStarts = watchStarts(found, root, top, target => mark(key(target)));
+      return;
+    }
     const visible = new Set<Element>();
     const current = new IntersectionObserver(entries => {
       if (observer !== current) return;

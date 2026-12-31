@@ -100,16 +100,17 @@ test('every header link is reachable at 390 × 844, directly or from the menu', 
     if (missing.length === 0) return;
 
     // Not all on screen: a menu button must bring the rest.
-    const menu = page.locator('header button[aria-expanded]');
+    const menu = page.locator('header button[aria-expanded][aria-controls="site-menu"]');
     await expect(menu, `links off screen with no menu button: ${missing.join(', ')}`).toHaveCount(1);
     await menu.click();
     await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('header button[aria-controls="catalog"]')).toBeVisible();
     for (const href of HEADER_LINKS) expect(await onScreen(href), `${href} after opening the menu`).toBe(true);
 });
 
 test('the header menu closes on Escape and gives focus back to its button', async ({ page }) => {
     await open(page, '/components/pdx-col');
-    const menu = page.locator('header button[aria-expanded]');
+    const menu = page.locator('header button[aria-expanded][aria-controls="site-menu"]');
     await expect(menu).toHaveCount(1);
     await menu.click();
     await expect(menu).toHaveAttribute('aria-expanded', 'true');
@@ -123,6 +124,7 @@ test('the header needs no menu on a desktop screen', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/components/pdx-col', { waitUntil: 'domcontentloaded' });
     await page.locator('main h1').first().waitFor();
-    await expect(page.locator('header button[aria-expanded]')).toBeHidden();
+    await expect(page.locator('header button[aria-expanded][aria-controls="site-menu"]')).toBeHidden();
+    await expect(page.locator('header button[aria-controls="catalog"]')).toBeVisible();
     for (const href of HEADER_LINKS) await expect(page.locator(`header a[href="${href}"]`).first()).toBeVisible();
 });

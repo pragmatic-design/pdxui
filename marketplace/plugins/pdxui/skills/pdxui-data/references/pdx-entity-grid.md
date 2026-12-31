@@ -110,4 +110,3 @@ function onDelete(e) { logEvent('pdx-delete', e.detail); }
 ```js
 import { columns, people } from './state.pdx';
 ```
-

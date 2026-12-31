@@ -307,4 +307,3 @@ function openView(event: CustomEvent<{ key: string }>) {
   </table>
 </div>
 ```
-

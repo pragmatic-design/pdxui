@@ -163,4 +163,3 @@ const accountItems = [
   <div class="opt-row"><kbd>Tab</kbd><span>Close and move on from the trigger</span></div>
 </div>
 ```
-

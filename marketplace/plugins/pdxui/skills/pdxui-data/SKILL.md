@@ -11,13 +11,20 @@ description: "PDX data UI for .pdx apps. Use data-grid, pivot-grid, data-source,
 > receives the camelCase prop (`maxHeight`). In a `.pdx` template the camelCase form, `:maxHeight`, compiles
 > to the same binding. **Attr** is the HTML attribute for a static value — `maxheight`, and `max-height` too.
 
+## Data Grid tasks
+
+- [Load a remote filter](recipes/remote-filter.md) for a searchable list of allowed values.
+- [Select matching rows across pages](recipes/select-matching.md) for a bulk action.
+- [Choose another grid task](references/pdx-data-grid/index.md) for editing, paging, grouping and export.
+Read the full [grid reference](references/pdx-data-grid.md) for column options and additional examples.
+
 ## Components
 
 Each page has the props, events, slots and API, the notes, and the examples of the component's demo.
 
 - [`<pdx-bulk-actions>`](references/pdx-bulk-actions.md) — An action bar for the current selection.
 - [`<pdx-calendar>`](references/pdx-calendar.md) — A month calendar surface.
-- [`<pdx-chart>`](references/pdx-chart.md) — Charts from your data.
+- [`<pdx-chart>`](references/pdx-chart.md) — Compare data series and explore individual points.
 - [`<pdx-chat>`](references/pdx-chat.md) — Send messages, follow a long conversation and review optional streaming replies before taking action.
 - [`<pdx-data-grid>`](references/pdx-data-grid.md) — Sortable, filterable, virtual data table.
 - [`<pdx-data-source>`](references/pdx-data-source.md) — One reactive source of rows for grids, lists, selects, charts and forms.
@@ -38,17 +45,14 @@ Each page has the props, events, slots and API, the notes, and the examples of t
 - [`<pdx-pivot-grid>`](references/pdx-pivot-grid.md) — Compare measures across two hierarchies and inspect the underlying records.
 - [`<pdx-relative-time>`](references/pdx-relative-time.md) — Auto-updating “3 days ago”.
 - [`<pdx-scheduler>`](references/pdx-scheduler.md) — Events in time: day, week, month, year, agenda and timeline views, by resource.
-- [`<pdx-sortable-list>`](references/pdx-sortable-list.md) — A list the user can put in another order, by dragging a row's handle or from the keyboard alone.
-
-It emits `pdx-reorder` with the indices and never writes to `items`: the application applies the
-move, so the array it owns stays the one source of truth.
+- [`<pdx-sortable-list>`](references/pdx-sortable-list.md) — Reorder a list with a pointer or the keyboard.
 - [`<pdx-sparkline>`](references/pdx-sparkline.md) — A tiny inline trend chart.
 - [`<pdx-speech-button>`](references/pdx-speech-button.md) — Dictate into a selection, review a draft or add voice to a chat while keeping keyboard input available.
 - [`<pdx-statistic>`](references/pdx-statistic.md) — A big number with label and trend.
 - [`<pdx-timeline>`](references/pdx-timeline.md) — A vertical sequence of events.
-- [`<pdx-tree>`](references/pdx-tree.md) — A hierarchy the user navigates.
+- [`<pdx-tree>`](references/pdx-tree.md) — Navigate a hierarchy and load branches on demand.
 - [`<pdx-video-editor>`](references/pdx-video-editor.md) — Trim an interval with two handles or exact times, undo changes and export through an application adapter.
-- [`<pdx-video-player>`](references/pdx-video-player.md) — Play local or remote video on request with captions, transcript navigation, speed controls and timed previews.
+- [`<pdx-video-player>`](references/pdx-video-player.md) — Play local or remote video. Enable the timeline for clip selection or open the Video Editor extension for editing tools.
 - [`<pdx-whiteboard>`](references/pdx-whiteboard.md) — Gather notes, images and sketches on a local canvas and save the board for another session.
 - [`<pdx-workflow>`](references/pdx-workflow.md) — Follow a request through a diagram, inspect its decisions and replay failure and recovery from an array or DataSource.
 - [`<pdx-workflow-editor>`](references/pdx-workflow-editor.md) — Build a process with decisions, correct ambiguous outcomes, try paths and publish a validated definition.

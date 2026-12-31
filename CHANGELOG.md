@@ -11,6 +11,14 @@ semver.
 
 ### Component and service updates
 
+- `pdx-scroll-spy` supports `strategy="start"` for article outlines. A heading
+  stays active as the reader moves through a long section.
+- `pdx-code-viewer` displays read-only source with file selection, search, line
+  highlights, copy and optional full screen. Code Editor and rich text code
+  blocks now support PDX including embedded scripts and styles. Code Viewer
+  and Code Editor also accept standalone HTML and CSS. Import `pdxTokens` from
+  `@pdxui/ui/code-editor/pdx-color` to colour a Diff Viewer.
+
 #### Data, planning and forms
 
 - Data Grid fits columns to the available space, supports content and weighted

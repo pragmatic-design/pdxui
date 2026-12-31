@@ -11,6 +11,12 @@ description: "PDX forms for .pdx apps. Build forms and wizards with pdx-form, au
 > receives the camelCase prop (`maxHeight`). In a `.pdx` template the camelCase form, `:maxHeight`, compiles
 > to the same binding. **Attr** is the HTML attribute for a static value — `maxheight`, and `max-height` too.
 
+## Form tasks
+
+- [Save a draft](recipes/save-draft.md) while the user continues editing.
+- [Choose another form task](references/pdx-form/index.md) for validation, field arrays and submission.
+- [Form reference](references/pdx-form.md) for validation, field arrays, submit and server errors.
+
 ## Components
 
 Each page has the props, events, slots and API, the notes, and the examples of the component's demo.

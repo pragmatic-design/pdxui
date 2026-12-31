@@ -147,4 +147,3 @@ function load() {
 function save() { if (archive) snapshot = JSON.stringify(archive.snapshot()); }
 function reopen() { if (snapshot) archive = createBlockDocument(JSON.parse(snapshot)); }
 ```
-

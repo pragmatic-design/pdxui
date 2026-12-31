@@ -162,3 +162,13 @@ test('the landing eyebrow reaches AA, light and dark', async ({ page }) => {
     }
     expect(all, 'the eyebrow under 4.5:1').toEqual([]);
 });
+
+test('the home actions reach AA on both backgrounds', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    for (const scheme of ['light', 'dark']) {
+        await page.evaluate(s => document.documentElement.setAttribute('pdx-scheme', s), scheme);
+        const result = await sweep(page, { selector: '.landing .btn', controls: true });
+        expect(result.count).toBe(4);
+        expect(result.failures, scheme).toEqual([]);
+    }
+});

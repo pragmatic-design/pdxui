@@ -499,4 +499,3 @@ const tasks = [
   { id: 's2', title: 'Close the retro', status: 'done' },
 ];
 ```
-

@@ -148,4 +148,3 @@ function load() {
   result = compareText(before, lines.join('\n'));
 }
 ```
-

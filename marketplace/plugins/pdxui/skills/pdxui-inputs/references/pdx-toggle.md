@@ -138,4 +138,3 @@ function onAlign(e) {
   </pdx-toggle-group>
 </div>
 ```
-

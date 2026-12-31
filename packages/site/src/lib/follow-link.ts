@@ -15,3 +15,11 @@ export function followLink(e: MouseEvent): void {
     e.preventDefault();
     navigate.url(href);
 }
+
+/** Leave the directory open if the browser handles a modified click in another tab. */
+export function directoryLink(close: () => void) {
+    return (event: MouseEvent) => {
+        followLink(event);
+        if (event.defaultPrevented) close();
+    };
+}

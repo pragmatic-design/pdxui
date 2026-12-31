@@ -3,7 +3,7 @@
     <h1 class="pdx-txt-title">ScrollSpy</h1>
     <p class="pdx-txt-body pdx-ink-muted intro">
       <code>&lt;pdx-scroll-spy&gt;</code> — automatically highlights navigation links based on which section
-      is currently visible. Uses IntersectionObserver.
+      is currently visible. Use <code>strategy="start"</code> for an article outline. The current heading stays active while you read the content below it.
     </p>
 
     <app-demo-comp-scroll-spy-live class="demo-section"></app-demo-comp-scroll-spy-live>
@@ -17,6 +17,7 @@
           <tbody>
             <tr><td><code>section-selector</code></td><td>String</td><td>'[data-section]'</td><td>CSS selector for sections</td></tr>
             <tr><td><code>link-selector</code></td><td>String</td><td>'[data-spy-link]'</td><td>CSS selector for nav links</td></tr>
+            <tr><td><code>strategy</code></td><td>'visible' | 'start'</td><td>'visible'</td><td>Track the first visible section, or the last heading to cross the offset in reading order.</td></tr>
             <tr><td><code>offset</code></td><td>Number</td><td>100</td><td>Activation threshold from top (px)</td></tr>
             <tr><td><code>smooth-scroll</code></td><td>Boolean</td><td>true</td><td>Smooth scroll on link click</td></tr>
           </tbody>

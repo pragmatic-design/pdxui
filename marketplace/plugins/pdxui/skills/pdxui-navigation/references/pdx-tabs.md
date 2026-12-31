@@ -477,4 +477,3 @@ const copy = [
     title: 'Lampe de table Alba', body: 'Une lumière chaude et diffuse pour lire le soir. Tournez le socle en chêne pour régler l’intensité, de la lueur douce à la pleine lumière.' },
 ];
 ```
-

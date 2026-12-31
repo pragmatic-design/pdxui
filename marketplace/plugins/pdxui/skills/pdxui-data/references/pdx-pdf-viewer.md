@@ -151,4 +151,3 @@ function choose(e: Event): void {
   file = (e.target as HTMLInputElement).files?.[0] ?? null;
 }
 ```
-

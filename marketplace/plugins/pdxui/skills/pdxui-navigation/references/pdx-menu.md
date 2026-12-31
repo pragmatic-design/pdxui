@@ -228,4 +228,3 @@ const dangerItems = [
   </table>
 </div>
 ```
-

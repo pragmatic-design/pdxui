@@ -1102,6 +1102,26 @@
       ]
     },
     {
+      "name": "code-viewer",
+      "tags": [
+        "pdx-code-viewer"
+      ],
+      "tier": "6",
+      "status": "wip",
+      "page": "tier-6",
+      "scenarios": [
+        {
+          "id": "code-viewer-basic",
+          "title": "Review a component"
+        },
+        {
+          "id": "code-viewer-basic-rtl",
+          "title": "Review a component (Arabic, narrow)",
+          "viewport": 480
+        }
+      ]
+    },
+    {
       "name": "col",
       "tags": [
         "pdx-col"

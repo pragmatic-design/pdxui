@@ -98,6 +98,13 @@ const sv: UiLocale = {
             regenerate: 'Generera på nytt', historyFailed: 'Det gick inte att läsa in meddelandena.',
             loading: 'Läser in meddelanden…', suggestions: 'Föreslagna meddelanden',
         },
+        'code-viewer': {
+            code: 'Källkod', files: 'Källfiler', wrap: 'Radbryt text',
+            expand: 'Helskärm', collapse: 'Avsluta helskärm', find: 'Sök i filen',
+            previous: 'Föregående träff', next: 'Nästa träff', more: 'Visa fler rader',
+            close: 'Stäng sökningen', previousLines: 'Visa föregående rader', missing: 'Inga träffar',
+            plain: 'Visar oformaterad text',
+        },
         'code-editor': {
             noHints: 'Inga matchande förslag',
             code: 'Källkod', find: 'Sök', previous: 'Föregående', next: 'Nästa', replace: 'Ersätt', all: 'Ersätt alla',

@@ -134,6 +134,15 @@ function jobBody(workflow: string, id: string): string {
 // minutes. What must not come undone is the property — every suite `pnpm test` runs, CI runs —
 // so it is asserted package by package, not as the presence of one command.
 describe('CI runs every suite `pnpm test` runs', () => {
+    it('serves the site built in the same browser job, before starting the Playwright clock', () => {
+        const job = jobBody(quality, 'browser');
+        const build = job.indexOf('run: pnpm build');
+        const prebuilt = job.indexOf("PDX_SITE_PREBUILT: ${{ matrix.suite == 'site' }}");
+        expect(build).toBeGreaterThan(-1);
+        expect(prebuilt).toBeGreaterThan(build);
+        expect(job.indexOf('run: ${{ matrix.run }}')).toBeGreaterThan(prebuilt);
+    });
+
     const unit = filtersOf(rootPkg.scripts['test:unit']);
     const uncovered = filtersOf(rootPkg.scripts['test:unit:uncovered'] ?? '');
     const covered = filtersOf(rootPkg.scripts.coverage).include;

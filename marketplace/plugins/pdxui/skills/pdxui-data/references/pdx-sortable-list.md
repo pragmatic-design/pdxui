@@ -1,9 +1,6 @@
 ### `<pdx-sortable-list>`
 
-A list the user can put in another order, by dragging a row's handle or from the keyboard alone.
-
-It emits `pdx-reorder` with the indices and never writes to `items`: the application applies the
-move, so the array it owns stays the one source of truth.
+Reorder a list with a pointer or the keyboard.
 
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
@@ -129,4 +126,3 @@ const tasks = $derived(sortableTasks.tasks());
   <div class="opt-row"><code>Home / End</code><span>First and last handle</span></div>
 </div>
 ```
-

@@ -7,7 +7,8 @@
       </div>
       <button type="button" class="launch" :aria-expanded="expanded ? 'true' : 'false'" @click="toggle">{{ expanded ? 'Close playground' : 'Open playground' }}</button>
     </div>
-    @if (expanded) {
+    @if (loaded) {
+      <div :hidden="!expanded">
       @defer (immediate) {
         <app-props-playground :tag="tag"></app-props-playground>
       } @loading {
@@ -15,30 +16,59 @@
       } @error (error, retry) {
         <p role="alert">Could not load the playground. <button type="button" @click="retry">Retry</button></p>
       }
+      </div>
     }
   </div>
 </template>
 
 <script>
+import { onMount } from '@pdxui/core';
+
 @prop tag: string = '';
 
 let expanded = $signal(false);
-$watch(tag, () => { expanded = false; });
-function toggle() { expanded = !expanded; }
+let loadedTag = $signal('');
+const loaded = $derived(loadedTag === tag && !!tag);
+let returnTo = null;
+function openFromLink() {
+    expanded = location.hash === '#playground' || location.hash.endsWith('--playground');
+    if (expanded) loadedTag = tag;
+    if (!expanded && returnTo) {
+        const button = returnTo;
+        returnTo = null;
+        requestAnimationFrame(() => {
+            if (button.isConnected) button.focus();
+        });
+    }
+}
+$watch(tag, openFromLink);
+onMount(() => {
+    openFromLink();
+    window.addEventListener('hashchange', openFromLink);
+    return () => window.removeEventListener('hashchange', openFromLink);
+});
+function toggle(event) {
+    if (expanded) {
+        returnTo = event.currentTarget;
+        loadedTag = '';
+    }
+    location.hash = expanded ? 'examples' : 'playground';
+}
 </script>
 
 <style scoped>
 .playground-panel {
   margin-block: 0 1.25rem;
   padding: 1rem;
-  border: 1px solid var(--pdx-color-border);
-  border-radius: var(--pdx-radius-lg);
-  background: color-mix(in srgb, var(--pdx-color-primary) 5%, var(--pdx-color-surface));
+  border: 1px solid var(--outline);
+  border-radius: 1rem;
+  color: var(--ink);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--cool) 56%, transparent), transparent 60%), var(--surface);
   min-inline-size: 0;
 }
 .summary { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between; }
-.summary h2 { font-size: 1.125rem; margin: 0; color: var(--pdx-color-text); }
-.summary p { margin: .25rem 0 0; font-size: var(--pdx-text-sm); color: var(--pdx-color-muted); }
+.summary h2 { font-size: 1.125rem; margin: 0; color: var(--ink); }
+.summary p { margin: .25rem 0 0; font-size: var(--pdx-text-sm); color: var(--ink-muted); }
 .launch {
   font: inherit; font-size: var(--pdx-text-sm); font-weight: var(--pdx-weight-semibold);
   color: var(--pdx-color-primary-text); cursor: pointer; background: var(--pdx-color-primary);

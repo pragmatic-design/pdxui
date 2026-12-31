@@ -98,6 +98,13 @@ const cs: UiLocale = {
             regenerate: 'Vygenerovat znovu', historyFailed: 'Zprávy se nepodařilo načíst.', loading: 'Načítání zpráv…',
             suggestions: 'Navržené zprávy',
         },
+        'code-viewer': {
+            code: 'Zdrojový kód', files: 'Zdrojové soubory', wrap: 'Zalamovat řádky',
+            expand: 'Celá obrazovka', collapse: 'Ukončit režim celé obrazovky', find: 'Najít v souboru',
+            previous: 'Předchozí výskyt', next: 'Další výskyt', more: 'Zobrazit další řádky',
+            close: 'Zavřít hledání', previousLines: 'Zobrazit předchozí řádky', missing: 'Žádné výsledky',
+            plain: 'Zobrazuje se prostý text',
+        },
         'code-editor': {
             noHints: 'Žádné odpovídající návrhy',
             code: 'Zdrojový kód', find: 'Najít', previous: 'Předchozí', next: 'Další', replace: 'Nahradit',

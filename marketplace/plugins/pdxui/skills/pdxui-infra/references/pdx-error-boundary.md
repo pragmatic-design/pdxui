@@ -319,4 +319,3 @@ function triggerGlobalError() {
 // boundary.canRetry()   → boolean
 // boundary.retry()      → trigger retry
 ```
-

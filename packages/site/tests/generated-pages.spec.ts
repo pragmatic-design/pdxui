@@ -23,7 +23,7 @@ const firstHeading = (slug: string) =>
 test('the landing page counts UI tags from the manifest without loading the catalogue', () => {
     const manifest = JSON.parse(readFileSync(fileURLToPath(new URL('../../ui/custom-elements.json', import.meta.url)), 'utf8'));
     const count = manifest.modules.flatMap((m: { declarations: { tagName: string }[] }) => m.declarations).length;
-    expect(count).toBeGreaterThan(100);
+    expect(count).toBeGreaterThanOrEqual(150);
     const html = page('/');
     expect(html.slice(html.indexOf('<body'))).toContain(`${count} UI components`);
     for (const meta of ['name="description"', 'property="og:description"']) {

@@ -136,4 +136,3 @@ function blockPage() {
   setTimeout(function() { pageBlocked = false; }, 1500);
 }
 ```
-

@@ -102,6 +102,13 @@ const de: UiLocale = {
             regenerate: 'Neu generieren', historyFailed: 'Nachrichten konnten nicht geladen werden.',
             loading: 'Nachrichten werden geladen…', suggestions: 'Nachrichtenvorschläge',
         },
+        'code-viewer': {
+            code: 'Quellcode', files: 'Quelldateien', wrap: 'Zeilen umbrechen',
+            expand: 'Vollbild', collapse: 'Vollbild beenden', find: 'In Datei suchen',
+            previous: 'Vorheriger Treffer', next: 'Nächster Treffer', more: 'Weitere Zeilen anzeigen',
+            close: 'Suche schließen', previousLines: 'Vorherige Zeilen anzeigen', missing: 'Keine Treffer',
+            plain: 'Nur Text wird angezeigt',
+        },
         'code-editor': {
             noHints: 'Keine passenden Vorschläge',
             code: 'Quellcode', find: 'Suchen', previous: 'Zurück', next: 'Weiter', replace: 'Ersetzen',

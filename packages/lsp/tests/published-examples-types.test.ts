@@ -15,6 +15,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'fs';
 import { join } from 'path';
+import { execFileSync } from 'node:child_process';
 import { DIAGNOSTICS } from '@pdxui/compiler';
 import { typecheckPdx } from '../src/typecheck';
 import { docsExamples, skillExamples, languageExamples } from '../../compiler/tests/support/published-examples';
@@ -64,15 +65,39 @@ const TYPE_ERRORS_SHOWN: Record<string, { tsCode: number; why: string }[]> = {
     'diagnostics catalogue PDX_RUNE_MEMBER (bad)': [{ tsCode: 2339, why: 'the member it calls, which the rune has not' }],
 };
 
+// The generated skill must publish exactly the example we check against the package types.
+const gridNote = readFileSync(join(PACKAGES, '..', 'marketplace/plugins/pdxui/skills/pdxui/tools/notes/pdx-data-grid.md'), 'utf8').replace(/\r\n/g, '\n');
+const gridColumns = [...gridNote.matchAll(/^```ts\n([\s\S]*?)^```$/gm)].find(m => m[1].includes('satisfies ColumnDef[]'))?.[1];
+if (!gridColumns) throw new Error('Missing typed column example');
+const columnExample = {
+    where: 'pdx-data-grid.md typed columns',
+    filename: 'typed-columns.pdx',
+    source: '<template><pdx-data-grid :columns="columns" /></template>\n<script>\n' + gridColumns + '\n</script>',
+};
+
+function cardExamples() {
+    execFileSync(process.execPath, [join(SITE, 'scripts/gen-llms.mjs')], { cwd: SITE });
+    const index = readFileSync(join(SITE, 'public/llms.txt'), 'utf8');
+    return [...index.matchAll(/\(\/reference\/(pdx-[a-z0-9-]+)\.md\)/g)].map(([, tag]) => {
+        const card = readFileSync(join(SITE, 'public/reference', tag + '.md'), 'utf8').replace(/\r\n/g, '\n');
+        const source = card.match(/```pdx\n([\s\S]*?)\n```/)?.[1];
+        if (!source) throw new Error('Missing ref example for ' + tag);
+        return { where: 'reference/' + tag, filename: 'ref-' + tag + '.pdx', source };
+    });
+}
+const cards = cardExamples();
 // TypeScript limits spelling suggestions per program. Check intentional misspellings
 // first so adding unrelated examples cannot turn the expected TS2552 into TS2304.
-const EXAMPLES = [...CATALOGUE, ...docsExamples(), ...skillExamples().filter(e => !e.partial), ...languageExamples()].map(e => ({
+const EXAMPLES = [...CATALOGUE, columnExample, ...cards, ...docsExamples(), ...skillExamples().filter(e => !e.partial), ...languageExamples()].map(e => ({
     ...e,
     path: join(SITE, '__published-examples__', e.filename),
 }));
 
 describe('the published .pdx examples type-check', () => {
     it('are found', () => {
+        const gridPage = readFileSync(join(PACKAGES, '..', 'marketplace/plugins/pdxui/skills/pdxui-data/references/pdx-data-grid.md'), 'utf8').replace(/\r\n/g, '\n');
+        expect(gridPage).toContain(gridNote.trim());
+        expect(cards.length).toBeGreaterThan(150);
         expect(EXAMPLES.length).toBeGreaterThan(50);
     });
 

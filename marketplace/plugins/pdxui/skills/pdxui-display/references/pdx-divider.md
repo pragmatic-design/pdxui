@@ -92,4 +92,3 @@ function join(event: SubmitEvent) {
   result = 'Joined ' + new FormData(event.currentTarget as HTMLFormElement).get('code');
 }
 ```
-

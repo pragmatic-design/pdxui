@@ -1,24 +1,59 @@
 <template>
-  <article class="services shell-wrap">
-    <a class="pdx-link" href="/components" @click="followLink">← Components</a>
-    <h1 class="metal-gradient">{{ selected?.title || 'Services and infrastructure' }}</h1>
+  <article class="services directory shell-wrap">
     @if (gallery) {
-      <nav aria-label="Services and infrastructure">
-        @for (topics as topic; track topic.slug) {
-          <a :href="'/infra/' + topic.slug" :aria-current="topic.slug === selected?.slug ? 'page' : null" @click="followLink">{{ topic.title }}</a>
-        }
-      </nav>
-      <div class="cmp-gallery" :ref="galleryRoot">
-        <component :is="gallery" />
+      <div class="directory-layout">
+        <aside class="directory-rail">
+          <a class="rail-back" href="/infra" @click="followLink">← All services</a>
+          <button type="button" class="rail-toggle" :aria-expanded="expanded ? 'true' : 'false'" aria-controls="services-list" @click="expanded = !expanded">Browse services <b aria-hidden="true">⌄</b></button>
+          <nav id="services-list" :class="expanded ? 'rail-items open' : 'rail-items'" aria-label="Services and infrastructure">
+            @for (topics as topic; track topic.slug) {
+              <a :href="'/infra/' + topic.slug" :aria-current="topic.slug === selected?.slug ? 'page' : null" @click="visit">
+                <pdx-icon :name="topic.icon" size="sm" set="pragmatic" aria-hidden="true"></pdx-icon>{{ topic.title }}
+              </a>
+            }
+          </nav>
+        </aside>
+        <div class="directory-content">
+          <div class="directory-label">Service guide</div>
+          <h1 class="guide-title">{{ selected?.title }}</h1>
+          <div class="cmp-gallery" :ref="galleryRoot">
+            <component :is="gallery" />
+          </div>
+        </div>
       </div>
     } @else {
-      <p>Start with a component when you need a ready-made control. A service gives your own controls the same behavior and shared state. Try a short example first, then open Source to see how the interaction works.</p>
+      <header class="directory-head">
+        <div>
+          <div class="directory-label">Services and infrastructure</div>
+          <h1>Shared <em>services</em></h1>
+          <p>Keep the same behavior across different controls. Each guide shows when to use a service, how to connect it and when to release it.</p>
+        </div>
+        <aside class="directory-panel directory-tip">
+          <strong>Need to transfer a file?</strong>
+          <p>Start with <a href="/components/pdx-file-upload" @click="followLink">File Upload</a> for a picker and drop zone. Use <a href="/infra/transfers" @click="followLink">File transfers</a> to resume a download or show progress in your own toolbar.</p>
+        </aside>
+      </header>
+      <div class="directory-tools">
+        <app-directory-search label="Search services" hint="Search services or APIs" ::value="search" :count="matches.length"></app-directory-search>
+        <div class="service-filters" role="group" aria-label="Service area">
+          @for (areas as area; track area) {
+            <button type="button" :aria-pressed="filter === area ? 'true' : 'false'" @click="filter = area">{{ area }}</button>
+          }
+        </div>
+      </div>
+      @if (!matches.length) {
+        <div class="directory-empty"><strong>No matches</strong><button type="button" @click="reset">Show all services</button></div>
+      }
       <nav class="problems" aria-label="Services and infrastructure">
-        @for (topics as item; track item.slug) {
-          <a :href="'/infra/' + item.slug" :aria-label="item.title" @click="followLink">
-            <strong>{{ item.title }}</strong>
-            <span>{{ item.problem }}</span>
-          </a>
+        @for (matches as item; track item.slug) {
+          <div class="service-tile">
+            <pdx-icon :name="item.icon" aria-hidden="true" set="pragmatic"></pdx-icon>
+            <a :href="'/infra/' + item.slug" :aria-label="item.title" @click="followLink">
+              <strong>{{ item.title }}</strong>
+              <span>{{ item.benefit }}</span>
+              <footer><code>{{ item.method }}</code><small>{{ item.examples.length }} examples</small></footer>
+            </a>
+          </div>
         }
       </nav>
     }
@@ -26,49 +61,70 @@
 </template>
 
 <script>
+import { describePage } from '../lib/canonical';
 @page '/infra', '/infra/:topic';
 @loader page: loadTopic;
 @title `${selected?.title || 'Services and infrastructure'} — PDX`;
 import { watchGallery } from '../../../compiler/demo/showcase-new/gallery-sections';
 import { onCleanup } from '@pdxui/core';
 import { currentParams } from '@pdxui/router';
-import { followLink } from '../lib/follow-link';
+import { directoryLink, followLink } from '../lib/follow-link';
 import list from '../demos/infra-index.json';
 import { loadService } from '../lib/service-pages';
+import { lookupKey } from '../lib/directory';
+import { defineIcons } from '@pdxui/ui/icon/icon-map';
+import icons from 'virtual:pdx-index-icons';
+import '../components/pdx-directory-search.pdx';
+import '../styles/directory.css';
 
+defineIcons(icons);
 async function loadTopic({ params }) {
   return loadService(params.topic);
 }
-const topics = list;
+
+const areas = ['All', 'Data & state', 'Interaction', 'Platform'];
+const guides = {
+  motion: ['Interaction', 'motion', 'Animate a change, interrupt a transition or respect a request for less motion.'],
+  context: ['Data & state', 'provide', 'Share a workspace with nested editors and release resources when a panel closes.'],
+  commands: ['Interaction', 'createHistory', 'Connect the same action to buttons and shortcuts, with undo, notifications and audio cues.'],
+  forms: ['Data & state', 'createDraftSaver', 'Save drafts without losing later edits and warn before leaving unsaved changes.'],
+  network: ['Data & state', 'createOutbox', 'Queue edits offline, replay them on reconnect and follow live updates.'],
+  transfers: ['Data & state', 'createChunkTransfer', 'Resume a file transfer from the last confirmed byte and cancel work in progress.'],
+  search: ['Data & state', 'useQuery', 'Keep filters in the URL and reuse cached results when a visitor comes back.'],
+  access: ['Platform', 'createAuthStore', 'Share a session refresh and update available actions when permissions change.'],
+  presentation: ['Platform', 'createFormatter', 'Preview dates, amounts and reading direction in a different locale.'],
+  tour: ['Interaction', 'createTour', 'Advance a tour after a real action and remember the last completed step.'],
+  assistance: ['Data & state', 'createAssistant', 'Stream an answer, cancel it and review proposed actions before running them.'],
+  browser: ['Platform', 'useOnline', 'React to connectivity, clipboard access, storage changes and idle time.'],
+  overlay: ['Interaction', 'overlayStack', 'Keep menus and dialogs in the right order so Escape closes the top layer first.'],
+  positioning: ['Interaction', 'computeFloatingPosition', 'Place a panel next to a moving target and adapt when space runs out.'],
+  focus: ['Interaction', 'focusGroup', 'Move between controls by keyboard and return focus when a panel closes.'],
+  selection: ['Data & state', 'createSelection', 'Keep the right items selected when rows move or the user switches views.'],
+  virtualizer: ['Platform', 'createVirtualizer', 'Render the visible part of a long list, even when rows have different heights.'],
+  drag: ['Interaction', 'useDrag', 'Move items between drop zones and handle swipes, pinches and long presses.'],
+  container: ['Platform', 'useContainerSize', 'Adapt a panel to its own width when a sidebar opens or a splitter moves.'],
+};
+const topics = list.map(t => {
+  const [area, method, benefit] = guides[t.slug];
+  const key = lookupKey([t.title, t.label, t.problem, t.slug, benefit, method, ...t.api, ...t.examples].join(' '));
+  return { ...t, area, method, benefit, key };
+});
+let search = $signal('');
+let expanded = $signal(false);
+let filter = $signal('All');
+const query = $derived(lookupKey(search));
+const matches = $derived(topics.filter(t => (filter === 'All' || t.area === filter) && t.key.includes(query)));
+function reset() { search = ''; filter = 'All'; }
+const visit = directoryLink(() => { expanded = false; });
+
 let galleryRoot = $signal(null);
 $effect(() => {
   const root = galleryRoot;
   if (!root || typeof window === 'undefined') return;
   onCleanup(watchGallery(root));
 });
-// The loader imports the module. Its result is briefly absent while a new query loads.
 // The matched topic owns the demo so changing a filter preserves its local state.
 const selected = $derived(topics.find(item => item.slug === currentParams().topic));
 const gallery = $derived(selected ? 'app-infra-' + selected.slug : '');
+describePage(() => selected ? selected.title + '. ' + selected.problem : 'Shared services for browser APIs, motion, data, forms and application state, with working examples.');
 </script>
-
-<style scoped>
-.services { max-inline-size: 68rem; padding-block: 2rem; }
-.services h1 { font-family: var(--font-heading); font-size: clamp(1.7rem, 5vw, 2.5rem); margin-block: 1rem; }
-.services nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem 2rem; }
-.services nav a {
-  text-decoration: none; color: var(--ink-variant); padding: .6rem .8rem;
-  font-size: .9rem; border-radius: .65rem; border: 1px solid var(--outline);
-}
-.services nav a:hover, .services nav a[aria-current] { color: var(--gold); border-color: currentColor; }
-.services .problems { display: grid; gap: .875rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); margin-block: 1.5rem; }
-.services .problems a { display: grid; align-content: start; gap: .5rem; padding: 1.125rem; border: 1px solid var(--outline); border-radius: .75rem; color: inherit; text-decoration: none; }
-.problems span { color: var(--ink-variant); line-height: 1.55; }
-.problems a:is(:hover, :focus-visible) { border-color: var(--gold); }
-/* Let demos use the same phone gutters as the introduction. Nested panel
-   padding would otherwise leave only 220px for a diagram on a 320px phone. */
-@media (max-width: 40rem) {
-  .services { padding-inline: 1rem; }
-  .services .cmp-gallery { margin-inline: -1rem; padding-inline: 1rem; border-inline: 0; border-radius: 0; }
-}
-</style>

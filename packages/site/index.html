@@ -4,7 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PDX UI</title>
-    <meta name="description" content="Solving the frontend for the age of agents. A full framework: compiler, signal runtime, router, __PDX_UI_COUNT__ UI components, 13 themes, CLI, language server and agent skills. Declare a screen in .pdx; the compiler writes the rest, as standard Web Components." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <!-- No canonical link and no og:url here: this file is every page. The shell writes each page's
          own (src/lib/canonical.ts), into the page `pdx build --ssg` generates and after each navigation. -->
@@ -12,15 +11,14 @@
     <!-- Open Graph / Twitter -->
     <meta property="og:type" content="website" />
     <meta property="og:title" content="PDX UI" />
-    <meta property="og:description" content="Solving the frontend for the age of agents. A full framework: compiler, signal runtime, router, __PDX_UI_COUNT__ UI components, 13 themes, CLI, language server and agent skills. Declare a screen in .pdx; the compiler writes the rest, as standard Web Components." />
     <meta property="og:image" content="https://pdxui.com/og.svg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="PDX UI" />
-    <meta name="twitter:description" content="Solving the frontend for the age of agents: a compiler from .pdx to standard Web Components, with its runtime, router, components and tooling." />
+    <!-- Descriptions are emitted per route. -->
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=optional" rel="stylesheet" />
 </head>
 <body>
     <app-app></app-app>
@@ -42,11 +40,9 @@
         import { installNoSwipeBack, installDragClickGuard } from './src/lib/no-swipe-back';
         installNoSwipeBack();
         installDragClickGuard();
-        // The site's own components (pdx-code, pdx-demo, …) — registered explicitly
-        // (they are not in @pdxui/ui, so they are not auto-imported). Not the two that read the UI
-        // manifest: the component page imports them, so the manifest loads with it, not with every
-        // page (#1067; tests/entry-budget.spec.ts holds it out of the entry).
-        import.meta.glob(['./src/components/**/*.pdx', '!./src/components/pdx-api-tables.pdx', '!./src/components/pdx-props-playground.pdx', '!./src/components/pdx-playground-panel.pdx'], { eager: true });
+        // Only the shared code sample is needed across routes. Each page registers its
+        // own controls so the gallery and its manifest stay out of the site entry.
+        import './src/components/pdx-code.pdx';
         // The app shell.
         import './src/app.pdx';
         // No import of the routes: the compiler's route table names each @page and imports it the

@@ -108,4 +108,3 @@ function openTimer() { timerOpen = true; }
 function onTimerConfirm() { timerOpen = false; }
 function onTimerCancel() { timerOpen = false; }
 ```
-

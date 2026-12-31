@@ -135,4 +135,3 @@ const rows = $derived(open ? Array.from({ length: 10000 }, (_, i) => ({
   manager: i ? String(Math.floor((i - 1) / 6)) : null,
 })) : []);
 ```
-

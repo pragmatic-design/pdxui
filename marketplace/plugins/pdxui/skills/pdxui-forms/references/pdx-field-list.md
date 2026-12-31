@@ -189,4 +189,3 @@ const addressForm = createForm({
   initialValues: { addresses: [{ label: 'Home', city: 'London', zip: 'NW1 6XE' }, { label: 'Office', city: 'Cambridge', zip: 'CB2 1TN' }] },
 });
 ```
-

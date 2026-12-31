@@ -86,7 +86,7 @@ export function useSafeArea(): SafeAreaReturn {
 // ─── CSS Helper ───────────────────────────────────────────────
 
 /**
- * Inject a <style> with CSS custom properties for safe area insets.
+ * Inject a `<style>` with CSS custom properties for safe area insets.
  * Usage in CSS: `padding-bottom: var(--pdx-safe-bottom, 0px);`
  */
 export function injectSafeAreaCSS(): void {

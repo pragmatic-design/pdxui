@@ -328,7 +328,7 @@ Convert a callback-based API into a signal.
 Useful for third-party APIs that use callbacks.
 
 Usage:
-  const position = fromCallback<GeolocationPosition>((set) => {
+  const position = fromCallback&lt;GeolocationPosition>((set) => {
     const id = navigator.geolocation.watchPosition(set);
     return () => navigator.geolocation.clearWatch(id);
   });
@@ -486,9 +486,9 @@ Reactive HTTP data resource — fetches data from a URL with auto-refetch on par
 Wraps HttpClient + resource() into a single call.
 
 Usage:
-  const users = httpResource<User[]>('/api/users');
-  const user = httpResource<User>(() => `/api/users/${id()}`, { staleTime: 60_000 });
-  const results = httpResource<SearchResult[]>('/api/search', {
+  const users = httpResource&lt;User[]>('/api/users');
+  const user = httpResource&lt;User>(() => `/api/users/${id()}`, { staleTime: 60_000 });
+  const results = httpResource&lt;SearchResult[]>('/api/search', {
       method: 'POST',
       body: () => ({ query: searchQuery() }),
   });

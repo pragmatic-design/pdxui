@@ -1,6 +1,6 @@
 ### `<pdx-button>`
 
-Clickable action — 9 variants, sizes, loading and icons.
+Trigger an action with an optional icon or loading state.
 
 **Activation.** Bind `@click="save"` to the native click event. In plain TypeScript,
 choose `element.onclick = save` or `element.addEventListener('click', save)`. With a typed
@@ -605,4 +605,3 @@ async function cached() {
   toggle();
 }
 ```
-

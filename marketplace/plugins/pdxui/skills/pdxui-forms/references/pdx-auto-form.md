@@ -241,4 +241,3 @@ var triData = [
 
 const triDS = createDataSource({ data: triData, pageSize: 0 });
 ```
-

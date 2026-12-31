@@ -1,9 +1,6 @@
 ### `<pdx-flag>`
 
-A country's or region's flag, 4:3, drawn as an image from its own SVG: a page loads the flags it
-shows, one small module each, not the set. Named by the region in the page's language, or hidden
-from assistive technology when `decorative` (the name is said beside it). A region it has no flag
-for draws nothing. The drawings are flag-icons' (MIT), taken by `scripts/gen-flags.mjs`.
+Show a country or region flag beside a label.
 
 ⚠️ **An app with a Content-Security-Policy allows `blob:` images, or every flag is an empty box.**
 Each flag is drawn from a `blob:` URL the component makes (the URL sanitiser admits no SVG data URL),
@@ -106,4 +103,3 @@ function shown() {
   return q ? regions.filter((r) => r.code.includes(q) || r.name.toLowerCase().includes(q)) : regions;
 }
 ```
-

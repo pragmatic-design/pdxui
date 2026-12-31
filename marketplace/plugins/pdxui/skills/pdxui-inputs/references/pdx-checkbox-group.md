@@ -125,4 +125,3 @@ let interests = $signal('code, design');
   </div>
 </div>
 ```
-

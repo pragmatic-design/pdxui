@@ -128,4 +128,3 @@ async function clear() {
   await refresh();
 }
 ```
-

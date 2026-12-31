@@ -11,9 +11,10 @@
  * `reuseExistingServer: false`, because a preview left running from a previous build would certify
  * a dist that no longer exists.
  *
- * The build is part of the server command on purpose. `pnpm test` must not depend on someone having
- * run `pnpm build` first — a suite that silently measures yesterday's dist is worse than none.
+ * Standalone runs always build first. The browser job in quality.yml has just built every
+ * package in the same checkout, so its site shards can start the preview directly.
  */
+import { existsSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { defineConfig } from '@playwright/test';
 import { suiteTimeout } from '../../../scripts/lib/suite-timeout.mjs';
@@ -24,6 +25,15 @@ const PORT = 5251;
 // fileURLToPath, not URL.pathname: on Windows the latter yields "/C:/…", which is not a usable cwd
 // and makes the webServer spawn fail with a bare ENOENT.
 const packageDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+const prebuilt = process.env.PDX_SITE_PREBUILT === 'true';
+if (prebuilt) {
+    for (const page of ['index.html', 'playground-frame/index.html']) {
+        if (!existsSync(resolve(packageDir, 'dist', page))) {
+            throw new Error(`Missing dist/${page}. Run pnpm build before using PDX_SITE_PREBUILT.`);
+        }
+    }
+}
 
 // Workers, capped and stated.
 //
@@ -68,12 +78,10 @@ export default defineConfig({
         trace: 'retain-on-failure',
     },
     webServer: {
-        command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
+        command: `${prebuilt ? '' : 'npm run build && '}npx vite preview --port ${PORT} --strictPort`,
         cwd: packageDir,
         url: `http://localhost:${PORT}/`,
         reuseExistingServer: false,
-        // The build runs gen-api, gen-llms and vite build — measured at ~15s, with headroom for a
-        // cold Vite cache.
         timeout: 180_000,
     },
 });

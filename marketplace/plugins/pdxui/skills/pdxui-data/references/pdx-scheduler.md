@@ -551,4 +551,3 @@ const shifts = [
   { id: 's3', title: 'Global sync', start: at(3, '14:00') + 'Z', end: at(3, '15:00') + 'Z' },
 ];
 ```
-

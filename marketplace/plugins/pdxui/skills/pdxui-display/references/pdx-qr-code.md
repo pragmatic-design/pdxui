@@ -135,4 +135,3 @@ function save() {
   if (svg) saveBlob(new Blob([svg], { type: 'image/svg+xml' }), 'shore-guide.svg');
 }
 ```
-

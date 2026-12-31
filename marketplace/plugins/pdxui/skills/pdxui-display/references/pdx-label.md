@@ -138,4 +138,3 @@ are checked against the manifest above._
   <label class="pdx-field-label pdx-field-label-lg">LG size</label>
 </div>
 ```
-

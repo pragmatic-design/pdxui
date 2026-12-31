@@ -108,6 +108,7 @@
 @import "./col.css";
 @import "./rich-text.css";
 @import "./code-editor.css";
+@import "./code-viewer.css";
 @import "./block-editor.css";
 @import "./diff-viewer.css";
 @import "./chat.css";

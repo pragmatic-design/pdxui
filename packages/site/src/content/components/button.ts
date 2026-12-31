@@ -2,7 +2,7 @@
 // renders these demos/use-cases; each `src` is rendered live AND shown as source.
 
 export default {
-    summary: 'A prop-driven button: 9 semantic variants, 3 sizes, loading and disabled states, '
+    summary: 'Nine visual styles (primary and solid share one style), three sizes, loading and disabled states, '
         + 'icon slots and full-width — over native <button> for full keyboard and form behavior.',
 
     demos: [

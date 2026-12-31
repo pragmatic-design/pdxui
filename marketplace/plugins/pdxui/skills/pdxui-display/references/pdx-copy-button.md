@@ -54,4 +54,3 @@ are checked against the manifest above._
 ```js
 let last = $signal('');
 ```
-

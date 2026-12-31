@@ -1,8 +1,8 @@
 // The playground runs user code with `new Function` on the site's own origin.
 //
-// That is safe today, and this test exists to say why: the source comes from the textarea and from
-// nowhere else. `playground.pdx` reads `e.target.value` and nothing more — no URL, no storage, no
-// message. The user runs their own code, which is what a playground is for.
+// The only sources are edits in the Code Editor and examples bundled with the site.
+// A link selects a fixed entry in two Maps. Neither a URL nor the source displayed
+// in the gallery may supply the code, a module path or a property on an object.
 //
 // The safety is therefore an INVARIANT, not a property of the code. The single most obvious feature
 // to add — "share this snippet" via the URL, which every playground has — would break it, and in
@@ -34,6 +34,8 @@ const GUARDED = [
     join(SITE, 'lib', 'playground-codegen.ts'),
     join(SITE, 'lib', 'playground-default.ts'),
     join(SITE, 'lib', 'pg-example.pdx'),
+    join(SITE, 'lib', 'playground-example.ts'),
+    join(SITE, 'lib', 'playground-hints.ts'),
 ];
 
 /** Each file that listens for messages, and the window whose messages alone it accepts. */
@@ -70,16 +72,27 @@ function codeLines(text: string): { n: number; line: string }[] {
         });
 }
 
-describe('the playground compiles only what the user typed', () => {
+describe('the playground compiles only bundled examples and local edits', () => {
     it('finds the files it is guarding', () => {
         // A renamed or moved playground must break this test, not silently pass it.
         for (const f of GUARDED) expect(existsSync(f), f).toBe(true);
     });
 
-    it('reads the source from the textarea', () => {
+    it('reads edits from the Code Editor', () => {
         // The positive half: if this stops being true the guard below is guarding nothing.
         const pdx = readFileSync(GUARDED[0], 'utf-8');
-        expect(pdx).toMatch(/_src\s*=\s*e\.target\.value/);
+        expect(pdx).toMatch(/sourceText\s*=\s*e\.target\.value/);
+    });
+
+    it('selects built-in sources only through the two build-time maps', () => {
+        const lookup = readFileSync(join(SITE, 'lib', 'playground-example.ts'), 'utf-8');
+        expect(lookup).toContain("import('virtual:pdx-samples')");
+        expect(lookup).toContain('catalog.get(group)');
+        expect(lookup).toContain('(await load()).default.get(name)');
+        expect(lookup).not.toMatch(/import\(\s*[^'"]/);
+        const route = readFileSync(GUARDED[0], 'utf-8');
+        expect(route).toContain('exampleFor(key)');
+        expect(route).toContain('sourceText = example.source');
     });
 
     it('takes source from no external input', () => {
@@ -116,9 +129,9 @@ describe('the playground compiles only what the user typed', () => {
     });
 
     it('the frame compiles only what the page sends', () => {
-        // The positive half for the frame, as `_src = e.target.value` is for the page.
+        // The positive half for the frame, as `sourceText = e.target.value` is for the page.
         const frame = readFileSync(GUARDED[2], 'utf-8');
-        expect(frame).toMatch(/compilePdx\(message\.src\)/);
+        expect(frame).toMatch(/compilePdx\(message\.src, message\.group\)/);
     });
 
     it('still executes with new Function — the reason the rule exists', () => {

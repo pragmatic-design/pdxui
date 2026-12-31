@@ -100,4 +100,3 @@ let digest = $signal(false);
 let mentions = $signal(true);
 const selected = $derived([notifications && 'Notifications', digest && 'Weekly digest', mentions && 'Mentions'].filter(Boolean));
 ```
-

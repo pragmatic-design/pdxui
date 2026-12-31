@@ -20,7 +20,9 @@
 // subpaths from it instead of waiting for someone to notice.
 
 import { existsSync, readFileSync, writeFileSync } from 'fs';
-import { pathToFileURL } from 'url';
+import { pathToFileURL, URL } from 'url';
+import console from 'node:console';
+import process from 'node:process';
 
 const PKG = new URL('../package.json', import.meta.url);
 const MANIFEST = new URL('../custom-elements.json', import.meta.url);
@@ -149,7 +151,7 @@ export function computeExports(currentExports, manifestModules, exists = () => t
     if (exists('./src/block-editor/document.ts')) {
         out['./block-editor/document'] = distConditions('./src/block-editor/document.ts');
     }
-    for (const part of ['document', 'worker', 'color', 'json-color']) {
+    for (const part of ['document', 'worker', 'color', 'json-color', 'pdx-color']) {
         const source = './src/code-editor/' + part + '.ts';
         if (exists(source)) out['./code-editor/' + part] = distConditions(source);
     }

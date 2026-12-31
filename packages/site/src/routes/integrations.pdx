@@ -28,7 +28,7 @@
         </div>
         <iframe
           :src="'/integrations/' + active + '/index.html'"
-          class="int-frame" title="Live demo" loading="lazy"></iframe>
+          class="int-frame" title="Live demo" loading="lazy" :ref="demo" @load="syncTheme"></iframe>
       </div>
 
       <aside class="int-notes">
@@ -47,10 +47,31 @@
 </template>
 
 <script>
+import { onMount } from '@pdxui/core';
+import { describePage } from '../lib/canonical';
 @page '/integrations';
 @title 'Framework Integration — PDX';
 
 let active = $signal('react');
+let demo = $signal<HTMLIFrameElement | null>(null);
+
+// The standalone apps share this origin. Mirror the host without navigating the
+// frame and losing e.g. a grid selection. A generated frame can load before mount.
+function syncTheme() {
+  const root = demo?.contentDocument?.documentElement;
+  if (!root) return;
+  for (const name of ['pdx-theme', 'pdx-scheme']) {
+    const value = document.documentElement.getAttribute(name);
+    if (value) root.setAttribute(name, value);
+    else root.removeAttribute(name);
+  }
+}
+onMount(() => {
+  syncTheme();
+  const observer = new MutationObserver(syncTheme);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['pdx-theme', 'pdx-scheme'] });
+  return () => observer.disconnect();
+});
 
 // Writing a module signal inline in an @click *inside @for* miscompiles
 // (`m(active).set` — scope helper unwraps the signal). Do the write in a
@@ -105,6 +126,7 @@ const activeLabel = $derived(pick().label);
 const activeUrl = $derived(pick().url);
 const activeNote = $derived(pick().note);
 const activeCode = $derived(pick().code);
+describePage(() => 'Try PDX Web Components in React, Vue and Angular. Bind data, handle events and call component methods.');
 </script>
 
 <style scoped>
@@ -128,7 +150,7 @@ const activeCode = $derived(pick().code);
 .int-demo-bar { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--outline); background: var(--surface); }
 .int-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--outline); }
 .int-url { margin-left: 8px; font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-muted); }
-.int-frame { width: 100%; height: 560px; border: 0; display: block; background: var(--frame-bg); }
+.int-frame { width: 100%; height: 560px; border: 0; display: block; background: var(--surface); }
 
 .int-notes { position: sticky; top: 80px; }
 .int-h2 { font-size: 1.2rem; margin: 0 0 0.5rem; }

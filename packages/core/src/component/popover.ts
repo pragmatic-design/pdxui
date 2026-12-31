@@ -91,7 +91,7 @@ const _openPopoverTokens: object[] = [];
  * Provides positioning, trigger handling, dismiss logic, and ARIA attributes.
  * Does NOT render any UI — the consumer provides trigger and content elements.
  *
- * Usage:
+ * @example
  *   const pop = usePopover({ trigger: 'click', placement: 'bottom-start' });
  *   // In template:
  *   <button :ref="pop.setTrigger" :aria-expanded="pop.isOpen">Open</button>

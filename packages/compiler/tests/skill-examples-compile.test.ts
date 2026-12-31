@@ -165,7 +165,11 @@ describe('the .pdx examples in the skills', () => {
         // Includes the whiteboard media example, with its own local file policy.
         // The puzzle, contextual completions and the opt-in player timeline add three runnable examples.
         // Auto Form loads its companion grid when the example enters the viewport.
-        expect(COMPILED.map(e => e.where)).toHaveLength(195);
+        // Includes the standalone remote filter, selection and draft recipes.
+        // Twelve runnable excerpts are also published as single-task files for Form and Data Grid.
+        const tasks = COMPILED.filter(e => /references\/pdx-(?:data-grid|form)\//.test(e.where));
+        expect(tasks).toHaveLength(12);
+        expect(COMPILED.map(e => e.where)).toHaveLength(210);
     });
 
     it('skips only what says it is partial — and nothing does today', () => {

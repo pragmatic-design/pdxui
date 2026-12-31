@@ -113,4 +113,3 @@ are checked against the manifest above._
   <pdx-tooltip text="You won't see this" disabled></pdx-tooltip>
 </div>
 ```
-

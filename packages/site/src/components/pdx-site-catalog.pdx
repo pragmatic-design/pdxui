@@ -1,0 +1,103 @@
+<template>
+  <div class="finder">
+    <div class="find">
+      <svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM16 16l5 5"/></svg>
+      <input type="search" aria-label="Search components and services" placeholder="Search components and services" :ref="field" ::value="search" />
+      <form method="dialog"><button type="submit" aria-label="Close catalog">Esc</button></form>
+    </div>
+    <div class="browse">
+      <div class="categories">
+        @for (groups as group; track group.name) {
+          <button type="button" :aria-pressed="!search && selected === group.name ? 'true' : 'false'" @click="choose(group.name)">{{ group.name }}</button>
+        }
+      </div>
+      <div class="matches" :ref="list">
+        @for (matches as item; track item.href) {
+          <a :href="item.href" @click="visit">
+            <pdx-icon :name="item.icon" set="pragmatic" aria-hidden="true" size="sm"></pdx-icon>
+            {{ item.label }} <span aria-hidden="true">→</span>
+          </a>
+        }
+        @if (!matches.length) {
+          <p role="status">No matches. Try a component name or tag.</p>
+          <a class="request" :href="componentRequestUrl" target="_blank" rel="noopener">Request a component on GitHub <span aria-hidden="true">↗</span></a>
+        }
+      </div>
+    </div>
+    <div class="browse-links">
+      <a href="/components" @click="visit">All components</a>
+      <a href="/infra" @click="visit">Services</a>
+      <a href="/search" @click="visit">Search docs</a>
+    </div>
+  </div>
+</template>
+
+<script>
+import { onMount } from '@pdxui/core';
+import categories from 'virtual:pdx-component-index';
+import services from '../../../compiler/demo/showcase-new/service-topics.json';
+import { followLink } from '../lib/follow-link';
+import { defineIcons } from '@pdxui/ui/icon/icon-map';
+import icons from 'virtual:pdx-index-icons';
+import { lookupKey as key, componentLabel, componentRequestUrl } from '../lib/directory';
+
+defineIcons(icons);
+
+const items = categories.map(group => ({
+  name: group.category,
+  links: group.items.map(item => ({
+    label: componentLabel(item.tagName),
+    href: '/components/' + item.tagName,
+    icon: item.icon,
+  })),
+}));
+const groups = [...items, { name: 'Services', links: services.map(s => ({ label: s.label, icon: s.icon, href: '/infra/' + s.slug })) }];
+let search = $signal('');
+let selected = $signal(groups[0].name);
+let field = $signal(null);
+let list = $signal(null);
+const query = $derived(key(search));
+const matches = $derived(query
+  ? groups.flatMap(group => group.links).filter(item => key(item.label).includes(query))
+  : groups.find(group => group.name === selected)?.links || []);
+
+onMount(() => { field?.focus(); });
+$watch(query, () => { if (list) list.scrollTop = 0; });
+function choose(name) {
+  search = '';
+  selected = name;
+  if (list) list.scrollTop = 0;
+}
+function visit(event) {
+  followLink(event);
+  if (event.defaultPrevented) event.currentTarget.closest('dialog')?.close();
+}
+</script>
+
+<style scoped>
+.finder { color: var(--ink); }
+.find, .browse-links { display: flex; align-items: center; gap: .85rem; padding: 1rem 1.3rem; }
+.find { border-bottom: 1px solid var(--outline); }
+.find:focus-within svg { color: var(--gold); }
+.find input { font: inherit; color: inherit; flex: 1; min-width: 0; padding: .5rem; border: 0; background: transparent; border-radius: .5rem; }
+.find input:focus-visible { outline: 1px solid var(--outline); }
+.find button { padding: .3rem .6rem; font: .8rem var(--font-mono); border: 1px solid var(--outline); }
+button { cursor: pointer; color: inherit; font: inherit; background: transparent; border: 0; border-radius: .5rem; }
+.browse { display: grid; grid-template-columns: minmax(12rem, 27%) 1fr; height: min(445px, 100dvh - 255px); min-height: 120px; }
+.categories, .matches { overflow: auto; overscroll-behavior: contain; padding: .8rem; scrollbar-width: thin; }
+.categories { border-right: 1px solid var(--outline); }
+.categories button, .finder .matches a { display: flex; align-items: center; gap: .7rem; width: 100%; padding: .65rem .8rem; font-size: .92rem; color: var(--ink); text-align: left; text-decoration: none; border-radius: .5rem; }
+.matches { min-width: 0; overflow-wrap: anywhere; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: .3rem; }
+.matches pdx-icon { flex: none; color: var(--gold); }
+.matches span { margin-left: auto; color: var(--ink-muted); }
+.matches p, .matches .request { grid-column: 1 / -1; }
+.finder .matches a.request { color: var(--gold); width: fit-content; max-width: 100%; }
+.categories button:is(:hover, [aria-pressed=true]), .finder .matches a:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--gold) 9%, transparent); color: var(--gold); }
+.browse-links { border-top: 1px solid var(--outline); font-size: .86rem; flex-wrap: wrap; }
+@media (max-width: 710px) {
+  .browse { display: flex; flex-direction: column; }
+  .categories { display: flex; flex-shrink: 0; border-right: 0; white-space: nowrap; padding: .4rem; }
+  .matches { grid-template-columns: 1fr; }
+  .find, .browse-links { padding: .75rem; }
+}
+</style>

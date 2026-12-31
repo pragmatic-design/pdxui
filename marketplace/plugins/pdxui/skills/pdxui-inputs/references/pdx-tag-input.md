@@ -312,4 +312,3 @@ function pasteTagsStr() {
 // Slot demo
 let slotTags = $signal(['Frontend', 'Backend', 'DevOps']);
 ```
-

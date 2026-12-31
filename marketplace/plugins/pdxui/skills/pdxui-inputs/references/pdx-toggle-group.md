@@ -182,4 +182,3 @@ function setAlign(v) { toggleGroupDemo.setAlign(v); }
 function setFormatting(v) { toggleGroupDemo.setFormatting(v); }
 function sampleStyle() { return toggleGroupDemo.sampleStyle(); }
 ```
-

@@ -311,7 +311,7 @@ test('playground pins an independent reference, scrubs all clips and exports a r
         await blank.emulateMedia({ reducedMotion: 'no-preference' });
         await blank.goto('/playground', { waitUntil: 'domcontentloaded' });
         await expect(blank.locator('.pg-status')).toHaveText('✓ compiled', { timeout: 15_000 }); // Allow a cold preview frame to render the precompiled example.
-        await blank.locator('.pg-editor').fill(source);
+        await blank.locator('.pg-editor textarea').fill(source);
         const previewFrame = blank.frameLocator('iframe.pg-frame').locator('#preview');
         await previewFrame.getByRole('button', { name: 'Play' }).click();
         expect(await samples(previewFrame.locator('.lane b'))).toEqual(preview);
@@ -395,6 +395,11 @@ test('native reading progress follows scroll and resize independently of the fin
     await reader.evaluate(el => el.scrollTop = (el.scrollHeight - el.clientHeight) / 2);
     await expect.poll(async () => Math.abs(await value() - 50)).toBeLessThanOrEqual(1);
     await page.emulateMedia({ reducedMotion: 'reduce' });
+    // The wider layout shortens the sections above the reader. It can keep
+    // focus off screen, where a native Home key need not scroll the region.
+    await reader.scrollIntoViewIfNeeded();
+    await expect(reader).toBeInViewport({ ratio: 1 });
+    await expect(reader).toBeFocused();
     await reader.press('Home');
     await expect.poll(value).toBe(0);
     await expect(demo.locator('output')).toHaveText('Support note out of view');

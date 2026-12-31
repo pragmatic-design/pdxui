@@ -346,4 +346,3 @@ async function list(): Promise<void> {
   files = (await from.list('/photos')).entries.map((e) => `${e.name} · ${Math.round((e.size ?? 0) / 1024)} KB`);
 }
 ```
-

@@ -55,4 +55,3 @@ const terms = $derived(query.split(/\s+/).filter((t) => t.length > 0));
   <p class="pdx-txt-small">Case kept: <pdx-highlight text="Rome, rome and ROME" query="rome" ignore-case="false"></pdx-highlight></p>
 </div>
 ```
-

@@ -1,6 +1,6 @@
 ### `<pdx-chart>`
 
-Charts from your data.
+Compare data series and explore individual points.
 
 **Takes a DataSource:** bind one to `:source`.
 
@@ -674,4 +674,3 @@ let lastClick = $signal('');
 // The selected bars' regions; none selected shows every order.
 const shown = $derived(picked.length ? orders.filter(o => picked.some(p => regions[p.index].region === o.region)) : orders);
 ```
-

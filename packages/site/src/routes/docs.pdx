@@ -1,10 +1,14 @@
 <template>
   <div class="doc-layout shell-wrap">
-    <nav class="doc-nav">
+    <nav class="doc-nav" aria-label="Guides">
       <span class="doc-nav-title">Documentation</span>
-      @for (navItems as item; track item.slug) {
-        <a :class="item.slug === navCurrent ? 'doc-nav-link active' : 'doc-nav-link'" :href="'/docs/' + item.slug" @click="followLink">{{ item.title }}</a>
-      }
+      <input class="doc-filter" type="search" aria-label="Filter guides" placeholder="Filter guides" ::value="search" />
+      <div class="doc-links">
+        @if (!filtered.length) { <span role="status">No matching guides</span> }
+        @for (filtered as item; track item.slug) {
+          <a :class="item.slug === navCurrent ? 'doc-nav-link active' : 'doc-nav-link'" :href="'/docs/' + item.slug" @click="followLink">{{ item.title }}</a>
+        }
+      </div>
     </nav>
     <!-- On a narrow screen the page list is one closed line above the article: laid out open it is
          every page, wrapping, above the title, and each new page pushes the title further down. After
@@ -19,27 +23,50 @@
       </nav>
     </details>
 
-    <article class="doc-body" :ref="bodyRef" :innerHTML="docHtml"></article>
+    <div class="doc-reader">
+      <div class="doc-tools">
+        @if (headings.length) {
+          <select aria-label="On this page" @change="jumpToHeading">
+            <option value="">On this page</option>
+            @for (headings as h; track h.id) {
+              <option :value="h.id">{{ h.text }}</option>
+            }
+          </select>
+        }
+        <button type="button" class="doc-copy" @click="copyPage" :disabled="copying" aria-live="polite">{{ copyLabel }}</button>
+        <button type="button" class="doc-wide" aria-label="Full width" :aria-pressed="wide ? 'true' : 'false'" :title="wide ? 'Show sidebars' : 'Use full width'" @click="wide = !wide">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M2 5v14M22 5v14M5 12h14M9 8l-4 4 4 4M15 8l4 4-4 4" />
+          </svg>
+        </button>
+      </div>
+      <article class="doc-body" :ref="bodyRef" :innerHTML="docHtml"></article>
+    </div>
 
     <aside class="doc-toc">
       @if (headings.length > 0) {
         <span class="doc-toc-title">On this page</span>
-        @for (headings as h; track h.id) {
-          <a :class="h.depth === 3 ? 'doc-toc-link sub' : 'doc-toc-link'" :href="'#' + h.id">{{ h.text }}</a>
-        }
+        <pdx-scroll-spy class="outline-spy" strategy="start" :offset="90" :smoothScroll="false"
+          sectionSelector=".doc-body > h2[id], .doc-body > h3[id]" linkSelector=".doc-toc-link" @section-change="followOutline">
+          @for (headings as h; track h.id) {
+            <a :class="h.depth === 3 ? 'doc-toc-link sub' : 'doc-toc-link'" :href="'#' + h.id">{{ h.text }}</a>
+          }
+        </pdx-scroll-spy>
       }
     </aside>
   </div>
 </template>
 
 <script>
+import { describePage } from '../lib/canonical';
 @page '/docs', '/docs/:slug';
 @loader doc: loadDoc;
 @title `${currentTitle} — Docs — PDX`;
 import { currentParams } from '@pdxui/router';
 import { followLink } from '../lib/follow-link';
+import { followOutline } from '../lib/outline';
 import { enhanceCodeBlocks } from '../lib/markdown/enhance';
-import { loadDocPage, FIRST_DOC } from '../lib/doc-pages';
+import { copyDocMarkdown, loadDocPage, FIRST_DOC } from '../lib/doc-pages';
 import type { DocModule } from '../lib/markdown/vite-markdown';
 
 // The doc the route names, before the page shows: its HTML is in the page `pdx build --ssg` writes,
@@ -59,31 +86,83 @@ const navItems = $derived(docMetas
   .map(d => ({ slug: d.slug, title: String(d.frontmatter.title || d.slug), order: Number(d.frontmatter.order || 999) }))
   .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title)));
 
+let search = $signal('');
+const filtered = $derived(navItems.filter(item => item.title.toLowerCase().includes(search.trim().toLowerCase())));
 const current = $derived(currentParams().slug || FIRST_DOC);
 const currentMeta = $derived(docMetas.find(d => d.slug === current));
 const navCurrent = $derived((currentMeta && currentMeta.frontmatter.parent) || current);
 const currentTitle = $derived((currentMeta && currentMeta.frontmatter.title) || 'Getting started');
 
+let wide = $signal(false);
+let copyResult = $signal({ slug: '', label: '' });
+const copyLabel = $derived(copyResult.slug === current ? copyResult.label : 'Copy Markdown');
+let copying = $signal(false);
+async function copyPage() {
+  const slug = doc.data()?.slug;
+  if (!slug || copying) return;
+  copying = true;
+  try {
+    await copyDocMarkdown(slug);
+    if (doc.data()?.slug === slug) copyResult = { slug, label: 'Copied' };
+  } catch {
+    if (doc.data()?.slug === slug) copyResult = { slug, label: 'Copy failed. Retry' };
+  } finally {
+    copying = false;
+  }
+}
+function jumpToHeading(event) {
+  const select = event.currentTarget;
+  if (select.value) {
+    location.hash = select.value;
+    select.value = '';
+  }
+}
 let bodyRef = $signal(null);
 const docHtml = $derived(doc.data()?.html ?? '');
 const headings = $derived(doc.data()?.headings ?? []);
 
-// The copy buttons on the code blocks: a frame after the body has its doc, in the browser only. The
-// generated page holds the doc without them; they are behaviour, not content.
+// Enhance only the current article after its generated HTML is in place.
 $effect(() => {
   const _html = docHtml;
   const _el = bodyRef;
   if (!_el || !_html) return;
-  requestAnimationFrame(() => enhanceCodeBlocks(_el));
+  let dispose: (() => void) | undefined;
+  const frame = requestAnimationFrame(() => { dispose = enhanceCodeBlocks(_el); });
+  return () => { cancelAnimationFrame(frame); dispose?.(); };
 });
+describePage(() => String(currentMeta?.frontmatter.description || currentTitle));
 </script>
 
 <style scoped>
 .doc-layout {
-  display: grid; grid-template-columns: 220px minmax(0, 1fr) 200px; gap: 3rem;
-  padding-top: 2.5rem; padding-bottom: 4rem; align-items: start;
+  display: grid; grid-template-columns: clamp(15rem, 16vw, 18rem) minmax(0, 1fr) clamp(13rem, 14vw, 16rem); gap: clamp(1.25rem, 1.8vw, 2rem);
+  padding-top: 1.5rem; padding-bottom: 4rem; align-items: start;
 }
-.doc-nav { display: flex; flex-direction: column; gap: 0.1rem; position: sticky; top: 80px; }
+.doc-reader { min-width: 0; }
+.doc-tools { display: flex; gap: .5rem; justify-content: flex-end; float: right; position: relative; margin: .25rem 0 1rem 1rem; }
+.doc-tools button, .doc-tools select { color: var(--ink-variant); background: var(--surface); display: inline-flex; align-items: center; cursor: pointer; min-height: 36px; border: 1px solid var(--outline); padding: .5rem .65rem; font: 500 .85rem var(--font-body); border-radius: .55rem; }
+.doc-tools button:hover, .doc-tools button[aria-pressed=true] { border-color: var(--gold); color: var(--gold); }
+.doc-tools select { display: none; max-width: 45%; }
+.doc-layout:has(.doc-wide[aria-pressed=true]) { grid-template-columns: minmax(0, 1fr); max-width: none; }
+.doc-layout:has(.doc-wide[aria-pressed=true]) :is(.doc-toc, .doc-nav) { display: none; }
+.doc-reader:has(.doc-wide[aria-pressed=true]) .doc-tools select { display: block; }
+@media (max-width: 1190px) {
+  .doc-tools { float: none; margin: 0 0 1rem; }
+  .doc-tools select { display: block; margin-inline-end: auto; }
+}
+@media (max-width: 1000px) { .doc-tools .doc-wide { display: none; } }
+.doc-nav {
+  display: flex; flex-direction: column; position: sticky;
+  top: calc(var(--header-height) + 1.125rem);
+  max-block-size: calc(100dvh - var(--header-height) - 2rem);
+}
+/* Only the links scroll. Leave space beside the scrollbar for the focus outline. */
+.doc-links {
+  display: flex; flex-direction: column; min-height: 0; overflow-y: auto;
+  padding: .2rem .75rem .4rem .2rem; scrollbar-width: thin; scrollbar-gutter: stable;
+  scroll-padding-block: .4rem;
+}
+.doc-links a { flex-shrink: 0; }
 .doc-nav-title, .doc-toc-title {
   display: block; margin-bottom: 0.6rem; font-size: 0.72rem; text-transform: uppercase;
   letter-spacing: 0.06em; color: var(--ink-muted); font-weight: 600;
@@ -94,11 +173,22 @@ $effect(() => {
 }
 .doc-nav-link:hover { color: var(--ink); background: color-mix(in srgb, var(--gold-display) 5%, transparent); }
 .doc-nav-link.active { color: var(--gold); border-left-color: var(--gold); background: color-mix(in srgb, var(--gold-display) 7%, transparent); }
-.doc-toc { display: flex; flex-direction: column; gap: 0.15rem; position: sticky; top: 80px; }
-.doc-toc-link { color: var(--ink-muted); text-decoration: none; font-size: 0.8rem; padding: 2px 0; transition: color 0.15s; }
+.doc-toc { display: flex; flex-direction: column; gap: 0.15rem; position: sticky; top: 96px; }
+.doc-toc-link { color: var(--ink-muted); text-decoration: none; font-size: .9rem; line-height: 1.45; padding: 4px .45rem 4px 0; overflow-wrap: anywhere; transition: color 0.15s; }
 .doc-toc-link:hover { color: var(--gold); }
 .doc-toc-link.sub { padding-left: 0.9rem; }
 .doc-nav-mobile { display: none; }
+.doc-layout .doc-toc { max-height: calc(100dvh - 106px); overflow-y: auto; scrollbar-width: thin; }
+.doc-nav .doc-nav-link, .doc-toc .doc-toc-link { color: var(--ink-variant); }
+.doc-layout .doc-nav-link.active, .doc-layout .doc-nav-link:hover, .doc-layout .doc-toc-link:hover { color: var(--gold); }
+.doc-filter { width: calc(100% - .75rem); flex: none; font: inherit; font-size: .9rem; padding: .65rem; margin-bottom: .85rem; background: var(--surface); border: 1px solid var(--outline); border-radius: .55rem; color: var(--ink); }
+@media (min-width: 1001px) and (max-width: 1190px) {
+  .doc-layout { grid-template-columns: 218px minmax(0, 1fr); }
+  .doc-layout .doc-toc { position: static; grid-column: 2; }
+}
+@media (max-width: 640px) {
+  .doc-layout.shell-wrap { padding: 1.25rem 1rem 3rem; }
+}
 @media (max-width: 1000px) {
   /* minmax(0, 1fr): a bare 1fr grows to its widest child's min-content. */
   .doc-layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }

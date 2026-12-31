@@ -85,6 +85,13 @@ const zhHans: UiLocale = {
             failed: '无法完成回复。', retry: '重试', regenerate: '重新生成', historyFailed: '无法加载消息。', loading: '正在加载消息…',
             suggestions: '建议消息',
         },
+        'code-viewer': {
+            code: '源代码', files: '源文件', wrap: '自动换行',
+            expand: '全屏', collapse: '退出全屏', find: '在文件中查找',
+            previous: '上一个匹配项', next: '下一个匹配项', more: '显示更多行',
+            close: '关闭查找', previousLines: '显示前面的行', missing: '无匹配项',
+            plain: '正在显示纯文本',
+        },
         'code-editor': {
             noHints: '没有匹配的建议',
             code: '源代码', find: '查找', previous: '上一个', next: '下一步', replace: '替换', all: '全部替换', with: '替换为',

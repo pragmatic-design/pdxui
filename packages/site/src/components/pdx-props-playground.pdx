@@ -390,6 +390,7 @@ const _SEEDS = {
   'pdx-knowledge-graph': { label: 'Notes', height: '260', selected: 'a', nodes: '[{"id":"a","label":"Answer"},{"id":"b","label":"Source"}]', links: '[{"id":"c","from":"a","to":"b","kind":"provenance"}]' },
   'pdx-block-editor': { label: 'Story', value: '{"version":2,"blocks":[{"id":"title","type":"heading","text":"Weekend guide"},{"id":"stop","type":"task","text":"Book the ferry","checked":false}]}' },
   'pdx-diff-viewer': { label: 'ticket.ts', original: 'const seats = 2;\nconst rate = 14;\n', modified: 'const seats = 4;\nconst rate = 14;\n' },
+  'pdx-code-viewer': { label: 'Badge.pdx', language: 'pdx', value: '<template>\n  <strong>{{ count }}</strong>\n</template>', highlightLines: '2', searchable: true },
   'pdx-code-editor': { label: 'settings.json', height: '180', language: 'json', value: '{\n  "dark": true,\n  "pageSize": 20\n}' },
   'pdx-knowledge-graph-3d': { label: 'Notes', height: '430', selected: 'a', nodes: '[{"id":"a","label":"Answer"},{"id":"b","label":"Source"}]', links: '[{"id":"c","from":"a","to":"b","kind":"provenance"}]' },
   'pdx-whiteboard': { label: 'Idea board', height: '260' },
@@ -618,7 +619,7 @@ function _overlayFor(t) { return _OVERLAYS[(t && !String(t).startsWith('pdx-')) 
 // would hide the next one.
 const _FILLS_WIDTH = ['pdx-progress', 'pdx-meter', 'pdx-kanban', 'pdx-navbar', 'pdx-tabs', 'pdx-accordion', 'pdx-page-header', 'pdx-toolbar',
   'pdx-app-layout', 'pdx-row', 'pdx-masonry', 'pdx-splitter', 'pdx-scroll-area', 'pdx-scroll-spy', 'pdx-infinite-scroll',
-  'pdx-video-player', 'pdx-video-editor', 'pdx-captcha', 'pdx-list', 'pdx-timeline', 'pdx-carousel', 'pdx-data-grid', 'pdx-pivot-grid', 'pdx-diagram', 'pdx-workflow', 'pdx-workflow-editor', 'pdx-knowledge-graph', 'pdx-knowledge-graph-3d', 'pdx-code-editor', 'pdx-block-editor', 'pdx-diff-viewer', 'pdx-whiteboard', 'pdx-map', 'pdx-org-chart', 'pdx-gantt', 'pdx-filter-builder', 'pdx-auto-form', 'pdx-json-editor',
+  'pdx-video-player', 'pdx-video-editor', 'pdx-captcha', 'pdx-list', 'pdx-timeline', 'pdx-carousel', 'pdx-data-grid', 'pdx-pivot-grid', 'pdx-diagram', 'pdx-workflow', 'pdx-workflow-editor', 'pdx-knowledge-graph', 'pdx-knowledge-graph-3d', 'pdx-code-editor', 'pdx-code-viewer', 'pdx-block-editor', 'pdx-diff-viewer', 'pdx-whiteboard', 'pdx-map', 'pdx-org-chart', 'pdx-gantt', 'pdx-filter-builder', 'pdx-auto-form', 'pdx-json-editor',
   'pdx-chart', 'pdx-rich-text', 'pdx-relation-picker', 'pdx-form', 'pdx-form-template', 'pdx-form-section', 'pdx-fieldset',
   'pdx-field-group', 'pdx-field-list', 'pdx-wizard'];
 function _seedFor(t) { const _f = (t && !String(t).startsWith('pdx-')) ? 'pdx-' + t : t; return Object.assign({}, _SEEDS[_f] || {}); }
@@ -701,6 +702,12 @@ function _overlayMarkup(ov, ct, attrs) {
 }
 .pp-tools label { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; min-inline-size: 0; }
 .pp-tools select, .pp-tools input { min-inline-size: 0; max-inline-size: 100%; font: inherit; }
+.pp-tools { font-size: .9rem; color: var(--ink-variant); }
+.pp-tools select, .pp-tools input[type="text"] {
+  border-radius: .5rem; padding: .5rem .65rem; border: 1px solid var(--outline);
+  background: var(--surface-container); color: var(--ink);
+}
+.pp-tools input[type="checkbox"] { accent-color: var(--gold); }
 .pp-event { font-size: .85rem; padding: .5rem 1rem; overflow-wrap: anywhere; }
 .pp-stage {
   display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.75rem;

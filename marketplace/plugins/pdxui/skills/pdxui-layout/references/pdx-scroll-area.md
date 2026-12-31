@@ -119,4 +119,3 @@ are checked against the manifest above._
   </pdx-scroll-area>
 </div>
 ```
-

@@ -102,6 +102,9 @@ test.describe('loading buttons', () => {
                 const idle = btn.getBoundingClientRect().width;
                 toggle(host, true);
                 await new Promise(requestAnimationFrame);
+                // The scheme change can still be interpolating foreground and fill.
+                // Wait for CSS transitions only. The spinner itself runs forever.
+                await Promise.all(btn.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished));
                 const s = getComputedStyle(btn);
                 // The fill is the background colour over what is behind; a gradient (the Pragmatic
                 // themes paint their primary as one) covers the box, so then the fill is each of its

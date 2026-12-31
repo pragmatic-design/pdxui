@@ -1,0 +1,15 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Inspect a shipping policy</h2>
+    <p>Switch between the implementation, the rate configuration and the reporting query. Each file has its own language. Copy always uses the selected file.</p>
+    <pdx-code-viewer :files="files" searchable wrap></pdx-code-viewer>
+  </section>
+</template>
+
+<script>
+const files = [
+  { name: 'delivery.ts', language: 'typescript', value: "import policy from './rates.json';\n\nexport function fee(total: number) {\n  return total >= policy.freeFrom ? 0 : policy.fee;\n}" },
+  { name: 'rates.json', language: 'json', value: '{\n  "freeFrom": 75,\n  "fee": 4.5\n}' },
+  { name: 'orders.sql', language: 'sql', value: 'SELECT region, SUM(delivery_fee) AS revenue\nFROM orders\nGROUP BY region\nORDER BY revenue DESC;' },
+];
+</script>

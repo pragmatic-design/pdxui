@@ -208,4 +208,3 @@ let plan = $signal('Team');
   </pdx-card>
 </div>
 ```
-

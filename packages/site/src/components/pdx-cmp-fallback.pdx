@@ -3,7 +3,7 @@
     <section id="overview" class="cmp-section">
       <div class="cmp-placeholder glass">
         <p class="cmp-ph-title">Full interactive demos are being finalized</p>
-        <p class="cmp-ph-text">Explore this component's API reference below in the meantime.</p>
+        <p class="cmp-ph-text">Open the <a href="#api">API reference</a> for this component.</p>
       </div>
     </section>
   } @else {

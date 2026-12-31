@@ -63,4 +63,3 @@ const storage = [
   { value: 42, label: 'Mail' },
 ];
 ```
-

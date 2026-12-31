@@ -57,7 +57,7 @@ async function run(message: PlaygroundRun): Promise<void> {
         let tag = 'app-pg-example';
         failed = false;
         if (message.src !== DEFAULT_SRC) {
-            const [compiled] = await Promise.all([compilePdx(message.src), loadTags(message.src)]);
+            const [compiled] = await Promise.all([compilePdx(message.src, message.group), loadTags(message.src)]);
             if (current !== revision) return;
             tag = compiled.tag;
             compiled.register();

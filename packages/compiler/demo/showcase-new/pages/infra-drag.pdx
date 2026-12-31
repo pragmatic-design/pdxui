@@ -24,12 +24,6 @@
     <app-demo-infra-drag-editor class="demo-section"></app-demo-infra-drag-editor>
     <app-demo-infra-drag-mermaid class="demo-section"></app-demo-infra-drag-mermaid>
 
-    @defer (viewport) {
-      <app-demo-infra-drag-whiteboard class="demo-section"></app-demo-infra-drag-whiteboard>
-    } @placeholder {
-      <p class="pdx-txt-small pdx-ink-muted" data-board-placeholder data-example-key="infra-drag-whiteboard" data-example-title="Planning whiteboard">Loading the whiteboard when it enters view.</p>
-    }
-
     <app-demo-infra-drag-transfer class="demo-section"></app-demo-infra-drag-transfer>
 
     <app-demo-infra-drag-free class="demo-section"></app-demo-infra-drag-free>
@@ -41,6 +35,12 @@
     <app-demo-infra-drag-keyboard class="demo-section"></app-demo-infra-drag-keyboard>
 
     <app-demo-infra-drag-auto-scroll class="demo-section"></app-demo-infra-drag-auto-scroll>
+
+    @defer (viewport) {
+      <app-demo-infra-drag-whiteboard class="demo-section"></app-demo-infra-drag-whiteboard>
+    } @placeholder {
+      <p class="pdx-txt-small pdx-ink-muted" data-board-placeholder data-example-key="infra-drag-whiteboard" data-example-title="Planning whiteboard">Loading the whiteboard when it enters view.</p>
+    }
   </div>
 </template>
 

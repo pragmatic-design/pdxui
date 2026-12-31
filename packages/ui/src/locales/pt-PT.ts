@@ -56,6 +56,11 @@ const differences: Record<string, ComponentStrings> = {
         retry: 'Tentar de novo',
         loading: 'A carregar mensagens…',
     },
+    'code-viewer': {
+        files: 'Ficheiros de origem', expand: 'Ecrã inteiro', collapse: 'Sair do ecrã inteiro',
+        find: 'Procurar no ficheiro', next: 'Resultado seguinte', close: 'Fechar pesquisa',
+        missing: 'Sem resultados', plain: 'A mostrar texto sem formatação',
+    },
     'code-editor': {
         undo: 'Anular',
         readonly: 'Só de leitura',

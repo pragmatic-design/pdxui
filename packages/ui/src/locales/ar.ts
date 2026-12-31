@@ -103,6 +103,13 @@ const ar: UiLocale = {
             retry: 'إعادة المحاولة', regenerate: 'إعادة التوليد', historyFailed: 'تعذر تحميل الرسائل.',
             loading: 'جارٍ تحميل الرسائل…', suggestions: 'رسائل مقترحة',
         },
+        'code-viewer': {
+            code: 'الشيفرة المصدرية', files: 'ملفات المصدر', wrap: 'التفاف الأسطر',
+            expand: 'ملء الشاشة', collapse: 'الخروج من وضع ملء الشاشة', find: 'بحث في الملف',
+            previous: 'النتيجة السابقة', next: 'النتيجة التالية', more: 'عرض المزيد من الأسطر',
+            close: 'إغلاق البحث', previousLines: 'عرض الأسطر السابقة', missing: 'لا توجد نتائج',
+            plain: 'يُعرض النص دون تنسيق',
+        },
         'code-editor': {
             noHints: 'لا توجد اقتراحات مطابقة',
             code: 'الشيفرة المصدرية', find: 'بحث', previous: 'السابق', next: 'التالي', replace: 'استبدال',

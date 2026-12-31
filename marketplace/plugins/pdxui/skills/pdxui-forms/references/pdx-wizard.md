@@ -253,4 +253,3 @@ function onComplete(e) {
   </pdx-wizard>
 </div>
 ```
-

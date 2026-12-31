@@ -94,7 +94,7 @@ import '@pdxui/design/components/code-editor.css';
 @prop label: string = '';
 @prop height: number = 320;
 /** Lexical colour hints for visible lines. Does not run the source. */
-@prop language: 'text' | 'json' | 'javascript' | 'typescript' | 'python' | 'sql' = 'text';
+@prop language: 'text' | 'json' | 'javascript' | 'typescript' | 'python' | 'sql' | 'pdx' | 'html' | 'css' = 'text';
 @prop readonly: boolean = false;
 @prop lineNumbers: boolean = true;
 /** Optional checks after a pause in editing. The signal aborts on changes or unmount. */
@@ -166,7 +166,7 @@ $effect(() => {
   if (!mounted || !host || !field) return;
   ready = false;
   failed = '';
-  const grammar = mode === 'text' ? null : mode === 'json' ? import('./json-color') : import('./color');
+  const grammar = mode === 'text' ? null : mode === 'json' ? import('./json-color') : ['pdx', 'html', 'css'].includes(mode) ? import('./pdx-color') : import('./color');
   return mountTool(Promise.all([import('./native'), grammar]), ([module, syntax]) => {
     const view = module.attachCodeInput(host, doc, field, mode, syntax?.colorCode);
     surface = view;

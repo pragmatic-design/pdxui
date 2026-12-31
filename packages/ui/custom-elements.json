@@ -3206,7 +3206,7 @@
           "name": "PdxBarcode",
           "tagName": "pdx-barcode",
           "category": "Atoms",
-          "order": 149,
+          "order": 150,
           "description": "Print a stock label or a retail identifier as scalable bars. Supply identifiers as strings to keep leading zeros.",
           "members": [
             {
@@ -3360,7 +3360,7 @@
           "name": "PdxBlockEditor",
           "tagName": "pdx-block-editor",
           "category": "Data-bound",
-          "order": 140,
+          "order": 141,
           "description": "Write an article in blocks with slash commands, keyboard and pointer reorder, undo and preview.",
           "members": [
             {
@@ -5561,7 +5561,7 @@
           "name": "PdxCaptcha",
           "tagName": "pdx-captcha",
           "category": "Forms",
-          "order": 154,
+          "order": 155,
           "description": "Start a form challenge on demand. A ready response still requires verification by the receiving server.",
           "members": [
             {
@@ -7954,7 +7954,7 @@
           "name": "PdxChat",
           "tagName": "pdx-chat",
           "category": "Data-bound",
-          "order": 142,
+          "order": 143,
           "description": "Conversations with a windowed history, a draft and optional streaming answers.",
           "members": [
             {
@@ -9158,7 +9158,7 @@
               "name": "language",
               "description": "Lexical colour hints for visible lines. Does not run the source.",
               "type": {
-                "text": "'text' | 'json' | 'javascript' | 'typescript' | 'python' | 'sql'"
+                "text": "'text' | 'json' | 'javascript' | 'typescript' | 'python' | 'sql' | 'pdx' | 'html' | 'css'"
               },
               "default": "'text'",
               "attribute": "language"
@@ -9322,7 +9322,7 @@
               "fieldName": "language",
               "description": "Lexical colour hints for visible lines. Does not run the source.",
               "type": {
-                "text": "'text' | 'json' | 'javascript' | 'typescript' | 'python' | 'sql'"
+                "text": "'text' | 'json' | 'javascript' | 'typescript' | 'python' | 'sql' | 'pdx' | 'html' | 'css'"
               },
               "default": "'text'"
             },
@@ -9449,7 +9449,7 @@
           "name": "PdxCodeScanner",
           "tagName": "pdx-code-scanner",
           "category": "Atoms",
-          "order": 151,
+          "order": 152,
           "description": "Read barcodes and QR codes on demand. Provide a manual alternative for unsupported devices.",
           "members": [
             {
@@ -9623,6 +9623,297 @@
           "declaration": {
             "name": "PdxCodeScanner",
             "module": "src/code-scanner/pdx-code-scanner.pdx"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/code-viewer/pdx-code-viewer.pdx",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "PdxCodeViewer",
+          "tagName": "pdx-code-viewer",
+          "category": "Data-bound",
+          "order": 140,
+          "description": "Read and copy source without running it. Pages of 250 lines keep large files responsive.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "description": "The current value.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "description": "Visible label text.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "language",
+              "type": {
+                "text": "'text' | 'pdx' | 'html' | 'css' | 'typescript' | 'javascript' | 'json' | 'sql' | 'python'"
+              },
+              "default": "'text'",
+              "attribute": "language"
+            },
+            {
+              "kind": "field",
+              "name": "files",
+              "description": "Named files with value and optional language. A nonempty array takes precedence over value.",
+              "type": {
+                "text": "SourceFile[]"
+              },
+              "default": "[]"
+            },
+            {
+              "kind": "field",
+              "name": "lineNumbers",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "attribute": "linenumbers"
+            },
+            {
+              "kind": "field",
+              "name": "highlightLines",
+              "description": "Comma-separated line numbers and inclusive ranges, for example 1,4-7.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "highlightlines"
+            },
+            {
+              "kind": "field",
+              "name": "wrap",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "wrap"
+            },
+            {
+              "kind": "field",
+              "name": "copyable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "attribute": "copyable"
+            },
+            {
+              "kind": "field",
+              "name": "expandable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "attribute": "expandable"
+            },
+            {
+              "kind": "field",
+              "name": "searchable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "searchable"
+            },
+            {
+              "kind": "field",
+              "name": "tokenize",
+              "description": "Custom literal tokens for the current page. Takes precedence over language.",
+              "type": {
+                "text": "Tokenizer | null"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "method",
+              "name": "goTo",
+              "parameters": [
+                {
+                  "name": "line",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Show a one-based line in the selected file."
+            },
+            {
+              "kind": "method",
+              "name": "selectFile",
+              "parameters": [
+                {
+                  "name": "next",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Select a file by its zero-based position and reset the search."
+            }
+          ],
+          "events": [
+            {
+              "name": "pdx-file-change",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Fired when the file changes.",
+              "detail": "{ index: number; name: string }"
+            },
+            {
+              "name": "pdx-error",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Fired when an error occurs.",
+              "detail": "{ error: unknown }"
+            }
+          ],
+          "roles": [
+            "group",
+            "region",
+            "status"
+          ],
+          "attributes": [
+            {
+              "name": "value",
+              "fieldName": "value",
+              "description": "The current value.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
+            },
+            {
+              "name": "label",
+              "fieldName": "label",
+              "description": "Visible label text.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
+            },
+            {
+              "name": "language",
+              "fieldName": "language",
+              "type": {
+                "text": "'text' | 'pdx' | 'html' | 'css' | 'typescript' | 'javascript' | 'json' | 'sql' | 'python'"
+              },
+              "default": "'text'"
+            },
+            {
+              "name": "linenumbers",
+              "fieldName": "lineNumbers",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true"
+            },
+            {
+              "name": "highlightlines",
+              "fieldName": "highlightLines",
+              "description": "Comma-separated line numbers and inclusive ranges, for example 1,4-7.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
+            },
+            {
+              "name": "wrap",
+              "fieldName": "wrap",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "name": "copyable",
+              "fieldName": "copyable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true"
+            },
+            {
+              "name": "expandable",
+              "fieldName": "expandable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true"
+            },
+            {
+              "name": "searchable",
+              "fieldName": "searchable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            }
+          ],
+          "shapes": [
+            {
+              "name": "SourceFile",
+              "fields": [
+                "name: string",
+                "value: string",
+                "language?: Language"
+              ]
+            }
+          ],
+          "slots": [
+            {
+              "name": "tools",
+              "description": "",
+              "signature": "()"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "toolbar",
+              "description": "File selection and actions."
+            },
+            {
+              "name": "viewport",
+              "description": "Scrollable source area."
+            },
+            {
+              "name": "code",
+              "description": "Literal text and optional syntax tokens."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--pdx-code-viewer-height"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "pdx-code-viewer",
+          "declaration": {
+            "name": "PdxCodeViewer",
+            "module": "src/code-viewer/pdx-code-viewer.pdx"
           }
         }
       ]
@@ -9805,7 +10096,7 @@
           "name": "PdxColorGradient",
           "tagName": "pdx-color-gradient",
           "category": "Atoms",
-          "order": 153,
+          "order": 154,
           "description": "Edit a linear CSS gradient with ordered stops, an angle and per-stop opacity.",
           "members": [
             {
@@ -14723,7 +15014,7 @@
           "name": "PdxDiffViewer",
           "tagName": "pdx-diff-viewer",
           "category": "Data-bound",
-          "order": 141,
+          "order": 142,
           "description": "Review source changes by file, revision and original line number.",
           "members": [
             {
@@ -18276,7 +18567,7 @@
           "name": "PdxFilePreview",
           "tagName": "pdx-file-preview",
           "category": "Specialized Inputs",
-          "order": 145,
+          "order": 146,
           "description": "Inspect a local file or a provider entry without uploading it or opening a file manager.",
           "members": [
             {
@@ -26578,7 +26869,7 @@
           "name": "PdxMap",
           "tagName": "pdx-map",
           "category": "Atoms",
-          "order": 152,
+          "order": 153,
           "description": "A location directory with an optional, consent-gated map. The list works before map activation.",
           "members": [
             {
@@ -32584,7 +32875,7 @@
           "name": "PdxPivotGrid",
           "tagName": "pdx-pivot-grid",
           "category": "Data-bound",
-          "order": 155,
+          "order": 156,
           "description": "A two-axis pivot report with simultaneous measures, collapsible subtotals and record drill-down.",
           "generics": [
             "T"
@@ -34077,7 +34368,7 @@
           "name": "PdxQrCode",
           "tagName": "pdx-qr-code",
           "category": "Atoms",
-          "order": 150,
+          "order": 151,
           "description": "Generate an offline QR code as SVG. Keep the four-module border clear.",
           "members": [
             {
@@ -37589,6 +37880,16 @@
             },
             {
               "kind": "field",
+              "name": "strategy",
+              "description": "Use start for ordered headings. The last one above the offset stays active until the next.",
+              "type": {
+                "text": "'visible' | 'start'"
+              },
+              "default": "'visible'",
+              "attribute": "strategy"
+            },
+            {
+              "kind": "field",
               "name": "smoothScroll",
               "description": "Smooth scroll to section on link click",
               "type": {
@@ -37650,6 +37951,15 @@
                 "text": "number"
               },
               "default": "100"
+            },
+            {
+              "name": "strategy",
+              "fieldName": "strategy",
+              "description": "Use start for ordered headings. The last one above the offset stays active until the next.",
+              "type": {
+                "text": "'visible' | 'start'"
+              },
+              "default": "'visible'"
             },
             {
               "name": "smoothscroll",
@@ -39028,7 +39338,7 @@
           "name": "PdxShare",
           "tagName": "pdx-share",
           "category": "Atoms",
-          "order": 148,
+          "order": 149,
           "description": "Share a public permalink through a native sheet, the clipboard or ordinary links.\nEmail and social links work in server-rendered HTML before hydration.",
           "members": [
             {
@@ -40556,7 +40866,7 @@
           "name": "PdxSpeechButton",
           "tagName": "pdx-speech-button",
           "category": "Data-bound",
-          "order": 143,
+          "order": 144,
           "description": "Start dictation on demand. Tell users that browser recognition may use a remote service.\nKeep a keyboard alternative available.",
           "members": [
             {
@@ -46468,7 +46778,7 @@
           "name": "PdxVideoEditor",
           "tagName": "pdx-video-editor",
           "category": "Specialized Inputs",
-          "order": 147,
+          "order": 148,
           "description": "Select and preview an interval from a video. Supply an exporter to produce a file.",
           "members": [
             {
@@ -46904,7 +47214,7 @@
           "name": "PdxVideoPlayer",
           "tagName": "pdx-video-player",
           "category": "Specialized Inputs",
-          "order": 146,
+          "order": 147,
           "description": "Start a local or remote video on request, with keyboard controls, captions and a timed transcript.",
           "members": [
             {
@@ -47267,7 +47577,7 @@
           "name": "PdxWhiteboard",
           "tagName": "pdx-whiteboard",
           "category": "Data-bound",
-          "order": 144,
+          "order": 145,
           "description": "Compose notes, sketches and connected shapes in a local workspace.",
           "members": [
             {

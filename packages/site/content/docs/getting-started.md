@@ -6,49 +6,63 @@ order: 1
 
 # Getting Started
 
-## What PDX is (and why a compiler)
+## Run your first component
 
-PDX is a framework for building UIs with **Web Components**, but with one substantial difference
-from a runtime library: at its heart PDX is a **compiler**. You write `.pdx` files where you
-*declare* what you want — a piece of state, a prop, an event — and the compiler generates the wiring
-(signals, attribute sync, event dispatch, custom-element registration). You never write
-"boilerplate": if you notice you're writing it, that's a framework bug.
-
-Why this matters:
-- In **dev**, everything is interpreted → no build, instant feedback.
-- In **production**, the compiler knows the whole project and generates code optimized to measure
-  (inlined bindings, pre-compiled templates, dead code removed).
-- The output is **standard Web Components**: they run anywhere, even outside PDX.
-- An **agent** writes it as well as a person: one way to write each thing, little wiring left to
-  write, and every mistake the compiler sees comes back as a diagnostic with a code and a place
-  ([Using PDX with an AI agent](/docs/agents)).
-
-If you've never seen signals, read [Reactivity](/docs/concepts) first: it's the mental model
-everything else builds on. Here we focus on getting something working.
-
-## The 30-second version
-
-```pdx
-@page '/';
-let count = $signal(0);
-```
-
-This file is already a page (`@page '/'`) with reactive state (`count`). No imports, no `return`, no
-manual registration. The rest of this guide simply expands on it.
-
-## Installation
+PDX compiles `.pdx` files into standard Web Components. Start with a project that already
+includes the compiler, the signal runtime, the router, UI components and a theme.
 
 ```bash
-pnpm add @pdxui/core @pdxui/compiler
+npx @pdxui/cli new project my-app
+cd my-app
+pnpm install
 ```
 
-The compiler is a Vite plugin. Add it to your config:
+Replace **`src/App.pdx`** with this complete file. The generated `index.html` already contains
+`<app-root>`, so keep the matching `@tag`.
+
+```pdx
+<template>
+  <p>Count: {{ count }}</p>
+  <pdx-button @click="count++">Add one</pdx-button>
+</template>
+
+<script>
+@tag 'app-root';
+let count = $signal(0);
+</script>
+```
+
+```bash
+pnpm check
+pnpm dev
+```
+
+Open the local URL printed by Vite. Choose **Add one** and the counter changes from 0 to 1.
+The compiler connects the click handler to the signal and the signal to the text node.
+[Reactivity](/docs/concepts) shows how the update travels. For a route inside a multi-page app,
+see [Routing](/docs/router). For editor setup and structured diagnostics, see
+[Using PDX with an AI agent](/docs/agents).
+
+During development Vite compiles each requested file. HMR updates the running app as you edit.
+Production builds optimize the same rendering path.
+
+## Installation in an existing Vite project
+
+Skip this section if you created the project above. To add the same packages to an existing app,
+run these commands at its root.
+
+```bash
+pnpm add @pdxui/core @pdxui/router @pdxui/ui @pdxui/design
+pnpm add -D @pdxui/compiler @pdxui/cli
+```
+
+Add the plugin to `vite.config.ts`.
 
 ```ts
 import { pdx } from '@pdxui/compiler';
 
 export default {
-  plugins: [pdx()],   // auto-discovers @pdxui/* and auto-imports the <pdx-*> you use
+  plugins: [pdx()],
 };
 ```
 
@@ -126,11 +140,11 @@ You've just seen PDX's central pattern: every feature is a **declaration** (`@pr
 
 ```bash
 pnpm add -D @pdxui/cli   # the pdx CLI, a dev dependency
-npx pdx dev      # interpreted, HMR — for development
+npx pdx dev      # on-demand compilation and HMR — for development
 npx pdx build    # compiled and optimized — for production
 ```
 
-There's no build to wait for while you develop: `pdx dev` interprets `.pdx` on the fly.
+Run `pdx check` before building to catch template errors.
 
 ## Upgrading an application
 

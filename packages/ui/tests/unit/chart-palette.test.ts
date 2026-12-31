@@ -27,6 +27,20 @@ function host(): HTMLElement {
 afterEach(() => { document.body.innerHTML = ''; });
 
 describe('the chart\'s series colours', () => {
+    it('resolves contextual colours with at most one probe insertion and removal per theme', () => {
+        const el = host();
+        for (let i = 1; i <= 8; i++) el.style.setProperty('--pdx-chart-' + i, 'currentColor');
+        const changes = new MutationObserver(() => {});
+        changes.observe(el, { childList: true });
+        try {
+            resolveTheme(el);
+            expect(el.childElementCount).toBe(0);
+            expect(changes.takeRecords().length).toBeLessThanOrEqual(2);
+        } finally {
+            changes.disconnect();
+        }
+    });
+
     it('are the chart palette in order: the third series is --pdx-chart-3, not the success green', () => {
         const theme = resolveTheme(host());
         expect(theme.palette).toEqual(CHART);

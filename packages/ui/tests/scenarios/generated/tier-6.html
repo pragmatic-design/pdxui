@@ -49,6 +49,7 @@
         import '@pdxui/ui/chat';
         import '@pdxui/ui/code-editor';
         import '@pdxui/ui/code-scanner';
+        import '@pdxui/ui/code-viewer';
         import '@pdxui/ui/data-grid';
         import '@pdxui/ui/diagram';
         import '@pdxui/ui/diff-viewer';
@@ -139,6 +140,12 @@
                 await new Promise(requestAnimationFrame);
             } },
         "code-scanner-basic-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings);  },
+        "code-viewer-basic": async function () { const viewer = document.querySelector('[data-test=code-viewer]');
+            viewer.value = '<template>\n  <strong>{{ count }}</strong>\n</template>';
+            while (!viewer.querySelector('[data-token=tag]')) await new Promise(requestAnimationFrame); },
+        "code-viewer-basic-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings); const viewer = document.querySelector('section:not([hidden]) [data-test=code-viewer]');
+            viewer.value = '<template>\n  <strong>{{ count }}</strong>\n</template>';
+            while (!viewer.querySelector('[data-token=tag]')) await new Promise(requestAnimationFrame); },
         "data-grid-cell-range": async function () { 
                 const host = document.querySelector('section:not([hidden]) [data-test="dg"]');
                 for (let i = 0; i < 40 && !(host && host.querySelector('.pdx-dg-row')); i++) await new Promise(r => requestAnimationFrame(r));
@@ -483,7 +490,7 @@
         // Signals that the mount is complete, for deterministic waits (no waitForTimeout).
         // The tags THIS page imports, not a fixed one: a page that renders no button would wait
         // on pdx-button for a promise nothing resolves, and data-pdx-ready would never arrive.
-        const __tags = ["pdx-affix","pdx-app-layout","pdx-block-editor","pdx-bottom-nav","pdx-breadcrumb","pdx-button","pdx-captcha","pdx-chat","pdx-code-editor","pdx-code-scanner","pdx-data-grid","pdx-diagram","pdx-diff-viewer","pdx-error-boundary","pdx-fab","pdx-gantt","pdx-knowledge-graph","pdx-knowledge-graph-3d","pdx-listbox","pdx-map","pdx-nav-menu","pdx-navbar","pdx-org-chart","pdx-page-header","pdx-pagination","pdx-pivot-grid","pdx-provide","pdx-scroll-area","pdx-scroll-spy","pdx-segmented","pdx-sidebar","pdx-speech-button","pdx-video-editor","pdx-video-player","pdx-whiteboard","pdx-workflow","pdx-workflow-editor"];
+        const __tags = ["pdx-affix","pdx-app-layout","pdx-block-editor","pdx-bottom-nav","pdx-breadcrumb","pdx-button","pdx-captcha","pdx-chat","pdx-code-editor","pdx-code-scanner","pdx-code-viewer","pdx-data-grid","pdx-diagram","pdx-diff-viewer","pdx-error-boundary","pdx-fab","pdx-gantt","pdx-knowledge-graph","pdx-knowledge-graph-3d","pdx-listbox","pdx-map","pdx-nav-menu","pdx-navbar","pdx-org-chart","pdx-page-header","pdx-pagination","pdx-pivot-grid","pdx-provide","pdx-scroll-area","pdx-scroll-spy","pdx-segmented","pdx-sidebar","pdx-speech-button","pdx-video-editor","pdx-video-player","pdx-whiteboard","pdx-workflow","pdx-workflow-editor"];
         Promise.allSettled(__tags.map((t) => customElements.whenDefined(t))).finally(() => {
             // 1st rAF: lets the initial render of the active CEs finish.
             requestAnimationFrame(async () => {
@@ -622,6 +629,16 @@
     <section data-scenario="code-scanner-basic-rtl">
         <h3 class="scenario-caption">Read an admission pass (Arabic, narrow)</h3>
         <pdx-code-scanner formats="qr_code"></pdx-code-scanner>
+    </section>
+
+    <section data-scenario="code-viewer-basic">
+        <h3 class="scenario-caption">Review a component</h3>
+        <pdx-code-viewer data-test="code-viewer" label="Badge.pdx" searchable language="pdx" highlight-lines="2"></pdx-code-viewer>
+    </section>
+
+    <section data-scenario="code-viewer-basic-rtl">
+        <h3 class="scenario-caption">Review a component (Arabic, narrow)</h3>
+        <pdx-code-viewer data-test="code-viewer" label="Badge.pdx" searchable language="pdx" highlight-lines="2"></pdx-code-viewer>
     </section>
 
     <section data-scenario="data-grid-basic">

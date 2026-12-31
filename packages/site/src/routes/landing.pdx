@@ -1,147 +1,189 @@
 <template>
   <div class="landing">
-    <section class="hero shell-wrap">
-      <div class="hero-left">
-        <span class="eyebrow">Solving the frontend for the age of agents</span>
-        <h1 class="hero-title">
-          <span class="metal-gradient">Declare the intent.</span><br />
-          The compiler writes the wiring.
-        </h1>
-        <p class="hero-sub">
-          <strong>PDX UI</strong> is a full frontend framework: compiler, signal runtime, router,
-          {{ uiCount + ' UI components' }}, 13 themes, CLI, language server and agent skills. A person or an agent
-          declares what a screen does in <code>.pdx</code>; the compiler writes the rest, as standard
-          Web Components — and this page is built with PDX.
-        </p>
-        <p class="hero-status">
-          <strong>Beta</strong> — the APIs may still change before 1.0.
-          <a href="/docs/licensing" @click="followLink">MIT, every package</a>.
-        </p>
-        <div class="hero-actions">
-          <a href="/docs" @click="followLink"><pdx-button variant="primary" size="lg">Get started</pdx-button></a>
-          <a href="/components" @click="followLink"><pdx-button variant="outline" size="lg">Browse components</pdx-button></a>
+    <section class="hero wrap" aria-label="PDX highlights" aria-roledescription="carousel" :ref="hero"
+      :data-running="running ? 'true' : null" @focusin="focusHero" @pointerenter="enterHero" @pointerleave="hovered = false">
+      <div class="intro">
+        <div class="eyebrow kicker"><i></i> OPEN SOURCE <span></span> FOR DEVELOPERS &amp; AI</div>
+        <div id="headline" :aria-live="enabled ? 'off' : 'polite'" aria-atomic="true">
+          <h1 :data-slide="current.art">{{ current.title }}<br /><em>{{ current.emphasis }}</em></h1>
+          @if (slide === 0) {
+            <p class="overview">One language to write it, one compiler to bind it,<br /> {{ Math.floor(uiCount / 10) * 10 }}+ components to build it all.<br /> Write <code>.pdx</code>, ship standard Web Components.</p>
+          } @else if (slide === 1) {
+            <p>From buttons to data grids, we build all {{ uiCount }} components to be best in class. Try them with your data, your keyboard and 13 themes.</p>
+          } @else {
+            <p>PDX skills help your agent choose components and wire them together. The compiler points to mistakes and suggests fixes.</p>
+          }
         </div>
+        <div class="actions">
+          <a class="btn primary" :href="current.url" @click="followLink">{{ current.action }} <span aria-hidden="true">→</span></a>
+          <button type="button" class="btn secondary" aria-haspopup="dialog" aria-controls="catalog" @click="explore">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+            {{ slide === 1 ? 'Find a component' : 'Explore components' }}
+          </button>
+        </div>
+        @if (slide === 1) {
+          <p class="request">Missing something? <a :href="componentRequestUrl" target="_blank" rel="noopener">Request a component <span aria-hidden="true">↗</span></a><br />
+            If it’s a good fit for PDX, we’ll build it.</p>
+        } @else {
+          <button type="button" class="copy" aria-label="Copy project command" @click="copyCommand">
+            <span>$</span> <code>{{ command }}</code>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 8h11v13H9zM5 16H3V3h12v2"/></svg>
+          </button>
+          <span class="copymsg" role="status">{{ message }}</span>
+        }
       </div>
-
-      <div class="hero-right">
-        <div class="glass demo-card">
-          <span class="demo-label">Live · drag the slider</span>
-          <div class="demo-stage">
-            <div class="demo-row">
-              <pdx-slider class="demo-slider" :value="level" min="0" max="100" @value-change="setLevel"></pdx-slider>
-              <pdx-badge :value="level" variant="primary"></pdx-badge>
-            </div>
-            <pdx-progress :value="level" max="100" striped></pdx-progress>
-            <div class="demo-mood">{{ mood }}</div>
-          </div>
-          <details class="demo-src">
-            <summary>Source</summary>
-            <app-code :code="demoCode"></app-code>
-          </details>
-        </div>
-      </div>
-    </section>
-
-    <section class="generated shell-wrap">
-      <h2 class="section-title">Declaration <span class="arrow">→</span> generated code</h2>
-      <p class="section-sub">You write the declaration; the compiler produces the wiring. Zero glue code.</p>
-      <div class="gen-grid">
-        <div class="glass gen-card">
-          <span class="gen-tag">You write — .pdx</span>
-          <app-code :code="srcCode"></app-code>
-        </div>
-        <div class="glass gen-card">
-          <span class="gen-tag">The compiler generates</span>
-          <app-code :code="genCode"></app-code>
-        </div>
+      <picture class="visual" :data-art="current.art">
+        <source media="(prefers-reduced-motion: reduce)" :srcset="'/home/' + current.art + '.svg#still'" />
+        <img :src="'/home/' + current.art + '.svg'" width="720" height="640" alt="" fetchpriority="high" />
+      </picture>
+      <div class="slides" role="group" aria-label="Choose a highlight" @keydown="step">
+        @for (slides as item; track item.art) {
+          <button type="button" :data-highlight="item.index" :aria-pressed="slide === item.index ? 'true' : 'false'" aria-controls="headline" @click="choose(item.index)">{{ item.label }}</button>
+        }
+        <button type="button" id="rotation" :title="rotation" :aria-label="rotation" aria-controls="headline" @click="toggle">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path :d="enabled ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4L20 12 7 20Z'"/></svg>
+        </button>
       </div>
     </section>
+
+    <nav class="stats wrap" aria-label="Explore PDX">
+      @for (stats as stat; track stat.href) {
+        <a :href="stat.href" :aria-label="stat.value + ' ' + stat.label" @click="followLink">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path :d="stat.path"/></svg>
+          <span><b>{{ stat.value }}</b> {{ stat.label }}</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 19 19 5M6 5h13v13"/></svg>
+        </a>
+      }
+    </nav>
 
     <app-landing-features></app-landing-features>
 
-    <section class="cta shell-wrap">
-      <div class="glass cta-card">
-        <h2 class="section-title">Ready to try it?</h2>
-        <app-code :code="installCode"></app-code>
-        <div class="hero-actions cta-actions">
-          <a href="/docs" @click="followLink"><pdx-button variant="primary">Read the docs</pdx-button></a>
+    <section class="wrap cta">
+      <div class="end">
+        <div>
+          <h2>Start with <em>one component.</em></h2>
+          <p>Try PDX in the browser or use it in your React, Vue or Angular app.</p>
+        </div>
+        <div class="actions">
+          <a href="/playground" @click="followLink" class="btn primary">Open playground <span aria-hidden="true">→</span></a>
+          <a href="/integrations" @click="followLink" class="btn secondary">Explore integrations</a>
         </div>
       </div>
+      <details>
+        <summary>Install PDX in an existing project</summary>
+        <app-code :code="installCode"></app-code>
+      </details>
+      <p class="hero-status"><strong>Beta</strong> · APIs may change before 1.0.</p>
     </section>
   </div>
 </template>
 
 <script>
+import { describePage } from '../lib/canonical';
 @page '/';
 @title 'PDX UI';
+import '../components/pdx-landing-features.pdx';
+import '../styles/landing.css';
+import { onMount, onSwipe } from '@pdxui/core';
 import uiCount from 'virtual:pdx-ui-count';
+import topics from '../../../compiler/demo/showcase-new/service-topics.json';
 import { followLink } from '../lib/follow-link';
+import { componentRequestUrl } from '../lib/directory';
+import { navigationOpen } from '../lib/site-navigation';
 
-let level = $signal(64);
-const mood = $derived(level >= 80 ? 'Awesome 🚀' : level >= 50 ? 'Pretty good 👍' : level >= 20 ? 'Getting there 🙂' : 'Warming up ☕');
+const command = 'npx @pdxui/cli new project my-app';
+const installCode = 'pnpm add @pdxui/core @pdxui/router @pdxui/ui @pdxui/design\npnpm add -D @pdxui/compiler @pdxui/cli';
+const slides = [
+  { label: 'Overview', title: 'The frontend solution', emphasis: 'for the age of agents.', art: 'layers', action: 'Get started', url: '/docs' },
+  { label: 'Components', title: 'All the components you need.', emphasis: 'In one place.', art: 'suite', action: 'Browse the full catalog', url: '/components' },
+  { label: 'AI agents', title: 'A frontend framework', emphasis: 'designed for AI agents.', art: 'agent', action: 'Set up your agent', url: '/docs/agents' },
+].map((item, index) => ({ ...item, index }));
+const stats = [
+  { href: '/components', label: 'UI components', value: uiCount, path: 'm12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5' },
+  { href: '/infra', label: 'Service guides', value: topics.length, path: 'M12 2 1.5 7.5 12 13 22.5 7.5ZM2 12l10 5 10-5M2 16.5l10 5 10-5' },
+  { href: '/design/themes', label: 'Built-in themes', value: 13, path: 'M12 2a10 10 0 0 0 0 20c4 0-1.5-6 3.5-6C25 16 24 2 12 2ZM6 12h.2M9 7.7h.2M14 6.7h.2M18 10h.2' },
+  { href: '/docs/licensing', label: 'Open source', value: 'MIT', path: 'M9 21h6M12 3v18M2 6l10-2 10 2M5 6l-4 9a5.5 5.5 0 0 0 8 0L5 6M19 6l-4 9a5.5 5.5 0 0 0 8 0l-4-9M1 15h8M15 15h8' },
+];
 
-function setLevel(e) { const v = e.detail && e.detail.value; if (v != null) level = Number(v); }
+let slide = $signal(0);
+let hero = $signal<HTMLElement | null>(null);
+let enabled = $signal(false);
+let visible = $signal(false);
+let hovered = $signal(false);
+let obscured = $signal(false);
+let message = $signal('');
+const current = $derived(slides[slide]);
+const rotation = $derived(enabled ? 'Pause automatic rotation' : 'Start automatic rotation');
+const running = $derived(enabled && visible && !hovered && !obscured && !navigationOpen());
 
-let demoCode = $signal('<pdx-slider :value="level" @value-change="set" />\n<pdx-progress :value="level" striped />\n<p>{{ mood }} — {{ level }}%</p>\n\nlet level = $signal(64);\nconst mood = $derived(\n  level >= 80 ? \'Awesome 🚀\'\n  : level >= 50 ? \'Pretty good 👍\'\n  : \'Getting there 🙂\'\n);');
-let srcCode = $signal('@prop label: string = "Hello";\nlet count = $signal(0);\ncount++;');
-let genCode = $signal('// prop signal + attribute sync + type\n// __count.set(v => v + 1)\n// computed debug name, mutation rewriting');
-let installCode = $signal('pnpm add @pdxui/core @pdxui/compiler\npnpm add -D @pdxui/cli');
+function choose(index: number) {
+  enabled = false;
+  slide = (index + slides.length) % slides.length;
+}
+function toggle() {
+  hovered = false;
+  enabled = !enabled;
+}
+function focusHero(event) {
+  if (event.target.id !== 'rotation') enabled = false;
+}
+function enterHero(event) {
+  if (event.pointerType === 'mouse') hovered = true;
+}
+function explore() {
+  enabled = false;
+  hero?.dispatchEvent(new CustomEvent('open-catalog', { bubbles: true }));
+}
+function step(event) {
+  if (!event.target.hasAttribute('data-highlight')) return;
+  const keys = { ArrowRight: slide + 1, ArrowLeft: slide - 1, Home: 0, End: slides.length - 1 };
+  if (!Object.hasOwn(keys, event.key)) return;
+  event.preventDefault();
+  choose(keys[event.key]);
+  hero?.querySelectorAll<HTMLButtonElement>('[data-highlight]')[slide]?.focus({ preventScroll: true });
+}
+
+let clearMessage: ReturnType<typeof setTimeout>;
+async function copyCommand() {
+  try {
+    await navigator.clipboard.writeText(command);
+    message = 'Copied';
+  } catch {
+    message = 'Select and copy the command above.';
+  }
+  clearTimeout(clearMessage);
+  clearMessage = setTimeout(() => { message = ''; }, 3000);
+}
+
+$effect(() => {
+  if (!running) return;
+  const next = (slide + 1) % slides.length;
+  const timer = setTimeout(() => { slide = next; }, 8000);
+  return () => clearTimeout(timer);
+});
+
+onMount(() => {
+  if (!hero) return;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  enabled = !motion.matches;
+  const reduce = () => { if (motion.matches) enabled = false; };
+  const observer = new IntersectionObserver(([entry]) => { visible = entry.intersectionRatio >= .3; }, { threshold: .3 });
+  observer.observe(hero);
+  const refresh = () => { obscured = document.hidden; };
+  refresh();
+  motion.addEventListener('change', reduce);
+  document.addEventListener('visibilitychange', refresh);
+  const swipe = { pointerTypes: ['touch', 'pen'], canStart: e => !e.target.closest('button,a') };
+  const left = onSwipe(hero, 'left', () => choose(slide + 1), swipe);
+  const right = onSwipe(hero, 'right', () => choose(slide - 1), swipe);
+  return () => {
+    clearTimeout(clearMessage);
+    left();
+    right();
+    observer.disconnect();
+    motion.removeEventListener('change', reduce);
+    document.removeEventListener('visibilitychange', refresh);
+  };
+});
+describePage(() => 'The frontend solution for the age of agents. One language, one compiler and ' + uiCount + ' UI components. Write .pdx, ship standard Web Components.');
 </script>
-
-<style scoped>
-.landing { width: 100%; }
-/* The "Why PDX" section lays out as the page's own. */
-.landing > app-landing-features { display: contents; }
-section { padding-top: 5.5rem; }
-
-.hero {
-  display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 3.5rem; align-items: center;
-  padding-top: 6rem; text-align: left;
-}
-.eyebrow {
-  display: inline-block; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--gold); font-weight: 600; padding: 0.35rem 0.9rem; border: 1px solid color-mix(in srgb, var(--gold-display) 25%, transparent);
-  border-radius: 999px; background: color-mix(in srgb, var(--gold-display) 6%, transparent);
-  /* On a phone it takes two lines: two of a length, not one with two words left over. */
-  text-wrap: balance;
-}
-.hero-title { font-size: clamp(2.4rem, 4.4vw, 4rem); line-height: 1.08; font-weight: 800; margin: 1.4rem 0 0; }
-.hero-sub { max-width: 56ch; margin: 1.3rem 0 0; font-size: 1.1rem; line-height: 1.7; color: var(--ink-variant); }
-.hero-sub code { color: var(--gold-fixed); }
-.hero-status { max-width: 56ch; margin: 1rem 0 0; font-size: 0.92rem; line-height: 1.6; color: var(--ink-muted); }
-.hero-status strong { color: var(--gold); }
-.hero-status a { color: var(--ink-variant); }
-.hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 2rem; }
-
-.demo-card { padding: 1.5rem; border-radius: 18px; box-shadow: var(--glow-gold-lg); }
-.demo-label { font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
-.demo-stage { display: flex; flex-direction: column; gap: 1.1rem; margin-top: 1rem; }
-.demo-row { display: flex; align-items: center; gap: 1rem; }
-.demo-slider { flex: 1; }
-.demo-mood { font-family: var(--font-heading); font-size: 1.6rem; font-weight: 800; color: var(--ink); text-align: center; }
-.demo-src { margin-top: 1.2rem; border-top: 1px solid color-mix(in srgb, var(--gold-display) 10%, transparent); padding-top: 0.8rem; }
-.demo-src > summary { font-size: 0.78rem; color: var(--ink-muted); cursor: pointer; list-style: none; }
-.demo-src > summary::before { content: '› '; color: var(--gold); }
-.demo-src[open] > summary::before { content: '⌄ '; }
-
-.section-title { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800; text-align: center; }
-.arrow { color: var(--gold); }
-.section-sub { text-align: center; color: var(--ink-muted); margin-top: 0.5rem; }
-
-.gen-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; margin-top: 2.2rem; }
-.gen-card { padding: 1.2rem; border-radius: 14px; }
-.gen-tag { display: block; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--gold); margin-bottom: 0.6rem; }
-
-
-.cta-card { max-width: 680px; margin: 0 auto; padding: 2.6rem; border-radius: 18px; text-align: center; box-shadow: var(--glow-gold); }
-.cta-actions { justify-content: center; margin-top: 1.6rem; }
-/* The card centres its text; a code block of more than one line must not inherit that. */
-.cta-card app-code { text-align: left; }
-
-@media (max-width: 880px) {
-  .hero { grid-template-columns: 1fr; text-align: center; }
-  .hero-sub, .hero-status { margin-left: auto; margin-right: auto; }
-  .hero-actions { justify-content: center; }
-  .gen-grid { grid-template-columns: minmax(0, 1fr); } /* bare 1fr grows to min-content */
-}
-</style>

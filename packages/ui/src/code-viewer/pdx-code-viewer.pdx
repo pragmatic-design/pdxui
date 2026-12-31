@@ -1,0 +1,181 @@
+<template>
+  <div class="pdx-cv-panel" :ref="panel">
+    <div class="pdx-cv-tools" data-part="toolbar">
+      @if (files.length > 1) {
+        <div class="pdx-cv-files" role="group" :aria-label="text('files')">
+          @for (files as item, i; track item.name) {
+            <button type="button" :aria-pressed="String(index === i)" @click="selectFile(i)">{{ item.name }}</button>
+          }
+        </div>
+      } @else {
+        <strong>{{ title }}</strong>
+      }
+      <div class="pdx-cv-actions">
+        @render tools?.()
+        @if (searchable) {
+          <button type="button" data-command="find" :title="text('find')" :aria-label="text('find')" :aria-pressed="String(searching)" @click="toggleFind()"><span aria-hidden="true" :innerHTML="findIcon"></span></button>
+        }
+        <button type="button" data-command="wrap" :aria-pressed="String(wrapped)" @click="wrapped = !wrapped">{{ text('wrap') }}</button>
+        @if (expandable && canExpand) {
+          <button type="button" data-command="expand" :aria-label="expandLabel" :title="expandLabel" @click="expand()"><span aria-hidden="true" :innerHTML="full ? collapseIcon : expandIcon"></span></button>
+        }
+        @if (copyable) {
+          <pdx-copy-button :value="source" size="sm" variant="ghost"></pdx-copy-button>
+        }
+      </div>
+    </div>
+    @if (searchable && searching) {
+      <div class="pdx-cv-find">
+        <input type="search" :ref="input" :aria-label="text('find')" :placeholder="text('find')" ::value="term" @keydown="onKey" />
+        <output>{{ !term ? '' : hits.length ? (cursor + 1) + ' / ' + hits.length : text('missing') }}</output>
+        <button type="button" :aria-label="text('previous')" :disabled="!hits.length" @click="advance(-1)" :title="text('previous')"><span aria-hidden="true" :innerHTML="upIcon"></span></button>
+        <button type="button" :aria-label="text('next')" :disabled="!hits.length" @click="advance(1)" :title="text('next')"><span aria-hidden="true" :innerHTML="downIcon"></span></button>
+        <button type="button" :aria-label="text('close')" @click="toggleFind()" :title="text('close')"><span aria-hidden="true" :innerHTML="closeIcon"></span></button>
+      </div>
+    }
+    @if (failed) { <span role="status">{{ text('plain') }}</span> }
+    <pre :class="wrapped ? 'pdx-cv-port wrap' : 'pdx-cv-port'" data-part="viewport" tabindex="0" role="region" :aria-label="title" dir="ltr" :ref="port"><code :class="lineNumbers ? 'numbered' : ''" data-part="code" :ref="layer">{{ visible }}</code></pre>
+    @if (lines.length > pageSize) {
+      <div class="pdx-cv-pages">
+        <button type="button" :disabled="start === 0" @click="goTo(start)">{{ text('previousLines') }}</button>
+        <output>{{ start + 1 }}–{{ Math.min(start + pageSize, lines.length) }} / {{ lines.length }}</output>
+        <button type="button" :disabled="start + pageSize >= lines.length" @click="goTo(start + pageSize + 1)">{{ text('more') }}</button>
+      </div>
+    }
+  </div>
+</template>
+
+<script>
+/**
+ * Read and copy source without running it. Pages of 250 lines keep large files responsive.
+ * @csspart toolbar - File selection and actions.
+ * @csspart viewport - Scrollable source area.
+ * @csspart code - Literal text and optional syntax tokens.
+ */
+import { onMount } from '@pdxui/core';
+import { drawCode, findLines, pageSize, scanner, type SourceFile } from './view';
+import type { Tokenizer } from '../code-editor/scan';
+import { text } from './code-viewer-strings';
+import upIcon from '../icon/pragmatic/chevron-up';
+import downIcon from '../icon/pragmatic/chevron-down';
+import closeIcon from '../icon/pragmatic/x';
+import findIcon from '../icon/pragmatic/search';
+import expandIcon from '../icon/pragmatic/maximize';
+import { GLYPH_MINIMIZE as collapseIcon } from '../shared/glyph-data';
+import '../copy-button/pdx-copy-button.pdx';
+import '@pdxui/design/components/code-viewer.css';
+
+@part toolbar, viewport, code;
+@expose goTo, selectFile;
+@prop value: string = '';
+@prop label: string = '';
+@prop language: 'text' | 'pdx' | 'html' | 'css' | 'typescript' | 'javascript' | 'json' | 'sql' | 'python' = 'text';
+/** Named files with value and optional language. A nonempty array takes precedence over value. */
+@prop files: SourceFile[] = [];
+@prop lineNumbers: boolean = true;
+/** Comma-separated line numbers and inclusive ranges, for example 1,4-7. */
+@prop highlightLines: string = '';
+@prop wrap: boolean = false;
+@prop copyable: boolean = true;
+@prop expandable: boolean = true;
+@prop searchable: boolean = false;
+/** Custom literal tokens for the current page. Takes precedence over language. */
+@prop tokenize: Tokenizer | null = null;
+@slot tools?: ();
+@event 'pdx-file-change': { index: number; name: string };
+@event 'pdx-error': { error: unknown };
+
+let panel = $signal<HTMLElement | null>(null);
+let port = $signal<HTMLElement | null>(null);
+let layer = $signal<HTMLElement | null>(null);
+let input = $signal<HTMLInputElement | null>(null);
+let chosen = $signal(0);
+const index = $derived(files[chosen] ? chosen : 0);
+const current = $derived(files[index]);
+const title = $derived(current?.name || label || text('code'));
+const source = $derived(current?.value ?? value);
+const lines = $derived(source.split('\n'));
+let offset = $signal(0);
+let searching = $signal(false);
+let term = $signal('');
+let position = $signal(0);
+const hits = $derived(findLines(lines, searchable && searching ? term : ''));
+const cursor = $derived(position < hits.length ? position : 0);
+const active = $derived(hits[cursor] ?? -1);
+const start = $derived(Math.floor((active >= 0 ? active : offset < lines.length ? offset : 0) / pageSize) * pageSize);
+const visible = $derived(lines.slice(start, start + pageSize).join('\n'));
+let failed = $signal(false);
+let wrapped = $signal(wrap);
+let full = $signal(false);
+let canExpand = $signal(false);
+const expandLabel = $derived(text(full ? 'collapse' : 'expand'));
+$effect(() => { wrapped = wrap; });
+$effect(() => { term; position = 0; });
+$effect(() => { source; offset = 0; position = 0; });
+
+onMount(() => {
+  const box = panel;
+  if (!box) return;
+  const doc = box.ownerDocument;
+  canExpand = !!doc.fullscreenEnabled;
+  const sync = () => { full = doc.fullscreenElement === box; };
+  doc.addEventListener('fullscreenchange', sync);
+  return () => doc.removeEventListener('fullscreenchange', sync);
+});
+
+$effect(() => {
+  const target = layer, content = visible, from = start, marks = highlightLines, match = active;
+  const mode = current?.language ?? language, custom = tokenize;
+  if (typeof window === 'undefined' || !target) return;
+  let live = true;
+  failed = false;
+  const ready = custom ? Promise.resolve(custom) : scanner(mode);
+  ready.then(scan => {
+    if (!live) return;
+    drawCode(target, content, scan ? scan(content) : [{ text: content }], from, marks, match);
+  }).catch(error => {
+    if (!live) return;
+    target.textContent = content;
+    failed = true;
+    pdxError({ error });
+  });
+  return () => { live = false; };
+});
+
+/** Select a file by its zero-based position and reset the search. */
+function selectFile(next: number): void {
+  if (!files[next] || next === index) return;
+  chosen = next;
+  term = '';
+  offset = 0;
+  if (port) { port.scrollTop = 0; port.scrollLeft = 0; }
+  pdxFileChange({ index: next, name: files[next].name });
+}
+/** Show a one-based line in the selected file. */
+function goTo(line: number): void {
+  if (!Number.isInteger(line) || line < 1 || line > lines.length) return;
+  term = '';
+  offset = line - 1;
+  requestAnimationFrame(() => port?.querySelector('[data-line="' + line + '"]')?.scrollIntoView?.({ block: 'nearest' }));
+}
+function advance(step: number) {
+  if (hits.length) position = (cursor + hits.length + step) % hits.length;
+}
+function toggleFind() {
+  searching = !searching;
+  if (!searching) term = '';
+  requestAnimationFrame(() => (searching ? input : panel?.querySelector<HTMLButtonElement>('[data-command=find]'))?.focus());
+}
+function onKey(e: KeyboardEvent) {
+  if (e.key === 'Enter') { e.preventDefault(); advance(e.shiftKey ? -1 : 1); }
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); toggleFind(); }
+}
+async function expand() {
+  const el = panel;
+  if (!el) return;
+  try {
+    if (el.ownerDocument.fullscreenElement === el) await el.ownerDocument.exitFullscreen();
+    else await el.requestFullscreen();
+  } catch (error) { pdxError({ error }); }
+}
+</script>

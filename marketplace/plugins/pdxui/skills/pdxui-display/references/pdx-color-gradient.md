@@ -101,4 +101,3 @@ const palettes = [
 ];
 let background = $signal(palettes[0].css);
 ```
-

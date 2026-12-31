@@ -98,14 +98,14 @@ Each flag is a computed signal. The system also writes active flags
 as a `pdx-adaptive` attribute on `<html>` for CSS targeting.
 
 @param flags - Record of flag name → condition function
-@returns Record of flag name → ReadonlySignal<boolean>
+@returns Record of flag name → ReadonlySignal&lt;boolean>
 
 Usage:
   const features = adaptive({
-    compactNav: () => viewport.width() < 768,
+    compactNav: () => viewport.width() &lt; 768,
     touchOptimized: () => screen.isTouch(),
   });
-  // <html pdx-adaptive="compactNav touchOptimized">
+  // &lt;html pdx-adaptive="compactNav touchOptimized">
 
 ## `adaptiveValue`
 
@@ -251,8 +251,8 @@ Usage:
       return { count, increment: () => count.set(v => v + 1) };
     },
     render: (ctx) => html`
-      <span>${ctx.count}</span>
-      <button @click=${ctx.increment}>+</button>
+      &lt;span>${ctx.count}&lt;/span>
+      &lt;button @click=${ctx.increment}>+&lt;/button>
     `,
   });
 
@@ -881,7 +881,7 @@ function onBeforeLeave(fn: () => boolean | 'destroy' | Promise<boolean>): void
 Register a navigation guard. Called before the router navigates away from the page this
 component is on — the routed page itself or any component inside it.
 Return false to block navigation, 'destroy' to force destroy even if keepAlive,
-or a Promise<boolean> for async confirmation (e.g. "unsaved changes" dialog).
+or a Promise&lt;boolean> for async confirmation (e.g. "unsaved changes" dialog).
 
 ## `onClickOutsideStack`
 
@@ -1283,7 +1283,7 @@ function setScheme(scheme: 'light' | 'dark' | 'system', options?: { persist?: bo
 
 Set the color scheme: 'light', 'dark', or 'system'. With `{ persist: false }`
 the active scheme changes without writing or removing any saved choice.
-'light' and 'dark' set `pdx-scheme` on <html> and persist the choice to localStorage.
+'light' and 'dark' set `pdx-scheme` on &lt;html> and persist the choice to localStorage.
 'system' forgets the stored choice and follows `prefers-color-scheme`, live: the page turns dark
 when the OS does, with the page open, until 'light' or 'dark' is chosen. `getScheme()` and
 `currentScheme` still say the scheme in force, 'light' or 'dark'.
@@ -1297,7 +1297,7 @@ function setTheme(name: string, options?: { persist?: boolean }): void
 ```
 
 Set the brand theme (e.g. 'material', 'fluent', 'cupertino').
-Sets `pdx-theme` attribute on <html>, persists to localStorage, and — under baseline-2024 or
+Sets `pdx-theme` attribute on &lt;html>, persists to localStorage, and — under baseline-2024 or
 without the pdx() plugin — syncs behavior attributes (input-style, tab-style, card-style)
 from the theme's CSS custom properties. Pass `{ persist: false }` when
 the app owns persistence, for example in a shared preference cookie.
@@ -1378,7 +1378,7 @@ import { slotProjection } from '@pdxui/core';
 const slotProjection: SlotProjection
 ```
 
-The projection a component whose template renders a <slot> is defined with.
+The projection a component whose template renders a &lt;slot> is defined with.
 
 ## `slotted`
 
@@ -1515,8 +1515,8 @@ Headless popover composable.
 Provides positioning, trigger handling, dismiss logic, and ARIA attributes.
 Does NOT render any UI — the consumer provides trigger and content elements.
 
-Usage:
-  const pop = usePopover({ trigger: 'click', placement: 'bottom-start' });
+```
+const pop = usePopover({ trigger: 'click', placement: 'bottom-start' });
   // In template:
   <button :ref="pop.setTrigger" :aria-expanded="pop.isOpen">Open</button>
   @show (pop.isOpen) {
@@ -1524,6 +1524,7 @@ Usage:
       Content here
     </div>
   }
+```
 
 ## `useResizeHandle`
 

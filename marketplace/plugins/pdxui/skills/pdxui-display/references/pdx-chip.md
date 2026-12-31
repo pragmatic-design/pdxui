@@ -290,4 +290,3 @@ function startTeam() {
 
 let team = $signal(startTeam());
 ```
-

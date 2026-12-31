@@ -1,0 +1,14 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Code Viewer</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">Let readers inspect code, find a line and copy the original file. Choose Code Editor instead when the reader needs to change the source.</p>
+    <app-demo-comp-code-viewer-basic class="demo-section"></app-demo-comp-code-viewer-basic>
+    <app-demo-comp-code-viewer-files class="demo-section"></app-demo-comp-code-viewer-files>
+    <app-demo-comp-code-viewer-large class="demo-section"></app-demo-comp-code-viewer-large>
+  </div>
+</template>
+
+<script>
+@page '/components/code-viewer';
+@title 'Code Viewer — PDX Components';
+</script>

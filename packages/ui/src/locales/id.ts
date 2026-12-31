@@ -96,6 +96,13 @@ const id: UiLocale = {
             failed: 'Tidak dapat menyelesaikan balasan.', retry: 'Coba lagi', regenerate: 'Buat ulang',
             historyFailed: 'Pesan tidak dapat dimuat.', loading: 'Memuat pesan…', suggestions: 'Saran pesan',
         },
+        'code-viewer': {
+            code: 'Kode sumber', files: 'Berkas sumber', wrap: 'Bungkus baris',
+            expand: 'Layar penuh', collapse: 'Keluar dari layar penuh', find: 'Cari dalam berkas',
+            previous: 'Hasil sebelumnya', next: 'Hasil berikutnya', more: 'Tampilkan lebih banyak baris',
+            close: 'Tutup pencarian', previousLines: 'Tampilkan baris sebelumnya', missing: 'Tidak ada hasil',
+            plain: 'Menampilkan teks biasa',
+        },
         'code-editor': {
             noHints: 'Tidak ada saran yang cocok',
             code: 'Kode sumber', find: 'Cari', previous: 'Sebelumnya', next: 'Berikutnya', replace: 'Ganti',

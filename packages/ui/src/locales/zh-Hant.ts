@@ -86,6 +86,13 @@ const zhHant: UiLocale = {
             failed: '無法完成回覆。', retry: '再試一次', regenerate: '重新產生', historyFailed: '無法載入訊息。', loading: '正在載入訊息…',
             suggestions: '建議訊息',
         },
+        'code-viewer': {
+            code: '原始碼', files: '原始檔', wrap: '自動換行',
+            expand: '全螢幕', collapse: '結束全螢幕', find: '在檔案中尋找',
+            previous: '上一個相符項目', next: '下一個相符項目', more: '顯示更多行',
+            close: '關閉搜尋', previousLines: '顯示前面的行', missing: '沒有相符項目',
+            plain: '正在顯示純文字',
+        },
         'code-editor': {
             noHints: '沒有符合的建議',
             code: '原始碼', find: '尋找', previous: '上一個', next: '下一步', replace: '取代', all: '全部取代', with: '取代為',

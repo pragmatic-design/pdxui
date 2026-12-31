@@ -22,7 +22,13 @@ that section. A [frozen columns example](/components/pdx-data-grid#data-grid-too
 opens on the Toolbar tab. Expand **Source** under an example for the code. Save any
 additional files beside it under the names shown, including workers and nested views.
 
-On pages with editable props, select **Open playground** after the first example.
+For a runnable example, expand **Source** and choose **Open Playground**. The editor
+opens the bundled example and loads its dependencies. Change the main file to update
+the preview. Press **Ctrl + Space** to see suggestions at the cursor. Supporting
+files are read-only. The link reopens the original example without sharing your edits.
+Examples that need an application, a worker or a custom backend may only offer source.
+
+To try settings without editing code, select the **Playground** tab on a component page.
 Change a prop or the slot text, then copy the example with its setup. **Right to left** changes
 the preview direction. **Host state** lets you replace the preview with an empty, loading or
 error message. Returning to **Ready** mounts a new instance. These states belong to the

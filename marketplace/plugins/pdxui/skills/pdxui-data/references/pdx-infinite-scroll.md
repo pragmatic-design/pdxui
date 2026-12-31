@@ -134,4 +134,3 @@ const articles = createDataSource<{ id: number; title: string }>({
 });
 onDestroy(() => articles.dispose());
 ```
-

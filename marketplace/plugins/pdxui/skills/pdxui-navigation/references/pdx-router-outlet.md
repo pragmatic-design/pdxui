@@ -1,6 +1,6 @@
 ### `<pdx-router-outlet>`
 
-Where the page the current route matches is rendered.
+Display the page for the current route.
 
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
@@ -35,4 +35,3 @@ are checked against the manifest above._
   <pdx-router-outlet name="details"></pdx-router-outlet>
 </aside>
 ```
-

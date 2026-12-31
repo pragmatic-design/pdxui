@@ -159,4 +159,3 @@ function clearFilter() {
   </div>
 </div>
 ```
-

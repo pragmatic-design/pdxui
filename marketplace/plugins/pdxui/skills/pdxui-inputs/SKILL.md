@@ -5,7 +5,7 @@ description: "PDX input controls for .pdx forms. Use text, number, masked, passw
 
 # UI · Inputs (form controls)
 
-> Every input and selection control.  (38 components)  ·  catalogue generated from the library's custom-elements manifest.
+> Every input and selection control.  (39 components)  ·  catalogue generated from the library's custom-elements manifest.
 > Cross-cutting playbook, recipes and gotchas: the **`pdxui`** skill.
 > **Names.** Bind a prop by its kebab-case name, `:max-height="620"`, `:empty-title="t"`: the component
 > receives the camelCase prop (`maxHeight`). In a `.pdx` template the camelCase form, `:maxHeight`, compiles
@@ -21,6 +21,7 @@ Each page has the props, events, slots and API, the notes, and the examples of t
 - [`<pdx-checkbox>`](references/pdx-checkbox.md) — On/off box with an indeterminate state.
 - [`<pdx-checkbox-group>`](references/pdx-checkbox-group.md) — A managed set of checkboxes.
 - [`<pdx-code-editor>`](references/pdx-code-editor.md) — Edit source files with a continuous viewport, find and replace, undo and optional diagnostics.
+- [`<pdx-code-viewer>`](references/pdx-code-viewer.md) — Read, search and copy highlighted code, compare files and call attention to specific lines.
 - [`<pdx-color-picker>`](references/pdx-color-picker.md) — Choose a color visually.
 - [`<pdx-date-picker>`](references/pdx-date-picker.md) — Pick a date from a calendar.
 - [`<pdx-diff-viewer>`](references/pdx-diff-viewer.md) — Review source changes side by side or inline, search both versions and open a discussion on any line.
@@ -39,7 +40,7 @@ Each page has the props, events, slots and API, the notes, and the examples of t
 - [`<pdx-radio-group>`](references/pdx-radio-group.md) — A managed set of radios.
 - [`<pdx-rating>`](references/pdx-rating.md) — Star rating with halves and tooltips.
 - [`<pdx-recurrence-editor>`](references/pdx-recurrence-editor.md) — Edit how often something repeats, as an RFC 5545 RRULE, with a summary in words.
-- [`<pdx-rich-text>`](references/pdx-rich-text.md) — A WYSIWYG editor.
+- [`<pdx-rich-text>`](references/pdx-rich-text.md) — Format text, add links and insert images.
 - [`<pdx-search-input>`](references/pdx-search-input.md) — Search box with clear and shortcuts.
 - [`<pdx-segmented>`](references/pdx-segmented.md) — A compact set of exclusive options.
 - [`<pdx-select>`](references/pdx-select.md) — A searchable dropdown select.

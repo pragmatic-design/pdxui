@@ -30,6 +30,8 @@ let count = $signal(0);
 `count` is now not a normal variable: it's a signal holding `0`. In the template you read it like
 any value:
 
+<div data-pdx-example="Counter.pdx">
+
 ```pdx
 <template>
   <p>You clicked {{ count }} times</p>
@@ -40,6 +42,8 @@ let count = $signal(0);
 function inc() { count++; }
 </script>
 ```
+
+</div>
 
 And you update it like any variable:
 
@@ -119,66 +123,61 @@ a value, you almost certainly wanted a `$derived`.
 
 ## How an update flows
 
-It's worth keeping the flow in your head, because it explains *why* there's no Virtual DOM:
+Start with `count = 0`. Each click runs `count++`. Follow the arrows from the signal to the three
+places that read it.
 
-```text
-  count.set(1)
-      │  (the signal notifies its readers)
-      ├──────────────► {{ count }}        → rewrites that text node
-      ├──────────────► doubled ($derived) → recomputes (once, lazily)
-      │                     └──────────► {{ doubled }} → rewrites its node
-      └──────────────► effect(...)        → re-runs (cleanup → body)
-```
+<app-update-flow></app-update-flow>
 
-You change *one* value; only the spots that read it are touched. No tree diffing, no re-render of
-components that have nothing to do with it.
+- **Text** · The binding `{{ count }}` writes the new number to its text node.
+- **Derived value** · The next read of `doubled` computes `count * 2`. The binding `{{ doubled }}` displays the result.
+- **Effect** · The effect that reads `count` runs again. If it returned a cleanup function, that runs first.
+
+The arrows show dependencies. They don't prescribe an execution order. The rest of the page stays
+untouched because nothing else reads `count`.
 
 ## Let's build it together: live search
 
-Let's put the three building blocks into something real: a list filtered as you type, that logs
-searches. Three responsibilities, three different tools.
+Save this example as `LiveSearch.pdx` and type `tea` to match both teas. Clear the field to see all three products. The input writes to
+`query`, the list and its counter read `results`, and an effect logs searches of three or more
+characters to the browser console.
 
-```pdx
-import { analytics } from './analytics';   // your app's tracking module
-interface Product { id: number; name: string }
-
-@prop products: Product[] = [];
-
-let query = $signal('');                 // 1. state the user changes
-
-const results = $derived(                // 2. a value DERIVED from query + products
-  products.filter(p => p.name.toLowerCase().includes(query.toLowerCase()))
-);
-
-effect(() => {                           // 3. ACTION: track what the user searches
-  if (query.length > 2) analytics.track('search', { query });
-});
-```
+<div data-pdx-example="LiveSearch.pdx">
 
 ```pdx
 <template>
-  <input ::value="query" placeholder="Search…" />   <!-- both ways: typing writes query -->
-  <p class="pdx-ink-muted">{{ results.length }} results</p>
-  @for (results as p; track p.id) {
-    <li>{{ p.name }}</li>
-  }
+  <label>Search products <input type="search" ::value="query" /></label>
+  <p aria-live="polite">Matches: {{ results.length }}</p>
+  <ul>
+    @for (results as product; track product.id) {
+      <li>{{ product.name }}</li>
+    }
+  </ul>
 </template>
+
 <script>
-const products = [{ id: 1, name: 'Tea' }, { id: 2, name: 'Coffee' }];
+import { effect } from '@pdxui/core';
+
+const products = [
+  { id: 1, name: 'Green tea' },
+  { id: 2, name: 'Coffee' },
+  { id: 3, name: 'Black tea' },
+];
 let query = $signal('');
-const results = $derived(products.filter(p => p.name.toLowerCase().includes(query.toLowerCase())));
+const term = $derived(query.trim().toLowerCase());
+const results = $derived(
+  products.filter(product => product.name.toLowerCase().includes(term))
+);
+
+effect(() => {
+  if (term.length >= 3) console.log('Search', term);
+});
 </script>
 ```
 
-Notice what we *didn't* write: no "when query changes, recompute results and rewrite the list and
-update the counter". We only **declared the relationships** — `results` *is* the filter, the effect
-*is* the tracking — and the compiler wired the rest. Add a product to `products`? The list and the
-counter update on their own, because `results` also depends on `products`.
+</div>
 
-Compared to the manual approach: without signals you'd have an `onInput` that updates `query`, *then*
-recomputes the array, *then* rewrites the list, *then* updates the counter, *then* (maybe) logs — and
-every new spot that shows `results` is one more place to remember to update. Here the relationship is
-declared once and holds forever.
+Try removing the effect. The list still filters and the count still updates. Both read the same
+derived value, so neither needs a separate input handler.
 
 ## Common mistakes
 

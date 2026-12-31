@@ -1,0 +1,68 @@
+<template>
+  <div class="flow" :ref="box">
+    <div class="actions">
+      <button type="button" class="increment" aria-label="Increment count" @click="count++">count++</button>
+      <button type="button" :disabled="count === 0" @click="count = 0">Reset</button>
+      <output>count = {{ count }} · doubled = {{ doubled }}</output>
+    </div>
+    <pdx-diagram :graph="graph" :controls="false" :padding="14" :height="compact ? 298 : 234"
+      label="Readers of count and doubled" />
+  </div>
+</template>
+
+<script>
+import { onMount } from '@pdxui/core';
+import type { DiagramDocument } from '@pdxui/ui/diagram/document';
+
+let box = $signal<HTMLElement | null>(null);
+let compact = $signal(false);
+let count = $signal(0);
+const doubled = $derived(count * 2);
+const graph = $derived(flow(count, doubled, compact));
+
+onMount(() => {
+  const panel = box;
+  if (!panel) return;
+  const observer = new ResizeObserver(([entry]) => { compact = entry.contentRect.width < 600; });
+  observer.observe(panel);
+  return () => observer.disconnect();
+});
+
+// The same four dependencies fan out below the signal on a narrow page.
+function flow(value: number, twice: number, narrow: boolean): DiagramDocument {
+  const ports = [{ id: 'in', x: 0.5, y: 0 }, { id: 'out', x: 0.5, y: 1 }];
+  const node = (id: string, label: string, x: number, y: number, width: number) =>
+    ({ id, label, x, y, width, height: 44, ...(narrow ? { ports } : {}) });
+  const link = (from: string, to: string) => ({
+    id: from + '-' + to, from, to, arrow: 'end' as const,
+    ...(narrow ? { fromPort: 'out', toPort: 'in' } : {}),
+  });
+  return {
+    version: 1,
+    nodes: [
+      { ...node('signal', 'count = ' + value, narrow ? 92 : 0, narrow ? 0 : 78, 124), shape: 'pill' },
+      node('text', 'Text: ' + value, narrow ? 0 : 238, narrow ? 78 : 0, 130),
+      node('derived', '$derived(count × 2)', narrow ? 66 : 215, narrow ? 152 : 78, 176),
+      node('doubleText', 'Text: ' + twice, narrow ? 89 : 482, narrow ? 226 : 78, 130),
+      node('effect', 'effect: ' + value, narrow ? 178 : 238, narrow ? 78 : 156, 130),
+    ],
+    links: [link('signal', 'text'), link('signal', 'derived'), link('derived', 'doubleText'), link('signal', 'effect')],
+  };
+}
+</script>
+
+<style scoped>
+.flow {
+  margin-block: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--outline);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .8rem 1rem; border-bottom: 1px solid var(--outline); }
+.actions button { font: 600 .9rem var(--font-body); background: transparent; color: var(--ink); border: 1px solid var(--outline); border-radius: .5rem; padding: .55rem .85rem; cursor: pointer; }
+.actions button:disabled { opacity: .5; cursor: default; }
+.actions .increment { font-family: var(--font-mono); background: var(--gold-display); color: var(--on-gold-display); }
+.actions button:enabled:hover { border-color: var(--gold); }
+.actions output { margin-inline-start: auto; font: .85rem var(--font-mono); color: var(--ink-variant); }
+</style>

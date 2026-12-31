@@ -307,11 +307,11 @@ A component with no content may be written self-closing, `<pdx-autocomplete … 
 core's `html` tag) expands it to `<pdx-autocomplete …></pdx-autocomplete>`. The browser alone would not — it
 would open the element and swallow what follows. Void elements (`<input />`, `<br />`) stay as written.
 
-**A component's events stay on it.** No `@pdxui/ui` event bubbles — `value-change` included — and
-neither does an `@event` without `(bubbles)`: an `@open-change` on a `pdx-dialog` hears the dialog, not
-the select or date picker inside it, and a `@value-change` on a `<form>` or a section hears none of the
-fields inside. Listen on the component itself. Native events (`input`, `change`, `click`) still bubble
-as the browser makes them.
+**Listen on the element that owns the event.** A model's `value-change` and an ordinary
+`@event` stay on that element. Opt into ancestor listeners with `@event(bubbles)`. Native
+events such as `input`, `change` and `click` follow DOM rules. Some controls dispatch a
+bubbling `pdx-load-error` when a lazy module or filter request fails. Handle that error
+once, either on its source or at a shared ancestor. Check `event.target` for the source.
 
 ⚠️ **In the template a `$signal` is read by its name**: `@if (open)`, `{{ count }}`. With
 parentheses it is *called* — `open()` reads the value and calls it, which is right for a `$signal`

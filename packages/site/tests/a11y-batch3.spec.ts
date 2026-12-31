@@ -28,6 +28,8 @@ test('OTP and PIN: the cells are a named group', async ({ page }) => {
     const group = page.locator('app-props-playground').getByRole('group', { name: 'Verification code' });
     await expect(group.getByRole('textbox').first()).toHaveAccessibleName(/^Digit 1 of \d$/);
 
+    await page.getByRole('tab', { name: 'Examples', exact: true }).click();
+    await expect(labelled).toBeVisible();
     // The masked PIN entry is the same page's `mask` section (#286). Its form field's label names the
     // group, over the «PIN» default (measured without a field in responsive's otp-input-mask.spec.ts).
     const section = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Masked PIN' }) });

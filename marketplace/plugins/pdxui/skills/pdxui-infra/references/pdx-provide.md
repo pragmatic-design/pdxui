@@ -135,4 +135,3 @@ function read(event, scope) {
   </div>
 </div>
 ```
-
