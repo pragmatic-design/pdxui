@@ -32,6 +32,11 @@ runs from the repository root; the outputs are from one run on the `pilot-mount`
 | `route-layout.mjs <url> <route> [runs]` | what a route's load is made of on the main thread, and which function forced each layout |
 | `route-survey.mjs <url> [--runs <n>] [route …]` | every route of the showcase: the main thread's time while it loads, by script, style, layout, paint, garbage collection and parsing, with its layouts, elements, listeners and heap |
 | `route-profile.mjs <url> <route> [runs] [top]` | a CPU profile of a route's load, by file and by function; on an unminified build |
+| `route-trace.mjs <url> <route> [runs] [top] [css]` | a route's load by kind of work — script, style, text shaping, layout, the tasks themselves — as the self time of every trace event, with its requests and tasks |
+| `route-compare.mjs <urlA> <urlB> [--runs <n>] <route …>` | two builds on the same routes, alternated: the main thread's time by script, style, layout and paint, and the ratio |
+| `interaction-survey.mjs <url> [--runs <n>] [route]` | what a user's actions cost: another route and back, theme, scheme and density, sorting a grid and typing in its search |
+| `idle-work.mjs <url> [--settle <ms>] [--window <ms>] <route …>` | what a loaded page goes on doing untouched: style recalculations, layouts, paints and the animations running |
+| `page-census.mjs <url> <route> [route to leave for] [top]` | the listeners and observers a route registers, by event and by tag, and what is still registered after leaving it |
 
 An **action** is `name[:arg,arg…]`, a call of the page's `window.__<name>(…args)`: `mount:conditions,100`
 is `window.__mount('conditions', 100)`. An argument that parses as JSON is passed as that value, any
