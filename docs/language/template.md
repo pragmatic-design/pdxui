@@ -1131,6 +1131,10 @@ signal is set. Measured on js-framework-benchmark, against the item signal: scri
 To make a row static, compute what it shows in a `$derived` and loop over that:
 `@for (shown as key, i; track i) { <kbd>{{ key }}</kbd> }`.
 
+A list replaced by one that shares no key with it is cleared and filled in bulk: the old rows are
+removed in one operation and the new ones inserted in one, whatever the size. A list that keeps even
+one row is reconciled row by row. A `@transition` keeps the row-by-row path, whose timing is its own.
+
 A change that adds more than 1 000 rows at once (`LIST_SLICE_THRESHOLD`) renders the first 250 in
 the same task (`LIST_FIRST_SLICE`), so they are painted in the next frame, and after that frame the
 rest in slices of about 40 ms that yield to input (#242, through `processInSlices`). The numbers were

@@ -475,9 +475,11 @@ function reconcile<T>(
         else oldMap.set(old.key, i);
     }
 
-    // Fast path: REPLACE with many rows (#242) — no old row is kept, so this is a clear followed by an
-    // append, and the append slices. Not under a transition, whose timing is its own.
-    if (slice && newLen > LIST_SLICE_THRESHOLD && oldLen > 0 && oldMap.size === oldLen && !transitions?.enter && !transitions?.exit
+    // Fast path: REPLACE (#242) — no old row is kept, so this is a clear followed by an append: the old
+    // rows leave in one operation and the new ones arrive in one, where the general path removes and
+    // places them row by row. Whatever the size and whether or not the list slices: the append decides
+    // that for itself. Not under a transition, whose timing is its own.
+    if (oldLen > 0 && oldMap.size === oldLen && !transitions?.enter && !transitions?.exit
         && !transitions?.move && startMarker.parentNode === parent) {
         let shared = false;
         for (let i = 0; i < newLen; i++) { if (oldMap.has(newKeys[i])) { shared = true; break; } }

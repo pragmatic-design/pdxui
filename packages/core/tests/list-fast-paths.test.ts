@@ -187,6 +187,57 @@ describe('appending to a list', () => {
     });
 });
 
+describe('replacing a list with one that shares no row', () => {
+    it('clears and appends in bulk, whatever the size: 300 rows, below the slicing threshold', async () => {
+        const list = mount(true, rows(1, 300));
+        await tick();
+        const changes = await records(list.ul, () => list.items.set(rows(1000, 300)));
+        expect([...list.ul.querySelectorAll('li')].map(li => li.textContent)).toEqual(rows(1000, 300).map(r => r.label));
+        // A clear (the write and the two markers put back) and one insertion, not a call per row.
+        expect(changes.length, 'DOM calls for replacing 300 rows').toBeLessThanOrEqual(5);
+        expect(list.live(), 'row scopes: the old ones disposed, the new ones live').toBe(300);
+        list.ul.remove();
+    });
+
+    it('in a hand-written repeat(), which never slices', async () => {
+        const items = signal(rows(1, 300));
+        const ul = document.createElement('ul');
+        const [frag] = collectDisposers(() => repeat(() => items(), (r) => r.id, (r) => {
+            const li = document.createElement('li'); li.textContent = r.label; return li;
+        }));
+        ul.appendChild(frag);
+        document.body.appendChild(ul);
+        await tick();
+        const changes = await records(ul, () => items.set(rows(1000, 300)));
+        expect(ul.querySelectorAll('li')).toHaveLength(300);
+        expect(ul.querySelector('li')!.textContent).toBe('r1000');
+        expect(changes.length).toBeLessThanOrEqual(5);
+        ul.remove();
+    });
+
+    it('among other nodes: those stay, and the new rows sit where the old ones were', async () => {
+        const list = mount(false, rows(1, 3));
+        await tick();
+        list.items.set(rows(10, 2));
+        await tick();
+        expect([...list.ul.children].map(c => c.tagName.toLowerCase() + (c.textContent ? ':' + c.textContent : '')))
+            .toEqual(['header', 'li:r10', 'li:r11', 'footer']);
+        expect(list.live()).toBe(2);
+        list.ul.remove();
+    });
+
+    it('the control: one shared row keeps its node, and the list reconciles row by row', async () => {
+        const list = mount(true, rows(1, 3));
+        await tick();
+        const kept = list.ul.querySelectorAll('li')[1];
+        list.items.set([...rows(10, 2), ...rows(2, 1)]);
+        await tick();
+        expect([...list.ul.querySelectorAll('li')].map(li => li.textContent)).toEqual(['r10', 'r11', 'r2']);
+        expect(list.ul.querySelectorAll('li')[2]).toBe(kept);
+        list.ul.remove();
+    });
+});
+
 describe('value mode (repeat) takes the same paths', () => {
     it('clear and append', async () => {
         const items = signal([1, 2, 3]);
