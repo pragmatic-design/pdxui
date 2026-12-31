@@ -37,6 +37,7 @@ runs from the repository root; the outputs are from one run on the `pilot-mount`
 | `interaction-survey.mjs <url> [--runs <n>] [route]` | what a user's actions cost: another route and back, theme, scheme and density, sorting a grid and typing in its search |
 | `idle-work.mjs <url> [--settle <ms>] [--window <ms>] <route …>` | what a loaded page goes on doing untouched: style recalculations, layouts, paints and the animations running |
 | `page-census.mjs <url> <route> [route to leave for] [top]` | the listeners and observers a route registers, by event and by tag, and what is still registered after leaving it |
+| `bundle-by-source.mjs "<consumer code>" \| app:<dir> [top] [--functions <source>]` | what a bundle keeps in minified bytes, by source file and by declaration of one source: where the weight of an import, or of an app, comes from |
 
 An **action** is `name[:arg,arg…]`, a call of the page's `window.__<name>(…args)`: `mount:conditions,100`
 is `window.__mount('conditions', 100)`. An argument that parses as JSON is passed as that value, any
