@@ -1654,6 +1654,24 @@ describe('what each public entry costs an app', () => {
         expect(registered(gantt.text + gantt.deferred)).not.toContain('pdx-scheduler');
         expect(registered(gantt.text + gantt.deferred)).not.toContain('pdx-data-grid');
     });
+    // The scheduler's event editor is a dialog of fields, pickers and the repetition editor, drawn
+    // only once an event is opened: a calendar that is read, or edited by the app's own form
+    // (`editor="none"`), must not fetch them with its first screen.
+    it('loads a scheduler without its event editor, which arrives when an event is opened', async () => {
+        const scheduler = await initialKb("import '@pdxui/ui/scheduler';");
+        console.log('[entry-cost] scheduler', scheduler.kb, 'KiB JS at once,', scheduler.allJsKb(), 'KiB JS in all,', scheduler.initialCssKb, 'KiB initial CSS');
+        expect(registered(scheduler.text)).toContain('pdx-scheduler');
+        const editor = (id: string) => id.endsWith('/scheduler/scheduler-editor.pdx.js');
+        expect(scheduler.modules.some(editor), 'the editor is not in the first graph').toBe(false);
+        expect(scheduler.deferredModules.some(editor), 'the editor is a chunk of the scheduler').toBe(true);
+        // What only the editor draws arrives with it.
+        const withEditor = ['pdx-date-picker', 'pdx-dialog', 'pdx-recurrence-editor', 'pdx-scheduler-editor', 'pdx-time-picker'];
+        expect(registered(scheduler.text, withEditor), 'these wait for the editor').toEqual([]);
+        expect(registered(scheduler.deferred, withEditor), 'these arrive with the editor').toEqual(withEditor);
+        // 70.4 KiB measured, against 105.5 with the editor imported; the stylesheets at once, 6.3 KiB.
+        expectCost(scheduler.kb, 70.6, 'scheduler.kb');
+        expectCost(scheduler.initialCssKb, 6.4, 'scheduler.initialCssKb');
+    }, 120_000);
 
     it('a local select omits the lookup transport and an ID lookup needs no extra controls', async () => {
         const code = "import '@pdxui/ui/select';";
@@ -1773,7 +1791,7 @@ describe('what each public entry costs an app', () => {
         const all = registered(texts.get('@pdxui/framework/ui')!, INTERNAL_TAGS);
         // Only explicitly optional views may be absent. Each must register
         // through a direct dynamic import from the initial graph.
-        const optional = ['pdx-chart-records', 'pdx-form-summary', 'pdx-image-editor-annotate-panel', 'pdx-kanban-tools'];
+        const optional = ['pdx-chart-records', 'pdx-form-summary', 'pdx-image-editor-annotate-panel', 'pdx-kanban-tools', 'pdx-scheduler-editor'];
         expect(INTERNAL_TAGS.filter(t => !all.includes(t)).sort(), '/ui initial registration').toEqual(optional);
         expect(registered(deferredUI, optional), '/ui lazy registration').toEqual(optional);
     }, 240_000);
