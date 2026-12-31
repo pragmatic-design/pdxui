@@ -246,6 +246,20 @@ test.describe('each route\'s main content paints within its budget', () => {
 });
 
 test.describe('the first paint, on a network that is not localhost', () => {
+    // A cold navigation needs its own connections as well as an empty HTTP cache.
+    // The worker can already have hundreds of requests from other throttled pages
+    // (#617). Keep the normal page fixture, including its stall probe and sign-in.
+    test.use({
+        context: async ({ browser, baseURL, storageState, locale }, use) => {
+            const context = await browser.newContext({ baseURL, storageState, locale });
+            try {
+                await use(context);
+            } finally {
+                await context.close();
+            }
+        },
+    });
+
     test('the stylesheet is not what the paint is waiting for', async ({ page }) => {
         await throttle(page);
         const t = await load(page);
