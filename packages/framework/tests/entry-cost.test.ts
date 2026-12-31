@@ -749,7 +749,13 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
  * rebuilt dists, both within the old ceilings without the change): every icon-only control takes the
  * pointer in a 24px square (#1919), and the squares' rules are in adaptive.css, part of base.css.
  */
-const CSS_ONE_BUTTON = 10.7;
+// 10.7 → 11.5 (measured here: 11.5): the design system's built stylesheets have their selectors keyed
+// (keySelectors, in build-css.mjs): a rule a browser tried on every element is written as a list of
+// selectors it files under a class or a tag. A list repeats what `:is()` and nesting said once: 345 B
+// gzip in the base every app loads and 427 B in the buttons' surface, for 1,000 buttons mounted in 0.67
+// of the time on a page with the whole library's stylesheet. The other stylesheet ceilings in this
+// file that name keyed selectors moved for the same reason.
+const CSS_ONE_BUTTON = 11.5;
 const CSS_FORM_PAGE = 22.5;
 
 /** How far under its ceiling a measurement may sit before the ceiling must come down. */
@@ -1150,7 +1156,7 @@ describe('what each public entry costs an app', () => {
         // Includes the article slot, its sticky rail, and thirteen local social destinations.
         expectCost(bar.kb, 16.9, 'bar.kb'); // Measured 16.8 KiB. Then 16.9 (measured 16.9): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
         // The button's hit surface adds 0.1.
-        expectCost(bar.cssKb, 2.9, 'bar.cssKb'); // Measured 2.7 KiB, plus CI's margin.
+        expectCost(bar.cssKb, 3.2, 'bar.cssKb'); // Measured 3.1 KiB with keyed selectors (CSS_ONE_BUTTON says why), plus CI's margin.
         expect(registered(bar.text)).toEqual(['pdx-share']);
         expect(bar.deferredModules).toHaveLength(0);
         expectCost(link.kb, 2.2, 'link.kb'); // Measured 2.2 KiB.
@@ -1527,7 +1533,7 @@ describe('what each public entry costs an app', () => {
         const tools = ['pdx-kanban-tools', 'pdx-toolbar', 'pdx-select', 'pdx-input', 'pdx-popover'];
         console.log('[entry-cost] Kanban', kb, 'KiB initial JS,', initialCssKb, 'KiB initial CSS');
         expectCost(kb, 37.9, 'kb'); // Measured 37.7 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row. Then 37.8 (measured 37.8): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row. Then 37.9 (measured 37.9): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
-        expectCost(initialCssKb, 3.8, 'initialCssKb'); // Measured 3.7 KiB.
+        expectCost(initialCssKb, 4.2, 'initialCssKb'); // Measured 4.2 KiB with keyed selectors (CSS_ONE_BUTTON says why).
         expect(registered(text)).not.toContain('pdx-dropdown-menu');
         expect(css).toContain('.pdx-kanban[data-reorder]');
         expect(initialCss).not.toContain('.pdx-kanban[data-reorder]');
@@ -1693,7 +1699,7 @@ describe('what each public entry costs an app', () => {
         // The menu and its lazy dependencies add emitted CSS only. Two-line
         // captions and 24px touch targets add 37 B (19,491 to 19,528 B total).
         // The button's hit surface adds 0.1.
-        expectCost(pivot.cssKb, 19.4, 'pivot.cssKb'); // Measured 19.2 KiB, plus CI's margin.
+        expectCost(pivot.cssKb, 19.7, 'pivot.cssKb'); // Measured 19.6 KiB with keyed selectors (CSS_ONE_BUTTON says why), plus CI's margin.
         expect(registered(pivot.text)).toContain('pdx-pivot-grid');
         expect(registered(pivot.text + pivot.deferred)).not.toContain('pdx-data-grid');
         const grid = await initialKb("import '@pdxui/ui/data-grid';");
@@ -1714,7 +1720,7 @@ describe('what each public entry costs an app', () => {
         expectCost(kb, 31.5, 'kb'); // 31.2 KiB with lazy saved views. Then 31.5 (measured 31.5): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row.
         expectCost(cssKb, 16.5, 'cssKb'); // Measured 15.1 KiB.
         expect(initialCssKb).toBeGreaterThan(0);
-        expectCost(initialCssKb, 6.6, 'initialCssKb'); // Measured 6.4 KiB.
+        expectCost(initialCssKb, 6.9, 'initialCssKb'); // Measured 6.9 KiB with keyed selectors (CSS_ONE_BUTTON says why).
         expect(initialCssKb).toBeLessThan(cssKb);
         for (const tag of ['pdx-date-picker', 'pdx-number-input', 'pdx-input', 'pdx-select']) {
             expect(registered(text)).not.toContain(tag);
@@ -1736,7 +1742,7 @@ describe('what each public entry costs an app', () => {
         console.log('[file preview KiB]', pane.kb, pane.initialCssKb);
         // Includes bounded source previews and the PDF slot. Its viewer belongs to the consuming snippet.
         expectCost(pane.kb, 14.5, 'pane.kb'); // Measured 14.4 KiB.
-        expectCost(pane.initialCssKb, 2.7, 'pane.initialCssKb'); // Measured 2.6 KiB.
+        expectCost(pane.initialCssKb, 3.1, 'pane.initialCssKb'); // Measured 3.1 KiB with keyed selectors (CSS_ONE_BUTTON says why).
     }, 120_000);
 
     it('an upload leaves the preview JS and layout until someone opens a file', async () => {
@@ -1748,7 +1754,7 @@ describe('what each public entry costs an app', () => {
         expect(upload.css).toContain('.pdx-file-manager-preview-content');
         console.log('[file upload KiB]', upload.kb, upload.initialCssKb);
         expectCost(upload.kb, 33.6, 'upload.kb'); // Measured 33.2 KiB. Then 33.4 (measured 33.4): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row. Then 33.6 (measured 33.6): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
-        expectCost(upload.initialCssKb, 3.3, 'upload.initialCssKb'); // Measured 3.1 KiB.
+        expectCost(upload.initialCssKb, 3.5, 'upload.initialCssKb'); // Measured 3.5 KiB with keyed selectors (CSS_ONE_BUTTON says why).
     }, 120_000);
 
     it('a file manager without a preview leaves that pane out of the initial import', async () => {
@@ -1850,7 +1856,8 @@ describe('what each public entry costs an app', () => {
         // The unpaged source retains editable ancestors under search and the virtual
         // window mounts offscreen keyboard targets. 77,599 → 77,935 B gzip.
         // After trimming shared registrations, including draft preservation on refresh, 75.1 KiB.
-        { name: 'a data grid', tags: ['data-grid'], ceiling: 31.2, js: 75.4 }, // js 75.3 → 75.4 (measured 75.4): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
+        // CSS 31.2 → 31.5 (measured 31.5): keyed selectors, as CSS_ONE_BUTTON says.
+        { name: 'a data grid', tags: ['data-grid'], ceiling: 31.5, js: 75.4 }, // js 75.3 → 75.4 (measured 75.4): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
     ];
     for (const page of PAGES) {
         it(`initial JS and emitted CSS of ${page.name} stay within their ceilings and ${SLACK_KB} KB slack`, async () => {
