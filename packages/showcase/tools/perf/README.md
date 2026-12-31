@@ -30,6 +30,8 @@ runs from the repository root; the outputs are from one run on the `pilot-mount`
 | `style-same.mjs <dirA> <dirB> <tag …> \| all` | whether two builds draw the same: every computed value of every element of a mounted instance, compared |
 | `route-style.mjs <urlA> <urlB> <route> [samples]` | style recalculation and layout while a signed-in route of the showcase loads, on two running servers, alternated |
 | `route-layout.mjs <url> <route> [runs]` | what a route's load is made of on the main thread, and which function forced each layout |
+| `route-survey.mjs <url> [--runs <n>] [route …]` | every route of the showcase: the main thread's time while it loads, by script, style, layout, paint, garbage collection and parsing, with its layouts, elements, listeners and heap |
+| `route-profile.mjs <url> <route> [runs] [top]` | a CPU profile of a route's load, by file and by function; on an unminified build |
 
 An **action** is `name[:arg,arg…]`, a call of the page's `window.__<name>(…args)`: `mount:conditions,100`
 is `window.__mount('conditions', 100)`. An argument that parses as JSON is passed as that value, any
