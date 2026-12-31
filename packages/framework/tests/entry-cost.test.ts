@@ -724,7 +724,8 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // 42.8 → 36.5 (lowered; 36.3 in CI): the two carry their own English strings, not the table of
     // every component's (#1975).
     // 36.5 → 31.2 (30.9 measured): local options no longer pull in the DataSource implementation.
-    { name: 'pdx-select + pdx-list', code: "import '@pdxui/ui/select'; import '@pdxui/ui/list';", ceiling: 31.2 },
+    // 31.2 → 28 (measured 28): core's dist is one file per source module and not minified, so an app's bundler keeps only the modules it uses. Before that: the history above.
+    { name: 'pdx-select + pdx-list', code: "import '@pdxui/ui/select'; import '@pdxui/ui/list';", ceiling: 28 },
 ];
 /**
  * The CSS ceilings of the two pages below, in KB gzip (#1564). Measured here: 10.3 and 19.1, from 20.9
@@ -793,8 +794,8 @@ describe('what each public entry costs an app', () => {
             expect(modules.filter((m) => /[\\/]packages[\\/][^\\/]+[\\/]src[\\/]/.test(m)), `${name} was built from src/, not dist/`).toEqual([]);
             // And the consumer survived the build: a call whose result nothing reads is dropped from a
             // side-effect-free module, which measured `@pdxui/core/reactivity` at 0 KB (#1213). Each
-            // consumer keeps what it takes on `globalThis`.
-            expect(kb, `${name} measured ${kb} KB: the build dropped the consumer, so this measures nothing`).toBeGreaterThan(1);
+            // consumer keeps what it takes on `globalThis`. Half a KB: a `signal` alone is 1.0 KB.
+            expect(kb, `${name} measured ${kb} KB: the build dropped the consumer, so this measures nothing`).toBeGreaterThan(0.5);
             measured.set(name, kb);
         }
         return measured.get(name)!;
@@ -1040,7 +1041,7 @@ describe('what each public entry costs an app', () => {
         // Progress keeps remote metadata alive without masking stalled seeks.
         // 33.317 KiB including the deferred sampler. The initial cap stays fixed.
         expectCost(player.allJsKb(), 33.7, 'player.allJsKb()'); // Measured 33.317 KiB. Then 33.6 (measured 33.526): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row. Then 33.7 (measured 33.668): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
-        expectCost(player.kb, 23.6, 'player.kb'); // Measured 23.2 KiB. Then 23.4 (measured 23.4): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row. Then 23.6 (measured 23.6): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
+        expectCost(player.kb, 21.1, 'player.kb'); // 23.6 → 21.1 (measured 21.1): core's dist is one file per source module and not minified, so an app's bundler keeps only the modules it uses. Before that: Measured 23.2 KiB. Then 23.4 (measured 23.4): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row. Then 23.6 (measured 23.6): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
         expectCost(player.cssKb, 3.9, 'player.cssKb'); // Measured 3.8 KiB.
         // Filmstrip commands are optional. The decoder and frame sampler must stay deferred.
         expect(editor.modules.some(id => id.endsWith('/video-editor/filmstrip.js'))).toBe(false);
@@ -1234,7 +1235,7 @@ describe('what each public entry costs an app', () => {
             expect(editor.modules.some(m => m.endsWith(path))).toBe(false);
             expect(editor.deferredModules.some(m => m.endsWith(path))).toBe(true);
         }
-        expectCost(editor.kb, 31.2, 'editor.kb'); // Measured 30.9 KiB. Then 31.0 (measured 31): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row. Then 31.2 (measured 31.2): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
+        expectCost(editor.kb, 23.9, 'editor.kb'); // 31.2 → 23.9 (measured 23.9): core's dist is one file per source module and not minified, so an app's bundler keeps only the modules it uses. Before that: Measured 30.9 KiB. Then 31.0 (measured 31): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row. Then 31.2 (measured 31.2): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
         // Keyboard editing and caret recovery stay eager. Drag and commands stay lazy (32.17 KiB total).
         expectCost(editor.allJsKb(), 32.6, 'editor.allJsKb()'); // Measured 32.208 KiB. Then 32.5 (measured 32.409): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row. Then 32.6 (measured 32.543): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
         expectCost(editor.cssKb, 1.7, 'editor.cssKb'); // Measured 1.6 KiB.
@@ -1694,7 +1695,7 @@ describe('what each public entry costs an app', () => {
         expect(registered(pivot.text + pivot.deferred)).not.toContain('pdx-inline-edit');
         // Remote windows, state and measures take 2,004 B. The incremental
         // aggregator is opt-in. The other grid keeps its existing budget.
-        expectCost(pivot.kb, 42.4, 'pivot.kb'); // Measured 41.8 KiB.
+        expectCost(pivot.kb, 34.2, 'pivot.kb'); // 42.4 → 34.2 (measured 34.2): core's dist is one file per source module and not minified, so an app's bundler keeps only the modules it uses. Before that: Measured 41.8 KiB.
         expectCost(pivot.initialCssKb, 1.8, 'pivot.initialCssKb'); // Measured 1.8 KiB.
         // The menu and its lazy dependencies add emitted CSS only. Two-line
         // captions and 24px touch targets add 37 B (19,491 to 19,528 B total).
@@ -1717,7 +1718,7 @@ describe('what each public entry costs an app', () => {
     it('a filter builder defers the saved views editor', async () => {
         const { text, deferred, css, kb, cssKb, initialCssKb } = await initialKb("import '@pdxui/ui/filter-builder';");
         console.log('[entry-cost] filter builder', kb, 'KiB initial JS,', initialCssKb, 'KiB initial CSS,', cssKb, 'KiB emitted CSS gzip');
-        expectCost(kb, 31.5, 'kb'); // 31.2 KiB with lazy saved views. Then 31.5 (measured 31.5): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row.
+        expectCost(kb, 26.3, 'kb'); // 31.5 → 26.3 (measured 26.3): core's dist is one file per source module and not minified, so an app's bundler keeps only the modules it uses. Before that: 31.2 KiB with lazy saved views. Then 31.5 (measured 31.5): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row.
         expectCost(cssKb, 16.5, 'cssKb'); // Measured 15.1 KiB.
         expect(initialCssKb).toBeGreaterThan(0);
         expectCost(initialCssKb, 6.9, 'initialCssKb'); // Measured 6.9 KiB with keyed selectors (CSS_ONE_BUTTON says why).
@@ -1850,7 +1851,7 @@ describe('what each public entry costs an app', () => {
         // 40.8 → 40.9 KiB (41,879 B) with mobile windows acquiring desktop controls on resize.
         // The layout observer and gestures stay in the deferred module tested above.
         // 41.1 KiB with native activation, focus and blur forwarded by Button and Checkbox refs.
-        { name: 'a form page', tags: ['button', 'input', 'select', 'checkbox', 'dialog', 'tabs'], ceiling: CSS_FORM_PAGE, js: 41.4 }, // js 41.3 → 41.4 (measured 41.4): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
+        { name: 'a form page', tags: ['button', 'input', 'select', 'checkbox', 'dialog', 'tabs'], ceiling: CSS_FORM_PAGE, js: 36.6 }, // js 41.4 → 36.6 (measured 36.6): core's dist is one file per source module and not minified, so an app's bundler keeps only the modules it uses. Before that: js 41.3 → 41.4 (measured 41.4): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
         // Search now follows a shared source and cancels pending drafts on
         // external changes, composition and teardown. 75.7 → 75.8 KiB (77,599 B).
         // The unpaged source retains editable ancestors under search and the virtual
@@ -1927,7 +1928,7 @@ describe('what hydration costs an app', () => {
         // Measured: 11.5 KB gzip, where the same app not hydrated weighs 8.0. Before each module registered
         // its own blocks (#1595) the entry brought every block's adoption, and the app weighed 23.3.
         const { kb } = await initialKb(hydratedApp(HELLO));
-        expectCost(kb, 12, 'kb'); // Measured 10.5 KiB.
+        expectCost(kb, 9.7, 'kb'); // 12 → 9.7 (measured 9.7): core's dist is one file per source module and not minified, so an app's bundler keeps only the modules it uses. Before that: Measured 10.5 KiB.
     }, 120_000);
 
     it('the control: an app that uses @defer carries it, so the check above can see a block', async () => {
