@@ -299,8 +299,10 @@ export const ROWS: Row[] = [
         script: "let out = $signal(''); let items = $signal([{ id: 1, label: 'old' }]);",
         act: (h) => { click('button')(h); click('li')(h); },
     },
-    // `key === sig` in a @for reads a keyed selector (#117): the selection moves, the rows follow.
-    { name: '@for row selected by a keyed selector, after a change', expected: '<ul><li class="">1</li><li class="">2</li><li class="on">3</li></ul>', template: "<ul>@for (items as it; track it) {<li :class=\"it === sel ? 'on' : ''\" @click=\"sel = it\">{{ it }}</li>}</ul>", script: 'let sel = $signal(1); let items = $signal([1, 2, 3]);', act: click('li:last-child') },
+    // `key === sig` in a @for reads a keyed selector (#117): the selection moves, the rows follow. The row
+    // the selection left has had its class removed; the row it never reached was never written, and has
+    // no class attribute at all.
+    { name: '@for row selected by a keyed selector, after a change', expected: '<ul><li class="">1</li><li>2</li><li class="on">3</li></ul>', template: "<ul>@for (items as it; track it) {<li :class=\"it === sel ? 'on' : ''\" @click=\"sel = it\">{{ it }}</li>}</ul>", script: 'let sel = $signal(1); let items = $signal([1, 2, 3]);', act: click('li:last-child') },
     { name: '@switch', expected: '<p>B</p>', template: "@switch (mode) { @case ('a') { <p>A</p> } @case ('b') { <p>B</p> } @default { <p>?</p> } }", script: "let mode = $signal('b');" },
     {
         name: '::checked on a checkbox', expected: '<input type="checkbox"></input><p>true</p>', expectedRead: true,

@@ -19,7 +19,7 @@ describe('the statement a selection site is read from', () => {
 
     it('an effect over one element and the selector alone', () => {
         expect(site('effect(()=>{const __c=!!(__sel_selected.is(row().id));__el3.classList.toggle("danger",__c);});'))
-            .toEqual({ el: '__el3', selector: '__sel_selected', body: 'const __c=!!(__on);__el3.classList.toggle("danger",__c);' });
+            .toEqual({ el: '__el3', selector: '__sel_selected', body: 'const __c=!!(__on);__el3.classList.toggle("danger",__c);', idle: true });
     });
 
     it.each([
@@ -46,7 +46,7 @@ describe('a selection in a value row', () => {
         const out = render(ROWS(':class="row.id === selected ? \'danger\' : \'\'"', '{{ row.label }}'));
         expect(out).toMatch(/const (__ss\d+)=\((__el\d+),__on\)=>\{const __c=!!\(__on\);\2\.classList\.toggle\("danger",__c\);\};/);
         expect(out, 'what the key is compared with, read by one function for the row and the list').toMatch(/const (__sr\d+)=\(\)=>ctx\.selected\(\);/);
-        expect(out).toMatch(/selectRow\(__el\d+,__ss\d+,row\(\)\.id,__sr\d+\);/);
+        expect(out, 'a class the selection adds: an unselected row is not written when it is built').toMatch(/selectRow\(__el\d+,__ss\d+,row\(\)\.id,__sr\d+,true\);/);
         expect(out).toMatch(/,undefined,undefined,rowSelections\(\[\[__sr\d+,__ss\d+\]\]\)\);/);
         expect(out, 'no row reads the signal in an effect: no selector is declared for it').not.toContain('__sel_selected');
         expect(out.indexOf('const __ss'), 'the site is declared before the list').toBeLessThan(out.indexOf('eachStatic('));
@@ -85,6 +85,31 @@ describe('a selection in a value row', () => {
         expect(out).toContain('selectRow(');
         expect(out).toContain('__sel_selected.is(row().id)');
         expect(out.match(/const __sel_selected=selector\(/g)).toHaveLength(1);
+    });
+
+    // A site is skipped for a row built unselected only where it could do nothing: classes it adds when
+    // selected, which inline-class-binding.ts wrote only for classes nothing else puts on the element.
+    it.each([
+        ['a class it removes when selected', ':class="row.id === selected ? \'\' : \'idle\'"'],
+        ['a class on each side', ':class="row.id === selected ? \'on\' : \'off\'"'],
+        ['a :class.x, which a static class of the same name may share', 'class="on" :class.on="row.id === selected"'],
+        ['an attribute', ':aria-selected="row.id === selected"'],
+        ['the opposite of the selection', ':class="row.id !== selected ? \'dim\' : \'\'"'],
+    ])('a site is written for every row it is built for: %s', (_, attrs) => {
+        const out = render(ROWS(attrs));
+        if (out.includes('selectRow(')) expect(out).toMatch(/selectRow\(__el\d+,__ss\d+,row\(\)\.id,__sr\d+\);/);
+        expect(out).not.toMatch(/selectRow\([^;]*,true\);/);
+    });
+
+    it('several classes the selection adds are skipped together', () => {
+        const out = render(ROWS(':class="row.id === selected ? \'on strong\' : \'\'"'));
+        expect(out).toMatch(/selectRow\(__el\d+,__ss\d+,row\(\)\.id,__sr\d+,true\);/);
+    });
+
+    it('a page that adopts rows the server rendered writes every row: the server may show another selection', () => {
+        const src = `<template>${ROWS(':class="row.id === selected ? \'danger\' : \'\'"')}</template>\n<script>\nlet rows = $signal([]);\nlet selected = $signal(null);\n</script>\n`;
+        const { code } = compile(src, 'selection.pdx', [], undefined, { production: true, hydrate: true });
+        expect(code).toMatch(/selectRow\(__el\d+,__ss\d+,row\(\)\.id,__sr\d+\);/);
     });
 
     it('a list with no selection is called as before', () => {

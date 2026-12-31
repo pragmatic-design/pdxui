@@ -1296,12 +1296,16 @@ list's sites are written: an element inside a row may carry another list's.
 ```ts
 import { selectRow } from '@pdxui/core';
 
-function selectRow(el: Element, site: SelectionSite, key: unknown, source: () => unknown): void
+function selectRow(el: Element, site: SelectionSite, key: unknown, source: () => unknown, idle?: boolean): void
 ```
 
 In a row keyed `key`: `el` shows whether `source` is that key. Written now, by `site`, and again by
 the row's list when the selection reaches or leaves the row ({@link rowSelections}). The read of
 `source` subscribes nothing, wherever the row is built.
+
+`idle`: the compiler knows the site does nothing to a row just built that is not selected — it adds
+classes the markup does not have — so it is written only for the selected row. A list of 1,000 rows
+otherwise asked each for its class list to remove a class none of them had.
 
 ## `serverElement`
 

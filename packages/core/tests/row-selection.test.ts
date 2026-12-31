@@ -14,7 +14,7 @@ interface Row { id: number; label: string }
 const rows = (n: number, from = 1): Row[] => Array.from({ length: n }, (_, i) => ({ id: from + i, label: `row ${from + i}` }));
 
 /** A list of <li class="on"> for the selected row, bound as the compiler binds a selection. */
-function mount(initial: Row[], start = 0) {
+function mount(initial: Row[], start = 0, idle?: boolean) {
     const items = signal(initial);
     const selected = signal(start);
     const ul = document.createElement('ul');
@@ -26,7 +26,7 @@ function mount(initial: Row[], start = 0) {
         return eachStatic(() => items(), 'id', (item) => {
             const li = document.createElement('li');
             li.textContent = item().label;
-            selectRow(li, site, item().id, source);
+            selectRow(li, site, item().id, source, idle);
             return li;
         }, undefined, undefined, rowSelections([[source, site]]));
     });
@@ -191,5 +191,45 @@ describe('a selection followed by its list', () => {
         hovered.set(3);
         expect([...ul.querySelectorAll('li')].map((li) => li.className)).toEqual(['on', '', 'hot']);
         dispose();
+    });
+});
+
+// A site the compiler knows does nothing to a row just built that is not selected — it adds classes the
+// markup does not have — is written at the build only for the selected row.
+describe('a site that is idle on an unselected row', () => {
+    it('is written once for 1,000 rows built with one of them selected', () => {
+        const list = mount(rows(1000), 3, true);
+        expect(list.writes(), 'writes at the build').toBe(1);
+        expect(list.on()).toEqual(['row 3']);
+        list.dispose();
+    });
+
+    it('and not at all with none selected; the control writes every row', () => {
+        const idle = mount(rows(50), 0, true);
+        expect(idle.writes()).toBe(0);
+        expect(idle.on()).toEqual([]);
+        idle.dispose();
+        const control = mount(rows(50), 0);
+        expect(control.writes()).toBe(50);
+        control.dispose();
+    });
+
+    it('still follows the selection: the row it leaves and the row it reaches are written', () => {
+        const list = mount(rows(100), 3, true);
+        list.reset();
+        list.selected.set(70);
+        expect(list.on()).toEqual(['row 70']);
+        expect(list.writes()).toBe(2);
+        list.selected.set(0);
+        expect(list.on()).toEqual([]);
+        list.dispose();
+    });
+
+    it('a row built after the selection was made shows it', () => {
+        const list = mount(rows(3), 5, true);
+        expect(list.on()).toEqual([]);
+        list.items.set(rows(6));
+        expect(list.on()).toEqual(['row 5']);
+        list.dispose();
     });
 });

@@ -20,6 +20,12 @@ export interface SelectionSiteCode {
     selector: string;
     /** The effect's body, the selector read replaced by `__on`. */
     body: string;
+    /**
+     * The body does nothing to a row just built that is not selected: it only adds classes when `__on`,
+     * and inline-class-binding.ts wrote it only for classes nothing else puts on the element. Such a
+     * site is not called for a row built unselected.
+     */
+    idle: boolean;
 }
 
 /** How a whole `effect(()=>{…});` statement opens and closes. */
@@ -28,6 +34,8 @@ const OPENS = 'effect(()=>{', CLOSES = '});';
 const NAME = /(?<![\w$.])[A-Za-z_$][\w$]*/g;
 // Match: an element the generator named — groups: none
 const ELEMENT = /^__el\d+$/;
+// Match: inline-class-binding.ts's toggles of `c ? 'a b' : ''` on the selection itself — groups: none
+const ADDS_WHEN_ON = /^const __c=!!\(__on\);(?:__el\d+\.classList\.toggle\("(?:[^"\\]|\\.)*",__c\);)+$/;
 /** What a body may name beside its element: the generator's own locals, and globals that read nothing. */
 const INERT = new Set(['__on', '__c', 'const', 'String', 'classText', 'true', 'false', 'null', 'undefined']);
 
@@ -62,7 +70,7 @@ export function selectionSiteOf(line: string, key: string): SelectionSiteCode | 
         if (!ELEMENT.test(name) || (el !== null && el !== name)) return null;
         el = name;
     }
-    return el === null ? null : { el, selector, body };
+    return el === null ? null : { el, selector, body, idle: ADDS_WHEN_ON.test(body) };
 }
 
 /** `code` with every quoted string emptied: a name inside one is not a name. Read by position, escapes skipped. */

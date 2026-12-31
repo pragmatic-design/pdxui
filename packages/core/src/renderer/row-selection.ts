@@ -28,12 +28,17 @@ type Carrying = Element & { [SITE]?: SelectionSite | SelectionSite[] };
  * In a row keyed `key`: `el` shows whether `source` is that key. Written now, by `site`, and again by
  * the row's list when the selection reaches or leaves the row ({@link rowSelections}). The read of
  * `source` subscribes nothing, wherever the row is built.
+ *
+ * `idle`: the compiler knows the site does nothing to a row just built that is not selected — it adds
+ * classes the markup does not have — so it is written only for the selected row. A list of 1,000 rows
+ * otherwise asked each for its class list to remove a class none of them had.
  */
-export function selectRow(el: Element, site: SelectionSite, key: unknown, source: () => unknown): void {
+export function selectRow(el: Element, site: SelectionSite, key: unknown, source: () => unknown, idle?: boolean): void {
     const carrying = el as Carrying;
     const had = carrying[SITE];
     carrying[SITE] = had === undefined ? site : typeof had === 'function' ? [had, site] : [...had, site];
-    site(el, key === untracked(source));
+    const on = key === untracked(source);
+    if (on || !idle) site(el, on);
 }
 
 /** What a list's rows compare their key with, and the sites they carry for it. */

@@ -1813,7 +1813,7 @@ const options = [
     const __rh70=eventHandler((__e,opt)=>(() => ctx.selectOption(opt()))(__e), ctx.el, 'click');
     const __ss71=(__el69,__on)=>{const __c=!!(__on);__el69.classList.toggle("active",__c);};
     const __sr72=()=>ctx.selected();
-    const __cf74=eachStatic(()=>ctx.options,(opt) => opt,(opt)=>{const __frag=__blk0();const __el69=__frag;const __t73=__frag.firstChild;delegate(ctx.el,__el69,'click',__rh70,opt);selectRow(__el69,__ss71,opt(),__sr72);bindInterpolation(__t73,()=>opt(),true);return __frag;},undefined,undefined,rowSelections([[__sr72,__ss71]]));
+    const __cf74=eachStatic(()=>ctx.options,(opt) => opt,(opt)=>{const __frag=__blk0();const __el69=__frag;const __t73=__frag.firstChild;delegate(ctx.el,__el69,'click',__rh70,opt);selectRow(__el69,__ss71,opt(),__sr72,true);bindInterpolation(__t73,()=>opt(),true);return __frag;},undefined,undefined,rowSelections([[__sr72,__ss71]]));
     __m75.replaceWith(__cf74);
     bindText(__t78,ctx.selected,__g);
     bindGroup(__g);

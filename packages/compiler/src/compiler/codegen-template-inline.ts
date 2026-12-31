@@ -294,7 +294,8 @@ class InlineGen {
         }
         followed.sites.push(site);
         this.imports.add('selectRow');
-        return `selectRow(${found.el},${site},${row.key},${followed.source});`;
+        // A row the server rendered may show another selection: there the site is always written.
+        return `selectRow(${found.el},${site},${row.key},${followed.source}${found.idle && !this.ctx.hydrate ? ',true' : ''});`;
     }
 
     /**
