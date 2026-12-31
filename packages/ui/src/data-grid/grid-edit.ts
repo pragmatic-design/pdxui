@@ -3,9 +3,8 @@
 // Default editors auto-created from column type; custom via the editCell(row, column, value, form) snippet.
 
 import { isEditableColumn, type GridContext, type AnyColumn } from './grid-context';
-import { createEditForm } from '@pdxui/core';
 import { getFieldValue } from '@pdxui/core';
-import { dialogPart, openPanel } from './grid-parts';
+import { dialogPart, loadError, openPanel, rowFormPart } from './grid-parts';
 import { createLazy, loadTag, type LazyControl, type LazyTag } from '../shared/lazy-tags';
 import { onControlValue } from '../shared/model-event';
 import { recordSourceEdit, recordBatchEdit, gridHistory } from './grid-history';
@@ -115,6 +114,17 @@ export function cancelCellEdit(gc: GridContext): void {
 
 export function startRowEdit(gc: GridContext, rowId: unknown): void {
     if (!gc.grid) return;
+    const rowForm = rowFormPart.loaded;
+    if (!rowForm) {
+        // A grid with an editable column has the form before it is ready. This one had none when it
+        // was built: the edit starts when the form arrives, on the grid as it is then.
+        const grid = gc.grid;
+        void rowFormPart.load().then(() => { if (gc.grid === grid) startRowEdit(gc, rowId); }, (error: unknown) => {
+            const anchor = gc.getHeaderEl?.();
+            if (anchor) loadError(anchor, error);
+        });
+        return;
+    }
     // Cancel any existing edit
     if (gc.editingCell) cancelCellEdit(gc);
     if (gc.editingRowId != null) cancelRowEdit(gc);
@@ -126,7 +136,7 @@ export function startRowEdit(gc: GridContext, rowId: unknown): void {
 
     // Create form from editable columns
     const cols = gc.grid.columns.peek();
-    gc.editForm = createEditForm(cols, row);
+    gc.editForm = rowForm.createEditForm(cols, row);
 
     gc.emit('pdx-row-edit-start', { rowId, row });
     gc.forceUpdate();

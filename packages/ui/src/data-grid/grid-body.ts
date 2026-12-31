@@ -4,7 +4,8 @@ import { createLazy } from '../shared/lazy-tags';
 import type { GridContext, AnyColumn } from './grid-context';
 import { gridBox, trackCell } from './grid-context';
 import { selectionCell } from './grid-selection';
-import { getFieldValue, DEV, formField } from '@pdxui/core';
+import { getFieldValue, DEV } from '@pdxui/core';
+import { rowFormPart } from './grid-parts';
 import { renderExpandCell, renderDetailRow } from './grid-detail';
 import { renderCellNode, renderActions } from './grid-cell';
 import { t } from './grid-i18n';
@@ -136,7 +137,8 @@ export function renderRow(
             appendCellEditor(gc, td, row, col, value);
         } else if (isRowEditing && isColEditable) {
             // Row edit mode — all editable cells become editors
-            const fieldObj = gc.editForm ? formField(gc.editForm, col.field) : undefined;
+            // A row's form exists only once its part has loaded (startRowEdit).
+            const fieldObj = gc.editForm ? rowFormPart.loaded?.formField(gc.editForm, col.field) : undefined;
             td.appendChild(createDefaultEditor(col, value,
                 (val) => { fieldObj?.onChange(val); },
                 () => { commitRowEdit(gc); },

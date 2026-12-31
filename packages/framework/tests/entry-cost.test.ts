@@ -1672,6 +1672,16 @@ describe('what each public entry costs an app', () => {
         expectCost(scheduler.kb, 70.6, 'scheduler.kb');
         expectCost(scheduler.initialCssKb, 6.4, 'scheduler.initialCssKb');
     }, 120_000);
+    // A row is edited through a form with its validators, which only a grid with an editable column
+    // can open: a grid that lists does not fetch it, and one that edits has it before it is ready.
+    it('loads a data grid without the form a row is edited through', async () => {
+        const grid = await initialKb("import '@pdxui/ui/data-grid';");
+        console.log('[entry-cost] data grid alone', grid.kb, 'KiB JS at once,', grid.allJsKb(), 'KiB JS in all');
+        const rowForm = (id: string) => id.endsWith('/data-grid/grid-row-form.js');
+        expect(grid.modules.some(rowForm), 'the row form is not in the first graph').toBe(false);
+        expect(grid.deferredModules.some(rowForm), 'the row form is a chunk of the grid').toBe(true);
+        expectCost(grid.kb, 68.4, 'grid.kb'); // Measured 68.3 KiB, against 75.4 with the form in the first graph.
+    }, 120_000);
 
     it('a local select omits the lookup transport and an ID lookup needs no extra controls', async () => {
         const code = "import '@pdxui/ui/select';";

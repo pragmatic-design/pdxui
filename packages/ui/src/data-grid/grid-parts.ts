@@ -9,6 +9,7 @@ import type * as ExportModule from './grid-export';
 import { shownColumns } from './grid-copy';
 import type * as ColumnMenuModule from './grid-column-menu';
 import type * as FilterPopoverModule from './grid-filter-popover';
+import type * as RowFormModule from './grid-row-form';
 
 /** A chunk loaded once: its load, shared by the prefetch and the gesture, and the module once it is in. */
 export interface GridPart<T> {
@@ -28,6 +29,17 @@ function gridPart<T>(importer: () => Promise<T>): GridPart<T> {
         }),
         get loaded() { return module; },
     };
+}
+
+/**
+ * The form a row is edited through. A grid with an editable column loads it before it is ready
+ * (`needsRowForm`), so `startEdit` finds it there; a grid without one loads it if a row edit is asked for.
+ */
+export const rowFormPart = gridPart<typeof RowFormModule>(() => import('./grid-row-form'));
+
+/** Whether this grid can edit a row: an edit mode, and a column the reader may change. */
+export function needsRowForm(gc: GridContext): boolean {
+    return gc.editMode() !== 'none' && ((gc.grid?.columns.peek() ?? []) as AnyColumn[]).some(isEditableColumn);
 }
 
 /** The edit form, prefetched only for grids that offer a dialog. */
