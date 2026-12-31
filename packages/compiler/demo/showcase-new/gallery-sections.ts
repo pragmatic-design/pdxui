@@ -24,8 +24,8 @@ export function gallerySections(page: Element, prefix = '') {
     });
 }
 
-/** A cold route may finish after the browser has tried to find the fragment. */
-export function revealSection(items: ReturnType<typeof gallerySections>, hash = location.hash.slice(1)) {
+/** Match both current section IDs and links shared before galleries had stable IDs. */
+export function sectionTarget(items: ReturnType<typeof gallerySections>, hash: string) {
     if (!hash) return;
     // Older galleries numbered only examples, before the inline playground existed.
     const original = /^g(\d+)-(.+)$/.exec(hash);
@@ -33,8 +33,14 @@ export function revealSection(items: ReturnType<typeof gallerySections>, hash = 
     const match = items.find(item => item.id === hash)
         ?? items.find(item => item.legacy === hash || item.previous === hash)
         ?? (example && example.previous === 'sec-' + original[2] ? example : undefined);
-    if (!match) return false;
-    match.target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    return match?.target;
+}
+
+/** A cold route may finish after the browser has tried to find the fragment. */
+export function revealSection(items: ReturnType<typeof gallerySections>, hash = location.hash.slice(1)) {
+    const target = sectionTarget(items, hash);
+    if (!target) return false;
+    target.scrollIntoView({ block: 'start', behavior: 'instant' });
     return true;
 }
 

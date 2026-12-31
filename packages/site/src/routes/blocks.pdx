@@ -82,6 +82,7 @@ import { describePage } from '../lib/canonical';
 @title `${current ? current.title + ' — Blocks' : 'Blocks'} — PDX`;
 import { currentParams } from '@pdxui/router';
 import { directoryLink, followLink } from '../lib/follow-link';
+import { followFragment } from '../lib/outline';
 import { loadBlocksPage } from '../lib/blocks-pages';
 import categories from '../demos/blocks-index.json';
 import { lookupKey } from '../lib/directory';
@@ -113,29 +114,7 @@ $effect(() => {
   const hash = location.hash;
   if (!hash.startsWith('#block-')) return;
   const selector = '#' + CSS.escape(hash.slice(1));
-  // Hydrating a live demo above the anchor can move it well after the first frames.
-  // Follow actual layout changes until the reader takes over scrolling.
-  const controller = new AbortController();
-  const observer = new ResizeObserver(align);
-  let position = -1;
-  function stop() {
-    observer.disconnect();
-    controller.abort();
-  }
-  function align() {
-    if (!root.isConnected || location.hash !== hash) return stop();
-    const target = root.querySelector(selector);
-    if (!target) return;
-    const top = Math.round(target.getBoundingClientRect().top + window.scrollY);
-    if (top === position) return;
-    position = top;
-    target.scrollIntoView({ block: 'start', behavior: 'instant' });
-  }
-  for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'hashchange']) {
-    window.addEventListener(type, stop, { capture: true, passive: true, signal: controller.signal });
-  }
-  observer.observe(root);
-  return stop;
+  return followFragment(root, hash, () => root.querySelector(selector));
 });
 
 function picture(slug) { return art[slug] || art.navigation; }

@@ -140,10 +140,10 @@ import { describePage } from '../lib/canonical';
 @title `${displayName} — Components — PDX`;
 import { copyMarkdown } from '../lib/doc-pages';
 import { onMount, store } from '@pdxui/core';
-import { gallerySections, revealSection } from '../../../compiler/demo/showcase-new/gallery-sections';
+import { gallerySections, sectionTarget } from '../../../compiler/demo/showcase-new/gallery-sections';
 import { currentParams } from '@pdxui/router';
 import { followLink } from '../lib/follow-link';
-import { followOutline } from '../lib/outline';
+import { followFragment, followOutline } from '../lib/outline';
 import { getComponent, loadDeclaration } from '../lib/manifest';
 import topics from '../../../compiler/demo/showcase-new/service-topics.json';
 import categories from 'virtual:pdx-component-index';
@@ -375,9 +375,6 @@ const galleryTag = $derived(hasGallery && (_loaded === _galleryName || gallery.d
 let _toc = $signal({ key: '', items: [] });
 const galleryToc = $derived(_toc.key === _galleryKey ? _toc.items : []);
 
-// Which check is current: a newer gallery, or the page gone, drops an older one's frames.
-let _galleryRun = 0;
-
 // Once the gallery has rendered, in the browser: its section headings become the on-this-page list
 // (each section gets the id it is linked by), and a gallery that rendered no section falls back. The
 // gallery's own components finish rendering in frames of their own, so a few frames are given.
@@ -387,11 +384,9 @@ $effect(() => {
   const _key = _galleryKey;
   const _prefix = _key === _base ? '' : _key + '--';
   if (!_ref || !_tag) return;
-  const _run = ++_galleryRun;
-  const _stale = () => _run !== _galleryRun || !galleryRef;
+  let stop: (() => void) | undefined;
   let _tries = 0;
   const _check = () => {
-    if (_stale()) return;
     const _el = _ref.querySelector(_tag);
     if (_el && _el.querySelectorAll('section').length > 0) {
       const _items = gallerySections(_el, _prefix);
@@ -401,26 +396,19 @@ $effect(() => {
       _toc = { key: _key, items: _items.map(({ id, text }) => ({ id, text })) };
       const fragment = location.hash;
       if (fragment && view === 'examples') {
-        // Nested grids lay out rows after their heading exists. Wait for the gallery's
-        // height to settle before resolving a shared example (including legacy links).
-        let height = _el.offsetHeight;
-        let stable = 0;
-        const placeExample = () => {
-          if (_stale() || location.hash !== fragment || view !== 'examples') return;
-          const next = _el.offsetHeight;
-          stable = height === next ? stable + 1 : 0;
-          height = next;
-          if (stable >= 2 || ++_tries >= 20) revealSection(_items);
-          else requestAnimationFrame(placeExample);
-        };
-        requestAnimationFrame(placeExample);
+        const target = sectionTarget(_items, fragment.slice(1));
+        if (target) stop = followFragment(_ref, fragment, () => target);
       }
       return;
     }
-    if (++_tries < 20) { requestAnimationFrame(_check); return; }
+    if (++_tries < 20) { frame = requestAnimationFrame(_check); return; }
     _emptyGallery = _key;
   };
-  requestAnimationFrame(_check);
+  let frame = requestAnimationFrame(_check);
+  return () => {
+    cancelAnimationFrame(frame);
+    stop?.();
+  };
 });
 describePage(() => displayName + ' · ' + (summary || 'Component examples and API reference.'));
 </script>

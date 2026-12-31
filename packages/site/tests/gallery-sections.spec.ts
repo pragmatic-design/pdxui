@@ -32,6 +32,27 @@ test('previously shared section URLs still open the right example', async ({ pag
     await expect(page.locator('app-demo-comp-data-grid-toolbar-frozen-columns h2').first()).toBeInViewport();
 });
 
+test('a late grid above a shared example keeps the heading in place until the reader scrolls', async ({ page }) => {
+    await page.goto('/components/pdx-data-grid#g5-frozen-columns');
+    await hydrated(page);
+    // Browser scroll anchoring is optional. Simulate rows arriving after initial layout.
+    await page.addStyleTag({ content: 'html { overflow-anchor: none; }' });
+    const heading = page.locator('app-demo-comp-data-grid-toolbar-frozen-columns h2').first();
+    const previous = page.locator('app-demo-comp-data-grid-paginated section').first();
+    await expect(heading).toBeInViewport();
+    const grow = () => previous.evaluate(el => {
+        el.style.paddingBlockStart = (parseFloat(el.style.paddingBlockStart) || 0) + window.innerHeight + 'px';
+    });
+    await grow();
+    await expect(heading).toBeInViewport();
+    await expect.poll(async () => (await heading.boundingBox())?.y).toBeGreaterThanOrEqual(60);
+    await page.keyboard.press('Home');
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await grow();
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
 test('find a control by tag, then follow the related service and return to it', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 850 });
     await page.goto('/components/pdx-button');
