@@ -7,4 +7,7 @@
 // which keeps a hovered or pressed button's resting area, and the long-press release listeners.
 // Customers then measured 250531 in CI: a list row is built with less work for each binding, and
 // replaced in bulk whatever its size, which core pays for in about 130 bytes on a page with a list.
-export const preparedBytes = { customers: 250800, tickets: 275000 } as const;
+// Customers 250800 → 251700 and tickets 275000 → 276200 (251,438 and 275,904 B here): the stylesheets
+// with selectors a browser can file under a key, about 0.9 kB of selector lists for 0.80 to 0.91 of the style
+// recalculation while a route loads (bundle-budget.spec.ts says how).
+export const preparedBytes = { customers: 251700, tickets: 276200 } as const;

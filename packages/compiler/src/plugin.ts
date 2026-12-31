@@ -69,6 +69,7 @@ import { jsQuote } from './compiler/js-literal';
 import { designTargetPlugin } from './design-target';
 import { hydrateEntryPlugin, type RoutePreloads } from './hydrate-entry';
 import { bootImportsPlugin } from './boot-imports';
+import { keyedSelectorsPlugin } from './keyed-selectors-plugin';
 import { PDX_PLUGIN_NAME } from './project-components';
 /** The route table (`route-table.ts`): data the router reads, in dev and in a build. */
 const RESOLVED_ROUTE_TABLE_ID = '\0' + ROUTE_TABLE_ID;
@@ -881,9 +882,11 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
     // The boot modules (#1246): the theme for an app that imports the design system's themes, the splash for a page
     // that has one — the same condition `transformIndexHtml` above writes it by.
     const boot = bootImportsPlugin(() => splash !== null && scannedRoutes.length > 0);
+    // Selectors with no key written as lists that have one, on the app's stylesheets.
+    const keyed = keyedSelectorsPlugin();
     return hydrate
-        ? [main, designTargetPlugin(target), boot, hydrateEntryPlugin(() => scannedRoutes.length > 0, () => routePreloads)]
-        : [main, designTargetPlugin(target), boot];
+        ? [main, designTargetPlugin(target), boot, keyed, hydrateEntryPlugin(() => scannedRoutes.length > 0, () => routePreloads)]
+        : [main, designTargetPlugin(target), boot, keyed];
 }
 
 /** Result of compiling a .pdx file. */
