@@ -13,8 +13,8 @@ test.beforeEach(async ({ page }) => {
 
 test('in the demo column the navbar collapses instead of running past its edge', async ({ page }) => {
     const navbar = page.locator('pdx-navbar').first();
-    // Exercise both sides of the container breakpoint. At desktop width the
-    // documentation column now fits the expanded links.
+    // The expanded links can fit at 960px on Linux but overflow with Windows
+    // font metrics. Both are valid, provided all controls stay inside the bar.
     await page.setViewportSize({ width: 1440, height: 800 });
     const toggle = navbar.getByRole('button', { name: 'Toggle menu' });
     await expect(toggle).toBeHidden();
@@ -25,7 +25,10 @@ test('in the demo column the navbar collapses instead of running past its edge',
             .map((e) => `${e.tagName.toLowerCase()}.${e.className}`);
     });
     expect(await overflow()).toEqual([]);
-    await page.setViewportSize({ width: 960, height: 800 });
+    // Narrow the demo column without changing the viewport. This also catches
+    // a navbar that collapses only at a viewport breakpoint.
+    const column = page.locator('app-demo-comp-navbar-enterprise .demo-full');
+    await column.evaluate(el => { el.style.maxInlineSize = '32rem'; });
     await expect(toggle).toBeVisible();
     expect(await overflow()).toEqual([]);
     // The bell's count sits on the bell.
@@ -35,6 +38,11 @@ test('in the demo column the navbar collapses instead of running past its edge',
         return { inside: r.top >= bell.top - 1 && r.bottom <= bell.bottom + 1 };
     });
     expect(badge.inside).toBe(true);
+    await column.evaluate(el => { el.style.removeProperty('max-inline-size'); });
+    await expect(toggle).toBeHidden();
+    await expect(navbar.getByRole('link', { name: 'Dashboard' })).toBeVisible();
+    await page.setViewportSize({ width: 960, height: 800 });
+    await expect.poll(overflow).toEqual([]);
 });
 
 test('the mobile menu opens on its first link and Escape closes it back to the toggle', async ({ page }) => {
