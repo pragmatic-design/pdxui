@@ -1336,7 +1336,11 @@ class InlineGen {
         const constantItem = rows && isStaticRow(node, this.ctx);
         const isStatic = constantItem || (rows && isValueRow(node));
         // A destructured binding: value rows, sliced as eachRow's are (#398).
-        const helper = isStatic ? 'eachStatic' : rows ? 'eachRow' : 'eachDestructured';
+        // `@sync`: every row in the task that wrote the list. Core's `…Sync` helpers are the same lists
+        // without the slicer, so a bundle whose lists are all `@sync` carries no slicing code.
+        const helper = node.sync
+            ? (isStatic ? 'eachStaticSync' : rows ? 'eachRowSync' : 'eachDestructuredSync')
+            : (isStatic ? 'eachStatic' : rows ? 'eachRow' : 'eachDestructured');
         this.imports.add(helper);
         const items = callSignals(prefixCtx(node.items, this.ctx), this.ctx);
         const keyArg = trackKeyArg(node, this.ctx);
@@ -1397,8 +1401,8 @@ class InlineGen {
                 });
             }
         }
-        // What follows the row renderer, by position: the transitions, `@empty`, for eachStatic the
-        // selections its rows show, and `@sync`. A trailing one that is absent is not written.
+        // What follows the row renderer, by position: the transitions, `@empty`, and for eachStatic the
+        // selections its rows show. A trailing one that is absent is not written.
         const tail: string[] = [transition ? transition.slice(1) : ''];
         let source = arrowOf(items);
         if (node.emptyBody) {
@@ -1412,8 +1416,6 @@ class InlineGen {
             tail.push('');
         }
         if (isStatic) tail.push(followed ? followed.slice(1) : '');
-        // `@sync`: every row in the task that wrote the list (core's list-slices.ts).
-        tail.push(node.sync ? 'true' : '');
         while (tail.length > 0 && tail[tail.length - 1] === '') tail.pop();
         this.pending = templateMark(this.ctx, node.exprOffset);
         this.out(`const ${cf}=${helper}(${source},${keyArg},(${params})=>{${body}}${tail.map((arg) => `,${arg || 'undefined'}`).join('')});`);

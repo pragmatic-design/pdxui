@@ -18,7 +18,7 @@ to make visible.
 
 - [Reactivity](/docs/api-reactivity) — Signals, computed values, effects, stores, watchers, signal operators, events and observers as signals, resources, queries, mutations and the cache. 75 exports.
 - [Components](/docs/api-components) — Defining components, lifecycle hooks, provide and inject, slots, themes and schemes, permissions, icons, overlays and positioning, dialog and toast queues, selection, drag, sorting and gestures. 122 exports.
-- [Rendering](/docs/api-rendering) — Templates, lists, conditional and deferred blocks, error boundaries, portals, transitions, keyframes, springs, tweens, the virtualizer, rendering to a string for static generation, and what a .pdx compiled to hydrate calls. 119 exports.
+- [Rendering](/docs/api-rendering) — Templates, lists, conditional and deferred blocks, error boundaries, portals, transitions, keyframes, springs, tweens, the virtualizer, rendering to a string for static generation, and what a .pdx compiled to hydrate calls. 122 exports.
 - [Forms](/docs/api-forms) — Forms, fields, field arrays, validators, schemas and form-associated custom elements. 52 exports.
 - [Data and HTTP](/docs/api-data) — The HTTP client and its middleware, uploads, data sources and transports, the data grid model, CSV and XLSX export, and the auth store. 77 exports.
 - [Accessibility](/docs/api-accessibility) — Focus management, focus traps, roving tabindex, active descendant, live regions and the announcer. 14 exports.

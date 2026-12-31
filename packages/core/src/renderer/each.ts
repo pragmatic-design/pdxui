@@ -1,4 +1,5 @@
-import { repeat, mountList, type RepeatOptions } from './list';
+import { repeat, mountList, type ListSlicer, type RepeatOptions } from './list';
+import { appendInSlices } from './list-slices';
 import { staticRowRenderer } from './list-static';
 import type { ListEmpty } from './list-empty';
 import type { TransitionOptions } from './helpers';
@@ -25,29 +26,42 @@ export function each<T>(
 }
 
 /**
+ * The list options of a compiled `@for`: its transitions and its `@empty` (#1233), when it has them, and
+ * its slicer, which a `@for … @sync` has not.
+ */
+function forOptions(transitions: TransitionOptions | undefined, empty: ListEmpty | undefined, rows: RepeatOptions['rows'], slices: ListSlicer | undefined): RepeatOptions | undefined {
+    return transitions || empty || rows || slices ? { transitions, empty, rows, slices } : undefined;
+}
+
+/**
  * {@link each}, as a destructured `@for` — `@for (rows as { id, label }; track id)` — compiles to:
  * a large append renders in slices, as a plain `@for`'s `eachRow` does (#242, #398). A hand-written
  * `each()` keeps the single pass, because its caller may read the DOM right after the write, and so
- * does a `@for … @sync`: `sync`.
+ * does a `@for … @sync`: {@link eachDestructuredSync}.
  */
 export function eachDestructured<T>(
     items: () => T[],
     key: string | ((item: T, index: number) => unknown),
     renderFn: (item: T, index: number) => Node,
     options?: TransitionOptions,
-    empty?: ListEmpty,
-    sync?: boolean
+    empty?: ListEmpty
 ): DocumentFragment {
     // mountList, not repeat(): what the compiler emits names its list animation itself (#1246).
-    return mountList(items, rowKey(key), { mode: 'value', render: renderFn }, { transitions: options, slices: !sync, empty });
+    return mountList(items, rowKey(key), { mode: 'value', render: renderFn }, forOptions(options, empty, undefined, appendInSlices));
 }
 
 /**
- * The list options of a compiled `@for`: its transitions and its `@empty` (#1233), when it has them, and
- * no slices for a `@for … @sync`.
+ * {@link eachDestructured} for a `@for … @sync`: every row in the task that wrote the list, however
+ * many. A function of its own, so that a bundle whose lists are all `@sync` carries no slicing code.
  */
-function forOptions(transitions: TransitionOptions | undefined, empty: ListEmpty | undefined, rows: RepeatOptions['rows'], sync: boolean | undefined): RepeatOptions | undefined {
-    return transitions || empty || rows || sync ? { transitions, empty, rows, slices: sync ? false : undefined } : undefined;
+export function eachDestructuredSync<T>(
+    items: () => T[],
+    key: string | ((item: T, index: number) => unknown),
+    renderFn: (item: T, index: number) => Node,
+    options?: TransitionOptions,
+    empty?: ListEmpty
+): DocumentFragment {
+    return mountList(items, rowKey(key), { mode: 'value', render: renderFn }, forOptions(options, empty, undefined, undefined));
 }
 
 /**
@@ -64,12 +78,21 @@ export function eachRow<T>(
     key: string | ((item: T, index: number) => unknown),
     renderFn: (item: () => T, index: () => number) => Node,
     options?: TransitionOptions,
-    empty?: ListEmpty,
-    /** `@for … @sync`: every row in the task that wrote the list, however many. */
-    sync?: boolean
+    empty?: ListEmpty
 ): DocumentFragment {
     // mountList, not repeatRows(): what the compiler emits names its list animation itself (#1246).
-    return mountList(items, rowKey(key), { mode: 'getters', render: renderFn }, forOptions(options, empty, undefined, sync));
+    return mountList(items, rowKey(key), { mode: 'getters', render: renderFn }, forOptions(options, empty, undefined, appendInSlices));
+}
+
+/** {@link eachRow} for a `@for … @sync`: every row in the task that wrote the list, and no slicing code. */
+export function eachRowSync<T>(
+    items: () => T[],
+    key: string | ((item: T, index: number) => unknown),
+    renderFn: (item: () => T, index: () => number) => Node,
+    options?: TransitionOptions,
+    empty?: ListEmpty
+): DocumentFragment {
+    return mountList(items, rowKey(key), { mode: 'getters', render: renderFn }, forOptions(options, empty, undefined, undefined));
 }
 
 /**
@@ -86,9 +109,19 @@ export function eachStatic<T>(
     options?: TransitionOptions,
     empty?: ListEmpty,
     /** The selections its rows show, followed by the list: `rowSelections(…)` (row-selection.ts). */
-    rows?: RepeatOptions['rows'],
-    /** `@for … @sync`: every row in the task that wrote the list, however many. */
-    sync?: boolean
+    rows?: RepeatOptions['rows']
 ): DocumentFragment {
-    return mountList(items, rowKey(key), staticRowRenderer(renderFn), forOptions(options, empty, rows, sync));
+    return mountList(items, rowKey(key), staticRowRenderer(renderFn), forOptions(options, empty, rows, appendInSlices));
+}
+
+/** {@link eachStatic} for a `@for … @sync`: every row in the task that wrote the list, and no slicing code. */
+export function eachStaticSync<T>(
+    items: () => T[],
+    key: string | ((item: T, index: number) => unknown),
+    renderFn: (item: () => T, index: () => number) => Node,
+    options?: TransitionOptions,
+    empty?: ListEmpty,
+    rows?: RepeatOptions['rows']
+): DocumentFragment {
+    return mountList(items, rowKey(key), staticRowRenderer(renderFn), forOptions(options, empty, rows, undefined));
 }

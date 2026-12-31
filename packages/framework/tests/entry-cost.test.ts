@@ -145,6 +145,20 @@ it('a compiled static page leaves the search bindings and reconciliation on the 
     expectCost(result.kb, 8, 'result.kb'); // Measured 7.3 KiB.
 }, 120_000);
 
+it('a page whose lists are all @sync carries no slicing code, and one plain @for brings it', async () => {
+    const page = (sync: string) => compile(`<template>
+        <ul>@for (rows as row; track row.id) ${sync} { <li>{{ row.label }}</li> }</ul>
+    </template><script>
+        let rows = $signal([]);
+    </script>`, 'rows.pdx', [], undefined, { production: true, prefix: 'app' }).code;
+    const synced = await initialKb(page('@sync'));
+    const sliced = await initialKb(page(''));
+    // The slicer stops its pending rows through an AbortController, which nothing else in a list uses.
+    expect(synced.text).toContain('app-rows');
+    expect(synced.text).not.toContain('AbortController');
+    expect(sliced.text).toContain('AbortController');
+}, 120_000);
+
 /**
  * Each consumer, and its ceiling in KB gzip. Measured 2026-11-18 on the built packages; each ceiling
  * is the measurement rounded up to the next 0.5 KB. The ceiling may only go down: raising one is
@@ -1644,7 +1658,9 @@ describe('what each public entry costs an app', () => {
         expect(registered(remote.text)).toEqual(registered(local.text));
         expect(remote.initialCss).toBe(local.initialCss);
         // 25,125 B for the control, 25,822 B with a lookup. Keep both paths bounded.
-        expectCost(local.kb, 24.8, 'local.kb'); // Measured 24.5 KiB.
+        // 24.8 → 24.9: measured 25,444 B before a list was given its slicer by its helper and 25,457 B after,
+        // 5 B smaller minified: 13 B of gzip across the rounding edge, no code added.
+        expectCost(local.kb, 24.9, 'local.kb'); // Measured 24.9 KiB.
         expectCost(remote.kb, 25.5, 'remote.kb'); // Measured 25.2 KiB.
         expect(remote.kb - local.kb).toBeLessThanOrEqual(0.9);
     }, 120_000);

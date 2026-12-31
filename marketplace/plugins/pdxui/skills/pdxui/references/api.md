@@ -16,7 +16,7 @@ to make visible.
 
 ## @pdxui/core
 
-589 value exports.
+592 value exports.
 
 ### `__adoptStyles`
 
@@ -2620,20 +2620,31 @@ Usage:
 ```ts
 import { eachDestructured } from '@pdxui/core';
 
-function eachDestructured<T>(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: T, index: number) => Node, options?: TransitionOptions, empty?: ListEmpty, sync?: boolean): DocumentFragment
+function eachDestructured<T>(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: T, index: number) => Node, options?: TransitionOptions, empty?: ListEmpty): DocumentFragment
 ```
 
 {@link each}, as a destructured `@for` — `@for (rows as { id, label }; track id)` — compiles to:
 a large append renders in slices, as a plain `@for`'s `eachRow` does (#242, #398). A hand-written
 `each()` keeps the single pass, because its caller may read the DOM right after the write, and so
-does a `@for … @sync`: `sync`.
+does a `@for … @sync`: {@link eachDestructuredSync}.
+
+### `eachDestructuredSync`
+
+```ts
+import { eachDestructuredSync } from '@pdxui/core';
+
+function eachDestructuredSync<T>(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: T, index: number) => Node, options?: TransitionOptions, empty?: ListEmpty): DocumentFragment
+```
+
+{@link eachDestructured} for a `@for … @sync`: every row in the task that wrote the list, however
+many. A function of its own, so that a bundle whose lists are all `@sync` carries no slicing code.
 
 ### `eachRow`
 
 ```ts
 import { eachRow } from '@pdxui/core';
 
-function eachRow<T>(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: () => T, index: () => number) => Node, options?: TransitionOptions, empty?: ListEmpty, sync?: boolean): DocumentFragment
+function eachRow<T>(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: () => T, index: () => number) => Node, options?: TransitionOptions, empty?: ListEmpty): DocumentFragment
 ```
 
 Keyed list whose rows see their CURRENT item — what `@for` compiles to.
@@ -2644,12 +2655,22 @@ update (`rows.map(r => r.id === id ? { ...r, done: true } : r)`) reaches the row
 `each()` the row's closures keep the object it was created with. Read the getters
 inside a binding (`${() => item().name}`) — a read while the row is built is a snapshot.
 
+### `eachRowSync`
+
+```ts
+import { eachRowSync } from '@pdxui/core';
+
+function eachRowSync<T>(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: () => T, index: () => number) => Node, options?: TransitionOptions, empty?: ListEmpty): DocumentFragment
+```
+
+{@link eachRow} for a `@for … @sync`: every row in the task that wrote the list, and no slicing code.
+
 ### `eachStatic`
 
 ```ts
 import { eachStatic } from '@pdxui/core';
 
-function eachStatic<T>(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: () => T, index: () => number) => Node, options?: TransitionOptions, empty?: ListEmpty, rows?: RepeatOptions['rows'], sync?: boolean): DocumentFragment
+function eachStatic<T>(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: () => T, index: () => number) => Node, options?: TransitionOptions, empty?: ListEmpty, rows?: RepeatOptions['rows']): DocumentFragment
 ```
 
 {@link eachRow} with static rows (#1233) and value rows (#1237): what `@for` compiles to when the row
@@ -2657,6 +2678,16 @@ reads its item as a value — never its index, no two-way binding. Each row's ge
 it holds, with no item signal. A value row keeps its effects: a kept key whose item is replaced has
 the new item written to the row and those effects run again on it, its nodes kept. A static row, its
 bindings written once, or a row with a block inside, is built again in its place instead.
+
+### `eachStaticSync`
+
+```ts
+import { eachStaticSync } from '@pdxui/core';
+
+function eachStaticSync<T>(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: () => T, index: () => number) => Node, options?: TransitionOptions, empty?: ListEmpty, rows?: RepeatOptions['rows']): DocumentFragment
+```
+
+{@link eachStatic} for a `@for … @sync`: every row in the task that wrote the list, and no slicing code.
 
 ### `eachVirtual`
 

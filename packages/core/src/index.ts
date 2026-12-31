@@ -177,7 +177,7 @@ export { renderSnippet } from './renderer/render-snippet';
 // Helpers
 export { awaitBlock, awaitTimed, awaitReady, AwaitTimeoutError, type AwaitTiming } from './renderer/await';
 export { listEmpty, type ListEmpty } from './renderer/list-empty';
-export { when, whenBlock, each, eachDestructured, eachRow, eachStatic, match, pipe as templatePipe, show, portal, dynamic } from './renderer/helpers';
+export { when, whenBlock, each, eachDestructured, eachDestructuredSync, eachRow, eachRowSync, eachStatic, eachStaticSync, match, pipe as templatePipe, show, portal, dynamic } from './renderer/helpers';
 export type { TransitionOptions, DynamicOptions, PortalOptions } from './renderer/helpers';
 export { whenChain } from './renderer/when-chain';
 
