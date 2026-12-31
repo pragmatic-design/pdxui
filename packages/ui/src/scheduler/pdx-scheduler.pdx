@@ -145,9 +145,9 @@ import { parseIcs, toIcs, type IcsSkipped } from './ics';
 // The error alert's module is loaded when a load first fails (`showError`); only its type is here.
 import type { DataErrorSnippet } from '../shared/data-error';
 import { dataErrorSlot } from '../shared/data-error-slot';
-import { prefetchModule } from '../shared/lazy-tags';
+import { lazyPart, loadError as partLoadError, prefetchPart } from '../shared/lazy-part';
 import './scheduler-agenda.pdx';
-// The event editor is loaded when an event is first opened (`loadEditor`), not with the scheduler.
+// The event editor is loaded when an event is first opened (`editorPart`), not with the scheduler.
 import './scheduler-month.pdx';
 import './scheduler-time-grid.pdx';
 import './scheduler-timeline.pdx';
@@ -304,7 +304,7 @@ $effect(() => {
   requestAnimationFrame(() => showError(failed));
 });
 @expose exportCsv, exportXlsx, exportIcs, importIcs, print;
-/** The event editor: loaded when an event is first opened (`loadEditor`). */
+/** The event editor: loaded when an event is first opened (`editorPart`). */
 @lazy pdx-scheduler-editor;
 
 let gridEl = $signal<HTMLElement | null>(null);
@@ -342,14 +342,8 @@ let editReturn: HTMLElement | null = null;
  * would be written as an attribute.
  */
 let editorReady = $signal(typeof customElements !== 'undefined' && customElements.get('pdx-scheduler-editor') !== undefined);
-let editorLoad: Promise<void> | null = null;
 /** The editor's module, asked for once; a failed load is asked for again by the next gesture. */
-function loadEditor(): Promise<void> {
-  return editorLoad ??= import('./scheduler-editor.pdx').then(() => { editorReady = true; }, (error) => {
-    editorLoad = null;
-    throw error;
-  });
-}
+const editorPart = lazyPart(() => import('./scheduler-editor.pdx').then(() => { editorReady = true; return true; }));
 /**
  * An editor asked for and not drawn yet. The grid waits for it: a key or a click in between would move
  * or delete the event the editor is about to open on. Asked for at idle, the module is there before the
@@ -875,10 +869,10 @@ function openEditor(e: SchedulerEvent, isNew: boolean): void {
   const series = isOccurrence(e) ? events.find((x) => x.id === e.seriesId) : undefined;
   editing = series ? { event: e, isNew, series } : { event: e, isNew };
   // Usually there already, asked for when the scheduler mounted. If it cannot be loaded, the editor
-  // that never opened is closed, the focus goes back, and the failure is the page's to report.
-  if (!editorReady) loadEditor().catch((error) => {
+  // that never opened is closed, the focus goes back, and the page hears `pdx-load-error`.
+  if (!editorReady) editorPart.load().catch((error: unknown) => {
     if (editing) closeEditor();
-    throw error;
+    partLoadError(el, error);
   });
 }
 /** The editor closed: the focus goes back where it was, or to the grid's cell. */
@@ -1074,7 +1068,7 @@ onMount(() => {
   window.addEventListener('beforeprint', beforePrint);
   window.addEventListener('afterprint', afterPrint);
   // Fetched while the browser is idle, so the first event opened finds its editor there.
-  if (editor === 'dialog' && !editorReady) prefetchModule(() => el.isConnected ? loadEditor() : Promise.resolve());
+  if (editor === 'dialog' && !editorReady) prefetchPart(editorPart, el);
 });
 onDestroy(() => {
   if (clock !== undefined) clearInterval(clock);

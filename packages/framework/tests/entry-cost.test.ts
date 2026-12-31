@@ -1668,8 +1668,8 @@ describe('what each public entry costs an app', () => {
         const withEditor = ['pdx-date-picker', 'pdx-dialog', 'pdx-recurrence-editor', 'pdx-scheduler-editor', 'pdx-time-picker'];
         expect(registered(scheduler.text, withEditor), 'these wait for the editor').toEqual([]);
         expect(registered(scheduler.deferred, withEditor), 'these arrive with the editor').toEqual(withEditor);
-        // 70.4 KiB measured, against 105.5 with the editor imported; the stylesheets at once, 6.3 KiB.
-        expectCost(scheduler.kb, 70.6, 'scheduler.kb');
+        // 62.2 KiB measured, against 104.7 with the editor imported; the stylesheets at once, 6.3 KiB.
+        expectCost(scheduler.kb, 62.4, 'scheduler.kb');
         expectCost(scheduler.initialCssKb, 6.4, 'scheduler.initialCssKb');
     }, 120_000);
     // A row is edited through a form with its validators, which only a grid with an editable column
@@ -1680,7 +1680,7 @@ describe('what each public entry costs an app', () => {
         const rowForm = (id: string) => id.endsWith('/data-grid/grid-row-form.js');
         expect(grid.modules.some(rowForm), 'the row form is not in the first graph').toBe(false);
         expect(grid.deferredModules.some(rowForm), 'the row form is a chunk of the grid').toBe(true);
-        expectCost(grid.kb, 68.4, 'grid.kb'); // Measured 68.3 KiB, against 75.4 with the form in the first graph.
+        expectCost(grid.kb, 59.9, 'grid.kb'); // Measured 59.7 KiB, against 67.9 with the form in the first graph.
     }, 120_000);
 
     it('a local select omits the lookup transport and an ID lookup needs no extra controls', async () => {
