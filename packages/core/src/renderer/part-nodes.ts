@@ -109,6 +109,6 @@ export function placePartNodes(parent: Node, nodes: readonly Node[], before: Nod
     if (routedBlocks !== 0 && before !== null) parent = blockRouter!(parent, nodes, before);
     const placed = watching !== 0 ? watched.get(parent) : undefined;
     const frag = (parent.ownerDocument ?? document).createDocumentFragment();
-    for (const n of nodes) { placed?.add(n); frag.appendChild(n); }
+    for (let i = 0; i < nodes.length; i++) { placed?.add(nodes[i]); frag.appendChild(nodes[i]); }
     parent.insertBefore(frag, before);
 }

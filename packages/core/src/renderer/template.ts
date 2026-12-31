@@ -934,11 +934,22 @@ function replaceTextNode(textNode: Text, values: TemplateValue[]): void {
  * it reads does not subscribe the render it sits in.
  */
 export function bindInterpolation(anchor: Text, value: () => unknown, constant = false): void {
-    const parent = anchor.parentNode!;
-    let currentNodes: Node[] = [anchor];
+    // What the value rendered, and the parent it went into: kept from the first value that is not text.
+    // Until then the anchor is the binding's one node and nothing is held for it — a list's cell, the
+    // commonest interpolation there is, never renders anything else.
+    let currentNodes: Node[] | null = null;
+    let parent: Node | null = null;
 
     const write = (): void => {
         const result = value();
+        if (currentNodes === null) {
+            if (typeof result !== 'object' || result === null || (!(result instanceof Node) && !Array.isArray(result))) {
+                anchor.data = interpolationText(result);
+                return;
+            }
+            currentNodes = [anchor];
+            parent = anchor.parentNode;
+        }
         const ref = currentNodes[0];
 
         // A primitive into a single text node: the text changes in place, nothing is created.
@@ -966,7 +977,7 @@ export function bindInterpolation(anchor: Text, value: () => unknown, constant =
             // the append to the DOM the original parent may be the dead fragment
             // (the same as replaceCommentNode).
             const refNext = ref.nextSibling;
-            const liveParent = ref.parentNode ?? parent;
+            const liveParent = (ref.parentNode ?? parent)!;
             liveParent.removeChild(ref);
             for (const n of newNodes) {
                 placePartNode(liveParent, n, refNext);

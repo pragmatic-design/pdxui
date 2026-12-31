@@ -32,6 +32,13 @@ type Delegating = Element & Record<string, unknown>;
 /** The event types each component already listens to. */
 const listening = new WeakMap<Element, Set<string>>();
 
+// The two property names of the type stored last. A list stores the same type on every row, and a name
+// built for each — a concatenation, then its lookup among the engine's property names — was 6% of the
+// script of creating 1,000 rows with two handlers each (js-framework-benchmark's page).
+let keyedType = '';
+let onKey = ON;
+let inKey = IN;
+
 /**
  * Store `handler` for events of `type` on `el`, an element `host` rendered, and make sure `host`
  * listens to `type` once. With a `scope`, the handler is called with it after the event: a row's
@@ -42,8 +49,13 @@ export function delegate(
     handler: (event: Event, scope?: unknown) => void, scope?: unknown,
 ): void {
     const target = el as Delegating;
-    target[ON + type] = handler;
-    if (scope !== undefined) target[IN + type] = scope;
+    if (type !== keyedType) {
+        keyedType = type;
+        onKey = ON + type;
+        inKey = IN + type;
+    }
+    target[onKey] = handler;
+    if (scope !== undefined) target[inKey] = scope;
     target[OWNER] = host;
     let types = listening.get(host);
     if (!types) listening.set(host, (types = new Set()));

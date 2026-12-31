@@ -446,7 +446,9 @@ function reconcile<T>(
                 for (let i = oldLen; i < firstEnd; i++) {
                     const row = createRow(renderer, newKeys[i], newItems[i], i);
                     result.push(row);
-                    for (const n of row.nodes) added.push(n);
+                    // By index: an iterator over a row's one node was an object a row.
+                    const nodes = row.nodes;
+                    for (let j = 0; j < nodes.length; j++) added.push(nodes[j]);
                 }
             } catch (error) {
                 // Nothing in the suffix has reached the DOM or the owning list yet.

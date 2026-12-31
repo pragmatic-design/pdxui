@@ -394,6 +394,8 @@ function exactSize<T>(filled: T[]): T[] {
 
 /** The effects a value row's build creates at its top (#1237), or null outside one: see {@link collectRowRuns}. */
 let rowRuns: (() => void)[] | null = null;
+/** How many of them: the array is filled by index, so that one array serves every row (see `spareRuns`). */
+let rowRunsCount = 0;
 /** The scope those effects belong to: the row's. */
 let rowRunsScope: OwnerScope | null = null;
 /** Set when the build created an effect below its top — inside a block — which a new item cannot reach. */
@@ -407,20 +409,35 @@ let rowRunsNested = false;
  * reads of the item only the block's own effect could reach: such a row is built again instead.
  */
 export function collectRowRuns<T>(fn: () => T): [T, (() => void)[] | null] {
-    const prev = rowRuns, prevScope = rowRunsScope, prevNested = rowRunsNested;
-    const runs: (() => void)[] = [];
+    const prev = rowRuns, prevCount = rowRunsCount, prevScope = rowRunsScope, prevNested = rowRunsNested;
+    // The outermost build collects into the spare array; a build inside it — the rows of a list in a
+    // row — into one of its own.
+    const runs: (() => void)[] = prev === null ? spareRuns : [];
     rowRuns = runs;
+    rowRunsCount = 0;
     rowRunsScope = currentOwner;
     rowRunsNested = false;
     try {
         const result = fn();
-        return [result, rowRunsNested ? null : exactSize(runs)];
+        return [result, rowRunsNested ? null : rowRunsCount === 0 ? NO_RUNS : runs.slice(0, rowRunsCount)];
     } finally {
+        // The spare array keeps its room and lets go of what it held.
+        for (let i = 0; i < rowRunsCount; i++) runs[i] = undefined as never;
         rowRuns = prev;
+        rowRunsCount = prevCount;
         rowRunsScope = prevScope;
         rowRunsNested = prevNested;
     }
 }
+
+/**
+ * The array a row's runs are collected in, one for every row: an array made for each was given room for
+ * 17 entries at its first one and then copied at its size, 332 of the 1,623 bytes a
+ * js-framework-benchmark row allocated while it was built. What a row keeps is the copy.
+ */
+const spareRuns: (() => void)[] = [];
+/** What a row with no run of its own is given: never written to. */
+const NO_RUNS: (() => void)[] = [];
 
 /** The reader a lean run is tracked as, made at the first one: never run, it shows what a run subscribed to. */
 let leanTracker: Tracker | null = null;
@@ -1035,7 +1052,7 @@ export function effect(fn: () => void | (() => void), options?: EffectOptions): 
     let rowKept: (() => void)[] | null = null;
     let rowAt = 0;
     if (rowRuns !== null) {
-        if (currentOwner === rowRunsScope && currentEffect === null) { rowKept = rowRuns; rowAt = rowRuns.length; rowRuns.push(run); }
+        if (currentOwner === rowRunsScope && currentEffect === null) { rowKept = rowRuns; rowAt = rowRunsCount; rowRuns[rowRunsCount++] = run; }
         else rowRunsNested = true;
     }
     const dispose: Dispose = () => {
