@@ -12,7 +12,7 @@ import { LIST_FIRST_SLICE } from '../src/renderer/list-slices';
 import { signal, effect, collectDisposers } from '../src/reactivity/signal';
 import { yieldToBrowser } from '../src/utils/slices';
 import { waitUntil } from './wait-until';
-import { each, eachDestructured } from '../src/renderer/helpers';
+import { each, eachDestructured, eachRow, eachStatic } from '../src/renderer/helpers';
 
 interface Row { id: number; label: string }
 const rows = (from: number, n: number): Row[] => Array.from({ length: n }, (_, i) => ({ id: from + i, label: `r${from + i}` }));
@@ -248,4 +248,47 @@ describe('a destructured @for receives many rows at once', () => {
         expect(list.ul.querySelectorAll('li').length).toBe(2000);
         list.dispose();
     });
+});
+
+// `@for … @sync` compiles to the same three calls with their last argument true: every row in the task
+// that wrote the list, as the code after the write may need — a measure, a print, an export.
+describe('a @for … @sync receives many rows at once', () => {
+    const li = (label: string) => { now += 1; const el = document.createElement('li'); el.textContent = label; return el; };
+    const lists: Record<string, (items: () => Row[], sync: boolean) => DocumentFragment> = {
+        'a plain binding (eachRow)': (items, sync) => eachRow(items, 'id', (row) => li(row().label), undefined, undefined, sync),
+        'a value row (eachStatic)': (items, sync) => eachStatic(items, 'id', (row) => li(row().label), undefined, undefined, undefined, sync),
+        'a destructured binding (eachDestructured)': (items, sync) => eachDestructured(items, 'id', ({ label }) => li(label), undefined, undefined, sync),
+    };
+    for (const [name, build] of Object.entries(lists)) {
+        const mountList = (sync: boolean) => {
+            const items = signal<Row[]>([]);
+            const ul = document.createElement('ul');
+            const [frag, dispose] = collectDisposers(() => build(() => items(), sync));
+            ul.appendChild(frag);
+            document.body.appendChild(ul);
+            return { items, ul, dispose: () => { dispose(); ul.remove(); } };
+        };
+
+        it(`${name}: all of them are there when the write has flushed, in order`, async () => {
+            const list = mountList(true);
+            list.items.set(rows(1, 2500));
+            await Promise.resolve();
+            expect([...list.ul.querySelectorAll('li')].map((el) => el.textContent)).toEqual(rows(1, 2500).map((r) => r.label));
+            // A replacement with no row in common is whole too.
+            list.items.set(rows(5000, 1500));
+            await Promise.resolve();
+            expect(list.ul.querySelectorAll('li').length).toBe(1500);
+            expect(list.ul.querySelector('li')!.textContent).toBe('r5000');
+            list.dispose();
+        });
+
+        it(`${name}: the control, without @sync the same write renders the first slice`, async () => {
+            const list = mountList(false);
+            list.items.set(rows(1, 2500));
+            await Promise.resolve();
+            expect(list.ul.querySelectorAll('li').length).toBe(FIRST);
+            await settled(list.ul, 2500);
+            list.dispose();
+        });
+    }
 });

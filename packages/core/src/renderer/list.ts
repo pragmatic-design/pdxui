@@ -100,8 +100,10 @@ function withAnimation(options: RepeatOptions | undefined): RepeatOptions | unde
 export interface RepeatOptions {
     transitions?: TransitionOptions;
     /**
-     * Render a large append in slices (#242) in value mode too: what a destructured `@for` compiles
-     * to (#398). Off for a hand-written `repeat()`, whose caller may read the DOM right after.
+     * Render a large append in slices (#242). Left out, a list of row getters slices and a list of
+     * values does not: a hand-written `repeat()`'s caller may read the DOM right after. True is what a
+     * destructured `@for` compiles to (#398); false is `@for … @sync`, every row in the task that wrote
+     * the list.
      */
     slices?: boolean;
     /**
@@ -192,8 +194,8 @@ export function followList<T>(
     // The slices of a large append still to run (#242); `mapped` holds only the rows made so far.
     let pending: AbortController | null = null;
     // Only what `@for` compiles to slices — row getters, or value rows that asked for it (#398): a
-    // hand-written repeat()'s caller may read the DOM at once.
-    const slice: SliceRest<T> | undefined = renderer.mode === 'getters' || options?.slices
+    // hand-written repeat()'s caller may read the DOM at once. A `@for … @sync` asked for no slices.
+    const slice: SliceRest<T> | undefined = (options?.slices ?? renderer.mode === 'getters')
         ? (rows, from, to, create) => {
             pending = appendInSlices(rows, from, to, create, endMarker, () => { pending = null; });
         }

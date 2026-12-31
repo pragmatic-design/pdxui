@@ -27,22 +27,27 @@ export function each<T>(
 /**
  * {@link each}, as a destructured `@for` — `@for (rows as { id, label }; track id)` — compiles to:
  * a large append renders in slices, as a plain `@for`'s `eachRow` does (#242, #398). A hand-written
- * `each()` keeps the single pass, because its caller may read the DOM right after the write.
+ * `each()` keeps the single pass, because its caller may read the DOM right after the write, and so
+ * does a `@for … @sync`: `sync`.
  */
 export function eachDestructured<T>(
     items: () => T[],
     key: string | ((item: T, index: number) => unknown),
     renderFn: (item: T, index: number) => Node,
     options?: TransitionOptions,
-    empty?: ListEmpty
+    empty?: ListEmpty,
+    sync?: boolean
 ): DocumentFragment {
     // mountList, not repeat(): what the compiler emits names its list animation itself (#1246).
-    return mountList(items, rowKey(key), { mode: 'value', render: renderFn }, { transitions: options, slices: true, empty });
+    return mountList(items, rowKey(key), { mode: 'value', render: renderFn }, { transitions: options, slices: !sync, empty });
 }
 
-/** The list options of a compiled `@for`: its transitions and its `@empty` (#1233), when it has them. */
-function forOptions(transitions: TransitionOptions | undefined, empty: ListEmpty | undefined, rows?: RepeatOptions['rows']): RepeatOptions | undefined {
-    return transitions || empty || rows ? { transitions, empty, rows } : undefined;
+/**
+ * The list options of a compiled `@for`: its transitions and its `@empty` (#1233), when it has them, and
+ * no slices for a `@for … @sync`.
+ */
+function forOptions(transitions: TransitionOptions | undefined, empty: ListEmpty | undefined, rows: RepeatOptions['rows'], sync: boolean | undefined): RepeatOptions | undefined {
+    return transitions || empty || rows || sync ? { transitions, empty, rows, slices: sync ? false : undefined } : undefined;
 }
 
 /**
@@ -59,10 +64,12 @@ export function eachRow<T>(
     key: string | ((item: T, index: number) => unknown),
     renderFn: (item: () => T, index: () => number) => Node,
     options?: TransitionOptions,
-    empty?: ListEmpty
+    empty?: ListEmpty,
+    /** `@for … @sync`: every row in the task that wrote the list, however many. */
+    sync?: boolean
 ): DocumentFragment {
     // mountList, not repeatRows(): what the compiler emits names its list animation itself (#1246).
-    return mountList(items, rowKey(key), { mode: 'getters', render: renderFn }, forOptions(options, empty));
+    return mountList(items, rowKey(key), { mode: 'getters', render: renderFn }, forOptions(options, empty, undefined, sync));
 }
 
 /**
@@ -79,7 +86,9 @@ export function eachStatic<T>(
     options?: TransitionOptions,
     empty?: ListEmpty,
     /** The selections its rows show, followed by the list: `rowSelections(…)` (row-selection.ts). */
-    rows?: RepeatOptions['rows']
+    rows?: RepeatOptions['rows'],
+    /** `@for … @sync`: every row in the task that wrote the list, however many. */
+    sync?: boolean
 ): DocumentFragment {
-    return mountList(items, rowKey(key), staticRowRenderer(renderFn), forOptions(options, empty, rows));
+    return mountList(items, rowKey(key), staticRowRenderer(renderFn), forOptions(options, empty, rows, sync));
 }

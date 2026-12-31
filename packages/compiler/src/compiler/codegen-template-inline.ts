@@ -1396,20 +1396,27 @@ class InlineGen {
                 });
             }
         }
+        // What follows the row renderer, by position: the transitions, `@empty`, for eachStatic the
+        // selections its rows show, and `@sync`. A trailing one that is absent is not written.
+        const tail: string[] = [transition ? transition.slice(1) : ''];
+        let source = arrowOf(items);
         if (node.emptyBody) {
             // @empty — rendered by the list itself, between its markers, while it has no row (#1233):
             // a when() around the list was one more effect, two more markers and one more scope on
             // every mount. A missing source shows @empty, as the when() did (`?.length>0`).
             this.imports.add('listEmpty');
-            const emptyBody = this.sub(node.emptyBody);
-            this.pending = templateMark(this.ctx, node.exprOffset);
-            this.out(`const ${cf}=${helper}(${arrowOf(`(${items})??[]`)},${keyArg},(${params})=>{${body}}${transition || ',undefined'},listEmpty(()=>{${emptyBody}})${followed});`);
-            this.place(cf);
+            tail.push(`listEmpty(()=>{${this.sub(node.emptyBody)}})`);
+            source = arrowOf(`(${items})??[]`);
         } else {
-            this.pending = templateMark(this.ctx, node.exprOffset);
-            this.out(`const ${cf}=${helper}(${arrowOf(items)},${keyArg},(${params})=>{${body}}${followed ? `${transition || ',undefined'},undefined${followed}` : transition});`);
-            this.place(cf);
+            tail.push('');
         }
+        if (isStatic) tail.push(followed ? followed.slice(1) : '');
+        // `@sync`: every row in the task that wrote the list (core's list-slices.ts).
+        tail.push(node.sync ? 'true' : '');
+        while (tail.length > 0 && tail[tail.length - 1] === '') tail.pop();
+        this.pending = templateMark(this.ctx, node.exprOffset);
+        this.out(`const ${cf}=${helper}(${source},${keyArg},(${params})=>{${body}}${tail.map((arg) => `,${arg || 'undefined'}`).join('')});`);
+        this.place(cf);
     }
 
     /**

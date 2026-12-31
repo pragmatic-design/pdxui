@@ -742,19 +742,20 @@ Usage:
 ```ts
 import { eachDestructured } from '@pdxui/core';
 
-function eachDestructured<T>(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: T, index: number) => Node, options?: TransitionOptions, empty?: ListEmpty): DocumentFragment
+function eachDestructured<T>(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: T, index: number) => Node, options?: TransitionOptions, empty?: ListEmpty, sync?: boolean): DocumentFragment
 ```
 
 {@link each}, as a destructured `@for` — `@for (rows as { id, label }; track id)` — compiles to:
 a large append renders in slices, as a plain `@for`'s `eachRow` does (#242, #398). A hand-written
-`each()` keeps the single pass, because its caller may read the DOM right after the write.
+`each()` keeps the single pass, because its caller may read the DOM right after the write, and so
+does a `@for … @sync`: `sync`.
 
 ## `eachRow`
 
 ```ts
 import { eachRow } from '@pdxui/core';
 
-function eachRow<T>(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: () => T, index: () => number) => Node, options?: TransitionOptions, empty?: ListEmpty): DocumentFragment
+function eachRow<T>(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: () => T, index: () => number) => Node, options?: TransitionOptions, empty?: ListEmpty, sync?: boolean): DocumentFragment
 ```
 
 Keyed list whose rows see their CURRENT item — what `@for` compiles to.
@@ -770,7 +771,7 @@ inside a binding (`${() => item().name}`) — a read while the row is built is a
 ```ts
 import { eachStatic } from '@pdxui/core';
 
-function eachStatic<T>(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: () => T, index: () => number) => Node, options?: TransitionOptions, empty?: ListEmpty, rows?: RepeatOptions['rows']): DocumentFragment
+function eachStatic<T>(items: () => T[], key: string | ((item: T, index: number) => unknown), renderFn: (item: () => T, index: () => number) => Node, options?: TransitionOptions, empty?: ListEmpty, rows?: RepeatOptions['rows'], sync?: boolean): DocumentFragment
 ```
 
 {@link eachRow} with static rows (#1233) and value rows (#1237): what `@for` compiles to when the row

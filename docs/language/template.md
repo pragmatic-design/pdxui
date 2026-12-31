@@ -1073,7 +1073,7 @@ alpha
 
 ```ebnf
 ForBlock       ::= "@for" S? "(" S? Expression S "as" S Binding ( S? "," S? Identifier )? S? ";" S? "track" S Expression S? ")"
-                   S? BlockTransition? ( S? Virtual )? Block ( S? "@empty" Block )?
+                   S? BlockTransition? ( S? Virtual | S? "@sync" )? Block ( S? "@empty" Block )?
 Binding        ::= Identifier | /* an object or array destructuring pattern */
 Virtual        ::= "@virtual" ( S? "(" S? VirtualArgs S? ")" )?
 VirtualArgs    ::= Number ( S? "," S? VirtualOption )? | VirtualOption
@@ -1143,6 +1143,12 @@ set against js-framework-benchmark and the INP of a 10 000-row append; the measu
 and when the list is replaced by one with no row in common. Until the slices settle the rows still to
 come are not in the DOM. A newer list replaces the slices pending, and the list's teardown stops
 them. A destructured binding slices the same way (#398). A single pass is kept by:
+- a `@for` with `@sync`, which asks for it: `@for (rows as row; track row.id) @sync { … }` renders
+  every row in the task that wrote the list, however many, and compiles to the last argument of the
+  list's call (`eachRow(…, undefined, undefined, true)`). It is for code that reads the whole list
+  right after the write — a measure, a print, an export — and it gives up what the slices are for:
+  the task that renders 10 000 rows holds the page for as long as it takes. With `@virtual` it is a
+  parse error: a virtual list renders the rows in view and never slices;
 - a `@for` with `@transition`, whose timing is the transition's;
 - a hand-written `repeat()` or `each()`, whose caller may read the DOM right after the write;
 - a change that keeps some rows and adds many between them.
