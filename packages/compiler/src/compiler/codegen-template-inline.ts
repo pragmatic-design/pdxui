@@ -37,6 +37,7 @@ import { isStaticRow, isValueRow } from './static-rows';
 import { specialisedClassBinding } from './inline-class-binding';
 import { delegableHandler } from './inline-event-delegation';
 import { rewriteKeyedSelectors, selectorName } from './inline-keyed-selector';
+import { selectionSiteOf } from './inline-row-selection';
 import { decodeEntities } from './html-entities';
 
 // ─── Constants ────────────────────────────────────────────────────
@@ -264,8 +265,37 @@ class InlineGen {
      */
     private sole: string | null | undefined = undefined;
     private out(line: string): void {
-        if (!this.tree.discarding()) this.lines.push(this.pending + line);
+        // Asked only for a line that is written: a site declares itself before the list.
+        if (!this.tree.discarding()) this.lines.push(this.pending + this.selectionSite(line));
         this.pending = '';
+    }
+
+    /**
+     * `line`, or — in a value row, when it is an effect that follows from the row's selection alone —
+     * the call that writes it as a selection site (inline-row-selection.ts): the site is declared once
+     * before the list, beside the rows' handlers, and the list follows the selector for its rows.
+     */
+    private selectionSite(line: string): string {
+        const row = this.ctx.rowSelection;
+        if (!row || this.ctx.rowHandlers === null || !line.startsWith('effect(')) return line;
+        const found = selectionSiteOf(line, row.key);
+        if (!found) return line;
+        const site = this.v('ss');
+        this.ctx.rowHandlers.push(`const ${site}=(${found.el},__on)=>{${found.body}};`);
+        // What the key is compared with, read by a function declared beside the site: by the row as it
+        // is built, outside any effect, and by the list's one effect. Declared there, and not written
+        // in the row, it is not a read the loop lifts into a computed.
+        const signal = found.selector.slice(selectorName('').length);
+        let followed = row.sites.get(signal);
+        if (!followed) {
+            followed = { source: this.v('sr'), sites: [] };
+            row.sites.set(signal, followed);
+            this.ctx.rowHandlers.push(`const ${followed.source}=()=>ctx.${signal}();`);
+        }
+        followed.sites.push(site);
+        this.imports.add('selectRow');
+        // A row the server rendered may show another selection: there the site is always written.
+        return `selectRow(${found.el},${site},${row.key},${followed.source}${found.idle && !this.ctx.hydrate ? ',true' : ''});`;
     }
 
     /**
@@ -1313,8 +1343,27 @@ class InlineGen {
         // Only a row whose bindings are local to its static tree can return a bare
         // element. Blocks and transitions may need sibling markers or a live range.
         const generate = () => this.block(node.body, false, this.hostChild(), isStatic).code;
+        // A value row's bindings that follow from its selection alone are written as selection sites,
+        // which the list follows (inline-row-selection.ts): the row's key, as `read` compares it.
+        const outerSelection = this.ctx.rowSelection;
+        const selection = isStatic && !constantItem && !this.ctx.ssr && node.track.trim()
+            ? { key: '', sites: new Map<string, { source: string; sites: string[] }>() } : null;
+        const valueRow = selection
+            ? () => {
+                selection.key = callSignals(prefixCtx(this.ctx.rowKeys[this.ctx.rowKeys.length - 1], this.ctx), this.ctx);
+                this.ctx.rowSelection = selection;
+                try { return generate(); } finally { this.ctx.rowSelection = outerSelection; }
+            }
+            : () => {
+                this.ctx.rowSelection = null;
+                try { return generate(); } finally { this.ctx.rowSelection = outerSelection; }
+            };
         let body = this.rowBody(() => withLoopScope(node, rows, this.ctx, () => withRowKey(node, this.ctx,
-            constantItem ? () => withRowValue(node.item.trim(), this.ctx, generate) : generate)));
+            constantItem ? () => withRowValue(node.item.trim(), this.ctx, valueRow) : valueRow)));
+        // What the list follows, each with the sites its rows carry: eachStatic's last argument.
+        const followed = selection && selection.sites.size > 0
+            ? `,rowSelections([${[...selection.sites.values()].map((f) => `[${f.source},${f.sites.join(',')}]`).join(',')}])` : '';
+        if (followed) this.imports.add('rowSelections');
         const params = node.index ? `${node.item},${node.index}` : node.item;
         // A list's transitions run with core's listAnimation, named here (#1246): a list with none
         // brings no animation code into the bundle.
@@ -1348,20 +1397,27 @@ class InlineGen {
                 });
             }
         }
+        // What follows the row renderer, by position: the transitions, `@empty`, for eachStatic the
+        // selections its rows show, and `@sync`. A trailing one that is absent is not written.
+        const tail: string[] = [transition ? transition.slice(1) : ''];
+        let source = arrowOf(items);
         if (node.emptyBody) {
             // @empty — rendered by the list itself, between its markers, while it has no row (#1233):
             // a when() around the list was one more effect, two more markers and one more scope on
             // every mount. A missing source shows @empty, as the when() did (`?.length>0`).
             this.imports.add('listEmpty');
-            const emptyBody = this.sub(node.emptyBody);
-            this.pending = templateMark(this.ctx, node.exprOffset);
-            this.out(`const ${cf}=${helper}(${arrowOf(`(${items})??[]`)},${keyArg},(${params})=>{${body}}${transition || ',undefined'},listEmpty(()=>{${emptyBody}}));`);
-            this.place(cf);
+            tail.push(`listEmpty(()=>{${this.sub(node.emptyBody)}})`);
+            source = arrowOf(`(${items})??[]`);
         } else {
-            this.pending = templateMark(this.ctx, node.exprOffset);
-            this.out(`const ${cf}=${helper}(${arrowOf(items)},${keyArg},(${params})=>{${body}}${transition});`);
-            this.place(cf);
+            tail.push('');
         }
+        if (isStatic) tail.push(followed ? followed.slice(1) : '');
+        // `@sync`: every row in the task that wrote the list (core's list-slices.ts).
+        tail.push(node.sync ? 'true' : '');
+        while (tail.length > 0 && tail[tail.length - 1] === '') tail.pop();
+        this.pending = templateMark(this.ctx, node.exprOffset);
+        this.out(`const ${cf}=${helper}(${source},${keyArg},(${params})=>{${body}}${tail.map((arg) => `,${arg || 'undefined'}`).join('')});`);
+        this.place(cf);
     }
 
     /**
@@ -1575,7 +1631,12 @@ class InlineGen {
             : this.ctx.ssr ? this.tree.serverLiteral(this.imports) : this.blockResult();
         const prologue = this.ctx.ssr || sole ? [] : this.tree.prologue(this.hoists, this.imports, this.ctx);
         // One keyed selector per signal a @for compares its key with (#117), owned by the render.
-        const selectors = [...this.ctx.selectors].map(n => `const ${selectorName(n)}=selector(()=>ctx.${n}());`);
+        // A signal every comparison of which became a selection site is followed by its lists, which
+        // read it themselves: no selector is declared for it, and the keyed selector stays out of a
+        // bundle that has no other use for it.
+        const written = [...leading, ...lines, ret].join('\n');
+        const selectors = [...this.ctx.selectors].filter(n => written.includes(`${selectorName(n)}.is(`))
+            .map(n => `const ${selectorName(n)}=selector(()=>ctx.${n}());`);
         if (selectors.length > 0) this.imports.add('selector');
         const body = [...leading, ...prologue, ...selectors, ...lines].map(l => '    ' + l).join('\n');
         return `(() => {\n${body}\n    return ${ret};\n  })()`;

@@ -190,11 +190,36 @@ import { scenarioDist } from './scenarios-build';
  * Measured again after the review fixes to the form, the router outlet and the row codegen:
  * 51,347 B through validation and 1,629 B for navigation. The 180 B are not broken down by
  * module, and the first cap, which had 33 B of room, moves from 51,200 to 51,500 B.
+ *
+ * benchmark js 10.5 → 10.9 (measured here: 10.7, from 10.3; +0.2 for CI) and crud js 51.7 → 51.9
+ * (measured: 51.8): what a list row keeps in the heap went from 1,793 to 947 bytes on the benchmark
+ * page (packages/showcase/tools/perf/bench-heap.mjs), and the code that does it is in the bundle.
+ * Core keeps short arrays at their size (about 50 B gzip, in every app). A list follows the selection
+ * its rows show with one effect of its own (core/renderer/row-selection.ts, about 0.3 KB in an app
+ * that has one) where every row held an effect and a signal for it; the keyed selector it replaces
+ * leaves that bundle, and the difference is what is counted here.
+ *
+ * benchmark js 10.9 → 11.1 (measured here: 10.9, from 10.7; +0.2 for CI) and crud js 51.9 → 52.0
+ * (measured: 51.9, from 51.8): a row whose bindings read no signal keeps their functions and no
+ * effect, and no scope (core's runRowRuns). The heap a benchmark row adds went from 947 to 567 bytes,
+ * and its script time to 0.93 creating 1,000 rows, 0.95 updating every tenth and 0.90 replacing them,
+ * measured in alternated pairs at CPU 4×. The code that asks, at each new item, whether a binding has
+ * become reactive is about 170 B gzip in an app with such a list: the crud page's first cap, which
+ * measured 51,347 B, reads 51,507 B and moves from 51,500 to 51,700 B.
+ *
+ * crud js 52.0 → 52.1 (measured here: 52.0, from 51.9; +0.1 for CI, whose line reads above this
+ * one), and the crud page's first cap from 51,700 to 51,900 B (measured: 51,638 B, from 51,507). The
+ * benchmark's 11.1 holds (measured: 11.0). List rows are built with less work: a text binding holds
+ * nothing beside its anchor until its value is a node, a delegated handler's property names are kept
+ * for the type stored last, a row's bindings are collected in one reused array, and a row built
+ * unselected is not written for the selection; `@for … @sync` reaches the list as an option. About
+ * 130 B gzip in an app with a list, for a quarter less script creating 1,000 benchmark rows (0.93,
+ * 0.94, 0.98 and 0.87, each against the build before it, in alternated pairs at CPU 4×).
  */
 const BUDGET_KB: Record<string, { js: number; css: number }> = {
     hello: { js: 6.3, css: 0 },
-    benchmark: { js: 10.5, css: 0 },
-    crud: { js: 51.7, css: 8.2 },
+    benchmark: { js: 11.1, css: 0 },
+    crud: { js: 52.1, css: 8.2 },
     dashboard: { js: 18.3, css: 10.6 },
 };
 /**
@@ -396,7 +421,7 @@ test('the crud page only downloads navigation on opting into a summary, even aft
         await expect(buttons).toHaveCount(2);
         expect(requested.filter(file => file === summary[0])).toHaveLength(1);
         console.log('[crud] JS gzip through validation', plain, 'B, extra for navigation', bytes() - plain, 'B');
-        expect(plain).toBeLessThanOrEqual(51_500);
+        expect(plain).toBeLessThanOrEqual(51_900);
         expect(bytes() - plain).toBeLessThanOrEqual(1700);
     } finally {
         await closeScenarioServer(server);

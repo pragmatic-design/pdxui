@@ -45,7 +45,7 @@ function select(id) { selected = id; }
     </div>
     <table class="table table-hover table-striped test-data">
       <tbody>
-        @for (rows as row; track row.id) {
+        @for (rows as row; track row.id) @sync {
           <tr :class="row.id === selected ? 'danger' : ''">
             <td class="col-md-1">{{ row.id }}</td>
             <td class="col-md-4"><a @click="select(row.id)">{{ row.label }}</a></td>

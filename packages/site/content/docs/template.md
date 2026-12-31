@@ -501,7 +501,28 @@ right after the write.
 
 Some lists keep the single pass:
 - a list with `@transition`, whose timing is the transition's;
-- a change that keeps some rows and adds many between them.
+- a change that keeps some rows and adds many between them;
+- a list that asks for it with `@sync`.
+
+`@sync` renders every row in the task that wrote the list, however many:
+
+```pdx
+<template>
+  <ul>
+    @for (lines as line; track line.id) @sync {
+      <li>{{ line.title }}</li>
+    }
+  </ul>
+</template>
+<script>
+let lines = $signal([{ id: 1, title: 'Notebook' }]);
+</script>
+```
+
+Use it when the code after the write reads the whole list at once: a measure, a print, an export.
+It gives up what the slices are for. Rendering 10 000 rows in one task holds the page for as long as
+it takes, so keep the default where the user is waiting to scroll or click. It cannot be combined
+with `@virtual`, which renders only the rows in view.
 
 ### A long list: `@virtual`
 

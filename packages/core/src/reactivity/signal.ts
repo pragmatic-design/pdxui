@@ -160,7 +160,7 @@ interface Tracker {
      * The sources, in the order the last run read them. Kept, and rewritten in place: during a run
      * `deps[0..cursor)` is what this run has read, without repeats.
      */
-    readonly deps: Set<Subscriber>[];
+    deps: Set<Subscriber>[];
     /** How far into `deps` this run has read. */
     cursor: number;
     /** Sources a read moved out of their place, checked at the end of the run. */
@@ -377,11 +377,25 @@ export function collectIfAny<T>(fn: () => T): [T, Dispose | undefined] {
         spareScope = scope;
         return [result, undefined];
     }
+    scope.disposers = exactSize(scope.disposers);
     return [result, disposerOf(scope)];
+}
+
+/**
+ * A copy of a short array that holds what it has and no more. An empty array that is pushed to once is
+ * given room for 17 entries, 76 bytes for one or two of them; a row of a list keeps four such arrays —
+ * its effects, its scope's disposers, an effect's sources and its cleanups — which were 304 of the
+ * bytes a js-framework-benchmark row adds (measured with bench-retainers.mjs). The copy is made once,
+ * when the array has been filled, and the first one is garbage of the young generation.
+ */
+function exactSize<T>(filled: T[]): T[] {
+    return filled.length === 0 || filled.length > 4 ? filled : filled.slice();
 }
 
 /** The effects a value row's build creates at its top (#1237), or null outside one: see {@link collectRowRuns}. */
 let rowRuns: (() => void)[] | null = null;
+/** How many of them: the array is filled by index, so that one array serves every row (see `spareRuns`). */
+let rowRunsCount = 0;
 /** The scope those effects belong to: the row's. */
 let rowRunsScope: OwnerScope | null = null;
 /** Set when the build created an effect below its top — inside a block — which a new item cannot reach. */
@@ -390,24 +404,96 @@ let rowRunsNested = false;
 /**
  * Run a value row's build (#1237) and collect the effects it creates at its top — in the current scope,
  * outside any other effect — so that a new item for the row's key runs them again on it, the row's
- * nodes kept. They are kept registered even when their first run read no signal: a new item is what
- * runs them next. The runs, or null when an effect was created below the top (a block's), whose
+ * nodes kept. One whose first run read no signal is kept as its function alone, a lean run: a new
+ * item is what runs it next ({@link runRowRuns}). The runs, or null when an effect was created below the top (a block's), whose
  * reads of the item only the block's own effect could reach: such a row is built again instead.
  */
 export function collectRowRuns<T>(fn: () => T): [T, (() => void)[] | null] {
-    const prev = rowRuns, prevScope = rowRunsScope, prevNested = rowRunsNested;
-    const runs: (() => void)[] = [];
+    const prev = rowRuns, prevCount = rowRunsCount, prevScope = rowRunsScope, prevNested = rowRunsNested;
+    // The outermost build collects into the spare array; a build inside it — the rows of a list in a
+    // row — into one of its own.
+    const runs: (() => void)[] = prev === null ? spareRuns : [];
     rowRuns = runs;
+    rowRunsCount = 0;
     rowRunsScope = currentOwner;
     rowRunsNested = false;
     try {
         const result = fn();
-        return [result, rowRunsNested ? null : runs];
+        return [result, rowRunsNested ? null : rowRunsCount === 0 ? NO_RUNS : runs.slice(0, rowRunsCount)];
     } finally {
+        // The spare array keeps its room and lets go of what it held.
+        for (let i = 0; i < rowRunsCount; i++) runs[i] = undefined as never;
         rowRuns = prev;
+        rowRunsCount = prevCount;
         rowRunsScope = prevScope;
         rowRunsNested = prevNested;
     }
+}
+
+/**
+ * The array a row's runs are collected in, one for every row: an array made for each was given room for
+ * 17 entries at its first one and then copied at its size, 332 of the 1,623 bytes a
+ * js-framework-benchmark row allocated while it was built. What a row keeps is the copy.
+ */
+const spareRuns: (() => void)[] = [];
+/** What a row with no run of its own is given: never written to. */
+const NO_RUNS: (() => void)[] = [];
+
+/** The reader a lean run is tracked as, made at the first one: never run, it shows what a run subscribed to. */
+let leanTracker: Tracker | null = null;
+const leanCleanups: (() => void)[] = [];
+
+/**
+ * Run a lean binding under the lean reader. True when the run read no source and left no cleanup: it
+ * stays lean. What it did read or leave is released here, also when it throws.
+ */
+function leanRunStays(fn: () => void | (() => void)): boolean {
+    const t = leanTracker ??= newTracker(() => {});
+    // A lean run inside another — a binding whose write updates a second list — has no reader free.
+    if (t.active) return false;
+    const prevEffect = currentEffect;
+    const prevCleanups = currentCleanups;
+    const prevTracker = currentTracker;
+    beginTracking(t);
+    currentEffect = t.sub;
+    currentCleanups = leanCleanups;
+    currentTracker = t;
+    let stays = false;
+    try {
+        const result = fn();
+        if (typeof result === 'function') leanCleanups.push(result);
+        stays = t.cursor === 0 && leanCleanups.length === 0;
+    } finally {
+        currentEffect = prevEffect;
+        currentCleanups = prevCleanups;
+        currentTracker = prevTracker;
+        endTracking(t);
+        if (!stays) {
+            for (const source of t.deps) source.delete(t.sub);
+            t.deps.length = 0;
+            drainCleanups(leanCleanups);
+        }
+    }
+    return stays;
+}
+
+/**
+ * Run a value row's runs again, for its new item ({@link collectRowRuns}).
+ *
+ * An entry is an effect's run, or a LEAN run: the function of a binding whose run read no source and
+ * left no cleanup, for which `effect` keeps no effect — and a row all of whose bindings are lean keeps
+ * no scope either. Whether an item is reactive cannot be known when the row is compiled (it may be a
+ * store's proxy), so a lean run asks again each time, running tracked.
+ *
+ * False when a lean run read a source or left a cleanup: the row can no longer be updated as it is,
+ * and its list builds it again for the item, where that binding is an effect from its first run.
+ */
+export function runRowRuns(runs: (() => void)[]): boolean {
+    for (const run of runs) {
+        if ((run as Tracked).__pdx_tracker !== undefined) run();
+        else if (!leanRunStays(run)) return false;
+    }
+    return true;
 }
 
 /** {@link collectDisposers}, and the scope it collected into: what a container suspends. */
@@ -897,7 +983,7 @@ export interface EffectOptions {
  * a computed written the long way round.
  */
 export function effect(fn: () => void | (() => void), options?: EffectOptions): Dispose {
-    const cleanups: (() => void)[] = [];
+    let cleanups: (() => void)[] = [];
     let disposed = false;
     // The sources this effect reads, kept between runs (#116): `tracker`, declared once `run` exists.
     /** The computeds the last run read, with their values: what a «maybe» is checked against. */
@@ -963,9 +1049,10 @@ export function effect(fn: () => void | (() => void), options?: EffectOptions): 
     if (name) (run as { __pdx_name?: string }).__pdx_name = name;
     const inspected = DEV ? registerEffect(name ?? '(anonymous)', run) : null;
     // A value row's own binding (#1237, collectRowRuns): kept, to run again for the row's next item.
-    let rowRun = false;
+    let rowKept: (() => void)[] | null = null;
+    let rowAt = 0;
     if (rowRuns !== null) {
-        if (currentOwner === rowRunsScope && currentEffect === null) { rowRuns.push(run); rowRun = true; }
+        if (currentOwner === rowRunsScope && currentEffect === null) { rowKept = rowRuns; rowAt = rowRunsCount; rowRuns[rowRunsCount++] = run; }
         else rowRunsNested = true;
     }
     const dispose: Dispose = () => {
@@ -982,10 +1069,16 @@ export function effect(fn: () => void | (() => void), options?: EffectOptions): 
         catch (cleanup) { throw new AggregateError([error, cleanup], 'Effect setup and cleanup failed', { cause: cleanup }); }
         throw error;
     }
+    // What the first run filled is kept at its size (exactSize): most effects read one or two sources.
+    tracker.deps = exactSize(tracker.deps);
+    cleanups = exactSize(cleanups);
     // Inert (#1237): its first run read no source and left no cleanup, so nothing can run it again and
     // nothing is left to dispose. It is not registered with its scope — a binding of a plain value,
     // written once, holds no scope. An inspected effect keeps its entry, which the inspector lists.
-    if (!rowRun && tracker.deps.length === 0 && cleanups.length === 0 && !inspected) {
+    // A value row's binding is kept as a lean run: the function itself, which the row's next item runs
+    // again (runRowRuns), and this effect is let go.
+    if (tracker.deps.length === 0 && cleanups.length === 0 && !inspected) {
+        if (rowKept !== null) rowKept[rowAt] = fn as () => void;
         disposed = true;
         return dispose;
     }

@@ -122,6 +122,11 @@ export interface ForNode {
      * `serverRows` is how many rows the server writes (`@virtual(48, serverRows: 30)`, #930).
      */
     virtual?: { estimate?: number; serverRows?: number };
+    /**
+     * `@sync`: every row is rendered in the task that wrote the list, however many. Without it a
+     * change that adds more than 1 000 rows renders them in slices.
+     */
+    sync?: true;
     loc?: SourceLoc;
 }
 
@@ -782,6 +787,8 @@ function parseFor(ctx: ParseContext, loc: SourceLoc): ForNode {
     skipWhitespace(ctx);
     const virtual = tryParseVirtual(ctx);
     skipWhitespace(ctx);
+    const sync = tryParseSync(ctx, virtual !== undefined);
+    skipWhitespace(ctx);
 
     // Supports (with nested destructuring like `{ id, user: { name } }`):
     //   @for (items as item; track key)
@@ -811,7 +818,7 @@ function parseFor(ctx: ParseContext, loc: SourceLoc): ForNode {
         emptyBody = parseBlock(ctx);
     }
 
-    return { type: 'for', items: items.trim(), exprOffset, item, index: indexVar, track: track.trim(), body, emptyBody, transition, ...(virtual ? { virtual } : {}), loc };
+    return { type: 'for', items: items.trim(), exprOffset, item, index: indexVar, track: track.trim(), body, emptyBody, transition, ...(virtual ? { virtual } : {}), ...(sync ? { sync } : {}), loc };
 }
 
 /**
@@ -848,6 +855,21 @@ function tryParseVirtual(ctx: ParseContext): { estimate?: number; serverRows?: n
         out.serverRows = rows;
     });
     return out;
+}
+
+/**
+ * `@sync`, after a `@for` header and its transition modifiers: every row in one task. Not with
+ * `@virtual`, which renders only the rows in view and never slices.
+ */
+function tryParseSync(ctx: ParseContext, virtual: boolean): true | undefined {
+    // Match: the word `@sync` and nothing longer — groups: none
+    if (!/^@sync(?![\w$])/.test(ctx.source.slice(ctx.pos, ctx.pos + 6))) return undefined;
+    advance(ctx, 5); // skip @sync
+    skipWhitespace(ctx);
+    if (virtual || lookAhead(ctx, '@virtual')) {
+        throw new Error(`Invalid @sync at line ${ctx.line}: a @for with @virtual renders only the rows in view and never in slices, so @sync has nothing to change. Remove @sync, or remove @virtual to render every row.`);
+    }
+    return true;
 }
 
 // ─── @switch ───────────────────────────────────────────────────────

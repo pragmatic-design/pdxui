@@ -446,8 +446,11 @@ the content: do not put changing fields in it, that recreates the row on every u
 
 **Many rows at once arrive in slices.** A `@for` that appends more than 1 000 rows, or replaces the
 list with one sharing no row, renders 250 in the same task and the rest in slices that yield to
-input. Do not read the DOM for the last row right after the write: wait for it. A `@for` with
-`@transition`, or with a destructured binding, keeps a single pass.
+input. Do not read the DOM for the last row right after the write: wait for it, or ask for every
+row in the same task with `@sync`: `@for (rows as r; track r.id) @sync { … }`. That holds the page
+while a large list renders, so use it only where the code after the write reads the whole list (a
+measure, a print, an export); not with `@virtual`. A `@for` with `@transition` keeps a single pass
+too.
 
 **A long list is `@for … @virtual`.** `@for (posts as p; track p.id) @virtual(64) { <li>…</li> }`
 renders only the rows in view; the number is the estimated row height in px, and without it the

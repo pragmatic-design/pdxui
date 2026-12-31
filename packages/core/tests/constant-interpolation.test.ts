@@ -56,3 +56,55 @@ describe('bindInterpolation(anchor, value, true)', () => {
         expect(host.textContent).toBe('b');
     });
 });
+
+// A binding holds nothing beside its anchor until a value is not text: from then on it knows the nodes
+// it placed. Each change of kind, in both directions, with siblings that must stay where they are.
+describe('a reactive interpolation whose value changes kind', () => {
+    it('text, a node, an array, nothing, an object, and text again, between two siblings', () => {
+        const host = document.createElement('p');
+        const anchor = document.createTextNode('');
+        host.append('[', anchor, ']');
+        const s = signal<unknown>('a');
+        bindInterpolation(anchor, () => s());
+        expect(host.innerHTML).toBe('[a]');
+        expect(host.childNodes[1], 'text is written to the anchor itself').toBe(anchor);
+
+        s.set(7);
+        expect(host.innerHTML).toBe('[7]');
+        expect(host.childNodes[1]).toBe(anchor);
+
+        const b = document.createElement('b');
+        b.textContent = 'x';
+        s.set(b);
+        expect(host.innerHTML).toBe('[<b>x</b>]');
+
+        const i = document.createElement('i');
+        s.set(['y', i, 'z']);
+        expect(host.innerHTML).toBe('[y<i></i>z]');
+
+        s.set([]);
+        expect(host.innerHTML).toBe('[]');
+
+        s.set(false);
+        expect(host.innerHTML).toBe('[]');
+
+        s.set({ toString: () => 'obj' });
+        expect(host.innerHTML).toBe('[obj]');
+
+        s.set('end');
+        expect(host.innerHTML).toBe('[end]');
+        expect(host.childNodes).toHaveLength(3);
+    });
+
+    it('a first value that is a node replaces the anchor, and text comes back in its place', () => {
+        const host = document.createElement('p');
+        const anchor = document.createTextNode('');
+        host.append(anchor, '!');
+        const em = document.createElement('em');
+        const s = signal<unknown>(em);
+        bindInterpolation(anchor, () => s());
+        expect(host.innerHTML).toBe('<em></em>!');
+        s.set('now');
+        expect(host.innerHTML).toBe('now!');
+    });
+});

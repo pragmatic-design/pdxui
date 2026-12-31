@@ -100,8 +100,10 @@ function withAnimation(options: RepeatOptions | undefined): RepeatOptions | unde
 export interface RepeatOptions {
     transitions?: TransitionOptions;
     /**
-     * Render a large append in slices (#242) in value mode too: what a destructured `@for` compiles
-     * to (#398). Off for a hand-written `repeat()`, whose caller may read the DOM right after.
+     * Render a large append in slices (#242). Left out, a list of row getters slices and a list of
+     * values does not: a hand-written `repeat()`'s caller may read the DOM right after. True is what a
+     * destructured `@for` compiles to (#398); false is `@for … @sync`, every row in the task that wrote
+     * the list.
      */
     slices?: boolean;
     /**
@@ -109,6 +111,11 @@ export interface RepeatOptions {
      * and disposed when the first row comes.
      */
     empty?: ListEmpty;
+    /**
+     * Given, once, how to read the list's rows as they are now: what follows a selection across them
+     * (row-selection.ts). Called in the list's scope, where an `onDispose` ends with the list.
+     */
+    rows?: (rows: () => readonly MappedItem<unknown>[]) => void;
 }
 
 /**
@@ -187,8 +194,8 @@ export function followList<T>(
     // The slices of a large append still to run (#242); `mapped` holds only the rows made so far.
     let pending: AbortController | null = null;
     // Only what `@for` compiles to slices — row getters, or value rows that asked for it (#398): a
-    // hand-written repeat()'s caller may read the DOM at once.
-    const slice: SliceRest<T> | undefined = renderer.mode === 'getters' || options?.slices
+    // hand-written repeat()'s caller may read the DOM at once. A `@for … @sync` asked for no slices.
+    const slice: SliceRest<T> | undefined = (options?.slices ?? renderer.mode === 'getters')
         ? (rows, from, to, create) => {
             pending = appendInSlices(rows, from, to, create, endMarker, () => { pending = null; });
         }
@@ -272,6 +279,8 @@ export function followList<T>(
         pending = null;
         mapped = reconcile(list, keys, renderer, mapped, startMarker, endMarker, transitions, slice);
     });
+
+    options?.rows?.(() => mapped as MappedItem<unknown>[]);
 
     // Teardown: dispose every surviving item's effects when the enclosing scope
     // is torn down. Removed items are disposed during reconcile; this covers the
@@ -437,7 +446,9 @@ function reconcile<T>(
                 for (let i = oldLen; i < firstEnd; i++) {
                     const row = createRow(renderer, newKeys[i], newItems[i], i);
                     result.push(row);
-                    for (const n of row.nodes) added.push(n);
+                    // By index: an iterator over a row's one node was an object a row.
+                    const nodes = row.nodes;
+                    for (let j = 0; j < nodes.length; j++) added.push(nodes[j]);
                 }
             } catch (error) {
                 // Nothing in the suffix has reached the DOM or the owning list yet.
@@ -468,9 +479,11 @@ function reconcile<T>(
         else oldMap.set(old.key, i);
     }
 
-    // Fast path: REPLACE with many rows (#242) — no old row is kept, so this is a clear followed by an
-    // append, and the append slices. Not under a transition, whose timing is its own.
-    if (slice && newLen > LIST_SLICE_THRESHOLD && oldLen > 0 && oldMap.size === oldLen && !transitions?.enter && !transitions?.exit
+    // Fast path: REPLACE (#242) — no old row is kept, so this is a clear followed by an append: the old
+    // rows leave in one operation and the new ones arrive in one, where the general path removes and
+    // places them row by row. Whatever the size and whether or not the list slices: the append decides
+    // that for itself. Not under a transition, whose timing is its own.
+    if (oldLen > 0 && oldMap.size === oldLen && !transitions?.enter && !transitions?.exit
         && !transitions?.move && startMarker.parentNode === parent) {
         let shared = false;
         for (let i = 0; i < newLen; i++) { if (oldMap.has(newKeys[i])) { shared = true; break; } }

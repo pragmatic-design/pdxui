@@ -54,8 +54,13 @@ import { join } from 'node:path';
  * where no block is wrapped; what reaches the entry is the projection's seam in core's slots and part
  * nodes, on an entry that had grown to the edge of its budget. The ~1 kB above the
  * measure is CI's margin, as before.
+ *
+ * 79 → 80 with the lighter row build: measured at 79.13 kB gzip in CI. Core builds a list row with
+ * less work for each binding and replaces a list in bulk whatever its size, which costs about
+ * 0.13 kB on a page with a list; the entry had already grown to the edge of its budget. The ~1 kB
+ * above the measure is CI's margin, as before.
  */
-const ENTRY_BUDGET_KB = 79;
+const ENTRY_BUDGET_KB = 80;
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 

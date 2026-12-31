@@ -231,7 +231,8 @@ ln(ratio) within runs of the same code, for the medians and for the means. It re
 same-runner A/B rounds (`<ref>-r<n>`, jfb results) as well.
 
 For a table to quote, run the `Benchmark (comparison)` workflow from the Actions tab: five whole runs
-of PDX, vanillajs, svelte, solid, lit and vue, each on a runner of its own, in a little over two
+of PDX beside vanillajs and nine frameworks (svelte, solid, lit, vue, react with hooks and with its
+compiler, angular, thane and ivi), each on a runner of its own, in a little over four
 hours. Its summary gives every median with the lowest and the highest of the five runs, times as
 ratios to vanillajs inside their own run, and lists the rows where PDX's whole range is below, or
 above, every other framework's; on any other row the runs do not tell the frameworks apart.
