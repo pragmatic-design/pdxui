@@ -912,7 +912,13 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // within theirs): a click on a column's funnel goes on from the funnel that took its place when the
 // grid draws its header again while the filter panel loads. The lookup is in the panel's chunk; what
 // the grid's own chunk carries is the hand-over, and the renamed chunks' hashes moved the rest.
-const BUDGET_KB = { entry: 38.7, js: 559.0, css: 78.0, blocking: 95.6 };
+// js 559.0 → 559.4 and blocking 95.6 → 95.9 (the owner's standing rule; this machine reads 559.2 and
+// 95.8, entry and css within theirs; 0.2 and 0.1 for CI's line): list rows are built with less work — a text binding
+// holds nothing beside its anchor until its value is a node, a delegated handler's property names are
+// kept for the type stored last, a row's bindings are collected in one reused array, a row built
+// unselected is not written for the selection — and `@for … @sync` reaches the list as an option:
+// a quarter less script creating 1,000 benchmark rows, for about 0.3 KB gzip across the app's chunks.
+const BUDGET_KB = { entry: 38.7, js: 559.4, css: 78.0, blocking: 95.9 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
@@ -1180,7 +1186,13 @@ test('the stylesheets a first paint waits for carry no text field the landing ro
 // heaviest 255 → 255.2 (the owner's standing rule; /intake's scripts and styles were 260,991 B, 129 B
 // under the ceiling, and are 261,108 B here; CI read 261,149 B before the lookup moved to the panel's
 // chunk): the same hand-over in the grid's chunk, which /intake loads for its pickers.
-const ROUTE_BUDGET_KB = { heaviest: 255.2, standard: 245.8, median: 135.5 };
+// heaviest 255.2 → 255.5 (the owner's standing rule; /intake reads 255.3 KB here, 261,432 B of scripts
+// and styles, the median within its budget): list rows are built with less work — a text binding
+// holds nothing beside its anchor until its value is a node, a delegated handler's property names are
+// kept for the type stored last, a row's bindings are collected in one reused array, a row built
+// unselected is not written for the selection — and `@for … @sync` reaches the list as an option:
+// a quarter less script creating 1,000 benchmark rows, for about 0.3 KB gzip across the app's chunks.
+const ROUTE_BUDGET_KB = { heaviest: 255.5, standard: 245.8, median: 135.5 };
 
 /** Every path in the entry's route table. */
 function routePaths(): string[] {
@@ -1243,7 +1255,9 @@ test('optional file, chart and validation tools grow only the deferred budget', 
     // The remaining JS measures 546.759 KiB, and the remaining CSS 77.023 KiB with
     // nested theme guards and high-contrast controls. Each cap rounds its figure up
     // to tenths and reserves 0.2 KiB for CI. Keep the four lazy entries independently bounded.
-    const REST_CAP_KB = { js: 547.0, css: 77.3 };
+    // js 547.0 → 547.5: the remaining JS measures 547.262 KiB with the lighter row build and `@sync` in
+    // core (the budgets above say why), rounded up to tenths with the same 0.2 KiB for CI.
+    const REST_CAP_KB = { js: 547.5, css: 77.3 };
     for (const ext of ['js', 'css'] as const) {
         const rest = readdirSync(DIST).filter(file => file.endsWith('.' + ext) && !deferred.has(file));
         const bytes = rest.reduce((sum, file) => sum + gzipSync(readFileSync(join(DIST, file))).length, 0);
@@ -1309,7 +1323,9 @@ test('the full static graph of every route includes the document and counts shar
         expect(js + css, path).toBeLessThanOrEqual(limit * 1024);
         // Intake alone includes both coordinated forms and remote grid pickers.
         // 4,740 B HTML + 214,702 B JS + 45,870 B CSS = 265,312 B gzip.
-        expect(html + js + css, path).toBeLessThanOrEqual(intake ? 266000 : 257000);
+        // Intake 266,000 → 266,500 B (the owner's standing rule; it reads 266,180 B here: 4,748 B HTML +
+        // 215,465 B JS + 45,967 B CSS): the lighter row build and `@sync` in core, as the budgets above say.
+        expect(html + js + css, path).toBeLessThanOrEqual(intake ? 266500 : 257000);
     }
 });
 

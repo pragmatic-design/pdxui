@@ -206,11 +206,20 @@ import { scenarioDist } from './scenarios-build';
  * measured in alternated pairs at CPU 4×. The code that asks, at each new item, whether a binding has
  * become reactive is about 170 B gzip in an app with such a list: the crud page's first cap, which
  * measured 51,347 B, reads 51,507 B and moves from 51,500 to 51,700 B.
+ *
+ * crud js 52.0 → 52.1 (measured here: 52.0, from 51.9; +0.1 for CI, whose line reads above this
+ * one), and the crud page's first cap from 51,700 to 51,900 B (measured: 51,638 B, from 51,507). The
+ * benchmark's 11.1 holds (measured: 11.0). List rows are built with less work: a text binding holds
+ * nothing beside its anchor until its value is a node, a delegated handler's property names are kept
+ * for the type stored last, a row's bindings are collected in one reused array, and a row built
+ * unselected is not written for the selection; `@for … @sync` reaches the list as an option. About
+ * 130 B gzip in an app with a list, for a quarter less script creating 1,000 benchmark rows (0.93,
+ * 0.94, 0.98 and 0.87, each against the build before it, in alternated pairs at CPU 4×).
  */
 const BUDGET_KB: Record<string, { js: number; css: number }> = {
     hello: { js: 6.3, css: 0 },
     benchmark: { js: 11.1, css: 0 },
-    crud: { js: 52.0, css: 8.2 },
+    crud: { js: 52.1, css: 8.2 },
     dashboard: { js: 18.3, css: 10.6 },
 };
 /**
@@ -412,7 +421,7 @@ test('the crud page only downloads navigation on opting into a summary, even aft
         await expect(buttons).toHaveCount(2);
         expect(requested.filter(file => file === summary[0])).toHaveLength(1);
         console.log('[crud] JS gzip through validation', plain, 'B, extra for navigation', bytes() - plain, 'B');
-        expect(plain).toBeLessThanOrEqual(51_700);
+        expect(plain).toBeLessThanOrEqual(51_900);
         expect(bytes() - plain).toBeLessThanOrEqual(1700);
     } finally {
         await closeScenarioServer(server);
