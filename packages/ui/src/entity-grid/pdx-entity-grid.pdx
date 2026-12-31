@@ -70,7 +70,8 @@ import { dataErrorSlot } from '../shared/data-error-slot';
 // (e.g. @pdxui/ui/entity-grid), not only via the @pdxui/ui barrel.
 import '../data-grid/pdx-data-grid.pdx';
 import '../bulk-actions/pdx-bulk-actions.pdx';
-import '../edit-drawer/full';
+// The edit drawer is loaded when a record is first opened (`drawerPart`), not with the grid.
+import { lazyPart, loadError as partLoadError, prefetchPart } from '../shared/lazy-part';
 import '../alert-dialog/pdx-alert-dialog.pdx';
 import '../icon/pdx-icon.pdx';
 // The icons it draws whatever its data, on the page with it rather than loaded a frame late (#47).
@@ -123,12 +124,30 @@ import './entity-grid-icons';
 @host host;
 
 @expose openCreate, openEdit, getSelectedIds;
+/** The drawer a record is created and edited in: loaded when one is first opened (`drawerPart`). */
+@lazy pdx-edit-drawer;
 
 // The local optimistic copy: set from `data` below, then changed by each create, edit and delete, so it
 // is a signal the effect resets and the handlers write, not a value derived from `data`.
 let rows = $signal<Row[]>([]);
 let drawerOpen = $signal(false);
 $effect(() => { if (readonly) drawerOpen = false; });
+/**
+ * The drawer, with every control a schema can name: a chunk of its own, which a list that is only
+ * read never fetches. The element is drawn closed with the grid and takes its props over when its
+ * definition arrives, so `openCreate` and `openEdit` open it as before; the grid asks for the
+ * chunk while the browser is idle, and at once when a record is opened before that.
+ */
+const drawerPart = lazyPart(() => import('../edit-drawer/full'));
+$effect(() => {
+  if (!schema || readonly) return;
+  if (!drawerOpen) { prefetchPart(drawerPart, host); return; }
+  drawerPart.load().catch((error: unknown) => {
+    // The record that could not be opened is not left half open.
+    drawerOpen = false;
+    partLoadError(host, error);
+  });
+});
 let editing = $signal<Row | null>(null);
 let selectedIds = $signal<unknown[]>([]);
 let pendingDelete = $signal<PendingDelete | null>(null);

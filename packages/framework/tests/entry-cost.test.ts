@@ -702,7 +702,7 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // 579.1 (measured here: 579.1): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
     // Code Viewer, mixed syntax and section-start tracking add 5.2 KiB to the
     // 579.1 KiB catalogue with the row runtime from #2030. Single entries below.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 581.7 }, // 584.3 → 581.7 (measured 581.7): core built one file per module, the list slicer given by the list's helper, and the two lazy parts, measured together.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 581.8 }, // 581.7 → 581.8 (measured 581.8): the entity grid loads its edit drawer on demand; where every component is registered the drawer is there anyway, and what is added is the code that asks for it. Before that: 584.3 → 581.7 (measured 581.7): core built one file per module, the list slicer given by the list's helper, and the two lazy parts, measured together.
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
@@ -1671,6 +1671,18 @@ describe('what each public entry costs an app', () => {
         // 62.2 KiB measured, against 104.7 with the editor imported; the stylesheets at once, 6.3 KiB.
         expectCost(scheduler.kb, 62.4, 'scheduler.kb');
         expectCost(scheduler.initialCssKb, 6.7, 'scheduler.initialCssKb'); // 6.4 → 6.7 (measured 6.7): the built stylesheets write selectors a browser files under a key (`:is(a, b)` in the rightmost compound becomes a list), which costs bytes and saves style recalculation.
+    }, 120_000);
+    // An entity grid lists records, and opens a drawer with the record's form when one is created or
+    // edited. The drawer brings every control a schema can name: a list that is being read, or a
+    // grid that is `readonly`, must not fetch them with its first screen.
+    it('loads an entity grid without the drawer a record is edited in', async () => {
+        const grid = await initialKb("import '@pdxui/ui/entity-grid';");
+        console.log('[entry-cost] entity grid', grid.kb, 'KiB JS at once,', grid.allJsKb(), 'KiB JS in all');
+        expect(registered(grid.text)).toContain('pdx-entity-grid');
+        const withDrawer = ['pdx-color-picker', 'pdx-date-picker', 'pdx-edit-drawer', 'pdx-file-upload', 'pdx-form-template', 'pdx-slider'];
+        expect(registered(grid.text, withDrawer), 'these wait for the drawer').toEqual([]);
+        expect(registered(grid.deferred, withDrawer), 'these arrive with the drawer').toEqual(withDrawer);
+        expectCost(grid.kb, 76.6, 'grid.kb'); // Measured 76.4 KiB, against 150.8 with the drawer imported.
     }, 120_000);
     // A row is edited through a form with its validators, which only a grid with an editable column
     // can open: a grid that lists does not fetch it, and one that edits has it before it is ready.
