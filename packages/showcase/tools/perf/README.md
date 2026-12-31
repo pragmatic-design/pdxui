@@ -24,6 +24,12 @@ runs from the repository root; the outputs are from one run on the `pilot-mount`
 | `bench-heap.mjs <jfb clone> <page> [top]` | what a js-framework-benchmark row costs in the heap, by kind of object ([bench-heap.mjs](#bench-heapmjs)) |
 | `bench-retainers.mjs <jfb clone> <page> [min per row]` | what holds each of those objects: the function, array or scope a row's bytes belong to ([bench-retainers.mjs](#bench-retainersmjs)) |
 | `css-retention.mjs <css> [from to] \| --each … \| --inner …` | bisects a stylesheet for the rules that make Chromium keep removed elements |
+| `mount-survey.mjs <dir> [n] [samples]` | every component of the library mounted `n` at a time, ranked by what one instance costs ([Surveys](#surveys)) |
+| `style-cost.mjs <dir> <tag> [n] [samples]` | what the page's stylesheets cost the browser on a component's markup: the same inert markup with them on and off |
+| `selector-stats.mjs <dir> <tag> [n] [top]` | which selectors style recalculation tries and how often, from Chromium's selector statistics |
+| `style-same.mjs <dirA> <dirB> <tag …> \| all` | whether two builds draw the same: every computed value of every element of a mounted instance, compared |
+| `route-style.mjs <urlA> <urlB> <route> [samples]` | style recalculation and layout while a signed-in route of the showcase loads, on two running servers, alternated |
+| `route-layout.mjs <url> <route> [runs]` | what a route's load is made of on the main thread, and which function forced each layout |
 
 An **action** is `name[:arg,arg…]`, a call of the page's `window.__<name>(…args)`: `mount:conditions,100`
 is `window.__mount('conditions', 100)`. An argument that parses as JSON is passed as that value, any
@@ -357,3 +363,114 @@ rules 0..138 of 138: 0 of 20 alive; with no CSS: 0 of 20
 ```
 
 `core/tests/design-sibling-attribute.test.ts` keeps the shape out of the design system's own CSS.
+
+## Surveys
+
+Six tools for where a component's or a route's time goes when no single function stands out. They
+found that for a simple component the stylesheets cost the browser more than the component's script,
+and why: rules with no class or tag in their rightmost compound, which a browser tries on every
+element.
+
+Build the `component-mount` scenario first, as for [Memory](#memory). The numbers below are from an
+unminified build on one Windows machine: read the proportions and the ranking.
+
+### mount-survey.mjs
+
+```
+node packages/showcase/tools/perf/mount-survey.mjs packages/showcase/scenarios/dist/perf/component-mount 100 7
+```
+
+A fresh page a tag, three warm-up calls, then the median of the samples, for every tag of the
+manifest. `sync` is the scenario's synchronous mount, an instance; `drawn` is until the subtree
+stopped changing, for what a component draws after its connect.
+
+```
+156 tags, 100 instances a call, median of 7: ms an instance
+median tag 0.067 ms, sum of all 30.6 ms
+   4.186 sync   31.482 drawn  pdx-scheduler
+   1.464 sync    1.766 drawn  pdx-file-manager
+   0.072 sync   13.794 drawn  pdx-rich-text
+   0.080 sync    0.082 drawn  pdx-button
+```
+
+### style-cost.mjs
+
+```
+node packages/showcase/tools/perf/style-cost.mjs packages/showcase/scenarios/dist/perf/component-mount pdx-button 1000
+```
+
+Takes the markup one mounted instance ends with, renames its host so that nothing upgrades, and
+attaches `n` inert copies with the page's stylesheets on and with them off, alternated. The
+difference is what the stylesheets cost on that markup, with none of the component's script.
+
+```
+pdx-button ×1000: 3 elements an instance, 197 characters; the page has 1 stylesheets, 169 rules
+attach + style + layout, stylesheets on   30.3 ms
+attach + style + layout, stylesheets off  4.7 ms
+```
+
+### selector-stats.mjs
+
+```
+node packages/showcase/tools/perf/selector-stats.mjs packages/showcase/scenarios/dist/perf/component-mount pdx-button 1000 5
+```
+
+The same inert copies, under a trace with Chromium's selector statistics: every selector style
+recalculation tried, how many times and how many matched. A selector tried once an element and never
+matched has no key. The trace inflates the times; read the counts.
+
+```
+pdx-button ×1000: UpdateLayoutTree 1801.1 ms, Layout 2.5 ms
+618 selectors tried, 81.6 ms in selector matching
+   8.89 ms    54108 tried      0 matched  &:hover
+   3.23 ms    27054 tried      0 matched  &:disabled
+   2.74 ms     3006 tried   3003 matched  ::highlight(pdx-rt-find)
+```
+
+### style-same.mjs
+
+```
+node packages/showcase/tools/perf/style-same.mjs <build A> <build B> all
+```
+
+Mounts one instance of each tag in both builds and compares every computed value of every element,
+with its `::before` and `::after`, and its size. `all` runs the whole manifest and prints only the
+tags that differ. It reads resting pages: a component with an animation running differs by where the
+animation was, and hover, focus, states and themes are the certification's.
+
+```
+156 tags compared, 2651373 computed values; 4 tags differ
+```
+
+### route-style.mjs and route-layout.mjs
+
+Both read a route of the showcase as a signed-in user sees it, from servers already running, since
+the showcase needs its mock API: `pnpm --dir packages/showcase exec vite preview --port 5391
+--strictPort`, with `--outDir <dir>` for a second build on another port. The route is given without
+its leading slash (Git Bash rewrites an argument that starts with one).
+
+```
+node packages/showcase/tools/perf/route-style.mjs http://localhost:5391 http://localhost:5392 customers 14
+```
+```
+A /customers: style 38.9 ms, layout 53.4 ms; 957 elements, 21 stylesheets, 1140 characters of text
+B /customers: style 33.8 ms, layout 52.8 ms; 957 elements, 21 stylesheets, 1140 characters of text
+style B / A = 0.87, style + layout B / A = 0.93
+```
+
+`route-layout.mjs` breaks one build's load down: the main thread's time by kind of work, how many
+layouts and style recalculations, and for each layout a script forced, the function that asked.
+
+```
+node packages/showcase/tools/perf/route-layout.mjs http://localhost:5391 customers 5
+```
+```
+/customers, mean of 5 loads, ms on the main thread:
+   117.0  FunctionCall
+    60.3  Layout
+    45.9  UpdateLayoutTree
+12 layouts a load, 3 of them forced by script; 31 style recalculations
+```
+
+A preview server stopped from the shell that started it can leave its Vite process listening: find
+it by its port and stop that process.
