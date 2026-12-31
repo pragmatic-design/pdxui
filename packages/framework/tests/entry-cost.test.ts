@@ -686,9 +686,9 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // 578.9 (measured here: 578.9): +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row.
     // 579.0 (measured here: 579): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row.
     // 579.1 (measured here: 579.1): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
-    // Code Viewer brought the full catalogue to 582.6 KiB. Mixed web syntax
-    // and section-start tracking bring it to 584.0. Measure single entries below.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 584 },
+    // Code Viewer, mixed syntax and section-start tracking add 5.2 KiB to the
+    // 579.1 KiB catalogue with the row runtime from #2030. Single entries below.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 584.3 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
@@ -1237,10 +1237,10 @@ describe('what each public entry costs an app', () => {
         expect(registered(viewer.text)).toEqual(['pdx-button', 'pdx-code-viewer', 'pdx-copy-button']);
         expect(viewer.modules.some(m => m.endsWith('/code-editor/script-words.js'))).toBe(false);
         expect(viewer.lazyIncludes('/code-editor/script-words.js')).toBe(true);
-        // Replacing glyphs with three labeled SVG buttons brings the entry to 22.1 KiB.
-        // The total including the deferred mixed-syntax scanner measures 24.680 KiB.
-        expectCost(viewer.kb, 22.1, 'viewer.kb');
-        expectCost(viewer.allJsKb(), 24.7, 'viewer.allJsKb()');
+        // With the row runtime from #2030 the viewer measures 22.2 KiB initially
+        // and 24.818 KiB with every deferred scanner. No editor or worker.
+        expectCost(viewer.kb, 22.2, 'viewer.kb');
+        expectCost(viewer.allJsKb(), 24.9, 'viewer.allJsKb()');
         expectCost(viewer.cssKb, 3.1, 'viewer.cssKb');
         for (const name of ['color', 'json-color', 'pdx-color']) {
             const path = '/code-editor/' + name + '.js';
@@ -1262,10 +1262,11 @@ describe('what each public entry costs an app', () => {
             expect(editor.deferredModules.some(m => m.endsWith(path))).toBe(true);
         }
         expect(editor.modules.concat(editor.deferredModules).some(m => m.endsWith('/code-editor/worker.js'))).toBe(false);
-        // Caret positioning and SQL/Python keywords add 0.6 KiB across optional chunks.
-        expectCost(editor.kb, 22.2, 'editor.kb'); // Measured 22 KiB. +0.1: core keeps short arrays at their size (exactSize in signal.ts), about 50 B gzip in every graph for 250 B of heap a list row. Then 22.1 (measured 22.1): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row. Then 22.2 (measured 22.2): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
-        // HTML and CSS share the deferred PDX grammar with the source viewer.
-        expectCost(editor.allJsKb(), 29.2, 'editor.allJsKb()'); // Measured 27.498 KiB. Then 27.7 (measured 27.683): a row whose bindings read no signal keeps no effect (runRowRuns in signal.ts), about 0.1 KB gzip in a graph with a list for 380 B of heap a row. Then 27.9 (measured 27.805): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
+        // The row runtime from #2030 brought the editor to 22.2 KiB initially
+        // and 27.805 KiB total. Language selection adds 0.1 KiB up front.
+        // PDX, HTML and CSS share a deferred scanner, bringing the total to 29.443 KiB.
+        expectCost(editor.kb, 22.3, 'editor.kb');
+        expectCost(editor.allJsKb(), 29.5, 'editor.allJsKb()');
         expectCost(editor.cssKb, 1.7, 'editor.cssKb'); // Measured 1.6 KiB.
     });
 
