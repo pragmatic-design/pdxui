@@ -51,7 +51,8 @@ import { DATE_PICKER_SHEET_QUERY } from './date-picker-sheet';
 import type { DatePreset } from './date-picker-types';
 import './date-picker-strings';
 import '../calendar/pdx-calendar.pdx';
-import '../time-picker/pdx-time-picker.pdx';
+// The time picker is loaded for a mode with a time (`timePart`), not with every date picker.
+import { lazyPart, loadError } from '../shared/lazy-part';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/date-picker.css';
@@ -421,8 +422,21 @@ function makeCalendar(): HTMLElement {
   return cal;
 }
 
+/**
+ * The time picker, drawn only in a mode with a time: a chunk of its own, which a picker of dates
+ * never fetches. Its element is made with the panel and takes its attributes over when its
+ * definition arrives, asked for as the panel is built.
+ */
+const timePart = lazyPart(() => import('../time-picker/pdx-time-picker.pdx'));
+
 /** The time row: one picker, or two with a separator for a range. */
 function makeTimeRow(loc: string): HTMLElement {
+  if (customElements.get('pdx-time-picker') === undefined) {
+    timePart.load().then(() => {
+      // A time-only picker opened before its time picker arrived has nothing to focus yet.
+      if (isOpen && isTimeOnly()) focusIntoPanel();
+    }, (error: unknown) => loadError(el, error));
+  }
   const timeWrap = document.createElement('div');
   timeWrap.className = 'pdx-date-picker-time';
   const opts = { format: timeFormat as string, showSeconds: showSeconds as boolean, step: timeStep as number };

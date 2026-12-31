@@ -702,7 +702,7 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // 579.1 (measured here: 579.1): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
     // Code Viewer, mixed syntax and section-start tracking add 5.2 KiB to the
     // 579.1 KiB catalogue with the row runtime from #2030. Single entries below.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 581.8 }, // 581.7 → 581.8 (measured 581.8): the entity grid loads its edit drawer on demand; where every component is registered the drawer is there anyway, and what is added is the code that asks for it. Before that: 584.3 → 581.7 (measured 581.7): core built one file per module, the list slicer given by the list's helper, and the two lazy parts, measured together.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 581.9 }, // 581.8 → 581.9 (measured 581.9): the date picker loads its time picker for a mode with a time; where every component is registered it is there anyway, and what is added is the code that asks for it. Before that: 581.7 → 581.8 (measured 581.8): the entity grid loads its edit drawer on demand; where every component is registered the drawer is there anyway, and what is added is the code that asks for it. Before that: 584.3 → 581.7 (measured 581.7): core built one file per module, the list slicer given by the list's helper, and the two lazy parts, measured together.
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
@@ -1740,7 +1740,7 @@ describe('what each public entry costs an app', () => {
         // The menu and its lazy dependencies add emitted CSS only. Two-line
         // captions and 24px touch targets add 37 B (19,491 to 19,528 B total).
         // The button's hit surface adds 0.1.
-        expectCost(pivot.cssKb, 19.7, 'pivot.cssKb'); // Measured 19.6 KiB with keyed selectors (CSS_ONE_BUTTON says why), plus CI's margin.
+        expectCost(pivot.cssKb, 20.2, 'pivot.cssKb'); // 19.7 → 20.2 (measured 20.1, plus CI's margin): the time picker's stylesheet is a file of its own now, loaded with it, and repeats the field surface it shares with the date picker; the stylesheets a first paint waits for are unchanged. Before that: Measured 19.6 KiB with keyed selectors (CSS_ONE_BUTTON says why), plus CI's margin.
         expect(registered(pivot.text)).toContain('pdx-pivot-grid');
         expect(registered(pivot.text + pivot.deferred)).not.toContain('pdx-data-grid');
         const grid = await initialKb("import '@pdxui/ui/data-grid';");
@@ -1830,6 +1830,18 @@ describe('what each public entry costs an app', () => {
         console.log('[time picker KiB gzip]', { field: field.kb, css: field.cssKb, withClock: clock.kb, withClockCss: clock.cssKb });
     }, 120_000);
 
+    // A date picker draws a time picker only in the modes with a time (`datetime`, `datetimerange`,
+    // `time`, or `show-time`): one that picks a date does not fetch it.
+    it('a date picker loads the time picker only for a mode with a time', async () => {
+        const picker = await initialKb("import '@pdxui/ui/date-picker';");
+        console.log('[entry-cost] date picker', picker.kb, 'KiB JS at once,', picker.allJsKb(), 'KiB JS in all');
+        expect(registered(picker.text)).toContain('pdx-date-picker');
+        expect(registered(picker.text)).toContain('pdx-calendar');
+        expect(registered(picker.text)).not.toContain('pdx-time-picker');
+        expect(registered(picker.deferred)).toContain('pdx-time-picker');
+        expectCost(picker.kb, 24.5, 'picker.kb'); // Measured 24.3 KiB, against 25.9 with the time picker imported.
+    }, 120_000);
+
     it.each(['auto-form', 'edit-drawer', 'form-template', 'inline-edit'])(
         'the compiled %s subset omits optional controls while the public entry remains self-contained', async name => {
             const basic = await initialKb("import '@pdxui/ui/" + name + "/basic';");
@@ -1898,7 +1910,7 @@ describe('what each public entry costs an app', () => {
         // window mounts offscreen keyboard targets. 77,599 → 77,935 B gzip.
         // After trimming shared registrations, including draft preservation on refresh, 75.1 KiB.
         // CSS 31.2 → 31.5 (measured 31.5): keyed selectors, as CSS_ONE_BUTTON says.
-        { name: 'a data grid', tags: ['data-grid'], ceiling: 31.5, js: 59.7 }, // 75.4 → 59.7 (measured 59.7): the scheduler's event editor and the form a grid's row is edited through are chunks loaded when they are needed, on core built one file per module. Before that: js 75.3 → 75.4 (measured 75.4): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
+        { name: 'a data grid', tags: ['data-grid'], ceiling: 32.1, js: 59.7 }, // CSS 31.5 → 32.1 (measured 32.0, plus CI's margin): the time picker's stylesheet is a file of its own now, loaded with it, and repeats the field surface it shares with the date picker; the stylesheets a first paint waits for are unchanged. JS: 75.4 → 59.7 (measured 59.7): the scheduler's event editor and the form a grid's row is edited through are chunks loaded when they are needed, on core built one file per module. Before that: js 75.3 → 75.4 (measured 75.4): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
     ];
     for (const page of PAGES) {
         it(`initial JS and emitted CSS of ${page.name} stay within their ceilings and ${SLACK_KB} KB slack`, async () => {
