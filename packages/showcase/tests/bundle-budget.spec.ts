@@ -924,10 +924,10 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // on every element of the page is then tried only where its key is: style recalculation takes 0.80 to 0.91 of
 // the time while /customers and /intake load, and what each element computes is unchanged. A list
 // repeats what `:is()` and nesting said once, which is the kilobyte.
-// js 559.4 → 559.7 (the owner's standing rule; this machine reads 559.5, 0.2 for CI's line): the form
+// js 559.4 → 559.9 (the owner's standing rule; this machine reads 559.5 and CI 559.8): the form
 // a grid's row is edited through is a chunk of its own, which a route with a grid no longer loads
 // before it paints; a chunk more costs its own wrapper, about 0.1 KB across the app.
-const BUDGET_KB = { entry: 38.7, js: 559.7, css: 79.0, blocking: 96.7 };
+const BUDGET_KB = { entry: 38.7, js: 559.9, css: 79.0, blocking: 96.7 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
@@ -1271,8 +1271,8 @@ test('optional file, chart and validation tools grow only the deferred budget', 
     // core (the budgets above say why), rounded up to tenths with the same 0.2 KiB for CI.
     // css 77.3 → 78.4: the remaining CSS measures 78.103 KiB with keyed selectors (BUDGET_KB above says
     // why), rounded up to tenths with the same 0.2 KiB for CI.
-    // js 547.5 → 547.8 (measured 547.620, 0.2 for CI's line): the grid's row form as a chunk of its own, as above.
-    const REST_CAP_KB = { js: 547.8, css: 78.4 };
+    // js 547.5 → 547.9 (measured 547.620 here and 547.846 on CI): the grid's row form as a chunk of its own, as above.
+    const REST_CAP_KB = { js: 547.9, css: 78.4 };
     for (const ext of ['js', 'css'] as const) {
         const rest = readdirSync(DIST).filter(file => file.endsWith('.' + ext) && !deferred.has(file));
         const bytes = rest.reduce((sum, file) => sum + gzipSync(readFileSync(join(DIST, file))).length, 0);
