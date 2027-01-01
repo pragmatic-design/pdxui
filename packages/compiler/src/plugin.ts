@@ -71,6 +71,7 @@ import { hydrateEntryPlugin, type RoutePreloads } from './hydrate-entry';
 import { bootImportsPlugin } from './boot-imports';
 import { keyedSelectorsPlugin } from './keyed-selectors-plugin';
 import { intlWarmPlugin } from './intl-warm-plugin';
+import { cssReportPlugin } from './css-report-plugin';
 import { PDX_PLUGIN_NAME } from './project-components';
 /** The route table (`route-table.ts`): data the router reads, in dev and in a build. */
 const RESOLVED_ROUTE_TABLE_ID = '\0' + ROUTE_TABLE_ID;
@@ -195,6 +196,14 @@ export interface PdxPluginOptions {
      * renders as it would without the option.
      */
     hydrate?: boolean;
+    /**
+     * Write, beside a build, a report of the CSS rules that can match nothing in the app
+     * (`pdx-css-report.json`, and its totals on the console): the rules no string of the app can
+     * match, the ones kept only because a class is built from the bare `pdx-` prefix, and the places
+     * that build one with what the templates give them. It removes nothing and changes no stylesheet.
+     * Off by default.
+     */
+    cssReport?: boolean;
 }
 
 /** Resolve part declarations for both the standalone validation and generation passes of one file. */
@@ -889,9 +898,11 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
     const keyed = keyedSelectorsPlugin();
     // The browser's formatting data, asked for at idle by the entry of an app that formats.
     const intl = intlWarmPlugin();
+    // After the stylesheets are keyed: the report reads what the app ships.
+    const report = options?.cssReport ? [cssReportPlugin(() => componentResolver.classProducers())] : [];
     return hydrate
-        ? [main, designTargetPlugin(target), boot, keyed, intl, hydrateEntryPlugin(() => scannedRoutes.length > 0, () => routePreloads)]
-        : [main, designTargetPlugin(target), boot, keyed, intl];
+        ? [main, designTargetPlugin(target), boot, keyed, intl, ...report, hydrateEntryPlugin(() => scannedRoutes.length > 0, () => routePreloads)]
+        : [main, designTargetPlugin(target), boot, keyed, intl, ...report];
 }
 
 /** Result of compiling a .pdx file. */
