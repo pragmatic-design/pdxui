@@ -725,7 +725,8 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // every component's (#1975).
     // 36.5 → 31.2 (30.9 measured): local options no longer pull in the DataSource implementation.
     // 31.2 → 28 (measured 28): core's dist is one file per source module and not minified, so an app's bundler keeps only the modules it uses. Before that: the history above.
-    { name: 'pdx-select + pdx-list', code: "import '@pdxui/ui/select'; import '@pdxui/ui/list';", ceiling: 28 },
+    // 28 → 28.1 (measured 28.1): a library string tells its readers of its own change only (component-strings.ts) and the registry of bound strings is swept without writing them again (shared/i18n.ts), measured together.
+    { name: 'pdx-select + pdx-list', code: "import '@pdxui/ui/select'; import '@pdxui/ui/list';", ceiling: 28.1 },
 ];
 /**
  * The CSS ceilings of the two pages below, in KB gzip (#1564). Measured here: 10.3 and 19.1, from 20.9
@@ -1907,7 +1908,7 @@ describe('what each public entry costs an app', () => {
         // 40.8 → 40.9 KiB (41,879 B) with mobile windows acquiring desktop controls on resize.
         // The layout observer and gestures stay in the deferred module tested above.
         // 41.1 KiB with native activation, focus and blur forwarded by Button and Checkbox refs.
-        { name: 'a form page', tags: ['button', 'input', 'select', 'checkbox', 'dialog', 'tabs'], ceiling: CSS_FORM_PAGE, js: 36.7 }, // 36.6 → 36.7 (measured 36.7): core built one file per module, the list slicer given by the list's helper, and the two lazy parts, measured together. Before that: js 41.4 → 36.6 (measured 36.6): core's dist is one file per source module and not minified, so an app's bundler keeps only the modules it uses. Before that: js 41.3 → 41.4 (measured 41.4): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
+        { name: 'a form page', tags: ['button', 'input', 'select', 'checkbox', 'dialog', 'tabs'], ceiling: CSS_FORM_PAGE, js: 36.8 }, // 36.7 → 36.8 (measured 36.8): a library string tells its readers of its own change only (component-strings.ts) and the registry of bound strings is swept without writing them again (shared/i18n.ts), measured together. Before that: 36.6 → 36.7 (measured 36.7): core built one file per module, the list slicer given by the list's helper, and the two lazy parts, measured together. Before that: js 41.4 → 36.6 (measured 36.6): core's dist is one file per source module and not minified, so an app's bundler keeps only the modules it uses. Before that: js 41.3 → 41.4 (measured 41.4): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
         // Search now follows a shared source and cancels pending drafts on
         // external changes, composition and teardown. 75.7 → 75.8 KiB (77,599 B).
         // The unpaged source retains editable ancestors under search and the virtual
