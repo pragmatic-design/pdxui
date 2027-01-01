@@ -52,6 +52,26 @@ export function loadMarkupParts(manifestPath: string): MarkupParts | null {
     } catch { return null; } // unreadable → no part is imported, and each loads when its component asks
 }
 
+/**
+ * The components a form draws each field type with, as the component package says it: `{
+ * "formControls": { "<type>": ["<tag>", …] } }` in the same `parts.json`; a radio group and its radios
+ * are two. A form whose schema the compiler can read is
+ * imported without its controls, and with the controls of the types the schema names
+ * (compiler/form-imports.ts). Null when the package says none: only text and select are known then.
+ */
+export function loadFormControls(manifestPath: string): ReadonlyMap<string, readonly string[]> | null {
+    const file = join(dirname(manifestPath), 'parts.json');
+    if (!existsSync(file)) return null;
+    try {
+        const { formControls } = JSON.parse(readFileSync(file, 'utf-8')) as { formControls?: Record<string, string[]> };
+        if (!formControls) return null;
+        const out = new Map(Object.entries(formControls)
+            .filter(([, tags]) => Array.isArray(tags) && tags.length > 0 && tags.every((tag) => typeof tag === 'string'))
+            .map(([type, tags]) => [type, tags.map((tag) => tag.toLowerCase())]));
+        return out.size ? out : null;
+    } catch { return null; } // unreadable → a form with more than text and select comes whole
+}
+
 // Match: one attribute of an opening tag. Groups: [1]=its name, with any `:` or `.` prefix,
 // [2]=a double-quoted value, [3]=a single-quoted value; neither: the attribute has no value.
 const ATTRIBUTE = /\s+([:@.\w-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'))?/y;

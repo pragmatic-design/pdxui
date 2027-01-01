@@ -31,7 +31,7 @@ import { signatureParamNames } from './language/slot-markup';
 import { outletSnippetParams } from './language/scoped-slot-outlet';
 import { declaresInternal } from './internal-components';
 import { loadClassSheets, type ClassSheets } from './class-sheet-imports';
-import { loadMarkupParts, type MarkupPart } from './part-imports';
+import { loadFormControls, loadMarkupParts, type MarkupPart } from './part-imports';
 
 /** Resolved component: tag name → import path */
 export interface ComponentEntry {
@@ -94,6 +94,8 @@ export class ComponentResolver {
     private _classSheets: ClassSheets | null = null;
     /** Each tag with parts the markup can make certain, from its package's `parts.json` (part-imports.ts). */
     private _markupParts = new Map<string, readonly MarkupPart[]>();
+    /** The components each form field type is drawn with, from the packages' parts.json (form-imports.ts). */
+    private _formControls = new Map<string, readonly string[]>();
     private _collisions: ValidationWarning[] = [];
     /** The component packages that registered something, in order. */
     private _packages: string[] = [];
@@ -440,6 +442,12 @@ export class ComponentResolver {
         return this._markupParts.get(tag);
     }
 
+    /** The tags a form draws a field of `type` with, when a package says and every one resolves. */
+    formControlsOf(type: string): readonly string[] | undefined {
+        const tags = this._formControls.get(type);
+        return tags && tags.every((tag) => this.map.has(tag)) ? tags : undefined;
+    }
+
     /** The class → stylesheet map `registerClassSheets` read, or null before it, or when there is none. */
     get classSheets(): ClassSheets | null {
         return this._classSheets;
@@ -491,6 +499,9 @@ export class ComponentResolver {
         } catch { return 0; } // unreadable manifest → this package contributes nothing
         // The parts its components draw for certain when the markup says so (part-imports.ts). A tag
         // another package declared first keeps its first owner, as its registration does.
+        for (const [type, tags] of loadFormControls(pkg.manifest) ?? []) {
+            if (!this._formControls.has(type)) this._formControls.set(type, tags);
+        }
         for (const [tag, parts] of loadMarkupParts(pkg.manifest) ?? []) {
             if (!this._markupParts.has(tag)) this._markupParts.set(tag, parts);
         }

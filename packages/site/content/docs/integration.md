@@ -116,16 +116,19 @@ The app that creates the source owns its lifetime.
 ## Keeping a small form small
 
 For a fixed form, declare the schema locally with `const schema = $derived({ fields: [...] })`
-and bind it directly with `:schema="schema"`. Literal `text` and `select` types let the compiler
-load just those controls with `pdx-auto-form`, `pdx-edit-drawer` or `pdx-form-template`.
+and bind it directly with `:schema="schema"`. Literal field types let the compiler load just the
+controls those types are drawn with, beside `pdx-auto-form`, `pdx-edit-drawer` or
+`pdx-form-template`: a form with a date, a number, a long text and a checkbox loads 62 KB of
+JavaScript where every built-in control is 90, and 14 KB of CSS where it is 23. The schema may also
+name `validate`, `columns` and a `layout` other than the wizard.
 Labels and option lists can still change with the locale or record. A fixed
 `<pdx-inline-edit type="text">` uses the native input without importing the other editors.
 
 Keep the schema in the component that renders the form. A wrapper can project the form
 through a slot. If the schema comes from a server or a prop, pass it through normally.
 The compiler keeps the full set of built-in controls for open schemas, including
-wizard layouts and unknown field types. A delayed block loads the selected controls
-and their styles before mounting.
+wizard layouts, sections and unknown field types. A form inside a delayed block is read for
+`text` and `select` only; the block loads those controls and their styles before mounting.
 
 If JavaScript replaces the schema or editor type through a DOM reference, import the
 normal entry explicitly, for example `import '@pdxui/ui/auto-form'`. This registers

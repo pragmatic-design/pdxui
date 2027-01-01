@@ -78,9 +78,18 @@ export function createFieldElement(field: FormFieldSchema, form: Form<Record<str
     // The options, under the name each control reads: pdx-autocomplete — a single-value lookup — reads
     // `suggestions`; select, radio group and segmented read `options`. Handed `options`, the lookup
     // would get an expando it never reads, and list nothing; static options are handed to it too.
+    // A radio group reads neither: its choices are the `<pdx-radio>` elements it holds, so a radio
+    // field's options are written as those. Handed `options`, it got an expando and drew no choice.
     const setOptions = (items: unknown[]): void => {
         if (tag === 'pdx-autocomplete') (control as unknown as { suggestions: unknown[] }).suggestions = items;
-        else (control as unknown as { options: unknown[] }).options = items;
+        else if (tag === 'pdx-radio-group') {
+            control.replaceChildren(...(items as { label: string; value: unknown }[]).map((item) => {
+                const radio = document.createElement('pdx-radio');
+                radio.setAttribute('value', String(item.value));
+                radio.setAttribute('label', item.label);
+                return radio;
+            }));
+        } else (control as unknown as { options: unknown[] }).options = items;
     };
 
     // Options for select/radio/segmented, and the single-value lookup

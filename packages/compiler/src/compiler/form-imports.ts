@@ -1,6 +1,12 @@
 // A form renders its controls imperatively. Keep their imports static, in the
 // same graph as the form, but omit the long tail for closed, local schemas.
 // All uses of a tag in a component must agree, including uses in @defer.
+//
+// A closed schema names its field types, so the controls it needs are known: the form's entry with
+// no control of its own (`/basic`), and the control of each type beside it. A schema of text and
+// select fields needs none; one with a date and a number gets the date picker and the number input,
+// not the fifteen controls a schema could name. The type's control is the component package's to say
+// (`formControls` in its parts.json); a type it does not name is no proof, and the form comes whole.
 import ts from 'typescript';
 import { openingTagTexts, removeHtmlComments } from '../text-scan';
 import { parseTs } from './parse-ts';
@@ -23,12 +29,31 @@ function property(obj: ts.Expression, key: string, only = false): ts.Expression 
     return value;
 }
 
-function flatSchema(expr: ts.Expression): boolean {
-    const fields = property(expr, 'fields', true);
-    return !!fields && ts.isArrayLiteralExpression(fields) && fields.elements.every(field => {
+/** The types a schema's control is known for: text and select always, the others as the package says. */
+export type KnownFieldType = (type: string) => boolean;
+const textOrSelect: KnownFieldType = (type) => type === 'text' || type === 'select';
+
+/** The field types of a literal schema whose every field names a known one, or undefined. */
+function flatSchema(expr: ts.Expression, known: KnownFieldType): Set<string> | undefined {
+    const fields = property(expr, 'fields');
+    if (!fields || !ts.isArrayLiteralExpression(fields) || !ts.isObjectLiteralExpression(expr)) return;
+    // Beside its fields, a schema may say what draws no other component: the rule across two fields,
+    // the grid's columns, a layout that is not the wizard. Sections, and anything else, are no proof.
+    for (const prop of expr.properties) {
+        if (!ts.isPropertyAssignment(prop)) return;
+        const name = (prop.name as ts.Identifier | ts.StringLiteral).text;
+        if (name === 'fields' || name === 'validate' || name === 'columns') continue;
+        const value = prop.initializer;
+        if (name === 'layout' && ts.isStringLiteral(value) && ['stack', 'grid', 'horizontal'].includes(value.text)) continue;
+        return;
+    }
+    const types = new Set<string>();
+    for (const field of fields.elements) {
         const type = property(field, 'type');
-        return !!type && ts.isStringLiteral(type) && (type.text === 'text' || type.text === 'select');
-    });
+        if (!type || !ts.isStringLiteral(type) || !known(type.text)) return;
+        types.add(type.text);
+    }
+    return types;
 }
 
 // A factory must return a fresh literal on its only path. Allow local
@@ -88,18 +113,37 @@ function withoutCodeSamples(markup: string, ast: TemplateNode[]): string {
     return parts.length ? parts.join(' ') + markup.slice(start) : markup;
 }
 
-export function basicFormTags(markup: string, script: string, ast: TemplateNode[]): Set<string> | undefined {
+/** The forms of a component whose schemas are closed, and the field types those schemas name. */
+export interface ProvenForms {
+    /** The form tags to import without their controls (`/basic`). */
+    tags: Set<string>;
+    /** Every field type of their schemas: the controls to import beside them. */
+    types: Set<string>;
+}
+
+/**
+ * The forms whose controls are known, and the types they need. `known` says which types have a
+ * control the caller can import; without it, text and select, which the form's own entry draws.
+ */
+export function provenForms(markup: string, script: string, ast: TemplateNode[], known: KnownFieldType = textOrSelect): ProvenForms | undefined {
     if (!/<pdx-(?:auto-form|form-template|edit-drawer|inline-edit)\b/i.test(markup)) return;
     const template = removeHtmlComments(withoutCodeSamples(markup, ast));
     const tags = openingTagTexts(template);
-    const found = schemaTags(template, tags, script) ?? new Set<string>();
+    // A form inside `@defer` is imported by the block, and a control imported beside it would be in
+    // the component's own graph: there the proof is kept to the types the form's entry draws.
+    const inDefer = /@defer\b/.test(template);
+    const found = schemaTags(template, tags, script, inDefer ? textOrSelect : known) ?? { tags: new Set<string>(), types: new Set<string>() };
     const inline = tags.filter(t => /^<pdx-inline-edit(?=[\s/>])/.test(t));
     if (inline.length && inline.length === template.match(/<pdx-inline-edit(?=[\s/>])/gi)?.length
-        && inline.every(t => fixedInput(t, true))) found.add('pdx-inline-edit');
-    return found.size ? found : undefined;
+        && inline.every(t => fixedInput(t, true))) found.tags.add('pdx-inline-edit');
+    return found.tags.size ? found : undefined;
 }
 
-function schemaTags(template: string, tags: string[], script: string): Set<string> | undefined {
+export function basicFormTags(markup: string, script: string, ast: TemplateNode[]): Set<string> | undefined {
+    return provenForms(markup, script, ast)?.tags;
+}
+
+function schemaTags(template: string, tags: string[], script: string, known: KnownFieldType): ProvenForms | undefined {
     const uses = new Map<string, string[]>();
     for (const tag of tags) {
         const kind = /^<(pdx-(?:auto-form|form-template|edit-drawer))(?=[\s/>])/.exec(tag)?.[1];
@@ -144,15 +188,21 @@ function schemaTags(template: string, tags: string[], script: string): Set<strin
     }
     visit(sf);
     const calls = new Map<string, number>();
+    const types = new Set<string>();
     function closed(expr: ts.Expression): boolean {
         if (ts.isConditionalExpression(expr)) return closed(expr.whenTrue) && closed(expr.whenFalse);
+        let schema = expr;
         if (ts.isCallExpression(expr) && ts.isIdentifier(expr.expression)) {
             const name = expr.expression.text;
             calls.set(name, (calls.get(name) ?? 0) + 1);
             const result = factories.get(name);
-            return !!result && flatSchema(result);
+            if (!result) return false;
+            schema = result;
         }
-        return flatSchema(expr);
+        const named = flatSchema(schema, known);
+        if (!named) return false;
+        for (const type of named) types.add(type);
+        return true;
     }
     for (const name of new Set(names)) {
         const expr = locals.get(name);
@@ -163,5 +213,5 @@ function schemaTags(template: string, tags: string[], script: string): Set<strin
     for (const [name, count] of calls) {
         if (words.has(name) || counts.get(name) !== count + 1) return;
     }
-    return new Set(uses.keys());
+    return { tags: new Set(uses.keys()), types };
 }

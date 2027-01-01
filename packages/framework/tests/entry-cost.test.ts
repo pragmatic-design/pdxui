@@ -1869,6 +1869,20 @@ describe('what each public entry costs an app', () => {
         }, 120_000,
     );
 
+    // A closed schema names its field types, and the compiler imports the form without its controls
+    // and the controls of those types beside it (parts.json's formControls): a form with a date, a
+    // number, a long text and a checkbox, as it is then written, against the whole form.
+    it('a form with four more field types costs those four controls, not every control a schema could name', async () => {
+        const named = await initialKb("import '@pdxui/ui/auto-form/basic'; import '@pdxui/ui/date-picker'; import '@pdxui/ui/number-input'; import '@pdxui/ui/textarea'; import '@pdxui/ui/checkbox';");
+        const whole = await initialKb("import '@pdxui/ui/auto-form';");
+        console.log('[entry-cost] a form of six field types', named.kb, 'KiB JS at once,', whole.kb, 'the whole form;', named.cssKb, 'and', whole.cssKb, 'KiB CSS');
+        const tags = registered(named.text);
+        expect(tags).toEqual(expect.arrayContaining(['pdx-auto-form', 'pdx-input', 'pdx-select', 'pdx-date-picker', 'pdx-number-input', 'pdx-textarea', 'pdx-checkbox']));
+        for (const tag of ['pdx-file-upload', 'pdx-color-picker', 'pdx-wizard', 'pdx-rating', 'pdx-slider', 'pdx-tag-input', 'pdx-autocomplete']) expect(tags, tag).not.toContain(tag);
+        expect(named.kb).toBeLessThan(whole.kb - 20);
+        expectCost(named.kb, 62.5, 'named.kb'); // Measured 62.3 KiB, against 90.0 for the whole form; 13.8 KiB of CSS against 22.8.
+    }, 120_000);
+
     it('the schema form registers its controls without the standalone list and group editors', async () => {
         const { text } = await initialKb("import '@pdxui/ui/form-template';");
         const tags = registered(text);

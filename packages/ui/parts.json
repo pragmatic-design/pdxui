@@ -6,5 +6,27 @@
       { "attribute": "showtime", "import": "@pdxui/ui/time-picker" },
       { "attribute": "mode", "values": ["datetime", "datetimerange", "time"], "import": "@pdxui/ui/time-picker" }
     ]
+  },
+  "//formControls": "The components a schema-driven form draws each field type with. A form whose schema the compiler can read is imported without its controls (its /basic entry) and with the ones its field types name here (form-imports.ts in @pdxui/compiler); any other form comes with every control. Held by tests/unit/form-controls-declared.test.ts to the form template's own table and to the controls its whole entry imports.",
+  "formControls": {
+    "text": ["pdx-input"],
+    "email": ["pdx-input"],
+    "url": ["pdx-input"],
+    "tel": ["pdx-input"],
+    "password": ["pdx-password-input"],
+    "number": ["pdx-number-input"],
+    "textarea": ["pdx-textarea"],
+    "date": ["pdx-date-picker"],
+    "select": ["pdx-select"],
+    "checkbox": ["pdx-checkbox"],
+    "switch": ["pdx-switch"],
+    "radio": ["pdx-radio-group", "pdx-radio"],
+    "slider": ["pdx-slider"],
+    "rating": ["pdx-rating"],
+    "color": ["pdx-color-picker"],
+    "file": ["pdx-file-upload"],
+    "tags": ["pdx-tag-input"],
+    "segmented": ["pdx-segmented"],
+    "lookup": ["pdx-autocomplete"]
   }
 }
