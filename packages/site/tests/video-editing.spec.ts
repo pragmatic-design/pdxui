@@ -294,6 +294,8 @@ test('reversible sequence edits and unsupported effects', async ({ page }) => {
     await expect(demo.locator('output')).toContainText('4 cuts');
     await run('Redo');
     await expect(cuts.nth(2)).toContainText('warm');
+    // As above: the output's text has moved the page since, and a scroll dismisses the menu.
+    await cuts.first().evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await cuts.first().click({ button: 'right' });
     await page.getByRole('menuitem', { name: 'Cut', exact: true }).click();
     await expect(cuts).toHaveCount(3);
