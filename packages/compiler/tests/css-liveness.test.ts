@@ -3,7 +3,7 @@
 // The cases that matter most are the ones that must NOT be called dead.
 
 import { describe, it, expect } from 'vitest';
-import { cssLiveness, judgeRules, selectorVerdict, withoutRules, writableNames } from '../src/compiler/css-liveness';
+import { cssLiveness, judgeRules, keptNames, selectorVerdict, withoutDeadRules, withoutRules, writableNames } from '../src/compiler/css-liveness';
 
 const verdicts = (css: string, script: string) => judgeRules(css, writableNames(script)).map((rule) => `${css.slice(rule.start, css.indexOf('{', rule.start)).trim()} → ${rule.verdict}`);
 
@@ -167,5 +167,83 @@ describe('the names HTML does not tell by case', () => {
         const names = writableNames('el.className = "Card";');
         expect(selectorVerdict('.Card', names).verdict).toBe('named');
         expect(selectorVerdict('.card', names).verdict).toBe('dead');
+    });
+});
+
+describe('a stylesheet without its dead rules', () => {
+    const names = writableNames('"pdx-a" "pdx-b"');
+
+    it('loses them and nothing else, and says how many', () => {
+        const css = '.pdx-a{c:d}.pdx-gone{i:j;.pdx-a{k:l}}.pdx-b{m:n}pdx-gone-el>span{o:p}';
+        expect(withoutDeadRules(css, names)).toEqual({ css: '.pdx-a{c:d}.pdx-b{m:n}', removed: 3 });
+    });
+
+    it('is the same text when nothing is dead', () => {
+        const css = '.pdx-a{c:d}@media print{.pdx-b{m:n}}';
+        expect(withoutDeadRules(css, names)).toEqual({ css, removed: 0 });
+    });
+
+    it('drops a media or container block left empty, and keeps a layer\'s, which still declares its place', () => {
+        const css = '@media (min-width:1px){.pdx-gone{a:b}}@container (width>1px){@media print{.pdx-gone{a:b}}}@layer pdx.layout{.pdx-gone{a:b}}.pdx-a{c:d}';
+        expect(withoutDeadRules(css, names).css).toBe('@layer pdx.layout{}.pdx-a{c:d}');
+    });
+
+    it('keeps a rule held by a class built from the bare prefix: only what is dead goes', () => {
+        const held = writableNames(`"pdx-a"; el.className = 'pdx-' + tone;`);
+        const css = '.pdx-a{c:d}.pdx-danger{e:f}.app-gone{g:h}';
+        expect(withoutDeadRules(css, held)).toEqual({ css: '.pdx-a{c:d}.pdx-danger{e:f}', removed: 1 });
+    });
+
+    it('keeps keyframes and the other at-rules that are not selectors', () => {
+        const css = '@keyframes pdx-gone{from{a:b}to{a:c}}@font-face{font-family:x}.pdx-gone{animation:pdx-gone 1s}';
+        expect(withoutDeadRules(css, names).css).toBe('@keyframes pdx-gone{from{a:b}to{a:c}}@font-face{font-family:x}');
+    });
+});
+
+describe('the names an app declares as written', () => {
+    const css = '.legacy-banner{a:b}.cms-title{a:b}.cms-body p{a:b}[data-from-server]{a:b}server-widget{a:b}.pdx-gone{a:b}';
+    const withKeep = (keep: Parameters<typeof keptNames>[0]) => ({ ...writableNames('x=1;'), kept: keptNames(keep) });
+
+    it('are none by default: every name no script says is dead', () => {
+        expect(withoutDeadRules(css, writableNames('x=1;'))).toEqual({ css: '', removed: 6 });
+    });
+
+    it('are kept as they are, by their start, or by a pattern', () => {
+        const names = withKeep(['.legacy-banner', 'cms-*', '[data-from-server]', /^server-/]);
+        expect(withoutDeadRules(css, names)).toEqual({ css: '.legacy-banner{a:b}.cms-title{a:b}.cms-body p{a:b}[data-from-server]{a:b}server-widget{a:b}', removed: 1 });
+    });
+
+    it('are tested afresh each time, whatever flags the pattern has', () => {
+        const kept = keptNames([/^cms-/g]);
+        expect([kept('cms-a'), kept('cms-b'), kept('cms-c')]).toEqual([true, true, true]);
+        expect(kept('other')).toBe(false);
+    });
+});
+
+// A block left empty is dropped where it IS one: found by reading the stylesheet's structure, never by
+// looking for the text of an empty block, which a string or a comment can hold.
+describe('what the removal leaves untouched', () => {
+    const names = writableNames('document.body.className = "example"; el.className = "card";');
+
+    it('a string that holds the text of an empty block', () => {
+        const kept = '.example:before{content:"@media print{}"}';
+        expect(withoutDeadRules(kept + '.never-used{color:pink}', names)).toEqual({ css: kept, removed: 1 });
+        const url = '.example{background:url("data:image/svg+xml,@supports (x:y){}")}';
+        expect(withoutDeadRules('.never-used{color:pink}' + url, names)).toEqual({ css: url, removed: 1 });
+    });
+
+    it('a comment that holds one, and an empty block the author wrote', () => {
+        const css = '/* @media print{} */.example{a:b}@media print{}';
+        expect(withoutDeadRules(css + '.never-used{color:pink}', names)).toEqual({ css, removed: 1 });
+    });
+
+    it('a block emptied inside a rule that stays goes, and the rule keeps its declarations', () => {
+        const css = '.card{color:red;@media print{.never-used{color:pink}}@media screen{color:blue}}';
+        expect(withoutDeadRules(css, names)).toEqual({ css: '.card{color:red;@media screen{color:blue}}', removed: 1 });
+    });
+
+    it('blocks emptied one inside the other go together, up to the first that still holds something', () => {
+        const css = '@layer base{@supports (display:grid){@media print{.never-used{a:b}}}.example{c:d}}';
+        expect(withoutDeadRules(css, names)).toEqual({ css: '@layer base{.example{c:d}}', removed: 1 });
     });
 });

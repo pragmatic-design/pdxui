@@ -250,8 +250,45 @@ On the showcase: 2,331 rules and 78.3 KB gzip of CSS, 133 rules dead
 (1.9 KB) and 316 held (5.4 KB more).
 
 What it does not see is a name that arrives from outside the scripts: HTML a server writes, content
-an editor holds, a class that comes with the data. That is why it reports and removes nothing, and
-why a rule it calls dead is a rule to look at, not one to delete without looking.
+an editor holds, a class that comes with the data. That is why the report removes nothing.
+
+### Shipping without the dead rules
+
+`pdx({ removeDeadCss: true })` is the other thing a build can ask for: its stylesheets ship without
+the rules the report calls dead. Only those. A held rule stays, and so does everything that is not a
+style rule: keyframes, fonts, layers. A media or container block left with nothing in it goes with
+its rules. It is a build's option and it is off by default.
+
+An app that writes names where no script says them declares them, and they count as written:
+
+```ts
+export default defineConfig({
+    plugins: [pdx({ removeDeadCss: { keep: ['cms-*', '.legacy-banner', '[data-from-server]', /^ext-/] } })],
+});
+```
+
+A name as it is, with or without its dot or its brackets; a start, with `*`; or a pattern.
+
+On the showcase it leaves out 132 rules, and the CSS goes from 80.1 to 78.2 KB gzip. Most of them
+are the layout tags the app never writes (`pdx-stack`, `pdx-grid`, `pdx-row`): an app pays for the
+ones it uses. Nothing it draws changes: the computed style of every element is the same with and
+without, on each of its 18 routes without a parameter (9,999 elements) and on one instance of each
+of the library's 157 components, and its browser suite passes on the build without them.
+
+**A file's name still says what is in it.** Vite names a stylesheet by the hash of its source, and a
+hashed file is served as one that never changes. Which rules are dead depends on the app's scripts,
+so the same CSS ships two texts in two builds, one that writes a class and one that does not. A
+build that removes therefore gives each stylesheet it changed a name with the hash of what it now
+holds, writes that name wherever the old one was (the scripts, the page, the manifest), and puts
+the set of dead names in the hash of every script, so a script that names a stylesheet has another
+name when that set is another. A release that starts using a class is never served the stylesheet
+of the one before. The price: the release in which the set of dead names changes renames every
+script, once. A build whose asset names carry no hash keeps its names.
+
+Two things it cannot know, which is why it is asked for and not assumed. A name that arrives from
+outside, as above: declare it. And a class joined from two pieces with a dash of its own
+(`base + '-' + size`): only a string that ends in a dash, or begins with one, is read as a part of
+a name, so write the dash with a part (`'card-' + size`) or declare the names.
 
 ## The first screen, in one round-trip less
 

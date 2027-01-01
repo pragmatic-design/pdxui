@@ -71,7 +71,7 @@ import { hydrateEntryPlugin, type RoutePreloads } from './hydrate-entry';
 import { bootImportsPlugin } from './boot-imports';
 import { keyedSelectorsPlugin } from './keyed-selectors-plugin';
 import { intlWarmPlugin } from './intl-warm-plugin';
-import { cssReportPlugin } from './css-report-plugin';
+import { cssReportPlugin, stylesheetSourcesPlugin, type StylesheetSources } from './css-report-plugin';
 import { PDX_PLUGIN_NAME } from './project-components';
 /** The route table (`route-table.ts`): data the router reads, in dev and in a build. */
 const RESOLVED_ROUTE_TABLE_ID = '\0' + ROUTE_TABLE_ID;
@@ -204,6 +204,15 @@ export interface PdxPluginOptions {
      * Off by default.
      */
     cssReport?: boolean;
+    /**
+     * Ship a build's stylesheets without the rules no string of the app can match — a class, a custom
+     * element's tag or a `data-` or `aria-` attribute that nothing in the built scripts and pages
+     * writes. Only those: a rule kept because a class is built from the bare `pdx-` prefix stays. An
+     * app that writes names where no script says them (HTML a server sends, content an editor holds, a
+     * class that comes with the data) declares them in `keep`: a name, a start (`'cms-*'`) or a
+     * pattern. A build only; off by default.
+     */
+    removeDeadCss?: boolean | { keep?: readonly (string | RegExp)[] };
 }
 
 /** Resolve part declarations for both the standalone validation and generation passes of one file. */
@@ -899,7 +908,13 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
     // The browser's formatting data, asked for at idle by the entry of an app that formats.
     const intl = intlWarmPlugin();
     // After the stylesheets are keyed: the report reads what the app ships.
-    const report = options?.cssReport ? [cssReportPlugin(() => componentResolver.classProducers())] : [];
+    const stylesheets: StylesheetSources = new Map();
+    const report = options?.cssReport || options?.removeDeadCss
+        ? [
+            ...(options.removeDeadCss ? [stylesheetSourcesPlugin(stylesheets)] : []),
+            cssReportPlugin(() => componentResolver.classProducers(), { report: options.cssReport === true, remove: options.removeDeadCss }, stylesheets),
+        ]
+        : [];
     return hydrate
         ? [main, designTargetPlugin(target), boot, keyed, intl, ...report, hydrateEntryPlugin(() => scannedRoutes.length > 0, () => routePreloads)]
         : [main, designTargetPlugin(target), boot, keyed, intl, ...report];

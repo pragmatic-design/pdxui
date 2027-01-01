@@ -3,7 +3,7 @@
 // builds a class from the bare prefix whether every value that reaches it is known.
 
 import { describe, it, expect, vi } from 'vitest';
-import { CSS_REPORT_FILE, cssReportPlugin, type CssReport } from '../src/css-report-plugin';
+import { CSS_REPORT_FILE, cssReportPlugin, type CssReport, type CssReportOptions } from '../src/css-report-plugin';
 import { attributeReadings, type ClassProducer } from '../src/part-imports';
 
 type File = { type: 'chunk' | 'asset'; fileName: string; code?: string; source?: string };
@@ -14,8 +14,8 @@ const PRODUCERS: ClassProducer[] = [
 ];
 
 /** Run the plugin over `templates` and a bundle; the report it emits, and the bundle as it left it. */
-function report(templates: Record<string, string>, files: File[], producers = PRODUCERS): { report: CssReport | null; bundle: Record<string, File> } {
-    const plugin = cssReportPlugin(() => producers);
+function report(templates: Record<string, string>, files: File[], producers = PRODUCERS, options: CssReportOptions = { report: true }): { report: CssReport | null; bundle: Record<string, File> } {
+    const plugin = cssReportPlugin(() => producers, options);
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
     (plugin.buildStart as () => void)();
     for (const [id, code] of Object.entries(templates)) (plugin.transform as (code: string, id: string) => null)(code, id);
@@ -104,5 +104,35 @@ describe('a place that builds a class from the bare prefix', () => {
             [sheet, js('define("pdx-split-button");el.className="pdx-"+v;')],
         );
         expect(r!.producers.find((p) => p.tag === 'pdx-split-button')!.uses).toEqual({ literals: ['ghost'], unread: 0, absent: 0 });
+    });
+});
+
+describe('a build asked to remove its dead rules', () => {
+    const sheet = '.pdx-a{color:red}.app-gone{color:blue}.pdx-danger{color:green}.cms-title{color:black}';
+    const code = 'el.className="pdx-a";x="pdx-"+tone;';
+
+    it('ships its stylesheets without them, keeps what is held, and touches no script', () => {
+        const { bundle, report: r } = report({}, [css(sheet), js(code)], PRODUCERS, { remove: true });
+        expect(bundle['assets/app.css'].source).toBe('.pdx-a{color:red}.pdx-danger{color:green}');
+        expect(bundle['assets/app.js'].code).toBe(code);
+        // Removing is not reporting: no file is written unless the report is asked for too.
+        expect(r).toBeNull();
+    });
+
+    it('keeps the names the app declares', () => {
+        const { bundle } = report({}, [css(sheet), js(code)], PRODUCERS, { remove: { keep: ['cms-*'] } });
+        expect(bundle['assets/app.css'].source).toBe('.pdx-a{color:red}.pdx-danger{color:green}.cms-title{color:black}');
+    });
+
+    it('reports what it found before it removed, when both are asked for', () => {
+        const { bundle, report: r } = report({}, [css(sheet), js(code)], PRODUCERS, { report: true, remove: true });
+        expect(r).toMatchObject({ rules: 4, dead: { rules: 2 }, held: { rules: 1 }, removed: 2 });
+        expect(bundle['assets/app.css'].source).toBe('.pdx-a{color:red}.pdx-danger{color:green}');
+    });
+
+    it('leaves a build that asks for neither exactly as it was', () => {
+        const { bundle, report: r } = report({}, [css(sheet), js(code)], PRODUCERS, {});
+        expect(bundle['assets/app.css'].source).toBe(sheet);
+        expect(r).toBeNull();
     });
 });

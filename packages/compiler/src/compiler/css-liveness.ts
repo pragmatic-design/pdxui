@@ -50,7 +50,32 @@ export interface WritableNames {
     closes: readonly string[];
     /** Whether a name is built from the bare `pdx-` prefix anywhere. */
     bare: boolean;
+    /** The names the app declares as written where no script says them: see `keptNames`. */
+    kept?: (name: string) => boolean;
 }
+
+/** A name an app declares as written: as it is, a start (`legacy-*`), or a pattern. */
+export type KeptName = string | RegExp;
+
+/**
+ * The test of an app's declared names. A class can be written with or without its dot and an attribute
+ * with or without its brackets; a string that ends in `*` keeps every name that begins with the rest.
+ */
+export function keptNames(keep: readonly KeptName[]): (name: string) => boolean {
+    const bare = (name: string): string => name.replace(/^[.[]|\]$/g, '');
+    const exact = new Set<string>();
+    const starts: string[] = [];
+    const patterns: RegExp[] = [];
+    for (const entry of keep) {
+        if (typeof entry !== 'string') patterns.push(entry);
+        else if (entry.endsWith('*')) starts.push(bare(entry.slice(0, -1)));
+        else exact.add(bare(entry));
+    }
+    return (name) => exact.has(name) || starts.some((start) => name.startsWith(start)) || patterns.some((pattern) => { pattern.lastIndex = 0; return pattern.test(name); });
+}
+
+/** Whether a name is written as it is: in the scripts, or declared by the app. */
+const written = (name: string, names: WritableNames): boolean => names.tokens.has(name) || names.kept?.(name) === true;
 
 /** The bare prefix: a class built from it can be any class of the design system. */
 const BARE = 'pdx-';
@@ -82,7 +107,7 @@ function built(name: string, names: WritableNames, caseless: boolean): boolean {
 }
 
 function classVerdict(name: string, names: WritableNames): Judged {
-    if (names.tokens.has(name) || built(name, names, false)) return NAMED;
+    if (written(name, names) || built(name, names, false)) return NAMED;
     if (names.bare && name.startsWith(BARE)) return { verdict: 'held', name: '.' + name };
     return { verdict: 'dead', name: '.' + name };
 }
@@ -97,7 +122,7 @@ function attributeVerdict(name: string, names: WritableNames): Judged {
     if (!lower.startsWith('data-') && !lower.startsWith('aria-') && !lower.startsWith(BARE)) return NAMED;
     // A class built from the bare prefix says nothing of an attribute; an attribute built from it
     // (`'pdx-' + key`) can be any of the design system's, and is kept.
-    if (names.lower.has(lower) || built(lower, names, true) || (names.bare && lower.startsWith(BARE))) return NAMED;
+    if (names.lower.has(lower) || written(name, names) || written(lower, names) || built(lower, names, true) || (names.bare && lower.startsWith(BARE))) return NAMED;
     if (lower.startsWith('data-') && names.tokens.has(camel(lower.slice(5)))) return NAMED;
     if (lower.startsWith('aria-') && names.tokens.has(camel(lower))) return NAMED;
     return { verdict: 'dead', name: `[${name}]` };
@@ -143,7 +168,7 @@ export function selectorVerdict(selector: string, names: WritableNames): Judged 
             const ident = IDENT.exec(selector.slice(i))?.[0] ?? ch;
             // A custom element: its tag is written where it is defined or created.
             const tag = ident.toLowerCase();
-            if (ident.includes('-') && !names.lower.has(tag) && !built(tag, names, true)) out = worst(out, { verdict: 'dead', name: ident });
+            if (ident.includes('-') && !names.lower.has(tag) && !written(ident, names) && !written(tag, names) && !built(tag, names, true)) out = worst(out, { verdict: 'dead', name: ident });
             i += ident.length;
         } else {
             i++;
@@ -213,6 +238,67 @@ export function withoutRules(css: string, rules: readonly JudgedRule[], drop: Re
         from = rule.end;
     }
     return out + css.slice(from);
+}
+
+/** The group rules that mean nothing with no rule in them. A layer's block is not one: empty, it still declares the layer's place. */
+const CONDITIONAL = new Set(['media', 'supports', 'container', 'starting-style']);
+
+/**
+ * The text of `css` between `from` and `to` without its dead rules. Read as `judgeBlock` reads it, so
+ * that what goes is a rule or a block of the stylesheet: the text of one inside a string or a comment
+ * is never a statement, and is copied as it is. A conditional block that held rules and holds none
+ * after goes with them; one the author wrote empty stays.
+ */
+function withoutDead(css: string, from: number, to: number, parent: Judged, names: WritableNames): string {
+    let out = '';
+    let copied = from;
+    let i = from;
+    while (i < to) {
+        const at = statementEnd(css, i, to);
+        if (at >= to) break;
+        if (css[at] !== '{') { i = at + 1; continue; }
+        const close = closing(css, at);
+        if (close < 0 || close > to) break;
+        const start = i + /^(?:\s|\/\*[\s\S]*?\*\/)*/.exec(css.slice(i, at))![0].length;
+        const prelude = css.slice(start, at).trim();
+        if (prelude.startsWith('@')) {
+            // Match: the at-rule's name. Groups: [1]=the name
+            const name = /^@([\w-]+)/.exec(prelude)?.[1].toLowerCase() ?? '';
+            if (GROUPS.has(name)) {
+                const body = css.slice(at + 1, close);
+                const inner = withoutDead(css, at + 1, close, parent, names);
+                if (inner !== body) {
+                    out += css.slice(copied, start);
+                    if (!(CONDITIONAL.has(name) && inner.trim() === '')) out += css.slice(start, at + 1) + inner + '}';
+                    copied = close + 1;
+                }
+            }
+        } else if (prelude !== '') {
+            const own = splitTop(prelude, ',').map((selector) => selectorVerdict(selector.trim(), names)).reduce(best);
+            const judged = worst(parent, own);
+            if (judged.verdict === 'dead') {
+                out += css.slice(copied, start);
+                copied = close + 1;
+            } else {
+                const inner = withoutDead(css, at + 1, close, judged, names);
+                if (inner !== css.slice(at + 1, close)) {
+                    out += css.slice(copied, at + 1) + inner + '}';
+                    copied = close + 1;
+                }
+            }
+        }
+        i = close + 1;
+    }
+    return out + css.slice(copied, to);
+}
+
+/**
+ * `css` without its dead rules, and how many went. A media, supports or container block left with
+ * nothing in it goes too; a layer's block stays, since an empty one still declares the layer's place.
+ */
+export function withoutDeadRules(css: string, names: WritableNames): { css: string; removed: number } {
+    const removed = judgeRules(css, names).filter((rule) => rule.verdict === 'dead').length;
+    return removed ? { css: withoutDead(css, 0, css.length, NAMED, names), removed } : { css, removed: 0 };
 }
 
 /** The rules of one verdict, counted by the name that decided them. */
