@@ -705,6 +705,8 @@ export function injectComponentImports(
     /** The tags `@lazy` names (#1778): the component loads each itself, in the browser. */
     lazyTags: readonly string[] = [],
     basicForms?: ReadonlySet<string>,
+    /** The controls of the field types a closed schema names (form-imports.ts): imported as tags are. */
+    formControls: readonly string[] = [],
 ): string {
     // Use resolved template if available (for <template src="..."> external files),
     // otherwise extract from original source
@@ -749,6 +751,8 @@ export function injectComponentImports(
     // question cannot be shown.
     const scriptContent = elementContent(originalSource, 'script') ?? '';
     if (/\bwarnUnsaved\b/.test(scriptContent)) usedTags.add('pdx-overlay-outlet');
+    // A form imported without its controls draws the fields of its schema with these.
+    for (const tag of formControls) usedTags.add(tag);
 
     // The stylesheets of the CSS-only classes the file uses (#1564), whether or not it has a tag:
     // a `<table class="pdx-table">` needs its sheet as a `<pdx-select>` needs its module. Everything

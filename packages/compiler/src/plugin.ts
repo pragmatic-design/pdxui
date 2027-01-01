@@ -8,7 +8,7 @@ import { parseSFC } from './parser/sfc';
 import { parseTemplate, templateStartInFile } from './parser/template';
 import type { SourceLoc } from './parser/template';
 import { shareStylesheetLoads } from './preload-styles';
-import { basicFormTags } from './compiler/form-imports';
+import { provenForms } from './compiler/form-imports';
 import { compileSFC, deriveTag } from './compiler/codegen';
 import { DEFAULT_TAG_PREFIX } from './compiler/tag-prefix';
 import { withParseCache } from './compiler/parse-ts';
@@ -716,6 +716,7 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
                     eventHeardAbove: (event, tag) => componentResolver.eventHeardAbove(event, tag),
                     importPathOf: (tag) => componentResolver.resolve(tag)?.importPath ?? null,
                     basicFormPathOf: (tag) => componentResolver.resolve(tag)?.basicFormPath ?? null,
+                    formControlsOf: (type) => componentResolver.formControlsOf(type) ?? null,
                     classSheets: componentResolver.classSheets ?? undefined,
                 });
                 let output = result.code;
@@ -735,7 +736,7 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
 
                 // Auto-import: detect <pdx-*> tags and inject component imports
                 // Pass resolved template for <template src="..."> external templates
-                output = injectComponentImports(output, id, code, componentResolver, result.resolvedTemplate, shiftMap, result.internalTags, result.lazyTags, result.basicForms);
+                output = injectComponentImports(output, id, code, componentResolver, result.resolvedTemplate, shiftMap, result.internalTags, result.lazyTags, result.basicForms, result.formControls);
 
                 // Tag collision detection: two .pdx files must not derive the same CE tag
                 // Match: the tag the module defines with either registration helper. Groups: [1]=the tag
@@ -919,6 +920,8 @@ export interface CompileResult {
     /** The tags `@lazy` names (#1778): the component loads them itself, so auto-import adds none. */
     lazyTags?: string[];
     basicForms?: ReadonlySet<string>;
+    /** The controls the field types of those forms' schemas are drawn with: imported beside them. */
+    formControls?: readonly string[];
 }
 
 /**
@@ -1054,6 +1057,8 @@ export interface CompileOptions {
      */
     importPathOf?: (tag: string) => string | null;
     basicFormPathOf?: (tag: string) => string | null;
+    /** The tags a form draws a field type with, when the component package names them (form-imports.ts). */
+    formControlsOf?: (type: string) => readonly string[] | null;
     /** The layout a `@page` renders in when it declares none; `@layout 'none'` opts out. */
     defaultLayout?: string;
     /**
@@ -1309,7 +1314,12 @@ function compileModule(
     // discovered while GENERATING, and without this PDX_REWRITE_FALLBACK would reach a console and
     // nothing else.
     const beforeCodegen = allWarnings.length;
-    const basicForms = options?.basicFormPathOf ? basicFormTags(templateContent, scriptContent, ast) : undefined;
+    const controlsOf = options?.formControlsOf;
+    const proven = options?.basicFormPathOf
+        ? provenForms(templateContent, scriptContent, ast, controlsOf ? (type) => type === 'text' || type === 'select' || !!controlsOf(type) : undefined)
+        : undefined;
+    const basicForms = proven?.tags;
+    const formControls = proven && controlsOf ? [...new Set([...proven.types].flatMap((type) => controlsOf(type) ?? []))] : [];
     const importPathOf = basicForms && options?.importPathOf
         ? (tag: string) => (basicForms.has(tag) && options.basicFormPathOf?.(tag)) || options.importPathOf!(tag)
         : options?.importPathOf;
@@ -1357,7 +1367,7 @@ function compileModule(
     // Each finding points to where its code is explained.
     for (const w of warnings) w.url ??= diagnosticUrl(w.code);
 
-    return { code, map, warnings, ...(basicForms ? { basicForms } : {}), resolvedTemplate: descriptor.template?.content, ...(internalTags.length ? { internalTags } : {}), ...(lazyTags.length ? { lazyTags } : {}) };
+    return { code, map, warnings, ...(basicForms ? { basicForms } : {}), ...(formControls.length ? { formControls } : {}), resolvedTemplate: descriptor.template?.content, ...(internalTags.length ? { internalTags } : {}), ...(lazyTags.length ? { lazyTags } : {}) };
 }
 
 /** Count newlines in source from `start` to `end` position. */
