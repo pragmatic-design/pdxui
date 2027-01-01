@@ -2,6 +2,10 @@ import { test, expect, hydrated } from './fixture';
 
 for (const name of ['data-grid', 'form', 'auto-form']) {
     test('skeleton loading is discoverable in ' + name, async ({ page }) => {
+        // The demo's grid is behind `@defer (viewport)`, whose code is asked for at idle on an ordinary
+        // connection. That the grid is not loaded with the page is held where nothing is asked for ahead
+        // of time: a connection that saves data.
+        await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }));
         await page.setViewportSize({ width: 1100, height: 480 });
         await page.goto('/components/pdx-' + name, { waitUntil: 'domcontentloaded' });
         await hydrated(page);

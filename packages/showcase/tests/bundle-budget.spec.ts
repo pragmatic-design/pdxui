@@ -932,7 +932,8 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // when its panel opens, so a route with a date field loads less before it paints (/intake 255.0 →
 // 248.1 KB, ROUTE_BUDGET_KB below). More chunks compress less well than one, and each stylesheet
 // repeats the field surface it shares with the picker: that is the 3.2 KB of JS and 0.5 of CSS in all.
-const BUDGET_KB = { entry: 38.7, js: 563.1, css: 79.7, blocking: 96.7 };
+// blocking 96.7 → 97.0 (the owner's standing rule; measured 96.8, 0.2 for CI's line): a block behind `@defer (viewport)` is in the viewport when its placeholder is, and its code is asked for at idle when the author wrote no prefetch (core's defer.ts): about 0.3 kB of core in every app with such a block.
+const BUDGET_KB = { entry: 38.7, js: 563.1, css: 79.7, blocking: 97.0 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
@@ -1211,7 +1212,8 @@ test('the stylesheets a first paint waits for carry no text field the landing ro
 // as BUDGET_KB above says, for 0.80 to 0.91 of the style recalculation while these routes load.
 // heaviest 256.4 → 248.3 (/intake reads 248.1 KB here): its date fields no longer bring the calendar
 // and the time picker before anyone opens one.
-const ROUTE_BUDGET_KB = { heaviest: 248.3, standard: 245.8, median: 136.2 };
+// median 136.2 → 136.5 (measured 136.3, 0.2 for CI's line): the same 0.3 kB of core.
+const ROUTE_BUDGET_KB = { heaviest: 248.3, standard: 245.8, median: 136.5 };
 
 /** Every path in the entry's route table. */
 function routePaths(): string[] {

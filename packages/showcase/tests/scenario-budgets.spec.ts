@@ -225,12 +225,17 @@ import { scenarioDist } from './scenarios-build';
  * app constructs formatters, so its entry asks the browser for its formatting data at idle
  * (compiler/src/intl-warm-plugin.ts), one statement of about 60 B. The rows of a list route are on
  * screen 6 to 9 ms sooner for it. The hello and benchmark apps format nothing and carry no line.
+ *
+ * dashboard js 18.3 → 18.6 (the owner's standing rule; measured 18.5 here and on CI): the dashboard
+ * has a chart behind `@defer (viewport)`, and core now watches the placeholder such a block draws as
+ * well as its start, and asks for its code at idle when the author wrote no prefetch (defer.ts). About
+ * 0.2 kB, which in an app this small is one per cent; the chart's code is there when it is scrolled to.
  */
 const BUDGET_KB: Record<string, { js: number; css: number }> = {
     hello: { js: 6.3, css: 0 },
     benchmark: { js: 11.1, css: 0 },
     crud: { js: 52.3, css: 8.2 },
-    dashboard: { js: 18.3, css: 11.0 },
+    dashboard: { js: 18.6, css: 11.0 },
 };
 /**
  * How much headroom a budget may keep before it stops measuring anything, as a share of the

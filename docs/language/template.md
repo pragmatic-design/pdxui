@@ -1528,10 +1528,17 @@ failed load rendering nothing — without the rest of `defer()`. On the server a
 `defer()`, which both read.
 The block has two phases (#281). The triggers before `;` start the **render**: the body is mounted, and
 its code is loaded first if it has not been. The triggers after `prefetch` start only the **load**: the
-code is fetched and kept, and nothing is rendered. Without `; prefetch` the two start together.
+code is fetched and kept, and nothing is rendered. Without `; prefetch` the two start together,
+with one exception: a block that renders on `viewport` has its code prefetched as soon as the page
+is idle, as if `; prefetch immediate` were written. What is under the fold is not needed to paint
+the page, and a reader who scrolls should not wait there for a download. A `prefetch` the author
+writes replaces it (`; prefetch when (false)` asks for nothing ahead of time), and nothing is
+prefetched on a connection that asks to save data or is 2G: there the code is loaded when the block
+comes into the viewport.
 
 `@placeholder` shows until a render trigger fires; `|` means any of them. `viewport` fires when the
-block is within 100px of the viewport, `idle` on an idle callback (`idle(ms)` times out after `ms`,
+block is within 100px of the viewport — its start, or any element of the placeholder it shows, so a
+page that arrives in the middle of a tall placeholder renders the block — `idle` on an idle callback (`idle(ms)` times out after `ms`,
 2000 by default), `interaction` on the first `pointerenter` or `focusin` on the element the block sits
 in, `timer(ms)` after `ms`, `immediate` at once. `when (expr)` fires the first time the expression is
 truthy and does not un-fire: a deferred block is never removed by its trigger, an `@if` around it does
