@@ -10,8 +10,8 @@ const verdicts = (css: string, script: string) => judgeRules(css, writableNames(
 describe('a name the scripts can write', () => {
     it('is one written as it is, or one a string that ends in a dash can begin', () => {
         const script = `el.className = "pdx-card"; x = 'pdx-alert-' + kind; y = "danger"; z = \`pdx-badge-\${tone} lg\`; w = "soft";`;
-        expect(verdicts('.pdx-card{a:b}.pdx-alert-danger{a:b}.pdx-badge-soft{a:b}.pdx-alert-nope{a:b}.pdx-gone{a:b}', script)).toEqual([
-            '.pdx-card → named', '.pdx-alert-danger → named', '.pdx-badge-soft → named', '.pdx-alert-nope → dead', '.pdx-gone → dead',
+        expect(verdicts('.pdx-card{a:b}.pdx-alert-danger{a:b}.pdx-badge-soft{a:b}.pdx-gone{a:b}', script)).toEqual([
+            '.pdx-card → named', '.pdx-alert-danger → named', '.pdx-badge-soft → named', '.pdx-gone → dead',
         ]);
     });
 
@@ -121,5 +121,51 @@ describe('the report', () => {
         expect(closed.barePrefix).toBe(false);
         expect(closed.dead.rules).toBe(4);
         expect(closed.held.rules).toBe(0);
+    });
+});
+
+// What the rest of a built name is cannot be read: a number, a value that comes with the data, a word
+// no script says. A name that begins with a start some script leaves open is writable, whatever follows.
+describe('a name built from a start, whatever its rest', () => {
+    it('is writable when the rest is a number', () => {
+        const script = 'const size = large ? 2 : 1; el.className = "density-" + size;';
+        expect(verdicts('.density-2{padding:8px}.density-1{padding:4px}.never-used{color:pink}', script)).toEqual([
+            '.density-2 → named', '.density-1 → named', '.never-used → dead',
+        ]);
+    });
+
+    it('is writable when the rest comes with the data and no script says it', () => {
+        const script = 'fetch(url).then((r) => r.json()).then((row) => { el.className = "status-" + row.state; cell.classList.add(`tone-${row.tone}`); });';
+        expect(verdicts('.status-overdue{a:b}.tone-warm{a:b}.state-overdue{a:b}', script)).toEqual([
+            '.status-overdue → named', '.tone-warm → named', '.state-overdue → dead',
+        ]);
+    });
+
+    it('is writable when the built part is its end: a string that begins with a dash', () => {
+        const script = 'el.className = kind + "-panel"; other.className = `${size}-gap`;';
+        expect(verdicts('.wide-panel{a:b}.lg-gap{a:b}.wide-board{a:b}', script)).toEqual([
+            '.wide-panel → named', '.lg-gap → named', '.wide-board → dead',
+        ]);
+    });
+});
+
+describe('the names HTML does not tell by case', () => {
+    it('an attribute is the same attribute however a script writes its name', () => {
+        const names = writableNames('el.setAttribute("DATA-MODE", "dark"); el.setAttribute("Aria-Current", "page");');
+        expect(selectorVerdict('[data-mode="dark"]', names).verdict).toBe('named');
+        expect(selectorVerdict('[aria-current="page"]', names).verdict).toBe('named');
+        expect(selectorVerdict('[data-other]', names).verdict).toBe('dead');
+    });
+
+    it('a custom element is the same element however a script writes its tag', () => {
+        const names = writableNames('document.createElement("APP-CARD");');
+        expect(selectorVerdict('app-card > span', names).verdict).toBe('named');
+        expect(selectorVerdict('app-other', names).verdict).toBe('dead');
+    });
+
+    it('a class is told by case: HTML does tell those apart', () => {
+        const names = writableNames('el.className = "Card";');
+        expect(selectorVerdict('.Card', names).verdict).toBe('named');
+        expect(selectorVerdict('.card', names).verdict).toBe('dead');
     });
 });

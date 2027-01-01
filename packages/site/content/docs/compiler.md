@@ -240,7 +240,7 @@ single text, and says of every style rule one of three things:
 
 | | |
 | --- | --- |
-| **named** | Every name the rule needs — a class, a custom element's tag, a `data-` or `aria-` attribute — is written somewhere, or can be built from a string that ends in a dash (`'pdx-alert-' + kind`). Nothing says the rule matches; nothing says it cannot |
+| **named** | Every name the rule needs — a class, a custom element's tag, a `data-` or `aria-` attribute — is written somewhere, or a script builds a name that can be it: a string that ends in a dash begins it (`'pdx-alert-' + kind` makes every `pdx-alert-…`), or one that begins with a dash ends it (`kind + '-panel'`). What the other part is — a number, a value that comes with the data — cannot be read, and is not asked. An attribute's and a tag's name are read without case, as HTML reads them. Nothing says the rule matches; nothing says it cannot |
 | **held** | A name is written nowhere, and only a class built from the bare prefix (`'pdx-' + variant`) could be it. Such a class can be any class, so the rule is kept for as long as the values that reach those places are not known |
 | **dead** | No string of the app can be the name |
 
@@ -250,8 +250,8 @@ decide the most CSS. It lists the places that build a class from the bare prefix
 of `@pdxui/ui` take a button variant that way — with what the app's templates give each: the values
 written out, the uses bound to something the compiler cannot read, the uses that leave the default.
 
-On the showcase: 2,331 rules and 79.0 KB gzip of CSS, 143 rules dead
-(2.1 KB) and 329 held (5.6 KB more).
+On the showcase: 2,331 rules and 78.3 KB gzip of CSS, 133 rules dead
+(1.9 KB) and 316 held (5.4 KB more).
 
 What it does not see is a name that arrives from outside the scripts: HTML a server writes, content
 an editor holds, a class that comes with the data. That is why it reports and removes nothing, and
