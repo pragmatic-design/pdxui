@@ -1096,8 +1096,9 @@
   ],
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/gen-icons.mjs && node scripts/gen-manifest.mjs && node scripts/gen-exports.mjs && vite build && vite build --config vite.config.browser.ts && tsc --emitDeclarationOnly && node scripts/gen-pdx-dts.mjs",
+    "build": "node scripts/gen-icons.mjs && node scripts/gen-manifest.mjs && node scripts/gen-exports.mjs && node scripts/gen-parts.mjs && vite build && vite build --config vite.config.browser.ts && tsc --emitDeclarationOnly && node scripts/gen-pdx-dts.mjs",
     "manifest": "node scripts/gen-manifest.mjs",
+    "parts": "node scripts/gen-parts.mjs",
     "icons": "node scripts/gen-icons.mjs",
     "flags": "node scripts/gen-flags.mjs",
     "exports": "node scripts/gen-exports.mjs",
