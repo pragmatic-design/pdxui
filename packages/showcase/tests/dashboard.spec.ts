@@ -95,8 +95,9 @@ test('the charts are not in the first payload: fetched when scrolled into view',
 test('the charts\' code arrives at idle, under the fold, and nothing is drawn until they are seen', async ({ page }) => {
     // What is under the fold is not what the page needs to paint, and it is what a reader who scrolls
     // will want: `@defer (viewport)` asks for its code when the browser is idle, and the viewport
-    // decides only when the block is drawn. The chart's chunk is not among the scripts the page had
-    // asked for when its first content was on screen.
+    // decides only when the block is drawn. The chart's chunk is asked for after the page's first
+    // paint, read from the browser's own timings: what this test had seen by the time it looked says
+    // when the test ran, not when the browser asked.
     const scripts: string[] = [];
     page.on('request', (r) => {
         if (r.resourceType() === 'script') scripts.push(r.url().split('/').pop() ?? '');
@@ -104,10 +105,18 @@ test('the charts\' code arrives at idle, under the fold, and nothing is drawn un
     const chart = dynamicAsset('../ui/src/chart/pdx-chart.pdx').split('/').pop()!;
     // Short, as above: the charts start below the fold and below the trigger's margin.
     await openDashboard(page, 360);
-    const before = scripts.filter((s) => s === chart).length;
     await expect.poll(() => scripts.filter((s) => s === chart).length,
         { message: 'the chart\'s code was not asked for at idle' }).toBeGreaterThan(0);
-    expect(before, 'the chart was asked for before the page had its first content').toBe(0);
+    // The browser writes a resource's timings when its response is complete, after the request this
+    // test has just seen start.
+    await expect.poll(() => page.evaluate((name) => performance.getEntriesByType('resource').some((entry) => entry.name.endsWith('/' + name)), chart),
+        { message: 'the browser has no timings for the chart\'s chunk' }).toBe(true);
+    const asked = await page.evaluate((name) => ({
+        paint: performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? -1,
+        chart: performance.getEntriesByType('resource').find((entry) => entry.name.endsWith('/' + name))?.startTime ?? -1,
+    }), chart);
+    expect(asked.paint, 'the page has no first paint to compare with').toBeGreaterThan(0);
+    expect(asked.chart, 'the chart was asked for before the page\'s first paint').toBeGreaterThan(asked.paint);
     const top = await page.locator('[data-test="charts"]').evaluate((el) => el.getBoundingClientRect().top);
     expect(top, 'the charts are within reach of the trigger: this row would measure nothing').toBeGreaterThan(360 + 100);
     await expect(page.locator('[data-test="chart-status"]'), 'the chart was drawn before it was seen').toHaveCount(0);
