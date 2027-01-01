@@ -51,6 +51,7 @@ import { parseToolbarConfig, renderToolbar, updateToolbarState, refreshVariableB
 import { BubbleToolbar } from './toolbar/bubble.js';
 import { toJSON, fromJSON, type JSONNode } from './format/json.js';
 import { parseClipboardHTML } from './view/clipboard.js';
+import { codeHighlightPart, namesCodeLanguage } from './view/code-highlight-part.js';
 import { toHTML } from './format/html.js';
 import { toMarkdown } from './format/markdown.js';
 import type { Extension } from './state/plugin.js';
@@ -416,6 +417,7 @@ $effect(() => {
   const showCountCfg = !!showCount;
 
   let cancelled = false;
+  let tokenizerAsked = false;
   const buildFrame = () => {
     if (cancelled || editorView) return;
     // A Markdown value needs the parser, a chunk loaded the first time (#1870): the editor is built
@@ -423,6 +425,18 @@ $effect(() => {
     if (outputCfg === 'markdown' && !parseMarkdown) {
       void loadMarkdownParser().then(() => { if (!cancelled && !editorView) requestAnimationFrame(buildFrame); });
       return;
+    }
+    // A first document with a code block that names a language needs the tokenizer, a chunk too: the
+    // editor is built once it is here, and draws the code once, with its colours. Asked for once: if it
+    // cannot be loaded the editor is built all the same, and the code is the text it is.
+    if (!tokenizerAsked && !codeHighlightPart.loaded) {
+      const first = untracked(() => { const b = binding(); return b ? b.record?.[b.field] : value; });
+      if (namesCodeLanguage(first)) {
+        tokenizerAsked = true;
+        const build = (): void => { if (!cancelled && !editorView) requestAnimationFrame(buildFrame); };
+        void codeHighlightPart.load().then(build, build);
+        return;
+      }
     }
 
     el.classList.add('pdx-rich-text');
