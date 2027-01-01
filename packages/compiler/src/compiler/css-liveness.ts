@@ -4,9 +4,11 @@
 // `data-` or `aria-` attribute — that nothing in the app can write. "Can write" is read from the built
 // scripts and pages, the only place where the whole app is in one text:
 //
-//   named   the name is in the scripts as it is, or a string that ends in a dash can begin it with the
-//           rest made of pieces said elsewhere (`'pdx-alert-' + kind` with `danger` somewhere makes
-//           `pdx-alert-danger`). Nothing says the rule matches; nothing says it cannot.
+//   named   the name is in the scripts as it is, or a script builds a name that can be it: a string
+//           that ends in a dash can begin it (`'pdx-alert-' + kind` makes every `pdx-alert-…`), or
+//           one that begins with a dash can end it (`kind + '-panel'`). What the other part is cannot
+//           be read — a number, a value that comes with the data — so it is not asked. Nothing says
+//           the rule matches; nothing says it cannot.
 //   held    the name is written nowhere and only a class built from the bare `pdx-` prefix could be
 //           it (`'pdx-' + variant`). Such a class can be any class, so the rule is kept for as long as
 //           the values that reach those places are not known: the report says which places they are.
@@ -40,10 +42,12 @@ const NAMED: Judged = { verdict: 'named' };
 export interface WritableNames {
     /** Every word of the scripts: a name written as it is. */
     tokens: ReadonlySet<string>;
-    /** Every word, and every part of a word with dashes: what the rest of a built name is made of. */
-    pieces: ReadonlySet<string>;
+    /** The same words in lower case: HTML does not tell an attribute's or a tag's name by its case. */
+    lower: ReadonlySet<string>;
     /** The starts a built name can have: a word that ends in a dash, before a quote or `${`. */
     opens: readonly string[];
+    /** The ends a built name can have: a word that begins with a dash, after a quote or a `}`. */
+    closes: readonly string[];
     /** Whether a name is built from the bare `pdx-` prefix anywhere. */
     bare: boolean;
 }
@@ -54,26 +58,31 @@ const BARE = 'pdx-';
 export function writableNames(script: string): WritableNames {
     // Match: a word, dashes inside it included. Groups: none
     const tokens = new Set(script.match(/[A-Za-z_][\w-]*/g) ?? []);
-    const pieces = new Set(tokens);
-    for (const token of tokens) {
-        if (token.includes('-')) for (const part of token.split('-')) if (part) pieces.add(part);
-    }
+    const lower = new Set([...tokens].map((token) => token.toLowerCase()));
     const opens = new Set<string>();
     // Match: a word that ends in a dash, wherever in a string it is, before the string's end or a
     // template literal's `${`. Groups: [1]=the word
     for (const m of script.matchAll(/(?<![\w-])((?:[A-Za-z_][\w-]*)?\w-)(?:["'`]|\$\{)/g)) opens.add(m[1]);
     const bare = opens.delete(BARE);
-    return { tokens, pieces, opens: [...opens], bare };
+    const closes = new Set<string>();
+    // Match: a word that begins with a dash, at the start of a string or after a template literal's
+    // `}`. Groups: [1]=the word
+    for (const m of script.matchAll(/(?:["'`]|\})(-\w[\w-]*)/g)) closes.add(m[1]);
+    return { tokens, lower, opens: [...opens], closes: [...closes], bare };
 }
 
-/** Whether `rest`, what follows a name's start, is made of pieces said somewhere. */
-const madeOfPieces = (rest: string, names: WritableNames): boolean => rest !== '' && rest.split('-').every((part) => names.pieces.has(part));
+/**
+ * Whether a script builds a name that can be `name`: one of its starts begins it, or one of its ends
+ * ends it, with something left for the other part. `caseless` for the names HTML reads without case.
+ */
+function built(name: string, names: WritableNames, caseless: boolean): boolean {
+    const same = caseless ? (part: string) => part.toLowerCase() : (part: string) => part;
+    return names.opens.some((open) => name.length > open.length && name.startsWith(same(open)))
+        || names.closes.some((close) => name.length > close.length && name.endsWith(same(close)));
+}
 
 function classVerdict(name: string, names: WritableNames): Judged {
-    if (names.tokens.has(name)) return NAMED;
-    for (const open of names.opens) {
-        if (name.startsWith(open) && madeOfPieces(name.slice(open.length), names)) return NAMED;
-    }
+    if (names.tokens.has(name) || built(name, names, false)) return NAMED;
     if (names.bare && name.startsWith(BARE)) return { verdict: 'held', name: '.' + name };
     return { verdict: 'dead', name: '.' + name };
 }
@@ -86,7 +95,9 @@ function attributeVerdict(name: string, names: WritableNames): Judged {
     // An attribute of the platform can be there without a script naming it (`open` on a dialog the
     // browser opened, `hidden` from a page's own HTML): only the ones an author invents are judged.
     if (!lower.startsWith('data-') && !lower.startsWith('aria-') && !lower.startsWith(BARE)) return NAMED;
-    if (names.tokens.has(name) || names.tokens.has(lower)) return NAMED;
+    // A class built from the bare prefix says nothing of an attribute; an attribute built from it
+    // (`'pdx-' + key`) can be any of the design system's, and is kept.
+    if (names.lower.has(lower) || built(lower, names, true) || (names.bare && lower.startsWith(BARE))) return NAMED;
     if (lower.startsWith('data-') && names.tokens.has(camel(lower.slice(5)))) return NAMED;
     if (lower.startsWith('aria-') && names.tokens.has(camel(lower))) return NAMED;
     return { verdict: 'dead', name: `[${name}]` };
@@ -131,7 +142,8 @@ export function selectorVerdict(selector: string, names: WritableNames): Judged 
         } else if (/[A-Za-z_]/.test(ch)) {
             const ident = IDENT.exec(selector.slice(i))?.[0] ?? ch;
             // A custom element: its tag is written where it is defined or created.
-            if (ident.includes('-') && !names.tokens.has(ident) && !names.tokens.has(ident.toLowerCase())) out = worst(out, { verdict: 'dead', name: ident });
+            const tag = ident.toLowerCase();
+            if (ident.includes('-') && !names.lower.has(tag) && !built(tag, names, true)) out = worst(out, { verdict: 'dead', name: ident });
             i += ident.length;
         } else {
             i++;
