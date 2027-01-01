@@ -387,6 +387,25 @@ wrote them:
 export default defineConfig({ plugins: [pdx({ compileHints: false })] });
 ```
 
+## Number and date formats, ready before the first row
+
+The first `Intl.NumberFormat` a page constructs costs 8 ms on a desktop and 42 with the processor
+four times slower, and the first `Intl.DateTimeFormat` 1.4 and 9: the browser loads its formatting
+data then, and an app meets that inside the render of its first rows. That data is loaded once for
+the page, whichever of its threads asks first. So when a build finds a formatter in the app's chunks
+(`$n`, `$d`, a grid with a number column), it ships a worker of one line that constructs the two
+and closes, and the entry starts it: the page's own first formatters then cost under a millisecond.
+An app that formats nothing gets neither the file nor the line.
+
+On the showcase, three routes at a phone's window with the processor four times slower, the main
+thread is busy 0.92 to 0.95 of the time for it.
+
+The worker is a file of the build beside the entry (`assets/intl-warm-….js`, some 50 bytes), so a
+Content Security Policy that allows the app's own scripts allows it: nothing to add to
+`script-src 'self'`. Where it cannot start, a browser without workers or a file that does not
+arrive, the entry asks for one formatter the first time the browser is idle, which is what it did
+before.
+
 ## Structured diagnostics
 
 Compiler errors aren't text strings to interpret: they're `PDX_*` **codes** with a message, a *hint*

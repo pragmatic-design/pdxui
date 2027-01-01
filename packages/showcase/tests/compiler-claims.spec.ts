@@ -144,23 +144,34 @@ test.describe('template: a block\'s static markup is built once and copied — T
     });
 });
 
-test.describe('the formatting data is asked for while the app starts — TRUE', () => {
-    // The first Intl formatter of a page costs 7 to 8 ms, and this app met it inside the render of
-    // its first rows. Its build finds a formatter in its chunks, so its entry asks for one at idle
-    // (intl-warm-plugin.ts). Measured here on three list routes, the request dropped against kept, 31
-    // loads each: the rows are on screen 7.0, 9.1 and 5.7 ms sooner.
-    const REQUEST = 'globalThis.requestIdleCallback?.(()=>{new Intl.NumberFormat});';
+test.describe('the formatting data is loaded off the main thread while the app starts — TRUE', () => {
+    // The first Intl.NumberFormat of a page costs 8 ms (42 with the processor four times slower) and
+    // the first Intl.DateTimeFormat 1.4 (9), and this app met them inside the render of its first
+    // rows. Its build finds a formatter in its chunks, so it ships a worker that constructs both and
+    // its entry starts it (intl-warm-plugin.ts): the browser loads that data once for the page,
+    // whichever thread asks first. Measured here on three routes at a phone's window, processor four times slower, 21 loads
+    // a build alternated against the same build without the worker: the main thread is busy 0.92,
+    // 0.95 and 0.92 of the time, 32 to 41 ms of script less.
+    // What the worker runs.
+    const WORKER = 'new Intl.NumberFormat;new Intl.DateTimeFormat;close()';
 
-    test('the entry asks, once, and no other chunk does', () => {
-        const holders = readdirSync(DIST).filter((f) => f.endsWith('.js') && readFileSync(join(DIST, f), 'utf8').includes(REQUEST));
-        expect(holders.length, `the request is in ${holders.join(', ') || 'no file'}`).toBe(1);
+    test('the build ships the worker as a file, and the entry starts it, once', () => {
+        const scripts = readdirSync(DIST).filter((f) => f.endsWith('.js'));
+        const workers = scripts.filter((f) => readFileSync(join(DIST, f), 'utf8') === WORKER);
+        expect(workers.length, `the worker is ${workers.join(', ') || 'no file'}`).toBe(1);
+        // A file of the build, which a policy that allows the app's own scripts allows: not a blob.
+        expect(workers[0]).toMatch(/^intl-warm-/);
+        const starts = `new Worker(new URL("./${workers[0]}",import.meta.url))`;
+        const holders = scripts.filter((f) => readFileSync(join(DIST, f), 'utf8').includes(starts));
+        expect(holders.length, `the worker is started from ${holders.join(', ') || 'no file'}`).toBe(1);
         expect(holders[0]).toMatch(/^index-/);
-        expect(readFileSync(join(DIST, holders[0]), 'utf8').split(REQUEST).length - 1).toBe(1);
+        expect(readFileSync(join(DIST, holders[0]), 'utf8').split(starts).length - 1).toBe(1);
+        expect(scripts.filter((f) => readFileSync(join(DIST, f), 'utf8').includes('createObjectURL(new Blob(["new Intl'))).toEqual([]);
     });
 
     test('control — the app does construct formatters, in chunks that are not its entry', () => {
         // Without this the request could be written into every build, which is not the claim.
-        const constructs = readdirSync(DIST).filter((f) => f.endsWith('.js') && !f.startsWith('index-')
+        const constructs = readdirSync(DIST).filter((f) => f.endsWith('.js') && !f.startsWith('index-') && !f.startsWith('intl-warm-')
             && /\bIntl\.(?:NumberFormat|DateTimeFormat)\b/.test(readFileSync(join(DIST, f), 'utf8')));
         expect(constructs.length).toBeGreaterThan(0);
     });

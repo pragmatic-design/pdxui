@@ -225,6 +225,8 @@ import { scenarioDist } from './scenarios-build';
  * app constructs formatters, so its entry asks the browser for its formatting data at idle
  * (compiler/src/intl-warm-plugin.ts), one statement of about 60 B. The rows of a list route are on
  * screen 6 to 9 ms sooner for it. The hello and benchmark apps format nothing and carry no line.
+ * That statement now starts a worker, a file of the build of some 50 B, that loads the data off the
+ * main thread, and keeps the idle request for where the worker cannot start: about 0.1 kB.
  *
  * dashboard js 18.3 → 18.6 (the owner's standing rule; measured 18.5 here and on CI): the dashboard
  * has a chart behind `@defer (viewport)`, and core now watches the placeholder such a block draws as
@@ -436,7 +438,10 @@ test('the crud page only downloads navigation on opting into a summary, even aft
         await expect(buttons).toHaveCount(2);
         expect(requested.filter(file => file === summary[0])).toHaveLength(1);
         console.log('[crud] JS gzip through validation', plain, 'B, extra for navigation', bytes() - plain, 'B');
-        expect(plain).toBeLessThanOrEqual(51_900);
+        // 51,900 → 52,100 B (measured: 51,941): the worker that loads the number and date formats
+        // off the main thread is a file of the build the page asks for, some 50 B, and the entry's
+        // line that starts it is longer than the idle request it had (intl-warm-plugin.ts).
+        expect(plain).toBeLessThanOrEqual(52_100);
         expect(bytes() - plain).toBeLessThanOrEqual(1700);
     } finally {
         await closeScenarioServer(server);
