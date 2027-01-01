@@ -426,8 +426,10 @@ function makeCalendar(): HTMLElement {
 /**
  * The calendar: a chunk of its own, which a picker nobody opens never fetches. Its element is made
  * with the panel and takes its props over when its definition arrives. An `inline` picker draws it as
- * content: a page that writes `inline` imports the calendar with the picker (parts.json, read by the
- * compiler), and one that binds it asks for it here, as it is built.
+ * content: a page that writes `inline` imports the calendar with the picker (parts.json, generated
+ * from the line below and read by the compiler), and one that binds it asks for it here, as it is built.
+ *
+ * @certain inline
  */
 const calendarPart = lazyPart(() => import('../calendar/pdx-calendar.pdx'));
 const calendarHere = (): boolean => customElements.get('pdx-calendar') !== undefined;
@@ -439,7 +441,11 @@ function loadCalendar(): void {
 /**
  * The time picker, drawn only in a mode with a time: a chunk of its own, which a picker of dates
  * never fetches. Its element is made with the panel and takes its attributes over when its
- * definition arrives, asked for as the panel is built.
+ * definition arrives, asked for as the panel is built. A page that writes a mode with a time, or
+ * `showtime`, imports it with the picker.
+ *
+ * @certain showtime
+ * @certain mode = datetime | datetimerange | time
  */
 const timePart = lazyPart(() => import('../time-picker/pdx-time-picker.pdx'));
 

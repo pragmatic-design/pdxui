@@ -15,5 +15,14 @@ export const TYPE_TAG: Record<string, string> = {
     lookup: 'pdx-autocomplete',
 };
 
+/**
+ * The components a type needs beside the one it is drawn with: a radio field writes its options as
+ * `<pdx-radio>` elements in its group. Read, with TYPE_TAG, by scripts/gen-parts.mjs: it is how the
+ * compiler knows what to import for a form whose schema it can read.
+ */
+export const TYPE_ALSO: Record<string, string[]> = {
+    radio: ['pdx-radio'],
+};
+
 // Controls that bind to `checked` instead of `value`
 export const CHECKED_TYPES = new Set(['checkbox', 'switch']);
