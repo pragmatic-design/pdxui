@@ -197,6 +197,11 @@ export async function assertState(page: Page, rule: StateRule) {
     const before = await measureElement(page, rule.selector);
     expect(before, `Element not found: ${rule.selector}`).not.toBeNull();
     const primary = rule.selector.split(',')[0].trim();
+    // A control that is disabled until a part of its component has loaded (the whiteboard's buttons,
+    // until its surface has) takes no focus, and being enabled afterwards does not give it one: the
+    // rule then waited for a focus nothing would ever move there. Enabled first, or the rule fails
+    // here saying so.
+    if (rule.keyboardFocus) await expect(page.locator(primary).first(), `${rule.description}: the control is disabled`).toBeEnabled();
     // The ring the control wears before keyboard focus: a resting elevation or inset shadow is
     // not a focus indicator, so only a painted outline or shadow that focus changed counts.
     const restingRing = rule.keyboardFocus ? await readFocusRing(page, primary) : null;
