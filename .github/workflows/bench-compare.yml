@@ -12,10 +12,13 @@ name: Benchmark (comparison)
 # Beside vanillajs, the reference every time is a ratio to: svelte, solid, lit and vue, the frameworks
 # PDX is nearest to; react (with hooks, and with its compiler) and angular (its fastest entry), the ones
 # a reader knows; thane and ivi, the fastest entries of the official table that carry no note, which is
-# what first place means.
+# what first place means; vue-vapor and ripple, the two compilers to plain DOM that the official table
+# puts in the band PDX reads in here (1.08 to 1.13 of vanillajs), neither with a note. They are built at
+# the versions the benchmark's pinned commit names: what the official table measured.
 #
-# A framework takes about 23 minutes of a run, measured on six: eleven are a little over four hours,
-# under the six a job is given. The five runs go side by side, so the table arrives in that time.
+# A framework takes about 23 minutes of a run, measured on six: thirteen are about five hours, under
+# the six a job is given, with less room than eleven left. A run that goes over loses only itself.
+# The five runs go side by side, so the table arrives in that time.
 
 on:
   workflow_dispatch:
@@ -70,7 +73,7 @@ jobs:
         run: npm install --global bun@1.3.13
       - name: js-framework-benchmark, one run of every framework
         shell: bash
-        run: pnpm bench:jfb --with vanillajs svelte solid lit vue react-hooks react-compiler-hooks angular-cf-new-nozone thane ivi --headless --chrome "${{ steps.chrome.outputs.path }}" --json bench-${{ matrix.run }}.json 2>&1 | tee bench-${{ matrix.run }}.log
+        run: pnpm bench:jfb --with vanillajs svelte solid lit vue vue-vapor ripple react-hooks react-compiler-hooks angular-cf-new-nozone thane ivi --headless --chrome "${{ steps.chrome.outputs.path }}" --json bench-${{ matrix.run }}.json 2>&1 | tee bench-${{ matrix.run }}.log
       - uses: actions/upload-artifact@v7
         if: always()
         with:
