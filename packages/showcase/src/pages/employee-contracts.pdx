@@ -43,8 +43,9 @@
          the idle moment opens when its chunk arrives. -->
     @defer (idle) {
     <!-- EDIT, in the page: the URL does not move and no modal opens («create in a modal, edit in the
-         page»). `@show` and not `@if`: the form projects its fields through a slot. -->
-    @show (editing) {
+         page»). `@if`: the form and its pickers are built when a contract is edited, and the form
+         projects its fields through a slot inside it all the same (`tests/if-slot.spec.ts`). -->
+    @if (editing) {
       <div>
         <pdx-form :form="contract" @pdx-submit="onSave" data-test="contract-form">
           <div class="grid">
