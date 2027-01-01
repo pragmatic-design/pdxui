@@ -3,7 +3,7 @@
 // renames and deletes them; choosing one sets `value` and `logic`. They are kept by an adapter:
 // localStorage under `pdx-filters:<saved-key>` with none, or the app's own (`saved-store`), which
 // then receives every call and the built-in storage none.
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { cleanup, mount, tick } from './helpers';
 import '../../src/filter-builder/pdx-filter-builder.pdx';
 import type { SavedFilter, SavedFiltersStore } from '../../src/filter-builder/saved-filters';
@@ -30,16 +30,18 @@ const menuButton = (el: HTMLElement) => q<HTMLButtonElement>('[data-part="saved"
 const menu = () => q<HTMLElement>('.pdx-fb-saved');
 const names = () => [...document.querySelectorAll('.pdx-fb-saved-item')].map(b => b.textContent?.trim());
 
+// The menu is a part loaded the first time it opens: waited for, since a fixed pause is too short
+// on a loaded machine (seen in the pre-push gate, with the menu's «Save as» not there yet).
 async function openMenu(el: HTMLElement): Promise<void> {
     menuButton(el)!.click();
-    await tick(30);
+    await vi.waitFor(() => expect(q('.pdx-fb-saved-save')).not.toBeNull());
 }
 
 /** «Save as…», a name, then Save. */
 async function saveAs(el: HTMLElement, name: string): Promise<void> {
     if (!menu()) await openMenu(el);
     q<HTMLButtonElement>('.pdx-fb-saved-save')!.click();
-    await tick(10);
+    await vi.waitFor(() => expect(q('.pdx-fb-saved-name')).not.toBeNull());
     const input = q<HTMLInputElement>('.pdx-fb-saved-name')!;
     input.value = name;
     q<HTMLButtonElement>('.pdx-fb-saved-ok')!.click();

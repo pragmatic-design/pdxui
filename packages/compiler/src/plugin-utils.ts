@@ -751,8 +751,12 @@ export function injectComponentImports(
     // question cannot be shown.
     const scriptContent = elementContent(originalSource, 'script') ?? '';
     if (/\bwarnUnsaved\b/.test(scriptContent)) usedTags.add('pdx-overlay-outlet');
-    // A form imported without its controls draws the fields of its schema with these.
-    for (const tag of formControls) usedTags.add(tag);
+    // A form imported without its controls draws the fields of its schema with these. Only for a form
+    // the component imports itself: one that lives inside `@defer` alone is imported by the block,
+    // controls included, and a static import here would put them in the component's own graph.
+    if (formControls.length && [...(basicForms ?? [])].some((tag) => usedTags.has(tag))) {
+        for (const tag of formControls) usedTags.add(tag);
+    }
 
     // The stylesheets of the CSS-only classes the file uses (#1564), whether or not it has a tag:
     // a `<table class="pdx-table">` needs its sheet as a `<pdx-select>` needs its module. Everything

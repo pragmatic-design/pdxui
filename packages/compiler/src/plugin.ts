@@ -1332,9 +1332,17 @@ function compileModule(
     const importPathOf = basicForms && options?.importPathOf
         ? (tag: string) => (basicForms.has(tag) && options.basicFormPathOf?.(tag)) || options.importPathOf!(tag)
         : options?.importPathOf;
+    // What a `@defer` imports with a form it renders: the controls of the component's closed schemas,
+    // or the editors of its inline edits' types.
+    const pathsOf = (tags: readonly string[]): string[] => tags.map((tag) => options?.importPathOf?.(tag)).filter((path): path is string => !!path);
+    const inlineEditorPaths = proven && editorsOf ? pathsOf([...proven.inlineTypes].flatMap((type) => editorsOf(type) ?? [])) : [];
+    const formControlPaths = proven && controlsOf ? pathsOf([...proven.types].flatMap((type) => controlsOf(type) ?? [])) : [];
+    const companionPathsOf = basicForms && (inlineEditorPaths.length || formControlPaths.length)
+        ? (tag: string) => (!basicForms.has(tag) ? [] : tag === 'pdx-inline-edit' ? inlineEditorPaths : formControlPaths)
+        : undefined;
     let code = compileSFC(
         descriptor, ast, filename, runner,
-        { production: options?.production, warnings: allWarnings, propsOf: options?.propsOf, attributesOf: options?.attributesOf, importPathOf, mapOrigins: true,
+        { production: options?.production, warnings: allWarnings, propsOf: options?.propsOf, attributesOf: options?.attributesOf, importPathOf, companionPathsOf, mapOrigins: true,
           sourceFile: options?.sourceFile, staticMarkup: options?.staticMarkup, target: options?.target, tagPrefix: options?.prefix,
           ssr: options?.ssr,
           hydrate: options?.hydrate,

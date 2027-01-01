@@ -933,7 +933,10 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // 248.1 KB, ROUTE_BUDGET_KB below). More chunks compress less well than one, and each stylesheet
 // repeats the field surface it shares with the picker: that is the 3.2 KB of JS and 0.5 of CSS in all.
 // blocking 96.7 → 97.0 (the owner's standing rule; measured 96.8, 0.2 for CI's line): a block behind `@defer (viewport)` is in the viewport when its placeholder is, and its code is asked for at idle when the author wrote no prefetch (core's defer.ts): about 0.3 kB of core in every app with such a block.
-const BUDGET_KB = { entry: 38.7, js: 563.1, css: 79.7, blocking: 97.0 };
+// js 563.1 → 558.8 and css 79.7 → 79.1 (lowered; this machine read 558.1 and 78.7 before core's 0.3 for @defer (viewport), 0.4 for CI's line): a
+// form whose schema is closed is imported with the controls of its field types alone, inside @defer
+// too, so the app no longer carries the whole form's controls for the forms its dialogs open.
+const BUDGET_KB = { entry: 38.7, js: 558.8, css: 79.1, blocking: 97.0 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
@@ -1254,7 +1257,12 @@ test('route modules stay compact and preload their entire static dependency grap
     expect(pages.size).toBeGreaterThanOrEqual(30);
     const total = [...pages].reduce((sum, file) => sum + gzipSync(readFileSync(join(DIST, file))).length, 0);
     // 113,549 bytes with the repeated side-effect imports, 109,100 without.
-    expect(total).toBeLessThanOrEqual(110 * 1024);
+    // 110 → 117 KiB (measured 119,106 B): a page whose form has a closed schema imports the controls of
+    // its field types, and a control one page alone uses is written into that page's chunk, where it
+    // was in the chunk of the whole form. The page that edits a person holds its autocomplete, tag
+    // input, rating and radios: 16.6 kB. What each route loads before it paints went down with it
+    // (ROUTE_BUDGET_KB above), which is the weight this moved out of.
+    expect(total).toBeLessThanOrEqual(117 * 1024);
 });
 
 test('optional file, chart and validation tools grow only the deferred budget', () => {
@@ -1283,7 +1291,8 @@ test('optional file, chart and validation tools grow only the deferred budget', 
     // js 547.5 → 547.9 (measured 547.620 here and 547.846 on CI): the grid's row form as a chunk of its own, as above.
     // js 547.9 → 551.0 (measured 550.745, 0.25 for CI's line): the date picker's calendar and time picker as chunks, as BUDGET_KB says.
     // css 78.4 → 79.1 (measured 78.871, 0.2 for CI's line): the calendar's and the time picker's stylesheets as files of their own.
-    const REST_CAP_KB = { js: 551.0, css: 79.1 };
+    // js 551.0 → 546.7 (lowered; measured 546.424, 0.25 for CI's line): the forms' controls, as BUDGET_KB says, less the 0.3 of core that asks at idle for the code behind @defer (viewport).
+    const REST_CAP_KB = { js: 546.7, css: 79.1 };
     for (const ext of ['js', 'css'] as const) {
         const rest = readdirSync(DIST).filter(file => file.endsWith('.' + ext) && !deferred.has(file));
         const bytes = rest.reduce((sum, file) => sum + gzipSync(readFileSync(join(DIST, file))).length, 0);

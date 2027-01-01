@@ -49,6 +49,8 @@ export function compileSFC(
         attributesOf?: import('./compile-context').PropsLookup;
         /** Where a `<pdx-…>` tag's module lives — `@defer` imports what it renders. */
         importPathOf?: (tag: string) => string | null;
+        /** The modules a tag needs beside its own: a `@defer` that renders it imports them too. */
+        companionPathsOf?: (tag: string) => readonly string[];
         /** The caller reads origin marks into a source map and removes them. */
         mapOrigins?: boolean;
         /** Where the template content starts in the .pdx, to mark the template's code. */
@@ -80,7 +82,7 @@ export function compileSFC(
             for (const name of directives.keys()) customDirectives.add(name);
         }
     }
-    const ctx = createCompileContext({ production, minify: options?.minify, ssr: options?.ssr, hydrate: options?.hydrate, customDirectiveHandlers, customDirectives, warnings: options?.warnings, propsOf: options?.propsOf, attributesOf: options?.attributesOf, importPathOf: options?.importPathOf, mapOrigins: options?.mapOrigins, templateOrigin: options?.templateOrigin, sourceFile: production ? null : options?.sourceFile, staticMarkup: options?.staticMarkup, target: options?.target, tagPrefix: options?.tagPrefix });
+    const ctx = createCompileContext({ production, minify: options?.minify, ssr: options?.ssr, hydrate: options?.hydrate, customDirectiveHandlers, customDirectives, warnings: options?.warnings, propsOf: options?.propsOf, attributesOf: options?.attributesOf, importPathOf: options?.importPathOf, companionPathsOf: options?.companionPathsOf, mapOrigins: options?.mapOrigins, templateOrigin: options?.templateOrigin, sourceFile: production ? null : options?.sourceFile, staticMarkup: options?.staticMarkup, target: options?.target, tagPrefix: options?.tagPrefix });
 
     // A scoped block under baseline-2026 stops at nested components (#152): what the template writes
     // inside a child's tag is marked as this component's, so the donut scope still reaches it.
