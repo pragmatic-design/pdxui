@@ -702,7 +702,7 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // 579.1 (measured here: 579.1): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
     // Code Viewer, mixed syntax and section-start tracking add 5.2 KiB to the
     // 579.1 KiB catalogue with the row runtime from #2030. Single entries below.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 582 }, // 581.9 → 582 (measured 582): the date picker loads its calendar when its panel is opened; where every component is registered it is there anyway, and what is added is the code that asks for it. Before that: 581.8 → 581.9 (measured 581.9): the date picker loads its time picker for a mode with a time; where every component is registered it is there anyway, and what is added is the code that asks for it. Before that: 581.7 → 581.8 (measured 581.8): the entity grid loads its edit drawer on demand; where every component is registered the drawer is there anyway, and what is added is the code that asks for it. Before that: 584.3 → 581.7 (measured 581.7): core built one file per module, the list slicer given by the list's helper, and the two lazy parts, measured together.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 578.2 }, // 582 → 578.2 (lowered; measured 578): the rich text loads its tokenizer for a document that has code, and no component registered here imports it at once. Before that: 581.9 → 582 (measured 582): the date picker loads its calendar when its panel is opened; where every component is registered it is there anyway, and what is added is the code that asks for it. Before that: 581.8 → 581.9 (measured 581.9): the date picker loads its time picker for a mode with a time; where every component is registered it is there anyway, and what is added is the code that asks for it. Before that: 581.7 → 581.8 (measured 581.8): the entity grid loads its edit drawer on demand; where every component is registered the drawer is there anyway, and what is added is the code that asks for it. Before that: 584.3 → 581.7 (measured 581.7): core built one file per module, the list slicer given by the list's helper, and the two lazy parts, measured together.
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
@@ -1694,6 +1694,18 @@ describe('what each public entry costs an app', () => {
         expect(grid.modules.some(rowForm), 'the row form is not in the first graph').toBe(false);
         expect(grid.deferredModules.some(rowForm), 'the row form is a chunk of the grid').toBe(true);
         expectCost(grid.kb, 59.9, 'grid.kb'); // Measured 59.7 KiB, against 67.9 with the form in the first graph.
+    }, 120_000);
+
+    // The tokenizer that colours a code block, with eleven languages' vocabularies: a document with no
+    // code never needs it. The language names the toolbar and the input rules read stay.
+    it('loads a rich text without the tokenizer of its code blocks', async () => {
+        const editor = await initialKb("import '@pdxui/ui/rich-text';");
+        console.log('[entry-cost] rich text alone', editor.kb, 'KiB JS at once,', editor.allJsKb(), 'KiB JS in all');
+        const tokenizer = (id: string) => id.endsWith('/rich-text/extensions/code-highlight.js');
+        expect(editor.modules.some(tokenizer), 'the tokenizer is not in the first graph').toBe(false);
+        expect(editor.deferredModules.some(tokenizer), 'the tokenizer is a chunk of the editor').toBe(true);
+        expect(editor.modules.some((id) => id.endsWith('/rich-text/extensions/code-languages.js')), 'the language names are').toBe(true);
+        expectCost(editor.kb, 78.7, 'editor.kb'); // Measured 78.5 KiB, against 81.8 with the tokenizer in the first graph.
     }, 120_000);
 
     it('a local select omits the lookup transport and an ID lookup needs no extra controls', async () => {
