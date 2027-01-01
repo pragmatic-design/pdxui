@@ -17,6 +17,9 @@ async function mount(attrs: Record<string, string> = {}): Promise<Picker> {
 }
 
 it('a picker opened before its calendar has arrived draws it, and takes the focus in, once it has', async () => {
+    // A connection that saves data is not prefetched on (lazy-tags.ts): the calendar is then asked for
+    // by the opening alone, whatever the idle time before it.
+    Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true });
     const el = await mount({ value: '2026-09-11' });
     const calendar = el.querySelector('pdx-calendar');
     expect(calendar, 'the calendar element is made with the panel').not.toBeNull();
@@ -26,6 +29,7 @@ it('a picker opened before its calendar has arrived draws it, and takes the focu
     // The element made before its definition arrived is the calendar now, on the month of the value.
     await vi.waitFor(() => expect(calendar!.querySelector('.pdx-cal-title')?.textContent).toMatch(/2026/));
     await vi.waitFor(() => expect(calendar!.contains(document.activeElement)).toBe(true));
+    Reflect.deleteProperty(navigator, 'connection');
     el.remove();
 }, 60_000);
 

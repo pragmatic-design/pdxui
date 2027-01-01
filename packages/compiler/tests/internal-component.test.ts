@@ -169,6 +169,13 @@ describe('the parts an internal view draws are its owner\'s (#1110)', () => {
         expect(codes(compileOwner(inert))).toContain('PDX_PART_MISSING');
     });
 
+    it('follows every lazy internal view of a `@lazy` that names several', () => {
+        // The view is the second name of the declaration: reading only the first left its parts unseen.
+        file('src/a/view.pdx', VIEW);
+        const source = owner('@part grid, cell;').replace("import './view.pdx';", '@lazy app-other, app-view;\nvoid import("./view.pdx");');
+        expect(codes(compileOwner(source))).not.toContain('PDX_PART_MISSING');
+    });
+
     it('the control: a part drawn by nobody is still PDX_PART_MISSING', () => {
         file('src/a/view.pdx', VIEW);
         const w = compileOwner(owner('@part grid, cell, toolbar;')).filter((x) => x.code === 'PDX_PART_MISSING');
