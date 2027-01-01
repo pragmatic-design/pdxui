@@ -70,10 +70,10 @@
              They are two ELEMENTS, not one with two texts: an empty list because nothing has been
              created yet is an INVITATION; an empty list because a filter excludes everything is a
              WAY BACK. A test that asserts one has to fail on the other, and that is the control.
-             `@show` rather than `@if`, because a conditional AROUND slotted content does not
-             project (the framework's own note). -->
+             `@if`: only the one that applies is built. A conditional inside content a component
+             projects shows it where the component puts it (`tests/if-slot.spec.ts`). -->
         @snippet empty() {
-          @show (activeFilterCount > 0) {
+          @if (activeFilterCount > 0) {
             <pdx-empty-state
               icon="filter"
               :title="$t('tickets.empty.filtered.title')"
@@ -83,7 +83,7 @@
               data-test="empty-filtered"></pdx-empty-state>
           }
 
-          @show (activeFilterCount === 0) {
+          @if (activeFilterCount === 0) {
             <pdx-empty-state
               icon="inbox"
               :title="$t('tickets.empty.none.title')"

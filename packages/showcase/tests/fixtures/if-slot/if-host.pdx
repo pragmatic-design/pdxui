@@ -1,0 +1,30 @@
+<template>
+  <button class="toggle-around" @click="around = !around">around</button>
+  <button class="toggle-inside" @click="inside = !inside">inside</button>
+  <button class="bump" @click="n++">bump</button>
+
+  <!-- A conditional AROUND a component that projects its children. -->
+  <div id="around">
+    @if (around) {
+      <app-if-card title="around"><p class="content">projected {{ n }}</p><app-if-leaf></app-if-leaf></app-if-card>
+    }
+  </div>
+
+  <!-- A conditional INSIDE the children a component projects. -->
+  <div id="inside">
+    <app-if-card title="inside">
+      @if (inside) {
+        <p class="content">late {{ n }}</p>
+      }
+    </app-if-card>
+  </div>
+</template>
+
+<script>
+import './if-card.pdx';
+import './if-leaf.pdx';
+
+let around = $signal(false);
+let inside = $signal(false);
+let n = $signal(1);
+</script>

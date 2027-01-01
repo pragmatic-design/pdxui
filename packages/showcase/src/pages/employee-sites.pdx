@@ -37,8 +37,9 @@
     }
 
     <!-- EDIT, in the page: the role and the start. The site is what the assignment IS; another
-         site is another assignment. `@show`, not `@if`: the form projects its fields through a slot. -->
-    @show (editing) {
+         site is another assignment. `@if`: the form is built when an assignment is edited, and
+         projects its fields through a slot inside it all the same (`tests/if-slot.spec.ts`). -->
+    @if (editing) {
       <div>
         <pdx-form :form="assignment" @pdx-submit="onSave" data-test="site-form">
           <p class="pdx-txt-small pdx-ink-muted" data-test="site-form-site">{{ editing?.siteName ?? '' }}</p>

@@ -3,11 +3,13 @@
        it, with every screen and record the showcase has, grouped, which can be pinned into the rail.
        A panel over the content, not modal: Escape, a click outside or a choice closes it, and the
        focus goes back to its opener. The same `pdx-nav-menu` as the rail, so it is walked with the
-       same keys. `@show`, not `@if`: the menu projects its item slot.
+       same keys. `@if`: the panel is built when it is first opened, 136 elements no page needs
+       before that, and the menu projects its item slot inside it all the same
+       (`tests/if-slot.spec.ts`).
        Its head is a search, as the reference's is: with every entity in one list, finding one by
        name is the quicker way. It starts where the rail ends, a width the shell hands it as
        `--app-rail-width`; everything else is this component's. -->
-  @show (open) {
+  @if (open) {
     <aside
       id="catalog"
       class="catalog"

@@ -34,7 +34,9 @@ test('the gear in the bar opens Settings: two titled groups of tiles', async ({ 
 
 test('Settings is in the catalogue, under You', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('[data-test="cat-settings"]')).toHaveCount(1);
+    // Opened, as a reader finds it: the catalogue is built when it is first opened.
+    await page.locator('[data-test="side-all"]').click();
+    await expect(page.locator('[data-test="catalog"] [data-test="cat-settings"]')).toBeVisible();
 });
 
 for (const [key, name, path] of TILES) {

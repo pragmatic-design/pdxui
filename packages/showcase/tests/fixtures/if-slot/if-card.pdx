@@ -1,0 +1,11 @@
+<template>
+  <section class="card">
+    <header class="head">{{ title }}</header>
+    <div class="body"><slot></slot></div>
+  </section>
+</template>
+
+<script>
+// A component that projects its children into a place of its own markup.
+@prop title: string = 'card';
+</script>

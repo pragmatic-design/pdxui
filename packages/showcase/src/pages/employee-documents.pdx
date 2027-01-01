@@ -44,9 +44,10 @@
       </div>
     }
 
-    <!-- EDIT, in the page: the label and the expiry. `@show`, not `@if`: the form projects its
-         fields through a slot. -->
-    @show (editing) {
+    <!-- EDIT, in the page: the label and the expiry. `@if`: the form is built when a document is
+         edited, and projects its fields through a slot inside it all the same
+         (`tests/if-slot.spec.ts`). -->
+    @if (editing) {
       <div>
         <pdx-form :form="docForm" @pdx-submit="onSave" data-test="doc-form">
           <p class="pdx-txt-small pdx-ink-muted">{{ editing?.name ?? '' }}</p>
