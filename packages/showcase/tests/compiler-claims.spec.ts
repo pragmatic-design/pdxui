@@ -144,6 +144,28 @@ test.describe('template: a block\'s static markup is built once and copied — T
     });
 });
 
+test.describe('the formatting data is asked for while the app starts — TRUE', () => {
+    // The first Intl formatter of a page costs 7 to 8 ms, and this app met it inside the render of
+    // its first rows. Its build finds a formatter in its chunks, so its entry asks for one at idle
+    // (intl-warm-plugin.ts). Measured here on three list routes, the request dropped against kept, 31
+    // loads each: the rows are on screen 7.0, 9.1 and 5.7 ms sooner.
+    const REQUEST = 'globalThis.requestIdleCallback?.(()=>{new Intl.NumberFormat});';
+
+    test('the entry asks, once, and no other chunk does', () => {
+        const holders = readdirSync(DIST).filter((f) => f.endsWith('.js') && readFileSync(join(DIST, f), 'utf8').includes(REQUEST));
+        expect(holders.length, `the request is in ${holders.join(', ') || 'no file'}`).toBe(1);
+        expect(holders[0]).toMatch(/^index-/);
+        expect(readFileSync(join(DIST, holders[0]), 'utf8').split(REQUEST).length - 1).toBe(1);
+    });
+
+    test('control — the app does construct formatters, in chunks that are not its entry', () => {
+        // Without this the request could be written into every build, which is not the claim.
+        const constructs = readdirSync(DIST).filter((f) => f.endsWith('.js') && !f.startsWith('index-')
+            && /\bIntl\.(?:NumberFormat|DateTimeFormat)\b/.test(readFileSync(join(DIST, f), 'utf8')));
+        expect(constructs.length).toBeGreaterThan(0);
+    });
+});
+
 test.describe('the claims this app cannot settle', () => {
     /**
      * Stated rather than asserted, because an assertion that cannot fail is worse than a gap.

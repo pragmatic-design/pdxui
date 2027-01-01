@@ -70,6 +70,7 @@ import { designTargetPlugin } from './design-target';
 import { hydrateEntryPlugin, type RoutePreloads } from './hydrate-entry';
 import { bootImportsPlugin } from './boot-imports';
 import { keyedSelectorsPlugin } from './keyed-selectors-plugin';
+import { intlWarmPlugin } from './intl-warm-plugin';
 import { PDX_PLUGIN_NAME } from './project-components';
 /** The route table (`route-table.ts`): data the router reads, in dev and in a build. */
 const RESOLVED_ROUTE_TABLE_ID = '\0' + ROUTE_TABLE_ID;
@@ -884,9 +885,11 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
     const boot = bootImportsPlugin(() => splash !== null && scannedRoutes.length > 0);
     // Selectors with no key written as lists that have one, on the app's stylesheets.
     const keyed = keyedSelectorsPlugin();
+    // The browser's formatting data, asked for at idle by the entry of an app that formats.
+    const intl = intlWarmPlugin();
     return hydrate
-        ? [main, designTargetPlugin(target), boot, keyed, hydrateEntryPlugin(() => scannedRoutes.length > 0, () => routePreloads)]
-        : [main, designTargetPlugin(target), boot, keyed];
+        ? [main, designTargetPlugin(target), boot, keyed, intl, hydrateEntryPlugin(() => scannedRoutes.length > 0, () => routePreloads)]
+        : [main, designTargetPlugin(target), boot, keyed, intl];
 }
 
 /** Result of compiling a .pdx file. */
