@@ -28,7 +28,8 @@ import { clearPlainPaste, takePlainPaste } from './plain-paste-flag.js';
 import { characterCount } from '../model/character-count.js';
 import { toHTML } from '../format/html.js';
 import type { SourceView } from './source-view.js';
-import { highlightToHTML } from '../extensions/code-highlight.js';
+import { codeHighlightPart } from './code-highlight-part.js';
+import { prefetchPart, loadError } from '../../shared/lazy-part';
 import { outdentListItemAt } from '../commands/list.js';
 import { sanitizeUrl } from '@pdxui/core';
 import { uiString } from '../../shared/i18n';
@@ -192,6 +193,8 @@ export class EditorView {
     this.domObserver.suppressWhile(() => {
       this.renderDOM();
     });
+    // The tokenizer, for the code block an author may type: asked for when the browser is idle.
+    prefetchPart(codeHighlightPart, this.contentDOM);
 
     // Init extensions
     for (const ext of this.state.extensions) {
@@ -472,6 +475,30 @@ export class EditorView {
 
   // ── DOM Rendering ───────────────────────────────────────────
 
+  /** A code block was drawn without its colours: whether the tokenizer has been asked for. */
+  private highlightAsked = false;
+
+  /**
+   * Load the tokenizer and draw the document again with it: the whole content, as a document swapped
+   * whole is drawn, with the selection put back where the model has it. Not in the middle of a
+   * composition, whose text the DOM holds before the model does: it waits for the composition to end.
+   */
+  private highlightWhenLoaded(): void {
+    if (this.highlightAsked) return;
+    this.highlightAsked = true;
+    const draw = (): void => {
+      if (viewsByElement.get(this.contentDOM) !== this) return;
+      if (this.composition.isComposing) { setTimeout(draw, 100); return; }
+      this.domObserver.suppressWhile(() => this.renderDOM());
+      this.syncDOMSelection();
+    };
+    codeHighlightPart.load().then(draw, (error: unknown) => {
+      // The code stays readable as text; the next code block drawn asks again.
+      this.highlightAsked = false;
+      loadError(this.contentDOM, error);
+    });
+  }
+
   /** Full re-render of content DOM from model */
   private renderDOM(): void {
     const fragment = this.renderNode(this.state.doc);
@@ -572,10 +599,14 @@ export class EditorView {
       const lang = (node.attrs.language as string) || '';
       if (lang) code.className = `language-${lang}`;
       const text = node.content.map(c => c.text ?? '').join('');
-      if (lang) {
-        code.innerHTML = highlightToHTML(text, lang);
+      // The tokenizer is a part of the view (code-highlight-part.ts): until it has arrived the code
+      // is drawn as the text it is, and drawn again, coloured, when it does.
+      const highlight = lang ? codeHighlightPart.loaded : null;
+      if (highlight) {
+        code.innerHTML = highlight.highlightToHTML(text, lang);
       } else {
         code.textContent = text || '\u200B';
+        if (lang) this.highlightWhenLoaded();
       }
       pre.appendChild(code);
       return pre;

@@ -205,23 +205,5 @@ export function highlightToHTML(code: string, language: string): string {
   }).join('');
 }
 
-/** List of supported languages */
-export const SUPPORTED_LANGUAGES = [
-  'javascript', 'typescript', 'python', 'java', 'csharp',
-  'go', 'rust', 'html', 'css', 'sql', 'pdx',
-];
-
-/**
- * Each supported language's name, as the code-block menu shows it (#1855). Names of languages, not
- * words: they are the same in every locale, and are not in the component strings.
- */
-export const LANGUAGE_NAMES: Readonly<Record<string, string>> = {
-  javascript: 'JavaScript', typescript: 'TypeScript', python: 'Python', java: 'Java', csharp: 'C#',
-  go: 'Go', rust: 'Rust', html: 'HTML', css: 'CSS', sql: 'SQL', pdx: 'PDX',
-};
-
-/** Aliases */
-export const LANGUAGE_ALIASES: Record<string, string> = {
-  js: 'javascript', ts: 'typescript', py: 'python',
-  cs: 'csharp', rs: 'rust',
-};
+// The language lists live apart (code-languages.ts); named here too, for who reads both.
+export { SUPPORTED_LANGUAGES, LANGUAGE_NAMES, LANGUAGE_ALIASES } from './code-languages.js';

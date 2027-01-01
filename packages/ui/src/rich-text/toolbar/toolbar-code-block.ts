@@ -8,7 +8,7 @@ import type { EditorState, EditorTransaction } from '../state/state.js';
 import { uiString } from '../../shared/i18n';
 import '../rich-text-strings';
 import { openGridMenu, type GridMenuOptions } from '../../data-grid/grid-menu';
-import { SUPPORTED_LANGUAGES, LANGUAGE_NAMES } from '../extensions/code-highlight.js';
+import { SUPPORTED_LANGUAGES, LANGUAGE_NAMES } from '../extensions/code-languages.js';
 import { codeLanguageAt, setCodeLanguage } from '../commands/blocks.js';
 
 /** The menu of the language of the code block at the caret, from `anchor`. */

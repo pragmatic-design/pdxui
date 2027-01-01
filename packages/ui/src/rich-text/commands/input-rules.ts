@@ -7,7 +7,7 @@
 import type { InputRule, Extension } from '../state/plugin.js';
 import { createNode, createText, nodeSize, isText } from '../model/node.js';
 import type { DocNode } from '../model/types.js';
-import { SUPPORTED_LANGUAGES, LANGUAGE_ALIASES } from '../extensions/code-highlight.js';
+import { SUPPORTED_LANGUAGES, LANGUAGE_ALIASES } from '../extensions/code-languages.js';
 import { inlineInputRules } from './input-rules-inline.js';
 
 /** Standard markdown-like input rules */
