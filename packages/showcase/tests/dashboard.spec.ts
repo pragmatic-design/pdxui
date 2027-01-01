@@ -67,6 +67,9 @@ test('the counts are live: a ticket raised at another desk is counted without a 
 });
 
 test('the charts are not in the first payload: fetched when scrolled into view', async ({ page }) => {
+    // On a connection that saves data, where nothing is asked for ahead of time: the code waits for the
+    // block to be seen. The test after this one holds what an ordinary connection does.
+    await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }));
     const scripts: string[] = [];
     page.on('request', (r) => {
         if (r.resourceType() === 'script') scripts.push(r.url().split('/').pop() ?? '');
@@ -87,6 +90,31 @@ test('the charts are not in the first payload: fetched when scrolled into view',
     await expect(page.locator('[data-test="chart-priority"]')).toBeVisible();
     await expect.poll(() => scripts.filter((s) => s === chart).length,
         { message: `no chart chunk was fetched on scroll (${scripts.join(', ')})` }).toBeGreaterThan(0);
+});
+
+test('the charts\' code arrives at idle, under the fold, and nothing is drawn until they are seen', async ({ page }) => {
+    // What is under the fold is not what the page needs to paint, and it is what a reader who scrolls
+    // will want: `@defer (viewport)` asks for its code when the browser is idle, and the viewport
+    // decides only when the block is drawn. The chart's chunk is not among the scripts the page had
+    // asked for when its first content was on screen.
+    const scripts: string[] = [];
+    page.on('request', (r) => {
+        if (r.resourceType() === 'script') scripts.push(r.url().split('/').pop() ?? '');
+    });
+    const chart = dynamicAsset('../ui/src/chart/pdx-chart.pdx').split('/').pop()!;
+    // Short, as above: the charts start below the fold and below the trigger's margin.
+    await openDashboard(page, 360);
+    const before = scripts.filter((s) => s === chart).length;
+    await expect.poll(() => scripts.filter((s) => s === chart).length,
+        { message: 'the chart\'s code was not asked for at idle' }).toBeGreaterThan(0);
+    expect(before, 'the chart was asked for before the page had its first content').toBe(0);
+    const top = await page.locator('[data-test="charts"]').evaluate((el) => el.getBoundingClientRect().top);
+    expect(top, 'the charts are within reach of the trigger: this row would measure nothing').toBeGreaterThan(360 + 100);
+    await expect(page.locator('[data-test="chart-status"]'), 'the chart was drawn before it was seen').toHaveCount(0);
+    const requests = scripts.length;
+    await page.locator('[data-test="charts"]').scrollIntoViewIfNeeded();
+    await expect(page.locator('[data-test="chart-status"]')).toBeVisible();
+    expect(scripts.slice(requests).filter((s) => s === chart), 'the chart\'s code was asked for twice').toEqual([]);
 });
 
 test('the status chart is a doughnut whose legend names its slices', async ({ page }) => {

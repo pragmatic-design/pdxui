@@ -23,7 +23,11 @@ export interface DeferOptions {
     trigger?: string;
     /** A render trigger too (`when (expr)`): fires the first time it is truthy, and does not un-fire. */
     when?: () => unknown;
-    /** The prefetch triggers (`; prefetch …`): they load the code without rendering (#281). */
+    /**
+     * The prefetch triggers (`; prefetch …`): they load the code without rendering (#281). With none
+     * written, a block that renders on `viewport` has its code asked for when the browser is idle
+     * ({@link viewportPrefetch}).
+     */
     prefetch?: string;
     /** A prefetch trigger too (`; prefetch when (expr)`). */
     prefetchWhen?: () => unknown;
@@ -35,6 +39,27 @@ export interface DeferOptions {
     loading?: () => Node | DocumentFragment;
     /** Error state if the render's load fails; `retry` loads the code again. */
     error?: (err: Error, retry: () => void) => Node | DocumentFragment;
+}
+
+// Match: `viewport` among the triggers of a block, alone or combined with `|`. Groups: none
+const VIEWPORT_TRIGGER = /(?:^|\|)\s*viewport\s*(?:\||$)/;
+
+/**
+ * The prefetch of a block that renders on `viewport` and was given none: at once, which is the
+ * prefetch queue's next idle moment (load-queue.ts). What is under the fold is not what the page
+ * needs to paint, and it is what a reader who scrolls will want: loaded when the block came into the
+ * viewport, the reader met the placeholder and waited for the download there. The viewport still
+ * decides when the block is rendered.
+ *
+ * Not on a connection that asks to save data, or a 2G one, where a speculative download competes
+ * with the page being read: as the router's own prefetches (`prefetchAllowed`). The absence of the
+ * Network Information API is not a slow connection.
+ */
+function viewportPrefetch(options: DeferOptions): string | undefined {
+    if (options.prefetch !== undefined || options.prefetchWhen || !VIEWPORT_TRIGGER.test(options.trigger ?? '')) return options.prefetch;
+    const conn = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (conn && (conn.saveData === true || conn.effectiveType === 'slow-2g' || conn.effectiveType === '2g')) return undefined;
+    return 'immediate';
 }
 
 /** Each block's key in the prefetch queue: its own, so two blocks never share a queued load. */
@@ -215,7 +240,7 @@ export function followDefer(
             }
             if (when) cleanups.push(activateWhen(when, fire));
         };
-        arm(options.prefetch, options.prefetchWhen, prefetch);
+        arm(viewportPrefetch(options), options.prefetchWhen, prefetch);
         arm(options.trigger, options.when, () => {
             state.set('triggered');
             doLoad();

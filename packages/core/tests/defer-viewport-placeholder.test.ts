@@ -17,6 +17,9 @@ const RealObserver = globalThis.IntersectionObserver;
 
 beforeEach(() => {
     observers = [];
+    // The trigger alone: a connection that saves data is not prefetched on, so the code is loaded
+    // when the block is seen and not before (defer-viewport-prefetch.test.ts holds the other half).
+    Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true });
     globalThis.IntersectionObserver = class {
         private readonly self: (typeof observers)[number];
         constructor(callback: Callback) {
@@ -31,6 +34,7 @@ beforeEach(() => {
 });
 afterEach(() => {
     globalThis.IntersectionObserver = RealObserver;
+    Reflect.deleteProperty(navigator, 'connection');
     resetLoadQueue();
     document.body.innerHTML = '';
     vi.restoreAllMocks();

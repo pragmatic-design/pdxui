@@ -151,6 +151,9 @@ test('@defer keeps the chart out of the route payload, and fetches it when the t
     // Both halves of what `@defer` promises: the render is postponed AND the code is. The network assertion is what tells
     // them apart — a chart that shipped with the route and was merely hidden would pass a test
     // that only looked at the DOM.
+    // On a connection that saves data: on any other the code is asked for at idle, ahead of the tab
+    // (core's viewportPrefetch, and dashboard.spec.ts for what that looks like).
+    await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }));
     const scripts: string[] = [];
     page.on('request', (r) => {
         if (r.resourceType() === 'script') scripts.push(r.url().split('/').pop() ?? '');

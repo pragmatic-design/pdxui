@@ -681,6 +681,12 @@ The trigger (`viewport`, `idle`, `interaction`, `timer(ms)`, `immediate`…) dec
 generates the dynamic import and the boundary: you don't write `import()`, `Suspense` or error
 boundaries by hand. It's the right way to keep a chart you only see on scroll out of the home bundle.
 
+A block that waits for `viewport` is drawn when it comes into view, and its code is fetched before
+that, as soon as the page is idle: what is under the fold is not needed to paint the page, and a
+reader who scrolls finds it ready instead of a placeholder and a download. Nothing is fetched ahead
+on a connection that asks to save data, or a 2G one. To fetch only when the block is seen, write the
+prefetch yourself: `@defer (viewport; prefetch when (false))`.
+
 Loading the code and showing it can happen at different moments. The triggers after `; prefetch` only
 fetch the code, so it is already there when the block is shown; `when (…)` waits for a condition of
 the app, the first time it is true. The `@error` branch receives the error and a
