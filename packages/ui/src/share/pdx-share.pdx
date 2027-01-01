@@ -40,6 +40,8 @@ import type { ShareAction, ShareChannel, ShareContent, ShareResult } from '@pdxu
 import { uiString } from '../shared/i18n';
 import { shareIcons } from './share-icons';
 import './share-strings';
+// Each action, a link or a button, takes `variant` as a button variant at run time (`'pdx-' + variant`).
+// @class-producer [data-part="action"] takes pdx-{variant}
 import '@pdxui/design/surfaces/buttons.css';
 import '@pdxui/design/components/share.css';
 

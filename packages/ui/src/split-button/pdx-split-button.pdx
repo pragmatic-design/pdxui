@@ -23,6 +23,7 @@ import '@pdxui/design/components/split-button.css';
 import '@pdxui/design/components/menu.css';
 // Its two buttons take `variant` as a button variant at run time (`pdx-${variantName}`): the buttons'
 // sheet of the CSS-only tier, which base.css does not carry (#1564).
+// @class-producer .pdx-split-primary, .pdx-split-arrow takes pdx-{variant}
 import '@pdxui/design/surfaces/buttons.css';
 
 /**

@@ -32,6 +32,7 @@ import { warnMisshapenMenuItem } from '../shared/menu-item-shape';
 import { openMenuPopup } from '../shared/menu-popup';
 // The trigger it builds takes `variant` as a button variant at run time (`pdx-${variant}`): the
 // buttons' sheet of the CSS-only tier, which base.css does not carry (#1564).
+// @class-producer [data-part="trigger"] takes pdx-{variant}
 import '@pdxui/design/surfaces/buttons.css';
 
 /**

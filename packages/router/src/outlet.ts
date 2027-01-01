@@ -183,6 +183,7 @@ async function checkBeforeLeave(element: HTMLElement): Promise<boolean | 'destro
 
 // ─── Transition Helpers ─────────────────────────────────────────────
 
+// @class-producer the route's element that leaves takes pdx-{animation}
 /** Animate exit on an element WITHOUT removing it from DOM (outlet manages removal). */
 function animateExit(el: HTMLElement, animation: string): Promise<void> {
     el.classList.add(`pdx-${animation}`, 'pdx-exit-from');
