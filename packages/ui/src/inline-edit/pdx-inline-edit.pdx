@@ -361,17 +361,7 @@ function buildEditor(container: HTMLElement): void {
       field.focus();
       break;
     }
-    case 'boolean': {
-      const sw = document.createElement('pdx-switch') as any;
-      sw.checked = !!val;
-      onControlValue(sw, 'pdx-change', (e) => e.detail?.checked ?? sw.checked, (v) => {
-        editValue = v;
-        // Boolean auto-confirms immediately
-        confirmEdit();
-      });
-      container.appendChild(sw);
-      break;
-    }
+    // No case for 'boolean': startEdit() toggles it and opens no editor.
     case 'select': {
       const sel = document.createElement('pdx-select') as any;
       if (sz) sel.setAttribute('size', sz);

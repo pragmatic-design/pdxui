@@ -717,6 +717,7 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
                     importPathOf: (tag) => componentResolver.resolve(tag)?.importPath ?? null,
                     basicFormPathOf: (tag) => componentResolver.resolve(tag)?.basicFormPath ?? null,
                     formControlsOf: (type) => componentResolver.formControlsOf(type) ?? null,
+                    inlineEditorsOf: (type) => componentResolver.inlineEditorsOf(type) ?? null,
                     classSheets: componentResolver.classSheets ?? undefined,
                 });
                 let output = result.code;
@@ -1059,6 +1060,8 @@ export interface CompileOptions {
     basicFormPathOf?: (tag: string) => string | null;
     /** The tags a form draws a field type with, when the component package names them (form-imports.ts). */
     formControlsOf?: (type: string) => readonly string[] | null;
+    /** The tags an inline edit draws a type's editor with, none for a native input (form-imports.ts). */
+    inlineEditorsOf?: (type: string) => readonly string[] | null;
     /** The layout a `@page` renders in when it declares none; `@layout 'none'` opts out. */
     defaultLayout?: string;
     /**
@@ -1315,11 +1318,17 @@ function compileModule(
     // nothing else.
     const beforeCodegen = allWarnings.length;
     const controlsOf = options?.formControlsOf;
+    const editorsOf = options?.inlineEditorsOf;
     const proven = options?.basicFormPathOf
-        ? provenForms(templateContent, scriptContent, ast, controlsOf ? (type) => type === 'text' || type === 'select' || !!controlsOf(type) : undefined)
+        ? provenForms(templateContent, scriptContent, ast,
+            controlsOf ? (type) => type === 'text' || type === 'select' || !!controlsOf(type) : undefined,
+            editorsOf ? (type) => type === 'text' || !!editorsOf(type) : undefined)
         : undefined;
     const basicForms = proven?.tags;
-    const formControls = proven && controlsOf ? [...new Set([...proven.types].flatMap((type) => controlsOf(type) ?? []))] : [];
+    const formControls = proven ? [...new Set([
+        ...(controlsOf ? [...proven.types].flatMap((type) => controlsOf(type) ?? []) : []),
+        ...(editorsOf ? [...proven.inlineTypes].flatMap((type) => editorsOf(type) ?? []) : []),
+    ])] : [];
     const importPathOf = basicForms && options?.importPathOf
         ? (tag: string) => (basicForms.has(tag) && options.basicFormPathOf?.(tag)) || options.importPathOf!(tag)
         : options?.importPathOf;

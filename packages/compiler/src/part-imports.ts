@@ -60,16 +60,30 @@ export function loadMarkupParts(manifestPath: string): MarkupParts | null {
  * (compiler/form-imports.ts). Null when the package says none: only text and select are known then.
  */
 export function loadFormControls(manifestPath: string): ReadonlyMap<string, readonly string[]> | null {
+    return typeComponents(manifestPath, 'formControls', 1);
+}
+
+/**
+ * The components an inline edit draws each of its types' editor with: `{ "inlineEditors": { "<type>":
+ * ["<tag>", …] } }`, an empty list for a type it edits with the browser's own input (text, a date).
+ * `<pdx-inline-edit type="…">` with a type named here is imported without editors and with those.
+ */
+export function loadInlineEditors(manifestPath: string): ReadonlyMap<string, readonly string[]> | null {
+    return typeComponents(manifestPath, 'inlineEditors', 0);
+}
+
+/** A table of parts.json from a type to the tags it needs, lower case; null when there is none. */
+function typeComponents(manifestPath: string, key: string, atLeast: number): ReadonlyMap<string, readonly string[]> | null {
     const file = join(dirname(manifestPath), 'parts.json');
     if (!existsSync(file)) return null;
     try {
-        const { formControls } = JSON.parse(readFileSync(file, 'utf-8')) as { formControls?: Record<string, string[]> };
-        if (!formControls) return null;
-        const out = new Map(Object.entries(formControls)
-            .filter(([, tags]) => Array.isArray(tags) && tags.length > 0 && tags.every((tag) => typeof tag === 'string'))
+        const table = (JSON.parse(readFileSync(file, 'utf-8')) as Record<string, Record<string, string[]> | undefined>)[key];
+        if (!table) return null;
+        const out = new Map(Object.entries(table)
+            .filter(([, tags]) => Array.isArray(tags) && tags.length >= atLeast && tags.every((tag) => typeof tag === 'string'))
             .map(([type, tags]) => [type, tags.map((tag) => tag.toLowerCase())]));
         return out.size ? out : null;
-    } catch { return null; } // unreadable → a form with more than text and select comes whole
+    } catch { return null; } // unreadable → only what the component's own entry draws is proven
 }
 
 // Match: one attribute of an opening tag. Groups: [1]=its name, with any `:` or `.` prefix,
