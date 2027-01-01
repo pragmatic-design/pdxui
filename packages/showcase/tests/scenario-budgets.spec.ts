@@ -220,11 +220,16 @@ import { scenarioDist } from './scenarios-build';
  * unselected is not written for the selection; `@for … @sync` reaches the list as an option. About
  * 130 B gzip in an app with a list, for a quarter less script creating 1,000 benchmark rows (0.93,
  * 0.94, 0.98 and 0.87, each against the build before it, in alternated pairs at CPU 4×).
+ *
+ * crud js 52.1 → 52.3 (the owner's standing rule; measured here: 52.2, +0.1 for CI's line): the crud
+ * app constructs formatters, so its entry asks the browser for its formatting data at idle
+ * (compiler/src/intl-warm-plugin.ts), one statement of about 60 B. The rows of a list route are on
+ * screen 6 to 9 ms sooner for it. The hello and benchmark apps format nothing and carry no line.
  */
 const BUDGET_KB: Record<string, { js: number; css: number }> = {
     hello: { js: 6.3, css: 0 },
     benchmark: { js: 11.1, css: 0 },
-    crud: { js: 52.1, css: 8.2 },
+    crud: { js: 52.3, css: 8.2 },
     dashboard: { js: 18.3, css: 11.0 },
 };
 /**
