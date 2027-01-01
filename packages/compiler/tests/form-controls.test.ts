@@ -82,6 +82,45 @@ describe('the controls of a closed schema', () => {
     });
 });
 
+describe('the editor of an inline edit whose type is written', () => {
+    const EDITORS: Record<string, string[]> = { text: [], date: [], number: ['pdx-number-input'], select: ['pdx-select'] };
+    function inline(template: string, editors: Record<string, string[]> | null = EDITORS) {
+        const result = compile(`<template>${template}</template><script></script>`, 'inline-page.pdx', undefined, undefined, {
+            production: true, logWarnings: false,
+            importPathOf: () => '@pdxui/ui/inline-edit',
+            basicFormPathOf: () => '@pdxui/ui/inline-edit/basic',
+            ...(editors ? { inlineEditorsOf: (type: string) => editors[type] ?? null } : {}),
+        });
+        return { basic: [...(result.basicForms ?? [])], controls: [...(result.formControls ?? [])].sort() };
+    }
+
+    it('a number and a select get the inline edit without editors, and those two', () => {
+        expect(inline('<pdx-inline-edit type="number"></pdx-inline-edit><pdx-inline-edit type="select"></pdx-inline-edit><pdx-inline-edit type="date"></pdx-inline-edit>'))
+            .toEqual({ basic: ['pdx-inline-edit'], controls: ['pdx-number-input', 'pdx-select'] });
+    });
+
+    it('a type edited with the browser\'s own input brings nothing beside it', () => {
+        expect(inline('<pdx-inline-edit type="date"></pdx-inline-edit>')).toEqual({ basic: ['pdx-inline-edit'], controls: [] });
+    });
+
+    it('a type the package does not name, a bound type, or none written, is no proof', () => {
+        for (const tag of ['<pdx-inline-edit type="signature"></pdx-inline-edit>', '<pdx-inline-edit :type="kind"></pdx-inline-edit>',
+            '<pdx-inline-edit></pdx-inline-edit>', '<pdx-inline-edit type="number"></pdx-inline-edit><pdx-inline-edit :type="kind"></pdx-inline-edit>']) {
+            expect(inline(tag), tag).toEqual({ basic: [], controls: [] });
+        }
+    });
+
+    it('a package that names no editors keeps the rule it had: text alone', () => {
+        expect(inline('<pdx-inline-edit type="text"></pdx-inline-edit>', null)).toEqual({ basic: ['pdx-inline-edit'], controls: [] });
+        expect(inline('<pdx-inline-edit type="number"></pdx-inline-edit>', null)).toEqual({ basic: [], controls: [] });
+    });
+
+    it('inside @defer only text is proven: the block imports the inline edit, not an editor beside it', () => {
+        expect(inline('@defer (idle) { <pdx-inline-edit type="number"></pdx-inline-edit> }')).toEqual({ basic: [], controls: [] });
+        expect(inline('@defer (idle) { <pdx-inline-edit type="text"></pdx-inline-edit> }').basic).toEqual(['pdx-inline-edit']);
+    });
+});
+
 describe('the table a component package gives', () => {
     let root: string;
     beforeEach(() => { root = mkdtempSync(join(tmpdir(), 'pdx-form-controls-')); });

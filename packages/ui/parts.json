@@ -28,5 +28,19 @@
     "tags": ["pdx-tag-input"],
     "segmented": ["pdx-segmented"],
     "lookup": ["pdx-autocomplete"]
+  },
+  "//inlineEditors": "The components pdx-inline-edit draws each type's editor with; none for a type it edits with the browser's own input. An inline edit whose type is written in the markup is imported without editors (its /basic entry) and with these; any other comes with every editor. Held by tests/unit/inline-editors-declared.test.ts to the editors its whole entry imports, and to what each type does draw.",
+  "inlineEditors": {
+    "text": [],
+    "textarea": [],
+    "date": [],
+    "datetime": [],
+    "number": ["pdx-number-input"],
+    "currency": ["pdx-number-input"],
+    "boolean": [],
+    "select": ["pdx-select"],
+    "multiselect": ["pdx-select"],
+    "color": ["pdx-color-picker"],
+    "rating": ["pdx-rating"]
   }
 }

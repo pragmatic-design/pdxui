@@ -178,8 +178,17 @@ export function followDefer(
         doLoad();
     }
 
+    // What the block has on screen, and who watches it: a viewport trigger watches the start of the
+    // block, and every element of the placeholder drawn for it (setupViewportTrigger says why).
+    let currentNodes: Node[] = [];
+    let extentWatchers: ((el: Element) => void)[] = [];
+    const watchExtent = (nodes: Node[]): void => {
+        for (const watch of extentWatchers) for (const n of nodes) if (n instanceof Element) watch(n);
+    };
+
     function cleanupTriggers() {
         cancelPrefetch(prefetchKey);
+        extentWatchers = [];
         for (const c of cleanups) c();
         cleanups = [];
         if (sentinel?.parentNode) sentinel.parentNode.removeChild(sentinel);
@@ -197,7 +206,11 @@ export function followDefer(
                 // A sentinel the server wrote is the viewport trigger's, once.
                 const taken = trigger === 'viewport' ? sentinelToTake : null;
                 if (taken) sentinelToTake = null;
-                const cleanup = activateTrigger(trigger, parent, end, scope, fire, taken);
+                const cleanup = activateTrigger(trigger, parent, end, scope, fire, taken, (watch) => {
+                    extentWatchers.push(watch);
+                    // A placeholder already drawn when the trigger is armed.
+                    for (const n of currentNodes) if (n instanceof Element) watch(n);
+                });
                 if (cleanup) cleanups.push(cleanup);
             }
             if (when) cleanups.push(activateWhen(when, fire));
@@ -212,8 +225,6 @@ export function followDefer(
     });
 
     // Render based on state
-    let currentNodes: Node[] = [];
-
     effect(() => {
         const s = state();
         const parent = end.parentNode;
@@ -259,6 +270,7 @@ export function followDefer(
         // The content is after the sentinel the server wrote, or after the block's marker.
         const first = (a.sentinel && a.sentinel.parentNode === parent ? a.sentinel : start).nextSibling;
         for (let n = first; n && n !== end; n = n.nextSibling) currentNodes.push(n);
+        if (s === 'placeholder') watchExtent(currentNodes);
         return disposeState;
     }
 
@@ -275,6 +287,7 @@ export function followDefer(
                 : [content];
             for (const n of nodes) placePartNode(parent, n, end);
             currentNodes = nodes;
+            if (s === 'placeholder') watchExtent(nodes);
         }
         return disposeState;
     }
@@ -298,6 +311,8 @@ export function activateTrigger(
     scope: OwnerScope | null,
     onTrigger: () => void,
     sentinel: HTMLElement | null = null,
+    /** Given, by a viewport trigger, the function that adds an element to what it watches. */
+    onExtent?: (watch: (el: Element) => void) => void,
 ): (() => void) | null {
     if (!isBrowser) return null;
 
@@ -310,7 +325,7 @@ export function activateTrigger(
     }
 
     if (trigger === 'viewport') {
-        return setupViewportTrigger(parent, before, onTrigger, sentinel);
+        return setupViewportTrigger(parent, before, onTrigger, sentinel, onExtent);
     }
 
     if (idleMatch) {
@@ -359,12 +374,21 @@ export function activateWhen(condition: () => unknown, onTrigger: () => void): (
 /** The unknown triggers already warned about, so a list of deferred rows warns once. */
 const warnedTriggers = new Set<string>();
 
-/** `existing`: the sentinel the server wrote (#160), taken instead of a new one. */
+/**
+ * `existing`: the sentinel the server wrote (#160), taken instead of a new one.
+ *
+ * The sentinel is one point, the start of the block. A block with a placeholder is on screen when any
+ * of the placeholder is: a page that arrives below the start of a tall one — a link to an anchor under
+ * it, a scroll restored, a field under it scrolled into view — has the placeholder in front of the
+ * reader and the point above the margin, and watching the point alone never loaded it. `onExtent` is
+ * handed the function that adds an element to what is watched; the block gives it its placeholder.
+ */
 function setupViewportTrigger(
     parent: Node,
     before: Node,
     onTrigger: () => void,
     existing: HTMLElement | null = null,
+    onExtent?: (watch: (el: Element) => void) => void,
 ): () => void {
     const sentinel = existing ?? document.createElement('span');
     if (!existing) {
@@ -382,8 +406,11 @@ function setupViewportTrigger(
     }, { rootMargin: '100px' });
 
     observer.observe(sentinel);
+    let watching = true;
+    onExtent?.((el) => { if (watching) observer.observe(el); });
 
     return () => {
+        watching = false;
         observer.disconnect();
         sentinel.parentNode?.removeChild(sentinel);
     };

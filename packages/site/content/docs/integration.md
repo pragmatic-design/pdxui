@@ -122,7 +122,8 @@ controls those types are drawn with, beside `pdx-auto-form`, `pdx-edit-drawer` o
 JavaScript where every built-in control is 90, and 14 KB of CSS where it is 23. The schema may also
 name `validate`, `columns` and a `layout` other than the wizard.
 Labels and option lists can still change with the locale or record. A fixed
-`<pdx-inline-edit type="text">` uses the native input without importing the other editors.
+`<pdx-inline-edit type="number">` is imported with the editor of its type alone: 18 KB of
+JavaScript where every editor is 40. A text, a date or a boolean needs none.
 
 Keep the schema in the component that renders the form. A wrapper can project the form
 through a slot. If the schema comes from a server or a prop, pass it through normally.

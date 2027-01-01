@@ -7,6 +7,9 @@
 // select fields needs none; one with a date and a number gets the date picker and the number input,
 // not the fifteen controls a schema could name. The type's control is the component package's to say
 // (`formControls` in its parts.json); a type it does not name is no proof, and the form comes whole.
+//
+// An inline edit is the same with one field: `<pdx-inline-edit type="number">` names its editor, and
+// is imported without editors and with that one (`inlineEditors` in the same parts.json).
 import ts from 'typescript';
 import { openingTagTexts, removeHtmlComments } from '../text-scan';
 import { parseTs } from './parse-ts';
@@ -32,6 +35,7 @@ function property(obj: ts.Expression, key: string, only = false): ts.Expression 
 /** The types a schema's control is known for: text and select always, the others as the package says. */
 export type KnownFieldType = (type: string) => boolean;
 const textOrSelect: KnownFieldType = (type) => type === 'text' || type === 'select';
+const onlyText: KnownFieldType = (type) => type === 'text';
 
 /** The field types of a literal schema whose every field names a known one, or undefined. */
 function flatSchema(expr: ts.Expression, known: KnownFieldType): Set<string> | undefined {
@@ -67,7 +71,7 @@ function factoryResult(fn: ts.FunctionDeclaration): ts.Expression | undefined {
     return last.expression;
 }
 
-function fixedInput(tag: string, inline: boolean): string | undefined {
+function fixedInput(tag: string, inline: boolean, knownInline: KnownFieldType = onlyText): string | undefined {
     // Refuse spreads, shorthand, a second schema and the alternative fields
     // input (which takes precedence on auto-form). Never scan inside a value.
     const attr = /\s+([:@\w.-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'))?/y;
@@ -83,7 +87,7 @@ function fixedInput(tag: string, inline: boolean): string | undefined {
             if (name) return;
             const value = match[2] ?? match[3] ?? '';
             name = inline ? value : value.trim();
-            if (inline ? name !== 'text' : !/^[a-zA-Z_]\w*$/.test(name)) return;
+            if (inline ? !knownInline(name) : !/^[a-zA-Z_]\w*$/.test(name)) return;
         } else if (/^(?:[:.]+)?(?:fields|schema|layout|bind|spread)\b/.test(key) || key.startsWith('.')) return;
     }
 }
@@ -119,23 +123,31 @@ export interface ProvenForms {
     tags: Set<string>;
     /** Every field type of their schemas: the controls to import beside them. */
     types: Set<string>;
+    /** The types the component's inline edits name: the editors to import beside them. */
+    inlineTypes: Set<string>;
 }
 
 /**
  * The forms whose controls are known, and the types they need. `known` says which types have a
  * control the caller can import; without it, text and select, which the form's own entry draws.
  */
-export function provenForms(markup: string, script: string, ast: TemplateNode[], known: KnownFieldType = textOrSelect): ProvenForms | undefined {
+export function provenForms(markup: string, script: string, ast: TemplateNode[], known: KnownFieldType = textOrSelect, knownInline: KnownFieldType = onlyText): ProvenForms | undefined {
     if (!/<pdx-(?:auto-form|form-template|edit-drawer|inline-edit)\b/i.test(markup)) return;
     const template = removeHtmlComments(withoutCodeSamples(markup, ast));
     const tags = openingTagTexts(template);
     // A form inside `@defer` is imported by the block, and a control imported beside it would be in
     // the component's own graph: there the proof is kept to the types the form's entry draws.
     const inDefer = /@defer\b/.test(template);
-    const found = schemaTags(template, tags, script, inDefer ? textOrSelect : known) ?? { tags: new Set<string>(), types: new Set<string>() };
+    const proven = schemaTags(template, tags, script, inDefer ? textOrSelect : known);
+    const found: ProvenForms = { tags: proven?.tags ?? new Set<string>(), types: proven?.types ?? new Set<string>(), inlineTypes: new Set<string>() };
     const inline = tags.filter(t => /^<pdx-inline-edit(?=[\s/>])/.test(t));
-    if (inline.length && inline.length === template.match(/<pdx-inline-edit(?=[\s/>])/gi)?.length
-        && inline.every(t => fixedInput(t, true))) found.tags.add('pdx-inline-edit');
+    if (inline.length && inline.length === template.match(/<pdx-inline-edit(?=[\s/>])/gi)?.length) {
+        const types = inline.map(t => fixedInput(t, true, inDefer ? onlyText : knownInline));
+        if (types.every((type): type is string => type !== undefined)) {
+            found.tags.add('pdx-inline-edit');
+            for (const type of types) found.inlineTypes.add(type);
+        }
+    }
     return found.tags.size ? found : undefined;
 }
 
@@ -143,7 +155,7 @@ export function basicFormTags(markup: string, script: string, ast: TemplateNode[
     return provenForms(markup, script, ast)?.tags;
 }
 
-function schemaTags(template: string, tags: string[], script: string, known: KnownFieldType): ProvenForms | undefined {
+function schemaTags(template: string, tags: string[], script: string, known: KnownFieldType): { tags: Set<string>; types: Set<string> } | undefined {
     const uses = new Map<string, string[]>();
     for (const tag of tags) {
         const kind = /^<(pdx-(?:auto-form|form-template|edit-drawer))(?=[\s/>])/.exec(tag)?.[1];

@@ -1883,6 +1883,21 @@ describe('what each public entry costs an app', () => {
         expectCost(named.kb, 62.5, 'named.kb'); // Measured 62.3 KiB, against 90.0 for the whole form; 13.8 KiB of CSS against 22.8.
     }, 120_000);
 
+    // `<pdx-inline-edit type="number">` names its editor, and the compiler imports the inline edit
+    // without editors and that one beside it (parts.json's inlineEditors).
+    it('an inline edit of a number costs the number input, not every editor', async () => {
+        const named = await initialKb("import '@pdxui/ui/inline-edit/basic'; import '@pdxui/ui/number-input';");
+        const whole = await initialKb("import '@pdxui/ui/inline-edit';");
+        console.log('[entry-cost] an inline edit of a number', named.kb, 'KiB JS at once,', whole.kb, 'with every editor;', named.cssKb, 'and', whole.cssKb, 'KiB CSS');
+        const tags = registered(named.text);
+        expect(tags).toEqual(expect.arrayContaining(['pdx-inline-edit', 'pdx-number-input']));
+        for (const tag of ['pdx-select', 'pdx-color-picker', 'pdx-rating']) expect(tags, tag).not.toContain(tag);
+        // A boolean is toggled by a click and opens no editor: the whole entry brings no switch for it.
+        expect(registered(whole.text), 'the whole entry').not.toContain('pdx-switch');
+        expect(named.kb).toBeLessThan(whole.kb - 10);
+        expectCost(named.kb, 18.3, 'named.kb'); // Measured 18.1 KiB, against 40.0 with every editor; 4.4 KiB of CSS against 7.4.
+    }, 120_000);
+
     it('the schema form registers its controls without the standalone list and group editors', async () => {
         const { text } = await initialKb("import '@pdxui/ui/form-template';");
         const tags = registered(text);
