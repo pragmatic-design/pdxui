@@ -10,4 +10,9 @@
 // Customers 250800 → 251700 and tickets 275000 → 276200 (251,438 and 275,904 B here): the stylesheets
 // with selectors a browser can file under a key, about 0.9 kB of selector lists for 0.80 to 0.91 of the style
 // recalculation while a route loads (bundle-budget.spec.ts says how).
-export const preparedBytes = { customers: 251700, tickets: 276200 } as const;
+// Customers 251700 → 252300 and tickets 276200 → 276800 (251,997 and 276,469 B here, 252,025 and
+// 276,503 on CI): the helper that loads a part on demand is a chunk of its own, 1,212 B, where it was
+// 752 B inside the grid's chunk, now that the date picker loads its calendar and time picker through it
+// too, and a module two separately loaded chunks share is a file. These routes load no date picker and
+// pay that 0.55 kB; a route with a date field loads 7 kB less before it paints (bundle-budget.spec.ts).
+export const preparedBytes = { customers: 252300, tickets: 276800 } as const;
