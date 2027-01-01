@@ -1,6 +1,8 @@
 // Every route of the showcase, as a signed-in user loads it: where the main thread's time goes.
-//   node packages/showcase/tools/perf/route-survey.mjs <url> [--runs <n>] <route without slash> […]
+//   node packages/showcase/tools/perf/route-survey.mjs <url> [--runs <n>] [--viewport <w>x<h>] [--cpu <n>] <route without slash> […]
 // With no route named, every `@page` of the showcase whose path has no parameter.
+// `--viewport 390x844 --cpu 4` is a phone: the window a phone has, and a processor four times slower
+// (the slowdown Chrome's own tools apply). The defaults are the browser's window and no slowdown.
 //
 // A fresh browser context a load, one load to warm the server, then the median of the runs. The main
 // thread's busy time is the sum of its tasks; style, layout, paint, garbage collection and HTML
@@ -13,10 +15,14 @@ import { launch, packageDir } from './lib.mjs';
 const args = process.argv.slice(2);
 const base = args.shift();
 let RUNS = 5;
+let VIEWPORT = null;
+let CPU = 1;
 const named = [];
 while (args.length) {
     const arg = args.shift();
     if (arg === '--runs') RUNS = Number(args.shift());
+    else if (arg === '--viewport') { const [width, height] = args.shift().split('x').map(Number); VIEWPORT = { width, height }; }
+    else if (arg === '--cpu') CPU = Number(args.shift());
     else named.push('/' + arg.replace(/^\/+/, ''));
 }
 
@@ -54,9 +60,10 @@ const KINDS = {
 };
 
 async function load(route) {
-    const context = await browser.newContext({ storageState: state });
+    const context = await browser.newContext({ storageState: state, ...(VIEWPORT ? { viewport: VIEWPORT } : {}) });
     const page = await context.newPage();
     const cdp = await context.newCDPSession(page);
+    if (CPU > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
     const events = [];
     cdp.on('Tracing.dataCollected', (e) => events.push(...e.value));
     const done = new Promise((r) => cdp.once('Tracing.tracingComplete', r));
@@ -88,7 +95,7 @@ async function load(route) {
 // The median: one load in which the machine did something else does not move it.
 const mean = (rows, key) => rows.map((r) => r[key]).sort((a, b) => a - b)[Math.floor(rows.length / 2)];
 const cell = (n, width = 7, digits = 0) => n.toFixed(digits).padStart(width);
-console.log(`${routes.length} routes, median of ${RUNS} loads; ms on the main thread`);
+console.log(`${routes.length} routes, median of ${RUNS} loads${VIEWPORT ? `, window ${VIEWPORT.width}x${VIEWPORT.height}` : ''}${CPU > 1 ? `, CPU ${CPU}x slower` : ''}; ms on the main thread`);
 console.log(`${'route'.padEnd(26)}   busy script  style layout  paint     gc  parse    css compile | layouts forced recalcs | elements sheets listeners heap KB`);
 const table = [];
 for (const route of routes) {

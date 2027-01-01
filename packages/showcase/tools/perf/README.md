@@ -30,10 +30,10 @@ runs from the repository root; the outputs are from one run on the `pilot-mount`
 | `style-same.mjs <dirA> <dirB> <tag …> \| all` | whether two builds draw the same: every computed value of every element of a mounted instance, compared |
 | `route-style.mjs <urlA> <urlB> <route> [samples]` | style recalculation and layout while a signed-in route of the showcase loads, on two running servers, alternated |
 | `route-layout.mjs <url> <route> [runs]` | what a route's load is made of on the main thread, and which function forced each layout |
-| `route-survey.mjs <url> [--runs <n>] [route …]` | every route of the showcase: the main thread's time while it loads, by script, style, layout, paint, garbage collection and parsing, with its layouts, elements, listeners and heap |
+| `route-survey.mjs <url> [--runs <n>] [--viewport <w>x<h>] [--cpu <n>] [route …]` | every route of the showcase: the main thread's time while it loads, by script, style, layout, paint, garbage collection and parsing, with its layouts, elements, listeners and heap; `--viewport 390x844 --cpu 4` reads a phone |
 | `route-profile.mjs <url> <route> [runs] [top]` | a CPU profile of a route's load, by file and by function; on an unminified build |
 | `route-trace.mjs <url> <route> [runs] [top] [css]` | a route's load by kind of work — script, style, text shaping, layout, the tasks themselves — as the self time of every trace event, with its requests and tasks |
-| `route-compare.mjs <urlA> <urlB> [--runs <n>] <route …>` | two builds on the same routes, alternated: the main thread's time by script, style, layout and paint, and the ratio |
+| `route-compare.mjs <urlA> <urlB> [--runs <n>] [--viewport <w>x<h>] [--cpu <n>] [--settle <ms>] <route …>` | two builds on the same routes, alternated: the main thread's time by script, style, layout and paint, and the ratio; `--settle` is how long after the network is idle the page is still read, since a build whose script ends sooner brings later work into a short window |
 | `interaction-survey.mjs <url> [--runs <n>] [route]` | what a user's actions cost: another route and back, theme, scheme and density, sorting a grid and typing in its search |
 | `idle-work.mjs <url> [--settle <ms>] [--window <ms>] <route …>` | what a loaded page goes on doing untouched: style recalculations, layouts, paints and the animations running |
 | `page-census.mjs <url> <route> [route to leave for] [top]` | the listeners and observers a route registers, by event and by tag, and what is still registered after leaving it |
