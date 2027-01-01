@@ -1,6 +1,8 @@
 // A form renders its controls imperatively. Keep their imports static, in the
 // same graph as the form, but omit the long tail for closed, local schemas.
 // All uses of a tag in a component must agree, including uses in @defer.
+// A form inside `@defer` is imported by the block, and so are its controls: imported by the
+// component, they would be in its own graph, which is what the block keeps them out of.
 //
 // A closed schema names its field types, so the controls it needs are known: the form's entry with
 // no control of its own (`/basic`), and the control of each type beside it. A schema of text and
@@ -135,14 +137,11 @@ export function provenForms(markup: string, script: string, ast: TemplateNode[],
     if (!/<pdx-(?:auto-form|form-template|edit-drawer|inline-edit)\b/i.test(markup)) return;
     const template = removeHtmlComments(withoutCodeSamples(markup, ast));
     const tags = openingTagTexts(template);
-    // A form inside `@defer` is imported by the block, and a control imported beside it would be in
-    // the component's own graph: there the proof is kept to the types the form's entry draws.
-    const inDefer = /@defer\b/.test(template);
-    const proven = schemaTags(template, tags, script, inDefer ? textOrSelect : known);
+    const proven = schemaTags(template, tags, script, known);
     const found: ProvenForms = { tags: proven?.tags ?? new Set<string>(), types: proven?.types ?? new Set<string>(), inlineTypes: new Set<string>() };
     const inline = tags.filter(t => /^<pdx-inline-edit(?=[\s/>])/.test(t));
     if (inline.length && inline.length === template.match(/<pdx-inline-edit(?=[\s/>])/gi)?.length) {
-        const types = inline.map(t => fixedInput(t, true, inDefer ? onlyText : knownInline));
+        const types = inline.map(t => fixedInput(t, true, knownInline));
         if (types.every((type): type is string => type !== undefined)) {
             found.tags.add('pdx-inline-edit');
             for (const type of types) found.inlineTypes.add(type);

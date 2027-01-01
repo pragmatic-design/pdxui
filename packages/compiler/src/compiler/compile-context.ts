@@ -151,6 +151,11 @@ export interface CompileContext {
 
     /** Where a `<pdx-…>` tag's module lives — used by `@defer` to import what it renders. */
     readonly importPathOf: ((tag: string) => string | null) | null;
+    /**
+     * The modules a tag needs beside its own, where the caller knows them: the controls of a form
+     * whose schema is closed (form-imports.ts). A `@defer` that renders the tag imports them with it.
+     */
+    readonly companionPathsOf: ((tag: string) => readonly string[]) | null;
 
     /**
      * The caller builds a source map from origin marks and removes them (`compile()` does): the
@@ -209,6 +214,7 @@ export function createCompileContext(options?: {
     propsOf?: PropsLookup;
     attributesOf?: PropsLookup;
     importPathOf?: (tag: string) => string | null;
+    companionPathsOf?: (tag: string) => readonly string[];
     mapOrigins?: boolean;
     templateOrigin?: number | null;
     sourceFile?: string | null;
@@ -248,6 +254,7 @@ export function createCompileContext(options?: {
         propsOf: options?.propsOf ?? null,
         attributesOf: options?.attributesOf ?? null,
         importPathOf: options?.importPathOf ?? null,
+        companionPathsOf: options?.companionPathsOf ?? null,
         mapOrigins: options?.mapOrigins ?? false,
         templateOrigin: options?.templateOrigin ?? null,
         sourceFile: options?.sourceFile ?? null,

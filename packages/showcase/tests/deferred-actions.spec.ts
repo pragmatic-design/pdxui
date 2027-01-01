@@ -172,7 +172,7 @@ for (const path of ['/tickets', '/customers']) {
     });
 }
 
-test('a later unrestricted form registers its own controls in the same document', async ({ page }) => {
+test('a later form with other field types registers its own controls in the same document', async ({ page }) => {
     await page.goto('/tickets');
     await page.waitForLoadState('networkidle');
     await page.evaluate(() => {
@@ -185,7 +185,10 @@ test('a later unrestricted form registers its own controls in the same document'
     const dialog = page.locator('[data-test="contract-dialog"] .pdx-dialog-panel');
     await expect(dialog.locator('pdx-number-input input').first()).toBeVisible();
     await expect(dialog.locator('pdx-date-picker input').first()).toBeVisible();
-    expect(await page.evaluate(() => !!customElements.get('pdx-rating'))).toBe(true);
+    // The form's schema is closed, so it brings the controls of its own field types and no other: it
+    // was read as an open one, which registered every control, the rating with them.
+    expect(await page.evaluate(() => ['pdx-number-input', 'pdx-date-picker', 'pdx-select'].every((tag) => !!customElements.get(tag)))).toBe(true);
+    expect(await page.evaluate(() => !!customElements.get('pdx-wizard'))).toBe(false);
 });
 
 for (const saveData of [false, true]) {

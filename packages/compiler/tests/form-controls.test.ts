@@ -8,6 +8,8 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { compile } from '../src/plugin';
+import { injectComponentImports } from '../src/plugin-utils';
+import { ComponentResolver } from '../src/component-resolver';
 import { loadFormControls } from '../src/part-imports';
 
 const CONTROLS: Record<string, string[]> = {
@@ -64,11 +66,10 @@ describe('the controls of a closed schema', () => {
         }
     });
 
-    it('a form inside @defer is imported by the block: only text and select are proven there', () => {
+    it('a form inside @defer is proven as any other', () => {
         const deferred = `@defer (idle) { ${FORM} }`;
         expect(compiled(['text', 'select'], deferred).basic).toEqual(['pdx-auto-form']);
-        // A control imported beside a deferred form would be in the component's own graph.
-        expect(compiled(['text', 'date'], deferred)).toEqual({ basic: [], controls: [] });
+        expect(compiled(['text', 'date'], deferred)).toEqual({ basic: ['pdx-auto-form'], controls: ['pdx-date-picker', 'pdx-input'] });
     });
 
     it('two forms of one component share the proof, and the controls are those of both schemas', () => {
@@ -115,9 +116,52 @@ describe('the editor of an inline edit whose type is written', () => {
         expect(inline('<pdx-inline-edit type="number"></pdx-inline-edit>', null)).toEqual({ basic: [], controls: [] });
     });
 
-    it('inside @defer only text is proven: the block imports the inline edit, not an editor beside it', () => {
-        expect(inline('@defer (idle) { <pdx-inline-edit type="number"></pdx-inline-edit> }')).toEqual({ basic: [], controls: [] });
-        expect(inline('@defer (idle) { <pdx-inline-edit type="text"></pdx-inline-edit> }').basic).toEqual(['pdx-inline-edit']);
+    it('an inline edit inside @defer is proven as any other', () => {
+        expect(inline('@defer (idle) { <pdx-inline-edit type="number"></pdx-inline-edit> }')).toEqual({ basic: ['pdx-inline-edit'], controls: ['pdx-number-input'] });
+    });
+});
+
+describe('a proven form inside @defer', () => {
+    // The block imports what it renders, so it imports the form's controls with the form; the
+    // component imports them itself only when it also renders the form outside the block.
+    const staticImports = (source: string, file: string) => {
+        // The library's own components and tables, as the plugin gives them to the compiler.
+        const resolver = new ComponentResolver();
+        resolver.registerUiManifest();
+        const result = compile(source, file, undefined, undefined, {
+            production: true, logWarnings: false,
+            importPathOf: (tag) => resolver.resolve(tag)?.importPath ?? null,
+            basicFormPathOf: (tag) => resolver.resolve(tag)?.basicFormPath ?? null,
+            formControlsOf: (type) => resolver.formControlsOf(type) ?? null,
+            inlineEditorsOf: (type) => resolver.inlineEditorsOf(type) ?? null,
+        });
+        const injected = injectComponentImports(result.code, file, source, resolver, result.resolvedTemplate, undefined, result.internalTags, result.lazyTags, result.basicForms, result.formControls);
+        // Match: a side-effect import at the start of a line. Groups: [1]=its specifier
+        return { code: result.code, statics: [...injected.matchAll(/^import ['"](@pdxui\/ui\/[\w/-]+)['"];?$/gm)].map((m) => m[1]).sort() };
+    };
+
+    it('the block imports the form without controls, and the controls of its types, and the component imports neither', () => {
+        const source = `<template>@defer (idle) { ${FORM} }</template><script>${schema(['date', 'number'])}</script>`;
+        const { code, statics } = staticImports(source, 'deferred-form.pdx');
+        for (const specifier of ['@pdxui/ui/auto-form/basic', '@pdxui/ui/date-picker', '@pdxui/ui/number-input']) {
+            expect(code, specifier).toContain(`import('${specifier}')`);
+        }
+        expect(code, 'the whole form').not.toContain("import('@pdxui/ui/auto-form')");
+        expect(statics).toEqual([]);
+    });
+
+    it('a form rendered outside the block too is imported by the component, controls included', () => {
+        const source = `<template>${FORM}@defer (idle) { ${FORM} }</template><script>${schema(['date'])}</script>`;
+        expect(staticImports(source, 'both-forms.pdx').statics).toEqual(['@pdxui/ui/auto-form/basic', '@pdxui/ui/date-picker']);
+    });
+
+    it('an inline edit inside the block brings its type\'s editor with it, not the form\'s controls', () => {
+        const source = `<template>@defer (idle) { <pdx-inline-edit type="number"></pdx-inline-edit> }</template><script></script>`;
+        const { code, statics } = staticImports(source, 'deferred-inline.pdx');
+        expect(code).toContain("import('@pdxui/ui/inline-edit/basic')");
+        expect(code).toContain("import('@pdxui/ui/number-input')");
+        expect(code).not.toContain("import('@pdxui/ui/date-picker')");
+        expect(statics).toEqual([]);
     });
 });
 

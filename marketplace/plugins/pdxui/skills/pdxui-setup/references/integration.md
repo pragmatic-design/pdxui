@@ -124,8 +124,9 @@ JavaScript where every editor is 40. A text, a date or a boolean needs none.
 Keep the schema in the component that renders the form. A wrapper can project the form
 through a slot. If the schema comes from a server or a prop, pass it through normally.
 The compiler keeps the full set of built-in controls for open schemas, including
-wizard layouts, sections and unknown field types. A form inside a delayed block is read for
-`text` and `select` only; the block loads those controls and their styles before mounting.
+wizard layouts, sections and unknown field types. A form inside a delayed block is read the same
+way: the block loads the form, the controls of its field types and their styles before mounting,
+and the component that holds the block imports none of them.
 
 If JavaScript replaces the schema or editor type through a DOM reference, import the
 normal entry explicitly, for example `import '@pdxui/ui/auto-form'`. This registers

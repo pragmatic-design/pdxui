@@ -90,8 +90,10 @@ export function extractLoopInvariants(bodyCode: string, loopVar: string, ctx: Co
  * resolves from the module cache.
  */
 export function deferLoadFn(tags: string[], ctx: CompileContext): string {
+    // With each tag, what it needs beside its own module: the controls of a form whose schema is
+    // closed, which is imported without them. Once each, a control two forms share.
     const paths = ctx.importPathOf
-        ? tags.map(tag => ctx.importPathOf!(tag)).filter((p): p is string => !!p)
+        ? [...new Set(tags.flatMap(tag => [ctx.importPathOf!(tag), ...(ctx.companionPathsOf?.(tag) ?? [])]).filter((p): p is string => !!p))]
         : [];
     return paths.length > 0
         ? `() => Promise.all([${paths.map(p => `import(${jsQuote(p)})`).join(', ')}])`
