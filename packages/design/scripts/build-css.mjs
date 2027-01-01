@@ -15,6 +15,8 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'fs';
 import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
+// Node ≥ 22.18 reads the compiler's TypeScript, as gen-variants.mjs does.
+import { keySelectors } from '../../compiler/src/compiler/keyed-selectors.ts';
 
 const ENTRY = fileURLToPath(new URL('../src/pragmatic-design.css', import.meta.url));
 const OUT_DIR = fileURLToPath(new URL('../dist/', import.meta.url));
@@ -39,13 +41,23 @@ function inline(filePath) {
  * value functions (oklch(l c h), calc(a + b)) beyond collapsing runs to one,
  * and never trims around `:` (pseudo vs declaration ambiguity) or combinators.
  */
-function minify(css) {
+function strip(css) {
     return css
         .replace(/\/\*[\s\S]*?\*\//g, '') // drop comments
         .replace(/\s+/g, ' ')             // collapse whitespace runs → single space
         .replace(/\s*([{};,])\s*/g, '$1') // trim around structural chars (safe)
         .replace(/;}/g, '}')              // drop last semicolon in a block
         .trim();
+}
+
+/**
+ * What a file of dist/ holds: minified, and with the selectors a browser cannot file under a class or
+ * a tag written as lists that it can (the compiler's keySelectors, where the cascade cannot tell the
+ * difference). An app built with pdx() has this done to its own stylesheets by the plugin; a page that
+ * takes these files as they are, from a CDN or a bundler without the plugin, has it from here.
+ */
+function minify(css) {
+    return keySelectors(strip(css));
 }
 
 const bundled = inline(ENTRY);

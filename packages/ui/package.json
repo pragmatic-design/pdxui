@@ -1091,7 +1091,8 @@
   "files": [
     "dist",
     "src",
-    "custom-elements.json"
+    "custom-elements.json",
+    "parts.json"
   ],
   "scripts": {
     "dev": "vite",

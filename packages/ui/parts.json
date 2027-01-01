@@ -1,0 +1,10 @@
+{
+  "//": "The parts a component draws for certain when a template writes an attribute. The pdx() compiler imports each with the component (part-imports.ts in @pdxui/compiler), so that it is there when the component mounts; without the attribute, or without the compiler, the component loads the part itself. Held by tests/unit/parts-declared.test.ts: every tag, attribute and value here is one the manifest declares, and every import is an export of this package.",
+  "parts": {
+    "pdx-date-picker": [
+      { "attribute": "inline", "import": "@pdxui/ui/calendar" },
+      { "attribute": "showtime", "import": "@pdxui/ui/time-picker" },
+      { "attribute": "mode", "values": ["datetime", "datetimerange", "time"], "import": "@pdxui/ui/time-picker" }
+    ]
+  }
+}

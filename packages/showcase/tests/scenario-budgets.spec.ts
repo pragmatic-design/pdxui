@@ -134,6 +134,11 @@ import { scenarioDist } from './scenarios-build';
  * that style them, which were in a base it did not load; each now brings its own (inputs, buttons,
  * forms). The same three sheets an app that imports base paid for inside it before.
  *
+ * Keyed selectors (the owner's standing rule; this machine and CI both read 10.9): dashboard css
+ * 10.6 → 11.0. The build writes the selectors a browser cannot file under a class or a tag as lists
+ * that it can, so that a rule is tried only where its key is; a list repeats what `:is()` and nesting
+ * said once. bundle-budget.spec.ts has the measure of what it saves in style recalculation.
+ *
  * dashboard js 18.5 → 18.6 (the owner's OK; CI's figure): a @for row whose root is a block answers
  * its nodes from the live range between its markers (#1736), in core's list. The others within theirs.
  *
@@ -220,7 +225,7 @@ const BUDGET_KB: Record<string, { js: number; css: number }> = {
     hello: { js: 6.3, css: 0 },
     benchmark: { js: 11.1, css: 0 },
     crud: { js: 52.1, css: 8.2 },
-    dashboard: { js: 18.3, css: 10.6 },
+    dashboard: { js: 18.3, css: 11.0 },
 };
 /**
  * How much headroom a budget may keep before it stops measuring anything, as a share of the

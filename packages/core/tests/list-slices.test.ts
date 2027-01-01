@@ -12,7 +12,7 @@ import { LIST_FIRST_SLICE } from '../src/renderer/list-slices';
 import { signal, effect, collectDisposers } from '../src/reactivity/signal';
 import { yieldToBrowser } from '../src/utils/slices';
 import { waitUntil } from './wait-until';
-import { each, eachDestructured, eachRow, eachStatic } from '../src/renderer/helpers';
+import { each, eachDestructured, eachDestructuredSync, eachRow, eachRowSync, eachStatic, eachStaticSync } from '../src/renderer/helpers';
 
 interface Row { id: number; label: string }
 const rows = (from: number, n: number): Row[] => Array.from({ length: n }, (_, i) => ({ id: from + i, label: `r${from + i}` }));
@@ -250,14 +250,14 @@ describe('a destructured @for receives many rows at once', () => {
     });
 });
 
-// `@for … @sync` compiles to the same three calls with their last argument true: every row in the task
-// that wrote the list, as the code after the write may need — a measure, a print, an export.
+// `@for … @sync` compiles to the `…Sync` form of the same three calls: every row in the task that wrote
+// the list, as the code after the write may need — a measure, a print, an export.
 describe('a @for … @sync receives many rows at once', () => {
     const li = (label: string) => { now += 1; const el = document.createElement('li'); el.textContent = label; return el; };
     const lists: Record<string, (items: () => Row[], sync: boolean) => DocumentFragment> = {
-        'a plain binding (eachRow)': (items, sync) => eachRow(items, 'id', (row) => li(row().label), undefined, undefined, sync),
-        'a value row (eachStatic)': (items, sync) => eachStatic(items, 'id', (row) => li(row().label), undefined, undefined, undefined, sync),
-        'a destructured binding (eachDestructured)': (items, sync) => eachDestructured(items, 'id', ({ label }) => li(label), undefined, undefined, sync),
+        'a plain binding (eachRow)': (items, sync) => (sync ? eachRowSync : eachRow)(items, 'id', (row) => li(row().label)),
+        'a value row (eachStatic)': (items, sync) => (sync ? eachStaticSync : eachStatic)(items, 'id', (row) => li(row().label)),
+        'a destructured binding (eachDestructured)': (items, sync) => (sync ? eachDestructuredSync : eachDestructured)(items, 'id', ({ label }) => li(label)),
     };
     for (const [name, build] of Object.entries(lists)) {
         const mountList = (sync: boolean) => {

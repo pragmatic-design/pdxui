@@ -2,32 +2,30 @@
 
 import type { GridContext, AnyColumn } from './grid-context';
 import { canFilter, isEditableColumn } from './grid-context';
-import { prefetchModule, prefetchTags, type LazyTag } from '../shared/lazy-tags';
+import { prefetchTags, type LazyTag } from '../shared/lazy-tags';
+import { lazyPart, loadError, prefetchPart, type LazyPart } from '../shared/lazy-part';
 import { filterInputTag, filterControls } from '../shared/filter-fields';
 import { colToFieldInfo } from './grid-filter-fields';
 import type * as ExportModule from './grid-export';
 import { shownColumns } from './grid-copy';
 import type * as ColumnMenuModule from './grid-column-menu';
 import type * as FilterPopoverModule from './grid-filter-popover';
+import type * as RowFormModule from './grid-row-form';
 
-/** A chunk loaded once: its load, shared by the prefetch and the gesture, and the module once it is in. */
-export interface GridPart<T> {
-    load(): Promise<T>;
-    /** The module when it has arrived, or null: what closes a panel needs no load, since none is open. */
-    readonly loaded: T | null;
-}
+/** A part of the grid: the library's lazy part (`shared/lazy-part.ts`). */
+export type GridPart<T> = LazyPart<T>;
+const gridPart = lazyPart;
+export { loadError };
 
-function gridPart<T>(importer: () => Promise<T>): GridPart<T> {
-    let promise: Promise<T> | null = null;
-    let module: T | null = null;
-    return {
-        // A load that failed is forgotten, so the next gesture asks again instead of failing for good.
-        load: () => promise ??= importer().then((m) => (module = m), (error: unknown) => {
-            promise = null;
-            throw error;
-        }),
-        get loaded() { return module; },
-    };
+/**
+ * The form a row is edited through. A grid with an editable column loads it before it is ready
+ * (`needsRowForm`), so `startEdit` finds it there; a grid without one loads it if a row edit is asked for.
+ */
+export const rowFormPart = gridPart<typeof RowFormModule>(() => import('./grid-row-form'));
+
+/** Whether this grid can edit a row: an edit mode, and a column the reader may change. */
+export function needsRowForm(gc: GridContext): boolean {
+    return gc.editMode() !== 'none' && ((gc.grid?.columns.peek() ?? []) as AnyColumn[]).some(isEditableColumn);
 }
 
 /** The edit form, prefetched only for grids that offer a dialog. */
@@ -83,9 +81,7 @@ export function openColumnFilter(gc: GridContext, col: AnyColumn, anchor: HTMLEl
 export function prefetchGridParts(gc: GridContext, host: HTMLElement): void {
     const toolbar = gc.hasToolbar();
     const columns = (gc.grid?.columns.peek() ?? []) as AnyColumn[];
-    const prepare = (part: GridPart<unknown>) => {
-        if (!part.loaded) prefetchModule(() => host.isConnected ? part.load() : Promise.resolve());
-    };
+    const prepare = (part: GridPart<unknown>) => prefetchPart(part, host);
     if (toolbar) {
         prepare(columnMenuPart);
         prepare(exportPart);
@@ -152,6 +148,3 @@ export async function openPanel<T>(gc: GridContext, at: HTMLElement, part: GridP
     }
 }
 
-export function loadError(anchor: HTMLElement, error: unknown): void {
-    anchor.dispatchEvent(new CustomEvent('pdx-load-error', { bubbles: true, composed: true, detail: { error } }));
-}

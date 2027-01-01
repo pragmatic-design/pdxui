@@ -194,7 +194,7 @@ export function followWhen(
 }
 
 // A page can load @for without the shell's @if pulling in the list reconciler.
-export { each, eachDestructured, eachRow, eachStatic } from './each';
+export { each, eachDestructured, eachDestructuredSync, eachRow, eachRowSync, eachStatic, eachStaticSync } from './each';
 
 /**
  * Switch/case rendering. Reactively renders the matching case.

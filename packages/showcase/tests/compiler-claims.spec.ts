@@ -16,6 +16,7 @@ import { test, expect } from './fixture';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
+import { keySelectors } from '../../compiler/src/compiler/keyed-selectors';
 
 const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'assets');
 
@@ -107,6 +108,28 @@ test.describe('CSS "extracted, zero JS overhead" — TRUE', () => {
     test('the design system is extracted too, as it always was', () => {
         // It is an ordinary CSS import, extracted like any other.
         expect(bundle('.css')).toContain('--pdx-');
+    });
+});
+
+test.describe('selectors: every rule a browser can file under a class or a tag is written so — TRUE', () => {
+    /**
+     * A browser tries a rule only on the elements that have the id, class or tag of its rightmost
+     * compound; `:is(.a, .b)` there, or a nested `&` under a selector list, has none, and the rule is
+     * tried on every element. The build writes those as selector lists (the compiler's
+     * `keySelectors`), where the cascade cannot tell the difference. What it gains is measured in a
+     * browser, alternated against a build without it: style recalculation at 0.80 to 0.91 of the time
+     * while /customers and /intake load.
+     */
+    test('the built stylesheets have nothing left to key', () => {
+        for (const file of readdirSync(DIST).filter((f) => f.endsWith('.css'))) {
+            const css = readFileSync(join(DIST, file), 'utf8');
+            expect(keySelectors(css) === css, `${file} still has a selector the build could have keyed`).toBe(true);
+        }
+    });
+
+    test('control — the design system\'s sources have, so the check above can fail', () => {
+        const base = readFileSync(resolve(DIST, '..', '..', '..', 'design', 'src', 'surfaces', 'base.css'), 'utf8');
+        expect(keySelectors(base)).not.toBe(base);
     });
 });
 

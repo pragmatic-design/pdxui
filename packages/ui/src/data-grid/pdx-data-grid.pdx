@@ -104,7 +104,7 @@ import iconInbox from '../icon/pragmatic/inbox';
 
 // The editors, the filter controls and the edit dialog are created only when someone edits or
 // filters: they load then (shared/lazy-tags.ts), or when the browser is idle in a grid that can.
-import { prefetchGridParts, startExport, cancelExports, openColumnFilter, openPanel, cancelPanel, dialogPart, columnMenuPart, filterPopoverPart } from './grid-parts';
+import { prefetchGridParts, needsRowForm, rowFormPart, startExport, cancelExports, openColumnFilter, openPanel, cancelPanel, dialogPart, columnMenuPart, filterPopoverPart } from './grid-parts';
 import '../pagination/pdx-pagination.pdx';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
@@ -1413,13 +1413,19 @@ $effect(() => {
     }
     buildGrid();
     prefetchGridParts(gc, host);
-    if (!isReady) {
+    const settle = () => {
+      if (isReady) return;
       isReady = true;
       resolveReady();
       // The event is for a caller that holds the element before it is up — a page's
       // `:ref` — when nothing is exposed on it yet but a listener can be added.
       pdxReady();
-    }
+    };
+    // A grid that can edit a row is ready once the row's form is there, so `startEdit` starts the
+    // edit before it returns. A form that could not be loaded does not hold the grid: the edit that
+    // asks for it loads it again and reports the failure.
+    if (needsRowForm(gc) && !rowFormPart.loaded) void rowFormPart.load().then(settle, settle);
+    else settle();
   });
 });
 

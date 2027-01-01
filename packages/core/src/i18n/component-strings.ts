@@ -87,7 +87,12 @@ export function getComponentString(component: string, key: string, fallback?: st
             ?? _locale().get(component)?.[key]
             ?? _defaults().get(component)?.[key]
             ?? fallback
-            ?? key));
+            ?? key,
+            // With `equals`, its readers hear of a change of THIS string only. Without it every
+            // registration told them «maybe», and a computed that read it was computed again: each
+            // component's module registers its strings as it arrives, so a value derived from one
+            // string was made anew as many times as components arrived after it.
+            { equals: Object.is }));
         _strings.set(id, string);
     }
     return string;

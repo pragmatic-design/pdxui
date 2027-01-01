@@ -918,7 +918,21 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // kept for the type stored last, a row's bindings are collected in one reused array, a row built
 // unselected is not written for the selection — and `@for … @sync` reaches the list as an option:
 // a quarter less script creating 1,000 benchmark rows, for about 0.3 KB gzip across the app's chunks.
-const BUDGET_KB = { entry: 38.7, js: 559.4, css: 78.0, blocking: 95.9 };
+// css 78.0 → 79.0 and blocking 95.9 → 96.7 (the owner's standing rule; this machine reads 78.8 and 96.5,
+// entry and js as they were; 0.2 for CI's line): the build writes the selectors a browser cannot file
+// under a class or a tag as selector lists that it can (`keySelectors`, in the compiler). A rule tried
+// on every element of the page is then tried only where its key is: style recalculation takes 0.80 to 0.91 of
+// the time while /customers and /intake load, and what each element computes is unchanged. A list
+// repeats what `:is()` and nesting said once, which is the kilobyte.
+// js 559.4 → 559.9 (the owner's standing rule; this machine reads 559.5 and CI 559.8): the form
+// a grid's row is edited through is a chunk of its own, which a route with a grid no longer loads
+// before it paints; a chunk more costs its own wrapper, about 0.1 KB across the app.
+// js 559.9 → 563.1 and css 79.0 → 79.7 (the owner's standing rule; this machine reads 562.7 and 79.5,
+// 0.4 and 0.2 for CI's line): the date picker's calendar and time picker are chunks of their own, loaded
+// when its panel opens, so a route with a date field loads less before it paints (/intake 255.0 →
+// 248.1 KB, ROUTE_BUDGET_KB below). More chunks compress less well than one, and each stylesheet
+// repeats the field surface it shares with the picker: that is the 3.2 KB of JS and 0.5 of CSS in all.
+const BUDGET_KB = { entry: 38.7, js: 563.1, css: 79.7, blocking: 96.7 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
@@ -1192,7 +1206,12 @@ test('the stylesheets a first paint waits for carry no text field the landing ro
 // kept for the type stored last, a row's bindings are collected in one reused array, a row built
 // unselected is not written for the selection — and `@for … @sync` reaches the list as an option:
 // a quarter less script creating 1,000 benchmark rows, for about 0.3 KB gzip across the app's chunks.
-const ROUTE_BUDGET_KB = { heaviest: 255.5, standard: 245.8, median: 135.5 };
+// heaviest 255.5 → 256.4 and median 135.5 → 136.2 (the owner's standing rule; /intake reads 256.2 KB
+// here, 262,347 B of scripts and styles, and the median 136.0): the stylesheets with keyed selectors,
+// as BUDGET_KB above says, for 0.80 to 0.91 of the style recalculation while these routes load.
+// heaviest 256.4 → 248.3 (/intake reads 248.1 KB here): its date fields no longer bring the calendar
+// and the time picker before anyone opens one.
+const ROUTE_BUDGET_KB = { heaviest: 248.3, standard: 245.8, median: 136.2 };
 
 /** Every path in the entry's route table. */
 function routePaths(): string[] {
@@ -1257,7 +1276,12 @@ test('optional file, chart and validation tools grow only the deferred budget', 
     // to tenths and reserves 0.2 KiB for CI. Keep the four lazy entries independently bounded.
     // js 547.0 → 547.5: the remaining JS measures 547.262 KiB with the lighter row build and `@sync` in
     // core (the budgets above say why), rounded up to tenths with the same 0.2 KiB for CI.
-    const REST_CAP_KB = { js: 547.5, css: 77.3 };
+    // css 77.3 → 78.4: the remaining CSS measures 78.103 KiB with keyed selectors (BUDGET_KB above says
+    // why), rounded up to tenths with the same 0.2 KiB for CI.
+    // js 547.5 → 547.9 (measured 547.620 here and 547.846 on CI): the grid's row form as a chunk of its own, as above.
+    // js 547.9 → 551.0 (measured 550.745, 0.25 for CI's line): the date picker's calendar and time picker as chunks, as BUDGET_KB says.
+    // css 78.4 → 79.1 (measured 78.871, 0.2 for CI's line): the calendar's and the time picker's stylesheets as files of their own.
+    const REST_CAP_KB = { js: 551.0, css: 79.1 };
     for (const ext of ['js', 'css'] as const) {
         const rest = readdirSync(DIST).filter(file => file.endsWith('.' + ext) && !deferred.has(file));
         const bytes = rest.reduce((sum, file) => sum + gzipSync(readFileSync(join(DIST, file))).length, 0);
@@ -1325,7 +1349,9 @@ test('the full static graph of every route includes the document and counts shar
         // 4,740 B HTML + 214,702 B JS + 45,870 B CSS = 265,312 B gzip.
         // Intake 266,000 → 266,500 B (the owner's standing rule; it reads 266,180 B here: 4,748 B HTML +
         // 215,465 B JS + 45,967 B CSS): the lighter row build and `@sync` in core, as the budgets above say.
-        expect(html + js + css, path).toBeLessThanOrEqual(intake ? 266500 : 257000);
+        // Intake 266,500 → 267,400 B (it reads 267,095 B here: 4,748 B HTML + 215,465 B JS + 46,882 B CSS):
+        // the stylesheets with keyed selectors, as BUDGET_KB above says.
+        expect(html + js + css, path).toBeLessThanOrEqual(intake ? 267400 : 257000);
     }
 });
 

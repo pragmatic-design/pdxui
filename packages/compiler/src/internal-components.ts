@@ -43,7 +43,9 @@ function relativePdxImports(script: string): string[] {
     // A component declaring a lazy tag owns its internal view even though its
     // registration is deferred. Do not treat arbitrary dynamic imports as views.
     if (!script.includes('@lazy') || !script.includes('import(')) return files;
-    const lazy = [...script.matchAll(/^\s*@lazy\s+([\w-]+)/gm)].map(m => m[1]);
+    // Match: a `@lazy` declaration at the start of a line. Groups: [1]=its tags, one or several
+    // separated by commas (`@lazy pdx-a, pdx-b;`).
+    const lazy = [...script.matchAll(/^\s*@lazy\s+([\w-]+(?:\s*,\s*[\w-]+)*)/gm)].flatMap(m => m[1].split(',').map(tag => tag.trim()));
     function visit(node: ts.Node): void {
         if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
             const spec = node.arguments[0];

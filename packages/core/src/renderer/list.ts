@@ -90,22 +90,35 @@ type Animated = TransitionOptions & { animate: ListAnimation };
  * The options of a hand-written `repeat()` / `repeatRows()`: its transitions run with
  * `listAnimation`, given here. What the compiler emits names the animation itself, and goes through
  * `mountList`, so a list with no transition brings no animation code into a bundle.
+ *
+ * The same for its slices: `slices` as a boolean, or left out, becomes the slicer here. `sliced` is
+ * what a list that leaves it out does.
  */
-function withAnimation(options: RepeatOptions | undefined): RepeatOptions | undefined {
+function handWritten(options: RepeatOptions | undefined, sliced: boolean): RepeatOptions | undefined {
     const t = options?.transitions;
-    return t && !t.animate ? { ...options, transitions: { ...t, animate: listAnimation } } : options;
+    const animated = t && !t.animate ? { ...options, transitions: { ...t, animate: listAnimation } } : options;
+    return (options?.slices ?? sliced) === true ? { ...animated, slices: appendInSlices } : animated;
 }
+
+/**
+ * What renders a large append in slices: `appendInSlices` (list-slices.ts). A list is given it, as it
+ * is given its animation: a bundle whose lists all render in one pass carries no slicing code. It
+ * creates rows `from` … `to - 1` in slices, before `endMarker`, and returns the controller that stops it.
+ */
+export type ListSlicer = <R extends { nodes: Node[]; dispose?: (() => void) | null }>(
+    rows: R[], from: number, to: number, create: (index: number) => R, endMarker: Comment, onDone: () => void,
+) => AbortController;
 
 /** Options for repeat rendering. */
 export interface RepeatOptions {
     transitions?: TransitionOptions;
     /**
-     * Render a large append in slices (#242). Left out, a list of row getters slices and a list of
-     * values does not: a hand-written `repeat()`'s caller may read the DOM right after. True is what a
-     * destructured `@for` compiles to (#398); false is `@for … @sync`, every row in the task that wrote
-     * the list.
+     * Render a large append in slices (#242). To `repeat()` and `repeatRows()`, a boolean: left out, a
+     * list of row getters slices and a list of values does not, because a hand-written `repeat()`'s
+     * caller may read the DOM right after. What the compiler emits gives the slicer itself,
+     * `appendInSlices`, or nothing for a `@for … @sync`: every row in the task that wrote the list.
      */
-    slices?: boolean;
+    slices?: boolean | ListSlicer;
     /**
      * `@empty` (#1233, list-empty.ts): shown between the list's markers while it has no row, removed
      * and disposed when the first row comes.
@@ -133,7 +146,7 @@ export function repeat<T>(
     renderFn: (item: T, index: number) => Node,
     options?: RepeatOptions
 ): DocumentFragment {
-    return mountList(items, keyFn, { mode: 'value', render: renderFn }, withAnimation(options));
+    return mountList(items, keyFn, { mode: 'value', render: renderFn }, handWritten(options, false));
 }
 
 /**
@@ -148,7 +161,7 @@ export function repeatRows<T>(
     renderFn: (item: () => T, index: () => number) => Node,
     options?: RepeatOptions
 ): DocumentFragment {
-    return mountList(items, keyFn, { mode: 'getters', render: renderFn }, withAnimation(options));
+    return mountList(items, keyFn, { mode: 'getters', render: renderFn }, handWritten(options, true));
 }
 
 export function mountList<T>(
@@ -193,11 +206,12 @@ export function followList<T>(
     const statics = renderer.mode === 'getters' ? renderer.static : undefined;
     // The slices of a large append still to run (#242); `mapped` holds only the rows made so far.
     let pending: AbortController | null = null;
-    // Only what `@for` compiles to slices — row getters, or value rows that asked for it (#398): a
-    // hand-written repeat()'s caller may read the DOM at once. A `@for … @sync` asked for no slices.
-    const slice: SliceRest<T> | undefined = (options?.slices ?? renderer.mode === 'getters')
+    // Only a list given a slicer slices: what `@for` compiles to, and a hand-written repeatRows(). A
+    // hand-written repeat()'s caller may read the DOM at once, and a `@for … @sync` asked for no slices.
+    const slicer = options?.slices;
+    const slice: SliceRest<T> | undefined = typeof slicer === 'function'
         ? (rows, from, to, create) => {
-            pending = appendInSlices(rows, from, to, create, endMarker, () => { pending = null; });
+            pending = slicer(rows, from, to, create, endMarker, () => { pending = null; });
         }
         : undefined;
 

@@ -2472,6 +2472,10 @@ keeps its real duration even when it needs a taller click target. Crowded days s
 horizontally. For a narrow panel use `useAdaptive` with its container and switch to the
 agenda view, keeping the date and events in the parent.
 
+The event editor is loaded the first time an event is opened, and fetched while the browser
+is idle before that. A scheduler with `editor="none"` never loads it. If it cannot be loaded,
+the editor does not open and the scheduler fires `pdx-load-error`.
+
 ## Comparing a metric
 
 Use [Statistic with a comparison](/components/pdx-statistic) for a current

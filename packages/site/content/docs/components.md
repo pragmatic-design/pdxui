@@ -60,6 +60,14 @@ lets the template render `<pdx-icon>` (a server render writes it too, its props 
 the compiler leaves it out of the component's imports, and an effect in the script loads it the first
 time it is drawn. A segmented control of labels never loads the icons this way.
 
+A library component can leave a part of itself out of its module in the same way, and your markup
+says when the page needs it at once. `<pdx-date-picker>` loads its calendar when its panel is first
+opened; `<pdx-date-picker inline>` draws the calendar as content, so the compiler imports it with the
+picker and it is there when the page paints. The same holds for `mode="datetime"` or `show-time` and the
+time picker. An attribute bound to a value the compiler cannot read (`:inline="wide"`) imports nothing,
+and the component loads the part itself: it works either way, a written attribute only makes it arrive
+in time. A component package lists these in a `parts.json` beside its manifest.
+
 Each block is optional — a `.pdx` with just a `<template>` is a valid component — and one
 `<template>` and one `<script>` is the limit. **`<style>` you may write more than once**, which is how
 a component ships its own scoped CSS *and* the page-level CSS it owns. The next section says what the

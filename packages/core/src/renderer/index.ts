@@ -3,7 +3,7 @@ export { html } from './template';
 export { repeat } from './list';
 export { repeatWithSlot } from './slot-repeat';
 export { setProp, bindGesture, insert, remove, text, marker } from './dom';
-export { when, whenBlock, each, eachDestructured, eachRow, match, pipe, show, portal, dynamic } from './helpers';
+export { when, whenBlock, each, eachDestructured, eachDestructuredSync, eachRow, eachRowSync, match, pipe, show, portal, dynamic } from './helpers';
 export { whenChain } from './when-chain';
 export { enter, exit, injectTransitionCSS, blockAnimation } from './transitions';
 export { flipAnimate, recordPositions, listAnimation } from './list-animation';

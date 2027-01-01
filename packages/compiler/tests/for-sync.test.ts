@@ -2,7 +2,8 @@
 // more than 1 000 rows renders them in slices (core's list-slices.ts), which keeps the page answering
 // while a large list arrives, and leaves the rows still to come out of the DOM until they settle. Code
 // that reads the whole list right after the write — a measure, a print, an export — asks for `@sync`.
-// It compiles to the last argument of the list's call, by position, whichever of the three it is.
+// It compiles to the `…Sync` form of the list's helper, whichever of the three it is: the same list
+// without core's slicer, so a bundle whose lists are all `@sync` carries no slicing code.
 
 import { describe, it, expect } from 'vitest';
 import { compile } from '../src/plugin';
@@ -41,31 +42,51 @@ describe('the grammar', () => {
     });
 });
 
-describe('it compiles to the last argument of the list', () => {
-    it('a reactive row: eachRow, after the transitions and @empty', () => {
+/** The names a compiled module imports from core. */
+const coreImports = (code: string): string[] => {
+    const line = /import \{([^}]*)\} from ['"]@pdxui\/core['"]/.exec(code);
+    expect(line, 'the import from @pdxui/core').not.toBeNull();
+    return line![1].split(',').map((name) => name.trim());
+};
+
+describe('it compiles to the list helper that carries no slicer', () => {
+    it('a reactive row: eachRowSync, with the arguments eachRow takes', () => {
         const row = '<li>{{ i }} {{ r.name }}</li>';
-        expect(tail(built(`<ul>@for (rows as r, i; track r.id) @sync { ${row} }</ul>`), 'eachRow')).toBe(',undefined,undefined,true)');
-        expect(tail(built(`<ul>@for (rows as r, i; track r.id) { ${row} }</ul>`), 'eachRow')).toBe(')');
+        const synced = built(`<ul>@for (rows as r, i; track r.id) @sync { ${row} }</ul>`);
+        expect(tail(synced, 'eachRowSync')).toBe(')');
+        expect(coreImports(synced)).toContain('eachRowSync');
+        expect(coreImports(synced)).not.toContain('eachRow');
+        const sliced = built(`<ul>@for (rows as r, i; track r.id) { ${row} }</ul>`);
+        expect(tail(sliced, 'eachRow')).toBe(')');
+        expect(coreImports(sliced)).not.toContain('eachRowSync');
     });
 
-    it('a value row: eachStatic, after the selections its rows show', () => {
+    it('a value row: eachStaticSync, after the selections its rows show', () => {
         const row = '<li :class.on="r.id === picked">{{ r.name }}</li>';
-        const withSync = tail(built(`<ul>@for (rows as r; track r.id) @sync { ${row} }</ul>`), 'eachStatic');
-        expect(withSync).toMatch(/^,undefined,undefined,rowSelections\(.*\),true\)$/);
-        expect(tail(built('<ul>@for (rows as r; track r.id) @sync { <li>{{ r.name }}</li> }</ul>'), 'eachStatic')).toBe(',undefined,undefined,undefined,true)');
+        const withSync = built(`<ul>@for (rows as r; track r.id) @sync { ${row} }</ul>`);
+        expect(tail(withSync, 'eachStaticSync')).toMatch(/^,undefined,undefined,rowSelections\(.*\)\)$/);
+        expect(coreImports(withSync)).not.toContain('eachStatic');
+        expect(tail(built('<ul>@for (rows as r; track r.id) @sync { <li>{{ r.name }}</li> }</ul>'), 'eachStaticSync')).toBe(')');
     });
 
-    it('a destructured binding: eachDestructured', () => {
-        expect(tail(built('<ul>@for (rows as { id, name }; track id) @sync { <li>{{ name }}</li> }</ul>'), 'eachDestructured')).toBe(',undefined,undefined,true)');
+    it('a destructured binding: eachDestructuredSync', () => {
+        const code = built('<ul>@for (rows as { id, name }; track id) @sync { <li>{{ name }}</li> }</ul>');
+        expect(tail(code, 'eachDestructuredSync')).toBe(')');
+        expect(coreImports(code)).not.toContain('eachDestructured');
     });
 
-    it('with @empty, the option follows it', () => {
+    it('with @empty, it is the last argument', () => {
         const code = built('<ul>@for (rows as r, i; track r.id) @sync { <li>{{ i }}</li> } @empty { <li>none</li> }</ul>');
-        expect(code).toMatch(/eachRow\([\s\S]*,undefined,listEmpty\([\s\S]*\),true\);/);
+        expect(code).toMatch(/eachRowSync\([\s\S]*,undefined,listEmpty\([\s\S]*\)\);/);
     });
 
     it('development compiles it the same way', () => {
         const code = compile(sfc('<ul>@for (rows as r, i; track r.id) @sync { <li>{{ i }}</li> }</ul>'), 'list.pdx').code;
-        expect(tail(code, 'eachRow')).toBe(',undefined,undefined,true)');
+        expect(tail(code, 'eachRowSync')).toBe(')');
+    });
+
+    it('a module compiled to hydrate adopts its list', () => {
+        const code = compile(sfc('<ul>@for (rows as r, i; track r.id) @sync { <li>{{ i }}</li> }</ul>'), 'list.pdx', [], undefined, { production: true, hydrate: true }).code;
+        expect(code).toContain('adoptList');
     });
 });

@@ -54,6 +54,11 @@ const bind = /* @__PURE__ */ createBinder();
 function createBinder() {
     const _bound: BoundAttr[] = [];
     const _readers = new WeakMap<Element, Map<string, () => unknown>>();
+    // The length at which the list is next swept of collected elements: twice what the last sweep
+    // left, so a page that binds n strings walks the list a number of times that does not grow with n.
+    // Swept every 512 registrations it was walked n/512 times: a fifth of the time building 1,000
+    // date pickers.
+    let _sweepAt = 512;
 
     function write(el: Element, attr: string, value: unknown): void {
         if (attr === TEXT) el.textContent = value as string;
@@ -61,14 +66,17 @@ function createBinder() {
         else el.setAttribute(attr, value as string);
     }
 
-    /** Re-apply every live binding and forget the collected ones. */
-    function reapplyUiAttrs(): void {
+    /**
+     * Forget the bindings of collected elements and, when the strings changed (`rewrite`), write the
+     * live ones again. A sweep alone writes nothing: what a binding wrote when it was made still holds.
+     */
+    function sweepUiAttrs(rewrite: boolean): void {
         let live = 0;
         for (const entry of _bound) {
             const el = entry.ref.deref();
             const read = el && _readers.get(el)?.get(entry.attr);
             if (!el || !read) continue;
-            write(el, entry.attr, read());
+            if (rewrite) write(el, entry.attr, read());
             _bound[live++] = entry;
         }
         _bound.length = live;
@@ -88,7 +96,10 @@ function createBinder() {
         if (!known) {
             _bound.push({ ref: new WeakRef(el), attr });
             // A long list writes thousands of these; without an occasional sweep the array only grows.
-            if (_bound.length % 512 === 0) reapplyUiAttrs();
+            if (_bound.length >= _sweepAt) {
+                sweepUiAttrs(false);
+                _sweepAt = Math.max(512, _bound.length * 2);
+            }
         }
     }
 
@@ -96,7 +107,7 @@ function createBinder() {
     // would dispose it with that component and freeze every other translation.
     effect(() => {
         componentStringsChanged();
-        reapplyUiAttrs();
+        sweepUiAttrs(true);
     });
     return bind;
 }

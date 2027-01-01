@@ -50,8 +50,10 @@ import { initCalendarStructuralProps, makeTimePicker, makeCompareRow, makeTrigge
 import { DATE_PICKER_SHEET_QUERY } from './date-picker-sheet';
 import type { DatePreset } from './date-picker-types';
 import './date-picker-strings';
-import '../calendar/pdx-calendar.pdx';
-import '../time-picker/pdx-time-picker.pdx';
+// The calendar is loaded when the panel that draws it is opened (`calendarPart`), or named by the
+// page's markup (parts.json: `inline`), not with every date picker.
+// The time picker is loaded for a mode with a time (`timePart`), not with every date picker.
+import { lazyPart, loadError, prefetchPart } from '../shared/lazy-part';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/date-picker.css';
@@ -421,8 +423,34 @@ function makeCalendar(): HTMLElement {
   return cal;
 }
 
+/**
+ * The calendar: a chunk of its own, which a picker nobody opens never fetches. Its element is made
+ * with the panel and takes its props over when its definition arrives. An `inline` picker draws it as
+ * content: a page that writes `inline` imports the calendar with the picker (parts.json, read by the
+ * compiler), and one that binds it asks for it here, as it is built.
+ */
+const calendarPart = lazyPart(() => import('../calendar/pdx-calendar.pdx'));
+const calendarHere = (): boolean => customElements.get('pdx-calendar') !== undefined;
+/** Ask for the calendar now; an open panel takes the focus in once it has arrived. */
+function loadCalendar(): void {
+  calendarPart.load().then(() => { if (isOpen) focusIntoPanel(); }, (error: unknown) => loadError(el, error));
+}
+
+/**
+ * The time picker, drawn only in a mode with a time: a chunk of its own, which a picker of dates
+ * never fetches. Its element is made with the panel and takes its attributes over when its
+ * definition arrives, asked for as the panel is built.
+ */
+const timePart = lazyPart(() => import('../time-picker/pdx-time-picker.pdx'));
+
 /** The time row: one picker, or two with a separator for a range. */
 function makeTimeRow(loc: string): HTMLElement {
+  if (customElements.get('pdx-time-picker') === undefined) {
+    timePart.load().then(() => {
+      // A time-only picker opened before its time picker arrived has nothing to focus yet.
+      if (isOpen && isTimeOnly()) focusIntoPanel();
+    }, (error: unknown) => loadError(el, error));
+  }
   const timeWrap = document.createElement('div');
   timeWrap.className = 'pdx-date-picker-time';
   const opts = { format: timeFormat as string, showSeconds: showSeconds as boolean, step: timeStep as number };
@@ -659,6 +687,7 @@ function build(): void {
     if (!timeOnly) {
       calendarEl = makeCalendar();
       el.appendChild(calendarEl);
+      if (!calendarHere()) loadCalendar();
     }
     if (showTimePicker) el.appendChild(makeTimeRow(loc));
     if (withCompare) el.appendChild(makeCompareRow((on) => { compareEnabled = on; }));
@@ -766,6 +795,8 @@ function build(): void {
   if (!timeOnly) {
     calendarEl = makeCalendar();
     main.appendChild(calendarEl);
+    // Fetched while the browser is idle, so the first opening finds it there.
+    if (!calendarHere()) prefetchPart(calendarPart, el);
   }
   if (showTimePicker) main.appendChild(makeTimeRow(loc));
   if (withCompare) main.appendChild(makeCompareRow((on) => { compareEnabled = on; }));
@@ -801,7 +832,8 @@ function build(): void {
       if (nowOpen) {
         panel.style.zIndex = String(overlayStack.push(panel.id));
         overlayStack.onDismiss(panel.id, closePopover);
-        focusIntoPanel();
+        // A calendar still on its way takes the focus when it arrives (`loadCalendar`).
+        if (timeOnly || calendarHere()) focusIntoPanel(); else loadCalendar();
         openChange({ value: true });
       } else {
         overlayStack.pop(panel.id);

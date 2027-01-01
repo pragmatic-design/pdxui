@@ -1,5 +1,5 @@
 <template>
-  <div class="pdx-scheduler" data-part="root" role="group" :aria-label="label || uiString('scheduler', 'label')">
+  <div class="pdx-scheduler" data-part="root" role="group" :aria-label="label || uiString('scheduler', 'label')" :aria-busy="editing && !editorReady ? 'true' : null">
     <div class="pdx-scheduler-toolbar" data-part="toolbar" role="toolbar" :aria-label="uiString('scheduler', 'toolbar')">
       <button type="button" class="pdx-scheduler-button" data-part="prev" :aria-label="uiString('scheduler', 'previous')" :disabled="disabled" @click="step(-1)" :innerHTML="GLYPH_CHEVRON_LEFT"></button>
       <button type="button" class="pdx-scheduler-button" data-part="todayButton" :disabled="disabled" @click="goToday()">{{ uiString('scheduler', 'today') }}</button>
@@ -56,7 +56,7 @@
     }
     <span class="pdx-sr-only" :id="hintId">{{ uiString('scheduler', 'instructions') }}</span>
     <span class="pdx-sr-only" :id="createHintId">{{ uiString('scheduler', 'createInstructions') }}</span>
-    @if (editing) {
+    @if (editing && editorReady) {
       <pdx-scheduler-editor :draft="editing" :resources="resources" :zone="zone" :locale="loc" :editorFields="editorFields" :editorContent="editorContent"
         @save="onEditorSave($event.detail.event, $event.detail.scope)" @remove="onEditorDelete($event.detail.scope)" @discard="closeEditor()"></pdx-scheduler-editor>
     }
@@ -145,8 +145,9 @@ import { parseIcs, toIcs, type IcsSkipped } from './ics';
 // The error alert's module is loaded when a load first fails (`showError`); only its type is here.
 import type { DataErrorSnippet } from '../shared/data-error';
 import { dataErrorSlot } from '../shared/data-error-slot';
+import { lazyPart, loadError as partLoadError, prefetchPart } from '../shared/lazy-part';
 import './scheduler-agenda.pdx';
-import './scheduler-editor.pdx';
+// The event editor is loaded when an event is first opened (`editorPart`), not with the scheduler.
 import './scheduler-month.pdx';
 import './scheduler-time-grid.pdx';
 import './scheduler-timeline.pdx';
@@ -303,6 +304,8 @@ $effect(() => {
   requestAnimationFrame(() => showError(failed));
 });
 @expose exportCsv, exportXlsx, exportIcs, importIcs, print;
+/** The event editor: loaded when an event is first opened (`editorPart`). */
+@lazy pdx-scheduler-editor;
 
 let gridEl = $signal<HTMLElement | null>(null);
 /**
@@ -332,6 +335,21 @@ let selection = $signal<{ anchor: { row: number; col: number }; cell: { row: num
 let editing = $signal<{ event: SchedulerEvent; isNew: boolean; series?: SchedulerEvent } | null>(null);
 /** What had the focus when the editor opened: it gets it back when the editor closes. */
 let editReturn: HTMLElement | null = null;
+/**
+ * Whether the editor's element is defined. The editor is a dialog of fields, pickers and the repetition
+ * editor, a chunk of its own: a calendar that is only read, or edited by the app's own form, never
+ * fetches it. It is drawn once defined, since a binding written on an element that is not upgraded yet
+ * would be written as an attribute.
+ */
+let editorReady = $signal(typeof customElements !== 'undefined' && customElements.get('pdx-scheduler-editor') !== undefined);
+/** The editor's module, asked for once; a failed load is asked for again by the next gesture. */
+const editorPart = lazyPart(() => import('./scheduler-editor.pdx').then(() => { editorReady = true; return true; }));
+/**
+ * An editor asked for and not drawn yet. The grid waits for it: a key or a click in between would move
+ * or delete the event the editor is about to open on. Asked for at idle, the module is there before the
+ * first gesture almost always; on a connection that saves data it is fetched by that gesture.
+ */
+function editorPending(): boolean { return editing !== null && !editorReady; }
 /** The scheduler is being printed: every slot, row and column is drawn, the paper having no scroll. */
 let printMode = $signal(false);
 
@@ -519,6 +537,8 @@ function eventById(id: string): SchedulerEvent | undefined { return expanded.fin
 
 function onKey(e: KeyboardEvent): void {
   if (disabled) return;
+  // An editor on its way: Escape gives it up, and nothing else changes what it is about to open on.
+  if (editorPending()) { if (e.key === 'Escape') closeEditor(); return; }
   if (lift) { onLiftKey(e); return; }
   const cell = cellOf(e.target);
   if (!cell) return;
@@ -570,7 +590,7 @@ function onKey(e: KeyboardEvent): void {
 
 function onClick(e: MouseEvent): void {
   // The click a drag ends with is the drag's, not a click on what it was dropped on.
-  if (disabled || drag.swallowClick()) return;
+  if (disabled || editorPending() || drag.swallowClick()) return;
   if (lift?.byMenu) { placePicked(cellOf(e.target)); return; }
   if (lift) { endLift(false); return; }
   if (selection) dropSelection();
@@ -657,7 +677,7 @@ function pointAt(x: number, y: number): DropPoint | null {
 }
 function onPointerDown(e: PointerEvent): void {
   // An event picked from its ⋯ waits for the click that places it.
-  if (lift?.byMenu) return;
+  if (lift?.byMenu || editorPending()) return;
   if (lift) endLift(false);
   if (selection) dropSelection();
   drag.down(e);
@@ -689,7 +709,7 @@ function liftEvent(id: string, row: number, col: number, gesture: 'move' | 'end'
 }
 /** A choice in an event's ⋯: «Move» or «Resize» picks it up, for a click on a slot or the arrows. */
 function onMenu(e: CustomEvent<{ key: string }>): void {
-  if (disabled) return;
+  if (disabled || editorPending()) return;
   const host = e.target instanceof Element ? e.target.closest(EVENT) as HTMLElement | null : null;
   const cell = cellOf(host);
   if (!host || !cell || (e.detail.key !== 'move' && e.detail.key !== 'resize')) return;
@@ -848,6 +868,12 @@ function openEditor(e: SchedulerEvent, isNew: boolean): void {
   editReturn = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   const series = isOccurrence(e) ? events.find((x) => x.id === e.seriesId) : undefined;
   editing = series ? { event: e, isNew, series } : { event: e, isNew };
+  // Usually there already, asked for when the scheduler mounted. If it cannot be loaded, the editor
+  // that never opened is closed, the focus goes back, and the page hears `pdx-load-error`.
+  if (!editorReady) editorPart.load().catch((error: unknown) => {
+    if (editing) closeEditor();
+    partLoadError(el, error);
+  });
 }
 /** The editor closed: the focus goes back where it was, or to the grid's cell. */
 function closeEditor(focusId?: string): void {
@@ -930,7 +956,7 @@ function onEditorDelete(scope?: 'occurrence' | 'series'): void {
 
 /** A double click on an event edits it. */
 function onDblClick(e: MouseEvent): void {
-  if (disabled || lift) return;
+  if (disabled || lift || editorPending()) return;
   const host = e.target instanceof Element ? e.target.closest(EVENT) as HTMLElement | null : null;
   const ev = host ? eventById(host.dataset.id ?? '') : undefined;
   if (ev && canEdit(ev)) openEditor(ev, false);
@@ -1041,6 +1067,8 @@ onMount(() => {
   el.addEventListener('touchmove', drag.holdScroll, { passive: false });
   window.addEventListener('beforeprint', beforePrint);
   window.addEventListener('afterprint', afterPrint);
+  // Fetched while the browser is idle, so the first event opened finds its editor there.
+  if (editor === 'dialog' && !editorReady) prefetchPart(editorPart, el);
 });
 onDestroy(() => {
   if (clock !== undefined) clearInterval(clock);

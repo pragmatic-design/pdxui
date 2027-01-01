@@ -13,6 +13,8 @@ export default defineConfig({
             // the barrel in a build, which has no `initDevTools`. The string renderer too (#160):
             // `@pdxui/core/server` is for static generation, and no client bundle carries it. Shared
             // code is a shared chunk. Hydration too: `@pdxui/core/hydrate` is for a generated app only.
+            // These are the public sub-paths, nothing else: every source module is a file of its own
+            // (`preserveModules`, below), so no runtime needs an entry to be kept apart from another.
             entry: {
                 'pragmatic-core': 'src/index.ts',
                 devtools: 'src/devtools/overlay.ts',
@@ -38,56 +40,6 @@ export default defineConfig({
                 // `sideEffects` and nothing else needs to be.
                 'boot-theme': 'src/boot/theme.ts',
                 'boot-splash': 'src/boot/splash.ts',
-                // A static shell needs element registration and a DOM clone. Give
-                // bindings, delegation and component setup separate entry points so
-                // importing a search page later does not pull them into the shell.
-                // Internal build boundaries only, tested on a consumer's split build.
-                'renderer-dom': 'src/renderer/dom.ts',
-                'renderer-template': 'src/renderer/template.ts',
-                'renderer-delegate': 'src/renderer/delegate.ts',
-                'renderer-bound-attribute': 'src/renderer/bound-attribute.ts',
-                'component-host': 'src/component/host.ts',
-                'component-component': 'src/component/component.ts',
-                'component-element': 'src/component/element.ts',
-                // eachVirtual, the runtime of `@for … @virtual`, in a file of its own (#1802). Left to
-                // Rollup it shared a chunk with hydration and render-snippet, which the barrel imports
-                // statically, and an app's bundler never splits a module: a component that reaches it
-                // through a dynamic import (pdx-list's `virtual`) still carried it in its entry. An
-                // entry, not a manual chunk: a manual chunk takes in every dependency no other chunk
-                // claims (signal.ts, the inspector), an entry leaves them where they are. Not a public
-                // sub-path: the barrel re-exports it.
-                'each-virtual': 'src/renderer/virtual-list.ts',
-                // Keep @for reconciliation out of a shell that uses only @if and the router.
-                // Otherwise Rollup puts it in the module with hydration mode and transitions,
-                // even when the first list is behind a page's dynamic import.
-                'deferred-block': 'src/renderer/deferred-block.ts',
-                transitions: 'src/renderer/transitions.ts',
-                // @move is opt-in. A list without an animation uses no FLIP code.
-                'list-animation': 'src/renderer/list-animation.ts',
-                // Rollup groups modules by the set of entries that reach them, and these two reach the
-                // same set as eachVirtual: without an entry each, they shared its chunk, and every
-                // `@for … @empty` (listEmpty) and pdx-select (createVirtualizer) imported eachVirtual
-                // again. Held by framework's tests/core-chunks.test.ts.
-                virtualizer: 'src/renderer/virtualizer.ts',
-                'list-empty': 'src/renderer/list-empty.ts',
-                // createTransformable and its transform-* modules (#1812), for the same reason: in the
-                // barrel's own file, every app that registered pdx-dialog carried the move and resize
-                // a floating dialog loads on demand. Held by the same test.
-                transformable: 'src/component/transformable.ts',
-                // What transformable shares with the barrel reaches the same set of entries, and without
-                // an entry each it went into transformable's file: any component announcing to a screen
-                // reader, or giving a widget's instructions, imported the move and resize again.
-                announcer: 'src/a11y/announcer.ts',
-                instructions: 'src/a11y/instructions.ts',
-                // The CSV and Excel writers (#1975), which a grid's or a scheduler's export loads on a
-                // click: in the barrel's own file, every app that drew a pdx-data-grid carried them.
-                // One entry each: `xlsx` reads `csv`'s paths, and without its own entry `csv` went
-                // into a file the barrel shares.
-                // A directory can use createHierarchy before its dashboard is loaded.
-                // Keep the dashboard's comparisons out of the directory's initial JS.
-                'data-metric': 'src/data/metric.ts',
-                csv: 'src/data/csv.ts',
-                xlsx: 'src/data/xlsx.ts',
             },
             // The IIFE is built separately, by vite.config.iife.ts, because it is the one
             // artefact with no bundler after it: it needs `process.env.NODE_ENV` replaced, and
@@ -96,14 +48,30 @@ export default defineConfig({
             formats: ['es', 'cjs'],
             fileName: (format, entryName) => `${entryName}${format === 'es' ? '.es.js' : '.cjs'}`,
         },
-        minify: 'esbuild',
+        // Not minified: the app's bundler minifies what it keeps, and it keeps less of code it can
+        // read. Minified here, a `signal` alone cost an app 1,565 B gzip; left as written, 1,022.
+        // The IIFE, which has no bundler after it, is minified by its own config.
+        minify: false,
         sourcemap: true,
         target: 'es2022',
         rollupOptions: {
             external: [],
             // The maps name `../src/…`, which the package ships: a debugger opens the TypeScript from
             // there. Embedding it too was 4.5 MB, once per map (#1208).
-            output: { sourcemapExcludeSources: true },
+            output: {
+                sourcemapExcludeSources: true,
+                // One file per source module, as the router's build (#1994). An app's bundler never
+                // splits a module, and every file of this dist is one module to it: whatever shared a
+                // file with something an entry needed was in that entry, however it was imported.
+                // eachVirtual (#1802), createTransformable (#1812), the CSV and Excel writers (#1975)
+                // and the list's runtime each got an entry of their own here for that reason, one
+                // defect at a time. Mirrored, nothing shares a file: a component that loads a part of
+                // core on demand leaves it out of the app's entry without a change to this build.
+                // Measured on fifteen consumers: a button 10,477 → 9,244 B gzip, a list 17,578 →
+                // 14,650, a data grid 77,253 → 69,495, and none larger.
+                preserveModules: true,
+                preserveModulesRoot: 'src',
+            },
         },
     },
     test: {
