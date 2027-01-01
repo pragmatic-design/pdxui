@@ -629,9 +629,24 @@ class PdxRouterOutlet extends HTMLElement {
         // it. A browser without the option ignores it and draws the ring. The type is
         // widened here because TypeScript's `lib.dom` does not list the option yet.
         const options: FocusOptions & { focusVisible?: boolean } = { preventScroll: true, focusVisible: false };
-        // A modal opened while the page was entering can now own focus. Its
-        // trap has hidden the outlet, so focusing it would strand keyboard users.
-        if (!el.closest('[aria-hidden="true"]')) el.focus(options);
+        // In the next frame, not now. To know whether an element can take the focus the browser lays
+        // the page out, and a page that has just been mounted is laid out in full: done here, that is
+        // a layout before the page has its data, and another when they arrive. On the showcase's
+        // customers route at a phone's window, processor four times slower, it was 87 ms of the 844
+        // before the rows were on the page; in the frame the main thread is busy 0.96 of the time on
+        // that route, style and layout 0.93 (twenty-five loads a build, alternated).
+        requestAnimationFrame(() => {
+            // Another page is active by now, or this one has left.
+            if (this.#activeElement !== el || !el.isConnected) return;
+            // Something in the page has the focus already: a field that asked for it as it mounted
+            // (`autofocus` is taken in a frame too, and that frame came first), or where the reader
+            // clicked meanwhile. Moving the focus to the page would take it from there.
+            const active = document.activeElement;
+            if (active && active !== el && el.contains(active)) return;
+            // A modal opened while the page was entering can now own focus. Its
+            // trap has hidden the outlet, so focusing it would strand keyboard users.
+            if (!el.closest('[aria-hidden="true"]')) el.focus(options);
+        });
     }
 
     /**
