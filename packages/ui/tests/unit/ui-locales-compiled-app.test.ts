@@ -12,6 +12,8 @@ import { injectComponentImports } from '../../../compiler/src/plugin-utils';
 import { ComponentResolver } from '../../../compiler/src/component-resolver';
 import { cleanup, tick } from './helpers';
 import '../../src/date-picker/pdx-date-picker.pdx';
+// An `inline` picker draws its calendar as content, so the compiler imports it with the picker (parts.json).
+import '../../src/calendar/pdx-calendar.pdx';
 
 const APP = `<template>
 <pdx-date-picker inline></pdx-date-picker>
@@ -23,7 +25,7 @@ const APP = `<template>
 
 /**
  * Compile the app, inject what the compiler adds, and run it: core and the languages are the real
- * modules; the date picker's own import is the one this file made.
+ * modules; the date picker's own import, and its calendar's, are the ones this file made.
  */
 function load(): void {
     const { code } = compile(APP, 'locales-app.pdx');
@@ -35,8 +37,11 @@ function load(): void {
         .replace(/import\s*\{([^}]*)\}\s*from\s*'@pdxui\/core';?/, 'const {$1} = __core;')
         .replace(/import\s*\{\s*installUiLocales as (\w+)\s*\}\s*from\s*"@pdxui\/ui\/locales";?/, 'const $1 = __locales.installUiLocales;')
         .replace(/^import ['"]@pdxui\/ui\/date-picker['"];?$/m, '');
-    expect(body, 'the app imports something this test does not provide').not.toMatch(/^import /m);
-    new Function('__core', '__locales', body)(core, locales);
+    // `inline` makes the calendar certain: the page imports it, so it is there when the picker mounts.
+    expect(body, 'the compiler did not import the calendar an inline picker draws').toMatch(/^import "@pdxui\/ui\/calendar";$/m);
+    const app = body.replace(/^import "@pdxui\/ui\/calendar";$/m, '');
+    expect(app, 'the app imports something this test does not provide').not.toMatch(/^import /m);
+    new Function('__core', '__locales', app)(core, locales);
 }
 
 // The app's own translations load from `./translations/<locale>.json`, which this test has none of:

@@ -17,6 +17,7 @@ import { elementContent, findOpenTag, headLinks, removeHtmlComments } from './te
 import { iconImportLines } from './icon-imports';
 import { uiLocaleInstallLines } from './ui-locale-install';
 import { classSheetImportLines, classSheetUse } from './class-sheet-imports';
+import { partImportLines } from './part-imports';
 
 /**
  * Auto-discover @pdxui/* packages in the workspace.
@@ -757,6 +758,9 @@ export function injectComponentImports(
 
     const imports = [
         ...(resolver.size === 0 || usedTags.size === 0 ? [] : tagImportLines(resolver, usedTags, outsideDefer, scriptContent, header, currentFile, basicForms)),
+        // The parts the markup makes certain (part-imports.ts), for the tags imported above: a tag the
+        // component loads itself (`@lazy`) or an internal one brings its own.
+        ...(usedTags.size === 0 ? [] : partImportLines(outsideDefer, (tag) => (usedTags.has(tag) ? resolver.partsOf(tag) : undefined), header)),
         ...sheetImports,
         ...localeLines,
     ];

@@ -31,6 +31,7 @@ import { signatureParamNames } from './language/slot-markup';
 import { outletSnippetParams } from './language/scoped-slot-outlet';
 import { declaresInternal } from './internal-components';
 import { loadClassSheets, type ClassSheets } from './class-sheet-imports';
+import { loadMarkupParts, type MarkupPart } from './part-imports';
 
 /** Resolved component: tag name → import path */
 export interface ComponentEntry {
@@ -91,6 +92,8 @@ export class ComponentResolver {
     private uiLocalesPath: string | null = null;
     /** The design package's class → stylesheet map (#1564), or null when the project has none. */
     private _classSheets: ClassSheets | null = null;
+    /** Each tag with parts the markup can make certain, from its package's `parts.json` (part-imports.ts). */
+    private _markupParts = new Map<string, readonly MarkupPart[]>();
     private _collisions: ValidationWarning[] = [];
     /** The component packages that registered something, in order. */
     private _packages: string[] = [];
@@ -432,6 +435,11 @@ export class ComponentResolver {
         this._classSheets = loadClassSheets(root);
     }
 
+    /** The parts `tag` draws for certain when the markup writes an attribute (part-imports.ts), if it declares any. */
+    partsOf(tag: string): readonly MarkupPart[] | undefined {
+        return this._markupParts.get(tag);
+    }
+
     /** The class → stylesheet map `registerClassSheets` read, or null before it, or when there is none. */
     get classSheets(): ClassSheets | null {
         return this._classSheets;
@@ -481,6 +489,11 @@ export class ComponentResolver {
         try {
             manifest = JSON.parse(readFileSync(pkg.manifest, 'utf-8'));
         } catch { return 0; } // unreadable manifest → this package contributes nothing
+        // The parts its components draw for certain when the markup says so (part-imports.ts). A tag
+        // another package declared first keeps its first owner, as its registration does.
+        for (const [tag, parts] of loadMarkupParts(pkg.manifest) ?? []) {
+            if (!this._markupParts.has(tag)) this._markupParts.set(tag, parts);
+        }
 
         // Index every export TARGET file → its subpath name (condition-independent: src|dist + ext
         // are normalised away), so a manifest module's `src/x/pdx-x.ts` path maps to "@pdxui/ui/x".

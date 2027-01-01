@@ -7,6 +7,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { resolveLocale } from '../../src/shared/locale';
 import '../../src/number-input/pdx-number-input.pdx';
 import '../../src/date-picker/pdx-date-picker.pdx';
+// The picker loads its calendar when it is opened; these tests read the calendar, not its loading.
+import '../../src/calendar/pdx-calendar.pdx';
 
 type NumberInput = HTMLElement & { value: number };
 
