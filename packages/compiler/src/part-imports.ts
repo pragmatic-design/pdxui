@@ -139,3 +139,62 @@ export function partImportLines(markup: string, partsOf: (tag: string) => readon
     }
     return imports;
 }
+
+/**
+ * A place where a component writes a class whose name it builds at run time from the bare `pdx-`
+ * prefix, as its package says it (`class-producers.json`, beside the manifest): the element that takes
+ * the class, and the prop or the data the name comes from.
+ */
+export interface ClassProducer {
+    tag: string;
+    sink: string;
+    prop?: string;
+    data?: string;
+    /** The prop's own default: the class written where a template gives the prop no value. */
+    default?: string;
+    /** The class written when there is no value at all. */
+    else?: string;
+}
+
+/** The producers a component package declares; none when it has no table, or one that cannot be read. */
+export function loadClassProducers(manifestPath: string): ClassProducer[] {
+    const file = join(dirname(manifestPath), 'class-producers.json');
+    if (!existsSync(file)) return [];
+    try {
+        const { producers } = JSON.parse(readFileSync(file, 'utf-8')) as { producers?: Record<string, { writes?: Omit<ClassProducer, 'tag'>[] }> };
+        return Object.entries(producers ?? {}).flatMap(([tag, entry]) =>
+            (entry.writes ?? []).filter((write) => typeof write.sink === 'string').map((write) => ({ tag: tag.toLowerCase(), ...write })));
+    } catch { return []; } // unreadable → nothing is known of where such a class comes from, which is what no table says too
+}
+
+/** How a markup writes one attribute on a tag: the values it writes out, and the uses it cannot read. */
+export interface AttributeReadings {
+    /** Each value written as a literal, once. */
+    literals: string[];
+    /** Uses where the attribute is bound to something the compiler cannot read. */
+    unread: number;
+    /** Uses that do not write the attribute: the component's default applies. */
+    absent: number;
+}
+
+/** What `markup` gives `attribute` on every `<tag>` it writes. */
+export function attributeReadings(markup: string, tag: string, attribute: string): AttributeReadings {
+    const out: AttributeReadings = { literals: [], unread: 0, absent: 0 };
+    const wanted = observed(attribute);
+    for (const text of openingTagTexts(markup)) {
+        const end = text.search(/[\s/>]/);
+        if (text.slice(1, end).toLowerCase() !== tag) continue;
+        let found = false;
+        ATTRIBUTE.lastIndex = end;
+        for (let match = ATTRIBUTE.exec(text); match; match = ATTRIBUTE.exec(text)) {
+            // The name without the prefix of a binding (`:variant`), a property (`.variant`) or a listener.
+            if (match[1].startsWith('@') || observed(match[1].replace(/^[:.]/, '')) !== wanted) continue;
+            found = true;
+            const said = staticValue(match[1], match[2] ?? match[3]);
+            if (!said) out.unread++;
+            else if (typeof said.value === 'string' && !out.literals.includes(said.value)) out.literals.push(said.value);
+        }
+        if (!found) out.absent++;
+    }
+    return out;
+}

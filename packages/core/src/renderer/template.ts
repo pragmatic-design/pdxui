@@ -815,6 +815,7 @@ function resolveTwoWayEvent(el: Element, prop: string): string {
         return prop === 'checked' ? 'change' : 'input';
     }
     if (tag === 'select') return 'change';
+    // @not-a-class the event a component's two-way prop is listened on
     return `pdx-${prop}`;
 }
 

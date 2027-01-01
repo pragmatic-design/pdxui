@@ -60,7 +60,7 @@ const ARGUMENT_CLASSES = new Set(['state', 'dir', 'lang']);
 const GROUP_RULES = new Set(['media', 'supports', 'layer', 'container', 'starting-style']);
 
 /** The index of the bracket that closes the one at `open`, strings and comments skipped; -1 when none. */
-function closing(css: string, open: number): number {
+export function closing(css: string, open: number): number {
     const pairs: Record<string, string> = { '(': ')', '[': ']', '{': '}' };
     const stack: string[] = [];
     for (let i = open; i < css.length; i++) {
@@ -86,7 +86,7 @@ function closing(css: string, open: number): number {
 }
 
 /** Split at `separator` outside brackets and strings. */
-function splitTop(text: string, separator: string): string[] {
+export function splitTop(text: string, separator: string): string[] {
     const out: string[] = [];
     let from = 0;
     for (let i = 0; i < text.length; i++) {

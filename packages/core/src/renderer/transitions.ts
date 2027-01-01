@@ -26,6 +26,7 @@ export function enter(node: Node, animation?: string): Promise<void> {
  * Apply exit transition to a node. Adds CSS classes, waits for transition, then removes the node.
  * Returns a Promise that resolves when the node is removed.
  */
+// @class-producer the element that enters or leaves takes pdx-{animation}
 export function exit(node: Node, animation?: string): Promise<void> {
     if (!animation || !(node instanceof HTMLElement) || reducedMotion().peek()) {
         node.parentNode?.removeChild(node);

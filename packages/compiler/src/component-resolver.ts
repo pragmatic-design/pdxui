@@ -31,7 +31,7 @@ import { signatureParamNames } from './language/slot-markup';
 import { outletSnippetParams } from './language/scoped-slot-outlet';
 import { declaresInternal } from './internal-components';
 import { loadClassSheets, type ClassSheets } from './class-sheet-imports';
-import { loadFormControls, loadInlineEditors, loadMarkupParts, type MarkupPart } from './part-imports';
+import { loadClassProducers, loadFormControls, loadInlineEditors, loadMarkupParts, type ClassProducer, type MarkupPart } from './part-imports';
 
 /** Resolved component: tag name → import path */
 export interface ComponentEntry {
@@ -94,6 +94,8 @@ export class ComponentResolver {
     private _classSheets: ClassSheets | null = null;
     /** Each tag with parts the markup can make certain, from its package's `parts.json` (part-imports.ts). */
     private _markupParts = new Map<string, readonly MarkupPart[]>();
+    /** Where the packages' components write a class built from the bare prefix (class-producers.json). */
+    private _classProducers: ClassProducer[] = [];
     /** The components each form field type is drawn with, from the packages' parts.json (form-imports.ts). */
     private _formControls = new Map<string, readonly string[]>();
     /** The components each inline edit type's editor is drawn with, from the same files. */
@@ -439,6 +441,11 @@ export class ComponentResolver {
         this._classSheets = loadClassSheets(root);
     }
 
+    /** Every place a package's component writes a class built from the bare `pdx-` prefix, as the packages say. */
+    classProducers(): readonly ClassProducer[] {
+        return this._classProducers;
+    }
+
     /** The parts `tag` draws for certain when the markup writes an attribute (part-imports.ts), if it declares any. */
     partsOf(tag: string): readonly MarkupPart[] | undefined {
         return this._markupParts.get(tag);
@@ -515,6 +522,9 @@ export class ComponentResolver {
         }
         for (const [tag, parts] of loadMarkupParts(pkg.manifest) ?? []) {
             if (!this._markupParts.has(tag)) this._markupParts.set(tag, parts);
+        }
+        for (const producer of loadClassProducers(pkg.manifest)) {
+            if (!this._classProducers.some((known) => known.tag === producer.tag && known.sink === producer.sink)) this._classProducers.push(producer);
         }
 
         // Index every export TARGET file → its subpath name (condition-independent: src|dist + ext

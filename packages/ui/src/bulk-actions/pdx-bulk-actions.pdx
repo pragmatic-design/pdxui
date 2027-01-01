@@ -49,6 +49,7 @@ import type { BulkAction, BulkOutcome } from './bulk-actions-types';
 import type * as BulkResultView from './bulk-result';
 // An action's button takes its tone as a button variant at run time (`'pdx-' + a.tone`): the buttons'
 // sheet of the CSS-only tier, which base.css does not carry (#1564).
+// @class-producer [data-part="action"] takes pdx-{actions[].tone} else pdx-ghost
 import '@pdxui/design/surfaces/buttons.css';
 import '@pdxui/design/components/bulk-actions.css';
 // The entry gives the action type as well as the element (#1352).

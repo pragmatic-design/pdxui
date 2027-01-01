@@ -225,6 +225,34 @@ the second rewriting those stylesheets between Vite's CSS steps. `'baseline-2024
 selector and the behaviour attributes `setTheme` writes on `<html>`. It is maintained frozen — fixed,
 not developed — and retired when `@scope` is Baseline widely available, in September 2028.
 
+## The CSS an app cannot match: a report
+
+`pdx({ cssReport: true })` adds a report to a build. The build is the same build: no rule is removed
+and no stylesheet is changed. Beside the app it writes `pdx-css-report.json`, and it says the totals
+on the console.
+
+It reads the built scripts and pages, the one place where everything the app can write is in a
+single text, and says of every style rule one of three things:
+
+| | |
+| --- | --- |
+| **named** | Every name the rule needs — a class, a custom element's tag, a `data-` or `aria-` attribute — is written somewhere, or can be built from a string that ends in a dash (`'pdx-alert-' + kind`). Nothing says the rule matches; nothing says it cannot |
+| **held** | A name is written nowhere, and only a class built from the bare prefix (`'pdx-' + variant`) could be it. Such a class can be any class, so the rule is kept for as long as the values that reach those places are not known |
+| **dead** | No string of the app can be the name |
+
+For each verdict it counts the rules, what the stylesheets would weigh less without them (each file
+compressed again whole, since what gzip saves on one rule depends on the rest), and the names that
+decide the most CSS. It lists the places that build a class from the bare prefix — four components
+of `@pdxui/ui` take a button variant that way — with what the app's templates give each: the values
+written out, the uses bound to something the compiler cannot read, the uses that leave the default.
+
+On the showcase: 2,331 rules and 79.0 KB gzip of CSS, 143 rules dead
+(2.1 KB) and 329 held (5.6 KB more).
+
+What it does not see is a name that arrives from outside the scripts: HTML a server writes, content
+an editor holds, a class that comes with the data. That is why it reports and removes nothing, and
+why a rule it calls dead is a rule to look at, not one to delete without looking.
+
 ## The first screen, in one round-trip less
 
 A built `index.html` names the landing route's chunk, the chunks that chunk imports statically, and

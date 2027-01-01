@@ -1,0 +1,125 @@
+// Which rules of an app's CSS can match nothing in it, read from the app's own scripts
+// (compiler/css-liveness.ts). Three verdicts: named, held by a class built from the bare prefix, dead.
+// The cases that matter most are the ones that must NOT be called dead.
+
+import { describe, it, expect } from 'vitest';
+import { cssLiveness, judgeRules, selectorVerdict, withoutRules, writableNames } from '../src/compiler/css-liveness';
+
+const verdicts = (css: string, script: string) => judgeRules(css, writableNames(script)).map((rule) => `${css.slice(rule.start, css.indexOf('{', rule.start)).trim()} → ${rule.verdict}`);
+
+describe('a name the scripts can write', () => {
+    it('is one written as it is, or one a string that ends in a dash can begin', () => {
+        const script = `el.className = "pdx-card"; x = 'pdx-alert-' + kind; y = "danger"; z = \`pdx-badge-\${tone} lg\`; w = "soft";`;
+        expect(verdicts('.pdx-card{a:b}.pdx-alert-danger{a:b}.pdx-badge-soft{a:b}.pdx-alert-nope{a:b}.pdx-gone{a:b}', script)).toEqual([
+            '.pdx-card → named', '.pdx-alert-danger → named', '.pdx-badge-soft → named', '.pdx-alert-nope → dead', '.pdx-gone → dead',
+        ]);
+    });
+
+    it('is built from a start found in the middle of a string too', () => {
+        // The class follows another in the same literal: the start is not at the string's beginning.
+        const script = 'el.className = `pdx-btn pdx-size-${size}`; s = "lg";';
+        expect(verdicts('.pdx-size-lg{a:b}', script)).toEqual(['.pdx-size-lg → named']);
+    });
+
+    it('holds every design class when one is built from the bare prefix', () => {
+        const bare = `el.className = 'pdx-' + variant;`;
+        expect(writableNames(bare).bare).toBe(true);
+        // Not even a value no script says is called dead: it can come with the data.
+        expect(verdicts('.pdx-danger{a:b}.pdx-never-said{a:b}.app-gone{a:b}', bare)).toEqual([
+            '.pdx-danger → held', '.pdx-never-said → held', '.app-gone → dead',
+        ]);
+        expect(verdicts('.pdx-danger{a:b}', 'el.className = `pdx-${variant}`;')).toEqual(['.pdx-danger → held']);
+        expect(verdicts('.pdx-danger{a:b}', `el.className = 'pdx-ghost';`)).toEqual(['.pdx-danger → dead']);
+    });
+});
+
+describe('a selector', () => {
+    const names = writableNames(`"pdx-a" "pdx-b" "pdx-thing" define("pdx-el") "data-part" el.dataset.fooBar = 1; el.ariaExpanded = "true";`);
+    const of = (selector: string) => selectorVerdict(selector, names).verdict;
+
+    it('needs every compound of it', () => {
+        expect(of('.pdx-a .pdx-b')).toBe('named');
+        expect(of('.pdx-a > .pdx-gone')).toBe('dead');
+        expect(of('.pdx-a.pdx-gone:hover')).toBe('dead');
+    });
+
+    it('needs one alternative of :is, :where, :host and ::slotted', () => {
+        expect(of(':is(.pdx-gone, .pdx-a) > span')).toBe('named');
+        expect(of(':where(.pdx-gone, pdx-gone-el)')).toBe('dead');
+        expect(of(':host(.pdx-gone)')).toBe('dead');
+        expect(of(':host')).toBe('named');
+        expect(of('::slotted(.pdx-a)')).toBe('named');
+    });
+
+    it('does not read :not and :has, which keeps the rule', () => {
+        expect(of('.pdx-a:not(.pdx-gone)')).toBe('named');
+        expect(of('.pdx-a:has(.pdx-gone)')).toBe('named');
+    });
+
+    it('judges a custom element by its tag and leaves the platform\'s own elements', () => {
+        expect(of('pdx-el > button')).toBe('named');
+        expect(of('pdx-gone-el')).toBe('dead');
+        expect(of('button, dialog')).toBe('named');
+    });
+
+    it('judges the attributes an author invents, by either of the names a script has for them', () => {
+        expect(of('[data-part="x"]')).toBe('named');
+        expect(of('[data-foo-bar]')).toBe('named');
+        expect(of('[aria-expanded="true"]')).toBe('named');
+        expect(of('[data-gone]')).toBe('dead');
+        // The platform's own: a dialog the browser opened has `open` with no script naming it.
+        expect(of('dialog[open]')).toBe('named');
+        expect(of('[hidden]')).toBe('named');
+    });
+
+    it('keeps a selector with an escaped name', () => {
+        expect(of('.sm\\:pdx-gone')).toBe('named');
+    });
+});
+
+describe('the rules of a stylesheet', () => {
+    const script = '"pdx-a" "pdx-b"';
+
+    it('are read through media, layers and nesting; a nested rule needs what its parents need', () => {
+        const css = '@layer x{@media (min-width:1px){.pdx-a{c:d;.pdx-gone{e:f}&:hover{g:h}}.pdx-gone{i:j;.pdx-a{k:l}}}}';
+        expect(verdicts(css, script)).toEqual(['.pdx-a → named', '.pdx-gone → dead', '&:hover → named', '.pdx-gone → dead', '.pdx-a → dead']);
+    });
+
+    it('leaves keyframes, fonts and other at-rules alone', () => {
+        const css = '@keyframes pdx-gone{from{a:b}to{a:c}}@font-face{font-family:x}@property --x{syntax:"*";inherits:false}.pdx-a{a:b}';
+        expect(verdicts(css, script)).toEqual(['.pdx-a → named']);
+    });
+
+    it('is not misled by a semicolon or a brace inside a value', () => {
+        const css = '.pdx-a{background:url("data:image/svg+xml;utf8,<svg>{}</svg>");content:"}"}.pdx-gone{a:b}';
+        expect(verdicts(css, script)).toEqual(['.pdx-a → named', '.pdx-gone → dead']);
+    });
+
+    it('come out whole, with what is inside them', () => {
+        const css = '.pdx-a{c:d}.pdx-gone{i:j;.pdx-a{k:l}}.pdx-b{m:n}';
+        const judged = judgeRules(css, writableNames(script));
+        expect(withoutRules(css, judged, new Set(['dead'] as const))).toBe('.pdx-a{c:d}.pdx-b{m:n}');
+        expect(withoutRules(css, judged, new Set(['held'] as const))).toBe(css);
+    });
+});
+
+describe('the report', () => {
+    it('counts what is dead, and on top of it what the bare prefix holds', () => {
+        const css = ['.pdx-a{color:red}.pdx-danger{color:red}.pdx-warning{color:blue}.app-gone{color:green}.app-gone .x{color:green}'];
+        const held = cssLiveness(css, writableNames(`"pdx-a"; el.className = 'pdx-' + tone;`));
+        expect(held.rules).toBe(5);
+        expect(held.barePrefix).toBe(true);
+        expect(held.dead.rules).toBe(2);
+        expect(held.dead.names).toEqual([{ name: '.app-gone', rules: 2, characters: 47 }]);
+        expect(held.held.rules).toBe(2);
+        expect(held.held.names.map((n) => n.name)).toEqual(['.pdx-warning', '.pdx-danger']);
+        expect(held.dead.gzipSaved).toBeGreaterThan(0);
+        expect(held.held.gzipSaved).toBeGreaterThan(0);
+
+        // With no class built from the bare prefix the same rules are dead, and nothing is held.
+        const closed = cssLiveness(css, writableNames('"pdx-a";'));
+        expect(closed.barePrefix).toBe(false);
+        expect(closed.dead.rules).toBe(4);
+        expect(closed.held.rules).toBe(0);
+    });
+});
