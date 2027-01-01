@@ -43,7 +43,7 @@ export default defineConfig({
     // measures the generated site against this build (#160).
     // And `consumer-dev.spec.ts` and `consumer-build.spec.ts`, which open apps installed from the packed
     // packages, each on a server of its own: `playwright.consumer.config.ts`, a CI job of its own.
-    testIgnore: ['dev-server.spec.ts', 'permissions-edit.spec.ts', 'devtools-v2.spec.ts', 'hmr.spec.ts', 'scenario-*.spec.ts', 'lifecycle.spec.ts', 'scoped-styles.spec.ts', 'form-model.spec.ts', 'host-labels.spec.ts', 'try-slot.spec.ts',
+    testIgnore: ['dev-server.spec.ts', 'permissions-edit.spec.ts', 'devtools-v2.spec.ts', 'hmr.spec.ts', 'scenario-*.spec.ts', 'lifecycle.spec.ts', 'scoped-styles.spec.ts', 'form-model.spec.ts', 'host-labels.spec.ts', 'try-slot.spec.ts', 'if-slot.spec.ts',
         'first-paint.spec.ts', 'first-paint-http2.spec.ts', 'first-paint-waves.spec.ts', 'ssg-pages.spec.ts', 'consumer-dev.spec.ts', 'consumer-build.spec.ts'],
     fullyParallel: true,
     workers: WORKERS,

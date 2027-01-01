@@ -1,0 +1,5 @@
+<template><span class="leaf">leaf</span></template>
+
+<script>
+// A component among the projected children.
+</script>
