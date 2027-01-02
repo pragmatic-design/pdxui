@@ -29,6 +29,8 @@ export interface UploadOptions {
 export interface DownloadOptions {
     /** Additional headers (e.g., Authorization). */
     headers?: Record<string, string>;
+    /** Base URL for relative paths, as in {@link UploadOptions}. */
+    baseUrl?: string;
     /**
      * The name to use when the server does not send one. Read only as a fallback: a
      * `Content-Disposition` on the response wins, because the server is the one that knows.
@@ -223,7 +225,9 @@ export function downloadFile(url: string, options?: DownloadOptions): DownloadHa
 
     const result = (async (): Promise<Blob> => {
         try {
-            const res = await fetch(url, {
+            // The upload's rule, and the client's: //host, a backslash and javascript: are refused,
+            // so headers given for this site do not leave for another.
+            const res = await fetch(resolveUrl(options?.baseUrl, url), {
                 headers: options?.headers,
                 signal: controller.signal,
             });
