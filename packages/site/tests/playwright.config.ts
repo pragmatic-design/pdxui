@@ -66,8 +66,11 @@ export default defineConfig({
     // preview's sockets around it to sockets.jsonl (#617).
     reporter: [['list'], ['./slow-fixtures-reporter.ts'], ['../../../scripts/lib/socket-sampler.mjs'], ['../../../scripts/lib/keep-failed-runs.mjs']],
     // A run that stops moving fails instead of holding the pre-push (#1040). Slowest run measured:
-    // the whole suite, 3.7 min, locally under the gate, 2026-11-12 (CI runs a third of it, 3.0 min).
-    globalTimeout: suiteTimeout(222),
+    // a third of the suite on CI, two workers, 12.0 min with 13 of its 617 tests still to run,
+    // 2027-01-02; the same shard and another had taken 9.8 and 10.4 min on main that morning. The
+    // figure before, 3.7 min for the whole suite (2026-11-12), was from when a CI shard took 3.0:
+    // the suite had grown to its bound, and twice a shard that was only slow was ended as stopped.
+    globalTimeout: suiteTimeout(720),
     // The test's own: page creation has a timeout of its own, in fixture.ts (#758).
     timeout: 30_000,
     use: {
