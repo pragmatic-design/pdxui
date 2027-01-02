@@ -62,8 +62,10 @@ export function csvCell(value: unknown): string {
     if (value instanceof Date) text = value.toISOString().slice(0, 10);
     else text = String(value);
 
-    // Formula injection: only at the START of the value — `T-2000` and `a=b` are data.
-    const isFormula = /^[=+\-@\t\r]/.test(text);
+    // Formula injection: only at the START of the value — `T-2000` and `a=b` are data. And only for
+    // text: a number cannot carry a formula, and a guarded `-5` is a balance the sheet cannot sum.
+    const isNumber = typeof value === 'number' || typeof value === 'bigint';
+    const isFormula = !isNumber && /^[=+\-@\t\r]/.test(text);
     if (isFormula) return `"'${text.replace(/"/g, '""')}"`;
 
     if (/[",\r\n]/.test(text)) return `"${text.replace(/"/g, '""')}"`;

@@ -1327,6 +1327,7 @@ saveBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'export.csv');
 newline is quoted (RFC 4180 doubles the quote), and a value STARTING with `=`, `+`, `-` or `@` is
 prefixed with an apostrophe — `=HYPERLINK(...)` in a CSV is a formula the spreadsheet will run, and
 that is how an export becomes an attack on whoever opens it. The value is kept, marked as text.
+A number is written as it is: it cannot carry a formula, and a column of balances must still sum.
 
 Excel is `toXlsx`, with the same arguments, and it returns the file itself:
 
