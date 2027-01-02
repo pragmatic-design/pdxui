@@ -15,7 +15,7 @@
 
 import { effect } from '../reactivity/signal';
 import { isComponentValue, sanitizeBoundUrl } from '../security/sanitize-url';
-import { assignBoundProperty, clearBoundProperty, interpolationText } from './template';
+import { assignBoundProperty, clearBoundProperty, interpolationText, writeText } from './template';
 import { keepsServerMarkup } from '../hydrate/mode';
 import { writeInlineStyle } from './inline-style';
 
@@ -247,9 +247,8 @@ export function bindText(anchor: ChildNode, value: () => unknown, group: BindGro
 }
 const groupedText: GroupWrite = (g, at, v) => {
     const node = g[at + 1] as ChildNode;
-    const text = interpolationText(v);
-    if (node.nodeType === 3) { (node as Text).data = text; return; }
-    const t = (node.ownerDocument ?? document).createTextNode(text);
+    if (node.nodeType === 3) { writeText(node as Text, v); return; }
+    const t = (node.ownerDocument ?? document).createTextNode(interpolationText(v));
     node.replaceWith(t);
     g[at + 1] = t;
 };

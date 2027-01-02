@@ -232,11 +232,18 @@ import { scenarioDist } from './scenarios-build';
  * has a chart behind `@defer (viewport)`, and core now watches the placeholder such a block draws as
  * well as its start, and asks for its code at idle when the author wrote no prefetch (defer.ts). About
  * 0.2 kB, which in an app this small is one per cent; the chart's code is there when it is scrolled to.
+ *
+ * crud js 52.3 → 52.5 (the owner's standing rule; measured here: 52.4, from 52.3, +0.1 for CI's line):
+ * core hands a number interpolated as text to the text node as it is, a function of two assignments,
+ * about 24 B gzip in an app that interpolates (renderer/template.ts, writeText). A thousand ids
+ * written as `String(id)` took V8's table of numbers turned into strings from 1 kB to 64 kB for the
+ * life of the page: the benchmark's heap after its rows are cleared grows by 204 kB where it grew
+ * by 266. hello, benchmark and dashboard stay within their budgets.
  */
 const BUDGET_KB: Record<string, { js: number; css: number }> = {
     hello: { js: 6.3, css: 0 },
     benchmark: { js: 11.1, css: 0 },
-    crud: { js: 52.3, css: 8.2 },
+    crud: { js: 52.5, css: 8.2 },
     dashboard: { js: 18.6, css: 11.0 },
 };
 /**
