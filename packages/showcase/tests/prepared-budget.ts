@@ -19,4 +19,7 @@
 // Customers 252700 → 253000 and tickets 277200 → 277600 (252,825 and 277,401 B here): V8's compile hint
 // on the scripts these routes run as they start, one comment line each (bundle-budget.spec.ts says
 // what it buys).
-export const preparedBytes = { customers: 253000, tickets: 277600 } as const;
+// Customers 253000 → 253100 (253,012 B here): core reads a float offset in px as it is, a pattern and a
+// line, about 45 B, for 4 forced layouts an opening of a panel where there were 8, and none of the
+// probe's for every frame an open panel follows a scroll (core's popover.ts).
+export const preparedBytes = { customers: 253100, tickets: 277600 } as const;

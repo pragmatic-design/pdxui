@@ -388,6 +388,8 @@ export function usePopover(options?: PopoverOptions): PopoverReturn {
 
 /** The composable's own default, used when neither the caller nor the theme says otherwise. */
 const DEFAULT_FLOAT_OFFSET = 8;
+// Match: a plain length in px, as `4px`, `-2px` or `.5px`; nothing with a function or another unit. Groups: none
+const PX_LENGTH = /^-?(?:\d+\.?\d*|\.\d+)px$/i;
 
 /**
  * The gap between a trigger and its floating element, in px, from `--pdx-float-offset`.
@@ -404,6 +406,10 @@ function readFloatOffset(floating: HTMLElement): number {
     if (typeof getComputedStyle !== 'function') return DEFAULT_FLOAT_OFFSET;
     const declared = getComputedStyle(floating).getPropertyValue('--pdx-float-offset').trim();
     if (!declared) return DEFAULT_FLOAT_OFFSET;
+    // A length in px is its own number, and the shipped token is one. The probe below is for the
+    // units that need the engine: adding and removing it dirties the layout the caller reads next,
+    // on every opening and on every frame an open panel follows a scroll.
+    if (PX_LENGTH.test(declared)) return parseFloat(declared);
 
     // A custom property's computed value is its text, unresolved. Assigning it to a property that
     // takes a length makes the engine resolve the unit; an invalid value is refused and leaves the
