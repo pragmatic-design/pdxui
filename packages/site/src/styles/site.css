@@ -337,9 +337,12 @@ a:not([class*="pdx-"]):not(.pdx-breadcrumb > a, .pdx-link > a, .landing a) { col
 }
 @media (max-width: 1090px) { :root { --header-height: 62px; } }
 
-/* The inline launcher follows the first example. Its live editor gets the gallery to itself. */
-.cmp[data-view="playground"] .cmp-gallery .page:has(> #playground) > :not(#playground),
-.cmp[data-view="playground"] #demos:not(:has(#playground)) { display: none; }
+/* The inline launcher follows the first example. Its live editor gets the gallery to itself.
+   The page says where the launcher is (data-inline) and whether it is wide (data-wide) on its root:
+   a :has() there is asked again at every change under it, and restyled the whole page for each
+   (dragging a slider: 633 elements a move, 28 without). */
+.cmp[data-view="playground"][data-inline] .cmp-gallery > * > .page > :not(#playground),
+.cmp[data-view="playground"]:not([data-inline]) #demos { display: none; }
 .cmp[data-view="playground"] .cmp-gallery { padding: 0; border: 0; background: transparent; }
 .cmp-body :is(#component-view, #playground, #api, #a11y, .cmp-gallery h2) { scroll-margin-block-start: 9.5rem; }
 

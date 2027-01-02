@@ -108,4 +108,29 @@ describe('the floating offset comes from the token', () => {
 
         expect(gapBelowTrigger(s)).toBe(8);
     });
+
+    it('a token in px is read as it is: nothing is added to the floating element to resolve it', () => {
+        // Resolving a unit takes a probe inside the floating element, and adding and removing one
+        // dirties the layout the next line reads: three forced layouts an opening, and one more
+        // for every frame an open panel follows a scroll. A length in px is already its number.
+        const s = scene('12px');
+        scenes.push(s.container);
+        let probes = 0;
+        const append = s.content.appendChild.bind(s.content);
+        s.content.appendChild = ((node: Node) => { probes++; return append(node); }) as typeof s.content.appendChild;
+
+        expect(gapBelowTrigger(s)).toBe(12);
+        expect(probes, 'a px token was resolved through a probe').toBe(0);
+    });
+
+    it('a token in another unit still takes the probe — the control', () => {
+        const s = scene('1rem');
+        scenes.push(s.container);
+        let probes = 0;
+        const append = s.content.appendChild.bind(s.content);
+        s.content.appendChild = ((node: Node) => { probes++; return append(node); }) as typeof s.content.appendChild;
+
+        expect(gapBelowTrigger(s)).toBe(16);
+        expect(probes).toBeGreaterThan(0);
+    });
 });
