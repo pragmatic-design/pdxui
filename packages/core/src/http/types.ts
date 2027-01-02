@@ -43,6 +43,12 @@ import type { RetryMiddlewareOptions } from './middleware';
 export interface HttpClientConfig {
     /** Base URL prepended to relative paths. Must not end with '/'. */
     baseUrl?: string;
+    /**
+     * Origins, beyond the page's and the base URL's, that a request may carry a credential to: the
+     * token of `authMiddleware`, the header of `csrfMiddleware`. A request to any other origin still
+     * goes out, without them. Default: none.
+     */
+    credentialOrigins?: string[];
     /** Static headers added to every request. */
     headers?: Record<string, string>;
     /** Dynamic headers — called per-request. Return value merged over static headers. */
