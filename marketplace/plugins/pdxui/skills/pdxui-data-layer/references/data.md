@@ -2033,6 +2033,10 @@ rows a page (`allPageSize`), because a backend takes `pageSize=0` as a page of n
 of your own does the same with `readAllPages(readPage, request)`, or answers `all` in one request
 when its server can.
 
+A backend that gives no total is read until it says it has no more. A first page shorter than the
+one asked may be the whole result or a page the backend capped, so one more request is made to tell
+the two apart: a read with no total costs one request more than its pages.
+
 ### Cancel an obsolete search
 
 A DataSource passes a second argument to `transport.read(request, signal)` for a
