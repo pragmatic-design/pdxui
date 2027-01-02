@@ -38,6 +38,8 @@ export function authMiddleware(options: AuthMiddlewareOptions): HttpMiddleware {
 
     return async (request, next) => {
         if (respectSkip && request.meta.skipAuth) return next(request);
+        // A request the client marks as leaving its origins goes out without the credential.
+        if (request.meta._foreign === true) return next(request);
 
         const token = await options.getToken();
         if (!token) return next(request);
@@ -321,6 +323,8 @@ export function csrfMiddleware(options: CsrfMiddlewareOptions = {}): HttpMiddlew
 
     return async (request, next) => {
         if (SAFE_METHODS.has(request.method)) return next(request);
+        // The token is this site's: a request the client marks as leaving its origins does not take it.
+        if (request.meta._foreign === true) return next(request);
 
         const token = getCookieValue(cookieName);
         if (!token) return next(request);

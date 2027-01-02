@@ -503,6 +503,21 @@ The two defaults run outside whatever you list here.
 | `retryMiddleware({ … })` | The default one, if you want to tune `maxRetries`, `baseDelay` or `retryStatuses`. Pass it through `retry: { … }` rather than listing it twice. |
 | `timeoutMiddleware(ms)` | A per-chain deadline. Prefer the `timeout` config field; this exists for the case where one client needs different deadlines per branch of its chain. |
 
+### Where a credential goes
+
+The client takes an absolute URL as well as a path, and a URL can come from data: a link in a
+record, a `next` parameter. So the token of `authMiddleware` and the header of `csrfMiddleware` are
+attached only to a request for the page's origin, for the origin of the client's `baseUrl`, or for
+one that `credentialOrigins` names. A request to any other origin still goes out, without them.
+
+```ts
+configureClient({
+    baseUrl: 'https://api.example.com',
+    credentialOrigins: ['https://files.example.com'],
+    middleware: [authMiddleware({ getToken: () => auth.getToken() })],
+});
+```
+
 ### CSRF
 
 `csrfMiddleware()` reads the `XSRF-TOKEN` cookie and sends it back as the `X-XSRF-TOKEN` header on

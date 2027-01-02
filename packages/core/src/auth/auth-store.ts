@@ -63,14 +63,22 @@ function decodeJwt(token: string): Record<string, unknown> | null {
     }
 }
 
-/** A relative or same-origin URL → trusted; an absolute origin only when it is in the allowlist. */
+/** Where a relative URL is resolved when there is no page: it only has to be an origin no URL names. */
+const NO_PAGE = 'http://no-page.invalid/';
+
+/**
+ * Same origin as the page → trusted; another origin only when it is in the allowlist.
+ *
+ * The origin the request will go to decides, not the look of the text. The parser `fetch` uses reads
+ * a backslash as a slash and drops leading spaces, tabs and newlines, so a text with no scheme and no
+ * leading `//` can still name another host: `/\host/path`, ` //host/path`.
+ */
 function isTrustedUrl(url: string, allowedOrigins: Set<string>): boolean {
-    // Relative (no scheme, protocol-relative) → same-origin
-    if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(url) && !url.startsWith('//')) return true;
     try {
-        const u = new URL(url, typeof location !== 'undefined' ? location.href : undefined);
-        if (typeof location !== 'undefined' && u.origin === location.origin) return true;
-        return allowedOrigins.has(u.origin);
+        const page = new URL(typeof location !== 'undefined' ? location.href : NO_PAGE);
+        const target = new URL(url, page);
+        if (target.protocol === page.protocol && target.host === page.host) return true;
+        return allowedOrigins.has(target.origin);
     } catch {
         return false;
     }

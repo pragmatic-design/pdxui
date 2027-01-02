@@ -158,6 +158,28 @@ export function createBaseFetcher(config: HttpClientConfig): HttpHandler {
     };
 }
 
+// ─── Where a credential may go ──────────────────────────────────────
+
+/** Where a relative URL is resolved when there is no page: it only has to be an origin no URL names. */
+const NO_PAGE = 'http://no-page.invalid/';
+
+/**
+ * Whether a resolved URL leaves the origins this client is for: the page's, its base URL's and the
+ * ones `credentialOrigins` names. A client takes an absolute URL too, and one that came from data (a
+ * link in a record, a `next` parameter) must not take the session's credential to its own server.
+ */
+function leavesItsOrigins(resolved: string, config: HttpClientConfig): boolean {
+    try {
+        const page = new URL(typeof location !== 'undefined' ? location.href : NO_PAGE);
+        const target = new URL(resolved, page);
+        if (target.protocol === page.protocol && target.host === page.host) return false;
+        if (config.baseUrl && new URL(config.baseUrl, page).origin === target.origin) return false;
+        return !config.credentialOrigins?.includes(target.origin);
+    } catch {
+        return true;
+    }
+}
+
 // ─── Middleware Chain Builder ───────────────────────────────────────
 
 /** Build a single handler function from middleware array + base fetcher.
@@ -229,6 +251,8 @@ export function createHttpClient(config: HttpClientConfig = {}): HttpClient {
                 _timeout: options?.timeout,
                 _retry: options?.retry,
                 _responseType: options?.responseType,
+                // Read by the middleware that attach a credential (auth, CSRF): see leavesItsOrigins.
+                _foreign: leavesItsOrigins(resolvedUrl, config),
             }),
         };
     }
