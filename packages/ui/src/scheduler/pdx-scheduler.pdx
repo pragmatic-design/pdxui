@@ -121,7 +121,7 @@
  * @cssstate printing - The page is being printed: every slot, row and column is drawn.
  */
 import { GLYPH_CHEVRON_LEFT, GLYPH_CHEVRON_RIGHT } from '../shared/glyph-data';
-import { addDays, announce, generatedId, getFirstDayOfWeek, onDestroy, onMount, saveBlob, toCsv, toXlsx, today, useDropZone } from '@pdxui/core';
+import { addDays, announce, generatedId, getFirstDayOfWeek, onDestroy, onMount, saveBlob, today, useDropZone } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
 import './scheduler-strings';
 import { resolveLocale } from '../shared/locale';
@@ -141,7 +141,7 @@ import { cellAt, pointOfCell, type PointModel } from './drop-point';
 import { DRAFT_ID, canDo, eventWhen } from './event-state';
 import { edgePoint, keyGesture, keySelect, keyStep, type KeyGesture } from './keyboard-move';
 import { exportName, exportTable, type ExportFormat } from './scheduler-export';
-import { parseIcs, toIcs, type IcsSkipped } from './ics';
+import type { IcsSkipped } from './ics';
 // The error alert's module is loaded when a load first fails (`showError`); only its type is here.
 import type { DataErrorSnippet } from '../shared/data-error';
 import { dataErrorSlot } from '../shared/data-error-slot';
@@ -344,6 +344,8 @@ let editReturn: HTMLElement | null = null;
 let editorReady = $signal(typeof customElements !== 'undefined' && customElements.get('pdx-scheduler-editor') !== undefined);
 /** The editor's module, asked for once; a failed load is asked for again by the next gesture. */
 const editorPart = lazyPart(() => import('./scheduler-editor.pdx').then(() => { editorReady = true; return true; }));
+/** What writes and reads the files: loaded when one is first exported or imported (`scheduler-transfer`). */
+const transferPart = lazyPart(() => import('./scheduler-transfer'));
 /**
  * An editor asked for and not drawn yet. The grid waits for it: a key or a click in between would move
  * or delete the event the editor is about to open on. Asked for at idle, the module is there before the
@@ -1069,6 +1071,8 @@ onMount(() => {
   window.addEventListener('afterprint', afterPrint);
   // Fetched while the browser is idle, so the first event opened finds its editor there.
   if (editor === 'dialog' && !editorReady) prefetchPart(editorPart, el);
+  // And what writes the files, when the toolbar offers to: the first export then asks for nothing.
+  if (exportItems.length) prefetchPart(transferPart, el);
 });
 onDestroy(() => {
   if (clock !== undefined) clearInterval(clock);
@@ -1094,24 +1098,30 @@ function deliver(blob: Blob, format: ExportFormat, count: number, save: boolean)
   exported({ format, count });
   return blob;
 }
+// The three exports and the import answer a promise: what writes and reads the files is a chunk of
+// its own (`transferPart`), which a scheduler nobody exports from does not load. The period and the
+// events are read when the chunk is in, so a file says what the scheduler shows when it is written.
 /** The period's events as a CSV file, one row each, saved unless `save` is false. */
-function exportCsv(save = true): Blob {
+async function exportCsv(save = true): Promise<Blob> {
+  const { toCsv } = await transferPart.load();
   const t = periodTable();
   return deliver(new Blob([toCsv(t.rows, t.columns)], { type: 'text/csv;charset=utf-8' }), 'csv', t.rows.length, save);
 }
 /** The period's events as an Excel workbook, one row each, saved unless `save` is false. */
-function exportXlsx(save = true): Blob {
+async function exportXlsx(save = true): Promise<Blob> {
+  const { toXlsx } = await transferPart.load();
   const t = periodTable();
   return deliver(toXlsx(t.rows, t.columns), 'xlsx', t.rows.length, save);
 }
 /** `events` as an iCalendar file — a series with its rule, an override with its RECURRENCE-ID — saved unless `save` is false. */
-function exportIcs(save = true): Blob {
+async function exportIcs(save = true): Promise<Blob> {
+  const { toIcs } = await transferPart.load();
   return deliver(new Blob([toIcs(events, { timeZone: zone })], { type: 'text/calendar;charset=utf-8' }), 'ics', events.length, save);
 }
 function onExport(e: CustomEvent<{ key: string }>): void {
-  if (e.detail.key === 'csv') exportCsv();
-  else if (e.detail.key === 'xlsx') exportXlsx();
-  else if (e.detail.key === 'ics') exportIcs();
+  const file = e.detail.key === 'csv' ? exportCsv : e.detail.key === 'xlsx' ? exportXlsx : e.detail.key === 'ics' ? exportIcs : null;
+  // The chunk that could not be loaded is said to the page, as the editor's is.
+  if (file) file().catch((error: unknown) => partLoadError(el, error));
   else if (e.detail.key === 'print') void print();
 }
 
@@ -1142,7 +1152,8 @@ async function print(): Promise<void> {
  * events or refuse them: an event of the same id is replaced, the others added, and `imported` is
  * emitted. What it added and what it skipped, or null when it was refused.
  */
-function importIcs(text: string): { events: SchedulerEvent[]; skipped: IcsSkipped[] } | null {
+async function importIcs(text: string): Promise<{ events: SchedulerEvent[]; skipped: IcsSkipped[] } | null> {
+  const { parseIcs } = await transferPart.load();
   const detail = parseIcs(text, { timeZone: zone });
   if (!beforeImport(detail)) return null;
   const incoming = new Map(detail.events.map((x) => [x.id, x]));

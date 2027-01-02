@@ -702,7 +702,7 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // 579.1 (measured here: 579.1): list rows are built with less work (a lighter text binding, cached handler names, the selection written for the selected row alone) and `@for … @sync` reaches the list: about 0.1 KB gzip in a graph with a list, for a quarter less script creating its rows.
     // Code Viewer, mixed syntax and section-start tracking add 5.2 KiB to the
     // 579.1 KiB catalogue with the row runtime from #2030. Single entries below.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 578.2 }, // 582 → 578.2 (lowered; measured 578): the rich text loads its tokenizer for a document that has code, and no component registered here imports it at once. Before that: 581.9 → 582 (measured 582): the date picker loads its calendar when its panel is opened; where every component is registered it is there anyway, and what is added is the code that asks for it. Before that: 581.8 → 581.9 (measured 581.9): the date picker loads its time picker for a mode with a time; where every component is registered it is there anyway, and what is added is the code that asks for it. Before that: 581.7 → 581.8 (measured 581.8): the entity grid loads its edit drawer on demand; where every component is registered the drawer is there anyway, and what is added is the code that asks for it. Before that: 584.3 → 581.7 (measured 581.7): core built one file per module, the list slicer given by the list's helper, and the two lazy parts, measured together.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 572.8 }, // 578.2 → 572.8 (lowered; measured 572.6): the scheduler loads what writes and reads its files (iCalendar, workbook, CSV) the first time one is exported or imported, and no component registered here imports it at once. Before that: 582 → 578.2 (lowered; measured 578): the rich text loads its tokenizer for a document that has code, and no component registered here imports it at once. Before that: 581.9 → 582 (measured 582): the date picker loads its calendar when its panel is opened; where every component is registered it is there anyway, and what is added is the code that asks for it. Before that: 581.8 → 581.9 (measured 581.9): the date picker loads its time picker for a mode with a time; where every component is registered it is there anyway, and what is added is the code that asks for it. Before that: 581.7 → 581.8 (measured 581.8): the entity grid loads its edit drawer on demand; where every component is registered the drawer is there anyway, and what is added is the code that asks for it. Before that: 584.3 → 581.7 (measured 581.7): core built one file per module, the list slicer given by the list's helper, and the two lazy parts, measured together.
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
@@ -1665,12 +1665,19 @@ describe('what each public entry costs an app', () => {
         const editor = (id: string) => id.endsWith('/scheduler/scheduler-editor.pdx.js');
         expect(scheduler.modules.some(editor), 'the editor is not in the first graph').toBe(false);
         expect(scheduler.deferredModules.some(editor), 'the editor is a chunk of the scheduler').toBe(true);
+        // What writes and reads the files (iCalendar, workbook, CSV) is a chunk too, loaded the first
+        // time one is exported or imported: `exportCsv`, `exportXlsx`, `exportIcs` and `importIcs`
+        // answer a promise for that.
+        const files = (id: string) => /\/scheduler\/(?:scheduler-transfer|ics)\.js$/.test(id) || id.endsWith('/data/xlsx.ts') || id.endsWith('/data/xlsx.es.js');
+        expect(scheduler.modules.filter(files), 'the file code is not in the first graph').toEqual([]);
+        expect(scheduler.deferredModules.some((id) => id.endsWith('/scheduler/ics.js')), 'the file code is a chunk of the scheduler').toBe(true);
         // What only the editor draws arrives with it.
         const withEditor = ['pdx-date-picker', 'pdx-dialog', 'pdx-recurrence-editor', 'pdx-scheduler-editor', 'pdx-time-picker'];
         expect(registered(scheduler.text, withEditor), 'these wait for the editor').toEqual([]);
         expect(registered(scheduler.deferred, withEditor), 'these arrive with the editor').toEqual(withEditor);
         // 62.2 KiB measured, against 104.7 with the editor imported; the stylesheets at once, 6.3 KiB.
-        expectCost(scheduler.kb, 62.4, 'scheduler.kb');
+        // 62.4 → 56.8 (measured 56.8): the file code above, 13 kB minified, no longer in the first graph.
+        expectCost(scheduler.kb, 56.8, 'scheduler.kb');
         expectCost(scheduler.initialCssKb, 6.7, 'scheduler.initialCssKb'); // 6.4 → 6.7 (measured 6.7): the built stylesheets write selectors a browser files under a key (`:is(a, b)` in the rightmost compound becomes a list), which costs bytes and saves style recalculation.
     }, 120_000);
     // An entity grid lists records, and opens a drawer with the record's form when one is created or

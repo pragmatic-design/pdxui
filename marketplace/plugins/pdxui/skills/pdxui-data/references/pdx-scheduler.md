@@ -297,7 +297,7 @@ function onRemove(e) {
 }
 ```
 
-**Export, import, print** — The bar's «Export» menu saves the period's events as CSV or Excel — one row each, a series as its occurrences — or `events` as iCalendar, the data itself: a series with its rule, an override with the occurrence it replaces, a wall time with its time zone. «Print» prints the view whole, every hour and resource, with the scheduler alone on the page. `exports` chooses what the menu offers. The same are methods for the app's own buttons — `exportCsv()`, `exportXlsx()`, `exportIcs()`, `print()` — and `importIcs(text)` reads a calendar file back, asking `before-import` first.
+**Export, import, print** — The bar's «Export» menu saves the period's events as CSV or Excel — one row each, a series as its occurrences — or `events` as iCalendar, the data itself: a series with its rule, an override with the occurrence it replaces, a wall time with its time zone. «Print» prints the view whole, every hour and resource, with the scheduler alone on the page. `exports` chooses what the menu offers. The same are methods for the app's own buttons — `exportCsv()`, `exportXlsx()`, `exportIcs()`, `print()` — and `importIcs(text)` reads a calendar file back, asking `before-import` first. Each answers a promise: what writes and reads the files is loaded the first time one is asked for, and at idle when the bar offers an export.
 
 ```html
 <div class="demo-row">
@@ -319,14 +319,14 @@ let items = $signal([
 let schedulerEl = $signal(null);
 let last = $signal('Nothing exported or imported yet.');
 
-function saveIcs() {
-  const blob = schedulerEl?.exportIcs();
+async function saveIcs() {
+  const blob = await schedulerEl?.exportIcs();
   if (blob) last = 'Saved ' + items.length + ' events as iCalendar (' + blob.size + ' bytes).';
 }
 async function importFile(e) {
   const file = e.target.files?.[0];
   if (!file || !schedulerEl) return;
-  const result = schedulerEl.importIcs(await file.text());
+  const result = await schedulerEl.importIcs(await file.text());
   last = result
     ? 'Imported ' + result.events.length + ' events' + (result.skipped.length ? ', skipped ' + result.skipped.length + ': ' + result.skipped.map((s) => s.title + ' (' + s.reason + ')').join('; ') : '') + '.'
     : 'The import was refused.';

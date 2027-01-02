@@ -97,10 +97,10 @@
       <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Methods</h3>
       <div class="options-table">
         <div class="opt-header"><span>Method</span><span>Returns</span><span>Description</span></div>
-        <div class="opt-row"><code>exportCsv(save = true)</code><span>Blob</span><span>The period's events as a CSV file, one row each, saved as <code>scheduler-&lt;first&gt;_&lt;last&gt;.csv</code> unless <code>save</code> is false</span></div>
-        <div class="opt-row"><code>exportXlsx(save = true)</code><span>Blob</span><span>The same rows as an Excel workbook</span></div>
-        <div class="opt-row"><code>exportIcs(save = true)</code><span>Blob</span><span><code>events</code> as iCalendar: a series with its <code>RRULE</code> and <code>EXDATE</code>, an override with its <code>RECURRENCE-ID</code>, a wall time with its zone's <code>VTIMEZONE</code></span></div>
-        <div class="opt-row"><code>importIcs(text)</code><span>{ events, skipped } | null</span><span>An iCalendar file's events added to <code>events</code>, after <code>before-import</code>; null when it was refused</span></div>
+        <div class="opt-row"><code>exportCsv(save = true)</code><span>Promise&lt;Blob&gt;</span><span>The period's events as a CSV file, one row each, saved as <code>scheduler-&lt;first&gt;_&lt;last&gt;.csv</code> unless <code>save</code> is false</span></div>
+        <div class="opt-row"><code>exportXlsx(save = true)</code><span>Promise&lt;Blob&gt;</span><span>The same rows as an Excel workbook</span></div>
+        <div class="opt-row"><code>exportIcs(save = true)</code><span>Promise&lt;Blob&gt;</span><span><code>events</code> as iCalendar: a series with its <code>RRULE</code> and <code>EXDATE</code>, an override with its <code>RECURRENCE-ID</code>, a wall time with its zone's <code>VTIMEZONE</code></span></div>
+        <div class="opt-row"><code>importIcs(text)</code><span>Promise&lt;{ events, skipped } | null&gt;</span><span>An iCalendar file's events added to <code>events</code>, after <code>before-import</code>; null when it was refused</span></div>
         <div class="opt-row"><code>print()</code><span>Promise&lt;void&gt;</span><span>The view and period on screen printed whole — every slot, row and column, no scroll, the period as its title, events in ink — and the scheduler alone on the page. The browser's own print gets the whole scheduler too, in its page</span></div>
       </div>
 
