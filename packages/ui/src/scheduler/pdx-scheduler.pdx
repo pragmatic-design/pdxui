@@ -146,6 +146,7 @@ import type { IcsSkipped } from './ics';
 import type { DataErrorSnippet } from '../shared/data-error';
 import { dataErrorSlot } from '../shared/data-error-slot';
 import { lazyPart, loadError as partLoadError, prefetchPart } from '../shared/lazy-part';
+import { transferPart } from './transfer-part';
 import './scheduler-agenda.pdx';
 // The event editor is loaded when an event is first opened (`editorPart`), not with the scheduler.
 import './scheduler-month.pdx';
@@ -344,8 +345,6 @@ let editReturn: HTMLElement | null = null;
 let editorReady = $signal(typeof customElements !== 'undefined' && customElements.get('pdx-scheduler-editor') !== undefined);
 /** The editor's module, asked for once; a failed load is asked for again by the next gesture. */
 const editorPart = lazyPart(() => import('./scheduler-editor.pdx').then(() => { editorReady = true; return true; }));
-/** What writes and reads the files: loaded when one is first exported or imported (`scheduler-transfer`). */
-const transferPart = lazyPart(() => import('./scheduler-transfer'));
 /**
  * An editor asked for and not drawn yet. The grid waits for it: a key or a click in between would move
  * or delete the event the editor is about to open on. Asked for at idle, the module is there before the
