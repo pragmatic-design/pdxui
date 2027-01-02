@@ -1,0 +1,35 @@
+<template>
+  <div id="root">
+    <!-- A loop inside a table's body, as HTML writes a table. -->
+    <table id="people">
+      <thead><tr><th>Name</th><th>Age</th></tr></thead>
+      <tbody>
+        @for (people as person; track person.id) {
+          <tr class="row"><td class="name">{{ person.name }}</td><td class="age">{{ person.age }}</td></tr>
+        }
+      </tbody>
+    </table>
+    <button class="add" type="button" @click="add">add</button>
+    <button class="reverse" type="button" @click="reverse">reverse</button>
+    <p class="sum">{{ label(total) }}</p>
+    <p class="copy">{{ copied.length }}</p>
+    <!-- Source shown to a reader: text, whatever it says. -->
+    <pre><code class="code">import { signal } from '@pdxui/core';
+const count = signal(0);</code></pre>
+  </div>
+</template>
+
+<script>
+// An import written over several lines.
+import {
+  double,
+  label
+} from './wk-util.js';
+
+let people = $signal([{ id: 1, name: 'Ada', age: 36 }, { id: 2, name: 'Bo', age: 41 }]);
+// A spread of a signal: a read of it.
+const copied = $derived([...people]);
+const total = $derived(double(people.length));
+function add() { people = [...people, { id: people.length + 1, name: 'New', age: 20 }]; }
+function reverse() { people = [...people].reverse(); }
+</script>

@@ -30,7 +30,7 @@ export default defineConfig({
     // serves beside the app and the build leaves out (#143).
     // `form-model.spec.ts` (#135), `host-labels.spec.ts` (#987) and `try-slot.spec.ts` (#1365) for the
     // same reason: their fixtures are pages of their own.
-    testMatch: ['dev-server.spec.ts', 'permissions-edit.spec.ts', 'density.spec.ts', 'theme-behaviours.spec.ts', 'devtools-v2.spec.ts', 'lifecycle.spec.ts', 'scoped-styles.spec.ts', 'form-model.spec.ts', 'host-labels.spec.ts', 'try-slot.spec.ts', 'if-slot.spec.ts'],
+    testMatch: ['dev-server.spec.ts', 'permissions-edit.spec.ts', 'density.spec.ts', 'theme-behaviours.spec.ts', 'devtools-v2.spec.ts', 'lifecycle.spec.ts', 'scoped-styles.spec.ts', 'form-model.spec.ts', 'host-labels.spec.ts', 'try-slot.spec.ts', 'if-slot.spec.ts', 'old-workarounds.spec.ts'],
     fullyParallel: true,
     // Derived, not a literal, for the reason `playwright-worker-budget.test.ts` states: a number
     // that is a quarter of a 32-core machine is four times an 8-core laptop's budget. Five tests

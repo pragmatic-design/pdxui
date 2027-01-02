@@ -36,7 +36,7 @@ const events = (page: Page) => page.evaluate(() => (window as unknown as { __eve
 const written = (s: Locator) => s.evaluate((el) => (el as HTMLElement & { events: Record<string, unknown>[] }).events);
 /** A Blob a method returned, as text with its byte order mark (Blob.text() drops it). */
 const textOf = (s: Locator, method: string) => s.evaluate(async (el, m) => {
-    const blob = (el as unknown as Record<string, (save: boolean) => Blob>)[m](false);
+    const blob = await (el as unknown as Record<string, (save: boolean) => Promise<Blob>>)[m](false);
     return { type: blob.type, text: new TextDecoder('utf-8', { ignoreBOM: true }).decode(await blob.arrayBuffer()) };
 }, method);
 
@@ -90,7 +90,7 @@ test.describe('the export methods', () => {
     test('exportXlsx is a workbook', async ({ page }) => {
         const s = await open(page);
         const xlsx = await s.evaluate(async (el) => {
-            const blob = (el as unknown as { exportXlsx: (save: boolean) => Blob }).exportXlsx(false);
+            const blob = await (el as unknown as { exportXlsx: (save: boolean) => Promise<Blob> }).exportXlsx(false);
             return { type: blob.type, magic: Array.from(new Uint8Array(await blob.slice(0, 2).arrayBuffer())) };
         });
         expect(xlsx.type).toBe('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
