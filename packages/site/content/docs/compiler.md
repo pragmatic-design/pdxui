@@ -359,6 +359,57 @@ To allow it, add the hash the build prints to `script-src`:
 
 The hash changes when the build's file names do, so take it from each build.
 
+## Scripts the browser compiles ahead
+
+A browser compiles a function the first time it is called. A script that runs nearly all of itself
+as it loads pays that on the main thread, function by function, while the page waits. A build marks
+the scripts a page runs as it starts with V8's
+[explicit compile hint](https://v8.dev/blog/explicit-compile-hints), one comment as their first line:
+
+```js
+//# allFunctionsCalledOnLoad
+```
+
+Chrome 136 and later then compile those functions ahead and off the main thread, while the script is
+still arriving. To every other engine it is a comment.
+
+Which scripts: the entry, each route's chunk, and what those import statically. Not a chunk reached
+only by a dynamic import from those (a part of a component loaded on demand, a `@defer` block): it
+may never run, and V8's own advice is to mark only what does. Nor a script under 2 KB, which has
+little to compile and would carry the same 29 bytes.
+
+On the showcase that is 76 of its 538 scripts, 95% of the code that runs at startup, for 1.5 KB more
+compressed JavaScript. Against the same build unmarked, alternated, on five routes at a phone's
+window with the processor four times slower, the main thread is busy 0.87 of the time
+(`/login` 0.86, `/` 0.85, `/customers` 0.84, `/tickets` 0.88, `/assets` 0.94).
+
+The comment is written after the minifier and before a file's name is hashed, so a marked script has
+a name of its own, and its source map points where it did. To leave the scripts as the minifier
+wrote them:
+
+```ts
+export default defineConfig({ plugins: [pdx({ compileHints: false })] });
+```
+
+## Number and date formats, ready before the first row
+
+The first `Intl.NumberFormat` a page constructs costs 8 ms on a desktop and 42 with the processor
+four times slower, and the first `Intl.DateTimeFormat` 1.4 and 9: the browser loads its formatting
+data then, and an app meets that inside the render of its first rows. That data is loaded once for
+the page, whichever of its threads asks first. So when a build finds a formatter in the app's chunks
+(`$n`, `$d`, a grid with a number column), it ships a worker of one line that constructs the two
+and closes, and the entry starts it: the page's own first formatters then cost under a millisecond.
+An app that formats nothing gets neither the file nor the line.
+
+On the showcase, three routes at a phone's window with the processor four times slower, the main
+thread is busy 0.92 to 0.95 of the time for it.
+
+The worker is a file of the build beside the entry (`assets/intl-warm-….js`, some 50 bytes), so a
+Content Security Policy that allows the app's own scripts allows it: nothing to add to
+`script-src 'self'`. Where it cannot start, a browser without workers or a file that does not
+arrive, the entry asks for one formatter the first time the browser is idle, which is what it did
+before.
+
 ## Structured diagnostics
 
 Compiler errors aren't text strings to interpret: they're `PDX_*` **codes** with a message, a *hint*

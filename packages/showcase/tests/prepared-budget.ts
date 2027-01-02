@@ -16,4 +16,7 @@
 // too, and a module two separately loaded chunks share is a file. These routes load no date picker and
 // pay that 0.55 kB; a route with a date field loads 7 kB less before it paints (bundle-budget.spec.ts).
 // Customers 252300 → 252700 and tickets 276800 → 277200 (252,304 B here for customers): a block behind `@defer (viewport)` is in the viewport when its placeholder is, and its code is asked for at idle when the author wrote no prefetch (core's defer.ts): about 0.3 kB of core in every app with such a block.
-export const preparedBytes = { customers: 252700, tickets: 277200 } as const;
+// Customers 252700 → 253000 and tickets 277200 → 277600 (252,825 and 277,401 B here): V8's compile hint
+// on the scripts these routes run as they start, one comment line each (bundle-budget.spec.ts says
+// what it buys).
+export const preparedBytes = { customers: 253000, tickets: 277600 } as const;

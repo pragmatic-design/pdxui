@@ -72,6 +72,7 @@ import { bootImportsPlugin } from './boot-imports';
 import { keyedSelectorsPlugin } from './keyed-selectors-plugin';
 import { intlWarmPlugin } from './intl-warm-plugin';
 import { cssReportPlugin, stylesheetSourcesPlugin, type StylesheetSources } from './css-report-plugin';
+import { compileHintsPlugin } from './compile-hints-plugin';
 import { PDX_PLUGIN_NAME } from './project-components';
 /** The route table (`route-table.ts`): data the router reads, in dev and in a build. */
 const RESOLVED_ROUTE_TABLE_ID = '\0' + ROUTE_TABLE_ID;
@@ -213,6 +214,14 @@ export interface PdxPluginOptions {
      * pattern. A build only; off by default.
      */
     removeDeadCss?: boolean | { keep?: readonly (string | RegExp)[] };
+    /**
+     * Mark the scripts a page runs as it starts — the entry, each route's chunk and what those import
+     * statically — with V8's explicit compile hint, `//# allFunctionsCalledOnLoad`: Chrome 136 and
+     * later compile their functions ahead and off the main thread; to every other engine it is a
+     * comment. A chunk reached only by a dynamic import (a part loaded on demand, a `@defer` block) is
+     * not marked. A build only. On by default; `false` leaves the scripts as the minifier wrote them.
+     */
+    compileHints?: boolean;
 }
 
 /** Resolve part declarations for both the standalone validation and generation passes of one file. */
@@ -915,9 +924,13 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
             cssReportPlugin(() => componentResolver.classProducers(), { report: options.cssReport === true, remove: options.removeDeadCss }, stylesheets),
         ]
         : [];
+    // The scripts that run as a page starts, marked for the browser to compile ahead.
+    const hints = options?.compileHints === false
+        ? []
+        : [compileHintsPlugin(() => scannedRoutes.flatMap((route) => route.file ? [route.file] : []))];
     return hydrate
-        ? [main, designTargetPlugin(target), boot, keyed, intl, ...report, hydrateEntryPlugin(() => scannedRoutes.length > 0, () => routePreloads)]
-        : [main, designTargetPlugin(target), boot, keyed, intl, ...report];
+        ? [main, designTargetPlugin(target), boot, keyed, intl, ...report, ...hints, hydrateEntryPlugin(() => scannedRoutes.length > 0, () => routePreloads)]
+        : [main, designTargetPlugin(target), boot, keyed, intl, ...report, ...hints];
 }
 
 /** Result of compiling a .pdx file. */

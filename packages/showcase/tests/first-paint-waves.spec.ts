@@ -149,6 +149,10 @@ async function countUntilMount(page: Page, pageTag: string | undefined, data: Re
     const all = await page.evaluate(([source, flags]) => {
         const counted = source === null ? null : new RegExp(source, flags);
         return (performance.getEntriesByType('resource') as PerformanceResourceTiming[])
+            // Not the worker that loads the number and date formats (compiler's intl-warm-plugin.ts):
+            // the entry starts it once it has run and nothing waits for it, so it is no round trip
+            // of the first screen. The test below holds that: the page mounts with its file refused.
+            .filter((e) => !/\/intl-warm-[\w-]+\.js$/.test(e.name))
             .filter((e) => /\.js(\?|$)/.test(e.name) || (counted !== null && counted.test(e.name)))
             .map((e) => ({ start: e.startTime, end: e.responseEnd, file: e.name.split('/').pop()! }));
     }, [data?.source ?? null, data?.flags ?? ''] as const);
@@ -430,6 +434,19 @@ test('a deep link asks for its route\'s files beside the entry, in one wave (#19
         .toBe(true);
     expect(waves, `a cold /tickets costs ${waves} round-trips (after the mount: ${after.join(', ')}):\n${timeline}`)
         .toBe(1);
+});
+
+test('the formats\' worker is asked for, and the first screen does not wait for it', async ({ page }) => {
+    // What lets the count above leave it out. Its file is refused: the page mounts and shows its
+    // rows all the same, with the numbers and dates the main thread then formats by itself.
+    const asked: string[] = [];
+    await page.route(/\/intl-warm-[\w-]+\.js$/, async (route) => {
+        asked.push(route.request().url().split('/').pop()!);
+        await route.abort();
+    });
+    await page.goto('/tickets', { waitUntil: 'networkidle' });
+    await expect(page.locator('[data-test="grid"] [role="gridcell"]').first()).toBeVisible();
+    expect(asked, 'the entry did not start the worker: nothing is being left out of the count').toHaveLength(1);
 });
 
 test('control — a route the visitor navigates to still fetches in one wave', async ({ page }) => {

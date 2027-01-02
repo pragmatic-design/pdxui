@@ -936,7 +936,11 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // js 563.1 → 558.8 and css 79.7 → 79.1 (lowered; this machine read 558.1 and 78.7 before core's 0.3 for @defer (viewport), 0.4 for CI's line): a
 // form whose schema is closed is imported with the controls of its field types alone, inside @defer
 // too, so the app no longer carries the whole form's controls for the forms its dialogs open.
-const BUDGET_KB = { entry: 38.7, js: 558.8, css: 79.1, blocking: 97.0 };
+// js 558.8 → 560.3 (measured 560.1, 0.2 for CI's line): V8's compile hint, one comment line on each of
+// the 76 scripts that run as a page starts, 1.5 KB of them compressed. It is what the main thread is
+// busy 0.87 of the time for, on five routes at a phone's window with the processor four times slower
+// (compiler/src/compile-hints-plugin.ts).
+const BUDGET_KB = { entry: 38.7, js: 560.3, css: 79.1, blocking: 97.0 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
@@ -1262,7 +1266,9 @@ test('route modules stay compact and preload their entire static dependency grap
     // was in the chunk of the whole form. The page that edits a person holds its autocomplete, tag
     // input, rating and radios: 16.6 kB. What each route loads before it paints went down with it
     // (ROUTE_BUDGET_KB above), which is the weight this moved out of.
-    expect(total).toBeLessThanOrEqual(117 * 1024);
+    // 117 → 117.2 KiB (measured 119,823 B): the compile hint on the pages' chunks above 2 kB, as
+    // BUDGET_KB says.
+    expect(total).toBeLessThanOrEqual(117.2 * 1024);
 });
 
 test('optional file, chart and validation tools grow only the deferred budget', () => {
@@ -1292,7 +1298,8 @@ test('optional file, chart and validation tools grow only the deferred budget', 
     // js 547.9 → 551.0 (measured 550.745, 0.25 for CI's line): the date picker's calendar and time picker as chunks, as BUDGET_KB says.
     // css 78.4 → 79.1 (measured 78.871, 0.2 for CI's line): the calendar's and the time picker's stylesheets as files of their own.
     // js 551.0 → 546.7 (lowered; measured 546.424, 0.25 for CI's line): the forms' controls, as BUDGET_KB says, less the 0.3 of core that asks at idle for the code behind @defer (viewport).
-    const REST_CAP_KB = { js: 546.7, css: 79.1 };
+    // js 546.7 → 548.4 (measured 548.137, 0.25 for CI's line): the compile hint, as BUDGET_KB says.
+    const REST_CAP_KB = { js: 548.4, css: 79.1 };
     for (const ext of ['js', 'css'] as const) {
         const rest = readdirSync(DIST).filter(file => file.endsWith('.' + ext) && !deferred.has(file));
         const bytes = rest.reduce((sum, file) => sum + gzipSync(readFileSync(join(DIST, file))).length, 0);

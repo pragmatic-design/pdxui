@@ -1,6 +1,7 @@
 // What the things a user does cost on a signed-in page of the showcase: the main thread's time from
 // the action until the page has settled, by script, style, layout and paint.
-//   node packages/showcase/tools/perf/interaction-survey.mjs <url> [--runs <n>] [route without slash, default customers]
+//   node packages/showcase/tools/perf/interaction-survey.mjs <url> [--runs <n>] [--viewport <w>x<h>] [--cpu <n>] [route without slash, default customers]
+// `--viewport 390x844 --cpu 4` is a phone, as in route-survey.mjs.
 //
 // The actions are the ones any app has: going to another route and coming back, changing the theme and
 // the scheme, sorting a grid by its first sortable column and typing in its search. An action whose
@@ -10,10 +11,14 @@ import { launch } from './lib.mjs';
 const args = process.argv.slice(2);
 const base = args.shift();
 let RUNS = 5;
+let VIEWPORT = null;
+let CPU = 1;
 let route = '/customers';
 while (args.length) {
     const arg = args.shift();
     if (arg === '--runs') RUNS = Number(args.shift());
+    else if (arg === '--viewport') { const [width, height] = args.shift().split('x').map(Number); VIEWPORT = { width, height }; }
+    else if (arg === '--cpu') CPU = Number(args.shift());
     else route = arg === '.' ? '/' : '/' + arg.replace(/^\/+/, '');
 }
 const res = await fetch(`${base}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'admin', password: 'pdx' }) });
@@ -52,9 +57,10 @@ const ACTIONS = [
 const KINDS = { style: ['UpdateLayoutTree'], layout: ['Layout'], paint: ['Paint', 'PrePaint', 'Layerize', 'Commit'], gc: ['MinorGC', 'MajorGC'] };
 const results = new Map(ACTIONS.map((a) => [a.name, []]));
 for (let run = 0; run <= RUNS; run++) {
-    const context = await browser.newContext({ storageState: state });
+    const context = await browser.newContext({ storageState: state, ...(VIEWPORT ? { viewport: VIEWPORT } : {}) });
     const page = await context.newPage();
     const cdp = await context.newCDPSession(page);
+    if (CPU > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
     await page.goto(base + route, { waitUntil: 'networkidle' });
     await page.waitForTimeout(800);
     for (const action of ACTIONS) {
@@ -92,7 +98,7 @@ await browser.close();
 
 const median = (rows, key) => rows.map((r) => r[key]).sort((a, b) => a - b)[Math.floor(rows.length / 2)];
 const cell = (n) => n.toFixed(0).padStart(7);
-console.log(`${route}, median of ${RUNS} runs; ms on the main thread from the action until the page has settled`);
+console.log(`${route}, median of ${RUNS} runs${VIEWPORT ? `, window ${VIEWPORT.width}x${VIEWPORT.height}` : ''}${CPU > 1 ? `, CPU ${CPU}x slower` : ''}; ms on the main thread from the action until the page has settled`);
 console.log(`${'action'.padEnd(24)}   busy script  style layout  paint     gc | longest task  recalcs`);
 for (const action of ACTIONS) {
     const rows = results.get(action.name);
