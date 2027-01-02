@@ -1,5 +1,5 @@
 <template>
-  <div class="cmp shell-wrap" :data-view="view">
+  <div class="cmp shell-wrap" :data-view="view" :data-wide="nav.wide ? 'true' : 'false'" :data-inline="inlinePanel ? '' : null">
     <!-- Sidebar: components by category -->
     <nav class="cmp-nav" aria-label="Components">
       <a class="cmp-nav-back" href="/components" @click="goFromNav">← All components</a>
@@ -453,7 +453,7 @@ describePage(() => displayName + ' · ' + (summary || 'Component examples and AP
 
 @media (min-width: 1441px) {
   .cmp:is([data-view="playground"], [data-view="api"], [data-view="a11y"]) .cmp-body { grid-column: 2 / -1; }
-  .cmp:has(.wide-toggle[aria-pressed=true]) .cmp-body { grid-column: 1 / -1; }
+  .cmp.shell-wrap[data-wide=true] .cmp-body { grid-column: 1 / -1; }
 }
 #examples { display: flow-root; scroll-margin-top: 8rem; }
 .cmp-body { min-width: 0; }
@@ -465,12 +465,12 @@ describePage(() => displayName + ' · ' + (summary || 'Component examples and AP
 .wide-toggle { margin-inline-start: auto; display: grid; place-items: center; border: 0; background: transparent; padding: .6rem; cursor: pointer; border-radius: .5rem; color: var(--ink-variant); }
 .wide-toggle:hover, .wide-toggle[aria-pressed=true] { background: var(--surface-high); color: var(--gold); }
 @media (min-width: 1101px) {
-.cmp:has(.wide-toggle[aria-pressed=true]) { max-width: none; grid-template-columns: minmax(0, 1fr); }
-.cmp:has(.wide-toggle[aria-pressed=true]) .cmp-nav,
-.cmp:has(.wide-toggle[aria-pressed=true]) .cmp-toc { display: none; }
+.cmp.shell-wrap[data-wide=true] { max-width: none; grid-template-columns: minmax(0, 1fr); }
+.cmp.shell-wrap[data-wide=true] .cmp-nav,
+.cmp.shell-wrap[data-wide=true] .cmp-toc { display: none; }
 }
 .example-index { width: 12rem; max-width: 100%; margin-top: .9rem; padding: .5rem; font: inherit; font-size: .86rem; background: var(--surface); color: var(--ink); border: 1px solid var(--outline); border-radius: .55rem; }
-@media (min-width: 1441px) { .cmp:has(.wide-toggle[aria-pressed=false]) .example-index { display: none; } }
+@media (min-width: 1441px) { .cmp.shell-wrap[data-wide=false] .example-index { display: none; } }
 @media (max-width: 1100px) { .wide-toggle { display: none; } }
 @media (min-width: 1110px) { .example-index { float: right; margin-inline-start: .5rem; } }
 #demos { clear: both; }
