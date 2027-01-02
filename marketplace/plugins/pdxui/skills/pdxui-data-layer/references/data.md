@@ -1323,6 +1323,7 @@ saveBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'export.csv');
 newline is quoted (RFC 4180 doubles the quote), and a value STARTING with `=`, `+`, `-` or `@` is
 prefixed with an apostrophe — `=HYPERLINK(...)` in a CSV is a formula the spreadsheet will run, and
 that is how an export becomes an attack on whoever opens it. The value is kept, marked as text.
+A number is written as it is: it cannot carry a formula, and a column of balances must still sum.
 
 Excel is `toXlsx`, with the same arguments, and it returns the file itself:
 
@@ -2032,6 +2033,10 @@ every row with `all: true` in the request. Both transports read it as pages up t
 rows a page (`allPageSize`), because a backend takes `pageSize=0` as a page of no rows. A transport
 of your own does the same with `readAllPages(readPage, request)`, or answers `all` in one request
 when its server can.
+
+A backend that gives no total is read until it says it has no more. A first page shorter than the
+one asked may be the whole result or a page the backend capped, so one more request is made to tell
+the two apart: a read with no total costs one request more than its pages.
 
 ### Cancel an obsolete search
 

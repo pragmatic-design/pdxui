@@ -22,4 +22,8 @@
 // Customers 253000 → 253100 (253,012 B here): core reads a float offset in px as it is, a pattern and a
 // line, about 45 B, for 4 forced layouts an opening of a panel where there were 8, and none of the
 // probe's for every frame an open panel follows a scroll (core's popover.ts).
-export const preparedBytes = { customers: 253100, tickets: 277600 } as const;
+// Tickets 277600 → 277700 (277,648 B on CI): a read of every row tells a page the backend capped from
+// the whole result, and a copied cell is guarded once for both forms of the clipboard, a number left as
+// a number: about 50 B on a route with a grid, for an export that no longer stops at the first hundred
+// rows and a formula that is no longer pasted as written.
+export const preparedBytes = { customers: 253100, tickets: 277700 } as const;
